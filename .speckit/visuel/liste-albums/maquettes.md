@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Maquettes'
 description: 'Maquettes de la liste des albums et leurs réglages.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-07T10:09:22Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T13:30:00Z }
 ---
 
 # Maquettes
@@ -18,5 +18,6 @@ Réglages de la source commune :
 | `actions` | menu des autres actions d'une ligne ouvert |
 | `dialogue` | `aucun` (par défaut), `confirmation` (suppression confirmée), `refus` (suppression refusée), `fusion` (choix de l'autre album) |
 | `menuOpen` | menu de l'administration ouvert |
+| `enregistree` | la troisième ligne est celle de l'album qui vient d'être enregistré, teintée et marquée de sa barre ([Principes communs](../listes/principes-communs.md), fiche enregistrée) |
 
 Les données sont fictives ; les couvertures sont des illustrations de substitution.

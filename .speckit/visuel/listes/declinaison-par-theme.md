@@ -2,9 +2,15 @@
 type: Référence visuelle
 title: 'Déclinaison par thème'
 description: 'Déclinaison par thème des listes.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-21T19:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T13:30:00Z }
 ---
 
 # Déclinaison par thème
 
 Celle de la liste des albums ([Déclinaison par thème](../liste-albums/declinaison-par-theme.md)). La mention du bloc de la liste est « Fiches », « Référentiel » pour les genres et les univers, et « Acquisitions » pour les intentions d'acquisition, celle de leur bloc sur l'accueil de l'administration ([Contenu](../administration/contenu.md)) : un même ensemble porte la même mention à l'accueil et dans sa liste (décision de l'utilisateur, #474).
+
+Ligne de la fiche enregistrée ([Principes communs](principes-communs.md), fiche enregistrée), selon le thème (décision de l'utilisateur, #346) :
+
+- **La gazette** : un orangé clair, tiré de l'orange du thème, et une barre d'un orange plus soutenu ;
+- **La planche encrée** : le blanc du papier, qui tranche sur la teinte du bloc de la liste, et une barre d'encre noire ;
+- **La couverture du jour** : la teinte claire de la couleur du jour, et une barre de la couleur du texte.

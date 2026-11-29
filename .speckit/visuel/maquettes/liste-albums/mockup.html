@@ -176,7 +176,7 @@ input::placeholder{color:var(--placeholder);opacity:1}
               <span role="columnheader" style="grid-area: act; text-align: right"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Actions</span></span>
             </div>
             <sc-for list="{{rows}}" as="r">
-              <div role="row" class="al-row" style="padding: 8px 4px; border-bottom: {{t.rowB}}; font-size: 14px">
+              <div role="row" class="al-row" style="padding: 8px 4px; border-bottom: {{t.rowB}}; font-size: 14px; background: {{r.rowBg}}; box-shadow: {{r.rowBar}}">
                 <span role="cell" aria-hidden="true" style="grid-area: cover; width: 36px; height: 48px; box-sizing: border-box; border-radius: {{t.thR}}; background: {{r.coverBg}}; color: rgba(255,255,255,.88); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; font-weight: 800; font-size: 11px; overflow: hidden">{{r.mark}}</span>
                 <span role="cell" style="grid-area: main; min-width: 0; display: flex; flex-direction: column">
                   <a href="#" style="font-weight: 700; color: {{t.text}}; overflow-wrap: anywhere">{{r.label}}</a>
@@ -307,7 +307,7 @@ const cases = (c) => ({
 // itself only sets what the template draws.
 const planche = {
   ...cases({ bg: '#FFFFFF', panel: '#FFFFFF', border: '#111111', soft: '#111111', muted: '#111111' }),
-  text: '#111111', acc: '#111111', onAcc: '#FFFFFF', link: '#111111', warn: '#F2775A', onWarn: '#111111', del: '#B42318', nBg: '#FFFFFF', nFg: '#111111',
+  text: '#111111', acc: '#111111', onAcc: '#FFFFFF', link: '#111111', svBg: '#FFFFFF', svBar: '#111111', warn: '#F2775A', onWarn: '#111111', del: '#B42318', nBg: '#FFFFFF', nFg: '#111111',
   fb: "Delius, 'DM Sans', system-ui, sans-serif",
   cB: '3px solid #111111', cBT: '3px solid #111111', cR: '0',
   tBg: '#FFFFFF', tB: '3px solid #111111', tR: '0', rowB: '1px solid #111111',
@@ -328,7 +328,7 @@ const THEMES = {
   planche,
   gazette: {
     ...BASE,
-    bg: '#FBF3EA', text: '#2B1030', muted: '#5E3F63', line: '#D9C6CF',
+    bg: '#FBF3EA', text: '#2B1030', muted: '#5E3F63', line: '#D9C6CF', svBg: '#FCE5C6', svBar: '#C06A00',
     acc: '#2B1030', onAcc: '#FBF3EA', link: '#9A3D12', warn: '#9A3D12', onWarn: '#FBF3EA', del: '#9A3D12', nBg: '#F1E3D6', nFg: '#2B1030',
     fd: 'Fraunces, Georgia, serif', fdw: '800', fb: "'DM Sans', system-ui, sans-serif",
     cBg: 'transparent', cB: '0', cBT: '2px solid #2B1030', cR: '0', cPad: '14px 0 0',
@@ -412,7 +412,7 @@ const THEMES = {
 
 // « La couverture du jour »: the colours of the day's featured cover, on the festival's rounded forms
 // (shared/couverture-theme.js).
-THEMES.couverture = { ...THEMES.festival, ...COUVERTURE_THEME };
+THEMES.couverture = { ...THEMES.festival, ...COUVERTURE_THEME, svBg: COUVERTURE_THEME.nBg, svBar: COUVERTURE_THEME.text };
 
 // The rows of the list, in the order of the list: by sort key, the series' key standing for the
 // title of an album that has none (fonctionnel/presentation.md § Tri et navigation par initiale). Labels follow
@@ -535,11 +535,18 @@ class View extends Mockup {
     const coverOf = (a, i) => (a.cover
       ? 'hsl(' + ((i * 47 + 200) % 360) + ', 42%, 36%)'
       : 'repeating-linear-gradient(135deg, rgba(127,127,127,.42) 0 6px, rgba(127,127,127,.24) 6px 12px)');
+    // The row of the album just saved (« enregistree » setting, on the third row): a light tint of the theme and a bar on
+    // its leading edge (visuel/listes/principes-communs.md, fiche enregistrée, decision of the user, #346).
+    const savedBg = t.svBg ?? ('color-mix(in srgb, ' + t.acc + ' 22%, ' + cardBg + ')');
+    const savedBar = 'inset 5px 0 0 ' + (t.svBar ?? t.text);
     const rows = x.rows.map((a, i) => {
       // Owned editions and purchase intents are counted apart: an intent is never one of the editions.
       const [owned, intents] = a.eds;
+      const saved = this.props.enregistree && i === 2;
       return {
         ...a,
+        rowBg: saved ? savedBg : 'transparent',
+        rowBar: saved ? savedBar : 'none',
         coverBg: coverOf(a, ALBUMS.indexOf(a)),
         mark: a.cover ? a.mark : '',
         date: a.date || 'Non renseignée',
@@ -613,7 +620,8 @@ Mockup.mount(View, {
   filtres: { label: 'Filtres ouverts', editor: 'boolean', default: false },
   actions: { label: 'Actions d’une ligne', editor: 'boolean', default: false },
   dialogue: { label: 'Dialogue', editor: 'enum', options: ['aucun', 'confirmation', 'refus', 'fusion'], default: 'aucun' },
-  menuOpen: { label: 'Menu ouvert', editor: 'boolean', default: false }
+  menuOpen: { label: 'Menu ouvert', editor: 'boolean', default: false },
+  enregistree: { label: 'Fiche enregistrée', editor: 'boolean', default: false }
 });
 </script>
 </body>
