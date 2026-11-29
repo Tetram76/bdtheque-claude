@@ -1,5 +1,5 @@
-/* Hidden by app.css until blazor.web.js shows it: the error floats above the page, at its bottom, on a raised surface that
-   keeps it readable over whatever it covers. */
+/* Hidden by its attribute until blazor.web.js shows it, so no display is set here: the error floats above the page, at its
+   bottom, on a raised surface that keeps it readable over whatever it covers. */
 #blazor-error-ui {
     position: fixed;
     inset: auto var(--page-gutter) var(--page-gutter);
