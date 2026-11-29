@@ -112,7 +112,7 @@
     <value>{0:N0} recherches enregistrées</value>
   </data>
   <data name="Collection.Refusal.Lead" xml:space="preserve">
-    <value>La collection « {0} » ne peut pas être retirée : elle est encore utilisée par</value>
+    <value>La collection {0} ne peut pas être retirée : elle est encore utilisée par</value>
   </data>
   <data name="Collection.Refusal.Hint.Series.One" xml:space="preserve">
     <value>retirez la collection des valeurs de ses nouvelles éditions</value>
@@ -169,6 +169,6 @@
     <value>Collections</value>
   </data>
   <data name="Changes.Collection" xml:space="preserve">
-    <value>Collection « {0} »</value>
+    <value>Collection {0}</value>
   </data>
 </root>

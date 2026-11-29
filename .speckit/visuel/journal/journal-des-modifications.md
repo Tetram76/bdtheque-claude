@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Journal des modifications'
 description: 'Écran de consultation de tout le journal des modifications, dans l''administration : accès, recherche et filtres, entrées groupées par jour, changements d''une modification, menu d''une entrée, pagination, liste vide, smartphone.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-25T13:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T18:00:00Z }
 ---
 
 # Journal des modifications
@@ -35,7 +35,7 @@ De haut en bas :
 - **Par jour** : les entrées d'un même jour, dans le fuseau horaire du navigateur, sont réunies sous un titre qui le nomme : « Aujourd'hui, mercredi 25 novembre 2026 », « Hier, mardi 24 novembre 2026 », sinon la date entière, « Jeudi 8 octobre 2026 ».
 - **Une ligne par entrée**, dense comme une table sur grand écran :
   - l'**heure** ;
-  - le **libellé de la fiche**, tel que l'entrée l'a relevé, selon ses règles ([Libellé d'un album](../../fonctionnel/presentation/libelle-d-un-album.md), libellé complet ; [Libellé d'une édition](../../fonctionnel/presentation/libelle-d-une-edition.md), son ISBN d'un seul bloc), avec son **type de fiche** en petit dessous, pour une édition suivi de son album (« Édition de L'Iris blanc (Astérix - T. 40) ») ;
+  - le **libellé de la fiche**, tel que l'entrée l'a relevé, selon ses règles ([Libellé d'un album](../../fonctionnel/presentation/libelle-d-un-album.md), libellé complet ; [Libellé d'une édition](../../fonctionnel/presentation/libelle-d-une-edition.md), son ISBN d'un seul bloc), avec son **type de fiche** en petit dessous, pour une édition suivi de son album, cité ([Noms cités dans un message](../../fonctionnel/presentation/noms-cites-dans-un-message.md)) : « Édition de « L'Iris blanc (Astérix - T. 40) » » ;
   - l'**opération**, en étiquette, distinguée au premier coup d'œil : « Création » pleine, « Modification » en contour, « Suppression » en contour de la couleur de suppression du thème, « Reprise » en tirets ;
   - le bouton « ⋯ » de son menu (§ Menu d'une entrée).
 - **Changements d'une modification**, tous présentés, sous sa ligne, chacun sur une ligne : l'attribut, puis sa valeur avant, une flèche et sa valeur après (« Bien → Très bien ») ; un ajout, « + » et sa valeur (« + Humour ») ; un retrait, sa valeur barrée, suivie de « retiré » ; une valeur absente, le tiret d'une donnée absente ([Convivialité et efficacité](../charte-graphique/convivialite-et-efficacite.md)) ; un secret, « renouvelée, valeur non consignée », sans valeur avant ni après. Une valeur qui désigne une autre fiche la présente par son libellé.

@@ -54,7 +54,7 @@ public sealed class ParentUniverseFieldTests : BunitContext, IDisposable
             BaseAddress = new Uri("http://api"),
         }));
         Services.AddScoped<RecordSearch>();
-        Services.AddSingleton<Bdtheque.Frontend.Formatting.IsbnFormatter>().AddSingleton<Bdtheque.Frontend.Formatting.RecordLabels>();
+        Services.AddSingleton<Bdtheque.Frontend.Formatting.IsbnFormatter>().AddSingleton<Bdtheque.Frontend.Formatting.RecordLabels>().AddSingleton<Bdtheque.Frontend.Formatting.Citation>();
         JSInterop.Mode = JSRuntimeMode.Loose;
     }
 
@@ -70,7 +70,7 @@ public sealed class ParentUniverseFieldTests : BunitContext, IDisposable
         var field = Open(parent: UniverseEntry.Option(new UniverseInHierarchy(Pratt, [])));
 
         Assert.Equal("Univers Hugo Pratt", field.Find("input[role=combobox]").GetAttribute("value"));
-        Assert.Equal("Ses séries et albums sont aussi ceux de Univers Hugo Pratt.", field.Find(".field-help").TextContent.Trim());
+        Assert.Equal("Ses séries et albums sont aussi ceux de «\u00A0Univers Hugo Pratt\u00A0».", field.Find(".field-help").TextContent.Trim());
     }
 
     [Fact]
@@ -91,7 +91,7 @@ public sealed class ParentUniverseFieldTests : BunitContext, IDisposable
         var field = Open();
 
         await (await field.TypeAsync("input[role=combobox]", " Mers du Sud ", _clock)).EndAsync("The search of the text typed");
-        Assert.Equal("Créer l'univers « Mers du Sud »", field.Find(".option-list-create").TextContent.Trim());
+        Assert.Equal("Créer l'univers «\u00A0Mers du Sud\u00A0»", field.Find(".option-list-create").TextContent.Trim());
         await field.ClickAsync(".option-list-create");
 
         // The common dialog of a universe created on the spot: its name alone, the text typed.
@@ -102,7 +102,7 @@ public sealed class ParentUniverseFieldTests : BunitContext, IDisposable
 
         Assert.Empty(field.FindAll("dialog"));
         Assert.Equal("Mers du Sud", field.Find("input[role=combobox]").GetAttribute("value"));
-        Assert.Equal("Ses séries et albums sont aussi ceux de Mers du Sud.", field.Find(".field-help").TextContent.Trim());
+        Assert.Equal("Ses séries et albums sont aussi ceux de «\u00A0Mers du Sud\u00A0».", field.Find(".field-help").TextContent.Trim());
         // Created only with the universe of the panel, which cites it by its key.
         Assert.Equal("Mers du Sud", _created?.Name);
         Assert.Equal(_created!.Key, _chosen?.Id);

@@ -46,7 +46,7 @@ public sealed class AdminChangeLogTests(ApplicationHost application) : BrowserTe
         await Assertions.Expect(Rows(page).Locator(".row-entry")).ToHaveTextAsync([$"Western {_marker}", $"Polar noir {_marker}", $"Polar {_marker}"]);
         await Assertions.Expect(Rows(page).Nth(1).Locator(".log-change")).ToHaveTextAsync([$"Libellé Polar {_marker} → Polar noir {_marker}"]);
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur Polar noir {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « Polar noir {_marker}" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Historique de cette fiche" }).ClickAsync();
 
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminChangeLog, $"?record={genre.Id}"));
@@ -69,7 +69,7 @@ public sealed class AdminChangeLogTests(ApplicationHost application) : BrowserTe
 
         await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Retirer « Opération : Création »" })).ToBeVisibleAsync();
         await Assertions.Expect(Rows(page).Locator(".row-entry")).ToHaveTextAsync([$"Aventure {_marker}"]);
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur Aventure {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « Aventure {_marker}" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Modifier la fiche" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminEditGenre(genre.Id)));
     }

@@ -2,6 +2,7 @@
 @using Bdtheque.Contracts.Admin
 @using Bdtheque.Contracts.Catalog
 @inject IStringLocalizer<AuthorList> L
+@inject Citation Citation
 @inject IStringLocalizer<PossessionFilterField> Possession
 @inject ApiClient Api
 @inject DisplayFormatter Format
@@ -40,7 +41,7 @@
             switch (_query.EmptyReason)
             {
                 case EmptyListReason.Search:
-                    <EmptyList Message="@L["Empty.Text", _query.Text!]" SearchedIn="@L["Empty.SearchedIn"]">
+                    <EmptyList Message="@L["Empty.Text", Citation.Of(_query.Text!)]" SearchedIn="@L["Empty.SearchedIn"]">
                         <Actions>
                             <Button Href="@_query.WithoutSearchHref()" Label="@L["Empty.Clear"]" />
                         </Actions>

@@ -4,6 +4,7 @@
 @using Bdtheque.Contracts.Enums
 @using System.Globalization
 @inject IStringLocalizer<AdminInvalidIsbns> L
+@inject Citation Citation
 @inject ApiClient Api
 @inject RecordLabels Labels
 @inject ValueLabels Values
@@ -51,7 +52,7 @@
             switch (_query.EmptyReason)
             {
                 case EmptyListReason.Search:
-                    <EmptyList Message="@L["Empty.Text", _query.Text!]" Hint="@L["Empty.Hint"]">
+                    <EmptyList Message="@L["Empty.Text", Citation.Of(_query.Text!)]" Hint="@L["Empty.Hint"]">
                         <Actions>
                             <Button Href="@_query.WithoutSearchHref()" Label="@L["Empty.Clear"]" />
                         </Actions>
@@ -143,14 +144,14 @@
                             {
                                 @* Written at once, nothing being entered: the ISBN supposed put in place of the ISBN entered. *@
                                 <Button Type="submit" Icon="IconName.Swap" Label="@L["Correct"]" IconOnlyOnSmartphone="true"
-                                        aria-label="@L["Correct.Label", label]" form="@FormId(Correction)" name="@TargetName" value="@Target(row)" />
+                                        aria-label="@L["Correct.Label", Citation.Of(label)]" form="@FormId(Correction)" name="@TargetName" value="@Target(row)" />
                             }
                             else
                             {
                                 <Button Href="@AppPaths.AdminEditEdition(row.Album.Id, row.Edition.Id)" Icon="IconName.Edit" Label="@edit"
-                                        IconOnlyOnSmartphone="true" aria-label="@($"{edit} : {label}")" />
+                                        IconOnlyOnSmartphone="true" aria-label="@($"{edit} : {Citation.Of(label)}")" />
                             }
-                            <ActionsMenu Id="@($"isbn-actions-{row.Edition.Id:N}")" Label="@L["More", label]">
+                            <ActionsMenu Id="@($"isbn-actions-{row.Edition.Id:N}")" Label="@L["More", Citation.Of(label)]">
                                 @if (row.CorrectedIsbn is not null)
                                 {
                                     <MenuItem Href="@AppPaths.AdminEditEdition(row.Album.Id, row.Edition.Id)" Icon="IconName.Edit" Label="@edit" />

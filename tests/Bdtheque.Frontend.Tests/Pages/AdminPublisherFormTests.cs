@@ -181,7 +181,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
     {
         var page = OpenPublisher();
 
-        await page.ClickAsync("button[aria-label='Retirer Les Romans (À suivre)']");
+        await page.ClickAsync("button[aria-label='Retirer «\u00A0Les Romans (À suivre)\u00A0»']");
 
         var removed = page.FindAll(".publisher-collection")[2];
         Assert.Equal("true", removed.GetAttribute("data-removed"));
@@ -243,7 +243,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
         _api.Write = (_, _, _) => FakeAdminApi.Json(Casterman with { Version = 13 });
 
         await page.InputAsync($"#publisher-collection-{FacSimile}", "Fac-similé (rééditions)");
-        await page.ClickAsync("button[aria-label='Retirer Les Romans (À suivre)']");
+        await page.ClickAsync("button[aria-label='Retirer «\u00A0Les Romans (À suivre)\u00A0»']");
         await page.ClickAsync(".publisher-collections-add");
         await page.InputAsync(() => page.FindAll(".publisher-collection")[4].QuerySelector("input")!, "Sakka");
         await page.SubmitAsync("form");
@@ -285,7 +285,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
     [Theory]
     [InlineData("Publisher.NameRequired", "/name", "publisher-name", "Obligatoire.")]
     [InlineData("Publisher.NameAlreadyUsed", "/name", "publisher-name",
-        "« Dargaud » est déjà pris : deux noms qui ne diffèrent que par la casse ou les accents désignent le même éditeur.")]
+        "«\u00A0Dargaud\u00A0» est déjà pris : deux noms qui ne diffèrent que par la casse ou les accents désignent le même éditeur.")]
     [InlineData("Publisher.WebsiteInvalid", "/website", "publisher-website", "Une adresse web complète, commençant par https:// ou http://.")]
     public async Task BusinessError_ToCorrect_PointsToItsField(string rule, string pointer, string field, string message)
     {
@@ -333,7 +333,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
             page.Find("[role=alert]").QuerySelector("[data-error-text]")!.TextContent);
         var (clashing, renamed) = (page.FindAll("[aria-invalid=true]")[0], page.FindAll("[aria-invalid=true]")[1]);
         Assert.Equal(
-            "« écritures » est déjà pris : deux noms qui ne diffèrent que par la casse ou les accents désignent la même collection de cet éditeur.",
+            "«\u00A0écritures\u00A0» est déjà pris : deux noms qui ne diffèrent que par la casse ou les accents désignent la même collection de cet éditeur.",
             page.Find($"#{renamed.Id}-error").TextContent);
         Assert.Equal("Une autre collection prend aussi ce nom, à la casse ou aux accents près.", page.Find($"#{clashing.Id}-error").TextContent);
         // The focus goes to the field to correct, not to the one it clashes with (wwwroot/entry-form.js).
@@ -362,12 +362,12 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
         var page = OpenPublisher();
         _api.Write = (_, _, _) => CollectionInUse(Romans, new ImpactCount(EntityKind.Edition, 2), new ImpactCount(EntityKind.SavedSearch, 1));
 
-        await page.ClickAsync("button[aria-label='Retirer Les Romans (À suivre)']");
+        await page.ClickAsync("button[aria-label='Retirer «\u00A0Les Romans (À suivre)\u00A0»']");
         await page.SubmitAsync("form");
 
         var error = page.Find("[role=alert]");
         Assert.Equal(
-            "La collection « Les Romans (À suivre) » ne peut pas être retirée : elle est encore utilisée par",
+            "La collection «\u00A0Les Romans (À suivre)\u00A0» ne peut pas être retirée : elle est encore utilisée par",
             error.QuerySelector("[data-error-text]")!.TextContent);
         Assert.Equal(
             ["2 éditions : rattachez-les à une autre collection, ou supprimez-les ;", "1 recherche enregistrée : retirez la collection de ses critères."],
@@ -387,7 +387,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
         var page = OpenPublisher();
         _api.Write = (_, _, _) => CollectionInUse(Romans, new ImpactCount(kind, count));
 
-        await page.ClickAsync("button[aria-label='Retirer Les Romans (À suivre)']");
+        await page.ClickAsync("button[aria-label='Retirer «\u00A0Les Romans (À suivre)\u00A0»']");
         await page.SubmitAsync("form");
 
         Assert.Equal(line, page.Find("[data-error-impact] li").TextContent.Trim());
@@ -415,7 +415,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
         _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Functional, HttpStatusCode.Conflict);
 
         await page.InputAsync("#publisher-name", "Casterman BD");
-        await page.ClickAsync("button[aria-label='Retirer Les Romans (À suivre)']");
+        await page.ClickAsync("button[aria-label='Retirer «\u00A0Les Romans (À suivre)\u00A0»']");
         await page.ClickAsync(".publisher-collections-add");
         await page.InputAsync(() => page.FindAll(".publisher-collection")[4].QuerySelector("input")!, "Sakka");
         await page.SubmitAsync("form");
@@ -528,7 +528,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
     {
         var page = OpenPublisher();
 
-        await page.ClickAsync("button[aria-label='Retirer Les Romans (À suivre)']");
+        await page.ClickAsync("button[aria-label='Retirer «\u00A0Les Romans (À suivre)\u00A0»']");
         await page.ClickAsync(".publisher-collections-add");
 
         Assert.Equal("Nouvelle", page.FindAll(".publisher-collection")[4].QuerySelector(".tag")!.TextContent.Trim());
@@ -624,7 +624,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
         var page = await ReloadedAfterAsync(form => form.InputAsync($"#publisher-collection-{Romans}", "Les Romans"));
         _api.Write = (_, _, _) => FakeAdminApi.Json(Casterman with { Version = 13 });
 
-        await page.ClickAsync("button[aria-label='Retirer Les Romans (À suivre)']");
+        await page.ClickAsync("button[aria-label='Retirer «\u00A0Les Romans (À suivre)\u00A0»']");
 
         Assert.Empty(page.FindAll(".redo-line"));
         var written = _api.Written.Count;
@@ -637,7 +637,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
     {
         var page = await ReloadedAfterAsync(async form =>
         {
-            await form.ClickAsync("button[aria-label='Retirer Les Romans (À suivre)']");
+            await form.ClickAsync("button[aria-label='Retirer «\u00A0Les Romans (À suivre)\u00A0»']");
             await form.ClickAsync(".publisher-collections-add");
             await form.InputAsync(() => form.FindAll(".publisher-collection")[4].QuerySelector("input")!, "Sakka");
         });

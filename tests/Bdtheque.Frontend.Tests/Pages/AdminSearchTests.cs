@@ -142,18 +142,18 @@ public sealed class AdminSearchTests : BunitContext, IDisposable
         // « Modifier » alone opens the record, its entry being no link (visuel/listes/principes-communs.md).
         Assert.Equal(
             [
-                (AppPaths.AdminEditSeries(Album.SeriesId!.Value), "Modifier Astérix"),
-                (AppPaths.AdminEditAlbum(Album.Id), "Modifier Le Tour de Gaule (Astérix - T. 5)"),
-                (AppPaths.AdminEditPublisher(Edition.PublisherId), "Modifier Astéroïde"),
+                (AppPaths.AdminEditSeries(Album.SeriesId!.Value), "Modifier «\u00A0Astérix\u00A0»"),
+                (AppPaths.AdminEditAlbum(Album.Id), "Modifier «\u00A0Le Tour de Gaule (Astérix - T. 5)\u00A0»"),
+                (AppPaths.AdminEditPublisher(Edition.PublisherId), "Modifier «\u00A0Astéroïde\u00A0»"),
                 // A collection, entered with its publisher.
-                (AppPaths.AdminEditPublisher(Edition.PublisherId), "Modifier Astéroïde"),
-                (AppPaths.AdminEditEdition(Album.Id, Edition.Id), "Modifier Dargaud [1965] - ISBN 9782012101340"),
+                (AppPaths.AdminEditPublisher(Edition.PublisherId), "Modifier «\u00A0Astéroïde\u00A0»"),
+                (AppPaths.AdminEditEdition(Album.Id, Edition.Id), "Modifier «\u00A0Dargaud [1965] - ISBN 9782012101340\u00A0»"),
                 // An intent, on the page of the editions and intents of its album.
-                (AppPaths.AdminAlbumEditions(Album.Id), "Modifier Le Tour de Gaule (Astérix - T. 5) · Dargaud [1965] - ISBN 9782012101340"),
-                (AppPaths.AdminEditAuthor(AuthorId), "Modifier Astrid"),
-                (AppPaths.AdminEditGenre(GenreId), "Modifier Aventure astrale"),
-                (AppPaths.AdminEditUniverse(UniverseId), "Modifier Astres"),
-                (AppPaths.AdminSavedSearches, "Modifier Astérix à compléter"),
+                (AppPaths.AdminAlbumEditions(Album.Id), "Modifier «\u00A0Le Tour de Gaule (Astérix - T. 5) · Dargaud [1965] - ISBN 9782012101340\u00A0»"),
+                (AppPaths.AdminEditAuthor(AuthorId), "Modifier «\u00A0Astrid\u00A0»"),
+                (AppPaths.AdminEditGenre(GenreId), "Modifier «\u00A0Aventure astrale\u00A0»"),
+                (AppPaths.AdminEditUniverse(UniverseId), "Modifier «\u00A0Astres\u00A0»"),
+                (AppPaths.AdminSavedSearches, "Modifier «\u00A0Astérix à compléter\u00A0»"),
             ],
             links);
         Assert.All(Open("q=ast").FindAll(".search-hit .row-entry"), entry => Assert.Null(entry.QuerySelector("a")));

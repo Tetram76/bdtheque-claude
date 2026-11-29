@@ -100,7 +100,7 @@
     <value>Supprimer…</value>
   </data>
   <data name="Empty.Text" xml:space="preserve">
-    <value>Aucun auteur ne correspond à « {0} ».</value>
+    <value>Aucun auteur ne correspond à {0}.</value>
   </data>
   <data name="Empty.Entry" xml:space="preserve">
     <value>Aucun auteur sous cette entrée.</value>
@@ -115,7 +115,7 @@
     <value>Effacer la recherche</value>
   </data>
   <data name="Empty.Create" xml:space="preserve">
-    <value>Créer l'auteur « {0} »</value>
+    <value>Créer l'auteur {0}</value>
   </data>
   <data name="Empty.All" xml:space="preserve">
     <value>Tous les auteurs</value>
@@ -142,7 +142,7 @@
     <value>Recherchez l'autre auteur par son nom, son prénom ou son pseudonyme.</value>
   </data>
   <data name="Merge.None" xml:space="preserve">
-    <value>Aucun autre auteur ne correspond à « {0} ».</value>
+    <value>Aucun autre auteur ne correspond à {0}.</value>
   </data>
   <data name="Merge.Candidates" xml:space="preserve">
     <value>Autre auteur</value>

@@ -49,7 +49,7 @@ public sealed class AdminPublisherFormCaptureTests(AdministrationApplication app
         if (state == "edit-changed")
         {
             await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
-            await page.GetByRole(AriaRole.Button, new() { Name = "Retirer Long courrier" }).ClickAsync();
+            await page.GetByRole(AriaRole.Button, new() { Name = "Retirer « Long courrier »" }).ClickAsync();
             await Assertions.Expect(page.GetByText("Retirée à l'enregistrement")).ToBeVisibleAsync();
             await AdminPublisherFormTests.AddCollectionAsync(page, "Grand Angle");
             await page.GetByLabel("Nom de la collection").Last.BlurAsync();

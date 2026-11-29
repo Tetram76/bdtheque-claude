@@ -160,7 +160,7 @@
     <value>Nom de la fonction…</value>
   </data>
   <data name="Empty.Text" xml:space="preserve">
-    <value>Aucune fonction ne correspond à « {0} ».</value>
+    <value>Aucune fonction ne correspond à {0}.</value>
   </data>
   <data name="Empty.SearchedIn" xml:space="preserve">
     <value>le nom de la fonction</value>

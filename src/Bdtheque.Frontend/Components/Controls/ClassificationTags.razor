@@ -2,6 +2,7 @@
 @using Bdtheque.Contracts.Catalog
 @using Bdtheque.Frontend.Entries
 @inject IStringLocalizer<ClassificationTags> L
+@inject Citation Citation
 @inject ApiClient Api
 @inject AudienceRecorder Recorder
 
@@ -17,7 +18,7 @@
         }</span>
     <RecordTags Id="@($"{Id}-add-genre")" Kind="RecordKind.Genre" Items="Records.Genres" Read="@Read?.Genres" AddText="@L["Add"]"
                 AddLabel="@L["Genres.Add"]" OnAdd="AddGenreAsync" OnRemove="genre => RemoveAsync(Records.Genres, genre)"
-                OnCreate="text => _genreCreation = text" CreateLabel="@(text => L["Genres.Create", text].Value)"
+                OnCreate="text => _genreCreation = text" CreateLabel="@(text => L["Genres.Create", Citation.Of(text)].Value)"
                 ErrorOf="genre => ErrorOf(genre.Id)" />
     @if (GenresState is { } genres)
     {
@@ -32,7 +33,7 @@
         }</span>
     <RecordTags Id="@($"{Id}-add-universe")" Kind="RecordKind.Universe" Items="Records.Universes" Read="@Read?.Universes" AddText="@L["Add"]"
                 AddLabel="@L["Universes.Add"]" OnAdd="AddUniverseAsync" OnRemove="universe => RemoveAsync(Records.Universes, universe)"
-                OnCreate="text => _universeCreation = text" CreateLabel="@(text => L["Universes.Create", text].Value)"
+                OnCreate="text => _universeCreation = text" CreateLabel="@(text => L["Universes.Create", Citation.Of(text)].Value)"
                 ErrorOf="universe => ErrorOf(universe.Id)" />
     @if (UniversesState is { } universes)
     {

@@ -3,6 +3,7 @@
 @using Bdtheque.Contracts.Catalog
 @using Bdtheque.Contracts.Deletion
 @inject IStringLocalizer<AdminPurchaseIntents> L
+@inject Citation Citation
 @inject ApiClient Api
 @inject AdminRecordCounts RecordCounts
 @inject RecordLabels Labels
@@ -42,7 +43,7 @@
             switch (_query)
             {
                 case { EmptyReason: EmptyListReason.Search, Text: { } text }:
-                    <EmptyList Message="@L["Empty.Text", text]" SearchedIn="@L["Empty.SearchedIn"]">
+                    <EmptyList Message="@L["Empty.Text", Citation.Of(text)]" SearchedIn="@L["Empty.SearchedIn"]">
                         <Actions>
                             <Button Href="@ListOnly.WithoutSearchHref()" Label="@L["Empty.Clear"]" />
                         </Actions>
@@ -107,8 +108,8 @@
                         </span>
                         <span class="intent-actions" role="cell">
                             <Button Href="@AppPaths.AdminConfirmPurchase(row.Album.Id, row.Id)" Icon="IconName.Check" Label="@L["Confirm"]"
-                                    IconOnlyOnSmartphone="true" aria-label="@L["Confirm.Label", album]" title="@L["Confirm.Label", album]" />
-                            <ActionsMenu Id="@($"intent-actions-{row.Id:N}")" Label="@L["More", album]">
+                                    IconOnlyOnSmartphone="true" aria-label="@L["Confirm.Label", Citation.Of(album)]" title="@L["Confirm.Label", Citation.Of(album)]" />
+                            <ActionsMenu Id="@($"intent-actions-{row.Id:N}")" Label="@L["More", Citation.Of(album)]">
                                 <MenuItem Href="@AppPaths.AdminAlbumEditions(row.Album.Id)" Icon="PageIcons.AlbumEditions" Label="@L["Menu.Editions"]" />
                                 @if (row.IsConvertible)
                                 {

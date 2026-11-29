@@ -10,7 +10,7 @@ namespace Bdtheque.Frontend.Tests.Presentation;
 /// </summary>
 public sealed class PresentationTests : BunitContext
 {
-    public PresentationTests() => Services.AddLocalization();
+    public PresentationTests() => Services.AddLocalization().AddSingleton<Bdtheque.Frontend.Formatting.Citation>();
 
     [Fact]
     public void Block_IsASectionTitledAtItsLevel_WithItsContent()
@@ -155,7 +155,7 @@ public sealed class PresentationTests : BunitContext
 
         var removal = tag.Find(".tag a");
         Assert.Equal("/admin/albums?genre=", removal.GetAttribute("href"));
-        Assert.Equal("Retirer « Genre : Aventure »", removal.GetAttribute("aria-label"));
+        Assert.Equal("Retirer «\u00A0Genre : Aventure\u00A0»", removal.GetAttribute("aria-label"));
     }
 
     [Fact]

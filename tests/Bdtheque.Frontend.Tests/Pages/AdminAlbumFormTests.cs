@@ -132,7 +132,7 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
             string.Join(", ", role.QuerySelectorAll(".tag .tag-text").Select(tag => tag.TextContent.Trim())),
             role.QuerySelector(".record-tags")!.TextContent.Trim()));
         Assert.Equal([("Scénario", "Hergé", "HergéAjouter"), ("Dessin", "Hergé", "HergéAjouter"), ("Couleurs", "", "Ajouter")], roles);
-        Assert.Equal("Retirer Hergé (Scénario)", page.Find(".role-credits-line .tag-remove").GetAttribute("aria-label"));
+        Assert.Equal("Retirer «\u00A0Hergé\u00A0» (Scénario)", page.Find(".role-credits-line .tag-remove").GetAttribute("aria-label"));
     }
 
     [Fact]
@@ -556,7 +556,7 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         Assert.Equal((true, JsonValueKind.Null, 0), (request.Body.GetProperty("newAlbum").GetBoolean(),
             request.Body.GetProperty("previousSeriesId").ValueKind, request.Body.GetProperty("contributions").GetArrayLength()));
         Assert.Equal("Juanjo Guarnido", page.FindAll(".role-credits-line")[1].QuerySelector(".tag")!.TextContent.Trim());
-        Assert.Contains("Auteurs repris de la série Blacksad", page.Find(".notice").TextContent);
+        Assert.Contains("Auteurs repris de la série «\u00A0Blacksad\u00A0»", page.Find(".notice").TextContent);
     }
 
     [Fact]
@@ -567,7 +567,7 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
             [new SeriesAlbumContribution(new AuthorListItem(Herge, "Remi", "Georges", "Hergé"), ContributionRole.Scenarist)]));
         var page = OpenNew();
         await ChooseSeriesAsync(page, new RecordOption(SeriesId, "Tintin", null));
-        Assert.Equal("Auteurs repris de la série Tintin. Les modifier ici ne change pas ceux de la série.",
+        Assert.Equal("Auteurs repris de la série «\u00A0Tintin\u00A0». Les modifier ici ne change pas ceux de la série.",
             page.Find(".notice-text").TextContent.Trim());
 
         await page.ClickAsync(".role-credits-line .tag-remove");
@@ -689,7 +689,7 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
 
         var genres = page.FindAll(".classification-tags")[0];
         var removal = AssertInError(genres, "polar");
-        Assert.Equal("« polar » est déjà pris : deux libellés qui ne diffèrent que par la casse ou les accents désignent le même genre.",
+        Assert.Equal("«\u00A0polar\u00A0» est déjà pris : deux libellés qui ne diffèrent que par la casse ou les accents désignent le même genre.",
             page.Find($"#{removal.GetAttribute("aria-describedby")}").TextContent.Trim());
         Assert.Null(Tag(genres, "Humour").GetAttribute("data-invalid"));
     }
@@ -714,7 +714,7 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         foreach (var line in lines.Skip(1))
         {
             var removal = AssertInError(line, "Juan Diaz Canales");
-            Assert.Equal("« Juan Diaz Canales » est déjà pris : deux noms qui ne diffèrent que par la casse ou les accents désignent le même auteur.",
+            Assert.Equal("«\u00A0Juan Diaz Canales\u00A0» est déjà pris : deux noms qui ne diffèrent que par la casse ou les accents désignent le même auteur.",
                 line.QuerySelector($"#{removal.GetAttribute("aria-describedby")}")!.TextContent.Trim());
         }
     }

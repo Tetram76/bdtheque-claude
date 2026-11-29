@@ -2,6 +2,7 @@
 @using Bdtheque.Contracts.Search
 @inject RecordSearch Search
 @inject IStringLocalizer<RecordPicker> L
+@inject Citation Citation
 @inject IJSRuntime JS
 @inject TimeProvider Clock
 
@@ -20,7 +21,7 @@
     @if (Value is { } value)
     {
         @* The look of the cross of the search fields, the action being the same: resetting the field (visuel/liste-albums/controles.md). *@
-        <button type="button" class="record-picker-clear search-clear" aria-label="@L["Clear", value.Label]" @onclick="ClearAsync"><Icon Name="IconName.Close" /></button>
+        <button type="button" class="record-picker-clear search-clear" aria-label="@L["Clear", Citation.Of(value.Label)]" @onclick="ClearAsync"><Icon Name="IconName.Close" /></button>
     }
     else
     {

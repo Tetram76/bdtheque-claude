@@ -12,7 +12,8 @@ namespace Bdtheque.Frontend.Formatting;
 /// an operation, an attribute and its values. An entry keeps data only, so that it always reads the same in a same culture and
 /// under a same setting; the texts are those of <c>ChangeLogTexts.resx</c>.
 /// </summary>
-public sealed class ChangeLogTexts(IStringLocalizer<ChangeLogTexts> texts, ValueLabels values, RecordLabels labels, DisplayFormatter format)
+public sealed class ChangeLogTexts(IStringLocalizer<ChangeLogTexts> texts, ValueLabels values, RecordLabels labels, DisplayFormatter format,
+    Citation citation)
 {
     public string Of(RecordType type) => texts[$"RecordType.{type}"];
 
@@ -30,10 +31,11 @@ public sealed class ChangeLogTexts(IStringLocalizer<ChangeLogTexts> texts, Value
 
     /// <summary>
     /// The type of a record of an entry, which the line under its label gives: an edition followed by its album, the label of
-    /// an edition naming it alone (visuel/journal/journal-des-modifications.md, Entrées).
+    /// an edition naming it alone (visuel/journal/journal-des-modifications.md, Entrées), its album cited
+    /// (fonctionnel/presentation/noms-cites-dans-un-message.md).
     /// </summary>
     public string TypeOf(RecordLabel label, RecordType type, AlbumLabelFormat format) => label is EditionLabel edition
-        ? texts["EditionOf", labels.Album(edition.Album, format)]
+        ? texts["EditionOf", citation.Of(labels.Album(edition.Album, format))]
         : Of(type);
 
     /// <summary>The label of the record of an entry, an edition by itself, its album being on the line of its type.</summary>

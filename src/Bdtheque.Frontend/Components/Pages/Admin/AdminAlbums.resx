@@ -130,7 +130,7 @@
     <value>Supprimer…</value>
   </data>
   <data name="Empty.Text" xml:space="preserve">
-    <value>Aucun album ne correspond à « {0} ».</value>
+    <value>Aucun album ne correspond à {0}.</value>
   </data>
   <data name="Empty.Criteria" xml:space="preserve">
     <value>Aucun album ne correspond à ces critères.</value>
@@ -142,7 +142,7 @@
     <value>Effacer la recherche</value>
   </data>
   <data name="Empty.Create" xml:space="preserve">
-    <value>Créer l'album « {0} »</value>
+    <value>Créer l'album {0}</value>
   </data>
   <data name="Empty.ClearFilters" xml:space="preserve">
     <value>Effacer les filtres</value>
@@ -178,7 +178,7 @@
     <value>Recherchez l'autre album par son titre ou par celui de sa série.</value>
   </data>
   <data name="Merge.None" xml:space="preserve">
-    <value>Aucun autre album ne correspond à « {0} ».</value>
+    <value>Aucun autre album ne correspond à {0}.</value>
   </data>
   <data name="Merge.Candidates" xml:space="preserve">
     <value>Autre album</value>

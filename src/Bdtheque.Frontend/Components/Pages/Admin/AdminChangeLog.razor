@@ -4,6 +4,7 @@
 @using Bdtheque.Contracts.Enums
 @using System.Globalization
 @inject IStringLocalizer<AdminChangeLog> L
+@inject Citation Citation
 @inject ApiClient Api
 @inject ChangeLogTexts Texts
 @inject DisplayFormatter Format
@@ -41,7 +42,7 @@
             @switch (_query.EmptyReason)
             {
                 case EmptyListReason.Search:
-                    <EmptyList Message="@L["Empty.Text", _query.Text!]" SearchedIn="@L["Empty.SearchedIn"]">
+                    <EmptyList Message="@L["Empty.Text", Citation.Of(_query.Text!)]" SearchedIn="@L["Empty.SearchedIn"]">
                         <Actions>
                             <Button Href="@_query.WithoutSearchHref()" Label="@L["Empty.Clear"]" />
                         </Actions>
@@ -91,7 +92,7 @@
                                 @* A record deleted since, in its own history, has nowhere left to lead: no menu rather than an empty one. *@
                                 @if (entry.RecordExists || _query.RecordId is null)
                                 {
-                                    <ActionsMenu Id="@($"log-actions-{entry.Id:N}")" Label="@L["More", label]">
+                                    <ActionsMenu Id="@($"log-actions-{entry.Id:N}")" Label="@L["More", Citation.Of(label)]">
                                         @if (entry.RecordExists)
                                         {
                                             <MenuItem Href="@AppPaths.AdminEdit(entry.RecordType, entry.RecordId, entry.ParentId)" Icon="IconName.Edit" Label="@L["Menu.Edit"]" />

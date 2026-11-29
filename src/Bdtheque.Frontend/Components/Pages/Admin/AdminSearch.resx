@@ -28,7 +28,7 @@
     <value>Saisissez le titre, le nom ou l'ISBN de la fiche à modifier.</value>
   </data>
   <data name="None" xml:space="preserve">
-    <value>Aucune fiche ne correspond à « {0} ».</value>
+    <value>Aucune fiche ne correspond à {0}.</value>
   </data>
   <data name="Edit" xml:space="preserve">
     <value>Modifier</value>

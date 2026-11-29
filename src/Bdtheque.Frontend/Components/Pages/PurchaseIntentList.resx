@@ -20,7 +20,7 @@
   <data name="Count.One" xml:space="preserve"><value>1 intention</value></data>
   <data name="Count.Other" xml:space="preserve"><value>{0} intentions</value></data>
   <data name="Order" xml:space="preserve"><value>Dans l'ordre des albums</value></data>
-  <data name="Empty.Text" xml:space="preserve"><value>Aucune intention d'acquisition ne correspond à « {0} ».</value></data>
+  <data name="Empty.Text" xml:space="preserve"><value>Aucune intention d'acquisition ne correspond à {0}.</value></data>
   <data name="Empty.SearchedIn" xml:space="preserve"><value>le titre de l'album, sur celui de sa série et sur l'ISBN de l'édition visée</value></data>
   <data name="Empty.Clear" xml:space="preserve"><value>Effacer la recherche</value></data>
   <data name="Filter.Series" xml:space="preserve"><value>Série</value></data>

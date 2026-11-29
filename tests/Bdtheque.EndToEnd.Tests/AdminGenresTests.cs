@@ -94,8 +94,8 @@ public sealed class AdminGenresTests(ApplicationHost application) : BrowserTest<
         await CreateGenreAsync($"Polar {_marker}");
         var page = await OpenAsync(theme, $"{AppPaths.AdminGenres}?q={_marker}");
 
-        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier Polar {_marker}" }).ClickAsync();
-        var label = page.GetByRole(AriaRole.Textbox, new() { Name = $"Libellé de Polar {_marker}" });
+        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier « Polar {_marker}" }).ClickAsync();
+        var label = page.GetByRole(AriaRole.Textbox, new() { Name = $"Libellé de « Polar {_marker}" });
         await Assertions.Expect(label).ToBeFocusedAsync();
         await label.FillAsync($"Roman noir {_marker}");
         await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
@@ -116,7 +116,7 @@ public sealed class AdminGenresTests(ApplicationHost application) : BrowserTest<
 
         await page.Locator(".admin-change", new() { HasText = $"Western {_marker}" })
             .GetByRole(AriaRole.Link, new() { Name = "Modifier" }).ClickAsync();
-        var label = page.GetByRole(AriaRole.Textbox, new() { Name = $"Libellé de Western {_marker}" });
+        var label = page.GetByRole(AriaRole.Textbox, new() { Name = $"Libellé de « Western {_marker}" });
         await Assertions.Expect(label).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("Tab");
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" })).ToBeFocusedAsync();
@@ -164,8 +164,8 @@ public sealed class AdminGenresTests(ApplicationHost application) : BrowserTest<
         await CreateGenreAsync($"Humour {_marker}");
         var page = await OpenAsync(theme, $"{AppPaths.AdminGenres}?q={_marker}");
 
-        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier Humour {_marker}" }).ClickAsync();
-        await page.GetByRole(AriaRole.Textbox, new() { Name = $"Libellé de Humour {_marker}" }).FillAsync("Autre chose");
+        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier « Humour {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Textbox, new() { Name = $"Libellé de « Humour {_marker}" }).FillAsync("Autre chose");
         await page.GetByRole(AriaRole.Link, new() { Name = "Annuler" }).ClickAsync();
 
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminGenres, $"?q={_marker}"));
@@ -185,7 +185,7 @@ public sealed class AdminGenresTests(ApplicationHost application) : BrowserTest<
                 .EnsureSuccessStatusCode();
         }
 
-        await page.GetByRole(AriaRole.Textbox, new() { Name = $"Libellé de Disparu {_marker}" }).FillAsync($"Revenu {_marker}");
+        await page.GetByRole(AriaRole.Textbox, new() { Name = $"Libellé de « Disparu {_marker}" }).FillAsync($"Revenu {_marker}");
         await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
 
         var error = page.Locator("form.genre-row [data-error-category=functional]");
@@ -200,7 +200,7 @@ public sealed class AdminGenresTests(ApplicationHost application) : BrowserTest<
         await CreateGenreAsync($"À supprimer {_marker}");
         var page = await OpenAsync(theme, $"{AppPaths.AdminGenres}?q={_marker}");
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur À supprimer {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « À supprimer {_marker}" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Supprimer…" }).ClickAsync();
         await page.GetByRole(AriaRole.Alertdialog, new() { Name = "Supprimer ce genre ?" })
             .GetByRole(AriaRole.Button, new() { Name = "Supprimer définitivement" }).ClickAsync();

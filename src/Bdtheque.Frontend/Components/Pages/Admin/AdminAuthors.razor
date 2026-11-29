@@ -4,6 +4,7 @@
 @using Bdtheque.Contracts.Deletion
 @using Bdtheque.Contracts.Enums
 @inject IStringLocalizer<AdminAuthors> L
+@inject Citation Citation
 @inject ApiClient Api
 @inject AdminRecordCounts RecordCounts
 @inject DisplayFormatter Format
@@ -38,10 +39,10 @@
             switch (_query.EmptyReason)
             {
                 case EmptyListReason.Search:
-                    <EmptyList Message="@L["Empty.Text", _query.Text!]" SearchedIn="@L["Empty.SearchedIn"]">
+                    <EmptyList Message="@L["Empty.Text", Citation.Of(_query.Text!)]" SearchedIn="@L["Empty.SearchedIn"]">
                         <Actions>
                             <Button Href="@ListOnly.WithoutSearchHref()" Label="@L["Empty.Clear"]" />
-                            <Button Href="@NewHref" Variant="ButtonVariant.Primary" Label="@L["Empty.Create", _query.Text!]" />
+                            <Button Href="@NewHref" Variant="ButtonVariant.Primary" Label="@L["Empty.Create", Citation.Of(_query.Text!)]" />
                         </Actions>
                     </EmptyList>
                     break;
@@ -113,8 +114,8 @@
                         <span class="author-modified" role="cell"><LocalDateTime Value="row.ModifiedAt" DateOnly="true" /></span>
                         <span class="author-actions" role="cell">
                             <Button Href="@((ListOnly with { Edit = row.Id }).Href())" Icon="IconName.Edit" Label="@L["Edit"]"
-                                    IconOnlyOnSmartphone="true" aria-label="@L["Edit.Label", name]" />
-                            <ActionsMenu Id="@($"author-actions-{row.Id:N}")" Label="@L["More", name]">
+                                    IconOnlyOnSmartphone="true" aria-label="@L["Edit.Label", Citation.Of(name)]" />
+                            <ActionsMenu Id="@($"author-actions-{row.Id:N}")" Label="@L["More", Citation.Of(name)]">
                                 <MenuItem Href="@AppPaths.AuthorRecord(row.Id)" Icon="IconName.Exit" Label="@L["Menu.View"]" />
                                 <MenuItem Href="@((ListOnly with { Merge = row.Id }).Href())" Icon="IconName.Merge" Label="@L["Menu.Merge"]" />
                                 <MenuSeparator />
@@ -146,7 +147,7 @@
                              Criteria="@((ListOnly with { Merge = _dialogAuthor.Id }).Parameters())" Text="@_query.MergeText"
                              SearchLabel="@L["Merge.Search"]" Placeholder="@L["Merge.Placeholder"]" Candidates="_candidates" Suggestions="_suggestions" SuggestionsProblem="_suggestionsProblem"
                              SuggestionsLabel="@L["Merge.Suggestions"]" SuggestionsPrompt="@L["Merge.SuggestionsPrompt"]"
-                             Prompt="@L["Merge.Prompt"]" None="@L["Merge.None", _query.MergeText ?? ""]" CandidatesLabel="@L["Merge.Candidates"]"
+                             Prompt="@L["Merge.Prompt"]" None="@L["Merge.None", Citation.Of(_query.MergeText ?? "")]" CandidatesLabel="@L["Merge.Candidates"]"
                              Note="@L["Merge.Note"]" ContinueAction="@AppPaths.AdminMergeAuthors" SubjectName="author" SubjectId="_dialogAuthor.Id" />
             }
             else

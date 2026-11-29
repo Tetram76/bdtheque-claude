@@ -143,10 +143,10 @@ public sealed class AdminAlbumEditionsTests : BunitContext, IDisposable
 
         var edit = row.QuerySelector(".edition-actions a.button")!;
         Assert.Equal(
-            ("Modifier", "Modifier Casterman [1963]", AppPaths.AdminEditEdition(AlbumId, id)),
+            ("Modifier", "Modifier «\u00A0Casterman [1963]\u00A0»", AppPaths.AdminEditEdition(AlbumId, id)),
             (Text(edit), edit.GetAttribute("aria-label"), edit.GetAttribute("href")));
         // « Modifier » alone opens the record: the entry of the row is no link (visuel/liste-albums/contenu.md, Actions d'une ligne).
-        Assert.Equal(["Modifier Casterman [1963]"], row.QuerySelectorAll($"a[href='{AppPaths.AdminEditEdition(AlbumId, id)}']").Select(link => link.GetAttribute("aria-label")));
+        Assert.Equal(["Modifier «\u00A0Casterman [1963]\u00A0»"], row.QuerySelectorAll($"a[href='{AppPaths.AdminEditEdition(AlbumId, id)}']").Select(link => link.GetAttribute("aria-label")));
         Assert.Equal(
             [
                 ("Voir dans la consultation", AppPaths.Album(AlbumId)),
@@ -198,7 +198,7 @@ public sealed class AdminAlbumEditionsTests : BunitContext, IDisposable
         // the list of the intents, not here, and the menu does not repeat « Modifier » (#444).
         var edit = Assert.Single(row.QuerySelectorAll(".intent-actions a.button"));
         Assert.Equal(
-            ("Modifier", "Modifier l'intention : Casterman (Fac-similé) [2013]", AppPaths.AdminEditEdition(AlbumId, OnEdition.Edition!.Id)),
+            ("Modifier", "Modifier l'intention : « Casterman (Fac-similé) [2013] »", AppPaths.AdminEditEdition(AlbumId, OnEdition.Edition!.Id)),
             (Text(edit), Normalized(edit.GetAttribute("aria-label")!), edit.GetAttribute("href")));
         Assert.True(edit.HasAttribute("data-icon-only-on-smartphone"));
         // The album has other editions: the intent does not turn into one on the whole album, and its removal is alone in its menu.

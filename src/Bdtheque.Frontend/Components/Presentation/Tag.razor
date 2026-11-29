@@ -1,4 +1,5 @@
 @inject IStringLocalizer<Tag> L
+@inject Citation Citation
 
 @* A short mark: the membership of the collection, an active filter, an author of an album being entered… A removable tag
    leads to the page without it (e.g. the list without this filter): a link, which needs no interactivity
@@ -18,15 +19,15 @@
     }
     @if (RemoveHref is not null)
     {
-        <a class="tag-remove" href="@RemoveHref" aria-label="@L["Remove", Text]"><Icon Name="IconName.Close" /></a>
+        <a class="tag-remove" href="@RemoveHref" aria-label="@L["Remove", Citation.Of(Text)]"><Icon Name="IconName.Close" /></a>
     }
     else if (OnRestore.HasDelegate)
     {
-        <button type="button" class="tag-restore" aria-label="@L["Restore.Label", Text]" @onclick="OnRestore">@L["Restore"]</button>
+        <button type="button" class="tag-restore" aria-label="@L["Restore.Label", Citation.Of(Text)]" @onclick="OnRestore">@L["Restore"]</button>
     }
     else if (OnRemove.HasDelegate)
     {
-        <button type="button" class="tag-remove" aria-label="@(RemoveLabel ?? L["Remove", Text])" aria-describedby="@DescribedBy"
+        <button type="button" class="tag-remove" aria-label="@(RemoveLabel ?? L["Remove", Citation.Of(Text)])" aria-describedby="@DescribedBy"
                 data-error-focus="@(Invalid ? "true" : null)" @onclick="OnRemove"><Icon Name="IconName.Close" /></button>
     }
 </span>

@@ -44,7 +44,7 @@ public sealed class RecordPickerTests : BunitContext
             BaseAddress = new Uri("http://api"),
         }));
         Services.AddScoped<RecordSearch>();
-        Services.AddSingleton<Bdtheque.Frontend.Formatting.IsbnFormatter>().AddSingleton<Bdtheque.Frontend.Formatting.RecordLabels>();
+        Services.AddSingleton<Bdtheque.Frontend.Formatting.IsbnFormatter>().AddSingleton<Bdtheque.Frontend.Formatting.RecordLabels>().AddSingleton<Bdtheque.Frontend.Formatting.Citation>();
         JSInterop.Mode = JSRuntimeMode.Loose;
     }
 
@@ -67,7 +67,7 @@ public sealed class RecordPickerTests : BunitContext
         Assert.True(picker.Find($"#{input.GetAttribute("aria-controls")}").HasAttribute("hidden"));
         // In a static form, the record chosen is sent by its identifier.
         Assert.Equal(Tintin.ToString(), picker.Find("input[type=hidden][name=seriesId]").GetAttribute("value"));
-        Assert.Equal("Retirer « Tintin »", picker.Find("button.record-picker-clear").GetAttribute("aria-label"));
+        Assert.Equal("Retirer «\u00A0Tintin\u00A0»", picker.Find("button.record-picker-clear").GetAttribute("aria-label"));
     }
 
     [Fact]

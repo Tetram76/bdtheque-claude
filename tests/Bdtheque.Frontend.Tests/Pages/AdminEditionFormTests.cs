@@ -412,7 +412,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         var field = page.Find("#edition-publisher");
         Assert.Equal("true", field.GetAttribute("aria-invalid"));
         Assert.Contains(field.GetAttribute("aria-describedby")!.Split(' '),
-            id => page.Find($"#{id}").TextContent.Trim().StartsWith("« Dargaud » est déjà pris", StringComparison.Ordinal));
+            id => page.Find($"#{id}").TextContent.Trim().StartsWith("«\u00A0Dargaud\u00A0» est déjà pris", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -464,7 +464,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         var field = page.Find("#edition-collection");
         Assert.Equal("true", field.GetAttribute("aria-invalid"));
         Assert.Contains(field.GetAttribute("aria-describedby")!.Split(' '),
-            id => page.Find($"#{id}").TextContent.Trim().StartsWith("« PASTICHES » est déjà pris", StringComparison.Ordinal));
+            id => page.Find($"#{id}").TextContent.Trim().StartsWith("«\u00A0PASTICHES\u00A0» est déjà pris", StringComparison.Ordinal));
     }
 
     // Under the field, in the compact form of the single component of the errors, which the field describes itself by; its
@@ -533,7 +533,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         Assert.Equal("Nouvelle édition", page.Find("h1").TextContent.Trim());
         Assert.Equal("Nouvelle édition", page.FindAll(".breadcrumb li")[^1].TextContent.Trim());
         Assert.Empty(page.FindAll(".entry-form-dates"));
-        Assert.Equal("Pré-remplie d'après la série Tintin : éditeur, état, reliure, orientation, sens de lecture, format et couleur. "
+        Assert.Equal("Pré-remplie d'après la série «\u00A0Tintin\u00A0» : éditeur, état, reliure, orientation, sens de lecture, format et couleur. "
                      + "Ce ne sont que des propositions : chaque valeur reste modifiable.",
             page.Find(".edition-preset").TextContent.Trim());
         Assert.Equal("Créer l'édition", page.Find(".save-bar button[type=submit]").TextContent.Trim());
@@ -603,7 +603,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         Assert.Equal("Nouvelle intention d'acquisition", page.FindAll(".breadcrumb li")[^1].TextContent.Trim());
         Assert.Equal(["L'édition", "Fabrication", "Les visuels"], page.FindAll(".block-title").Select(title => title.TextContent.Trim()));
         Assert.Equal("Créer l'intention d'acquisition", page.Find(".save-bar button[type=submit]").TextContent.Trim());
-        Assert.Contains("Pré-remplie d'après la série Tintin", page.Find(".edition-preset").TextContent);
+        Assert.Contains("Pré-remplie d'après la série «\u00A0Tintin\u00A0»", page.Find(".edition-preset").TextContent);
         _api.Write = (_, _, _) => FakeAdminApi.Json(new PurchaseIntentsForm(AlbumId, [new PurchaseIntentForm(IntentId, WishedId)], 13),
             HttpStatusCode.Created);
 
@@ -675,7 +675,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
 
         Assert.Equal("Confirmer l'acquisition", page.Find("h1").TextContent.Trim());
         Assert.Equal("Les Bijoux de la Castafiore (Tintin - T. 21)", page.FindAll(".breadcrumb li")[^1].TextContent.Trim());
-        Assert.Contains("Pré-remplie d'après la série Tintin", page.Find(".edition-preset").TextContent);
+        Assert.Contains("Pré-remplie d'après la série «\u00A0Tintin\u00A0»", page.Find(".edition-preset").TextContent);
         Assert.Empty(page.FindAll(".entry-form-dates"));
         _api.Write = (_, _, _) => FakeAdminApi.Json(Owned, HttpStatusCode.Created);
 

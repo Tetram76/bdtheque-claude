@@ -3,6 +3,7 @@
 @using Bdtheque.Contracts.Catalog
 @using Bdtheque.Contracts.Deletion
 @inject IStringLocalizer<AdminUniverses> L
+@inject Citation Citation
 @inject ApiClient Api
 @inject AdminRecordCounts RecordCounts
 @inject DisplayFormatter Format
@@ -33,10 +34,10 @@
         {
             if (_query is { EmptyReason: EmptyListReason.Search, Text: { } text })
             {
-                <EmptyList Message="@L["Empty.Text", text]" SearchedIn="@L["Empty.SearchedIn"]">
+                <EmptyList Message="@L["Empty.Text", Citation.Of(text)]" SearchedIn="@L["Empty.SearchedIn"]">
                     <Actions>
                         <Button Href="@ListOnly.WithoutSearchHref()" Label="@L["Empty.Clear"]" />
-                        <Button Href="@NewHref" Variant="ButtonVariant.Primary" Label="@L["Empty.Create", text]" />
+                        <Button Href="@NewHref" Variant="ButtonVariant.Primary" Label="@L["Empty.Create", Citation.Of(text)]" />
                     </Actions>
                 </EmptyList>
             }
@@ -88,8 +89,8 @@
                         <span class="universe-modified" role="cell"><LocalDateTime Value="row.ModifiedAt" DateOnly="true" /></span>
                         <span class="universe-actions" role="cell">
                             <Button Href="@((ListOnly with { Edit = row.Id }).Href())" Icon="IconName.Edit" Label="@L["Edit"]"
-                                    IconOnlyOnSmartphone="true" aria-label="@L["Edit.Label", row.Name]" />
-                            <ActionsMenu Id="@($"universe-actions-{row.Id:N}")" Label="@L["More", row.Name]">
+                                    IconOnlyOnSmartphone="true" aria-label="@L["Edit.Label", Citation.Of(row.Name)]" />
+                            <ActionsMenu Id="@($"universe-actions-{row.Id:N}")" Label="@L["More", Citation.Of(row.Name)]">
                                 <MenuItem Href="@AppPaths.UniverseRecord(row.Id)" Icon="IconName.Exit" Label="@L["Menu.View"]" />
                                 <MenuItem Href="@((ListOnly with { Merge = row.Id }).Href())" Icon="IconName.Merge" Label="@L["Menu.Merge"]" />
                                 <MenuSeparator />
@@ -121,7 +122,7 @@
                              Criteria="@((ListOnly with { Merge = _dialogUniverse.Id }).Parameters())" Text="@_query.MergeText"
                              SearchLabel="@L["Merge.Search"]" Placeholder="@L["Merge.Placeholder"]" Candidates="_candidates" Suggestions="_suggestions" SuggestionsProblem="_suggestionsProblem"
                              SuggestionsLabel="@L["Merge.Suggestions"]" SuggestionsPrompt="@L["Merge.SuggestionsPrompt"]"
-                             Prompt="@L["Merge.Prompt"]" None="@L["Merge.None", _query.MergeText ?? ""]" CandidatesLabel="@L["Merge.Candidates"]"
+                             Prompt="@L["Merge.Prompt"]" None="@L["Merge.None", Citation.Of(_query.MergeText ?? "")]" CandidatesLabel="@L["Merge.Candidates"]"
                              Note="@L["Merge.Note"]" ContinueAction="@AppPaths.AdminMergeUniverses" SubjectName="universe"
                              SubjectId="_dialogUniverse.Id" />
             }
@@ -296,7 +297,7 @@
     // « Dans Univers Hugo Pratt · 18 albums »: what tells two universes of close names apart, their place in the hierarchy first.
     private string CandidateDetail(UniverseAdminListItem candidate) => candidate.Ancestors.Count == 0
         ? Plural("Albums", candidate.AlbumCount)
-        : $"{L["Candidate.In", string.Join(" › ", candidate.Ancestors.Select(a => a.Name))]} · {Plural("Albums", candidate.AlbumCount)}";
+        : $"{L["Candidate.In", Citation.Of(string.Join(" › ", candidate.Ancestors.Select(a => a.Name)))]} · {Plural("Albums", candidate.AlbumCount)}";
 
     private string Plural(string name, int count) => Counted(name, count) ?? L[$"{name}.Zero"];
 

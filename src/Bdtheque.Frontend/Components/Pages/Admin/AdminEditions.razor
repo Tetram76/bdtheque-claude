@@ -4,6 +4,7 @@
 @using Bdtheque.Contracts.Deletion
 @using Bdtheque.Contracts.Enums
 @inject IStringLocalizer<AdminEditions> L
+@inject Citation Citation
 @inject ApiClient Api
 @inject AdminRecordCounts RecordCounts
 @inject RecordLabels Labels
@@ -45,7 +46,7 @@
             switch (_query.EmptyReason)
             {
                 case EmptyListReason.Search:
-                    <EmptyList Message="@L["Empty.Text", _query.Text!]" Hint="@L["Empty.Hint"]">
+                    <EmptyList Message="@L["Empty.Text", Citation.Of(_query.Text!)]" Hint="@L["Empty.Hint"]">
                         <Actions>
                             <Button Href="@ListOnly.WithoutSearchHref()" Label="@L["Empty.Clear"]" />
                         </Actions>
@@ -118,13 +119,13 @@
                         <span class="edition-modified" role="cell"><LocalDateTime Value="row.ModifiedAt" DateOnly="true" /></span>
                         <span class="edition-actions" role="cell">
                             <Button Href="@AppPaths.AdminEditEdition(row.Album.Id, row.Edition.Id)" Icon="IconName.Edit" Label="@L["Edit"]"
-                                    IconOnlyOnSmartphone="true" aria-label="@L["Edit.Label", label]" />
+                                    IconOnlyOnSmartphone="true" aria-label="@L["Edit.Label", Citation.Of(label)]" />
                             @* An edition is entered from its album: its page is one click away, as from a row of the albums; on a
                                smartphone, where a third button would cut the ISBN of the label, the first item of the menu instead
                                (visuel/listes/principes-communs.md). The styles show one or the other. *@
                             <Button Href="@AppPaths.AdminAlbumEditions(row.Album.Id)" Icon="PageIcons.AlbumEditions" Label="@L["AlbumEditions"]"
-                                    IconOnly="true" aria-label="@L["AlbumEditions.Label", AlbumLabel(row.Album)]" class="edition-album-button" />
-                            <ActionsMenu Id="@($"edition-actions-{row.Edition.Id:N}")" Label="@L["More", label]">
+                                    IconOnly="true" aria-label="@L["AlbumEditions.Label", Citation.Of(AlbumLabel(row.Album))]" class="edition-album-button" />
+                            <ActionsMenu Id="@($"edition-actions-{row.Edition.Id:N}")" Label="@L["More", Citation.Of(label)]">
                                 <MenuItem Href="@AppPaths.AdminAlbumEditions(row.Album.Id)" Icon="PageIcons.AlbumEditions" Label="@L["Menu.AlbumEditions"]"
                                           class="edition-album-item" />
                                 <MenuItem Href="@AppPaths.Album(row.Album.Id)" Icon="IconName.Exit" Label="@L["Menu.View"]" />
@@ -153,7 +154,7 @@
                              Text="@_query.MergeText" SearchLabel="@L["Merge.Search"]" Placeholder="@L["Merge.Placeholder"]"
                              Candidates="_candidates" Suggestions="_suggestions" SuggestionsProblem="_suggestionsProblem"
                              SuggestionsLabel="@L["Merge.Suggestions"]" SuggestionsPrompt="@L["Merge.SuggestionsPrompt"]"
-                             Prompt="@L["Merge.Prompt"]" None="@L["Merge.None", _query.MergeText ?? ""]"
+                             Prompt="@L["Merge.Prompt"]" None="@L["Merge.None", Citation.Of(_query.MergeText ?? "")]"
                              CandidatesLabel="@L["Merge.Candidates"]" Note="@L["Merge.Note"]" ContinueAction="@AppPaths.AdminMergeEditions"
                              SubjectName="edition" SubjectId="_dialogEdition.Edition.Id" />
             }

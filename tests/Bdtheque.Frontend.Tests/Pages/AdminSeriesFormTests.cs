@@ -284,7 +284,7 @@ public sealed class AdminSeriesFormTests : BunitContext, IDisposable
         var field = page.Find("#series-publisher");
         Assert.Equal("true", field.GetAttribute("aria-invalid"));
         Assert.Contains(field.GetAttribute("aria-describedby")!.Split(' '),
-            id => page.Find($"#{id}").TextContent.Trim().StartsWith("« Dargaud » est déjà pris", StringComparison.Ordinal));
+            id => page.Find($"#{id}").TextContent.Trim().StartsWith("«\u00A0Dargaud\u00A0» est déjà pris", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -358,7 +358,7 @@ public sealed class AdminSeriesFormTests : BunitContext, IDisposable
         var field = page.Find("#series-collection");
         Assert.Equal("true", field.GetAttribute("aria-invalid"));
         Assert.Contains(field.GetAttribute("aria-describedby")!.Split(' '),
-            id => page.Find($"#{id}").TextContent.Trim().StartsWith("« ligne NOIRE » est déjà pris", StringComparison.Ordinal));
+            id => page.Find($"#{id}").TextContent.Trim().StartsWith("«\u00A0ligne NOIRE\u00A0» est déjà pris", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -585,7 +585,7 @@ public sealed class AdminSeriesFormTests : BunitContext, IDisposable
         Assert.Equal("true", tag.GetAttribute("data-invalid"));
         var removal = tag.QuerySelector(".tag-remove")!;
         Assert.Equal("true", removal.GetAttribute("data-error-focus"));
-        Assert.Equal("« Le port » est déjà pris au premier niveau : deux noms qui ne diffèrent que par la casse ou les accents désignent le même univers.",
+        Assert.Equal("«\u00A0Le port\u00A0» est déjà pris au premier niveau : deux noms qui ne diffèrent que par la casse ou les accents désignent le même univers.",
             page.Find($"#{removal.GetAttribute("aria-describedby")}").TextContent.Trim());
     }
 

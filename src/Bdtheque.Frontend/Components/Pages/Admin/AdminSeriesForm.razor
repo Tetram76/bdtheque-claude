@@ -6,6 +6,7 @@
 @using Bdtheque.Frontend.Entries
 @inject IStringLocalizer<AdminSeriesForm> L
 @inject IStringLocalizer<FieldMessages> FieldTexts
+@inject Citation Citation
 @inject IStringLocalizer<RuleMessages> RuleTexts
 @inject ApiClient Api
 @inject ValueLabels Values
@@ -99,7 +100,7 @@ else
                            Context="control">
                         <RecordPicker Id="@control.Id" Kind="RecordKind.Publisher" Value="Entry.Publisher" ValueChanged="ChoosePublisherAsync"
                                       Placeholder="@L["Publisher.Placeholder"]" OnCreate="text => _publisherCreation = text"
-                                      CreateLabel="@(text => L["Publisher.Create", text].Value)" Pending="PendingPublishers"
+                                      CreateLabel="@(text => L["Publisher.Create", Citation.Of(text)].Value)" Pending="PendingPublishers"
                                       aria-describedby="@(control.DescribedBy is { } described ? $"{described} series-publisher-help" : "series-publisher-help")"
                                       aria-invalid="@control.Invalid" />
                     </Field>
@@ -255,7 +256,7 @@ else
     // The title of the series, as typed; « <Sans titre> » while nothing is.
     private string Subject => string.IsNullOrWhiteSpace(Entry!.Title) ? L["Untitled"] : Entry.Title.Trim();
 
-    private string PageTitle => Entry is null || Entry.Id is null ? L["New"] : L["PageTitle", Subject];
+    private string PageTitle => Entry is null || Entry.Id is null ? L["New"] : L["PageTitle", Citation.Of(Subject)];
 
     private SaveBarState State => Entry!.Id is null ? SaveBarState.New : SavedState;
 
@@ -439,7 +440,7 @@ else
         }
     }
     // What to correct in each field the error of the saving designates (visuel/saisie-album/contenu.md).
-    private FieldErrors Errors => new(_saveProblem, FieldTexts, RuleTexts, Subject);
+    private FieldErrors Errors => new(_saveProblem, FieldTexts, RuleTexts, Subject, Citation);
 
     // A record added on the spot that the saving refused, designated by its tag (visuel/saisie-album/contenu.md).
     private string? AddedError(Guid key) => Errors.ForAdded(_sentRecords, key);

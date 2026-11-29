@@ -10,6 +10,7 @@
 @using Bdtheque.Frontend.Entries
 @inject IStringLocalizer<AdminEditionForm> L
 @inject IStringLocalizer<FieldMessages> FieldTexts
+@inject Citation Citation
 @inject IStringLocalizer<RuleMessages> RuleTexts
 @inject ApiClient Api
 @inject ValueLabels Values
@@ -64,7 +65,7 @@ else
                                Error="@(Errors.For("/publisherId") ?? (Entry.Publisher is { } chosen ? AddedError(chosen.Id) : null))" Context="control">
                             <RecordPicker Id="@control.Id" Kind="RecordKind.Publisher" Value="Entry.Publisher" ValueChanged="ChoosePublisherAsync"
                                           Placeholder="@L["Publisher.Placeholder"]" OnCreate="text => _publisherCreation = text"
-                                          CreateLabel="@(text => L["Publisher.Create", text].Value)" Pending="PendingPublishers"
+                                          CreateLabel="@(text => L["Publisher.Create", Citation.Of(text)].Value)" Pending="PendingPublishers"
                                           aria-describedby="@control.DescribedBy" aria-invalid="@control.Invalid" />
                         </Field>
                         @* One of the collections of the publisher, in the list of them all, which ends with the creation of a new
@@ -327,7 +328,7 @@ else
     {
         null => L["Breadcrumb.Unknown"],
         { Id: null } when Purpose is not EditionPage.Confirmation => Title,
-        _ => L["PageTitle", Title, Subject],
+        _ => L["PageTitle", Title, Citation.Of(Subject)],
     };
 
     private string SaveLabel => (Purpose, Entry!.Id, Entry.IsPurchaseIntent) switch
@@ -541,9 +542,9 @@ else
             var series = Entry.Album.SeriesTitle ?? "";
             return named.Count switch
             {
-                0 => L["Preset.Nothing", series],
-                1 => L["Preset.Series", series, named[0]],
-                _ => L["Preset.Series", series, L["Preset.Fields", string.Join(", ", named[..^1]), named[^1]]],
+                0 => L["Preset.Nothing", Citation.Of(series)],
+                1 => L["Preset.Series", Citation.Of(series), named[0]],
+                _ => L["Preset.Series", Citation.Of(series), L["Preset.Fields", string.Join(", ", named[..^1]), named[^1]]],
             };
         }
     }
@@ -781,7 +782,7 @@ else
 
     // What to correct in each field the error of the saving designates (visuel/saisie-album/contenu.md); an amount and its
     // currency, entered side by side, are a single field of the form.
-    private FieldErrors Errors => new(_saveProblem, FieldTexts, RuleTexts, Subject);
+    private FieldErrors Errors => new(_saveProblem, FieldTexts, RuleTexts, Subject, Citation);
 
     // A publisher added on the spot that the saving refused, designated by its field (visuel/saisie-album/contenu.md).
     private string? AddedError(Guid key) => Errors.ForAdded(_sentRecords, key);

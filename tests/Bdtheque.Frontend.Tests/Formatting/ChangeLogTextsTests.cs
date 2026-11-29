@@ -23,7 +23,7 @@ public sealed class ChangeLogTextsTests : IDisposable
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr-FR");
         _services = new ServiceCollection().AddLogging().AddLocalization()
-            .AddSingleton<ValueLabels>().AddSingleton<IsbnFormatter>().AddSingleton<RecordLabels>()
+            .AddSingleton<ValueLabels>().AddSingleton<IsbnFormatter>().AddSingleton<RecordLabels>().AddSingleton<Citation>()
             .AddScoped(_ => new BrowserTimeZone { Name = "Europe/Paris" }).AddScoped<DisplayFormatter>().AddScoped<ChangeLogTexts>()
             .BuildServiceProvider();
         _texts = _services.CreateScope().ServiceProvider.GetRequiredService<ChangeLogTexts>();
@@ -92,7 +92,7 @@ public sealed class ChangeLogTextsTests : IDisposable
         var album = new AlbumLabel("L'Iris blanc", "Astérix", AlbumType.Regular, false, 40, null, null);
         var edition = new EditionLabel(album, "Albert René", null, 2023, null);
 
-        Assert.Equal(("Albert René [2023]", "Édition de L'Iris blanc (Astérix - T. 40)"),
+        Assert.Equal(("Albert René [2023]", "Édition de «\u00A0L'Iris blanc (Astérix - T. 40)\u00A0»"),
             (_texts.LabelOf(edition, AlbumLabelFormat.TitleSeriesVolume), _texts.TypeOf(edition, RecordType.Edition, AlbumLabelFormat.TitleSeriesVolume)));
         Assert.Equal(("L'Iris blanc (Astérix - T. 40)", "Album"),
             (_texts.LabelOf(album, AlbumLabelFormat.TitleSeriesVolume), _texts.TypeOf(album, RecordType.Album, AlbumLabelFormat.TitleSeriesVolume)));

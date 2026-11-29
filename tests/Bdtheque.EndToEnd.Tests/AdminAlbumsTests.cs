@@ -77,7 +77,7 @@ public sealed class AdminAlbumsTests(ApplicationHost application) : BrowserTest<
         await CreateAlbumAsync($"À supprimer {_marker}");
         var page = await OpenAsync(theme, $"{AppPaths.AdminAlbums}?q={_marker}");
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur À supprimer {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « À supprimer {_marker}" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Supprimer…" }).ClickAsync();
 
         var dialog = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Supprimer cet album ?" });
@@ -94,7 +94,7 @@ public sealed class AdminAlbumsTests(ApplicationHost application) : BrowserTest<
     {
         await CreateAlbumAsync($"À garder {_marker}");
         var page = await OpenAsync(theme, $"{AppPaths.AdminAlbums}?q={_marker}");
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur À garder {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « À garder {_marker}" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Supprimer…" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Alertdialog)).ToBeVisibleAsync();
 
@@ -110,7 +110,7 @@ public sealed class AdminAlbumsTests(ApplicationHost application) : BrowserTest<
         var album = await CreateAlbumAsync($"Barracuda {_marker}");
         var other = await CreateAlbumAsync($"Barracuda bis {_marker}");
         var page = await OpenAsync(theme, $"{AppPaths.AdminAlbums}?q={_marker}");
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur Barracuda {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « Barracuda {_marker}" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Fusionner avec un autre album…" }).ClickAsync();
         var dialog = page.GetByRole(AriaRole.Dialog, new() { Name = "Fusionner deux albums" });
 

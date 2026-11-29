@@ -133,13 +133,13 @@ public sealed class AdminAlbumsTests : BunitContext, IDisposable
         var id = Bijoux.Album.Id;
 
         // « Modifier » alone opens the record: the entry of the row is no link (visuel/liste-albums/contenu.md, Actions d'une ligne).
-        Assert.Equal(["Modifier Les Bijoux de la Castafiore (Tintin - T. 21)"], row.QuerySelectorAll($"a[href='{AppPaths.AdminEditAlbum(id)}']").Select(link => link.GetAttribute("aria-label")));
+        Assert.Equal(["Modifier «\u00A0Les Bijoux de la Castafiore (Tintin - T. 21)\u00A0»"], row.QuerySelectorAll($"a[href='{AppPaths.AdminEditAlbum(id)}']").Select(link => link.GetAttribute("aria-label")));
         Assert.Equal(AppPaths.AdminAlbumEditions(id), row.QuerySelector(".album-editions a")!.GetAttribute("href"));
         // « Modifier », then « Éditions », in the row itself (visuel/liste-albums/contenu.md, Actions d'une ligne).
         Assert.Equal(
             [
-                ("Modifier Les Bijoux de la Castafiore (Tintin - T. 21)", AppPaths.AdminEditAlbum(id)),
-                ("Éditions et intentions d'acquisition de Les Bijoux de la Castafiore (Tintin - T. 21)", AppPaths.AdminAlbumEditions(id)),
+                ("Modifier «\u00A0Les Bijoux de la Castafiore (Tintin - T. 21)\u00A0»", AppPaths.AdminEditAlbum(id)),
+                ("Éditions et intentions d'acquisition de «\u00A0Les Bijoux de la Castafiore (Tintin - T. 21)\u00A0»", AppPaths.AdminAlbumEditions(id)),
             ],
             row.QuerySelectorAll(".album-actions a.button").Select(link => (link.GetAttribute("aria-label"), link.GetAttribute("href"))));
         Assert.Equal(

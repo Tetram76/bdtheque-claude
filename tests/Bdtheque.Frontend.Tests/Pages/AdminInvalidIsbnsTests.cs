@@ -125,7 +125,7 @@ public sealed class AdminInvalidIsbnsTests : BunitContext, IDisposable
         var correction = row.QuerySelector(".isbn-actions > button[type='submit']")!;
         Assert.Equal(("isbn-correction", "target", target),
             (correction.GetAttribute("form"), correction.GetAttribute("name"), correction.GetAttribute("value")));
-        Assert.Equal(("Corriger", "Corriger l'ISBN de Dargaud [2010] - ISBN 9782505008653"),
+        Assert.Equal(("Corriger", "Corriger l'ISBN de « Dargaud [2010] - ISBN 9782505008653 »"),
             (Text(correction), Normalized(correction.GetAttribute("aria-label")!)));
         Assert.Equal(
             [

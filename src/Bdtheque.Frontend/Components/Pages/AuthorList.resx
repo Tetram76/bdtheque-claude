@@ -23,7 +23,7 @@
   <data name="Count.One" xml:space="preserve"><value>1 auteur</value></data>
   <data name="Count.Other" xml:space="preserve"><value>{0} auteurs</value></data>
   <data name="Order" xml:space="preserve"><value>Triés par nom, le pseudonyme tenant lieu de nom</value></data>
-  <data name="Empty.Text" xml:space="preserve"><value>Aucun auteur ne correspond à « {0} ».</value></data>
+  <data name="Empty.Text" xml:space="preserve"><value>Aucun auteur ne correspond à {0}.</value></data>
   <data name="Empty.SearchedIn" xml:space="preserve"><value>le nom, le prénom et le pseudonyme de l'auteur</value></data>
   <data name="Empty.Clear" xml:space="preserve"><value>Effacer la recherche</value></data>
   <data name="Empty.Criteria" xml:space="preserve"><value>Aucun auteur ne correspond à ces critères.</value></data>

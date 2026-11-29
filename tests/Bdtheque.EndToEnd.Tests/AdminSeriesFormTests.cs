@@ -26,7 +26,7 @@ public sealed class AdminSeriesFormTests(ApplicationHost application) : BrowserT
         var series = await PostAsync<SeriesForm>("/admin/series", Content($"Les Schtroumpfs {_marker}"));
         var page = await OpenAsync(theme, $"{AppPaths.AdminSeries}?q={_marker}");
 
-        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier Les Schtroumpfs {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier « Les Schtroumpfs {_marker}" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminEditSeries(series.Id)));
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Modifier la série");
 

@@ -5,6 +5,7 @@
 @inject IStringLocalizer<AdminGenres> L
 @inject IStringLocalizer<GenreCreationDialog> Creation
 @inject IStringLocalizer<FieldMessages> FieldTexts
+@inject Citation Citation
 @inject IStringLocalizer<RuleMessages> Rules
 @inject ApiClient Api
 @inject AdminRecordCounts RecordCounts
@@ -40,10 +41,10 @@
             switch (_query)
             {
                 case { EmptyReason: EmptyListReason.Search, Text: { } searched }:
-                    <EmptyList Message="@L["Empty.Text", searched]" SearchedIn="@L["Empty.SearchedIn"]">
+                    <EmptyList Message="@L["Empty.Text", Citation.Of(searched)]" SearchedIn="@L["Empty.SearchedIn"]">
                         <Actions>
                             <Button Href="@ListOnly.WithoutSearchHref()" Label="@L["Empty.Clear"]" />
-                            <Button Href="@NewHref" Variant="ButtonVariant.Primary" Label="@L["Empty.Create", searched]" />
+                            <Button Href="@NewHref" Variant="ButtonVariant.Primary" Label="@L["Empty.Create", Citation.Of(searched)]" />
                         </Actions>
                     </EmptyList>
                     break;
@@ -93,8 +94,8 @@
                         @Numbers(row)
                         <span class="genre-actions" role="cell">
                             <Button Href="@((ListOnly with { Edit = row.Id }).Href())" Icon="IconName.Edit" Label="@L["Edit"]"
-                                    IconOnlyOnSmartphone="true" aria-label="@L["Edit.Label", row.Label]" />
-                            <ActionsMenu Id="@($"genre-actions-{row.Id:N}")" Label="@L["More", row.Label]">
+                                    IconOnlyOnSmartphone="true" aria-label="@L["Edit.Label", Citation.Of(row.Label)]" />
+                            <ActionsMenu Id="@($"genre-actions-{row.Id:N}")" Label="@L["More", Citation.Of(row.Label)]">
                                 <MenuItem Href="@AppPaths.AlbumsOfGenre(row.Id)" Icon="IconName.Exit" Label="@L["Menu.Works"]" />
                                 <MenuItem Href="@((ListOnly with { Merge = row.Id }).Href())" Icon="IconName.Merge" Label="@L["Menu.Merge"]" />
                                 <MenuSeparator />
@@ -143,7 +144,7 @@
                              Criteria="@((ListOnly with { Merge = _dialogGenre.Id }).Parameters())" Text="@_query.MergeText"
                              SearchLabel="@L["Merge.Search"]" Placeholder="@L["Merge.Placeholder"]" Candidates="_candidates" Suggestions="_suggestions" SuggestionsProblem="_suggestionsProblem"
                              SuggestionsLabel="@L["Merge.Suggestions"]" SuggestionsPrompt="@L["Merge.SuggestionsPrompt"]"
-                             Prompt="@L["Merge.Prompt"]" None="@L["Merge.None", _query.MergeText ?? ""]" CandidatesLabel="@L["Merge.Candidates"]"
+                             Prompt="@L["Merge.Prompt"]" None="@L["Merge.None", Citation.Of(_query.MergeText ?? "")]" CandidatesLabel="@L["Merge.Candidates"]"
                              Note="@L["Merge.Note"]" ContinueAction="@AppPaths.AdminMergeGenres" SubjectName="genre"
                              SubjectId="_dialogGenre.Id" />
             }
@@ -376,7 +377,7 @@
     // erreur métier): a label already taken has the text shared by every name unique regardless of case and accents
     // (modele-metier/genre.md), naming the genre as typed.
     private string? LabelError(ApiProblem? problem, string? label) =>
-        new FieldErrors(problem, FieldTexts, Rules, label?.Trim() ?? "").For(LabelField);
+        new FieldErrors(problem, FieldTexts, Rules, label?.Trim() ?? "", Citation).For(LabelField);
 
     private const string LabelField = "/label";
 
@@ -394,7 +395,7 @@
             <AntiforgeryToken />
             <input type="hidden" name="@VersionName" value="@EditVersion" />
             <span class="genre-main" role="cell">
-                <Field Id="genre-edit-label" Label="@L["Label.Of", row?.Label ?? EditLabel ?? ""]" LabelHidden="true" Required
+                <Field Id="genre-edit-label" Label="@L["Label.Of", Citation.Of(row?.Label ?? EditLabel ?? "")]" LabelHidden="true" Required
                        Error="@LabelError(_editProblem, EditLabel)" Context="control">
                     <input id="@control.Id" type="text" name="@LabelName" autofocus tabindex="0" aria-describedby="@control.DescribedBy"
                            aria-invalid="@control.Invalid" @bind="EditLabel" />

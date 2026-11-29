@@ -38,7 +38,7 @@ public sealed class LinkedFiltersTests : BunitContext
             BaseAddress = new Uri("http://api"),
         }));
         Services.AddScoped<RecordSearch>();
-        Services.AddSingleton<Bdtheque.Frontend.Formatting.IsbnFormatter>().AddSingleton<Bdtheque.Frontend.Formatting.RecordLabels>();
+        Services.AddSingleton<Bdtheque.Frontend.Formatting.IsbnFormatter>().AddSingleton<Bdtheque.Frontend.Formatting.RecordLabels>().AddSingleton<Bdtheque.Frontend.Formatting.Citation>();
         JSInterop.Mode = JSRuntimeMode.Loose;
     }
 

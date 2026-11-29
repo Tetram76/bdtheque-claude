@@ -4,6 +4,7 @@
 @using Bdtheque.Contracts.Deletion
 @using Bdtheque.Contracts.Enums
 @inject IStringLocalizer<AdminAlbumEditions> L
+@inject Citation Citation
 @inject ApiClient Api
 @inject RecordLabels Labels
 @inject ValueLabels Values
@@ -106,8 +107,8 @@ else if (_page is { } page)
                             <span class="edition-detail" role="cell">@EditionDetail(row)</span>
                             <span class="edition-actions" role="cell">
                                 <Button Href="@AppPaths.AdminEditEdition(Id, row.Edition.Id)" Icon="IconName.Edit" Label="@L["Edit"]"
-                                        IconOnlyOnSmartphone="true" aria-label="@L["Edit.Label", label]" />
-                                <ActionsMenu Id="@($"edition-actions-{row.Edition.Id:N}")" Label="@L["More", label]">
+                                        IconOnlyOnSmartphone="true" aria-label="@L["Edit.Label", Citation.Of(label)]" />
+                                <ActionsMenu Id="@($"edition-actions-{row.Edition.Id:N}")" Label="@L["More", Citation.Of(label)]">
                                     <MenuItem Href="@AppPaths.Album(Id)" Icon="IconName.Exit" Label="@L["View"]" />
                                     <MenuSeparator />
                                     <MenuItem Href="@AlbumEditionsQuery.ForEditionDeletion(row.Edition.Id).Href(Id)" Icon="IconName.Delete"
@@ -184,14 +185,14 @@ else if (_page is { } page)
                                 @if (row.Edition is { } edition)
                                 {
                                     <Button Href="@AppPaths.AdminEditEdition(Id, edition.Id)" Icon="IconName.Edit" Label="@L["Edit"]"
-                                            IconOnlyOnSmartphone="true" aria-label="@L["EditIntent.Label", target]" />
+                                            IconOnlyOnSmartphone="true" aria-label="@L["EditIntent.Label", Citation.Of(target)]" />
                                 }
                                 else
                                 {
                                     <Button Href="@AppPaths.AdminConvertPurchaseIntentToEdition(Id, row.Id)" Icon="IconName.Swap" Label="@L["ToEdition"]"
                                             IconOnlyOnSmartphone="true" aria-label="@L["ToEdition.Label"]" />
                                 }
-                                <ActionsMenu Id="@($"intent-actions-{row.Id:N}")" Label="@L["More.Intent", target]">
+                                <ActionsMenu Id="@($"intent-actions-{row.Id:N}")" Label="@L["More.Intent", Citation.Of(target)]">
                                     @if (row.Edition is not null && row.IsConvertible)
                                     {
                                         <MenuItem Href="@AlbumEditionsQuery.ForIntentToAlbum(row.Id).Href(Id)" Icon="IconName.Swap" Label="@L["Menu.ToAlbum"]" />

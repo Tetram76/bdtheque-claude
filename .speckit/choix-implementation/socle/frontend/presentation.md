@@ -1,13 +1,13 @@
 ---
 type: Choix d'implémentation
 title: 'Frontend : présentation'
-description: 'Énumérations nommées une fois, marque des liens qui sortent de l''application, éditeur, libellés, donnée absente, nombre d''une colonne, ISBN, nom d''un visuel, tirages, composant unique des erreurs ; à lire pour tout ce qu''un écran présente.'
+description: 'Énumérations nommées une fois, marque des liens qui sortent de l''application, éditeur, libellés, donnée absente, nombre d''une colonne, nom cité, ISBN, nom d''un visuel, tirages, composant unique des erreurs ; à lire pour tout ce qu''un écran présente.'
 applies_to:
   - 'src/Bdtheque.Frontend/Components/Presentation/**'
   - 'src/Bdtheque.Frontend/Components/Errors/**'
   - 'src/Bdtheque.Frontend/Components/Formatting/**'
   - 'src/Bdtheque.Frontend/Formatting/**'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T12:02:29Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T18:00:00Z }
 ---
 
 # Frontend : présentation
@@ -27,6 +27,8 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T12:02:29Z }
 - **Libellés des albums et des éditions construits à la présentation**, d'après leurs composantes et le format du paramétrage ([Libellé d'un album](../../../fonctionnel/presentation/libelle-d-un-album.md), [Libellé d'une édition](../../../fonctionnel/presentation/libelle-d-une-edition.md)).
   - **Nom d'un album là où sa série est évidente, écrit une fois** ([Libellé d'un album](../../../fonctionnel/presentation/libelle-d-un-album.md#série-reprise-selon-le-contexte)) : le service des libellés donne ensemble le nom de l'album, sans sa série, et le tome qui l'accompagne pour l'identifier, absent quand le nom le dit déjà ; la fiche d'un album, son reste de la série, la fiche d'une série et la bibliographie d'un auteur nomment l'album par lui, si bien que ni la série ni un second tome ne peuvent revenir dans son identification. Le cas particulier du reste de la série (colonne du tome toujours renseignée, intervalle d'une intégrale dans la colonne et non dans le nom, [Contenu](../../../visuel/fiche-album/contenu.md)) est écrit au même endroit, qui donne de même ensemble le nom et la colonne. Tout autre contexte présente le libellé complet.
     - **Alternative écartée (nom choisi par chaque composant)** : c'est ainsi que la fiche d'un album et son reste de la série nommaient un album sans titre propre avec sa série, et présentaient son tome deux fois, quand la fiche d'une série et la bibliographie le nommaient par son tome seul (contrôle de cohérence, #405).
+- **Titre ou nom cité par un service unique** ([Noms cités dans un message](../../../fonctionnel/presentation/noms-cites-dans-un-message.md)) : les ressources d'un message ne portent que sa place, et le service y met les guillemets de la culture d'affichage, séparés du nom par des espaces insécables, si bien qu'une ligne ne coupe jamais entre un guillemet et le nom. Un texte cherché que rappelle une liste vide passe par lui de même, les guillemets n'étant écrits qu'une fois.
+  - **Alternative écartée (guillemets écrits dans chaque ressource)** : c'est ainsi que les messages qui citaient déjà un nom le séparaient de ses guillemets par une espace ordinaire, où la ligne pouvait couper, et que la règle ne pouvait changer qu'en reprenant chaque ressource (#660).
 - **ISBN formaté par les plages de l'Agence internationale de l'ISBN**, que le frontend télécharge depuis le site de l'Agence (son *range message*) au démarrage puis chaque jour, et garde en mémoire : la place des tirets dépend du groupe d'enregistrement et des plages attribuées aux éditeurs, que seule l'Agence tient à jour. Un téléchargement qui échoue, ou dont le fichier n'est plus au format que l'application lit (toute règle est vérifiée, et un fichier changé est refusé en entier, jamais lu en partie), est journalisé en avertissement, garde les dernières plages obtenues, et reprend une heure plus tard, aucun échec n'interrompant l'application ; sans plages, ou pour un ISBN qu'aucune ne place, l'ISBN est présenté tel qu'enregistré. Seule la présentation change : l'ISBN saisi est conservé, et la recherche le retrouve avec ou sans tirets. Les tests, sans réseau, emploient leurs propres plages.
   - **Alternative écartée (fichier des plages versionné dans le dépôt, ou embarqué dans les images)** : l'Agence offre ce fichier à l'usage public depuis son site, mais interdit de le republier sans son autorisation écrite ; le dépôt et les images publiées le republieraient.
   - **Alternative écartée (bibliothèque de formatage, ex. le paquet NuGet `ISBN`)** : aucune n'est à la fois maintenue, largement adoptée et capable de placer les tirets ([Licences](../../../contraintes-techniques/licences.md)) ; le paquet `ISBN` ne formate pas, et n'a plus de version depuis 2024.

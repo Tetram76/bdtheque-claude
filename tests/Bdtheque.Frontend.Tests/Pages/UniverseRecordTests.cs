@@ -57,7 +57,7 @@ public sealed class UniverseRecordTests : BunitContext, IDisposable
         // Paris, an hour ahead: a modification at 23:30 universal time is of the next day.
         Services.AddScoped(_ => new BrowserTimeZone { Name = "Europe/Paris" });
         Services.AddScoped<DisplayFormatter>();
-        Services.AddSingleton<IsbnFormatter>().AddSingleton<RecordLabels>();
+        Services.AddSingleton<IsbnFormatter>().AddSingleton<RecordLabels>().AddSingleton<Citation>();
         Services.AddSingleton<ValueLabels>();
         // The field of the parent, in the panel of the universe, searches the universes.
         Services.AddScoped<RecordSearch>();

@@ -137,7 +137,7 @@ public sealed class AdminUniversesTests : BunitContext, IDisposable
 
         Assert.Equal($"{AppPaths.AdminUniverses}?q=c&edit={id}", row.QuerySelector(".universe-actions a.button")!.GetAttribute("href"));
         // « Modifier » alone opens the record: the entry of the row is no link (visuel/liste-albums/contenu.md, Actions d'une ligne).
-        Assert.Equal(["Modifier Corto Maltese"], row.QuerySelectorAll($"a[href='{AppPaths.AdminUniverses}?q=c&edit={id}']").Select(link => link.GetAttribute("aria-label")));
+        Assert.Equal(["Modifier «\u00A0Corto Maltese\u00A0»"], row.QuerySelectorAll($"a[href='{AppPaths.AdminUniverses}?q=c&edit={id}']").Select(link => link.GetAttribute("aria-label")));
         Assert.Equal(
             [
                 ("Voir dans la consultation", AppPaths.UniverseRecord(id)),
@@ -160,7 +160,7 @@ public sealed class AdminUniversesTests : BunitContext, IDisposable
         Assert.Equal("(obligatoire)", Text(panel.QuerySelector("label[for='universe-name'] .field-note")!));
         Assert.Equal("Les voyages du marin.", panel.QuerySelector("#universe-description")!.GetAttribute("value"));
         Assert.Equal("Univers Hugo Pratt", panel.QuerySelector(".record-picker input[role='combobox']")!.GetAttribute("value"));
-        Assert.Equal("Ses séries et albums sont aussi ceux de Univers Hugo Pratt.", Text(panel.QuerySelector(".field-help")!));
+        Assert.Equal("Ses séries et albums sont aussi ceux de « Univers Hugo Pratt ».", Text(panel.QuerySelector(".field-help")!));
         // The dates at the top of the panel, above its first field.
         Assert.Equal("Univers créé le 12/01/2026 10:30, modifié le 12/01/2026 10:30.", Text(panel.QuerySelector(".side-panel-body > :first-child")!));
         Assert.Equal(
@@ -454,8 +454,8 @@ public sealed class AdminUniversesTests : BunitContext, IDisposable
         Assert.Equal(
             [
                 ("Univers Hugo Pratt", "31 albums"),
-                ("Corto Maltese", "Dans Univers Hugo Pratt · 18 albums"),
-                ("Les Antilles", "Dans Univers Hugo Pratt › Corto Maltese · 4 albums"),
+                ("Corto Maltese", "Dans « Univers Hugo Pratt » · 18 albums"),
+                ("Les Antilles", "Dans « Univers Hugo Pratt › Corto Maltese » · 4 albums"),
             ],
             dialog.QuerySelectorAll(".merge-candidate").Select(c => (Text(c.QuerySelector("strong")!), Text(c.QuerySelector("strong + span")!))));
         Assert.Equal(AppPaths.AdminMergeUniverses, dialog.QuerySelector("#universe-merge-continue")!.GetAttribute("action"));

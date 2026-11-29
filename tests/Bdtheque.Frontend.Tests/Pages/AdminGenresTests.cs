@@ -94,9 +94,9 @@ public sealed class AdminGenresTests : BunitContext, IDisposable
         var id = Adventure.Id;
 
         var edit = row.QuerySelector(".genre-actions a.button")!;
-        Assert.Equal(($"{AppPaths.AdminGenres}?q=a&edit={id}", "Modifier Aventure"), (edit.GetAttribute("href"), edit.GetAttribute("aria-label")));
+        Assert.Equal(($"{AppPaths.AdminGenres}?q=a&edit={id}", "Modifier «\u00A0Aventure\u00A0»"), (edit.GetAttribute("href"), edit.GetAttribute("aria-label")));
         // « Modifier » alone opens the record: the entry of the row is no link (visuel/liste-albums/contenu.md, Actions d'une ligne).
-        Assert.Equal(["Modifier Aventure"], row.QuerySelectorAll($"a[href='{AppPaths.AdminGenres}?q=a&edit={id}']").Select(link => link.GetAttribute("aria-label")));
+        Assert.Equal(["Modifier «\u00A0Aventure\u00A0»"], row.QuerySelectorAll($"a[href='{AppPaths.AdminGenres}?q=a&edit={id}']").Select(link => link.GetAttribute("aria-label")));
         Assert.Equal(
             [
                 ("Voir ses albums dans la consultation", AppPaths.AlbumsOfGenre(id)),
@@ -123,7 +123,7 @@ public sealed class AdminGenresTests : BunitContext, IDisposable
         var form = page.Find("form.genre-row");
         Assert.Equal("Biographie", form.QuerySelector("input[type='text']")!.GetAttribute("value"));
         // The label of the field, under the head of its column, is for screen readers, with its mention.
-        Assert.Equal("Libellé de Biographie", form.QuerySelector("label")!.FirstChild!.TextContent.Trim());
+        Assert.Equal("Libellé de «\u00A0Biographie\u00A0»", form.QuerySelector("label")!.FirstChild!.TextContent.Trim());
         Assert.Equal("(obligatoire)", form.QuerySelector("label.visually-hidden .field-note")!.TextContent);
         Assert.Equal(["Enregistrer"], form.QuerySelectorAll("button[type='submit']").Select(Text));
         Assert.Equal($"{AppPaths.AdminGenres}?q=a", form.QuerySelector("a.button")!.GetAttribute("href"));

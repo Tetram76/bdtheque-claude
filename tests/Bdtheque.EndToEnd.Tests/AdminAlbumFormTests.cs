@@ -25,7 +25,7 @@ public sealed class AdminAlbumFormTests(ApplicationHost application) : BrowserTe
         var album = await CreateAlbumAsync(Content($"Le Lotus bleu {_marker}"));
         var page = await OpenAsync(theme, $"{AppPaths.AdminAlbums}?q={_marker}");
 
-        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier Le Lotus bleu {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier « Le Lotus bleu {_marker}" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminEditAlbum(album.Id)));
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Modifier l'album");
 
