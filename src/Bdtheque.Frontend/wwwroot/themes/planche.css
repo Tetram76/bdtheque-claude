@@ -70,6 +70,9 @@
     --color-modified-border: #111111;
     /* The line of what was entered before a reload, an inset ringed with ink, as a notice. */
     --color-redo: #FFFFFF;
+    /* The row of the record just saved: white paper over the tint of its block, edged in ink (#346). */
+    --color-saved-row: #FFFFFF;
+    --color-saved-row-mark: #111111;
     --color-redo-border: #111111;
     /* The seven hues of the cases, in their four-color process version. */
     --color-palette-1: #FFC93C;
