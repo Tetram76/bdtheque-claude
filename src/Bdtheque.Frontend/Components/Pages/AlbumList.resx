@@ -30,7 +30,7 @@
   <data name="Count.One" xml:space="preserve"><value>1 album</value></data>
   <data name="Count.Other" xml:space="preserve"><value>{0} albums</value></data>
   <data name="Order" xml:space="preserve"><value>Triés par titre, la série tenant lieu de titre aux albums qui n'en ont pas</value></data>
-  <data name="Empty.Text" xml:space="preserve"><value>Aucun album ne correspond à « {0} ».</value></data>
+  <data name="Empty.Text" xml:space="preserve"><value>Aucun album ne correspond à {0}.</value></data>
   <data name="Empty.SearchedIn" xml:space="preserve"><value>le titre de l'album et sur celui de sa série</value></data>
   <data name="Empty.Clear" xml:space="preserve"><value>Effacer la recherche</value></data>
   <data name="Empty.Criteria" xml:space="preserve"><value>Aucun album ne correspond à ces critères.</value></data>

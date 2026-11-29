@@ -124,8 +124,8 @@ public sealed class AdminPublishersTests : BunitContext, IDisposable
         var id = Casterman.Id;
 
         // « Modifier » alone opens the record: the entry of the row is no link (visuel/liste-albums/contenu.md, Actions d'une ligne).
-        Assert.Equal(["Modifier Casterman"], rows[0].QuerySelectorAll($"a[href='{AppPaths.AdminEditPublisher(id)}']").Select(link => link.GetAttribute("aria-label")));
-        Assert.Equal("Modifier Casterman", rows[0].QuerySelector(".publisher-actions a.button")!.GetAttribute("aria-label"));
+        Assert.Equal(["Modifier «\u00A0Casterman\u00A0»"], rows[0].QuerySelectorAll($"a[href='{AppPaths.AdminEditPublisher(id)}']").Select(link => link.GetAttribute("aria-label")));
+        Assert.Equal("Modifier «\u00A0Casterman\u00A0»", rows[0].QuerySelector(".publisher-actions a.button")!.GetAttribute("aria-label"));
         // The website, outside the application, opens beside it.
         var website = rows[0].QuerySelector(".publisher-website a")!;
         Assert.Equal(("https://www.casterman.com/", "_blank", "noopener noreferrer"),

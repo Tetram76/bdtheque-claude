@@ -94,13 +94,13 @@
     <value>Annuler</value>
   </data>
   <data name="Empty.Text" xml:space="preserve">
-    <value>Aucun genre ne correspond à « {0} ».</value>
+    <value>Aucun genre ne correspond à {0}.</value>
   </data>
   <data name="Empty.SearchedIn" xml:space="preserve">
     <value>le libellé du genre</value>
   </data>
   <data name="Empty.Create" xml:space="preserve">
-    <value>Créer le genre « {0} »</value>
+    <value>Créer le genre {0}</value>
   </data>
   <data name="Empty.Clear" xml:space="preserve">
     <value>Effacer la recherche</value>
@@ -136,7 +136,7 @@
     <value>Recherchez l'autre genre par son libellé.</value>
   </data>
   <data name="Merge.None" xml:space="preserve">
-    <value>Aucun autre genre ne correspond à « {0} ».</value>
+    <value>Aucun autre genre ne correspond à {0}.</value>
   </data>
   <data name="Merge.Candidates" xml:space="preserve">
     <value>Autre genre</value>

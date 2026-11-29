@@ -4,6 +4,7 @@
 @using Bdtheque.Contracts.Enums
 @using Bdtheque.Frontend.Components.Records
 @inject IStringLocalizer<AlbumRecord> L
+@inject Citation Citation
 @inject ApiClient Api
 @inject RecordLabels Labels
 @inject DisplayFormatter Format
@@ -36,7 +37,7 @@ else if (_album is { } album)
                of its kind. *@
             <RecordVisual Kind="RecordType.Album">
                 <div class="album-cover">
-                    <Cover VisualId="album.Cover?.VisualId" Palette="album.Cover?.Palette" Alt="@L["Cover", Heading]" Volume="true" />
+                    <Cover VisualId="album.Cover?.VisualId" Palette="album.Cover?.Palette" Alt="@L["Cover", Citation.Of(Heading)]" Volume="true" />
                 </div>
             </RecordVisual>
 

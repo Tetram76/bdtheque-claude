@@ -49,7 +49,7 @@ public sealed class SeriesRecordTests : BunitContext, IDisposable
         // Paris, an hour ahead: a modification at 23:30 universal time is of the next day.
         Services.AddScoped(_ => new BrowserTimeZone { Name = "Europe/Paris" });
         Services.AddScoped<DisplayFormatter>();
-        Services.AddSingleton<IsbnFormatter>().AddSingleton<RecordLabels>();
+        Services.AddSingleton<IsbnFormatter>().AddSingleton<RecordLabels>().AddSingleton<Citation>();
         Services.AddSingleton<ValueLabels>();
     }
 

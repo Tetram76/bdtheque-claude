@@ -37,11 +37,11 @@ public sealed class AdminSearchTests(ApplicationHost application) : BrowserTest<
         await Assertions.Expect(page.Locator(".search-hit .row-entry")).ToHaveTextAsync([$"Éditeur {_marker}", $"Auteur {_marker}", $"Genre {_marker}"]);
         await Assertions.Expect(page.GetByRole(AriaRole.Searchbox, new() { Name = "Rechercher une fiche à modifier" })).ToHaveValueAsync(_marker);
 
-        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier Éditeur {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier « Éditeur {_marker}" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminEditPublisher(publisher.Id)));
 
         await page.GoBackAsync();
-        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier Genre {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier « Genre {_marker}" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminGenres, $"?edit={genre.Id}"));
     }
 

@@ -2,6 +2,7 @@
 @using Bdtheque.Contracts.Admin
 @using Bdtheque.Contracts.Catalog
 @inject IStringLocalizer<PurchaseIntentList> L
+@inject Citation Citation
 @inject ApiClient Api
 @inject DisplayFormatter Format
 @inject AudienceRecorder Recorder
@@ -40,7 +41,7 @@
             switch (_query)
             {
                 case { EmptyReason: EmptyListReason.Search, Text: { } text }:
-                    <EmptyList Message="@L["Empty.Text", text]" SearchedIn="@L["Empty.SearchedIn"]">
+                    <EmptyList Message="@L["Empty.Text", Citation.Of(text)]" SearchedIn="@L["Empty.SearchedIn"]">
                         <Actions>
                             <Button Href="@_query.WithoutSearchHref()" Label="@L["Empty.Clear"]" />
                         </Actions>

@@ -2,6 +2,7 @@
 @using Bdtheque.Contracts.Enums
 @using Bdtheque.Frontend.Components.Lists
 @inject IStringLocalizer<Bibliography> L
+@inject Citation Citation
 @inject RecordLabels Labels
 @inject ValueLabels Values
 @inject DisplayFormatter Format
@@ -62,7 +63,7 @@
                                         <span class="entry-toggle" aria-hidden="true">
                                             <svg viewBox="0 0 24 24" focusable="false"><path d="M9 6l6 6-6 6" /></svg>
                                         </span>
-                                        <span class="visually-hidden">@L["SeriesAlbums", series.Series.Title]</span>
+                                        <span class="visually-hidden">@L["SeriesAlbums", Citation.Of(series.Series.Title)]</span>
                                     </summary>
                                     <ol>
                                         @foreach (var album in series.Albums)

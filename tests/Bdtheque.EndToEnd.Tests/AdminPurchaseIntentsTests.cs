@@ -72,7 +72,7 @@ public sealed class AdminPurchaseIntentsTests(ApplicationHost application) : Bro
             new PurchaseIntentEditionContent(publisher.Id, null, 1974, null, null, null, null, null, null, null, true), await AlbumVersionAsync(album.Id)));
         var page = await OpenAsync(theme, $"{AppPaths.AdminPurchaseIntents}?q={_marker}");
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur l'intention d'acquisition de Buddy Longway {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur l'intention d'acquisition de « Buddy Longway {_marker}" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Retirer l'intention…" }).ClickAsync();
         var dialog = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Retirer cette intention d'acquisition ?" });
         // The edition targeted is the intent itself, which is not counted in what it takes along
@@ -93,7 +93,7 @@ public sealed class AdminPurchaseIntentsTests(ApplicationHost application) : Bro
             new PurchaseIntentEditionContent(publisher.Id, null, 1974, null, null, null, null, null, null, null, true), await AlbumVersionAsync(album.Id)));
         var page = await OpenAsync(theme, $"{AppPaths.AdminPurchaseIntents}?q={_marker}");
 
-        await page.GetByRole(AriaRole.Link, new() { Name = $"Confirmer l'acquisition : Buddy Longway {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = $"Confirmer l'acquisition : « Buddy Longway {_marker}" }).ClickAsync();
         await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
         await Assertions.Expect(page.Locator("h1")).ToContainTextAsync("Confirmer l'acquisition");
         await page.GetByLabel("Mode d'acquisition").SelectOptionAsync(new SelectOptionValue { Label = "Achat" });
@@ -130,7 +130,7 @@ public sealed class AdminPurchaseIntentsTests(ApplicationHost application) : Bro
         await CreateAlbumIntentAsync(album);
         var page = await OpenAsync(theme, $"{AppPaths.AdminPurchaseIntents}?q={_marker}");
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur l'intention d'acquisition de La Mémoire de l'eau {_marker} - T. 5" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur l'intention d'acquisition de « La Mémoire de l'eau {_marker} - T. 5" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Viser plutôt une édition…" }).ClickAsync();
         await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
         await page.GetByLabel("Année d'édition").FillAsync("2012");
@@ -151,7 +151,7 @@ public sealed class AdminPurchaseIntentsTests(ApplicationHost application) : Bro
             new PurchaseIntentEditionContent(publisher.Id, null, 1974, null, null, null, null, null, null, null, true), await AlbumVersionAsync(album.Id)));
         var page = await OpenAsync(theme, $"{AppPaths.AdminPurchaseIntents}?q={_marker}");
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur l'intention d'acquisition de Buddy Longway {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur l'intention d'acquisition de « Buddy Longway {_marker}" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Viser plutôt l'album…" }).ClickAsync();
         var dialog = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Viser plutôt l'album ?" });
         await Assertions.Expect(dialog).ToContainTextAsync("l'édition visée est supprimée");

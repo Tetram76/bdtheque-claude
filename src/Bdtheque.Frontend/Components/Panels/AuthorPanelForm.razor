@@ -3,6 +3,7 @@
 @using Bdtheque.Frontend.Entries
 @inject IStringLocalizer<AuthorPanelForm> L
 @inject IStringLocalizer<FieldMessages> FieldTexts
+@inject Citation Citation
 @inject IStringLocalizer<RuleMessages> Rules
 @inject ApiClient Api
 @inject AudienceRecorder Recorder
@@ -226,7 +227,7 @@
     // The fields a refused saving designates (choix-implementation/socle/frontend/fiches-de-saisie.md, champ d'une erreur métier): a display name
     // already taken at the field it comes from (visuel/saisie-auteur/contenu.md), its text naming the author as typed.
     private FieldErrors Errors => new(
-        _problem, FieldTexts, Rules, RecordSearch.AuthorName(Entry!.LastName?.Trim(), Entry.FirstName?.Trim(), Entry.Pseudonym?.Trim()));
+        _problem, FieldTexts, Rules, RecordSearch.AuthorName(Entry!.LastName?.Trim(), Entry.FirstName?.Trim(), Entry.Pseudonym?.Trim()), Citation);
 
     // An author without last name nor pseudonym, refused at the last name, which the domain designates.
     private bool WithoutName =>

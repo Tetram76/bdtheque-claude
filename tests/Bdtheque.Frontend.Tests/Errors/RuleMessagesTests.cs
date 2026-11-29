@@ -47,7 +47,7 @@ public sealed class RuleMessagesTests
 
         Assert.EndsWith("sans tenir compte de la casse ni des accents.", rule.Value);
         Assert.False(field.ResourceNotFound, $"No text under the field for the rule {ruleCode}.");
-        Assert.Matches("^« Nom » est déjà pris( sous ce parent| au premier niveau)? : deux ", field.Value);
+        Assert.Matches("^Nom est déjà pris( sous ce parent| au premier niveau)? : deux ", field.Value);
         Assert.Contains(" qui ne diffèrent que par la casse ou les accents désignent ", field.Value);
     }
 
@@ -59,7 +59,7 @@ public sealed class RuleMessagesTests
     public void AUniverseNameAlreadyTaken_StatesTheSituationOfTheUniverse(string ruleCode, string rule, string field)
     {
         Assert.Contains($"Deux univers {rule} ", Services.GetRequiredService<IStringLocalizer<RuleMessages>>()[ruleCode].Value);
-        Assert.StartsWith($"« Nom » est déjà pris {field} : ", Services.GetRequiredService<IStringLocalizer<FieldMessages>>()[ruleCode, "Nom"].Value);
+        Assert.StartsWith($"Nom est déjà pris {field} : ", Services.GetRequiredService<IStringLocalizer<FieldMessages>>()[ruleCode, "Nom"].Value);
     }
 
     [Theory]

@@ -4,6 +4,7 @@
 @using Bdtheque.Frontend.Entries
 @inject IStringLocalizer<UniversePanelForm> L
 @inject IStringLocalizer<FieldMessages> FieldTexts
+@inject Citation Citation
 @inject IStringLocalizer<RuleMessages> Rules
 @inject ApiClient Api
 @inject AudienceRecorder Recorder
@@ -230,7 +231,7 @@
     // The fields a refused saving designates (choix-implementation/socle/frontend/fiches-de-saisie.md, champ d'une erreur métier): a name already
     // taken under the parent has the text shared by every name unique regardless of case and accents (modele-metier/univers.md),
     // naming the universe as typed.
-    private FieldErrors Errors => new(_problem, FieldTexts, Rules, Entry!.Name?.Trim() ?? "");
+    private FieldErrors Errors => new(_problem, FieldTexts, Rules, Entry!.Name?.Trim() ?? "", Citation);
 
     // The parent refused (a cycle), or the parent created on the spot that the saving refused (its name already taken at the top
     // of the hierarchy), designated on the field of the parent, which cites it by its name.

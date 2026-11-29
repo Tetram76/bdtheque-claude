@@ -24,7 +24,7 @@ public sealed class AdminAlbumEditionsTests(ApplicationHost application) : Brows
         await CreateAlbumAsync($"Le Château des étoiles {_marker}");
         var page = await OpenAsync(theme, $"{AppPaths.AdminAlbums}?q={_marker}");
 
-        await page.GetByRole(AriaRole.Link, new() { Name = $"Éditions et intentions d'acquisition de Le Château des étoiles {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = $"Éditions et intentions d'acquisition de « Le Château des étoiles {_marker}" }).ClickAsync();
 
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Éditions et intentions d'acquisition");
         await Assertions.Expect(page.Locator(".album-editions-subject")).ToHaveTextAsync($"Le Château des étoiles {_marker}");
@@ -44,7 +44,7 @@ public sealed class AdminAlbumEditionsTests(ApplicationHost application) : Brows
             album.Version));
         var page = await OpenAsync(theme, $"{AppPaths.AdminEditions}?albumId={album.Id}");
 
-        await page.GetByRole(AriaRole.Link, new() { Name = $"Éditions et intentions d'acquisition de Aldébaran {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = $"Éditions et intentions d'acquisition de « Aldébaran {_marker}" }).ClickAsync();
 
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbumEditions(album.Id)));
         await Assertions.Expect(page.Locator(".album-editions-subject")).ToHaveTextAsync($"Aldébaran {_marker}");
@@ -79,7 +79,7 @@ public sealed class AdminAlbumEditionsTests(ApplicationHost application) : Brows
             album.Version));
         var page = await OpenAsync(theme, AppPaths.AdminAlbumEditions(album.Id));
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur Casterman {_marker} [1963]" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « Casterman {_marker} [1963]" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Supprimer l'édition…" }).ClickAsync();
         var dialog = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Supprimer cette édition ?" });
         await Assertions.Expect(dialog).ToContainTextAsync("Sortie de la collection de 1 album");
@@ -100,7 +100,7 @@ public sealed class AdminAlbumEditionsTests(ApplicationHost application) : Brows
             new PurchaseIntentEditionContent(publisher.Id, null, 1980, null, null, null, null, null, null, null, true), album.Version));
         var page = await OpenAsync(theme, AppPaths.AdminAlbumEditions(album.Id));
 
-        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier l'intention : Lombard {_marker} [1980]" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier l'intention : « Lombard {_marker} [1980]" }).ClickAsync();
 
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Modifier l'intention d'acquisition");
     }
@@ -114,7 +114,7 @@ public sealed class AdminAlbumEditionsTests(ApplicationHost application) : Brows
             new PurchaseIntentEditionContent(publisher.Id, null, 1974, null, null, null, null, null, null, null, true), album.Version));
         var page = await OpenAsync(theme, AppPaths.AdminAlbumEditions(album.Id));
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur l'intention : Dupuis {_marker} [1974]" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur l'intention : « Dupuis {_marker} [1974]" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Retirer l'intention…" }).ClickAsync();
         var dialog = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Retirer cette intention d'acquisition ?" });
         // The edition targeted is the intent itself, which is not counted in what it takes along
@@ -141,12 +141,12 @@ public sealed class AdminAlbumEditionsTests(ApplicationHost application) : Brows
             new PurchaseIntentEditionContent(publisher.Id, null, 2023, null, null, null, null, null, null, null, true), owned.AlbumVersion));
         var page = await OpenAsync(theme, AppPaths.AdminAlbumEditions(album.Id));
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur Lagune {_marker} [2008]" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « Lagune {_marker} [2008]" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Supprimer l'édition…" }).ClickAsync();
         await page.GetByRole(AriaRole.Alertdialog).GetByRole(AriaRole.Button, new() { Name = "Supprimer définitivement" }).ClickAsync();
         await Assertions.Expect(page.Locator(".edition-row")).ToHaveCountAsync(0);
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur l'intention : Lagune {_marker} [2023]" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur l'intention : « Lagune {_marker} [2023]" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Retirer l'intention…" }).ClickAsync();
         var dialog = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Retirer cette intention d'acquisition ?" });
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Supprimer définitivement" }).ClickAsync();

@@ -26,7 +26,7 @@
   <data name="Count.One" xml:space="preserve"><value>1 série</value></data>
   <data name="Count.Other" xml:space="preserve"><value>{0} séries</value></data>
   <data name="Order" xml:space="preserve"><value>Triées par titre</value></data>
-  <data name="Empty.Text" xml:space="preserve"><value>Aucune série ne correspond à « {0} ».</value></data>
+  <data name="Empty.Text" xml:space="preserve"><value>Aucune série ne correspond à {0}.</value></data>
   <data name="Empty.SearchedIn" xml:space="preserve"><value>le titre de la série</value></data>
   <data name="Empty.Clear" xml:space="preserve"><value>Effacer la recherche</value></data>
   <data name="Empty.Criteria" xml:space="preserve"><value>Aucune série ne correspond à ces critères.</value></data>

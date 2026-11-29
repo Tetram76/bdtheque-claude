@@ -25,7 +25,7 @@ public sealed class AdminPublisherFormTests(ApplicationHost application) : Brows
         var publisher = await PostAsync<PublisherForm>("/admin/publishers", new PublisherContent($"Glénat {_marker}", null, []));
         var page = await OpenAsync(theme, $"{AppPaths.AdminPublishers}?q={_marker}");
 
-        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier Glénat {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier « Glénat {_marker}" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminEditPublisher(publisher.Id)));
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Modifier l'éditeur");
 
@@ -67,8 +67,8 @@ public sealed class AdminPublisherFormTests(ApplicationHost application) : Brows
         await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
 
         await page.GetByLabel("Nom de la collection").First.FillAsync("Écritures (poche)");
-        await page.GetByRole(AriaRole.Button, new() { Name = "Retirer Fac-similé" }).ClickAsync();
-        await page.GetByRole(AriaRole.Button, new() { Name = "Retirer Les Romans (À suivre)" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Retirer « Fac-similé" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Retirer « Les Romans (À suivre) »" }).ClickAsync();
         await Assertions.Expect(page.GetByText("Retirée à l'enregistrement")).ToHaveCountAsync(2);
         await page.GetByRole(AriaRole.Button, new() { Name = "Rétablir" }).Last.ClickAsync();
         await Assertions.Expect(page.GetByText("Retirée à l'enregistrement")).ToHaveCountAsync(1);
@@ -130,7 +130,7 @@ public sealed class AdminPublisherFormTests(ApplicationHost application) : Brows
         var page = await OpenAsync(theme, AppPaths.AdminEditPublisher(publisher.Id));
         await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
 
-        await page.GetByRole(AriaRole.Button, new() { Name = "Retirer Escales" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Retirer « Escales" }).ClickAsync();
         await Assertions.Expect(page.GetByText("Retirée à l'enregistrement")).ToBeVisibleAsync();
         await PostAsync<SavedSearchForm>("/admin/saved-searches", new SavedSearchContent(
             $"Éditions Escales {_marker}", EntityKind.Edition,

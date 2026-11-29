@@ -76,7 +76,7 @@
     <value>Non renseigné</value>
   </data>
   <data name="Empty.Text" xml:space="preserve">
-    <value>Aucune entrée ne correspond à « {0} ».</value>
+    <value>Aucune entrée ne correspond à {0}.</value>
   </data>
   <data name="Empty.SearchedIn" xml:space="preserve">
     <value>le libellé des fiches</value>

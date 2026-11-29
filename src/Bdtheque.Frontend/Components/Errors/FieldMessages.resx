@@ -46,7 +46,7 @@
     <value>Le premier tome est supérieur à zéro.</value>
   </data>
   <data name="Author.DisplayNameAlreadyUsed" xml:space="preserve">
-    <value>« {0} » est déjà pris : deux noms qui ne diffèrent que par la casse ou les accents désignent le même auteur.</value>
+    <value>{0} est déjà pris : deux noms qui ne diffèrent que par la casse ou les accents désignent le même auteur.</value>
   </data>
   <data name="Edition.AcquisitionAmountCurrencyTogether" xml:space="preserve">
     <value>Un montant et sa devise, ensemble.</value>
@@ -97,10 +97,10 @@
     <value>Une édition achetée n&apos;est jamais gratuite.</value>
   </data>
   <data name="Genre.LabelAlreadyUsed" xml:space="preserve">
-    <value>« {0} » est déjà pris : deux libellés qui ne diffèrent que par la casse ou les accents désignent le même genre.</value>
+    <value>{0} est déjà pris : deux libellés qui ne diffèrent que par la casse ou les accents désignent le même genre.</value>
   </data>
   <data name="Publisher.NameAlreadyUsed" xml:space="preserve">
-    <value>« {0} » est déjà pris : deux noms qui ne diffèrent que par la casse ou les accents désignent le même éditeur.</value>
+    <value>{0} est déjà pris : deux noms qui ne diffèrent que par la casse ou les accents désignent le même éditeur.</value>
   </data>
   <data name="Publisher.NameRequired" xml:space="preserve">
     <value>Obligatoire.</value>
@@ -109,7 +109,7 @@
     <value>Une adresse web complète, commençant par https:// ou http://.</value>
   </data>
   <data name="PublisherCollection.NameAlreadyUsed" xml:space="preserve">
-    <value>« {0} » est déjà pris : deux noms qui ne diffèrent que par la casse ou les accents désignent la même collection de cet éditeur.</value>
+    <value>{0} est déjà pris : deux noms qui ne diffèrent que par la casse ou les accents désignent la même collection de cet éditeur.</value>
   </data>
   <data name="PublisherCollection.NameAlreadyUsed.Related" xml:space="preserve">
     <value>Une autre collection prend aussi ce nom, à la casse ou aux accents près.</value>
@@ -121,7 +121,7 @@
     <value>Une collection de l&apos;éditeur choisi.</value>
   </data>
   <data name="SavedSearch.NameAlreadyUsed" xml:space="preserve">
-    <value>« {0} » est déjà pris : deux noms qui ne diffèrent que par la casse ou les accents désignent la même recherche enregistrée.</value>
+    <value>{0} est déjà pris : deux noms qui ne diffèrent que par la casse ou les accents désignent la même recherche enregistrée.</value>
   </data>
   <data name="Series.SortKeyRequired" xml:space="preserve">
     <value>Saisissez une clé, ou réinitialisez-la.</value>
@@ -136,10 +136,10 @@
     <value>Trop long : raccourcissez ce texte.</value>
   </data>
   <data name="Universe.NameAlreadyUsed" xml:space="preserve">
-    <value>« {0} » est déjà pris sous ce parent : deux noms qui ne diffèrent que par la casse ou les accents désignent le même univers.</value>
+    <value>{0} est déjà pris sous ce parent : deux noms qui ne diffèrent que par la casse ou les accents désignent le même univers.</value>
   </data>
   <data name="Universe.TopLevelNameAlreadyUsed" xml:space="preserve">
-    <value>« {0} » est déjà pris au premier niveau : deux noms qui ne diffèrent que par la casse ou les accents désignent le même univers.</value>
+    <value>{0} est déjà pris au premier niveau : deux noms qui ne diffèrent que par la casse ou les accents désignent le même univers.</value>
   </data>
   <data name="Related" xml:space="preserve">
     <value>Une valeur liée à celle à corriger.</value>

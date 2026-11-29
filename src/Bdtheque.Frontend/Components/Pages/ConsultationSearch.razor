@@ -4,6 +4,7 @@
 @using Bdtheque.Contracts.Enums
 @using Microsoft.AspNetCore.WebUtilities
 @inject IStringLocalizer<ConsultationSearch> L
+@inject Citation Citation
 @inject IStringLocalizer<EntityNames> Entities
 @inject ApiClient Api
 @inject RecordLabels Labels
@@ -38,7 +39,7 @@
     else if (_text is null || _groups is { Count: 0 })
     {
         <Block Title="@L["Title"]" TitleHidden="true">
-            <EmptyList Message="@(_text is null ? L["Prompt"] : L["None", _text])" SearchedIn="@L["SearchedIn"]" />
+            <EmptyList Message="@(_text is null ? L["Prompt"] : L["None", Citation.Of(_text)])" SearchedIn="@L["SearchedIn"]" />
         </Block>
     }
     else if (_groups is not null)

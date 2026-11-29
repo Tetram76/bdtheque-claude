@@ -51,7 +51,7 @@ public sealed class AuthorRecordTests : BunitContext, IDisposable
         // Paris, an hour ahead: a modification at 23:30 universal time is of the next day.
         Services.AddScoped(_ => new BrowserTimeZone { Name = "Europe/Paris" });
         Services.AddScoped<DisplayFormatter>();
-        Services.AddSingleton<IsbnFormatter>().AddSingleton<RecordLabels>();
+        Services.AddSingleton<IsbnFormatter>().AddSingleton<RecordLabels>().AddSingleton<Citation>();
         Services.AddSingleton<ValueLabels>();
         JSInterop.Mode = JSRuntimeMode.Loose;
     }
@@ -304,7 +304,7 @@ public sealed class AuthorRecordTests : BunitContext, IDisposable
         Assert.Equal("Possédé", albums[0].QuerySelector(".tag")!.TextContent.Trim());
         Assert.Empty(albums[1].QuerySelectorAll(".rating-stars"));
         // The disclosure is named after its series, for assistive technologies.
-        Assert.Equal("Albums de la série Sangre", Entries(page)[2].QuerySelector("details.entry-albums > summary")!.TextContent.Trim());
+        Assert.Equal("Albums de la série «\u00A0Sangre\u00A0»", Entries(page)[2].QuerySelector("details.entry-albums > summary")!.TextContent.Trim());
     }
 
     [Fact]

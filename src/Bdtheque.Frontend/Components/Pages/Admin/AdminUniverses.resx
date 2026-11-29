@@ -97,13 +97,13 @@
     <value>Supprimer…</value>
   </data>
   <data name="Empty.Text" xml:space="preserve">
-    <value>Aucun univers ne correspond à « {0} ».</value>
+    <value>Aucun univers ne correspond à {0}.</value>
   </data>
   <data name="Empty.SearchedIn" xml:space="preserve">
     <value>le nom de l'univers</value>
   </data>
   <data name="Empty.Create" xml:space="preserve">
-    <value>Créer l'univers « {0} »</value>
+    <value>Créer l'univers {0}</value>
   </data>
   <data name="Empty.Clear" xml:space="preserve">
     <value>Effacer la recherche</value>
@@ -133,7 +133,7 @@
     <value>Recherchez l'autre univers par son nom.</value>
   </data>
   <data name="Merge.None" xml:space="preserve">
-    <value>Aucun autre univers ne correspond à « {0} ».</value>
+    <value>Aucun autre univers ne correspond à {0}.</value>
   </data>
   <data name="Merge.Candidates" xml:space="preserve">
     <value>Autre univers</value>

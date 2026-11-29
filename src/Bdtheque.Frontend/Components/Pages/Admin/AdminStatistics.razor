@@ -2,6 +2,7 @@
 @using Bdtheque.Contracts.Audience
 @using Bdtheque.Contracts.Enums
 @inject IStringLocalizer<AdminStatistics> L
+@inject Citation Citation
 @inject ApiClient Api
 @inject AudienceFunctionNames Names
 @inject ValueLabels Values
@@ -36,7 +37,7 @@
         }
         else if (_rows is { Count: 0 } && _query.Text is { } searched)
         {
-            <EmptyList Message="@L["Empty.Text", searched]" SearchedIn="@L["Empty.SearchedIn"]">
+            <EmptyList Message="@L["Empty.Text", Citation.Of(searched)]" SearchedIn="@L["Empty.SearchedIn"]">
                 <Actions>
                     <Button Href="@_query.WithoutSearchHref()" Label="@L["Empty.Clear"]" />
                 </Actions>

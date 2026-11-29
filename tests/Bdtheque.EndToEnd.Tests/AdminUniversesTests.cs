@@ -48,7 +48,7 @@ public sealed class AdminUniversesTests(ApplicationHost application) : BrowserTe
         await ControlsPage.WaitUntilInteractiveAsync(page);
         await panel.GetByRole(AriaRole.Combobox, new() { Name = "Univers parent" }).PressSequentiallyAsync($"Hugo Pratt {_marker}");
         await page.GetByRole(AriaRole.Option, new() { Name = $"Univers Hugo Pratt {_marker}" }).ClickAsync();
-        await Assertions.Expect(panel).ToContainTextAsync($"Ses séries et albums sont aussi ceux de Univers Hugo Pratt {_marker}.");
+        await Assertions.Expect(panel).ToContainTextAsync($"Ses séries et albums sont aussi ceux de « Univers Hugo Pratt {_marker} ».");
         await panel.GetByRole(AriaRole.Button, new() { Name = "Créer l'univers" }).ClickAsync();
 
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminUniverses, criteria: $"q={_marker}"));
@@ -191,7 +191,7 @@ public sealed class AdminUniversesTests(ApplicationHost application) : BrowserTe
     {
         var universe = await CreateUniverseAsync($"Les Cités obscures {_marker}");
         var page = await OpenAsync(theme, $"{AppPaths.AdminUniverses}?q={_marker}");
-        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier Les Cités obscures {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier « Les Cités obscures {_marker}" }).ClickAsync();
         var panel = page.GetByRole(AriaRole.Dialog, new() { Name = "Modifier l'univers" });
         // Interactive once its circuit has rendered it: what is typed before would be lost.
         await PageReadiness.WaitUntilEntryPanelInteractiveAsync(page);
@@ -210,13 +210,13 @@ public sealed class AdminUniversesTests(ApplicationHost application) : BrowserTe
         await CreateUniverseAsync($"Enfant {_marker}", parent.Id);
         var page = await OpenAsync(theme, $"{AppPaths.AdminUniverses}?q={_marker}");
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur Parent {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « Parent {_marker}" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Supprimer…" }).ClickAsync();
         var refusal = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Suppression impossible" });
         await Assertions.Expect(refusal).ToContainTextAsync("1 univers : rangez-le sous un autre univers, ou supprimez-le.");
         await refusal.GetByRole(AriaRole.Link, new() { Name = "Fermer" }).ClickAsync();
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur Enfant {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « Enfant {_marker}" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Supprimer…" }).ClickAsync();
         await page.GetByRole(AriaRole.Alertdialog, new() { Name = "Supprimer cet univers ?" })
             .GetByRole(AriaRole.Button, new() { Name = "Supprimer définitivement" }).ClickAsync();

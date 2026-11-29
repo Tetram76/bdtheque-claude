@@ -6,6 +6,7 @@
 @using Bdtheque.Frontend.Entries
 @inject IStringLocalizer<AdminPublisherForm> L
 @inject IStringLocalizer<FieldMessages> FieldTexts
+@inject Citation Citation
 @inject IStringLocalizer<RuleMessages> RuleTexts
 @inject ApiClient Api
 @inject AudienceRecorder Recorder
@@ -117,7 +118,7 @@ else
                                     }
                                     else
                                     {
-                                        <button type="button" class="publisher-collection-remove" aria-label="@L["Collection.Remove", Label(collection)]"
+                                        <button type="button" class="publisher-collection-remove" aria-label="@L["Collection.Remove", Citation.Of(Label(collection))]"
                                                 title="@L["Collection.Remove.Title"]" @onclick="() => Entry.Remove(collection)">
                                             <Icon Name="IconName.Delete" />
                                         </button>
@@ -185,7 +186,7 @@ else
     // The name of the publisher, as typed; « <Sans nom> » while nothing is.
     private string Subject => string.IsNullOrWhiteSpace(Entry!.Name) ? L["Unnamed"] : Entry.Name.Trim();
 
-    private string PageTitle => Entry is null || Entry.Id is null ? L["New"] : L["PageTitle", Subject];
+    private string PageTitle => Entry is null || Entry.Id is null ? L["New"] : L["PageTitle", Citation.Of(Subject)];
 
     private SaveBarState State => Entry!.Id is null ? SaveBarState.New : SavedState;
 
@@ -334,7 +335,7 @@ else
     }
 
     // What to correct in each field the error of the saving designates (visuel/saisie-album/contenu.md).
-    private FieldErrors Errors => new(_saveProblem, FieldTexts, RuleTexts, Subject);
+    private FieldErrors Errors => new(_saveProblem, FieldTexts, RuleTexts, Subject, Citation);
 
     // The name of a collection, where the content of the last saving listed it; none for a collection added since.
     private string CollectionField(CollectionEntry collection) =>
@@ -350,7 +351,7 @@ else
     // no longer cited (visuel/saisie-editeur/contenu.md, decision of the user, #471); its lines say what blocks it.
     private string? RefusedRemoval(ApiProblem problem) =>
         problem is { RuleCode: "PublisherCollection.InUse", Record: { } id } && Entry!.Collections.FirstOrDefault(c => c.Id == id) is { } collection
-            ? L["Collection.Refusal.Lead", Label(collection)].Value
+            ? L["Collection.Refusal.Lead", Citation.Of(Label(collection))].Value
             : null;
 
     // What to do about the records of a type blocking the removal of a collection (« rattachez-les à une autre collection, ou
@@ -375,7 +376,7 @@ else
         _data.Clear();
         _data.Add(new(NameKey, L["Name"], e => e.Name, e => e.Name, (from, to) => to.Name = from.Name));
         _data.Add(new(WebsiteKey, L["Website"], e => e.Website, e => e.Website, (from, to) => to.Website = from.Website));
-        _data.AddRange(read.Collections.Where(c => c.Id is not null).Select(c => CollectionName(c.Id!.Value, L["Changes.Collection", Label(c)])));
+        _data.AddRange(read.Collections.Where(c => c.Id is not null).Select(c => CollectionName(c.Id!.Value, L["Changes.Collection", Citation.Of(Label(c))])));
         var present = read.Collections.Select(c => c.Id).OfType<Guid>().ToHashSet();
         _data.Add(new(CollectionsKey, L["Changes.Collections"], e => CollectionsChanged(e, present), e => string.Join(", ", e.Kept.Select(c => c.Name ?? "")),
             TakeCollections));

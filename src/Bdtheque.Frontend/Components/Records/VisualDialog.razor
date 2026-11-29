@@ -1,6 +1,7 @@
 @using Bdtheque.Contracts.Catalog
 @using Bdtheque.Contracts.Enums
 @inject IStringLocalizer<VisualDialog> L
+@inject Citation Citation
 @inject ValueLabels Values
 
 @* The viewer of the visuals of an edition (visuel/fiche-album/contenu.md): a modal dialog above the page, which the element that
@@ -30,7 +31,7 @@
             }
         </header>
         <div class="visual-dialog-image">
-            <img src="@VisualMediaRoutes.Display(Current.Id)" alt="@L["Alt", TypeName, EditionLabel]" />
+            <img src="@VisualMediaRoutes.Display(Current.Id)" alt="@L["Alt", TypeName, Citation.Of(EditionLabel)]" />
         </div>
         <div class="visual-dialog-bar">
             @if (Count > 1)

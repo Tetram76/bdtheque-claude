@@ -136,7 +136,7 @@
     <value>Voir l&apos;album dans la consultation</value>
   </data>
   <data name="Empty.Text" xml:space="preserve">
-    <value>Aucune édition ne correspond à « {0} ».</value>
+    <value>Aucune édition ne correspond à {0}.</value>
   </data>
   <data name="Empty.Criteria" xml:space="preserve">
     <value>Aucune édition ne correspond à ces critères.</value>

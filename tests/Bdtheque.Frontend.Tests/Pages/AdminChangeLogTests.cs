@@ -118,7 +118,7 @@ public sealed class AdminChangeLogTests : BunitContext, IDisposable
         Assert.Equal(
             [
                 ("L'Iris blanc (Astérix - T. 40)", "Album", "Modification"),
-                ("Albert René [2023]", "Édition de L'Iris blanc (Astérix - T. 40)", "Création"),
+                ("Albert René [2023]", "Édition de « L'Iris blanc (Astérix - T. 40) »", "Création"),
                 ("Western spaghetti", "Genre", "Suppression"),
                 ("Western spaghetti", "Genre", "Création"),
             ],
@@ -173,7 +173,7 @@ public sealed class AdminChangeLogTests : BunitContext, IDisposable
             [("Modifier la fiche", AppPaths.AdminEditEdition(AlbumId, EditionId)), ("Historique de cette fiche", $"{AppPaths.AdminChangeLog}?record={EditionId}")],
             MenuOf(rows[1]));
         Assert.Equal([("Historique de cette fiche", $"{AppPaths.AdminChangeLog}?record={GenreId}")], MenuOf(rows[2]));
-        Assert.Equal("Autres actions sur Western spaghetti", rows[2].QuerySelector(".actions-menu > button")!.GetAttribute("aria-label"));
+        Assert.Equal("Autres actions sur «\u00A0Western spaghetti\u00A0»", rows[2].QuerySelector(".actions-menu > button")!.GetAttribute("aria-label"));
     }
 
     [Fact]

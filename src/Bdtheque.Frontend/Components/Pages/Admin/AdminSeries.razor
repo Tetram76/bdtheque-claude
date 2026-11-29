@@ -4,6 +4,7 @@
 @using Bdtheque.Contracts.Deletion
 @using Bdtheque.Contracts.Enums
 @inject IStringLocalizer<AdminSeries> L
+@inject Citation Citation
 @inject ApiClient Api
 @inject AdminRecordCounts RecordCounts
 @inject DisplayFormatter Format
@@ -41,10 +42,10 @@
             switch (_query.EmptyReason)
             {
                 case EmptyListReason.Search:
-                    <EmptyList Message="@L["Empty.Text", _query.Text!]" SearchedIn="@L["Empty.SearchedIn"]">
+                    <EmptyList Message="@L["Empty.Text", Citation.Of(_query.Text!)]" SearchedIn="@L["Empty.SearchedIn"]">
                         <Actions>
                             <Button Href="@ListOnly.WithoutSearchHref()" Label="@L["Empty.Clear"]" />
-                            <Button Href="@AppPaths.NewWithSearched(AppPaths.AdminNewSeries, _query.Text!)" Variant="ButtonVariant.Primary" Label="@L["Empty.Create", _query.Text!]" />
+                            <Button Href="@AppPaths.NewWithSearched(AppPaths.AdminNewSeries, _query.Text!)" Variant="ButtonVariant.Primary" Label="@L["Empty.Create", Citation.Of(_query.Text!)]" />
                         </Actions>
                     </EmptyList>
                     break;
@@ -112,8 +113,8 @@
                         <span class="series-modified" role="cell"><LocalDateTime Value="row.ModifiedAt" DateOnly="true" /></span>
                         <span class="series-actions" role="cell">
                             <Button Href="@AppPaths.AdminEditSeries(row.Id)" Icon="IconName.Edit" Label="@L["Edit"]"
-                                    IconOnlyOnSmartphone="true" aria-label="@L["Edit.Label", row.Title]" />
-                            <ActionsMenu Id="@($"series-actions-{row.Id:N}")" Label="@L["More", row.Title]">
+                                    IconOnlyOnSmartphone="true" aria-label="@L["Edit.Label", Citation.Of(row.Title)]" />
+                            <ActionsMenu Id="@($"series-actions-{row.Id:N}")" Label="@L["More", Citation.Of(row.Title)]">
                                 <MenuItem Href="@AppPaths.SeriesRecord(row.Id)" Icon="IconName.Exit" Label="@L["Menu.View"]" />
                                 <MenuItem Href="@((ListOnly with { Merge = row.Id }).Href())" Icon="IconName.Merge" Label="@L["Menu.Merge"]" />
                                 <MenuSeparator />
@@ -139,7 +140,7 @@
                              Criteria="@((ListOnly with { Merge = _dialogSeries.Id }).Parameters())" Text="@_query.MergeText"
                              SearchLabel="@L["Merge.Search"]" Placeholder="@L["Merge.Placeholder"]" Candidates="_candidates" Suggestions="_suggestions" SuggestionsProblem="_suggestionsProblem"
                              SuggestionsLabel="@L["Merge.Suggestions"]" SuggestionsPrompt="@L["Merge.SuggestionsPrompt"]"
-                             Prompt="@L["Merge.Prompt"]" None="@L["Merge.None", _query.MergeText ?? ""]" CandidatesLabel="@L["Merge.Candidates"]"
+                             Prompt="@L["Merge.Prompt"]" None="@L["Merge.None", Citation.Of(_query.MergeText ?? "")]" CandidatesLabel="@L["Merge.Candidates"]"
                              Note="@L["Merge.Note"]" ContinueAction="@AppPaths.AdminMergeSeries" SubjectName="series" SubjectId="_dialogSeries.Id" />
             }
             else

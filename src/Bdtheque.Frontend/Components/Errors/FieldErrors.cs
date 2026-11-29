@@ -3,6 +3,7 @@ using Bdtheque.Contracts.Admin;
 using Bdtheque.Currencies;
 using Bdtheque.Frontend.Api;
 using Bdtheque.Frontend.Components.Controls;
+using Bdtheque.Frontend.Formatting;
 using Microsoft.Extensions.Localization;
 
 namespace Bdtheque.Frontend.Components.Errors;
@@ -17,8 +18,9 @@ namespace Bdtheque.Frontend.Components.Errors;
 /// <param name="texts">The texts under the fields, by rule code.</param>
 /// <param name="rules">The texts of the rules, which the error above the form gives.</param>
 /// <param name="subject">The subject of the form, which a text may name (e.g. the name of the publisher as typed).</param>
+/// <param name="citation">The quotation marks around a name a text cites (fonctionnel/presentation/noms-cites-dans-un-message.md).</param>
 public sealed class FieldErrors(
-    ApiProblem? problem, IStringLocalizer<FieldMessages> texts, IStringLocalizer<RuleMessages> rules, string subject)
+    ApiProblem? problem, IStringLocalizer<FieldMessages> texts, IStringLocalizer<RuleMessages> rules, string subject, Citation citation)
 {
     /// <summary>
     /// What to correct in the control that enters <paramref name="fields"/> of the content (e.g. <c>/title</c>, or a pair of
@@ -28,14 +30,14 @@ public sealed class FieldErrors(
     /// A field whose value the one to correct clashes with (<see cref="IsRelated"/>) gets a text of its own, which does not
     /// present it as the one to correct.
     /// </remarks>
-    public string? For(params string[] fields) => Text(field => fields.Contains(field), subject);
+    public string? For(params string[] fields) => Text(field => fields.Contains(field), citation.Of(subject));
 
     /// <summary>
     /// What to correct in the control that enters <paramref name="fields"/> of a line of a list entered with the form (a
     /// collection of a publisher), the text citing that line by <paramref name="name"/>, as typed, rather than by the subject
     /// of the form: when two lines are bordered, the name cited says which one to correct (decision of the user, #464).
     /// </summary>
-    public string? ForNamed(string name, params string[] fields) => Text(field => fields.Contains(field), name);
+    public string? ForNamed(string name, params string[] fields) => Text(field => fields.Contains(field), citation.Of(name));
 
     /// <summary>
     /// What to correct in the control that enters an amount and its currency (<paramref name="fields"/>), the text citing the
@@ -52,7 +54,7 @@ public sealed class FieldErrors(
     /// none of them, or if that saving did not send it.
     /// </summary>
     public string? ForAdded(NewRecords? sent, Guid key) => Added(sent, key) is var (path, name)
-        ? Text(field => field.StartsWith($"{path}/", StringComparison.Ordinal), name)
+        ? Text(field => field.StartsWith($"{path}/", StringComparison.Ordinal), citation.Of(name))
         : null;
 
     // Where the content enters the records added on the spot (choix-implementation/ecritures/erreurs-metier-fonctionnelles-et-techniques.md).

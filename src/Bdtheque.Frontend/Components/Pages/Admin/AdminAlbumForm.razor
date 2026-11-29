@@ -7,6 +7,7 @@
 @using Bdtheque.Frontend.Entries
 @inject IStringLocalizer<AdminAlbumForm> L
 @inject IStringLocalizer<FieldMessages> FieldTexts
+@inject Citation Citation
 @inject IStringLocalizer<RuleMessages> RuleTexts
 @inject ApiClient Api
 @inject RecordLabels Labels
@@ -44,7 +45,7 @@ else
                        Error="@(Entry.Series is { } chosen ? AddedError(chosen.Id) : null)" Context="control">
                     <RecordPicker Id="@control.Id" Kind="RecordKind.Series" Value="Entry.Series" ValueChanged="ChooseSeriesAsync"
                                   Placeholder="@L["Series.Placeholder"]" OnCreate="text => _seriesCreation = text"
-                                  CreateLabel="@(text => L["Series.Create", text].Value)" Pending="PendingSeries"
+                                  CreateLabel="@(text => L["Series.Create", Citation.Of(text)].Value)" Pending="PendingSeries"
                                   aria-describedby="@control.DescribedBy" aria-invalid="@control.Invalid" />
                 </Field>
                 <Field Id="album-title" Label="@L["Title"]" Required="@(Entry.Series is null)" State="@DatumState("title")"
@@ -105,7 +106,7 @@ else
             <div class="album-fields">
                 @if (_authorsCopiedFrom is { } series)
                 {
-                    <Notice Icon="IconName.Copy">@L["Authors.Copied", series]</Notice>
+                    <Notice Icon="IconName.Copy">@L["Authors.Copied", Citation.Of(series)]</Notice>
                 }
                 <RoleCredits Id="album" Records="Entry.Cited" Read="ReadCited" StateOf="DatumState" ErrorOf="AddedError" Help="@L["Authors.Help"]" AuthorCreated="AudienceFunctions.AdminAlbumAuthorCreated"
                              OnChange="AuthorsChanged" />
@@ -205,7 +206,7 @@ else
         Entry.IsOmnibus ? AlbumType.Omnibus : AlbumType.Regular, Entry.IsSpecialIssue, Entry.VolumeNumber,
         Entry.IsOmnibus ? Entry.StartVolumeNumber : null, Entry.IsOmnibus ? Entry.EndVolumeNumber : null), Format);
 
-    private string PageTitle => Entry is null || Entry.Id is null ? L["New"] : L["PageTitle", Label];
+    private string PageTitle => Entry is null || Entry.Id is null ? L["New"] : L["PageTitle", Citation.Of(Label)];
 
     private SaveBarState State => Entry!.Id is null ? SaveBarState.New : SavedState;
 
@@ -417,7 +418,7 @@ else
         }
     }
     // What to correct in each field the error of the saving designates (visuel/saisie-album/contenu.md).
-    private FieldErrors Errors => new(_saveProblem, FieldTexts, RuleTexts, Label);
+    private FieldErrors Errors => new(_saveProblem, FieldTexts, RuleTexts, Label, Citation);
 
     // A record added on the spot that the saving refused, designated by its tag (visuel/saisie-album/contenu.md).
     private string? AddedError(Guid key) => Errors.ForAdded(_sentRecords, key);

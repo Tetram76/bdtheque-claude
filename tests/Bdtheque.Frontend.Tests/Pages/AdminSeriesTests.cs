@@ -149,8 +149,8 @@ public sealed class AdminSeriesTests : BunitContext, IDisposable
         var id = Barracuda.Id;
 
         // « Modifier » alone opens the record: the entry of the row is no link (visuel/liste-albums/contenu.md, Actions d'une ligne).
-        Assert.Equal(["Modifier Barracuda"], row.QuerySelectorAll($"a[href='{AppPaths.AdminEditSeries(id)}']").Select(link => link.GetAttribute("aria-label")));
-        Assert.Equal("Modifier Barracuda", row.QuerySelector(".series-actions a.button")!.GetAttribute("aria-label"));
+        Assert.Equal(["Modifier «\u00A0Barracuda\u00A0»"], row.QuerySelectorAll($"a[href='{AppPaths.AdminEditSeries(id)}']").Select(link => link.GetAttribute("aria-label")));
+        Assert.Equal("Modifier «\u00A0Barracuda\u00A0»", row.QuerySelector(".series-actions a.button")!.GetAttribute("aria-label"));
         Assert.Equal(
             [
                 ("Voir dans la consultation", AppPaths.SeriesRecord(id)),

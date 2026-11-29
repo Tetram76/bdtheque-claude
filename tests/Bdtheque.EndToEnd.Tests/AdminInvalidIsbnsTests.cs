@@ -40,7 +40,7 @@ public sealed class AdminInvalidIsbnsTests(ApplicationHost application) : Browse
         var page = await OpenAsync(theme, $"{AppPaths.AdminInvalidIsbns}?publisherId={publisher.Id}");
         await Assertions.Expect(Rows(page).Locator(".isbn-corrected .isbn-value")).ToHaveTextAsync(["978-2-505-00865-1"]);
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Corriger l'ISBN de Dargaud {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Corriger l'ISBN de « Dargaud {_marker}" }).ClickAsync();
 
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminInvalidIsbns, $"?publisherId={publisher.Id}"));
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Aucune édition ne correspond à ces critères.");
@@ -58,7 +58,7 @@ public sealed class AdminInvalidIsbnsTests(ApplicationHost application) : Browse
         var page = await OpenAsync(theme, $"{AppPaths.AdminInvalidIsbns}?publisherId={publisher.Id}");
         await AcceptAsync(album, edition);
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Corriger l'ISBN de Dargaud {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Corriger l'ISBN de « Dargaud {_marker}" }).ClickAsync();
 
         await Assertions.Expect(page.Locator("main [role=alert][data-error-category=functional]")).ToBeVisibleAsync();
         Assert.Equal("978-2-505-00865-3", (await ReadEditionAsync(album, edition)).Content.Isbn);
@@ -71,7 +71,7 @@ public sealed class AdminInvalidIsbnsTests(ApplicationHost application) : Browse
         await CreateEditionAsync(await CreateAlbumAsync($"De cape et de crocs {_marker}"), publisher, "978-2-7560-1234-0");
         var page = await OpenAsync(theme, $"{AppPaths.AdminInvalidIsbns}?publisherId={publisher.Id}");
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur Delcourt {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « Delcourt {_marker}" }).ClickAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Accepter l'erreur" }).ClickAsync();
 
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Aucune édition ne correspond à ces critères.");
@@ -80,7 +80,7 @@ public sealed class AdminInvalidIsbnsTests(ApplicationHost application) : Browse
         await Assertions.Expect(Rows(page).Locator(".isbn-state")).ToHaveTextAsync(["Acceptée"]);
         await Assertions.Expect(page.Locator(".list-summary")).ToContainTextAsync("1 édition dont 1 acceptée");
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur Delcourt {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « Delcourt {_marker}" }).ClickAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Ne plus accepter l'erreur" }).ClickAsync();
 
         await Assertions.Expect(Rows(page).Locator(".isbn-state")).ToHaveTextAsync(["À corriger"]);
@@ -118,7 +118,7 @@ public sealed class AdminInvalidIsbnsTests(ApplicationHost application) : Browse
         var page = await OpenAsync(theme, $"{AppPaths.AdminInvalidIsbns}?publisherId={publisher.Id}");
 
         await Assertions.Expect(Rows(page).Locator(".isbn-acquisition")).ToHaveTextAsync(["Intention"]);
-        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier l'intention : Dupuis {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier l'intention : « Dupuis {_marker}" }).ClickAsync();
 
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminEditEdition(album.Id, edition)));
     }

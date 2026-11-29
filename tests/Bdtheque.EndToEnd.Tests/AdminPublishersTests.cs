@@ -68,7 +68,7 @@ public sealed class AdminPublishersTests(ApplicationHost application) : BrowserT
         await CreatePublisherAsync($"Dargaud {_marker}", "https://www.dargaud.example/");
         var page = await OpenAsync(theme, $"{AppPaths.AdminPublishers}?q={_marker}");
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur Dargaud {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « Dargaud {_marker}" }).ClickAsync();
         var website = page.GetByRole(AriaRole.Link, new() { Name = "Ouvrir le site web" });
 
         await Assertions.Expect(website).ToHaveAttributeAsync("href", "https://www.dargaud.example/");
@@ -110,7 +110,7 @@ public sealed class AdminPublishersTests(ApplicationHost application) : BrowserT
             $"/admin/publishers/{publisher.Id}/collections", new CreatePublisherCollectionRequest("Signé", publisher.Version));
         var page = await OpenAsync(theme, $"{AppPaths.AdminPublishers}?q={_marker}");
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur À supprimer {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « À supprimer {_marker}" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Supprimer…" }).ClickAsync();
         var dialog = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Supprimer cet éditeur ?" });
         await Assertions.Expect(dialog).ToContainTextAsync("1 collection");
@@ -132,7 +132,7 @@ public sealed class AdminPublishersTests(ApplicationHost application) : BrowserT
             album.Version));
         var page = await OpenAsync(theme, $"{AppPaths.AdminPublishers}?q={_marker}");
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur Avec une édition {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « Avec une édition {_marker}" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Supprimer…" }).ClickAsync();
 
         var dialog = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Suppression impossible" });
@@ -147,7 +147,7 @@ public sealed class AdminPublishersTests(ApplicationHost application) : BrowserT
         var publisher = await CreatePublisherAsync($"Dupuis {_marker}");
         var other = await CreatePublisherAsync($"Dupuis bis {_marker}");
         var page = await OpenAsync(theme, $"{AppPaths.AdminPublishers}?q={_marker}");
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur Dupuis {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « Dupuis {_marker}" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Fusionner avec un autre éditeur…" }).ClickAsync();
         var dialog = page.GetByRole(AriaRole.Dialog, new() { Name = "Fusionner deux éditeurs" });
 

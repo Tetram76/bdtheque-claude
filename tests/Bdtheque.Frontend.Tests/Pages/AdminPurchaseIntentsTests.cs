@@ -175,7 +175,7 @@ public sealed class AdminPurchaseIntentsTests : BunitContext, IDisposable
             rows[0].QuerySelectorAll($"a[href='{AppPaths.AdminAlbumEditions(Blacksad.Id)}']").Select(Text));
         var confirm = rows[0].QuerySelector(".intent-actions a.button")!;
         Assert.Equal(
-            ("Confirmer", "Confirmer l'acquisition : Blacksad - INT. [1 à 5]", AppPaths.AdminConfirmPurchase(Blacksad.Id, id)),
+            ("Confirmer", "Confirmer l'acquisition : « Blacksad - INT. [1 à 5] »", AppPaths.AdminConfirmPurchase(Blacksad.Id, id)),
             (Text(confirm), Normalized(confirm.GetAttribute("aria-label")!), confirm.GetAttribute("href")));
         // The text alone would read as confirming the intent: its full name is told on hover too (#534).
         Assert.Equal(confirm.GetAttribute("aria-label"), confirm.GetAttribute("title"));

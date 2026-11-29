@@ -120,7 +120,7 @@ public sealed class AdminEditionsTests(ApplicationHost application) : BrowserTes
         await CreateEditionAsync(await CreateAlbumAsync($"Tintin {_marker}"), publisher, null);
         var page = await OpenAsync(theme, $"{AppPaths.AdminEditions}?publisherId={publisher.Id}");
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur Casterman {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « Casterman {_marker}" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Supprimer…" }).ClickAsync();
         var dialog = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Supprimer cette édition ?" });
         await Assertions.Expect(dialog).ToContainTextAsync("Sortie de la collection de 1 album");

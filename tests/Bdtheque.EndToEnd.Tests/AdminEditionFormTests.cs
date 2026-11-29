@@ -154,7 +154,7 @@ public sealed class AdminEditionFormTests(ApplicationHost application) : Browser
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbumEditions(album.Id)));
         await Assertions.Expect(page.Locator(".intent-row")).ToContainTextAsync($"Éditeur{_marker} [2013]");
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur l'intention : Éditeur{_marker} [2013]" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur l'intention : « Éditeur{_marker} [2013]" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Modifier l'intention" }).ClickAsync();
         await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Modifier l'intention d'acquisition");

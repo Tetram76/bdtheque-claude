@@ -88,7 +88,7 @@
     <value>Retirer l&apos;intention…</value>
   </data>
   <data name="Empty.Text" xml:space="preserve">
-    <value>Aucune intention d&apos;acquisition ne correspond à « {0} ».</value>
+    <value>Aucune intention d&apos;acquisition ne correspond à {0}.</value>
   </data>
   <data name="Empty.SearchedIn" xml:space="preserve">
     <value>le titre de l&apos;album, sur celui de sa série et sur l&apos;ISBN de l&apos;édition visée</value>

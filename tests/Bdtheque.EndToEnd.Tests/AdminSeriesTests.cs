@@ -77,7 +77,7 @@ public sealed class AdminSeriesTests(ApplicationHost application) : BrowserTest<
         await CreateSeriesAsync($"À supprimer {_marker}");
         var page = await OpenAsync(theme, $"{AppPaths.AdminSeries}?q={_marker}");
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur À supprimer {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « À supprimer {_marker}" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Supprimer…" }).ClickAsync();
         var dialog = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Supprimer cette série ?" });
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Supprimer définitivement" }).ClickAsync();
@@ -94,7 +94,7 @@ public sealed class AdminSeriesTests(ApplicationHost application) : BrowserTest<
             null, null, series.Id, AlbumType.Regular, false, 1, null, null, null, null, null, null, null, [], [], []));
         var page = await OpenAsync(theme, $"{AppPaths.AdminSeries}?q={_marker}");
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur Avec un album {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « Avec un album {_marker}" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Supprimer…" }).ClickAsync();
 
         var dialog = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Suppression impossible" });
@@ -109,7 +109,7 @@ public sealed class AdminSeriesTests(ApplicationHost application) : BrowserTest<
         var series = await CreateSeriesAsync($"Barracuda {_marker}");
         var other = await CreateSeriesAsync($"Barracuda bis {_marker}");
         var page = await OpenAsync(theme, $"{AppPaths.AdminSeries}?q={_marker}");
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur Barracuda {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « Barracuda {_marker}" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Fusionner avec une autre série…" }).ClickAsync();
         var dialog = page.GetByRole(AriaRole.Dialog, new() { Name = "Fusionner deux séries" });
 

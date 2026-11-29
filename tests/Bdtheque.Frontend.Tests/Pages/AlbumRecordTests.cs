@@ -51,7 +51,7 @@ public sealed class AlbumRecordTests : BunitContext, IDisposable
         // Paris, an hour ahead: a modification at 23:30 universal time is of the next day.
         Services.AddScoped(_ => new BrowserTimeZone { Name = "Europe/Paris" });
         Services.AddScoped<DisplayFormatter>();
-        Services.AddSingleton<IsbnFormatter>().AddSingleton<RecordLabels>();
+        Services.AddSingleton<IsbnFormatter>().AddSingleton<RecordLabels>().AddSingleton<Citation>();
         Services.AddSingleton<ValueLabels>();
         Services.AddScoped<EditionTraitTexts>();
     }
@@ -359,7 +359,7 @@ public sealed class AlbumRecordTests : BunitContext, IDisposable
         var page = Open();
 
         Assert.Equal(VisualMediaRoutes.Display(intendedCover), page.Find(".album-cover img").GetAttribute("src"));
-        Assert.Equal("Couverture de Lointaines îles du vent", page.Find(".album-cover img").GetAttribute("alt"));
+        Assert.Equal("Couverture de «\u00A0Lointaines îles du vent\u00A0»", page.Find(".album-cover img").GetAttribute("alt"));
         // Put forward in volume, its spine of the deep colour of its own cover (choix-implementation/socle/themes.md).
         Assert.Contains("--cover-spine: #0B2540;", page.Find(".album-cover .cover-volume").GetAttribute("style"));
     }
@@ -483,7 +483,7 @@ public sealed class AlbumRecordTests : BunitContext, IDisposable
         Assert.Equal("Planche 2", dialog.QuerySelector(".visual-dialog-title")!.TextContent.Trim());
         Assert.Equal("Casterman, site externe [2001] - ISBN\u00A02-203-34424-5", dialog.QuerySelector(".visual-dialog-edition")!.TextContent.Trim());
         // Its alternative text names the edition by its label alone, read as no link.
-        Assert.Equal("Planche 2 de l'édition Casterman [2001] - ISBN\u00A02-203-34424-5", dialog.QuerySelector("img")!.GetAttribute("alt"));
+        Assert.Equal("Planche 2 de l'édition «\u00A0Casterman [2001] - ISBN\u00A02-203-34424-5\u00A0»", dialog.QuerySelector("img")!.GetAttribute("alt"));
         Assert.Equal(VisualMediaRoutes.Display(Visuals[2]), dialog.QuerySelector("img")!.GetAttribute("src"));
         Assert.Equal("3 sur 4", dialog.QuerySelector(".visual-position")!.TextContent.Trim());
         Assert.Equal(AlbumRecordQuery.ForVisual(FirstEditionId, 2).Href(AlbumId), dialog.QuerySelector("a[aria-label='Visuel précédent']")!.GetAttribute("href"));

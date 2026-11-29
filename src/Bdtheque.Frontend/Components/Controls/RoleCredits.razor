@@ -2,6 +2,7 @@
 @using Bdtheque.Contracts.Enums
 @using Bdtheque.Frontend.Entries
 @inject IStringLocalizer<RoleCredits> L
+@inject Citation Citation
 @inject ValueLabels Values
 @inject AudienceRecorder Recorder
 
@@ -22,8 +23,8 @@
                 <RecordTags Id="@($"{Id}-add-{role}")" Kind="RecordKind.Author" Items="@Records.AuthorsOf(role)" Read="@Read?.AuthorsOf(role)"
                             AddText="@L["Add"]" AddLabel="@L[$"Role.{role}.Add"]" OnAdd="author => CreditAsync(role, author)"
                             OnRemove="author => UncreditAsync(role, author)"
-                            RemoveLabel="@(author => L["Remove", author.Label, Values.Of(role)].Value)"
-                            OnCreate="text => _creation = (role, text)" CreateLabel="@(text => L["Create", text].Value)"
+                            RemoveLabel="@(author => L["Remove", Citation.Of(author.Label), Values.Of(role)].Value)"
+                            OnCreate="text => _creation = (role, text)" CreateLabel="@(text => L["Create", Citation.Of(text)].Value)"
                             Pending="Pending" ErrorOf="author => ErrorOf(author.Id)" />
                 @if (state is not null)
                 {

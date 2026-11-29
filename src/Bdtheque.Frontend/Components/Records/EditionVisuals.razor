@@ -1,5 +1,6 @@
 @using Bdtheque.Contracts.Catalog
 @inject IStringLocalizer<EditionVisuals> L
+@inject Citation Citation
 @inject ValueLabels Values
 
 @* The visuals of an edition on the record of an album (visuel/fiche-album/contenu.md): a strip of thumbnails, in their order
@@ -8,7 +9,7 @@
    edition without visual shows nothing (visuel/charte-graphique/convivialite-et-efficacite.md). *@
 @if (Edition.Visuals.Count > 0)
 {
-    <nav class="edition-visuals" aria-label="@L["Label", EditionLabel]">
+    <nav class="edition-visuals" aria-label="@L["Label", Citation.Of(EditionLabel)]">
         <ScrollRow>
             <ul class="visual-thumbnails">
                 @for (var index = 0; index < Edition.Visuals.Count; index++)

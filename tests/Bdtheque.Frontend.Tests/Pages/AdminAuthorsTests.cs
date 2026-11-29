@@ -169,9 +169,9 @@ public sealed class AdminAuthorsTests : BunitContext, IDisposable
         var id = Gotlib.Id;
 
         // « Modifier » alone opens the record: the entry of the row is no link (visuel/liste-albums/contenu.md, Actions d'une ligne).
-        Assert.Equal(["Modifier Gotlib"], row.QuerySelectorAll($"a[href='{AppPaths.AdminAuthors}?q=gib&edit={id}']").Select(link => link.GetAttribute("aria-label")));
+        Assert.Equal(["Modifier «\u00A0Gotlib\u00A0»"], row.QuerySelectorAll($"a[href='{AppPaths.AdminAuthors}?q=gib&edit={id}']").Select(link => link.GetAttribute("aria-label")));
         Assert.Equal($"{AppPaths.AdminAuthors}?q=gib&edit={id}", row.QuerySelector(".author-actions a.button")!.GetAttribute("href"));
-        Assert.Equal("Modifier Gotlib", row.QuerySelector(".author-actions a.button")!.GetAttribute("aria-label"));
+        Assert.Equal("Modifier «\u00A0Gotlib\u00A0»", row.QuerySelector(".author-actions a.button")!.GetAttribute("aria-label"));
         Assert.Equal(
             [
                 ("Voir dans la consultation", AppPaths.AuthorRecord(id)),

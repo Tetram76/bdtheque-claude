@@ -5,6 +5,7 @@
 @using Bdtheque.Contracts.Search
 @using Microsoft.AspNetCore.WebUtilities
 @inject IStringLocalizer<AdminSearch> L
+@inject Citation Citation
 @inject IStringLocalizer<EntityNames> Entities
 @inject IStringLocalizer<RecordSet> Sets
 @inject ApiClient Api
@@ -37,7 +38,7 @@
     else if (_text is null || _groups is { Count: 0 })
     {
         <Block Title="@L["Title"]" TitleHidden="true">
-            <EmptyList Message="@(_text is null ? L["Prompt"] : L["None", _text])" SearchedIn="@L["SearchedIn"]" />
+            <EmptyList Message="@(_text is null ? L["Prompt"] : L["None", Citation.Of(_text)])" SearchedIn="@L["SearchedIn"]" />
         </Block>
     }
     else if (_groups is not null)
@@ -53,7 +54,7 @@
                             <span class="search-hit-main"><RowEntry Detail="@hit.Detail"><LabelText Text="@hit.Entry" /></RowEntry></span>
                             <span class="search-hit-actions">
                                 <Button Href="@hit.EditHref" Icon="IconName.Edit" Label="@L["Edit"]" IconOnlyOnSmartphone="true"
-                                        aria-label="@L["Edit.Label", hit.Entry]" />
+                                        aria-label="@L["Edit.Label", Citation.Of(hit.Entry)]" />
                             </span>
                         </li>
                     }

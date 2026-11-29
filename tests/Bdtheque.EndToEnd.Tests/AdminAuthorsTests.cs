@@ -84,7 +84,7 @@ public sealed class AdminAuthorsTests(ApplicationHost application) : BrowserTest
     {
         var author = await CreateAuthorAsync($"Hugo {_marker}", "Victor", null);
         var page = await OpenAsync(theme, $"{AppPaths.AdminAuthors}?q={_marker}");
-        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier Victor Hugo {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier « Victor Hugo {_marker}" }).ClickAsync();
         var panel = page.GetByRole(AriaRole.Dialog, new() { Name = "Modifier l'auteur" });
         // Interactive once its circuit has rendered it: what is typed before would be lost.
         await PageReadiness.WaitUntilEntryPanelInteractiveAsync(page);
@@ -191,7 +191,7 @@ public sealed class AdminAuthorsTests(ApplicationHost application) : BrowserTest
         await CreateAuthorAsync($"Asupprimer {_marker}", null, null);
         var page = await OpenAsync(theme, $"{AppPaths.AdminAuthors}?q={_marker}");
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur Asupprimer {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « Asupprimer {_marker}" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Supprimer…" }).ClickAsync();
         var dialog = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Supprimer cet auteur ?" });
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Supprimer définitivement" }).ClickAsync();
@@ -209,7 +209,7 @@ public sealed class AdminAuthorsTests(ApplicationHost application) : BrowserTest
             [new(author.Id, ContributionRole.Illustrator)]));
         var page = await OpenAsync(theme, $"{AppPaths.AdminAuthors}?q={_marker}");
 
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur Credite {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « Credite {_marker}" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Supprimer…" }).ClickAsync();
 
         var dialog = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Suppression impossible" });
@@ -224,7 +224,7 @@ public sealed class AdminAuthorsTests(ApplicationHost application) : BrowserTest
         var author = await CreateAuthorAsync($"Giraud {_marker}", "Jean", null);
         var other = await CreateAuthorAsync($"Giraud {_marker}", null, $"Moebius {_marker}");
         var page = await OpenAsync(theme, $"{AppPaths.AdminAuthors}?q={_marker}");
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur Jean Giraud {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « Jean Giraud {_marker}" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Fusionner avec un autre auteur…" }).ClickAsync();
         var dialog = page.GetByRole(AriaRole.Dialog, new() { Name = "Fusionner deux auteurs" });
 
