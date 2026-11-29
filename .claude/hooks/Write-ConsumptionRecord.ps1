@@ -55,7 +55,7 @@ function Write-Record([string] $folder, [hashtable] $record) {
     # Compact, so that it sorts as text and that ConvertFrom-Json, which turns an ISO 8601 date into a local one, keeps it.
     $record.at = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffffff')
     $name = '{0}-{1:N}.json' -f $record.at, [Guid]::NewGuid()
-    [IO.File]::WriteAllText((Join-Path $folder $name), ($record | ConvertTo-Json -Compress))
+    [IO.File]::WriteAllText((Join-Path $folder $name), ($record | ConvertTo-Json -Compress -Depth 5))
 }
 
 $text = [Console]::In.ReadToEnd()
@@ -77,6 +77,8 @@ try {
             # A failed call fires PostToolUseFailure, its output in error instead of tool_response.
             $response = Get-Field $payload 'tool_response'
             $record.tool = Get-Field $payload 'tool_name'
+            # Joins the call to what its batch says the model received; its own size stands for a call outside one.
+            $record.toolUseId = Get-Field $payload 'tool_use_id'
             $record.target = Get-Target (Get-Field $payload 'tool_input')
             $record.bytes = (Measure-Text $response) + (Measure-Text (Get-Field $payload 'error'))
             $record.durationMs = Get-Field $payload 'duration_ms'
@@ -87,6 +89,13 @@ try {
             # its whole run (documentation of Claude Code, Hooks, Agent): no field of the hook gives its total tokens.
             $record.subagentTokens = Get-Field $response 'totalTokens'
             $record.subagentToolUses = Get-Field $response 'totalToolUseCount'
+        }
+        # What the model receives of each call of the batch, the content of its tool_result (documentation of Claude
+        # Code, Hooks, PostToolBatch), unlike the structured output of PostToolUse (e.g. the whole file a Write wrote).
+        'PostToolBatch' {
+            $record.results = @(foreach ($call in @(Get-Field $payload 'tool_calls')) {
+                    @{ id = Get-Field $call 'tool_use_id'; bytes = Measure-Text (Get-Field $call 'tool_response') }
+                })
         }
         'SessionStart' { $record.source = Get-Field $payload 'source' }
     }

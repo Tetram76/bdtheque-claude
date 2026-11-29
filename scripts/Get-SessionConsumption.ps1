@@ -174,6 +174,17 @@ $records = @($files | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFro
 # of tool calls (PostToolBatch, "before the next model call") and starts each turn (UserPromptSubmit), according to the
 # documentation of Claude Code (Hooks, hook lifecycle); a compaction replaces the context by its summary, so what was
 # read before it is read no more. The turn still in progress when the report is made counts as far as it went.
+# The size of a result is that of what the model received, which its batch gives (PostToolBatch); the size the call
+# recorded itself, from its structured output or its error, stands for a call that no batch gives.
+$received = @{}
+foreach ($batch in $records | Where-Object event -EQ 'PostToolBatch') {
+    foreach ($result in @(Get-Field $batch 'results')) { if ($result -and $result.id) { $received[$result.id] = [long] $result.bytes } }
+}
+function Get-ReceivedBytes($record) {
+    $id = Get-Field $record 'toolUseId'
+    if ($id -and $received.ContainsKey($id)) { $received[$id] } else { [long] (Get-Field $record 'bytes') }
+}
+
 $requestsAfter = 0
 $calls = [Collections.Generic.List[object]]::new()
 for ($i = $records.Count - 1; $i -ge 0; $i--) {
@@ -185,7 +196,7 @@ for ($i = $records.Count - 1; $i -ge 0; $i--) {
         'SessionStart' { if ($ofSession -and (Get-Field $record 'source') -eq 'compact') { $requestsAfter = 0 } }
         { $_ -in 'PostToolUse', 'PostToolUseFailure' } {
             $group, $category = Get-Category $record
-            $tokens = Get-Tokens ([long] (Get-Field $record 'bytes'))
+            $tokens = Get-Tokens (Get-ReceivedBytes $record)
             $requests = if ($group -eq 'Sous-agents') { 0 } else { $requestsAfter }
             $calls.Insert(0, [pscustomobject]@{
                     Record = $record; Group = $group; Category = $category; Tokens = $tokens; Requests = $requests
