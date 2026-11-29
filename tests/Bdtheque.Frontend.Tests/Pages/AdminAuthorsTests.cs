@@ -383,7 +383,8 @@ public sealed class AdminAuthorsTests : BunitContext, IDisposable
             (written.Method, written.Path, written.Body.GetProperty("lastName").GetString(), written.Body.GetProperty("firstName").GetString(),
                 written.Body.GetProperty("pseudonym").GetString(), written.Body.GetProperty("nationality").GetString(),
                 written.Body.GetProperty("biography").GetString(), written.Body.GetProperty("version").GetUInt32()));
-        Assert.EndsWith($"{AppPaths.AdminAuthors}?q=gib", Services.GetRequiredService<NavigationManager>().Uri);
+        // Back to the list, with its criteria, which signals the author saved (visuel/listes/principes-communs.md, fiche enregistrée).
+        Assert.EndsWith($"{AppPaths.AdminAuthors}?q=gib&saved={Gotlib.Id}", Services.GetRequiredService<NavigationManager>().Uri);
         Assert.Contains("admin.author.saved", _audience.Functions);
     }
 
@@ -397,7 +398,7 @@ public sealed class AdminAuthorsTests : BunitContext, IDisposable
 
         var written = Assert.Single(_api.Written);
         Assert.Equal((HttpMethod.Post, "/admin/authors"), (written.Method, written.Path));
-        Assert.EndsWith(AppPaths.AdminAuthors, Services.GetRequiredService<NavigationManager>().Uri);
+        Assert.EndsWith($"{AppPaths.AdminAuthors}?saved={Gotlib.Id}", Services.GetRequiredService<NavigationManager>().Uri);
         Assert.Contains("admin.author.created", _audience.Functions);
     }
 
@@ -599,7 +600,7 @@ public sealed class AdminAuthorsTests : BunitContext, IDisposable
         await page.ClickAsync("dialog.dialog .dialog-actions .button[data-variant=primary]");
 
         Assert.Equal(written + 1, _api.Written.Count);
-        Assert.EndsWith(AppPaths.AdminAuthors, Services.GetRequiredService<NavigationManager>().Uri);
+        Assert.EndsWith($"{AppPaths.AdminAuthors}?saved={Gotlib.Id}", Services.GetRequiredService<NavigationManager>().Uri);
     }
 
     private async Task<IRenderedComponent<AdminAuthors>> ReloadedWithANationalityTypedAsync()

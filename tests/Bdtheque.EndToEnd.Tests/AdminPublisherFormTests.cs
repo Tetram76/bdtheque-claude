@@ -29,6 +29,8 @@ public sealed class AdminPublisherFormTests(ApplicationHost application) : Brows
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminEditPublisher(publisher.Id)));
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Modifier l'éditeur");
 
+        // Rendered by its circuit first: until then, the prerendered form answers no click, its breadcrumb's included.
+        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
         await page.GetByRole(AriaRole.Navigation, new() { Name = "Fil d'Ariane" }).GetByRole(AriaRole.Link, new() { Name = "Éditeurs" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Nouvel éditeur" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminNewPublisher));
@@ -47,7 +49,7 @@ public sealed class AdminPublisherFormTests(ApplicationHost application) : Brows
         await page.GetByRole(AriaRole.Button, new() { Name = "Créer l'éditeur" }).ClickAsync();
 
         // A record created leads back to the list (visuel/saisie-album/contenu.md).
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminPublishers));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminPublishers));
         using var api = Application.CreateApiClient();
         var created = Assert.Single((await api.GetFromJsonAsync<Page<PublisherAdminListItem>>($"/admin/publishers?q={_marker}"))!.Items);
         var saved = await GetAsync(created.Id);
@@ -75,7 +77,7 @@ public sealed class AdminPublisherFormTests(ApplicationHost application) : Brows
         await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
 
         // A modification saved leads back to the list (visuel/saisie-album/contenu.md).
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminPublishers));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminPublishers));
         var saved = await GetAsync(publisher.Id);
         Assert.Equal(["Écritures (poche)", "Les Romans (À suivre)", "Sakka"], saved.Collections.Select(c => c.Name));
     }

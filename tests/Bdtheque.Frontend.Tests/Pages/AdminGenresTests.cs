@@ -143,7 +143,8 @@ public sealed class AdminGenresTests : BunitContext, IDisposable
         var written = Assert.Single(_api.Written);
         Assert.Equal((HttpMethod.Put, $"/admin/genres/{Biography.Id}", "Biographies", 42u),
             (written.Method, written.Path, written.Body.GetProperty("label").GetString(), written.Body.GetProperty("version").GetUInt32()));
-        Assert.EndsWith($"{AppPaths.AdminGenres}?q=a", Services.GetRequiredService<NavigationManager>().Uri);
+        // Back to the list, with its criteria, which signals the genre saved (visuel/listes/principes-communs.md, fiche enregistrée).
+        Assert.EndsWith($"{AppPaths.AdminGenres}?q=a&saved={Biography.Id}", Services.GetRequiredService<NavigationManager>().Uri);
         Assert.Contains("admin.genre.saved", _audience.Functions);
     }
 
@@ -265,7 +266,8 @@ public sealed class AdminGenresTests : BunitContext, IDisposable
     [Fact]
     public async Task New_AddsTheGenre_ThenLeadsBackToTheList()
     {
-        _api.Write = (_, _, _) => FakeAdminApi.Json(new GenreForm(Guid.NewGuid(), "Polar", 1), HttpStatusCode.Created);
+        var created = Guid.NewGuid();
+        _api.Write = (_, _, _) => FakeAdminApi.Json(new GenreForm(created, "Polar", 1), HttpStatusCode.Created);
         var page = Open("new=open", recorded: true);
 
         await page.ChangeAsync("form.genre-new input[type='text']", "Polar");
@@ -273,7 +275,7 @@ public sealed class AdminGenresTests : BunitContext, IDisposable
 
         var written = Assert.Single(_api.Written);
         Assert.Equal((HttpMethod.Post, "/admin/genres", "Polar"), (written.Method, written.Path, written.Body.GetProperty("label").GetString()));
-        Assert.EndsWith(AppPaths.AdminGenres, Services.GetRequiredService<NavigationManager>().Uri);
+        Assert.EndsWith($"{AppPaths.AdminGenres}?saved={created}", Services.GetRequiredService<NavigationManager>().Uri);
         Assert.Contains("admin.genre.created", _audience.Functions);
     }
 

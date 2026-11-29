@@ -102,6 +102,11 @@
     --color-redo: #E3EEF3;
     --color-text-on-redo: var(--color-text);
     --color-redo-border: var(--color-info);
+    /* The row of the record just saved, in its list of the administration (visuel/listes/principes-communs.md, fiche
+       enregistrée, decision of the user, #346): a light tint of its own, under the texts and controls of a row, and a bar
+       on its leading edge, which sets it apart from that tint. Each theme gives both its own colors. */
+    --color-saved-row: #E6ECF4;
+    --color-saved-row-mark: var(--color-accent);
     /* A filled tag (e.g. « Possédé », an active filter): its own fill, which a theme sets apart from the accent. */
     --color-tag: #E3E1DA;
     --color-text-on-tag: #1D1D21;
@@ -642,6 +647,15 @@ input[type="radio"] {
 .block-title {
     display: block;
     rotate: var(--tilt-block-title);
+}
+
+/* The row of the record just saved, in its list of the administration (visuel/listes/principes-communs.md, fiche
+   enregistrée, decision of the user, #346), which the mark of its entry designates (SavedMark, read by screen readers
+   only): its own tint and its bar, contracts of each theme that the test of the contrasts checks, never a tint mixed by
+   the sheet (choix-implementation/socle/themes.md). */
+[role="row"]:has(.saved-mark) {
+    background: var(--color-saved-row);
+    box-shadow: inset 0.3125rem 0 0 var(--color-saved-row-mark);
 }
 
 /* A cover, thumbnail or generic visual: the frame a theme gives it. Straight, as the content of a list stays; the tilt of

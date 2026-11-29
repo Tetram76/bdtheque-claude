@@ -48,6 +48,7 @@ internal static class PublisherEndpoints
         var publishers = admin.MapGroup("/publishers");
         publishers.MapGet("/", ListForAdministrationAsync);
         publishers.MapGet("/{id:guid}", GetAsync);
+        publishers.MapGet("/{id:guid}/list-position", GetListPositionAsync);
         publishers.MapPost("/", CreateAsync);
         publishers.MapPut("/{id:guid}", UpdateAsync);
         // Its collections are records of their own, whose deletion the change log records.
@@ -232,6 +233,16 @@ internal static class PublisherEndpoints
         var rows = await AdminRowsAsync(context, Search(context, q, entry, ranked), page, pageSize, cancellationToken);
         return rows with { Items = MergeSuggestions.InRankOrder(rows.Items, ranked, p => p.Id) };
     }
+
+    /// <summary>Where a publisher stands in the list of the publishers of the administration without search.</summary>
+    /// <param name="underEntry">Whether the list is browsed by initial: under the entry of the publisher, rather than whole.</param>
+    private static Task<ListPosition> GetListPositionAsync(
+        Guid id, BdthequeDbContext context, CancellationToken cancellationToken, bool underEntry = false, int pageSize = Paging.DefaultSize) =>
+        ListPositions.LocateAsync<Publisher>(
+            context, id, underEntry, pageSize,
+            context.Publishers.Where(p => p.Id == id).Select(p => p.NavigationEntry),
+            entry => Search(context, text: null, entry).Select(p => p.Id),
+            cancellationToken);
 
     // « Dupuis » within « Éditions Dupuis »: inclusion applies to publishers (fonctionnel/regles-metier/fusion-des-fiches.md).
     private static async Task<IReadOnlyList<Guid>> ResemblingAsync(

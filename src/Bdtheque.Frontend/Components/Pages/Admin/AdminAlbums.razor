@@ -9,6 +9,7 @@
 @inject RecordLabels Labels
 @inject DisplayFormatter Format
 @inject AudienceRecorder Recorder
+@inject ListMemory Memory
 @inject NavigationManager Navigation
 
 @* The list of the albums of the administration (visuel/liste-albums/contenu.md), model of the other lists: rendered statically,
@@ -89,7 +90,7 @@
                     <div class="album-row" role="row">
                         <span class="album-cover" role="cell"><Cover VisualId="row.Cover?.VisualId" /></span>
                         <span class="album-main" role="cell">
-                            <RowEntry Detail="@AuthorsText(row)">@label</RowEntry>
+                            <RowEntry Saved="@(row.Album.Id == _query.Saved)" Detail="@AuthorsText(row)">@label</RowEntry>
                         </span>
                         <span class="album-meta">
                             <span class="album-date" role="cell">
@@ -195,6 +196,14 @@
         _query = AlbumListQuery.Parse(new Uri(Navigation.Uri).Query);
         try
         {
+            // Back from the saving of one of its records, the list is placed on it (visuel/listes/principes-communs.md, fiche
+            // enregistrée), unless narrowed.
+            if (await SavedRecordPlacement.PlaceAsync(Api, _query) is { } placed)
+            {
+                Navigation.NavigateTo(placed);
+                return;
+            }
+
             // The number of albums is the one of the menu, read once per request; without it, the list goes on.
             _counts = await RecordCounts.TryGetAsync();
             _settings = await Api.GetAsync<ApplicationSettings>("/catalog/settings");
@@ -222,6 +231,9 @@
             _candidates = await LoadCandidatesAsync(text);
         else if (_dialogAlbum is not null && _query.Merge is not null)
             await LoadSuggestionsAsync();
+
+        // The list as it presents itself, which an entry form saved or cancelled leads back to (visuel/saisie-album/contenu.md).
+        Memory.Keep(_query);
 
         if (HttpContext is { } context && HttpMethods.IsGet(context.Request.Method) && _query.Action is { } action)
             await Recorder.RecordActionAsync(action.Function, action.Parameters, context.RequestAborted);

@@ -83,9 +83,10 @@ public abstract record ListQuery(string? Text, string? Entry, int Page, bool Fil
 
     /// <summary>
     /// The address of the list as the user leaves it: its criteria, without the panel of the filters, which is no choice of the
-    /// list (fonctionnel/structure-de-l-application.md, Retour à une liste).
+    /// list (fonctionnel/structure-de-l-application.md, Retour à une liste), nor what its address opens over it (a dialog, an
+    /// entry), which the user closed by leaving.
     /// </summary>
-    public string LeftHref() => (this with { FiltersOpen = false }).Href();
+    public string LeftHref() => HrefOf(Path, Criteria(includePage: true));
 
     /// <summary>The address of a list from its path and the parameters of its address (<see cref="Parameters"/>).</summary>
     public static string HrefOf(string path, IReadOnlyList<(string Name, string Value)> parameters) =>
@@ -103,6 +104,12 @@ public abstract record ListQuery(string? Text, string? Entry, int Page, bool Fil
         parameters.AddRange(DialogParameters);
         return parameters;
     }
+
+    /// <summary>
+    /// Whether the address is the return to the list after the saving of one of its records, which is no action of the list
+    /// (choix-implementation/mesure-audience/releve-par-le-frontend.md): never for a list of the consultation, which saves nothing.
+    /// </summary>
+    protected virtual bool IsReturnAfterSaving => false;
 
     /// <summary>What the address opens over the list (a dialog, an entry form), after its criteria: nothing by default.</summary>
     protected virtual IEnumerable<(string Name, string Value)> DialogParameters => [];
@@ -136,6 +143,8 @@ public abstract record ListQuery(string? Text, string? Entry, int Page, bool Fil
     {
         get
         {
+            if (IsReturnAfterSaving)
+                return null;
             if (DialogAction is { } dialog)
                 return dialog;
 

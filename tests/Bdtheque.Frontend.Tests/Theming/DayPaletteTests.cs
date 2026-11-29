@@ -43,6 +43,16 @@ public sealed partial class DayPaletteTests
         Assert.Equal(DayPalette.Ink, properties["day-text-on-accent"]);
     }
 
+    // The tint of the row of a record just saved is lightened for the muted text of the theme, which its stylesheet declares:
+    // both must stay the same colour (#346).
+    [Fact]
+    public void MutedText_IsThatOfTheStylesheetOfTheTheme()
+    {
+        var sheet = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "themes", "couverture.css"));
+
+        Assert.Equal(DayPalette.MutedText, MutedTextDeclaration().Match(sheet).Groups[1].Value);
+    }
+
     [Fact]
     public void DarkAccent_TakesAWhiteText()
     {
@@ -103,6 +113,9 @@ public sealed partial class DayPaletteTests
 
         return 0.2126 * Channel(1) + 0.7152 * Channel(3) + 0.0722 * Channel(5);
     }
+
+    [GeneratedRegex(@"--color-text-muted:\s*(#[0-9A-Fa-f]{6})")]
+    private static partial Regex MutedTextDeclaration();
 
     [GeneratedRegex("^#[0-9A-F]{6}$")]
     private static partial Regex HexColor();

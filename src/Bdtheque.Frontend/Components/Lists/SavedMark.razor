@@ -1,0 +1,7 @@
+@inject IStringLocalizer<SavedMark> L
+
+@* The mark of the record just saved, in its row of its list of the administration (visuel/listes/principes-communs.md, fiche
+   enregistrée, decision of the user, #346): the word « Enregistré » after the entry, inside it, read by screen readers only,
+   for whom the tint of the row is no signal. The row stands out by it ([role="row"]:has(.saved-mark), themes/base.css), and
+   is brought into view by the script of the saved row (saved-row.js). Written once, for every list. *@
+<span class="saved-mark visually-hidden">@L["Saved"]</span>

@@ -100,8 +100,8 @@ public sealed class AdminGenresTests(ApplicationHost application) : BrowserTest<
         await label.FillAsync($"Roman noir {_marker}");
         await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminGenres, $"?q={_marker}"));
-        await Assertions.Expect(Labels(page)).ToHaveTextAsync([$"Roman noir {_marker}"]);
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminGenres, criteria: $"q={_marker}"));
+        await Assertions.Expect(Labels(page)).ToHaveTextAsync([$"Roman noir {_marker} Enregistré"]);
     }
 
     // Opened from another page, by the latest changes of the home of the administration: an enhanced navigation to another
@@ -136,8 +136,8 @@ public sealed class AdminGenresTests(ApplicationHost application) : BrowserTest<
         await dialog.GetByRole(AriaRole.Textbox, new() { Name = "Libellé" }).FillAsync($"Western {_marker}");
         await page.GetByRole(AriaRole.Button, new() { Name = "Ajouter le genre" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminGenres, $"?q={_marker}"));
-        await Assertions.Expect(Labels(page)).ToHaveTextAsync([$"Western {_marker}"]);
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminGenres, criteria: $"q={_marker}"));
+        await Assertions.Expect(Labels(page)).ToHaveTextAsync([$"Western {_marker} Enregistré"]);
     }
 
     [Theory, InEachTheme]
