@@ -21,6 +21,9 @@ public sealed partial class SpeckitStructureTests
 
     private static readonly string[] Tags = ["socle"];
 
+    // The shells whose commands the conditions of the hook name (.claude/settings.json).
+    private static readonly string[] HookShells = ["Bash", "PowerShell"];
+
     [Fact]
     public void Concepts_CarryTheirHeader()
     {
@@ -172,7 +175,7 @@ public sealed partial class SpeckitStructureTests
 
         Assert.NotEmpty(commands);
         var violations =
-            from shell in new[] { "Bash", "PowerShell" }
+            from shell in HookShells
             let prefixes = HookConditionPattern().Matches(settings)
                 .Where(condition => condition.Groups["shell"].Value == shell)
                 .Select(condition => condition.Groups["pattern"].Value.TrimEnd('*'))
