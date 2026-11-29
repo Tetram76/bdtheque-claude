@@ -319,7 +319,7 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
     }
 
     // Ancestors that cannot be read leave the universe named alone: the failure is said at the scale of the universes, as any
-    // control says its own (choix-implementation/socle/frontend.md, erreur dans un contrôle, #480), until the next change of them.
+    // control says its own (choix-implementation/socle/frontend/presentation.md, erreur dans un contrôle, #480), until the next change of them.
     [Fact]
     public async Task Universe_WhoseAncestorsCannotBeRead_IsNamedAlone_AndTheFailureSaid()
     {

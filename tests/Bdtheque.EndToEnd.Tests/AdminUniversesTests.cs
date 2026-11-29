@@ -105,7 +105,7 @@ public sealed class AdminUniversesTests(ApplicationHost application) : BrowserTe
     public async Task Edit_UnderAParentCreatedOnTheSpot_CreatesItWithTheUniverse_AtTheTop(string theme)
     {
         // A universe created on the spot at the top of the hierarchy, attached from its panel to a parent created there too
-        // (choix-implementation/socle/frontend.md, création sur place, #414), with it, when the panel is saved.
+        // (choix-implementation/socle/frontend/fiches-de-saisie.md, création sur place, #414), with it, when the panel is saved.
         var universe = await CreateUniverseAsync($"Les Antilles {_marker}");
         var page = await OpenAsync(theme, $"{AppPaths.AdminEditUniverse(universe.Id)}&q={_marker}");
         var panel = page.GetByRole(AriaRole.Dialog, new() { Name = "Modifier l'univers" });

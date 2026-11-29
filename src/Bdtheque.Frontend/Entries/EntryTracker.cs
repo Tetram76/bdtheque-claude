@@ -5,7 +5,7 @@ namespace Bdtheque.Frontend.Entries;
 /// <summary>
 /// A datum of a record being entered, as the user sees it: a field, or a list a line presents (the authors of a role, the
 /// genres). Written once per form, for the three things that compare what is entered to what was read
-/// (choix-implementation/socle/frontend.md, fiches de saisie): the mark of a datum modified, « Voir mes changements », and
+/// (choix-implementation/socle/frontend/fiches-de-saisie.md, fiches de saisie): the mark of a datum modified, « Voir mes changements », and
 /// what the user had entered, offered again once the record is reloaded after it was modified meanwhile.
 /// </summary>
 /// <param name="Key">Its identifier in the form.</param>

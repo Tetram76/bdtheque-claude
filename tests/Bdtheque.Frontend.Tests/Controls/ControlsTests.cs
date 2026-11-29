@@ -214,7 +214,7 @@ public sealed class ControlsTests : BunitContext
             .Add(p => p.External, true)
             .Add(p => p.Icon, IconName.Exit));
 
-        // choix-implementation/socle/frontend.md, site extérieur; visuel/charte-graphique/liens-qui-font-sortir-de-l-application.md.
+        // choix-implementation/socle/frontend/listes-de-l-administration.md, site extérieur; visuel/charte-graphique/liens-qui-font-sortir-de-l-application.md.
         var link = item.Find("a.menu-item");
         Assert.Equal(("_blank", "noopener noreferrer"), (link.GetAttribute("target"), link.GetAttribute("rel")));
         Assert.Equal("Ouvrir le site web, site externe", link.TextContent);

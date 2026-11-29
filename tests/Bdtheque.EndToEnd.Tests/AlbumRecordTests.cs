@@ -82,7 +82,7 @@ public sealed partial class AlbumRecordTests(RecordsApplication application) : B
         await Assertions.Expect(page).ToHaveURLAsync(SecondVisualAddress());
         await Assertions.Expect(viewer.Locator(".visual-dialog-title")).ToHaveTextAsync("Planche 1");
         // The closing, the safe choice, has the focus, though the publisher of the label of the edition leads to its site
-        // before it (choix-implementation/socle/frontend.md, dialogues modaux).
+        // before it (choix-implementation/socle/frontend/controles.md, dialogues modaux).
         await Assertions.Expect(viewer.GetByRole(AriaRole.Link, new() { Name = "Fermer la visionneuse" })).ToBeFocusedAsync();
 
         await viewer.GetByRole(AriaRole.Link, new() { Name = "Visuel suivant" }).ClickAsync();

@@ -1,7 +1,7 @@
 ---
 type: Gouvernance
 title: 'Qualité du code'
-description: 'Exigence de rigueur (même exigence pour tout le code, usage documenté des outils, ressources libérées, journal aussi important que l''application, information parfois incomplète jamais absente, code écrit avant tout pour l''application, sans que les tests dictent sa conception, ressources libérées, cause de fond de tout problème, son propre code d''abord, relecture exigeante, code propre dès le départ sans attendre les harnais, rendu vérifié par l''agent), pragmatisme (pas de code parfait), KISS, DRY, YAGNI (jamais un code naïf, échecs de ce que l''application ne maîtrise pas traités dès la première version), SOLID, bonnes pratiques, TDD, non-régression, tests qui ont un facteur temps validés sur plusieurs exécutions, tests indépendants du thème tiré au hasard et exécutés dans chaque thème, code optimisé pour l''agent, son principal lecteur et seul producteur (tokens à la lecture et à l''écriture, sans économie à outrance, lisible par un humain, harnais adaptables), commentaires, langue des fichiers techniques ; s''applique à tout code.'
+description: 'Exigence de rigueur (cause de fond, ressources libérées, journal, rendu vérifié), pragmatisme, KISS, DRY, YAGNI sans code naïf, SOLID, TDD, non-régression et tests qui dépendent du temps ou du thème, code optimisé pour l''agent, commentaires, langue ; s''applique à tout code.'
 tags: [socle]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-26T23:10:00Z }
 ---

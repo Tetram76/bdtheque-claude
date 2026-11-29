@@ -11,7 +11,7 @@ public sealed record Credit(ContributionRole Role, RecordOption Author);
 /// <summary>
 /// The authors, genres and universes a record being entered cites (an album, a series: visuel/saisie-album/contenu.md,
 /// visuel/saisie-serie/contenu.md), named for the form to present them, and those it added on the spot, created only with it
-/// (choix-implementation/socle/frontend.md). Part of the entry persisted from the prerendering into the interactive circuit.
+/// (choix-implementation/socle/frontend/fiches-de-saisie.md). Part of the entry persisted from the prerendering into the interactive circuit.
 /// </summary>
 public sealed class CitedRecords
 {

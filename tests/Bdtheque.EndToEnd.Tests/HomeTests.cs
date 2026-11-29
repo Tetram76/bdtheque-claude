@@ -182,7 +182,7 @@ public sealed partial class DashboardHomeTests(CollectionApplication application
         await page.GotoAsync(AppPaths.Home);
 
         // Its site out of the application, opened in a new tab, the dashboard staying as it was
-        // (choix-implementation/socle/frontend.md, site extérieur).
+        // (choix-implementation/socle/frontend/listes-de-l-administration.md, site extérieur).
         var latest = page.Locator("section.block", new() { Has = page.GetByRole(AriaRole.Heading, new() { Name = "Tout juste arrivés !" }) });
         var publisher = latest.Locator("li").First.GetByRole(AriaRole.Link, new() { NameRegex = CastermanLeavingTheApplication() });
         await Assertions.Expect(publisher).ToHaveAttributeAsync("href", "https://www.casterman.com");

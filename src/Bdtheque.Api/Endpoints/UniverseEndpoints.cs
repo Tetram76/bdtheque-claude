@@ -397,7 +397,7 @@ internal static class UniverseEndpoints
 
     /// <summary>
     /// Creates a universe, under its parent if given: an existing universe, or one its panel created on the spot
-    /// (choix-implementation/socle/frontend.md, création sur place), created with it, at the top of the hierarchy.
+    /// (choix-implementation/socle/frontend/fiches-de-saisie.md, création sur place), created with it, at the top of the hierarchy.
     /// </summary>
     private static async Task<Created<UniverseForm>> CreateAsync(
         CreateUniverseRequest request, BdthequeDbContext context, ContentFields fields, CancellationToken cancellationToken)

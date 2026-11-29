@@ -1,7 +1,7 @@
 ---
 type: Gouvernance
 title: 'Règles de travail de l''agent'
-description: 'Contre-vérification par des sources externes avant toute décision technique ; toute affirmation vérifiée avant d''être faite, jugements compris (coût, impact, ce que ferait un agent), chacune avec sa source visible ou marquée hypothèse non vérifiée ; ressources et durée de toute commande lancée, dimensionnée d''après les ressources disponibles ; nom d''une fonction PowerShell qui ne masque rien ; titre de la conversation selon le chantier.'
+description: 'Contre-vérification par des sources externes, toute affirmation vérifiée et sourcée, ressources et durée bornée de toute commande, nom d''une fonction PowerShell, titre de la conversation.'
 tags: [socle]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-27T12:00:00Z }
 ---

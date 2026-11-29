@@ -5,7 +5,7 @@ namespace Bdtheque.Frontend.Formatting;
 /// <summary>
 /// Downloads the ranges of the International ISBN Agency from its own site, at the start of the application then every day,
 /// for <see cref="IsbnFormatter"/>: the agency offers its range message for public use from its site, and forbids
-/// republishing it, so that neither the repository nor the images carry it (choix-implementation/socle/frontend.md,
+/// republishing it, so that neither the repository nor the images carry it (choix-implementation/socle/frontend/presentation.md,
 /// présentation). A download that fails keeps the last ranges obtained, and is tried again an hour later.
 /// </summary>
 public sealed partial class IsbnRangesRefresher(

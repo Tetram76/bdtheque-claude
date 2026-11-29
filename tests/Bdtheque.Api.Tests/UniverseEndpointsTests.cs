@@ -133,7 +133,7 @@ public sealed class UniverseEndpointsTests(ApiWebApplicationFactory factory) : I
     [Fact]
     public async Task Create_UnderAParentCreatedOnTheSpot_CreatesBoth_TheParentAtTheTop()
     {
-        // The panel of a universe creates its parent on the spot by its name alone (choix-implementation/socle/frontend.md),
+        // The panel of a universe creates its parent on the spot by its name alone (choix-implementation/socle/frontend/fiches-de-saisie.md),
         // with the universe, which cites it by the key it gave it.
         var key = Guid.NewGuid();
         var parentName = $"Parent {Guid.NewGuid():N}";

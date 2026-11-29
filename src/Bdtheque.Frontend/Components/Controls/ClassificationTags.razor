@@ -7,7 +7,7 @@
 
 @* The genres and universes of a record being entered (visuel/saisie-album/contenu.md, Genres et univers;
    visuel/saisie-serie/contenu.md): removable tags, then « Ajouter », which finds one by typing its name or adds a new one,
-   created only with the record (choix-implementation/socle/frontend.md); under them, those the record displays through
+   created only with the record (choix-implementation/socle/frontend/fiches-de-saisie.md); under them, those the record displays through
    another (an album through its series), which are not modified here. A universe is presented with its ancestors.
    Interactive: it changes the cited records of the page, which it tells of each change (OnChange). *@
 <div class="classification-tags">
@@ -42,7 +42,7 @@
     @if (UniverseFailure is { } failure)
     {
         @* The ancestors of a universe added that could not be read, said at the scale of the universes while the record cites
-           it, until another universe is added (choix-implementation/socle/frontend.md, erreur dans un contrôle). *@
+           it, until another universe is added (choix-implementation/socle/frontend/presentation.md, erreur dans un contrôle). *@
         <div class="classification-tags-failure">
             <ErrorMessage Problem="failure" Compact="true" TechnicalText="@L["Failed"]" />
         </div>

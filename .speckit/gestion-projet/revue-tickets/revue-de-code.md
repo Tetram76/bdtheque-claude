@@ -2,7 +2,6 @@
 type: Gouvernance
 title: 'Revue de code'
 description: 'Règles générales d''application des retours des agents de revue : contre-vérification, application ou rejet, robustesse à l''épreuve de l''utilisateur.'
-tags: [socle]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-07T10:09:22Z }
 ---
 
