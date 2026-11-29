@@ -1,7 +1,7 @@
 ---
 type: Gouvernance
 title: 'Dette qualité au fil de l''eau des fichiers modifiés'
-description: 'Tout chantier traite dans sa Pull Request la dette au fil de l''eau du harnais qualité qui porte sur les fichiers qu''il modifie de toute façon, quel que soit l''environnement de sa session : entrées lues dès que ces fichiers sont connus, traitées comme au contrôle, dites dans la description, ce qu''un check requis vérifie ; retirées du ticket de suivi à la fusion par le workflow ; s''applique à tout chantier qui modifie un fichier du dépôt.'
+description: 'Dette qualité au fil de l''eau des fichiers modifiés, traitée dans la Pull Request de tout chantier, dite dans sa description et vérifiée par un check requis ; s''applique à tout chantier qui modifie un fichier du dépôt.'
 tags: [socle]
 applies_to:
   - '.github/workflows/quality-debt.yml'
