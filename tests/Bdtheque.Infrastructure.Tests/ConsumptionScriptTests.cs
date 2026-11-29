@@ -119,22 +119,25 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Summary_ClassifiesEachCall_ImposedOrDiscovered_WithTheTurnsItStayedInTheContext()
+    public async Task Summary_ClassifiesEachCall_ImposedOrDiscovered_WithTheRequestsThatReadItAgain()
     {
+        await EventAsync("UserPromptSubmit");
         await RecordAsync("Read", Path.Combine(Root, ".speckit", "index.md"), 100);
         await RecordAsync("Read", Path.Combine(Root, ".speckit", "gestion", "socle.md"), 50);
         await RecordAsync("Read", Path.Combine(Root, ".speckit", "gestion", "chantier.md"), 25);
         await RecordAsync("Read", Path.Combine(Root, "src", "App.cs"), 250);
         await RecordAsync("Grep", "pattern", 10);
         await RecordAsync("PowerShell", "gh pr view 12", 5);
-        await TurnAsync();
+        // A request to the model follows each batch of tool calls, within a turn: no turn needs to end for a result
+        // to be read again, nor for the turn in progress when the report is made to count.
+        await EventAsync("PostToolBatch");
         await RecordAsync("Read", Path.Combine(Root, "docs", "tech", "index.md"), 75);
-        await TurnAsync();
+        await EventAsync("PostToolBatch");
 
         var result = await SummaryAsync();
 
         Assert.True(result.Succeeded, result.Output);
-        // Tokens estimated at 2.5 bytes each, then multiplied by the turns the result stayed in the context.
+        // Tokens estimated at 2.5 bytes each, then multiplied by the requests to the model that read the result again.
         Assert.Contains("| Imposé | Carte du .speckit | 1 | 40 | 80 |", result.Output);
         Assert.Contains("| Imposé | Socle du .speckit | 1 | 20 | 40 |", result.Output);
         Assert.Contains("| Imposé | Concepts du chantier (.speckit) | 1 | 10 | 20 |", result.Output);
@@ -143,7 +146,8 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
         Assert.Contains("| Découvert | Recherches | 1 | 4 | 8 |", result.Output);
         Assert.Contains("| Découvert | Commandes gh | 1 | 2 | 4 |", result.Output);
         Assert.Contains("| `src/App.cs` | Code et tests | 100 | 2 |", result.Output);
-        Assert.Contains("7 appels d'outils, 2 tours, 0 compactage", result.Output);
+        Assert.Contains("7 appels d'outils, 1 tour(s), 3 requête(s) au modèle, 0 compactage(s)", result.Output);
+        Assert.DoesNotContain("ne sont pas mesurées", result.Output);
     }
 
     [Fact]
@@ -165,20 +169,34 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Summary_StopsCountingTheTurnsOfACallAtACompaction()
+    public async Task Summary_StopsCountingTheRequestsOfACallAtACompaction()
     {
         // A compaction replaces the context by its summary: what was read before stays in it no longer.
         await RecordAsync("Read", Path.Combine(Root, "src", "App.cs"), 100);
-        await TurnAsync();
+        await EventAsync("PostToolBatch");
         await RecordAsync("SessionStart", source: "compact");
-        await TurnAsync();
-        await TurnAsync();
+        await EventAsync("PostToolBatch");
+        await EventAsync("UserPromptSubmit");
 
         var result = await SummaryAsync();
 
         Assert.True(result.Succeeded, result.Output);
         Assert.Contains("| Découvert | Code et tests | 1 | 40 | 40 |", result.Output);
-        Assert.Contains("1 appels d'outils, 3 tours, 1 compactage", result.Output);
+        Assert.Contains("1 appels d'outils, 1 tour(s), 3 requête(s) au modèle, 1 compactage(s)", result.Output);
+    }
+
+    [Fact]
+    public async Task Summary_WithoutAnyBatchRecorded_SaysTheRequestsAreNotMeasured()
+    {
+        // A version of Claude Code without the event would leave every product at zero, which reads as nothing read
+        // again: the absence is said instead.
+        await RecordAsync("Read", Path.Combine(Root, "src", "App.cs"), 100);
+        await EventAsync("UserPromptSubmit");
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("ne sont pas mesurées", result.Output);
     }
 
     [Fact]
@@ -381,10 +399,11 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
         return File.WriteAllTextAsync(Path.Combine(Records, $"{_records:D4}.json"), record);
     }
 
-    private Task TurnAsync()
+    // A record of an event without a tool: the end of a batch of tool calls, or the start of a turn.
+    private Task EventAsync(string name)
     {
         var at = new DateTime(2026, 11, 29, 10, 0, 0, DateTimeKind.Utc).AddSeconds(++_records).ToString("yyyyMMddTHHmmssfffffff");
-        return File.WriteAllTextAsync(Path.Combine(Records, $"{_records:D4}.json"), JsonSerializer.Serialize(new { at, @event = "Stop" }));
+        return File.WriteAllTextAsync(Path.Combine(Records, $"{_records:D4}.json"), JsonSerializer.Serialize(new { at, @event = name }));
     }
 
     private Task<ProcessResult> SummaryAsync() => Processes.PowerShellAsync(

@@ -4,8 +4,10 @@
     Records what a tool call, a turn or a compaction of the session adds to its context.
 
 .DESCRIPTION
-    Hook of the repository (.claude/settings.json) on PostToolUse, Stop and SessionStart, run in the background (async):
-    it never slows down nor blocks the session. Each call leaves a record, a file of its own in the consumption folder
+    Hook of the repository (.claude/settings.json) on PostToolUse, PostToolBatch, UserPromptSubmit and SessionStart, run
+    in the background (async): it never slows down nor blocks the session. A batch of tool calls and a turn each precede
+    a request to the model, which reads the whole context again. Each call leaves a record, a file of its own in the
+    consumption folder
     of the session's scratchpad, which scripts/Get-SessionConsumption.ps1 sums up at the end of the session
     (gestion-projet/gouvernance/releve-de-consommation.md).
 

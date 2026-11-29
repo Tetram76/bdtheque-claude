@@ -4,15 +4,16 @@
     Sums up what the session consumed, from the records of the hook of the repository.
 
 .DESCRIPTION
-    The hook .claude/hooks/Write-ConsumptionRecord.ps1 records each tool call, turn and compaction of the session in the
+    The hook .claude/hooks/Write-ConsumptionRecord.ps1 records each tool call, batch of tool calls, turn and compaction
+    of the session in the
     consumption folder of its scratchpad. This script sums those records up, as the measured part of the consumption
     report of the session (gestion-projet/gouvernance/releve-de-consommation.md):
 
     - each call, in the group of what the session was made to read (Imposé: the .speckit, the instructions, the
       technical documentation) or of what it had to find out by itself (Découvert), with the tokens its result is
       estimated at, 2.5 bytes each (the ratio measured on the .speckit,
-      gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md), and those tokens times the turns the result
-      stayed in the context, every one of which reads it again;
+      gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md), and those tokens times the requests to the
+      model that followed it while it stayed in the context, every one of which reads it again;
     - the heaviest results, the files read again without having been changed in between, the tokens of the subagents;
     - for the first report of the session, the instructions loaded at its start that a file holds.
 
@@ -169,32 +170,37 @@ $records = @($files | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFro
         Where-Object { (-not $after -or [string]::CompareOrdinal($_.at, $after) -gt 0) -and (-not $Until -or [string]::CompareOrdinal($_.at, $Until) -le 0) } |
         Sort-Object { $_.at })
 
-# Turns a result stayed in the context: the turns that end after it, up to the next compaction, which replaces the
-# context by its summary.
-$turnsAfter = 0
+# Requests to the model that read a result again: every request sends the whole context. A request follows each batch
+# of tool calls (PostToolBatch, "before the next model call") and starts each turn (UserPromptSubmit), according to the
+# documentation of Claude Code (Hooks, hook lifecycle); a compaction replaces the context by its summary, so what was
+# read before it is read no more. The turn still in progress when the report is made counts as far as it went.
+$requestsAfter = 0
 $calls = [Collections.Generic.List[object]]::new()
 for ($i = $records.Count - 1; $i -ge 0; $i--) {
     $record = $records[$i]
     switch ($record.event) {
-        'Stop' { $turnsAfter++ }
-        'SessionStart' { if ((Get-Field $record 'source') -eq 'compact') { $turnsAfter = 0 } }
+        { $_ -in 'PostToolBatch', 'UserPromptSubmit' } { $requestsAfter++ }
+        'SessionStart' { if ((Get-Field $record 'source') -eq 'compact') { $requestsAfter = 0 } }
         'PostToolUse' {
             $group, $category = Get-Category $record
             $tokens = Get-Tokens ([long] (Get-Field $record 'bytes'))
-            $turns = if ($group -eq 'Sous-agents') { 0 } else { $turnsAfter }
+            $requests = if ($group -eq 'Sous-agents') { 0 } else { $requestsAfter }
             $calls.Insert(0, [pscustomobject]@{
-                    Record = $record; Group = $group; Category = $category; Tokens = $tokens; Turns = $turns
+                    Record = $record; Group = $group; Category = $category; Tokens = $tokens; Requests = $requests
                 })
         }
     }
 }
-$turnCount = @($records | Where-Object event -EQ 'Stop').Count
+$turnCount = @($records | Where-Object event -EQ 'UserPromptSubmit').Count
+$batchCount = @($records | Where-Object event -EQ 'PostToolBatch').Count
 $compactions = @($records | Where-Object { $_.event -eq 'SessionStart' -and (Get-Field $_ 'source') -eq 'compact' }).Count
 $failures = @($records | Where-Object event -EQ 'error').Count
 
-"$($calls.Count) appels d'outils, $turnCount tours, $compactions compactage(s) depuis $(if ($first) { 'le début de la session' } else { 'le relevé précédent' })."
-"Tokens estimés à $($BytesPerToken.ToString([Globalization.CultureInfo]::GetCultureInfo('fr-FR'))) octets par token ; « tokens × tours » : ce que la session a relu de chaque résultat, à chaque tour où il est resté dans son contexte."
+"$($calls.Count) appels d'outils, $turnCount tour(s), $($turnCount + $batchCount) requête(s) au modèle, $compactions compactage(s) depuis $(if ($first) { 'le début de la session' } else { 'le relevé précédent' })."
+"Tokens estimés à $($BytesPerToken.ToString([Globalization.CultureInfo]::GetCultureInfo('fr-FR'))) octets par token ; « tokens × requêtes » : ce que la session a relu de chaque résultat, à chaque requête au modèle qui l'a suivi tant qu'il est resté dans son contexte."
 if ($failures) { ''; "$failures enregistrement(s) du hook en échec : ce relevé est incomplet." }
+# Without a single batch recorded, the requests are unknown, not absent: the product would read as nothing read again.
+if ($calls.Count -and -not $batchCount) { ''; "Aucune fin de lot d'appels relevée (évènement PostToolBatch) : les requêtes au modèle, et les « tokens × requêtes », ne sont pas mesurées." }
 
 if ($first) {
     ''
@@ -217,14 +223,14 @@ if ($first) {
 ''
 '### Par catégorie'
 ''
-'| Groupe | Catégorie | Appels | Tokens estimés | Tokens × tours |'
+'| Groupe | Catégorie | Appels | Tokens estimés | Tokens × requêtes |'
 '| --- | --- | ---: | ---: | ---: |'
 $order = @{ 'Imposé' = 0; 'Découvert' = 1; 'Écrit' = 2; 'Sous-agents' = 3 }
 $calls | Group-Object Group, Category | ForEach-Object {
     [pscustomobject]@{
         Group = $_.Group[0].Group; Category = $_.Group[0].Category; Count = $_.Count
         Tokens = ($_.Group | Measure-Object Tokens -Sum).Sum
-        Weight = ($_.Group | ForEach-Object { $_.Tokens * $_.Turns } | Measure-Object -Sum).Sum
+        Weight = ($_.Group | ForEach-Object { $_.Tokens * $_.Requests } | Measure-Object -Sum).Sum
     }
 } | Sort-Object { $order[$_.Group] }, { - $_.Tokens } | ForEach-Object {
     "| $($_.Group) | $($_.Category) | $($_.Count) | $($_.Tokens) | $($_.Weight) |"
@@ -233,12 +239,12 @@ $calls | Group-Object Group, Category | ForEach-Object {
 ''
 '### Résultats les plus lourds'
 ''
-'| Cible | Catégorie | Tokens estimés | Tours dans le contexte |'
+'| Cible | Catégorie | Tokens estimés | Requêtes qui l''ont relu |'
 '| --- | --- | ---: | ---: |'
 $calls | Where-Object Group -NE 'Sous-agents' | Sort-Object { - $_.Tokens } | Select-Object -First 15 | ForEach-Object {
     $target = [string] (Get-Field $_.Record 'target')
     $shown = if ($relative = Get-RelativePath $target) { $relative } else { $target }
-    "| $(Format-Cell $shown) | $($_.Category) | $($_.Tokens) | $($_.Turns) |"
+    "| $(Format-Cell $shown) | $($_.Category) | $($_.Tokens) | $($_.Requests) |"
 }
 
 # A file read again although the session did not change it in between: its content was already in the context.
