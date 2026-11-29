@@ -29,6 +29,8 @@ public sealed class AdminPublisherFormTests(ApplicationHost application) : Brows
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminEditPublisher(publisher.Id)));
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Modifier l'éditeur");
 
+        // Rendered by its circuit first: until then, the prerendered form answers no click, its breadcrumb's included.
+        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
         await page.GetByRole(AriaRole.Navigation, new() { Name = "Fil d'Ariane" }).GetByRole(AriaRole.Link, new() { Name = "Éditeurs" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Nouvel éditeur" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminNewPublisher));

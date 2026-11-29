@@ -30,6 +30,8 @@ public sealed class AdminSeriesFormTests(ApplicationHost application) : BrowserT
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminEditSeries(series.Id)));
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Modifier la série");
 
+        // Rendered by its circuit first: until then, the prerendered form answers no click, its breadcrumb's included.
+        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
         await page.GetByRole(AriaRole.Navigation, new() { Name = "Fil d'Ariane" }).GetByRole(AriaRole.Link, new() { Name = "Séries" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Nouvelle série" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminNewSeries));

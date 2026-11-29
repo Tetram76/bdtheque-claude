@@ -29,6 +29,8 @@ public sealed class AdminAlbumFormTests(ApplicationHost application) : BrowserTe
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminEditAlbum(album.Id)));
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Modifier l'album");
 
+        // Rendered by its circuit first: until then, the prerendered form answers no click, its breadcrumb's included.
+        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
         await page.GetByRole(AriaRole.Navigation, new() { Name = "Fil d'Ariane" }).GetByRole(AriaRole.Link, new() { Name = "Albums" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Nouvel album" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminNewAlbum));

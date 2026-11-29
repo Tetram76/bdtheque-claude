@@ -29,6 +29,8 @@ public sealed class AdminSettingsFormTests(SettingsApplication application) : Br
             await settings.Nth(index).GetByRole(AriaRole.Link, new() { Name = "Modifier" }).ClickAsync();
             await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminSettings));
             await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Modifier le paramétrage");
+            // Rendered by its circuit first: until then, the prerendered form answers no click, its breadcrumb's included.
+            await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
             await page.GetByRole(AriaRole.Navigation, new() { Name = "Fil d'Ariane" }).GetByRole(AriaRole.Link, new() { Name = "Administration" }).ClickAsync();
             await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminHome));
         }
