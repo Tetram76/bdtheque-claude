@@ -2,7 +2,6 @@
 type: Gouvernance
 title: 'Lien entre Pull Requests et Issues'
 description: 'Référencement du ticket dans la PR, mot-clé de fermeture, tickets associés, tickets reliés tous fermés par la PR de leur chantier, étiquettes reprises du ticket.'
-tags: [socle]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-19T19:00:00Z }
 ---
 

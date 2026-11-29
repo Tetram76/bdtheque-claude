@@ -2,7 +2,6 @@
 type: Gouvernance
 title: 'Issues'
 description: 'Usage des tickets GitHub : chantiers du plan, bugs et fonctionnalités hors plan, type de tout ticket (Bug, Feature, Task), étiquettes de sujet (`documentation`, `ci`, `tests`, `ui`), étiquette `agent` des tickets créés à l''initiative d''un agent, description de chaque étiquette sur GitHub, tickets de suivi des harnais, leurs étiquettes (celle du harnais, `harness`) et leur description, état de ce qui reste à corriger et non historique ; décision de créer un ticket à l''initiative d''un agent (deux origines principales du besoin, demande qui a évolué ou code d''origine mal écrit, dont le cadre des prochaines sessions est amélioré, problème établi dans le code, ticket seulement si la session ne peut pas corriger elle-même), puis recherche d''un ticket existant.'
-tags: [socle]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-20T09:10:42Z }
 ---
 

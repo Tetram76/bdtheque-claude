@@ -2,7 +2,6 @@
 type: Gouvernance
 title: 'Intégration continue (CI)'
 description: 'Workflows CI, tests et images selon ce que modifie la Pull Request, aucun check sur une Pull Request en conflit avec sa branche de destination, checks requis tenus alignés sur le Ruleset, secrets, quotas de Docker Hub et de l''API GitHub consommés par chaque push, échec d''un service extérieur imputé à un quota sur des faits seulement, sinon refus ponctuel relancé aussitôt.'
-tags: [socle]
 applies_to:
   - '.github/workflows/**'
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-27T13:00:00Z }

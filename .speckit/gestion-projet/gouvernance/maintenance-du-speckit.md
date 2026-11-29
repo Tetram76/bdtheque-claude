@@ -3,18 +3,18 @@ type: Gouvernance
 title: 'Maintenance du .speckit'
 description: 'Format OKF des concepts (en-tête, socle, applies_to), carte, log.md, contrôles du bundle, forme des renvois, y compris dans les tickets ouverts ; à suivre pour toute modification du .speckit.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-07T10:09:22Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T12:05:45Z }
 ---
 
 # Maintenance du .speckit
 
 - Les concepts du `.speckit/` sont des **documents vivants** : l'agent peut les restructurer à tout moment (fusion, découpage, déplacement, création de concepts ou de dossiers) si cela améliore leur clarté, leur cohérence ou le coût de leur lecture.
 - Toute restructuration est faite sans validation préalable, dans le même esprit d'autonomie qui régit les décisions techniques. Elle porte sur la **forme** uniquement : elle ne modifie, n'ajoute ni ne retire aucun contenu dont l'utilisateur est seul décisionnaire (cf. [Qui décide du contenu](gouvernance-documentaire.md#qui-décide-du-contenu)).
-- **Concept** : un fichier Markdown par concept, consacré à un seul sujet, assez petit pour qu'un chantier n'ait à lire que ce qui le concerne ; un concept qui traite plusieurs sujets indépendants est découpé. Son en-tête YAML (OKF) porte :
+- **Concept** : un fichier Markdown par concept, consacré à un seul sujet, assez petit pour qu'un chantier n'ait à lire que ce qui le concerne ; un concept qui traite plusieurs sujets indépendants est découpé. Un concept découpé en plusieurs devient un **sous-dossier**, avec sa carte (`index.md`) et un concept par sujet, que la carte du dossier parent présente en une entrée (exigence de l'utilisateur ; ex. [`choix-implementation/socle/frontend/`](../../choix-implementation/socle/frontend/index.md)). Son en-tête YAML (OKF) porte :
   - `type`, obligatoire, parmi : `Gouvernance`, `Périmètre` (ce que contient un dossier), `Règle métier`, `Modèle métier`, `Contrainte technique`, `Choix d'implémentation`, `Plan d'implémentation`, `Journal`, `Référence visuelle` ;
   - `title`, le titre du concept, repris par son titre de niveau 1 ;
   - `description`, obligatoire : une phrase qui dit ce que porte le concept et **quand il s'applique**, telle que la carte la présente ;
-  - `tags` : `socle` pour un concept qui s'applique quel que soit le chantier (toujours lu, `AGENTS.md`) ; un concept qui ne s'applique qu'à un moment précis du travail (création d'une Pull Request, push, merge…) n'est pas au socle : la table des moments d'`AGENTS.md` le désigne pour ce moment ;
+  - `tags` : `socle` pour un concept qui s'applique quel que soit le chantier (toujours lu, `AGENTS.md`) ; un concept qui ne s'applique qu'à un moment précis du travail (commit, création d'une Pull Request, push, merge, création d'un ticket…) n'est pas au socle : la table des moments d'`AGENTS.md` le désigne pour ce moment. Le socle, lu à chaque conversation, ne contient que ce qui est utile à tout chantier : seul ce qui est utile est lu (exigence de l'utilisateur) ;
   - `applies_to` : les motifs (`*`, `**`) des fichiers du dépôt que le concept régit, lorsqu'il régit du code existant ; chaque motif désigne au moins un fichier ;
   - `generated: { by, at }` : l'auteur (`claude-code/<modèle>`, ou `human:<identifiant>`) et l'instant (ISO 8601, UTC) de la dernière modification du contenu, mis à jour par toute modification ;
   - `verified` : seulement pour un contenu que l'utilisateur a explicitement validé, `{ by: human:<identifiant>, at: <instant> }`, jamais apposé d'office.
