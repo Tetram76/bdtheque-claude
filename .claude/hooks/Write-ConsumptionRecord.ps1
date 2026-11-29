@@ -53,8 +53,12 @@ function Get-Target($toolInput) {
 function Write-Record([string] $folder, [hashtable] $record) {
     New-Item -ItemType Directory -Force $folder | Out-Null
     $record.at = $startedAt
-    $name = '{0}-{1:N}.json' -f $record.at, [Guid]::NewGuid()
-    [IO.File]::WriteAllText((Join-Path $folder $name), ($record | ConvertTo-Json -Compress -Depth 5))
+    $path = Join-Path $folder ('{0}-{1:N}.json' -f $record.at, [Guid]::NewGuid())
+    # Written whole under another name, then renamed, atomically within a folder: a summary made meanwhile, which reads
+    # the *.json files only, never reads a record half written.
+    $partial = "$path.partial"
+    [IO.File]::WriteAllText($partial, ($record | ConvertTo-Json -Compress -Depth 5))
+    [IO.File]::Move($partial, $path)
 }
 
 # Taken before the payload is read and processed, the time of the event rather than that of the end of its hook.

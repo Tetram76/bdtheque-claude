@@ -90,7 +90,9 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
             TimeSpan.FromMinutes(1), standardInput: payload);
 
         Assert.True(result.Succeeded, result.Output);
+        // Written under another name, then renamed: the folder holds the complete record only.
         var record = JsonDocument.Parse(await File.ReadAllTextAsync(Assert.Single(Directory.GetFiles(Records)))).RootElement;
+        Assert.EndsWith(".json", Assert.Single(Directory.GetFiles(Records)));
         Assert.Equal("PostToolUse", record.GetProperty("event").GetString());
         Assert.Equal("Read", record.GetProperty("tool").GetString());
         Assert.Equal(Path.Combine(Root, "AGENTS.md"), record.GetProperty("target").GetString());
@@ -411,6 +413,19 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
         // with the tool calls of its whole run.
         Assert.Contains("| Explore the code | 12345 | 7 |", result.Output);
         Assert.Contains("dernière requête", result.Output);
+    }
+
+    [Fact]
+    public async Task Summary_IgnoresARecordStillBeingWritten()
+    {
+        // A record being written is under its .partial name until it is complete.
+        await RecordAsync("Read", Path.Combine(Root, "src", "App.cs"), 100);
+        await File.WriteAllTextAsync(Path.Combine(Records, "0002.json.partial"), """{"at":"2026""");
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("1 appels d'outils", result.Output);
     }
 
     [Fact]
