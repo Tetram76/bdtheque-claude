@@ -33,6 +33,21 @@ public sealed class InteractiveFailureTests(ApplicationHost application) : Brows
         await Assertions.Expect(page.Locator("button[data-interactive=true]")).ToBeVisibleAsync();
     }
 
+    // Hidden by its own markup, not by a stylesheet: a page whose sheets are still on their way, as just after a form sent,
+    // or never arrive, presents no technical error that did not happen (#687).
+    [Theory, InEachTheme]
+    public async Task UnhandledErrorBanner_IsHidden_EvenWithoutTheStylesheetOfTheApplication(string theme)
+    {
+        var page = await NewPageAsync(theme);
+        await page.RouteAsync(url => new Uri(url).AbsolutePath.StartsWith("/app.", StringComparison.Ordinal)
+            && new Uri(url).AbsolutePath.EndsWith(".css", StringComparison.Ordinal), route => route.AbortAsync());
+
+        await page.GotoAsync(FailurePage.Path);
+        await Assertions.Expect(page.Locator("button[data-interactive=true]")).ToBeVisibleAsync();
+
+        await Assertions.Expect(page.GetByRole(AriaRole.Alert)).ToHaveCountAsync(0);
+    }
+
     // Paused by the server, the session is no error: the dialog says so, and resumes it.
     [Theory, InEachTheme]
     public async Task PausedSession_IsResumedFromTheDialog(string theme)
