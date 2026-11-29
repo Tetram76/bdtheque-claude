@@ -1,0 +1,77 @@
+---
+type: Gouvernance
+title: 'Relevé de consommation d''une session'
+description: 'Relevé que toute session publie à la fin de son chantier ou de sa tâche : consommation imposée ou découverte, utile ou non, ce qui l''a induite en erreur ; hook, scripts et conservation en artefact ; à lire avant de publier son relevé.'
+applies_to:
+  - '.claude/hooks/Write-ConsumptionRecord.ps1'
+  - 'scripts/Get-SessionConsumption.ps1'
+  - 'scripts/Submit-SessionConsumption.ps1'
+  - '.github/workflows/consumption-report.yml'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T20:00:00Z }
+---
+
+# Relevé de consommation d'une session
+
+**Amélioration continue** (exigence de l'utilisateur) : les tokens consommés par les sessions sont optimisés, pour que chaque token consommé serve vraiment à quelque chose. Chaque session fournit pour cela un relevé de ce qu'elle a consommé. Elle n'optimise rien elle-même : le but du relevé n'est pas d'optimiser immédiatement, mais de collecter des informations, pour les traiter plus tard, plusieurs sources ensemble, à intervalle régulier ([Traitement des relevés de consommation](traitement-des-releves-de-consommation.md)).
+
+Ce harnais est distinct du [Contrôle documentaire hebdomadaire](controle-documentaire-hebdomadaire.md) (décision de l'utilisateur) : celui-ci mesure le coût fixe du `.speckit/` et d'`AGENTS.md`, quand le relevé porte sur ce que les sessions consomment réellement, code, documentation technique, skills, mémoire et sorties des outils compris.
+
+## Qui et quand
+
+- **Toute session** (exigence de l'utilisateur) : chantier ou non, orchestrateur et session des harnais d'un lot compris ([Chantiers en parallèle](chantiers-en-parallele.md)), sur le poste comme dans le cloud.
+- **À la fin de son chantier**, une fois la clôture et le ménage faits, ou à son abandon ; pour une session sans chantier, à la fin de sa tâche. Une session qui enchaîne plusieurs tâches publie un relevé par tâche : chacun couvre ce qui suit le précédent.
+- **Proportionné** : le relevé d'une session courte est court. Il est un constat, pas une analyse : l'analyse est celle du traitement, sur plusieurs relevés.
+
+## Contenu
+
+### Partie chiffrée
+
+Produite par `scripts/Get-SessionConsumption.ps1`, d'après ce que le hook du dépôt a enregistré de la session (§ Outillage). Chaque appel d'outil y est rangé dans l'une de deux familles (exigence de l'utilisateur) :
+
+- **Imposé** : ce qu'on a forcé la session à consommer, c'est-à-dire `AGENTS.md` et les instructions du dépôt, la carte, le socle et les autres concepts du `.speckit/`, la documentation technique, les skills ;
+- **Découvert** : ce qu'elle a dû découvrir par elle-même, c'est-à-dire le code et les tests, les autres fichiers, les recherches, les commandes, le web, les sous-agents.
+
+Pour chaque catégorie, la partie chiffrée donne les tokens estimés et ces tokens multipliés par les requêtes au modèle qui ont suivi le résultat tant qu'il est resté dans le contexte, chaque requête relisant tout le contexte ; le tour encore en cours au moment du relevé compte jusqu'où il est allé. Elle relève aussi les résultats les plus lourds, les appels en échec, les relectures d'un fichier que la session n'a pas modifié entre-temps, comptées sur les seules lignes déjà lues (lire la suite d'une sortie coupée n'est pas une relecture), pour chaque sous-agent, les tokens de sa dernière requête et ses appels d'outils (aucun hook ne reçoit le total de ses tokens, que la documentation de Claude Code réserve à sa télémétrie) et, au premier relevé de la session, les fichiers d'instructions chargés à son démarrage. Ce que Claude Code ne donne à aucun script n'y est pas mesuré : l'invite système, les définitions des outils, la liste des skills, le contexte ajouté par les hooks. La session le signale dans son jugement quand elle l'a vu peser (ex. le contexte d'un plugin interdit, injecté par le hook de démarrage de ce plugin).
+
+### Jugement de la session
+
+Écrit par la session, en cinq sections, dans cet ordre, que `Submit-SessionConsumption.ps1` exige :
+
+- **`## Utile`** : ce qui lui a servi, imposé ou découvert, et à quoi ;
+- **`## Inutile`** : ce qu'elle a lu ou reçu sans qu'il lui serve, chaque point avec sa raison en une ligne ;
+- **`## Découvert faute de l'avoir reçu`** : ce qu'elle a dû chercher par elle-même alors qu'on aurait pu le lui donner, et où cela aurait dû se trouver ;
+- **`## Induit en erreur`** (exigence de l'utilisateur) : chaque erreur ou fausse piste, avec :
+  - ce qui s'est passé (hypothèse fausse, code repris, question inutile, commande inadaptée) ;
+  - comment elle s'en est aperçue (test ou CI en échec, retour de revue, correction de l'utilisateur, contradiction trouvée dans une lecture) ;
+  - la source, désignée précisément : fichier et section, outil, commande ;
+  - la nature de la source : fausse ou périmée, ambiguë, contradictoire avec une autre, manquante, trompeuse (une sortie d'outil qui a mal orienté), ou propre à l'agent ;
+  - le coût : tours, tokens, travail repris.
+
+  Une erreur n'est dite induite par une source que si la session cite le passage de cette source qui la justifiait ; sinon, elle est propre à l'agent, et relevée comme telle. Une erreur propre que plusieurs sessions répètent montre un cadre qui ne les en protège pas ([Issues](../revue-tickets/issues.md#décision-de-créer-un-ticket), raison d'être d'un ticket) ;
+- **`## Détours`** : hypothèses invalidées, essais, commandes en échec, et ce qu'ils ont coûté. La partie chiffrée aide à les retrouver (relectures, résultats les plus lourds).
+
+Le jugement s'en tient aux faits, chacun vérifié dans la session elle-même ([Règles de travail de l'agent](regles-de-travail-de-l-agent.md), vérifier avant d'affirmer) : chaque point désigne ce qu'il juge, et une section sans objet le dit (« Rien. »).
+
+**Un relevé est public**, comme tout artefact d'un dépôt public : il ne porte ni secret ni donnée personnelle. Les scripts remplacent par `~` le dossier personnel de l'utilisateur, qui porte son nom, dans tout le relevé.
+
+## Publication
+
+1. `pwsh ./scripts/Get-SessionConsumption.ps1 -Scratchpad <dossier scratchpad de la session>` donne la partie chiffrée, que la session lit pour écrire son jugement.
+2. Le jugement est écrit dans un fichier du scratchpad.
+3. `pwsh ./scripts/Submit-SessionConsumption.ps1 -Scratchpad <dossier scratchpad> -Judgement <fichier du jugement>` réunit les deux parties et les soumet.
+
+Un relevé que GitHub refuse, ou trop volumineux, reste dans `consumption/report.md` du scratchpad, et les enregistrements restent au relevé suivant : la session le dit à l'utilisateur, avec la cause.
+
+## Outillage
+
+- **Hook du dépôt**, `.claude/hooks/Write-ConsumptionRecord.ps1`, déclaré dans `.claude/settings.json` sur `PostToolUse`, `PostToolUseFailure`, `PostToolBatch`, `UserPromptSubmit` et `SessionStart`, exécuté en arrière-plan (`async`) : il ne ralentit ni ne bloque la session. Chaque appel d'outil, réussi ou en échec (un appel en échec ne déclenche que PostToolUseFailure, sa sortie dans rror), fin d'un lot d'appels, début de tour ou compactage laisse un enregistrement. Une requête au modèle suit chaque lot d'appels (`PostToolBatch`, « before the next model call ») et ouvre chaque tour, d'après la documentation de Claude Code (*Hooks*) : leur compte est celui des requêtes qui relisent un résultat, aucun évènement ne marquant la requête elle-même ; la fin d'un tour (`Stop`) n'en marque aucune. dans le dossier `consumption` du scratchpad de la session. Le hook ne lit que son entrée, que décrit la documentation de Claude Code (*Hooks*) : outil, cible, réponse, durée, et, pour un sous-agent, les tokens de sa dernière requête et les appels d'outils de tout son déroulé. La taille d'une réponse est celle de ce que le modèle en reçoit, le contenu de son `tool_result` que donne `PostToolBatch` (et non la sortie structurée de `PostToolUse`, qui porte par exemple tout le fichier qu'écrit un `Write`), ou, pour un appel qu'aucun lot ne donne, celle de sa sortie ; elle se mesure en octets de ses textes, et les tokens en sont estimés à 2,5 octets par token, rapport mesuré sur le `.speckit/` ([Contrôle documentaire hebdomadaire](controle-documentaire-hebdomadaire.md#outillage)). Chaque enregistrement garde l'agent où le hook s'exécute (`agent_id`, champ commun à tous les hooks) : les appels, requêtes et compactages d'un sous-agent restent dans son propre contexte, hors de celui de la session. Les hooks s'exécutant en parallèle, en arrière-plan, l'ordre des enregistrements n'est pas celui des évènements : chacun prend l'heure du démarrage de son hook, et un appel est placé juste avant le lot dont il fait partie, quelle que soit l'heure de son enregistrement. Un enregistrement impossible est remplacé par celui de son échec, que le relevé compte.
+  - **Alternative écartée (lecture de la transcription de la session)** : elle donnerait tout, mais son format est interne à Claude Code et change d'une version à l'autre (documentation de Claude Code, *Sessions*) : le relevé casserait sans prévenir.
+  - **Alternative écartée (télémétrie OpenTelemetry de Claude Code)** : seule source documentée de la taille de chaque résultat, mais elle exige un collecteur, sur le poste comme dans le cloud.
+  - **Alternative écartée (commande `/context`)** : elle répartit le contexte par catégorie, mais elle est interactive, sans interface pour un script.
+- **Conservation en artefact** : `Submit-SessionConsumption.ps1` déclenche, par l'API REST de GitHub, le workflow `.github/workflows/consumption-report.yml`, qui garde le relevé en artefact pendant 30 jours. Le relevé voyage compressé, dans la limite des 65 535 caractères des paramètres d'un workflow (documentation de GitHub, *Workflow syntax*). Un déclenchement accepté deux fois garde deux fois le même relevé, que le traitement compte une fois, par son identifiant.
+  - **Alternative écartée (commentaires d'un ticket de suivi)** : ils s'accumuleraient sans fin sur un même ticket (exigence de l'utilisateur).
+  - **Alternative écartée (ticket de collecte par semaine)** : un ticket de plus chaque semaine, pour des données que rien n'oblige à garder une fois traitées.
+  - **Alternative écartée (commentaire de la Pull Request de la session)** : une session sans Pull Request (orchestrateur, question, contrôle de cohérence) n'aurait nulle part où écrire.
+  - **Alternative écartée (fichier du dépôt)** : un commit, donc une Pull Request et une revue Codex, par relevé ([Budget IA](budget-ia.md)).
+  - **Alternative écartée (Discussions ou Projects de GitHub)** : leur API est en GraphQL, que le proxy GitHub d'une session dans le cloud refuse (documentation de Claude Code, *Cloud environments*).
+- **Dans le cloud** : les hooks du `.claude/settings.json` du dépôt s'y exécutent (documentation de Claude Code, *Settings*) et PowerShell y est installé (constat de l'utilisateur). Seule l'API REST de GitHub y passe, d'où l'emploi de `gh api` pour la soumission.

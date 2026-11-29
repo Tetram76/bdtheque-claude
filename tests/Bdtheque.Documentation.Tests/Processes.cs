@@ -15,8 +15,10 @@ internal sealed record ProcessResult(int ExitCode, string Output)
 internal static class Processes
 {
     public static Task<ProcessResult> PowerShellAsync(
-        string script, IEnumerable<string> arguments, string workingDirectory, TimeSpan timeout, IReadOnlyDictionary<string, string>? environment = null) =>
-        RunAsync("pwsh", ["-NoLogo", "-NoProfile", "-NonInteractive", "-File", script, .. arguments], workingDirectory, timeout, environment);
+        string script, IEnumerable<string> arguments, string workingDirectory, TimeSpan timeout,
+        IReadOnlyDictionary<string, string>? environment = null, string? standardInput = null) =>
+        RunAsync("pwsh", ["-NoLogo", "-NoProfile", "-NonInteractive", "-File", script, .. arguments], workingDirectory, timeout,
+            environment, standardInput);
 
     public static async Task<string> GitAsync(string repository, params string[] arguments)
     {
@@ -25,11 +27,15 @@ internal static class Processes
     }
 
     public static async Task<ProcessResult> RunAsync(
-        string program, IEnumerable<string> arguments, string workingDirectory, TimeSpan timeout, IReadOnlyDictionary<string, string>? environment = null)
+        string program, IEnumerable<string> arguments, string workingDirectory, TimeSpan timeout,
+        IReadOnlyDictionary<string, string>? environment = null, string? standardInput = null)
     {
         var start = new ProcessStartInfo(program)
         {
             WorkingDirectory = workingDirectory,
+            // A hook of Claude Code reads its payload on its standard input.
+            RedirectStandardInput = standardInput is not null,
+            StandardInputEncoding = standardInput is null ? null : new System.Text.UTF8Encoding(false),
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             // What git and the scripts write, French text included, whatever the code page of the machine.
@@ -53,6 +59,11 @@ internal static class Processes
         process.ErrorDataReceived += (_, line) => { lock (gate) output.AppendLine(line.Data); };
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
+        if (standardInput is not null)
+        {
+            await process.StandardInput.WriteAsync(standardInput);
+            process.StandardInput.Close();
+        }
 
         using var deadline = new CancellationTokenSource(timeout);
         try
