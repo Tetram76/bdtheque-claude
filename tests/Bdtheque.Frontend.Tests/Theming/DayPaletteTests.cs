@@ -50,7 +50,7 @@ public sealed partial class DayPaletteTests
     {
         var sheet = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "themes", "couverture.css"));
 
-        Assert.Equal(DayPalette.MutedText, Regex.Match(sheet, @"--color-text-muted:\s*(#[0-9A-Fa-f]{6})").Groups[1].Value);
+        Assert.Equal(DayPalette.MutedText, MutedTextDeclaration().Match(sheet).Groups[1].Value);
     }
 
     [Fact]
@@ -113,6 +113,9 @@ public sealed partial class DayPaletteTests
 
         return 0.2126 * Channel(1) + 0.7152 * Channel(3) + 0.0722 * Channel(5);
     }
+
+    [GeneratedRegex(@"--color-text-muted:\s*(#[0-9A-Fa-f]{6})")]
+    private static partial Regex MutedTextDeclaration();
 
     [GeneratedRegex("^#[0-9A-F]{6}$")]
     private static partial Regex HexColor();
