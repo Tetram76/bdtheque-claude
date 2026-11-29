@@ -83,34 +83,37 @@ function Test-Socle([string] $relative) {
     $socle[$relative]
 }
 
+# The category of a file read: what the project makes the session read, or what it found out by itself.
+function Get-ReadCategory([string] $target) {
+    $relative = Get-RelativePath $target
+    if ($null -eq $relative) { return 'Découvert', 'Fichiers hors du dépôt' }
+    if ($relative -match '^\.speckit/(.+/)?index\.md$') { return 'Imposé', 'Carte du .speckit' }
+    if ($relative -match '^\.speckit/') {
+        if (Test-Socle $relative) { return 'Imposé', 'Socle du .speckit' }
+        return 'Imposé', 'Concepts du chantier (.speckit)'
+    }
+    if ($relative -match '^(AGENTS|CLAUDE)\.md$|^\.claude/') { return 'Imposé', 'Instructions du dépôt' }
+    if ($relative -match '^docs/tech/') { return 'Imposé', 'Documentation technique' }
+    if ($relative -match '^(src|tests)/') { return 'Découvert', 'Code et tests' }
+    'Découvert', 'Autres fichiers du dépôt'
+}
+
+# The category of a command, by the program it runs.
+function Get-CommandCategory([string] $command) {
+    $program = ($command -split '\s+', 2)[0]
+    $category = @{ 'gh' = 'Commandes gh'; 'git' = 'Commandes git'; 'dotnet' = 'Commandes dotnet' }[$program]
+    'Découvert', ($category ?? 'Autres commandes')
+}
+
 function Get-Category($record) {
     $tool = [string] (Get-Field $record 'tool')
     $target = [string] (Get-Field $record 'target')
     if (Get-Field $record 'agentId') { return 'Sous-agents', "Appels d'outils des sous-agents" }
     switch -Regex ($tool) {
-        '^(Read|NotebookRead)$' {
-            $relative = Get-RelativePath $target
-            if ($null -eq $relative) { return 'Découvert', 'Fichiers hors du dépôt' }
-            if ($relative -match '^\.speckit/(.+/)?index\.md$') { return 'Imposé', 'Carte du .speckit' }
-            if ($relative -match '^\.speckit/') {
-                if (Test-Socle $relative) { return 'Imposé', 'Socle du .speckit' }
-                return 'Imposé', 'Concepts du chantier (.speckit)'
-            }
-            if ($relative -match '^(AGENTS|CLAUDE)\.md$|^\.claude/') { return 'Imposé', 'Instructions du dépôt' }
-            if ($relative -match '^docs/tech/') { return 'Imposé', 'Documentation technique' }
-            if ($relative -match '^(src|tests)/') { return 'Découvert', 'Code et tests' }
-            return 'Découvert', 'Autres fichiers du dépôt'
-        }
+        '^(Read|NotebookRead)$' { return Get-ReadCategory $target }
         '^(Edit|Write|NotebookEdit)$' { return 'Écrit', 'Écritures' }
         '^(Grep|Glob)$' { return 'Découvert', 'Recherches' }
-        '^(Bash|PowerShell)$' {
-            switch -Regex ($target) {
-                '^gh\b' { return 'Découvert', 'Commandes gh' }
-                '^git\b' { return 'Découvert', 'Commandes git' }
-                '^dotnet\b' { return 'Découvert', 'Commandes dotnet' }
-                default { return 'Découvert', 'Autres commandes' }
-            }
-        }
+        '^(Bash|PowerShell)$' { return Get-CommandCategory $target }
         '^(WebFetch|WebSearch)$' { return 'Découvert', 'Web' }
         '^(Agent|Task)$' { return 'Découvert', 'Sous-agents (résultat)' }
         '^Skill$' { return 'Imposé', 'Skills' }
