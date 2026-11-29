@@ -5,7 +5,7 @@ public static class AuthorNames
 {
     /// <summary>
     /// « Jean Van Hamme »: the first word the first name, the rest the last name; a single word, the last name. The user
-    /// corrects them, or turns them into a pseudonym (choix-implementation/socle/frontend.md).
+    /// corrects them, or turns them into a pseudonym (choix-implementation/socle/frontend/fiches-de-saisie.md).
     /// </summary>
     public static (string? FirstName, string LastName) Split(string name)
     {

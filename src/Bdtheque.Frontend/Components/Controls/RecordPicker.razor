@@ -7,7 +7,7 @@
 
 @* The choice of a record by typing its name (e.g. a series, an author, a publisher: visuel/liste-albums/contenu.md,
    visuel/saisie-album/contenu.md): a combobox whose list suggests the records that contain the text typed, chosen with
-   the mouse, the finger or the keyboard. It needs interactivity (choix-implementation/socle/frontend.md): in a static
+   the mouse, the finger or the keyboard. It needs interactivity (choix-implementation/socle/frontend/controles.md): in a static
    page, the caller renders it in the InteractiveServer mode; in a static form, it sends the record chosen by its
    identifier (Name). The text typed is never a value: leaving the field without choosing gives back the record chosen.
    It may offer to create the record typed when none suits (e.g. an author, created on the spot from an album being
@@ -34,7 +34,7 @@
         @if (_status is SearchStatus.Failed)
         {
             @* A search that failed is an error, presented by the single component of the errors at the scale of the list
-               (choix-implementation/socle/frontend.md, Présentation). *@
+               (choix-implementation/socle/frontend/presentation.md, Présentation). *@
             <li class="option-list-status" role="presentation">
                 <ErrorMessage Problem="_failure!" Compact="true" TechnicalText="@L["Failed"]" />
             </li>

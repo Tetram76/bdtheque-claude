@@ -16898,7 +16898,7 @@
             "type": "string"
           }
         },
-        "description": "A universe created by its name alone, at the top of the hierarchy: it is attached to a parent from its own panel\n(choix-implementation/socle/frontend.md, création sur place)."
+        "description": "A universe created by its name alone, at the top of the hierarchy: it is attached to a parent from its own panel\n(choix-implementation/socle/frontend/fiches-de-saisie.md, création sur place)."
       },
       "OpenedVisit": {
         "required": [

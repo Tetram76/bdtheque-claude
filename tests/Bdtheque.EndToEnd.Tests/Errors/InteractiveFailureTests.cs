@@ -3,7 +3,7 @@ namespace Bdtheque.EndToEnd.Tests.Errors;
 /// <summary>
 /// The failures of an interactive page, which the script of Blazor presents in the elements the application gives it: the
 /// banner of an unhandled error, and the dialog of the reconnection, each a technical error presented by the single
-/// component of the errors when it is one (choix-implementation/socle/frontend.md, Présentation), with its actions.
+/// component of the errors when it is one (choix-implementation/socle/frontend/presentation.md, Présentation), with its actions.
 /// </summary>
 [Collection(ApplicationCollection.Name)]
 public sealed class InteractiveFailureTests(ApplicationHost application) : BrowserTest<ApplicationHost>(application)

@@ -22,7 +22,7 @@ public sealed record NewGenre(Guid Key, string Label);
 
 /// <summary>
 /// A universe created by its name alone, at the top of the hierarchy: it is attached to a parent from its own panel
-/// (choix-implementation/socle/frontend.md, création sur place).
+/// (choix-implementation/socle/frontend/fiches-de-saisie.md, création sur place).
 /// </summary>
 public sealed record NewUniverse(Guid Key, string Name);
 

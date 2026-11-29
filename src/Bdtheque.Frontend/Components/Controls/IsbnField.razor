@@ -9,7 +9,7 @@
    domain's, asked of the API (choix-implementation/domaine/validation-de-l-isbn.md), which also gives the ISBN as it will be
    saved, its check character in capitals, taken up as soon as it is typed: the frontend applies no rule of its own. A check
    that fails, with nothing to correct in the ISBN, is presented under the field at its scale until the next ISBN is checked
-   (choix-implementation/socle/frontend.md, erreur dans un contrôle). *@
+   (choix-implementation/socle/frontend/presentation.md, erreur dans un contrôle). *@
 <div class="@(_checked == false ? "isbn-field isbn-field-warning" : "isbn-field")">
     <Field Id="@Id" Label="@L["Label"]" Help="@Help" Error="@Error" Failure="_failure" FailureText="@L["Failed"]" State="State" Context="control">
         <span class="isbn-field-control">

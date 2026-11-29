@@ -282,7 +282,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
     }
 
     // A check that fails is an error with nothing to correct in the ISBN: presented at the scale of the field, as any control
-    // presents its own (choix-implementation/socle/frontend.md, erreur dans un contrôle, #480), until the next ISBN is checked.
+    // presents its own (choix-implementation/socle/frontend/presentation.md, erreur dans un contrôle, #480), until the next ISBN is checked.
     [Fact]
     public async Task Isbn_CheckThatFails_IsPresentedUnderTheField_UntilTheNextCheck()
     {

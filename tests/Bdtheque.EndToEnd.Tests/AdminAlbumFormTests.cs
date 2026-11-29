@@ -129,7 +129,7 @@ public sealed class AdminAlbumFormTests(ApplicationHost application) : BrowserTe
         await page.GetByRole(AriaRole.Button, new() { Name = "Ajouter un univers" }).ClickAsync();
         await page.GetByRole(AriaRole.Combobox, new() { Name = "Ajouter un univers" }).PressSequentiallyAsync($"Quartier{_marker}");
         await page.GetByRole(AriaRole.Option, new() { Name = $"Créer l'univers « Quartier{_marker} »" }).ClickAsync();
-        // Its name alone, never its parent (choix-implementation/socle/frontend.md, création sur place, #414).
+        // Its name alone, never its parent (choix-implementation/socle/frontend/fiches-de-saisie.md, création sur place, #414).
         var universeDialog = page.GetByRole(AriaRole.Dialog, new() { Name = "Nouvel univers" });
         await Assertions.Expect(universeDialog.GetByRole(AriaRole.Combobox)).ToHaveCountAsync(0);
         await universeDialog.GetByRole(AriaRole.Button, new() { Name = "Ajouter l'univers" }).ClickAsync();

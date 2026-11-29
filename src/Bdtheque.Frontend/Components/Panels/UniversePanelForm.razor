@@ -41,7 +41,7 @@
     private bool _administrator;
     private ApiProblem? _problem;
     // The parent created on the spot that the last saving sent, under the key standing for its identifier: what lets its error
-    // designate it (choix-implementation/socle/frontend.md, erreur d'une fiche créée sur place).
+    // designate it (choix-implementation/socle/frontend/fiches-de-saisie.md, erreur d'une fiche créée sur place).
     private NewRecords? _sentNewRecords;
     private bool _saving;
     private bool _revealProblem;
@@ -220,7 +220,7 @@
     // Nothing is modified on a new universe, all of which is new.
     private EntryDatumState? DatumState(string key) => Entry!.Id is null ? null : Tracker.State(key, this);
 
-    // The fields a refused saving designates (choix-implementation/socle/frontend.md, champ d'une erreur métier): a name already
+    // The fields a refused saving designates (choix-implementation/socle/frontend/fiches-de-saisie.md, champ d'une erreur métier): a name already
     // taken under the parent has the text shared by every name unique regardless of case and accents (modele-metier/univers.md),
     // naming the universe as typed.
     private FieldErrors Errors => new(_problem, FieldTexts, Rules, Entry!.Name?.Trim() ?? "");

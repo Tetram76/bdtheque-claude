@@ -295,7 +295,7 @@ public sealed class EntryControlsTests : BunitContext, IDisposable
     [Fact]
     public async Task AuthorCreationDialog_SplitsTheNameTyped_AndGivesTheAuthorCorrected_WithoutCreatingIt()
     {
-        // The author is created with the record that cites it, when that record is saved (choix-implementation/socle/frontend.md).
+        // The author is created with the record that cites it, when that record is saved (choix-implementation/socle/frontend/fiches-de-saisie.md).
         NewAuthor? author = null;
         var dialog = Render<AuthorCreationDialog>(parameters => parameters
             .Add(p => p.Id, "author-creation")
@@ -325,7 +325,7 @@ public sealed class EntryControlsTests : BunitContext, IDisposable
     public async Task UniverseCreationDialog_ItsNameAlone_Required_TheTextTyped_ForAUniverseAtTheTop()
     {
         // A universe created on the spot asks for its name only, never its parent: it is created at the top of the hierarchy,
-        // and attached to a parent from its own panel (choix-implementation/socle/frontend.md, création sur place, #414).
+        // and attached to a parent from its own panel (choix-implementation/socle/frontend/fiches-de-saisie.md, création sur place, #414).
         NewUniverse? created = null;
         var dialog = Render<UniverseCreationDialog>(parameters => parameters
             .Add(p => p.Id, "universe-creation")

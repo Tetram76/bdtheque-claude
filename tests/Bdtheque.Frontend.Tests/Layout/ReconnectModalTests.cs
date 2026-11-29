@@ -6,7 +6,7 @@ namespace Bdtheque.Frontend.Tests.Layout;
 /// <summary>
 /// The dialog of the reconnection of an interactive page, each of whose states the script of Blazor shows by a class:
 /// the failure of the reconnection, and that of the resumption of the session, are technical errors, presented by the
-/// single component of the errors (choix-implementation/socle/frontend.md, Présentation); waiting, or a session paused by
+/// single component of the errors (choix-implementation/socle/frontend/presentation.md, Présentation); waiting, or a session paused by
 /// the server, is none.
 /// </summary>
 public sealed class ReconnectModalTests : BunitContext

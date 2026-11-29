@@ -67,7 +67,7 @@ else
                                           aria-describedby="@control.DescribedBy" aria-invalid="@control.Invalid" />
                         </Field>
                         @* One of the collections of the publisher, in the list of them all, which ends with the creation of a new
-                           one: unavailable until one is chosen, and removed when it changes (choix-implementation/socle/frontend.md,
+                           one: unavailable until one is chosen, and removed when it changes (choix-implementation/socle/frontend/fiches-de-saisie.md,
                            Fiches de saisie). *@
                         <Field Id="edition-collection" Label="@L["Collection"]" State="CollectionState"
                                Error="@(Errors.For("/publisherCollectionId") ?? (Entry.PublisherCollection is { } collection ? AddedError(collection.Id) : null))"
