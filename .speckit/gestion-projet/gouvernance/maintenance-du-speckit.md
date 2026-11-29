@@ -3,14 +3,14 @@ type: Gouvernance
 title: 'Maintenance du .speckit'
 description: 'Format OKF des concepts (en-tête, socle, applies_to), carte, log.md, contrôles du bundle, forme des renvois, y compris dans les tickets ouverts ; à suivre pour toute modification du .speckit.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T12:05:45Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T12:40:41Z }
 ---
 
 # Maintenance du .speckit
 
 - Les concepts du `.speckit/` sont des **documents vivants** : l'agent peut les restructurer à tout moment (fusion, découpage, déplacement, création de concepts ou de dossiers) si cela améliore leur clarté, leur cohérence ou le coût de leur lecture.
 - Toute restructuration est faite sans validation préalable, dans le même esprit d'autonomie qui régit les décisions techniques. Elle porte sur la **forme** uniquement : elle ne modifie, n'ajoute ni ne retire aucun contenu dont l'utilisateur est seul décisionnaire (cf. [Qui décide du contenu](gouvernance-documentaire.md#qui-décide-du-contenu)).
-- **Concept** : un fichier Markdown par concept, consacré à un seul sujet, assez petit pour qu'un chantier n'ait à lire que ce qui le concerne ; un concept qui traite plusieurs sujets indépendants est découpé. Un concept découpé en plusieurs devient un **sous-dossier**, avec sa carte (`index.md`) et un concept par sujet, que la carte du dossier parent présente en une entrée (exigence de l'utilisateur ; ex. [`choix-implementation/socle/frontend/`](../../choix-implementation/socle/frontend/index.md)). Son en-tête YAML (OKF) porte :
+- **Concept** : un fichier Markdown par concept, consacré à un seul sujet, assez petit pour qu'un chantier n'ait à lire que ce qui le concerne ; un concept qui traite plusieurs sujets indépendants est découpé. Un concept découpé en plusieurs peut devenir un **sous-dossier**, avec sa carte (`index.md`) et un concept par sujet, que la carte du dossier parent présente en une entrée : c'est une possibilité à envisager, non une obligation (exigence de l'utilisateur ; ex. [`choix-implementation/socle/frontend/`](../../choix-implementation/socle/frontend/index.md)). Son en-tête YAML (OKF) porte :
   - `type`, obligatoire, parmi : `Gouvernance`, `Périmètre` (ce que contient un dossier), `Règle métier`, `Modèle métier`, `Contrainte technique`, `Choix d'implémentation`, `Plan d'implémentation`, `Journal`, `Référence visuelle` ;
   - `title`, le titre du concept, repris par son titre de niveau 1 ;
   - `description`, obligatoire : une phrase qui dit ce que porte le concept et **quand il s'applique**, telle que la carte la présente ;
