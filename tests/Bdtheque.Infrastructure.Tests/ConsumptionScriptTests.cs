@@ -218,6 +218,48 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Summary_CountsAsRereadingOnlyTheLinesAlreadyRead()
+    {
+        // Reading the rest of a file whose output was cut, as AGENTS.md demands, reads lines never read before; only a
+        // range that overlaps one already read is read again, in proportion of the overlap.
+        var file = Path.Combine(Root, "src", "App.cs");
+        var other = Path.Combine(Root, "src", "Other.cs");
+        await RecordAsync("Read", file, 100, offset: 1, limit: 100);
+        await RecordAsync("Read", file, 100, offset: 101, limit: 100);
+        await RecordAsync("Read", other, 100, offset: 1, limit: 100);
+        await RecordAsync("Read", other, 100, offset: 51, limit: 100);
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.DoesNotContain("| `src/App.cs` | 2 |", result.Output);
+        Assert.Contains("| `src/Other.cs` | 2 | 20 |", result.Output);
+    }
+
+    [Fact]
+    public async Task Hook_RecordsTheRangeOfARead()
+    {
+        var payload = JsonSerializer.Serialize(new
+        {
+            session_id = "session",
+            scratchpad_dir = Scratchpad,
+            hook_event_name = "PostToolUse",
+            tool_name = "Read",
+            tool_input = new { file_path = Path.Combine(Root, "AGENTS.md"), offset = 2001, limit = 500 },
+            tool_response = new { type = "text" },
+        });
+
+        var result = await Processes.PowerShellAsync(
+            Path.Combine(RepositoryFiles.Root, ".claude", "hooks", "Write-ConsumptionRecord.ps1"), [], _work,
+            TimeSpan.FromMinutes(1), standardInput: payload);
+
+        Assert.True(result.Succeeded, result.Output);
+        var record = JsonDocument.Parse(await File.ReadAllTextAsync(Assert.Single(Directory.GetFiles(Records)))).RootElement;
+        Assert.Equal(2001, record.GetProperty("offset").GetInt32());
+        Assert.Equal(500, record.GetProperty("limit").GetInt32());
+    }
+
+    [Fact]
     public async Task Summary_StopsCountingTheRequestsOfACallAtACompaction()
     {
         // A compaction replaces the context by its summary: what was read before stays in it no longer.
@@ -457,12 +499,12 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
     // Records as the hook writes them, a second apart, in the order of the calls.
     private Task RecordAsync(
         string tool, string? target = null, int bytes = 0, int? subagentTokens = null, string? agentId = null, string? source = null,
-        int? subagentToolUses = null, string eventName = "PostToolUse")
+        int? subagentToolUses = null, string eventName = "PostToolUse", int? offset = null, int? limit = null)
     {
         var at = new DateTime(2026, 11, 29, 10, 0, 0, DateTimeKind.Utc).AddSeconds(++_records).ToString("yyyyMMddTHHmmssfffffff");
         var record = tool == "SessionStart"
             ? JsonSerializer.Serialize(new { at, @event = "SessionStart", source })
-            : JsonSerializer.Serialize(new { at, @event = eventName, tool, target, bytes, subagentTokens, subagentToolUses, agentId });
+            : JsonSerializer.Serialize(new { at, @event = eventName, tool, target, bytes, offset, limit, subagentTokens, subagentToolUses, agentId });
         return File.WriteAllTextAsync(Path.Combine(Records, $"{_records:D4}.json"), record);
     }
 

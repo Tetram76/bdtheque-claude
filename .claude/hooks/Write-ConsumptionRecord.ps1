@@ -78,6 +78,9 @@ try {
             $record.target = Get-Target (Get-Field $payload 'tool_input')
             $record.bytes = (Measure-Text $response) + (Measure-Text (Get-Field $payload 'error'))
             $record.durationMs = Get-Field $payload 'duration_ms'
+            # The lines a Read asked for: reading the rest of a file whose output was cut is no rereading.
+            $record.offset = Get-Field (Get-Field $payload 'tool_input') 'offset'
+            $record.limit = Get-Field (Get-Field $payload 'tool_input') 'limit'
             # The tokens of the final request of a subagent, "not a total across the whole run", and the tool calls of
             # its whole run (documentation of Claude Code, Hooks, Agent): no field of the hook gives its total tokens.
             $record.subagentTokens = Get-Field $response 'totalTokens'

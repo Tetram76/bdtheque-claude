@@ -247,7 +247,26 @@ $calls | Where-Object Group -NE 'Sous-agents' | Sort-Object { - $_.Tokens } | Se
     "| $(Format-Cell $shown) | $($_.Category) | $($_.Tokens) | $($_.Requests) |"
 }
 
-# A file read again although the session did not change it in between: its content was already in the context.
+# The lines a Read covers, [first, last + 1): from its offset (the first line by default), as many as its limit, 2000 by
+# default, as the Read tool of Claude Code describes them.
+function Get-ReadRange($record) {
+    $offset = [long] (Get-Field $record 'offset'); $limit = [long] (Get-Field $record 'limit')
+    $first = [Math]::Max($offset, 1); if ($limit -le 0) { $limit = 2000 }
+    [long[]] @($first, ($first + $limit))
+}
+
+# The lines of a range already in a set of ranges.
+function Measure-Overlap([long[]] $range, $ranges) {
+    $covered = 0; $from = $range[0]
+    foreach ($known in $ranges | Sort-Object { $_[0] }) {
+        $start = [Math]::Max($from, $known[0]); $end = [Math]::Min($range[1], $known[1])
+        if ($end -gt $start) { $covered += $end - $start; $from = $end }
+    }
+    $covered
+}
+
+# Lines of a file read again although the session did not change it in between: they were already in the context.
+# Only the overlap counts, in proportion of the lines read: the rest of a file whose output was cut was never read.
 ''
 '### Relectures'
 ''
@@ -259,12 +278,20 @@ foreach ($call in $calls | Where-Object Group -NE 'Sous-agents') {
     switch -Regex ([string] (Get-Field $call.Record 'tool')) {
         '^(Edit|Write|NotebookEdit)$' { $reads.Remove($key) }
         '^Read$' {
-            if ($reads.Contains($key)) { $reads[$key].Count++; $reads[$key].Tokens += $call.Tokens }
-            else { $reads[$key] = [pscustomobject]@{ Target = $target; Count = 1; Tokens = 0 }; $rereadings.Add($reads[$key]) }
+            $range = Get-ReadRange $call.Record
+            if (-not $reads.Contains($key)) {
+                $reads[$key] = [pscustomobject]@{ Target = $target; Count = 0; Tokens = 0; Ranges = [Collections.Generic.List[object]]::new() }
+                $rereadings.Add($reads[$key])
+            }
+            $entry = $reads[$key]
+            $overlap = Measure-Overlap $range $entry.Ranges
+            $entry.Count++
+            $entry.Tokens += [long] [Math]::Round($call.Tokens * $overlap / ($range[1] - $range[0]), [MidpointRounding]::AwayFromZero)
+            $entry.Ranges.Add($range)
         }
     }
 }
-$reread = @($rereadings | Where-Object Count -GT 1)
+$reread = @($rereadings | Where-Object { $_.Count -gt 1 -and $_.Tokens -gt 0 })
 if ($reread) {
     '| Cible | Lectures | Tokens estimés des relectures |'
     '| --- | ---: | ---: |'
