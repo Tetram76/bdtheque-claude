@@ -10,7 +10,7 @@ namespace Bdtheque.Frontend.Tests.Formatting;
 
 /// <summary>
 /// The ranges of the International ISBN Agency, downloaded from its site by the application, at its start then every day,
-/// the last ones obtained kept when a download fails (choix-implementation/socle/frontend.md, présentation).
+/// the last ones obtained kept when a download fails (choix-implementation/socle/frontend/presentation.md, présentation).
 /// </summary>
 public sealed class IsbnRangesRefresherTests : IAsyncDisposable
 {

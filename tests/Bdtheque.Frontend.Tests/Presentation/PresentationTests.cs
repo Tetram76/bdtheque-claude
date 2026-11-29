@@ -385,7 +385,7 @@ public sealed class PresentationTests : BunitContext
             .Add(p => p.Website, "https://www.casterman.com"));
 
         // A site out of the application opens beside it, without access to the page that opened it
-        // (choix-implementation/socle/frontend.md, site extérieur), and screen readers are told it leaves the application.
+        // (choix-implementation/socle/frontend/listes-de-l-administration.md, site extérieur), and screen readers are told it leaves the application.
         var link = publisher.Find("a.publisher");
         Assert.Equal(("https://www.casterman.com", "_blank", "noopener noreferrer"),
             (link.GetAttribute("href"), link.GetAttribute("target"), link.GetAttribute("rel")));

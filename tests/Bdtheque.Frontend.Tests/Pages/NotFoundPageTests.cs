@@ -7,7 +7,7 @@ namespace Bdtheque.Frontend.Tests.Pages;
 /// <summary>
 /// The page of an address that leads nowhere: a request that cannot succeed as the data stand, a functional error
 /// (choix-implementation/ecritures/erreurs-metier-fonctionnelles-et-techniques.md), presented by the single component of
-/// the errors (choix-implementation/socle/frontend.md, Présentation).
+/// the errors (choix-implementation/socle/frontend/presentation.md, Présentation).
 /// </summary>
 public sealed class NotFoundPageTests : BunitContext
 {

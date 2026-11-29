@@ -3,7 +3,7 @@ using Bdtheque.Frontend.Components.Controls;
 namespace Bdtheque.Frontend.Tests.Controls;
 
 /// <summary>
-/// The choice in a list drawn by the application (choix-implementation/socle/frontend.md, collection d'un éditeur choisie dans
+/// The choice in a list drawn by the application (choix-implementation/socle/frontend/fiches-de-saisie.md, collection d'un éditeur choisie dans
 /// une liste) : a select-only combobox, whose last option may create a record on the spot, with the look of the creation of the
 /// choice of a record by its name (visuel/saisie-album/contenu.md, création sur place).
 /// </summary>

@@ -1,7 +1,7 @@
 ---
 type: Gouvernance
 title: 'Documentation technique'
-description: 'Trois périmètres documentaires (.speckit normatif, documentation technique descriptive de docs/tech, aide utilisateur réservée), rien de ce qui n''existe pas, consultation guidée subordonnée au .speckit, site de main publié à chaque fusion, profondeur, rédaction pour un lecteur humain (vraies phrases, minimum d''explication), diagrammes d''une seule nature d''information, mise à jour dans la même Pull Request que le code, contrôles déterministes et obligations sémantiques ; s''applique à tout chantier qui touche le code, la configuration ou l''outillage.'
+description: 'Documentation technique de docs/tech, descriptive et subordonnée au .speckit : ce qu''elle affirme, profondeur, rédaction, diagrammes, consultation, mise à jour dans la Pull Request du code, contrôles ; s''applique à tout chantier qui touche le code, la configuration ou l''outillage.'
 tags: [socle]
 applies_to:
   - 'docs/tech/**'

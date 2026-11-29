@@ -409,7 +409,7 @@ public sealed class RecordPickerTests : BunitContext
     [Fact]
     public async Task FailedSearch_IsATechnicalError_InTheSuggestions_WithoutDisclosingItsCause()
     {
-        // Presented by the single component of the errors, in its compact form (choix-implementation/socle/frontend.md,
+        // Presented by the single component of the errors, in its compact form (choix-implementation/socle/frontend/presentation.md,
         // Présentation, #438).
         _answer = _ => new HttpResponseMessage(HttpStatusCode.InternalServerError);
         var picker = Render<RecordPicker>(parameters => parameters.Add(p => p.Id, "f-series").Add(p => p.Kind, RecordKind.Series));

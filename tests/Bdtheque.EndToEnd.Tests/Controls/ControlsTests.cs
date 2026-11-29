@@ -246,7 +246,7 @@ public sealed partial class ControlsTests(ApplicationHost application) : Browser
     }
 
     // An error the field met, the technical error of the single component of the errors at the scale of the field
-    // (choix-implementation/socle/frontend.md, Présentation): its category, its dotted frame in the neutral color, an icon
+    // (choix-implementation/socle/frontend/presentation.md, Présentation): its category, its dotted frame in the neutral color, an icon
     // no higher than a line of the small text, within the width of the field, which describes itself by it.
     [Theory, InEachTheme]
     public async Task ControlFailure_IsTheTechnicalError_AtTheScaleOfTheField(string theme)

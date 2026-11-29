@@ -5,7 +5,7 @@ namespace Bdtheque.Frontend.Navigation;
 
 /// <summary>
 /// The dialog of the page of the editions and purchase intents of an album (visuel/editions-album/contenu.md) its address
-/// carries, the page being rendered statically like the lists of the administration (choix-implementation/socle/frontend.md):
+/// carries, the page being rendered statically like the lists of the administration (choix-implementation/socle/frontend/listes-de-l-administration.md):
 /// the deletion of an edition, the removal of an intent, or the conversion of an intent on an edition into one on the whole
 /// album, which deletes the edition. Each link of a row leads to the page with its dialog, and the closing of the dialog to the
 /// page alone. A single dialog at a time.

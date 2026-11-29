@@ -158,6 +158,32 @@ public sealed partial class SpeckitStructureTests
     }
 
     [Fact]
+    public void Moments_ShellCommandsTriggerTheHook()
+    {
+        // The hook runs only for the commands its conditions in .claude/settings.json name: a command of the table of
+        // moments that no condition covers is a moment whose concepts are never recalled (a git commit, PR #694).
+        var settings = RepositoryFiles.Read(".claude/settings.json");
+        var commands = RepositoryFiles.Read("AGENTS.md").Split('\n')
+            .Select(line => line.Split('|'))
+            .Where(cells => cells.Length >= 5)
+            .SelectMany(cells => MomentCommandPattern().Matches(cells[2]).Select(command => command.Groups["command"].Value))
+            .Where(command => command.Contains(' ')) // a tool of a GitHub MCP server has its own matcher
+            .ToList();
+
+        Assert.NotEmpty(commands);
+        var violations =
+            from shell in new[] { "Bash", "PowerShell" }
+            let prefixes = HookConditionPattern().Matches(settings)
+                .Where(condition => condition.Groups["shell"].Value == shell)
+                .Select(condition => condition.Groups["pattern"].Value.TrimEnd('*'))
+                .ToList()
+            from command in commands
+            where !prefixes.Any(prefix => (command + " ").StartsWith(prefix, StringComparison.Ordinal))
+            select $"{shell}: no condition of the hook covers '{command}'";
+        Assert.Empty(violations);
+    }
+
+    [Fact]
     public void Log_GroupsItsEntriesByDateNewestFirst()
     {
         var dates = LogDatePattern().Matches(File.ReadAllText(Path.Combine(Speckit, "log.md")))
@@ -270,4 +296,10 @@ public sealed partial class SpeckitStructureTests
 
     [GeneratedRegex(@"^## (?<date>\d{4}-\d{2}-\d{2})\r?$", RegexOptions.Multiline)]
     private static partial Regex LogDatePattern();
+
+    [GeneratedRegex("`(?<command>[^`]+)`")]
+    private static partial Regex MomentCommandPattern();
+
+    [GeneratedRegex(@"""if"":\s*""(?<shell>Bash|PowerShell)\((?<pattern>[^)]+)\)""")]
+    private static partial Regex HookConditionPattern();
 }

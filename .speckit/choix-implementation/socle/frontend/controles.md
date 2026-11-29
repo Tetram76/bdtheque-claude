@@ -1,0 +1,48 @@
+---
+type: Choix d'implémentation
+title: 'Frontend : contrôles'
+description: 'Apparence des contrôles, mention « (obligatoire) », choix d''une fiche en tapant son nom, croix d''effacement des recherches, menus en popover, dialogues modaux, barre d''enregistrement ; à lire pour tout contrôle d''un écran.'
+applies_to:
+  - 'src/Bdtheque.Frontend/Components/Controls/**'
+  - 'src/Bdtheque.Frontend/wwwroot/combobox.js'
+  - 'src/Bdtheque.Frontend/wwwroot/modal-dialog.js'
+  - 'src/Bdtheque.Frontend/wwwroot/popover-menus.js'
+  - 'src/Bdtheque.Frontend/wwwroot/search-clear.js'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T12:02:29Z }
+---
+
+# Frontend : contrôles
+
+- **Apparence des contrôles posée sur les éléments HTML eux-mêmes**, si bien qu'un contrôle natif et un contrôle de formulaire Blazor sont identiques. Un champ est **dimensionné à ce qu'il contient**, jamais étiré sur toute la largeur ([Contenu](../../../visuel/saisie-album/contenu.md)).
+- **Mention « (obligatoire) » écrite par le composant commun des champs** ([Contenu](../../../visuel/saisie-album/contenu.md), mentions des champs) : chaque point de saisie dit seulement si son champ est obligatoire, et le composant pose la mention dans le libellé, affiché ou réservé aux lecteurs d'écran ; la règle, écrite une fois, ne peut plus diverger d'un point de saisie à l'autre (#412). Un libellé qui dit déjà « obligatoire » se passe d'`aria-required`, qui le ferait lire deux fois (documentation MDN, *aria-required*).
+  - **Alternative écartée (mention passée en texte par chaque page)** : c'est ainsi que les points de saisie avaient divergé, le nom d'un univers marqué dans son panneau et non dans le dialogue de sa création sur place, son parent « facultatif » dans le seul dialogue (contrôle de cohérence, #412).
+  - **Clé de tri comprise** ([Contenu](../../../visuel/saisie-album/contenu.md), #465) : son mode et sa réinitialisation suivent le libellé sur sa ligne, hors de lui, que le composant commun accepte ; son erreur est celle de tout champ. En lecture seule tant qu'aucun titre n'est saisi (`readonly`), elle est en tirets, son texte lisible, comme la liste des collections d'un éditeur pas encore choisi.
+    - **Alternative écartée (composant propre à la clé, avec son libellé et son erreur)** : c'est ainsi que la clé n'avait pas de mention, et recopiait le style de l'erreur sous un champ (contrôle de cohérence, #465).
+    - **Alternative écartée (champ désactivé, `disabled`)** : il sortirait du parcours au clavier, qui n'atteindrait plus la clé qu'il présente, et prendrait l'apparence atténuée d'un contrôle désactivé, sa clé à peine lisible.
+  - **Alternative écartée (attribut `required` du champ)** : le navigateur refuserait d'envoyer le formulaire, alors que le frontend envoie ce qui est saisi et que l'enregistrement rapporte ce qui est à corriger ([Fiches de saisie](fiches-de-saisie.md), aucune règle de saisie dans le frontend).
+- **Choix d'une fiche en tapant son nom** (*combobox* de l'ARIA), dont les suggestions viennent de la recherche des listes ([Recherche](../../api/recherche.md)) :
+  - chaque changement du texte reçoit un **numéro**, avant toute attente, et seule la recherche du dernier écrit les suggestions : le circuit peut traiter la frappe suivante dès la première attente d'un gestionnaire, et une réponse antérieure, quel que soit son moment, est ignorée ;
+  - la recherche attend une **pause de la frappe de 500 ms**, valeur courante d'un anti-rebond : un mot tapé d'un trait n'interroge le serveur qu'une fois ;
+  - le texte tapé n'est jamais une valeur : quitter le champ sans choisir rend la fiche choisie. Un script retient l'action des touches de la liste ouverte, Blazor ne sachant retenir que toutes les touches ou aucune.
+  - un album est proposé sous son libellé, dans le format du paramétrage, sa série à côté ([Libellé d'un album](../../../fonctionnel/presentation/libelle-d-un-album.md)), comme le nomment les listes : le paramétrage est relu à chaque recherche, que la pause de la frappe espace déjà, si bien qu'un format changé entre-temps s'applique.
+    - **Alternative écartée (paramétrage lu une fois par circuit)** : une requête de moins par recherche, mais un circuit dure aussi longtemps que la page reste ouverte, et garderait l'ancien format.
+  - **Alternative écartée (chaque frappe annule la recherche précédente)** : pendant l'attente de l'annulation, le circuit traitait la frappe suivante, dont la réponse tardive remplaçait les suggestions du texte affiché (constaté : 7 saisies sur 180 ; aucune avec le numéro). Annuler n'épargne qu'une requête déjà partie, que la pause rend rare.
+  - **Alternative écartée (aucune pause)** : une requête par lettre, pour des réponses presque toutes ignorées.
+- **Croix d'effacement des zones de recherche écrite une fois** ([Contrôles](../../../visuel/liste-albums/controles.md), #542) : un composant, placé juste après le champ, que partagent la recherche de l'en-tête, celle d'une liste, celle de l'autre fiche d'une fusion et celle d'une édition par son ISBN.
+  - Dans une liste et dans la fusion, c'est un lien vers la liste sans recherche, la même adresse que « Effacer la recherche », écrite une fois par la requête commune des listes : la mesure d'audience la relève comme ce lien, par l'action du critère qui reste (entrée, filtre) ou par aucune, sans fonction propre ([Relevé par le frontend](../../mesure-audience/releve-par-le-frontend.md)).
+  - Dans l'en-tête et la recherche par ISBN, sans liste derrière eux et dont le champ ne reçoit jamais de valeur, c'est un bouton qui réinitialise son formulaire ; un script rend le focus au champ, la croix qui le tenait disparaissant avec le texte. Sans script, le champ est vidé de même.
+  - La croix ne paraît que tant que le texte indicatif du champ ne paraît pas (`:placeholder-shown`), sans script : toute zone de recherche a donc un texte indicatif, que le compilateur exige. La croix du navigateur, que seuls Blink et WebKit dessinent, dans leur propre couleur, hors du parcours au clavier et sans nom (constaté dans Chromium ; MDN, `::-webkit-search-cancel-button`), est masquée.
+  - La croix qui retire la fiche choisie d'un choix par le nom, bouton du composant interactif, prend la classe de la croix des recherches, que le thème de base dessine une fois ; sa loupe a la taille de celle des recherches.
+  - **Alternative écartée (croix du navigateur, stylée par le thème)** : Firefox n'en dessine aucune, elle n'est ni atteinte au clavier ni nommée, et ne ferait que vider le champ, la liste restant filtrée.
+  - **Alternative écartée (croix montrée par un script selon le texte)** : un script pour ce qu'une pseudo-classe du navigateur dit déjà.
+  - **Alternative écartée (lien vers la page en cours pour l'en-tête)** : une requête et un affichage relevé par la mesure d'audience pour vider un champ.
+- **Menus en *popover* du navigateur**, ancrés à leur bouton par le positionnement par ancre de CSS : fermeture sur un clic en dehors ou Échap, premier plan, sans interactivité ni script, dans une page statique (*Baseline* de web.dev : Safari 18.3, Firefox 147).
+  - **Alternative écartée (menu interactif, ou `<details>` refermé par un script)** : une connexion ou un script pour ce que le navigateur offre.
+  - **Menu refermé après une navigation améliorée**, par un script : Blazor garde les éléments de la page qu'il reçoit, et leur place au premier plan avec eux, si bien que l'entrée choisie dans le menu de l'administration menait à sa page sous le menu encore ouvert (constaté, #610). Une fois sa page reçue, l'entrée a servi.
+    - **Alternative écartée (liens du menu sans navigation améliorée)** : chaque entrée rechargerait la page entière, scripts et feuilles compris, pour fermer un menu.
+- **Dialogues `<dialog>` modaux**, ouverts par un script dès leur insertion (seul un script ouvre un dialogue en modal, au-dessus d'une page inerte), et de nouveau après une navigation améliorée qui garde le dialogue dans un autre état (la synchronisation des attributs par Blazor lui retire l'attribut qui le montre ouvert), rendus quand l'adresse les demande ; la fermeture, choix sûr, a le focus.
+  - **Alternative écartée (dialogue non modal rendu par le serveur)** : la page resterait accessible au clavier dessous, et Échap ne le fermerait pas.
+  - **Entrée dans un champ d'un dialogue qui appartient à un formulaire de la page derrière lui** (dialogue d'une fiche créée sur place, dans le formulaire de la fiche qui la cite) déclenche l'action principale du dialogue, le même script retenant la touche : le navigateur enverrait sinon ce formulaire (envoi implicite du HTML), enregistrant la fiche sans ce que le dialogue ajoute (constaté dans le panneau d'un univers et la saisie d'un album, #485). Un dialogue qui porte le bouton d'envoi du formulaire de son champ (un panneau latéral, le dialogue d'un nouveau genre, une confirmation) garde l'envoi par Entrée.
+    - **Alternative écartée (dialogue rendu hors du formulaire de la page)** : un îlot ou un composant ne rend que là où sa page le place, ici dans le formulaire qu'il complète ; et un formulaire imbriqué dans un autre n'est pas permis en HTML.
+- **Barre d'enregistrement collée au bas de l'écran** (`sticky`), qui ne masque jamais ce qui suit le formulaire ; sur toute la largeur de l'écran, comme l'en-tête, par une image peinte au-delà de sa boîte (`border-image-outset`), qui ne fait jamais défiler la page en largeur.
+  - **Alternative écartée (élément large de `100vw`)** : la barre de défilement verticale compte dans `100vw`, la page défilerait en largeur sur ordinateur.

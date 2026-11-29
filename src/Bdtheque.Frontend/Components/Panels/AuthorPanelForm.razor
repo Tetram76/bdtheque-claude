@@ -216,7 +216,7 @@
     // Nothing is modified on a new author, all of which is new.
     private EntryDatumState? DatumState(string key) => Entry!.Id is null ? null : Tracker.State(key, this);
 
-    // The fields a refused saving designates (choix-implementation/socle/frontend.md, champ d'une erreur métier): a display name
+    // The fields a refused saving designates (choix-implementation/socle/frontend/fiches-de-saisie.md, champ d'une erreur métier): a display name
     // already taken at the field it comes from (visuel/saisie-auteur/contenu.md), its text naming the author as typed.
     private FieldErrors Errors => new(
         _problem, FieldTexts, Rules, RecordSearch.AuthorName(Entry!.LastName?.Trim(), Entry.FirstName?.Trim(), Entry.Pseudonym?.Trim()));

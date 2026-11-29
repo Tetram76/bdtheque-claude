@@ -13,7 +13,7 @@ namespace Bdtheque.Frontend.Tests.Controls;
 
 /// <summary>
 /// The parent of a universe, in its side panel (visuel/listes/saisie-selon-l-entite.md): chosen by typing its name, or created
-/// on the spot by its name alone (choix-implementation/socle/frontend.md, création sur place, #414), each choice given to the
+/// on the spot by its name alone (choix-implementation/socle/frontend/fiches-de-saisie.md, création sur place, #414), each choice given to the
 /// interactive panel, which holds it, as the test does here.
 /// </summary>
 public sealed class ParentUniverseFieldTests : BunitContext, IDisposable
@@ -168,7 +168,7 @@ public sealed class ParentUniverseFieldTests : BunitContext, IDisposable
     }
 
     // Ancestors that cannot be read leave the parent named alone: the failure is said under the field, as any control says its
-    // own (choix-implementation/socle/frontend.md, erreur dans un contrôle, #480), until another parent is chosen.
+    // own (choix-implementation/socle/frontend/presentation.md, erreur dans un contrôle, #480), until another parent is chosen.
     [Fact]
     public async Task AParentWhoseAncestorsCannotBeRead_IsNamedAlone_AndTheFailureSaidUnderTheField()
     {

@@ -120,7 +120,7 @@ public sealed class ErrorMessageTests : BunitContext
     }
 
     // An error presented in a control (a list of suggestions, the line of an upload, under a field): the same category, icon
-    // and frame, at the scale of the control (choix-implementation/socle/frontend.md, Présentation, #438).
+    // and frame, at the scale of the control (choix-implementation/socle/frontend/presentation.md, Présentation, #438).
     [Fact]
     public void CompactError_KeepsItsCategory_AtTheScaleOfAControl()
     {

@@ -19,7 +19,7 @@ code:
 
 `frontend` est une application Blazor rendue côté serveur. Chaque page est produite par le serveur et arrive entière dans le navigateur, sous forme de HTML ordinaire. Seuls quelques composants deviennent *interactifs* : ils réagissent alors aux actions de l'utilisateur grâce à un *circuit*, c'est-à-dire une connexion SignalR permanente entre le navigateur et le serveur, par laquelle le serveur reçoit les évènements et renvoie les modifications de la page. `frontend` ne lit ni n'écrit aucune donnée lui-même : tout passe par l'API ([Authentification et appels internes](authentification-et-appels-internes.md)).
 
-Les raisons de ces choix sont exposées dans [Frontend](../../../.speckit/choix-implementation/socle/frontend.md). La visite, le thème, la culture et la mesure d'audience sont décrits dans une page à part, [Frontend : visite, thème, culture et mesure d'audience](frontend-visite-theme-et-culture.md).
+Les raisons de ces choix sont exposées dans [Frontend](../../../.speckit/choix-implementation/socle/frontend/index.md). La visite, le thème, la culture et la mesure d'audience sont décrits dans une page à part, [Frontend : visite, thème, culture et mesure d'audience](frontend-visite-theme-et-culture.md).
 
 ## Le parcours d'une requête de page
 
