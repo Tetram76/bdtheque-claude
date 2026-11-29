@@ -327,7 +327,7 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
         Assert.True(result.Succeeded, result.Output);
         var reports = await File.ReadAllTextAsync(output);
         Assert.Contains("- Relevé : first", reports);
-        Assert.Single(Regex.Matches(reports, "- Relevé : second"));
+        Assert.Equal(2, reports.Split("- Relevé : second").Length);
         Assert.DoesNotContain("- Relevé : old", reports);
         Assert.Contains("2 relevé(s)", result.Output);
     }
