@@ -1,6 +1,6 @@
 ---
 title: 'Contrôles périodiques'
-description: 'Cette page explique les deux contrôles planifiés de main, le contrôle qualité hebdomadaire et le contrôle de sécurité quotidien, comment ils tiennent leur ticket de suivi et quand ils échouent, ainsi que le relevé des versions que mène l''agent et le workflow qui relie la dette au fil de l''eau aux Pull Requests ; à lire pour comprendre un échec de ces contrôles, une entrée de leur ticket, ou modifier ce qu''ils relèvent.'
+description: 'Cette page explique les trois contrôles planifiés de main, le contrôle qualité hebdomadaire, le contrôle documentaire hebdomadaire et le contrôle de sécurité quotidien, comment ils tiennent leur ticket de suivi et quand ils échouent, ainsi que le relevé des versions que mène l''agent et le workflow qui relie la dette au fil de l''eau aux Pull Requests ; à lire pour comprendre un échec de ces contrôles, une entrée de leur ticket, ou modifier ce qu''ils relèvent.'
 code:
   - '.github/workflows/quality-audit.yml'
   - '.github/workflows/security-audit.yml'
@@ -9,13 +9,16 @@ code:
   - '.github/scripts/QualityDebt.psm1'
   - '.github/scripts/Test-QualityDebtHandled.ps1'
   - '.github/scripts/Remove-QualityDebt.ps1'
+  - '.github/workflows/documentation-audit.yml'
+  - '.github/scripts/Measure-Speckit.ps1'
+  - '.github/scripts/Update-DocumentationAudit.ps1'
 ---
 
 # Contrôles périodiques
 
-Le CI ne voit que ce que change une Pull Request. Or la qualité du code de `main` et la sécurité de ses dépendances évoluent aussi sans qu'aucune Pull Request n'y touche : une règle d'analyse change, une vulnérabilité est publiée pour un package déjà utilisé. Deux workflows planifiés surveillent donc `main` à intervalles réguliers. [`quality-audit.yml`](../../../.github/workflows/quality-audit.yml) contrôle la qualité du code chaque semaine, et [`security-audit.yml`](../../../.github/workflows/security-audit.yml) contrôle la sécurité chaque jour.
+Le CI ne voit que ce que change une Pull Request. Or la qualité du code de `main` et la sécurité de ses dépendances évoluent aussi sans qu'aucune Pull Request n'y touche : une règle d'analyse change, une vulnérabilité est publiée pour un package déjà utilisé. Des workflows planifiés surveillent donc `main` à intervalles réguliers. [`quality-audit.yml`](../../../.github/workflows/quality-audit.yml) contrôle la qualité du code chaque semaine, et [`security-audit.yml`](../../../.github/workflows/security-audit.yml) contrôle la sécurité chaque jour. Un troisième, [`documentation-audit.yml`](../../../.github/workflows/documentation-audit.yml), mesure chaque semaine ce que coûte à l'agent la lecture du `.speckit/` et d'`AGENTS.md`.
 
-Aucun des deux n'est un check requis : ils ne bloquent aucune fusion. Ce qu'ils relèvent est consigné dans un ticket de suivi, un ticket GitHub par contrôle qui décrit l'état courant de ce qui reste à corriger, et c'est l'agent qui traite ensuite ces entrées. Les règles de ces contrôles sont fixées par [Contrôle qualité hebdomadaire](../../../.speckit/gestion-projet/depot/controle-qualite-hebdomadaire.md) et [Mises à jour des dépendances](../../../.speckit/gestion-projet/depot/mises-a-jour-des-dependances.md), et la forme de leur ticket par [Issues](../../../.speckit/gestion-projet/revue-tickets/issues.md#tickets-de-suivi-des-harnais).
+Aucun de ces contrôles n'est un check requis : ils ne bloquent aucune fusion. Ce qu'ils relèvent est consigné dans un ticket de suivi, un ticket GitHub par contrôle qui décrit l'état courant de ce qui reste à corriger, et c'est l'agent qui traite ensuite ces entrées. Les règles de ces contrôles sont fixées par [Contrôle qualité hebdomadaire](../../../.speckit/gestion-projet/depot/controle-qualite-hebdomadaire.md) et [Mises à jour des dépendances](../../../.speckit/gestion-projet/depot/mises-a-jour-des-dependances.md), et la forme de leur ticket par [Issues](../../../.speckit/gestion-projet/revue-tickets/issues.md#tickets-de-suivi-des-harnais).
 
 ## Le déroulement d'une exécution
 
@@ -74,6 +77,21 @@ Sur un push de `main`, le job `Remove the handled quality debt` exécute [`Remov
 
 Les scripts décodent la sortie de `gh` en UTF-8, car les entrées des mutants contiennent des caractères non ASCII, comme la flèche entre le code muté et son remplacement, qui doivent se retrouver tels que le ticket les porte.
 
+## Le contrôle documentaire hebdomadaire
+
+Ce contrôle s'exécute chaque lundi à 4 h 41 en temps universel. Il ne suit pas le déroulement commun aux deux autres : un seul job, `Documentation audit`, fait la mesure puis met à jour le ticket, car il n'a qu'une source. Ses règles sont celles de [Contrôle documentaire hebdomadaire](../../../.speckit/gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md).
+
+Le job ne récupère du dépôt que le `.speckit/`, `AGENTS.md` et les scripts du CI. [`Measure-Speckit.ps1`](../../../.github/scripts/Measure-Speckit.ps1) mesure la taille en octets de chacun de ces fichiers, sans appeler aucun service. Il lit aussi l'en-tête de chaque concept, pour savoir s'il est au socle et quelle est sa description. Il additionne ensuite ce que lit toute conversation, `AGENTS.md`, les cartes et les concepts du socle, et compare chaque mesure à son budget. Les tailles vont dans le résumé de l'exécution, et les dépassements dans un fichier d'entrées :
+
+| Entrée | Ce qu'elle signale |
+| --- | --- |
+| `startup` | La lecture imposée à chaque conversation dépasse son budget. |
+| `socle <fichier>` | Un concept du socle dépasse le budget du socle. |
+| `size <fichier>` | Un autre fichier dépasse le budget d'un concept. |
+| `description <fichier>` | La description d'un concept, reprise par la carte, est trop longue. |
+
+Sur `main` seulement, [`Update-DocumentationAudit.ps1`](../../../.github/scripts/Update-DocumentationAudit.ps1) tient ensuite le ticket de suivi, retrouvé par les étiquettes `documentation-audit` et `harness`, de la même façon que le job `Report` des autres contrôles : il réécrit sa description, avec une seule liste d'entrées, puis le crée, le rouvre ou le ferme selon ce qui reste. Le contrôle échoue une seule fois pour chaque entrée nouvelle, et jamais lors de sa toute première exécution.
+
 ## Le contrôle de sécurité quotidien
 
 Ce contrôle s'exécute chaque jour à 6 h 11 en temps universel. Trois jobs relèvent les vulnérabilités connues, et un quatrième en fait la synthèse :
@@ -106,4 +124,4 @@ La colonne `TooRecent` signale une version publiée depuis moins de sept jours, 
 - Aucun de ces contrôles n'écrit dans le dépôt ni n'ouvre de Pull Request : ils ne tiennent que leur ticket. Le workflow de la dette au fil de l'eau n'écrit pas non plus dans le dépôt ; seul son job de retrait modifie le ticket.
 - Une entrée ne porte ni numéro de ligne ni version. Sinon, chaque modification voisine ou chaque montée de version en ferait une entrée nouvelle, et déclencherait une notification.
 - Le ticket de suivi est retrouvé par ses deux étiquettes, jamais par son titre, que l'utilisateur peut changer.
-- Aucun des deux n'est un check requis : une vulnérabilité sans correction ou une dette de qualité ne bloque aucune fusion.
+- Aucun de ces contrôles n'est un check requis : une vulnérabilité sans correction, une dette de qualité ou un dépassement de budget de lecture ne bloque aucune fusion.

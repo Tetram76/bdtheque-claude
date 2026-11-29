@@ -1,0 +1,225 @@
+using System.Text;
+
+namespace Bdtheque.Infrastructure.Tests;
+
+/// <summary>
+/// The two steps of .github/workflows/documentation-audit.yml as the CI runs them
+/// (gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md): .github/scripts/Measure-Speckit.ps1 measures the
+/// .speckit and AGENTS.md and lists what exceeds its budget, and .github/scripts/Update-DocumentationAudit.ps1 writes that
+/// list in the tracking issue. GitHub is replaced by a fake gh, first on the path, that serves and records the tracking
+/// issue from files.
+/// </summary>
+[Trait("Category", RepositoryFiles.Category)]
+public sealed class DocumentationAuditScriptTests : IAsyncLifetime
+{
+    private string _work = null!;
+
+    public async Task InitializeAsync()
+    {
+        _work = Path.Combine(Path.GetTempPath(), $"bdtheque-documentation-audit-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(_work);
+        await WriteAsync("AGENTS.md", Text(100));
+        await WriteAsync(".speckit/index.md", Text(50));
+        await WriteAsync(".speckit/gestion/index.md", Text(50));
+        await WriteAsync(".speckit/gestion/socle.md", Concept("Socle", "Lu à chaque conversation.", socle: true, 300));
+        await WriteAsync(".speckit/gestion/chantier.md", Concept("Chantier", "Lu pour un chantier.", socle: false, 300));
+        WriteFakeGh();
+    }
+
+    public Task DisposeAsync()
+    {
+        Directory.Delete(_work, recursive: true);
+        return Task.CompletedTask;
+    }
+
+    [Fact]
+    public async Task EverythingWithinItsBudget_ListsNothing_AndReportsTheMandatoryReading()
+    {
+        var result = await MeasureAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Equal("", await File.ReadAllTextAsync(Findings));
+        var summary = await File.ReadAllTextAsync(Summary);
+        // AGENTS.md, the two maps and the socle concept: what every conversation reads, its tokens estimated at 2.5
+        // bytes each, against its budget.
+        var startup = 100 + 50 + 50 + Bytes(".speckit/gestion/socle.md");
+        Assert.Contains($"| Lecture imposée | {startup} | {Math.Round(startup / 2.5, MidpointRounding.ToEven)} | 800 |", summary);
+    }
+
+    [Fact]
+    public async Task ConceptOverItsBudget_IsAnEntry()
+    {
+        await WriteAsync(".speckit/gestion/chantier.md", Concept("Chantier", "Lu pour un chantier.", socle: false, 1200));
+
+        var result = await MeasureAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Equal(["size .speckit/gestion/chantier.md"], await FindingsAsync());
+    }
+
+    [Fact]
+    public async Task SocleConceptOverTheSocleBudget_IsAnEntry_ThoughWithinTheBudgetOfAConcept()
+    {
+        await WriteAsync(".speckit/gestion/socle.md", Concept("Socle", "Lu à chaque conversation.", socle: true, 600));
+
+        var result = await MeasureAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Equal(["socle .speckit/gestion/socle.md"], await FindingsAsync());
+    }
+
+    [Fact]
+    public async Task DescriptionTooLong_IsAnEntry()
+    {
+        await WriteAsync(".speckit/gestion/chantier.md", Concept("Chantier", new string('d', 81), socle: false, 300));
+
+        var result = await MeasureAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Equal(["description .speckit/gestion/chantier.md"], await FindingsAsync());
+    }
+
+    [Fact]
+    public async Task MandatoryReadingOverItsBudget_IsAnEntry()
+    {
+        await WriteAsync("AGENTS.md", Text(900));
+
+        var result = await MeasureAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Equal(["startup"], await FindingsAsync());
+    }
+
+    [Fact]
+    public async Task FirstRun_CreatesTheTrackingIssue_WithoutFailing()
+    {
+        await File.WriteAllTextAsync(Findings, "size .speckit/a.md\nstartup\n");
+
+        var result = await UpdateAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        var created = await File.ReadAllTextAsync(Path.Combine(_work, "gh", "created.md"));
+        Assert.Contains("<!-- list -->\n```text\nsize .speckit/a.md\nstartup\n```\n<!-- end -->", created);
+        Assert.Contains("Dernier contrôle : ", created);
+    }
+
+    [Fact]
+    public async Task NewEntry_RewritesTheIssue_AndFailsToNotify()
+    {
+        await IssueAsync("size .speckit/a.md");
+        await File.WriteAllTextAsync(Findings, "size .speckit/a.md\nstartup\n");
+
+        var result = await UpdateAsync();
+
+        Assert.False(result.Succeeded, result.Output);
+        Assert.Contains("startup", result.Output);
+        var edited = await File.ReadAllTextAsync(Path.Combine(_work, "gh", "edited.md"));
+        Assert.Contains("<!-- list -->\n```text\nsize .speckit/a.md\nstartup\n```\n<!-- end -->", edited);
+        // The rewrite drops the date of the last treatment, which makes the next one due.
+        Assert.DoesNotContain("Dernière prise en compte", edited);
+    }
+
+    [Fact]
+    public async Task KnownEntriesOnly_RewritesTheIssue_WithoutFailing()
+    {
+        await IssueAsync("size .speckit/a.md\nstartup");
+        await File.WriteAllTextAsync(Findings, "startup\n");
+
+        var result = await UpdateAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("<!-- list -->\n```text\nstartup\n```\n<!-- end -->", await File.ReadAllTextAsync(Path.Combine(_work, "gh", "edited.md")));
+    }
+
+    [Fact]
+    public async Task NoEntryLeft_ClosesTheIssue()
+    {
+        await IssueAsync("startup");
+        await File.WriteAllTextAsync(Findings, "");
+
+        var result = await UpdateAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.True(File.Exists(Path.Combine(_work, "gh", "closed")));
+    }
+
+    private string Findings => Path.Combine(_work, "findings.txt");
+
+    private string Summary => Path.Combine(_work, "summary.md");
+
+    private static string Text(int length) => new('x', length);
+
+    // A concept of the given size in bytes, its header in UTF-8 included.
+    private static string Concept(string title, string description, bool socle, int bytes)
+    {
+        var header = $"---\ntype: Gouvernance\ntitle: '{title}'\ndescription: '{description}'\n{(socle ? "tags: [socle]\n" : "")}---\n\n# {title}\n\n";
+        return header + Text(Math.Max(0, bytes - Encoding.UTF8.GetByteCount(header)));
+    }
+
+    private int Bytes(string path) => Encoding.UTF8.GetByteCount(File.ReadAllText(Path.Combine(_work, path)));
+
+    private async Task WriteAsync(string path, string content)
+    {
+        var file = Path.Combine(_work, path);
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        await File.WriteAllTextAsync(file, content);
+    }
+
+    private async Task<string[]> FindingsAsync() =>
+        [.. (await File.ReadAllLinesAsync(Findings)).Where(line => line.Length > 0)];
+
+    private Task IssueAsync(string entries) => File.WriteAllTextAsync(
+        Path.Combine(_work, "gh", "issue.md"),
+        $"Optimisation du `.speckit/`.\n\nDernier contrôle : 2026-11-23\nDernière prise en compte : 2026-11-24\n\n<!-- list -->\n```text\n{entries}\n```\n<!-- end -->\n");
+
+    // Budgets small enough for the files of the tests, in bytes; the description in characters.
+    private Task<ProcessResult> MeasureAsync() => Processes.PowerShellAsync(
+        Path.Combine(RepositoryFiles.Root, ".github", "scripts", "Measure-Speckit.ps1"),
+        ["-Root", _work, "-Findings", Findings, "-Summary", Summary,
+            "-StartupBudget", "800", "-ConceptBudget", "1000", "-SocleBudget", "500", "-DescriptionLimit", "80"],
+        _work, TimeSpan.FromMinutes(1));
+
+    private Task<ProcessResult> UpdateAsync() => Processes.PowerShellAsync(
+        Path.Combine(RepositoryFiles.Root, ".github", "scripts", "Update-DocumentationAudit.ps1"),
+        ["-Findings", Findings], _work, TimeSpan.FromMinutes(1),
+        new Dictionary<string, string>
+        {
+            ["PATH"] = Path.Combine(_work, "gh") + Path.PathSeparator + System.Environment.GetEnvironmentVariable("PATH"),
+            ["FAKE_GH_STATE"] = Path.Combine(_work, "gh"),
+        });
+
+    // gh as the script calls it: the labels created, the tracking issue listed as JSON (none while issue.md is missing),
+    // created or edited from a file, reopened or closed. Any other call fails, as an unexpected one should.
+    private void WriteFakeGh()
+    {
+        const string script = """
+            $ErrorActionPreference = 'Stop'
+            $state = $env:FAKE_GH_STATE
+            $call = $args -join ' '
+            switch -Regex ($call) {
+                '^label create (documentation-audit|harness|agent) --color \w+ --description .+ --force$' { break }
+                '^issue list --label documentation-audit --label harness --state all --limit 1 --json number,body,state$' {
+                    if (Test-Path "$state/issue.md") { @(@{ number = 693; state = 'OPEN'; body = [IO.File]::ReadAllText("$state/issue.md") }) | ConvertTo-Json -AsArray } else { '[]' }
+                    break
+                }
+                '^api repos/\{owner\}/\{repo\}/issues -f title=.+ -F body=@\S+ -f type=Task -f labels\[\]=documentation-audit -f labels\[\]=harness -f labels\[\]=agent --jq \.number$' {
+                    Copy-Item ($args[5] -replace '^body=@', '') "$state/created.md"; '693'; break
+                }
+                '^issue edit 693 --body-file \S+$' { Copy-Item $args[-1] "$state/edited.md"; break }
+                '^issue reopen 693$' { break }
+                '^issue close 693$' { New-Item "$state/closed" | Out-Null; break }
+                default { throw "Unexpected gh call: $call" }
+            }
+            """;
+        var directory = Path.Combine(_work, "gh");
+        Directory.CreateDirectory(directory);
+        if (OperatingSystem.IsWindows())
+        {
+            File.WriteAllText(Path.Combine(directory, "gh.ps1"), script);
+            return;
+        }
+        var gh = Path.Combine(directory, "gh");
+        File.WriteAllText(gh, $"#!/usr/bin/env pwsh\n{script}\n");
+        File.SetUnixFileMode(gh, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+    }
+}

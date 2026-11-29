@@ -1,0 +1,55 @@
+---
+type: Gouvernance
+title: 'Contrôle documentaire hebdomadaire'
+description: 'Contrôle hebdomadaire du coût de lecture du .speckit et d''AGENTS.md (taille de la lecture imposée et de chaque fichier, budgets, descriptions), rien de bloquant, ticket de suivi, traitement par restructuration de la forme, borné à une Pull Request par semaine ; à lire quand le traitement est dû ou pour modifier le contrôle.'
+applies_to:
+  - '.github/workflows/documentation-audit.yml'
+  - '.github/scripts/Measure-Speckit.ps1'
+  - '.github/scripts/Update-DocumentationAudit.ps1'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T13:30:00Z }
+---
+
+# Contrôle documentaire hebdomadaire
+
+L'agent est le principal lecteur du `.speckit/` et d'`AGENTS.md`, qu'il lit en partie à chaque conversation et en partie à chaque chantier ([Gouvernance documentaire](gouvernance-documentaire.md), format OKF). Ce qu'il lit lui coûte des tokens : le bundle doit rester optimisé pour lui, comme le code ([Qualité du code](qualite-du-code.md), code optimisé pour l'agent), et sa forme peut toujours être restructurée pour en réduire le coût ([Maintenance du .speckit](maintenance-du-speckit.md)). Le contrôle documentaire (`.github/workflows/documentation-audit.yml`) vérifie chaque semaine cette optimisation : taille des fichiers et tokens consommés par leur lecture (exigence de l'utilisateur).
+
+- **Périmètre** (décision de l'utilisateur) : le `.speckit/`, tous ses fichiers, et `AGENTS.md`. La documentation technique (`docs/tech/`) n'en fait pas partie : elle s'adresse d'abord à un lecteur humain ([Documentation technique](documentation-technique.md), rédaction).
+
+## Ce qui est relevé
+
+Chaque semaine, et à la demande, sur `main`, la taille en octets de chaque fichier du périmètre, et celle de la **lecture imposée** à chaque conversation : `AGENTS.md`, la carte (tous les `index.md`) et le socle. Une entrée est un point à corriger, désigné par sa nature et son fichier, jamais par un nombre, qui change à chaque modification : une entrée reste la même d'une semaine à l'autre.
+
+| Entrée | Point à corriger | Budget |
+| --- | --- | --- |
+| `startup` | la lecture imposée dépasse son budget | 150 000 octets |
+| `socle <fichier>` | un concept du socle, lu à chaque conversation, dépasse son budget | 8 000 octets |
+| `size <fichier>` | tout autre fichier dépasse le budget d'un concept | 20 000 octets |
+| `description <fichier>` | la description d'un concept, la ligne de la carte qui le présente, est trop longue | 400 caractères |
+
+La mesure n'est pas au token près, mais elle doit rester suffisamment fiable (exigence de l'utilisateur) : la taille en octets en tient lieu, parce que les tokens la suivent d'assez près, ce qu'une mesure du rapport entre les deux a établi sur le bundle (§ Outillage). Les budgets sont des valeurs de départ, fixées sur le bundle mesuré : la lecture imposée le dépasse de plus de moitié (près de 240 000 octets) ; les concepts de plus de 20 000 octets réunissent plusieurs sujets, que leurs sections séparent (constaté pour `frontend.md`, `outillage.md`, `themes.md` et `organisation-de-l-api.md`) ; un concept du socle compte en moyenne environ 4 500 octets, que son budget laisse doubler. Ils peuvent être adaptés selon ce qu'apprend le contrôle, toujours en conformité avec son objectif ([Qualité du code](qualite-du-code.md), harnais adaptables). Les mesures elles-mêmes (lecture imposée par partie, fichiers les plus coûteux) sont dans le résumé de l'exécution, et non dans le ticket, qui ne porte que les points à corriger.
+
+## Rien ne bloque
+
+- Le contrôle n'est **pas un check requis**. Il n'échoue que pour notifier l'utilisateur qui a créé le workflow : une fois pour une entrée nouvelle, absente de la liste précédente. La première exécution pose la référence, sans rien de nouveau.
+- **Aucun outil n'écrit dans le dépôt ni n'ouvre de Pull Request** ([Budget IA](budget-ia.md)) : le contrôle ne tient qu'un ticket ; une correction est une Pull Request de l'agent.
+
+## Ticket de suivi
+
+Le contrôle tient ses entrées dans le ticket de suivi du harnais documentation (étiquettes `documentation-audit` et `harness`, type `Task`, [Issues](../revue-tickets/issues.md#tickets-de-suivi-des-harnais)), dont il réécrit la description à chaque exécution, ouvert tant que la liste n'est pas vide. Seule une exécution sur `main` tient le ticket : une exécution lancée sur une autre branche, pour essayer une modification du contrôle ou du `.speckit/`, ne laisse ses relevés que dans son journal et son résumé.
+
+## Traitement des entrées
+
+Au moment que fixe [Traitement du contrôle documentaire à la reprise du travail](traitement-du-controle-documentaire-a-la-reprise-du-travail.md), chaque entrée est traitée comme un retour de revue ([Revue de code](../revue-tickets/revue-de-code.md)) : contre-vérification, cause de fond, puis correction, report tracé ou rejet justifié. Comme pour le contrôle qualité, une entrée est soit **à corriger**, soit **non pertinente** ([Contrôle qualité hebdomadaire](../depot/controle-qualite-hebdomadaire.md#traitement-des-entrées)).
+
+- **Correction de la forme** : la cause d'un coût est presque toujours la forme du bundle, que l'agent restructure sans validation préalable ([Maintenance du .speckit](maintenance-du-speckit.md)). C'est le cas d'un concept qui traite plusieurs sujets, découpé en sous-dossier, d'un concept au socle qui ne vaut qu'à un moment du travail, désigné par la table des moments d'`AGENTS.md`, d'une description raccourcie à ce qui dit quand le concept s'applique, d'une redite remplacée par un renvoi. Rien de ce dont l'utilisateur est seul décisionnaire n'est modifié, ajouté ni retiré ([Qui décide du contenu](gouvernance-documentaire.md#qui-décide-du-contenu)) : un concept de `fonctionnel/`, `visuel/` ou `contraintes-techniques/` peut être découpé ou déplacé, mais son texte n'est réduit que sur la décision de l'utilisateur.
+- **Volume borné** : un traitement par exécution du contrôle au plus, en une seule Pull Request de l'agent, qui suit le cycle de toute Pull Request ; ce qu'il ne couvre pas reste au traitement suivant.
+- **Report** : seulement pour une entrée que la Pull Request du traitement ne peut vraiment pas corriger (décision de l'utilisateur, dépendance), par un ticket étiqueté `documentation-audit` dès sa création ([Issues](../revue-tickets/issues.md#tickets-de-suivi-des-harnais), tickets ouverts par un harnais).
+- **Rejet** : une entrée non pertinente est exclue, avec sa raison, dans `Measure-Speckit.ps1`, pour que le contrôle suivant ne la relève plus.
+
+## Outillage
+
+- **Taille en octets**, mesurée par le CI sur les fichiers eux-mêmes : déterministe, sans service extérieur, sans clé, sans coût.
+  - **Alternative écartée (tokens comptés par l'API de comptage d'Anthropic, `/v1/messages/count_tokens`)** : le comptage est gratuit (documentation d'Anthropic, *Token counting*), mais l'API n'accepte un appel que d'une organisation qui a des crédits (aide d'Anthropic, *How do I pay for my Claude API usage?*). Seuls les crédits mensuels de l'abonnement Max de l'utilisateur en donnent sans paiement (aide d'Anthropic, *Monthly API credits for Max, Ultra, and Team plans*), et cet abonnement doit revenir à Pro, qui n'en donne pas, quand le projet sera assez mûr (décision de l'utilisateur) : le harnais s'arrêterait alors sans que rien ne change dans le dépôt.
+- **Rapport entre la taille et les tokens, mesuré** : les tokens des 327 fichiers du périmètre ont été comptés une fois par cette API, sous le tokenizer de `claude-opus-5-5`, soit 564 067 tokens pour 1 412 290 octets. Le bundle compte 2,50 octets par token, et la lecture imposée 2,49. Fichier par fichier, parmi ceux d'au moins 2 000 octets, 8 sur 10 restent entre 2,39 et 2,61 (± 4,5 %), et les écarts extrêmes vont de 2,18 à 2,73. Les caractères ne suivent pas les tokens de plus près (2,14 à 2,65 caractères par token). La taille est donc une mesure suffisamment fiable, et le résumé de l'exécution donne les tokens qu'elle estime, à 2,5 octets par token. Les budgets en tokens valent environ 60 000 pour la lecture imposée, 8 000 pour un concept et 3 200 pour un concept du socle.
+  - **Mesure refaite à un changement de tokenizer**, dont dépend le rapport (documentation d'Anthropic, *Token counting*, nouveau tokenizer de Claude Opus 4.7), tant qu'un moyen gratuit de compter les tokens existe.
+- **Exécuté par le CI**, comme le harnais qualité : le contrôle ne dépend d'aucun outil de la session, sur le poste ou dans le cloud.
