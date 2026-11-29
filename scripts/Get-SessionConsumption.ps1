@@ -280,9 +280,11 @@ if ($subagents) {
     ''
     '### Sous-agents'
     ''
-    '| Description | Tokens |'
-    '| --- | ---: |'
+    '| Description | Tokens de sa dernière requête | Appels d''outils |'
+    '| --- | ---: | ---: |'
     foreach ($call in $subagents) {
-        "| $((Hide-Home ([string] (Get-Field $call.Record 'target'))).Replace('|', '\|')) | $(Get-Field $call.Record 'subagentTokens') |"
+        "| $((Hide-Home ([string] (Get-Field $call.Record 'target'))).Replace('|', '\|')) | $(Get-Field $call.Record 'subagentTokens') | $(Get-Field $call.Record 'subagentToolUses') |"
     }
+    ''
+    "Les tokens d'un sous-agent ne sont que ceux de sa dernière requête au modèle : Claude Code ne donne à aucun hook le total de son déroulé, réservé à sa télémétrie OpenTelemetry. Ses appels d'outils, eux, portent sur tout son déroulé."
 }

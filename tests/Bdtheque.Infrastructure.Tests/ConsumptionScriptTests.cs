@@ -99,6 +99,29 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Hook_RecordsTheRunOfASubagent()
+    {
+        var payload = JsonSerializer.Serialize(new
+        {
+            session_id = "session",
+            scratchpad_dir = Scratchpad,
+            hook_event_name = "PostToolUse",
+            tool_name = "Agent",
+            tool_input = new { description = "Explore the code" },
+            tool_response = new { status = "completed", content = "abcd", totalTokens = 1234, totalToolUseCount = 7 },
+        });
+
+        var result = await Processes.PowerShellAsync(
+            Path.Combine(RepositoryFiles.Root, ".claude", "hooks", "Write-ConsumptionRecord.ps1"), [], _work,
+            TimeSpan.FromMinutes(1), standardInput: payload);
+
+        Assert.True(result.Succeeded, result.Output);
+        var record = JsonDocument.Parse(await File.ReadAllTextAsync(Assert.Single(Directory.GetFiles(Records)))).RootElement;
+        Assert.Equal(1234, record.GetProperty("subagentTokens").GetInt32());
+        Assert.Equal(7, record.GetProperty("subagentToolUses").GetInt32());
+    }
+
+    [Fact]
     public async Task Hook_RecordsAFailure_RatherThanNothing()
     {
         // A payload it cannot read leaves a record of the failure: the report counts it, instead of a silence that would
@@ -220,7 +243,7 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
     [Fact]
     public async Task Summary_KeepsTheCallsOfASubagent_ApartFromTheContextOfTheSession()
     {
-        await RecordAsync("Agent", "Explore the code", 500, subagentTokens: 12345);
+        await RecordAsync("Agent", "Explore the code", 500, subagentTokens: 12345, subagentToolUses: 7);
         await RecordAsync("Read", Path.Combine(Root, "src", "App.cs"), 1000, agentId: "a1");
 
         var result = await SummaryAsync();
@@ -228,7 +251,10 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
         Assert.True(result.Succeeded, result.Output);
         Assert.Contains("| Découvert | Sous-agents (résultat) | 1 | 200 | 0 |", result.Output);
         Assert.Contains("| Sous-agents | Appels d'outils des sous-agents | 1 | 400 | 0 |", result.Output);
-        Assert.Contains("| Explore the code | 12345 |", result.Output);
+        // totalTokens covers the final request of the subagent only (documentation of Claude Code, Hooks, Agent): said so,
+        // with the tool calls of its whole run.
+        Assert.Contains("| Explore the code | 12345 | 7 |", result.Output);
+        Assert.Contains("dernière requête", result.Output);
     }
 
     [Fact]
@@ -390,12 +416,13 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
 
     // Records as the hook writes them, a second apart, in the order of the calls.
     private Task RecordAsync(
-        string tool, string? target = null, int bytes = 0, int? subagentTokens = null, string? agentId = null, string? source = null)
+        string tool, string? target = null, int bytes = 0, int? subagentTokens = null, string? agentId = null, string? source = null,
+        int? subagentToolUses = null)
     {
         var at = new DateTime(2026, 11, 29, 10, 0, 0, DateTimeKind.Utc).AddSeconds(++_records).ToString("yyyyMMddTHHmmssfffffff");
         var record = tool == "SessionStart"
             ? JsonSerializer.Serialize(new { at, @event = "SessionStart", source })
-            : JsonSerializer.Serialize(new { at, @event = "PostToolUse", tool, target, bytes, subagentTokens, agentId });
+            : JsonSerializer.Serialize(new { at, @event = "PostToolUse", tool, target, bytes, subagentTokens, subagentToolUses, agentId });
         return File.WriteAllTextAsync(Path.Combine(Records, $"{_records:D4}.json"), record);
     }
 

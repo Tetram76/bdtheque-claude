@@ -76,8 +76,10 @@ try {
             $record.target = Get-Target (Get-Field $payload 'tool_input')
             $record.bytes = Measure-Text $response
             $record.durationMs = Get-Field $payload 'duration_ms'
-            # The tokens a subagent consumed in its own context (documentation of Claude Code, Hooks, PostToolUse).
+            # The tokens of the final request of a subagent, "not a total across the whole run", and the tool calls of
+            # its whole run (documentation of Claude Code, Hooks, Agent): no field of the hook gives its total tokens.
             $record.subagentTokens = Get-Field $response 'totalTokens'
+            $record.subagentToolUses = Get-Field $response 'totalToolUseCount'
             # A call made by a subagent, in its own context and not in that of the session.
             $record.agentId = Get-Field $payload 'agent_id'
         }
