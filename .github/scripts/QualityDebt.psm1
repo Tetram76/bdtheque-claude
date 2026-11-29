@@ -8,8 +8,8 @@
     the check of a pull request, which fails while an entry along the way on a file it changes is not handled in its
     description, and the removal, at its merge, of the entries it fixed or rejected from the tracking issue.
 
-    Every gh call goes through Invoke-Gh, which fails on a failed call: a listing made without the issue or the pull
-    request would read as "no debt", the very failure the check exists to prevent.
+    Every gh call goes through Invoke-Gh, which fails on a call that still fails after its attempts: a listing made
+    without the issue or the pull request would read as "no debt", the very failure the check exists to prevent.
 #>
 Set-StrictMode -Version Latest
 
@@ -17,12 +17,28 @@ Set-StrictMode -Version Latest
 # must be read as the issue and the description hold it, to be compared and removed.
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 
+# GitHub refuses a call now and then (504 Gateway Timeout), which a second attempt passes (PR #695): a call is tried three
+# times, some seconds apart, before it fails. Every call is a read or a rewrite of a whole description, which a new
+# attempt repeats without harm.
+$script:Attempts = 3
+$script:RetryDelay = [int]($env:QUALITY_DEBT_GH_RETRY_SECONDS ?? 10)
+
 function Invoke-Gh {
-    # Reset first: a command that is not a native program, as gh may be in the tests, leaves it as it was.
-    $global:LASTEXITCODE = 0
-    $output = & gh @args
-    if ($LASTEXITCODE -ne 0) { throw "gh $($args -join ' ') failed (exit code $LASTEXITCODE)." }
-    $output
+    $call = $args -join ' '
+    for ($attempt = 1; ; $attempt++) {
+        $failure = $null
+        try {
+            # Reset first: a command that is not a native program, as gh may be in the tests, leaves it as it was.
+            $global:LASTEXITCODE = 0
+            $output = & gh @args
+            if ($LASTEXITCODE -eq 0) { return $output }
+            $failure = "exit code $LASTEXITCODE"
+        }
+        catch { $failure = $_.Exception.Message }
+        if ($attempt -ge $script:Attempts) { throw "gh $call failed ($failure), $attempt attempts." }
+        Write-Warning "gh $call failed ($failure), attempt $attempt of $($script:Attempts); trying again."
+        Start-Sleep -Seconds $script:RetryDelay
+    }
 }
 
 # Found by both labels, never by its title: quality-audit alone also designates the chantiers of the harness.

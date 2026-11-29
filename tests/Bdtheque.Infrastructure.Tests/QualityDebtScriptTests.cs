@@ -144,6 +144,21 @@ public sealed class QualityDebtScriptTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task OccasionalRefusalOfGitHub_IsRetried()
+    {
+        // GitHub answers a call now and then with a 504, which a second attempt passes (PR #695): the required check must
+        // not fail for it.
+        await ChangeAsync(["src/Bdtheque.Domain/Entities/Genre.cs"]);
+        await DescribeAsync($"<!-- quality-debt -->\nfixed {GenreStyle}\n<!-- end-quality-debt -->");
+        await File.WriteAllTextAsync(Path.Combine(_gitHub, "refusals.txt"), "1");
+
+        var result = await CheckAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Equal("0", (await File.ReadAllTextAsync(Path.Combine(_gitHub, "refusals.txt"))).Trim());
+    }
+
+    [Fact]
     public async Task UnreadableTrackingIssue_FailsInsteadOfListingNothing()
     {
         await ChangeAsync(["src/Bdtheque.Domain/Entities/Album.cs"]);
@@ -200,6 +215,12 @@ public sealed class QualityDebtScriptTests : IAsyncLifetime
             $ErrorActionPreference = 'Stop'
             $state = $env:FAKE_GH_STATE
             $call = $args -join ' '
+            # GitHub refusing a call now and then (504): the number of calls still to refuse, whichever they are.
+            $refusals = "$state/refusals.txt"
+            if ((Test-Path $refusals) -and [int](Get-Content $refusals) -gt 0) {
+                Set-Content $refusals ([int](Get-Content $refusals) - 1)
+                throw 'HTTP 504: Gateway Timeout'
+            }
             # Each call is matched in full, arguments included, as gh would read them.
             switch -Regex ($call) {
                 '^api --paginate repos/\{owner\}/\{repo\}/pulls/\d+/files\?per_page=100 --jq \.\[\] \| \.filename, \(\.previous_filename // empty\)$' { Get-Content "$state/files.txt"; break }
@@ -229,6 +250,8 @@ public sealed class QualityDebtScriptTests : IAsyncLifetime
     {
         ["PATH"] = _gitHub + Path.PathSeparator + System.Environment.GetEnvironmentVariable("PATH"),
         ["FAKE_GH_STATE"] = _gitHub,
+        // No real wait between two attempts of a gh call in the tests.
+        ["QUALITY_DEBT_GH_RETRY_SECONDS"] = "0",
     };
 
     // The indentation of an entry is kept; blank lines are not part of the report.
