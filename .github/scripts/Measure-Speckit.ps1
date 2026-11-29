@@ -57,29 +57,37 @@ function Get-Header([string] $Text) {
 }
 
 $speckit = Join-Path $Root '.speckit'
-$paths = @(Join-Path $Root 'AGENTS.md') + @(Get-ChildItem $speckit -Recurse -File -Filter *.md | ForEach-Object FullName)
+# Every file of the scope is measured. Only the Markdown files, concepts, maps and journals, have an OKF header and a
+# budget, and their tokens an estimate: the other files (mockups and their scripts) are content the user decides on,
+# which the treatment cannot shrink, and the ratio of bytes per token was measured on Markdown only.
+$paths = @(Join-Path $Root 'AGENTS.md') + @(Get-ChildItem $speckit -Recurse -File | ForEach-Object FullName)
 $files = foreach ($path in $paths) {
-    $text = [IO.File]::ReadAllText($path)
-    $header = Get-Header $text
+    $markdown = [IO.Path]::GetExtension($path) -eq '.md'
+    $header = if ($markdown) { Get-Header ([IO.File]::ReadAllText($path)) } else { [pscustomobject]@{ Socle = $false; Description = '' } }
     [pscustomobject]@{
         Path = [IO.Path]::GetRelativePath($Root, $path).Replace('\', '/')
+        Markdown = $markdown
         Map = [IO.Path]::GetFileName($path) -eq 'index.md'
         Socle = $header.Socle
         Description = $header.Description
-        Bytes = [Text.Encoding]::UTF8.GetByteCount($text)
+        # On disk: the bytes a reading takes in, whatever the encoding of the file.
+        Bytes = [int] (Get-Item -LiteralPath $path).Length
     }
 }
 
 $agents = @($files | Where-Object Path -EQ 'AGENTS.md')
 $map = @($files | Where-Object Map)
 $socle = @($files | Where-Object Socle)
-function Get-Sum($items) { [int] ($items | Measure-Object Bytes -Sum).Sum }
+$markdown = @($files | Where-Object Markdown)
+$others = @($files | Where-Object { -not $_.Markdown })
+# Measure-Object gives no Sum for an empty list, which strict mode refuses to read.
+function Get-Sum($items) { if (@($items).Count) { [int] ($items | Measure-Object Bytes -Sum).Sum } else { 0 } }
 function Get-Tokens([int] $Bytes) { [int] [math]::Round($Bytes / $bytesPerToken) }
 $startup = (Get-Sum $agents) + (Get-Sum $map) + (Get-Sum $socle)
 
 $entries = [Collections.Generic.List[string]]::new()
 if ($startup -gt $StartupBudget) { $entries.Add('startup') }
-foreach ($file in $files) {
+foreach ($file in $files | Where-Object Markdown) {
     # A map and a concept of the socle are read at every conversation: both have the budget of the socle.
     if ($file.Map -and $file.Bytes -gt $SocleBudget) { $entries.Add("map $($file.Path)") }
     elseif ($file.Socle -and $file.Bytes -gt $SocleBudget -and $file.Bytes -le $ConceptBudget) { $entries.Add("socle $($file.Path)") }
@@ -100,11 +108,14 @@ $report = @(
     "| Carte ($($map.Count) ``index.md``) | $(Get-Sum $map) | $(Get-Tokens (Get-Sum $map)) | |"
     "| Socle ($($socle.Count) concepts) | $(Get-Sum $socle) | $(Get-Tokens (Get-Sum $socle)) | $SocleBudget par concept |"
     "| Lecture imposée | $startup | $(Get-Tokens $startup) | $StartupBudget |"
-    "| Tout le périmètre ($(@($files).Count) fichiers) | $(Get-Sum $files) | $(Get-Tokens (Get-Sum $files)) | $ConceptBudget par fichier |"
+    "| Fichiers Markdown ($(@($markdown).Count) fichiers) | $(Get-Sum $markdown) | $(Get-Tokens (Get-Sum $markdown)) | $ConceptBudget par fichier |"
+    "| Autres fichiers ($(@($others).Count) fichiers) | $(Get-Sum $others) | — | |"
     ''
     '| Fichier | Octets | Tokens estimés |'
     '| --- | ---: | ---: |'
-    $files | Sort-Object Bytes -Descending | Select-Object -First 20 | ForEach-Object { "| ``$($_.Path)`` | $($_.Bytes) | $(Get-Tokens $_.Bytes) |" }
+    $files | Sort-Object Bytes -Descending | Select-Object -First 20 | ForEach-Object {
+        "| ``$($_.Path)`` | $($_.Bytes) | $(if ($_.Markdown) { Get-Tokens $_.Bytes } else { '—' }) |"
+    }
     ''
 )
 $report | Add-Content -LiteralPath $Summary -Encoding utf8

@@ -81,6 +81,22 @@ public sealed class DocumentationAuditScriptTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task FileOtherThanAConcept_IsMeasured_WithoutBudgetNorTokens()
+    {
+        // A mockup is content the user decides on, which the treatment cannot shrink, and the ratio of bytes per
+        // token was measured on Markdown only: counted in the reading, never an entry, its tokens not estimated.
+        await WriteAsync(".speckit/visuel/maquettes/ecran/mockup.html", Text(3000));
+
+        var result = await MeasureAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Empty(await FindingsAsync());
+        var summary = await File.ReadAllTextAsync(Summary);
+        Assert.Contains("| `.speckit/visuel/maquettes/ecran/mockup.html` | 3000 | — |", summary);
+        Assert.Contains("| Autres fichiers (1 fichiers) | 3000 | — | |", summary);
+    }
+
+    [Fact]
     public async Task DescriptionTooLong_IsAnEntry()
     {
         await WriteAsync(".speckit/gestion/chantier.md", Concept("Chantier", new string('d', 81), socle: false, 300));
