@@ -3,7 +3,7 @@ type: Gouvernance
 title: 'Traitement du contrôle documentaire à la reprise du travail'
 description: 'À chaque reprise du travail, avec les autres harnais : quand le traitement des entrées du contrôle documentaire est dû et qui le vérifie ; s''il est dû, lire Contrôle documentaire hebdomadaire.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T13:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T14:30:00Z }
 ---
 
 # Traitement du contrôle documentaire à la reprise du travail

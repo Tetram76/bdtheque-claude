@@ -6,7 +6,7 @@ applies_to:
   - '.github/workflows/documentation-audit.yml'
   - '.github/scripts/Measure-Speckit.ps1'
   - '.github/scripts/Update-DocumentationAudit.ps1'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T13:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T14:30:00Z }
 ---
 
 # Contrôle documentaire hebdomadaire
@@ -26,7 +26,7 @@ Chaque semaine, et à la demande, sur `main`, la taille en octets de chaque fich
 | `size <fichier>` | tout autre fichier dépasse le budget d'un concept | 20 000 octets |
 | `description <fichier>` | la description d'un concept, la ligne de la carte qui le présente, est trop longue | 400 caractères |
 
-La mesure n'est pas au token près, mais elle doit rester suffisamment fiable (exigence de l'utilisateur) : la taille en octets en tient lieu, parce que les tokens la suivent d'assez près, ce qu'une mesure du rapport entre les deux a établi sur le bundle (§ Outillage). Les budgets sont des valeurs de départ, fixées sur le bundle mesuré : la lecture imposée le dépasse de plus de moitié (près de 240 000 octets) ; les concepts de plus de 20 000 octets réunissent plusieurs sujets, que leurs sections séparent (constaté pour `frontend.md`, `outillage.md`, `themes.md` et `organisation-de-l-api.md`) ; un concept du socle compte en moyenne environ 4 500 octets, que son budget laisse doubler. Ils peuvent être adaptés selon ce qu'apprend le contrôle, toujours en conformité avec son objectif ([Qualité du code](qualite-du-code.md), harnais adaptables). Les mesures elles-mêmes (lecture imposée par partie, fichiers les plus coûteux) sont dans le résumé de l'exécution, et non dans le ticket, qui ne porte que les points à corriger.
+La mesure n'est pas au token près, mais elle doit rester suffisamment fiable (exigence de l'utilisateur) : la taille en octets en tient lieu, parce que les tokens la suivent d'assez près, ce qu'une mesure du rapport entre les deux a établi sur le bundle (§ Outillage). Les budgets sont des valeurs de départ, fixées sur le bundle mesuré : la lecture imposée le dépasse d'environ un quart (près de 193 000 octets) ; les concepts de plus de 20 000 octets réunissent plusieurs sujets, que leurs sections séparent (de quatre à six sections pour `outillage.md`, `themes.md`, `organisation-de-l-api.md`, `documentation-technique.md` et `chantiers-en-parallele.md`) ; un concept du socle compte en moyenne environ 4 200 octets, que son budget laisse doubler. Ils peuvent être adaptés selon ce qu'apprend le contrôle, toujours en conformité avec son objectif ([Qualité du code](qualite-du-code.md), harnais adaptables). Les mesures elles-mêmes (lecture imposée par partie, fichiers les plus coûteux) sont dans le résumé de l'exécution, et non dans le ticket, qui ne porte que les points à corriger.
 
 ## Rien ne bloque
 
@@ -44,7 +44,7 @@ Au moment que fixe [Traitement du contrôle documentaire à la reprise du travai
 - **Correction de la forme** : la cause d'un coût est presque toujours la forme du bundle, que l'agent restructure sans validation préalable ([Maintenance du .speckit](maintenance-du-speckit.md)). C'est le cas d'un concept qui traite plusieurs sujets, découpé en sous-dossier, d'un concept au socle qui ne vaut qu'à un moment du travail, désigné par la table des moments d'`AGENTS.md`, d'une description raccourcie à ce qui dit quand le concept s'applique, d'une redite remplacée par un renvoi. Rien de ce dont l'utilisateur est seul décisionnaire n'est modifié, ajouté ni retiré ([Qui décide du contenu](gouvernance-documentaire.md#qui-décide-du-contenu)) : un concept de `fonctionnel/`, `visuel/` ou `contraintes-techniques/` peut être découpé ou déplacé, mais son texte n'est réduit que sur la décision de l'utilisateur.
 - **Volume borné** : un traitement par exécution du contrôle au plus, en une seule Pull Request de l'agent, qui suit le cycle de toute Pull Request ; ce qu'il ne couvre pas reste au traitement suivant.
 - **Report** : seulement pour une entrée que la Pull Request du traitement ne peut vraiment pas corriger (décision de l'utilisateur, dépendance), par un ticket étiqueté `documentation-audit` dès sa création ([Issues](../revue-tickets/issues.md#tickets-de-suivi-des-harnais), tickets ouverts par un harnais).
-- **Rejet** : une entrée non pertinente est exclue, avec sa raison, dans `Measure-Speckit.ps1`, pour que le contrôle suivant ne la relève plus.
+- **Rejet** : une entrée non pertinente est exclue par `Measure-Speckit.ps1`, où l'exclusion est ajoutée avec sa raison, pour que le contrôle suivant ne la relève plus.
 
 ## Outillage
 
