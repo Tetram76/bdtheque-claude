@@ -82,5 +82,7 @@ public sealed class ListMemory(IHttpContextAccessor httpContextAccessor, VisitCo
         return address == path || address.StartsWith($"{path}?", StringComparison.Ordinal) ? address : null;
     }
 
-    private static string CookieName(string path) => CookiePrefix + path.Trim('/');
+    // The segments of the path joined by dots: a slash is no character of the name of a cookie (RFC 6265, token), which a list
+    // of the administration (admin/albums) would otherwise carry, and the parser of the request would ignore.
+    private static string CookieName(string path) => CookiePrefix + path.Trim('/').Replace('/', '.');
 }

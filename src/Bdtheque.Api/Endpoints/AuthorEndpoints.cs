@@ -37,6 +37,7 @@ internal static class AuthorEndpoints
         var authors = admin.MapGroup("/authors");
         authors.MapGet("/", ListForAdministrationAsync);
         authors.MapGet("/{id:guid}", GetAsync);
+        authors.MapGet("/{id:guid}/list-position", GetListPositionAsync);
         authors.MapPost("/", CreateAsync);
         authors.MapPut("/{id:guid}", UpdateAsync);
         authors.MapDeletion<Author>(DeletionLinks);
@@ -202,6 +203,16 @@ internal static class AuthorEndpoints
                 r.Id, r.LastName, r.FirstName, r.Pseudonym, r.Nationality, r.CreditedAlbumCount, r.Roles, r.ModifiedAt, r.Version)), ranked, a => a.Id),
             rows.Number, rows.Size, rows.TotalCount);
     }
+
+    /// <summary>Where an author stands in the list of the authors of the administration without search.</summary>
+    /// <param name="underEntry">Whether the list is browsed by initial: under the entry of the author, rather than whole.</param>
+    private static Task<ListPosition> GetListPositionAsync(
+        Guid id, BdthequeDbContext context, CancellationToken cancellationToken, bool underEntry = false, int pageSize = Paging.DefaultSize) =>
+        ListPositions.LocateAsync<Author>(
+            context, id, underEntry, pageSize,
+            context.Authors.Where(a => a.Id == id).Select(a => a.NavigationEntry),
+            entry => Search(context, text: null, entry, state: null).Select(a => a.Id),
+            cancellationToken);
 
     // Each identifier of an author, against each of the other's: the pseudonym of one may be the name of the other; a name
     // alone within the first and last name is one more, as « Gotlib » within « Marcel Gotlib » (fonctionnel/regles-metier/fusion-des-fiches.md).

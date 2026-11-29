@@ -47,6 +47,7 @@ internal static class PurchaseIntentEndpoints
             query => query, album => album.PurchaseIntents, DeletionLinks, (album, intent) => album.RemovePurchaseIntent(intent));
 
         admin.MapGet("/purchase-intents", ListForAdministrationAsync);
+        admin.MapGet("/purchase-intents/{id:guid}/list-position", GetListPositionAsync);
     }
 
     public static void MapPurchaseIntentList(this RouteGroupBuilder catalog) => catalog.MapGet("/purchase-intents", ListAsync);
@@ -207,6 +208,16 @@ internal static class PurchaseIntentEndpoints
                 p.EditionId == null || p.Album.Editions.Count == 1,
                 p.CreatedAt,
                 EF.Property<uint>(p.Album, BdthequeDbContext.VersionProperty))), cancellationToken);
+
+    /// <summary>Where an intent stands in the list of the intents of the administration without search.</summary>
+    /// <param name="underEntry">Whether the list is browsed by initial: under the entry of the album of the intent, rather than whole.</param>
+    private static Task<ListPosition> GetListPositionAsync(
+        Guid id, BdthequeDbContext context, CancellationToken cancellationToken, bool underEntry = false, int pageSize = Paging.DefaultSize) =>
+        ListPositions.LocateAsync<PurchaseIntent>(
+            context, id, underEntry, pageSize,
+            context.PurchaseIntents.Where(p => p.Id == id).Select(CatalogExpressions.EntryOfAlbum((PurchaseIntent p) => p.Album)),
+            entry => Found(context, q: null, entry).Select(p => p.Id),
+            cancellationToken);
 
     // The intents of the list of the administration, found by the title of their album or of its series, part of its label
     // (fonctionnel/presentation/libelle-d-un-album.md), or by the ISBN of the edition they target, filed under the entry of the

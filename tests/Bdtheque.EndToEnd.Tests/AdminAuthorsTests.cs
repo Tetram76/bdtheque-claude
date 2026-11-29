@@ -73,8 +73,8 @@ public sealed class AdminAuthorsTests(ApplicationHost application) : BrowserTest
         await panel.GetByRole(AriaRole.Textbox, new() { Name = "Nationalité" }).FillAsync("Belge");
         await panel.GetByRole(AriaRole.Button, new() { Name = "Créer l'auteur" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAuthors, $"?q={_marker}"));
-        await Assertions.Expect(Names(page)).ToHaveTextAsync([$"JVH {_marker}"]);
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminAuthors, criteria: $"q={_marker}"));
+        await Assertions.Expect(Names(page)).ToHaveTextAsync([$"JVH {_marker} Enregistré"]);
         await Assertions.Expect(page.Locator(".row-entry-detail")).ToHaveTextAsync($"Jean {_marker}");
         await Assertions.Expect(page.Locator(".author-row:not(.author-row-head) .author-nationality")).ToHaveTextAsync("Belge");
     }
@@ -102,8 +102,8 @@ public sealed class AdminAuthorsTests(ApplicationHost application) : BrowserTest
         await panel.GetByRole(AriaRole.Textbox, new() { Name = "Pseudonyme" }).FillAsync($"VH {_marker}");
         await panel.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAuthors, $"?q={_marker}"));
-        await Assertions.Expect(Names(page)).ToHaveTextAsync([$"VH {_marker}"]);
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminAuthors, author.Id, $"q={_marker}"));
+        await Assertions.Expect(Names(page)).ToHaveTextAsync([$"VH {_marker} Enregistré"]);
         Assert.Equal(author.Id, (await GetAsync<AuthorForm>($"/admin/authors/{author.Id}")).Id);
     }
 

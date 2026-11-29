@@ -248,8 +248,9 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
         await page.InputAsync(() => page.FindAll(".publisher-collection")[4].QuerySelector("input")!, "Sakka");
         await page.SubmitAsync("form");
 
-        // A modification saved leads back to the list (visuel/saisie-album/contenu.md).
-        Assert.Equal(AppPaths.AdminPublishers, new Uri(Services.GetRequiredService<NavigationManager>().Uri).AbsolutePath);
+        // A modification saved leads back to the list (visuel/saisie-album/contenu.md), placed on the publisher, which it signals
+        // (visuel/listes/principes-communs.md, fiche enregistrée).
+        Assert.EndsWith($"{AppPaths.AdminPublishers}?saved={Casterman.Id}", Services.GetRequiredService<NavigationManager>().Uri);
         var (method, path, body) = Assert.Single(_api.Written);
         Assert.Equal((HttpMethod.Put, $"/admin/publishers/{PublisherId}"), (method, path));
         var request = body.Deserialize<UpdatePublisherRequest>(JsonSerializerOptions.Web)!;

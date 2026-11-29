@@ -50,6 +50,9 @@
     --color-text-on-info: #FBF3EA;
     /* The line of what was entered before a reload, a light tint of the plum of the gazette, framed in its plum. */
     --color-redo: #EADCEB;
+    /* The row of the record just saved: a light tint of its orange, and a bar of a deeper orange (#346). */
+    --color-saved-row: #FCE5C6;
+    --color-saved-row-mark: #C06A00;
     --color-tag: #FFB547;
     --color-text-on-tag: #2B1030;
     /* Amber hardly stands out from the paper: what is highlighted is printed in reverse, cream on violet ink. */

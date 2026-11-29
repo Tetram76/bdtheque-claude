@@ -35,6 +35,7 @@ internal static class UniverseEndpoints
         var universes = admin.MapGroup("/universes");
         universes.MapGet("/", ListForAdministrationAsync);
         universes.MapGet("/{id:guid}", GetAsync);
+        universes.MapGet("/{id:guid}/list-position", GetListPositionAsync);
         universes.MapGet("/{id:guid}/hierarchy", GetHierarchyAsync);
         universes.MapPost("/", CreateAsync);
         universes.MapPut("/{id:guid}", UpdateAsync);
@@ -292,6 +293,17 @@ internal static class UniverseEndpoints
             })
             .Aggregate(Queryable.Concat);
         return await counts.ToDictionaryAsync(c => c.Id, c => (c.Series, c.Albums), cancellationToken);
+    }
+
+    /// <summary>
+    /// Where a universe stands in the list of the universes of the administration without search, in the order of the
+    /// hierarchy: a list without navigation by initial.
+    /// </summary>
+    private static async Task<ListPosition> GetListPositionAsync(
+        Guid id, BdthequeDbContext context, CancellationToken cancellationToken, int pageSize = Paging.DefaultSize)
+    {
+        var tree = await UniverseTree.LoadAsync(context, cancellationToken);
+        return ListPositions.Locate<Universe>([.. tree.InHierarchyOrder()], id, pageSize);
     }
 
     /// <summary>

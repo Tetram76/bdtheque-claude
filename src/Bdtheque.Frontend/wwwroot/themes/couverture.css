@@ -38,6 +38,7 @@
     --color-text-on-inverse: #FFFFFF;
     --color-text: #15151A;
     --color-text-secondary: #4F4F57;
+    /* Also read by the frontend (DayPalette.MutedText), which lightens the tint of a saved row until it is legible on it. */
     --color-text-muted: #5F5F66;
     --color-rule: #DCDCE2;
     --color-control-border: #73777F;
@@ -48,6 +49,9 @@
     --color-tag: var(--day-tint);
     /* The line of what was entered before a reload, in the tint of the day, as a tag. */
     --color-redo: var(--day-tint);
+    /* The row of the record just saved: the tint of the day, lightened for its texts, edged in the color of the text (#346). */
+    --color-saved-row: var(--day-saved-row);
+    --color-saved-row-mark: var(--color-text);
     --color-text-on-redo: var(--color-text-on-tag);
     --color-text-on-tag: var(--day-deep-text);
     /* The accent of a pale cover hardly stands out from the papers: what is highlighted takes the deep colour. */
