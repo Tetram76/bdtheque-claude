@@ -17,8 +17,8 @@
     - the heaviest results, the files read again without having been changed in between, the tokens of the subagents;
     - for the first report of the session, the instructions loaded at its start that a file holds.
 
-    A report covers the records that follow the previous report of the session (last-report.txt, written by
-    scripts/Submit-SessionConsumption.ps1). The report is published: the home folder of the user, and the name it holds,
+    A report covers the records that no previous report of the session covered (reported.txt, the names of the record
+    files each submission of scripts/Submit-SessionConsumption.ps1 included). The report is published: the home folder of the user, and the name it holds,
     is replaced by '~' wherever it appears.
 
 .EXAMPLE
@@ -32,9 +32,9 @@ param(
     [string] $Root = (git rev-parse --show-toplevel),
     # The home folder of the user, where Claude Code keeps the instructions and the memory of the user.
     [string] $UserHome = [Environment]::GetFolderPath('UserProfile'),
-    # The time of the last record the report covers, as the hook writes it and the submission fixed it; every record
-    # by default.
-    [string] $Until
+    # The names of the record files the report covers, as the submission fixed them; by default, every record no
+    # previous report covered.
+    [string[]] $RecordFiles
 )
 
 Set-StrictMode -Version Latest
@@ -163,12 +163,14 @@ if (-not $files) {
     return
 }
 
-$marker = Join-Path $folder 'last-report.txt'
-$after = if (Test-Path $marker) { (Get-Content $marker -Raw).Trim() }
-$first = -not $after
-$records = @($files | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } |
-        Where-Object { (-not $after -or [string]::CompareOrdinal($_.at, $after) -gt 0) -and (-not $Until -or [string]::CompareOrdinal($_.at, $Until) -le 0) } |
-        Sort-Object { $_.at })
+# What a report covers is decided by the files there at its submission, never by the time of a record: a hook still
+# running then writes its record afterwards, with the time it started at, and that record belongs to the next report.
+$reportedList = Join-Path $folder 'reported.txt'
+$first = -not (Test-Path $reportedList)
+$reported = [Collections.Generic.HashSet[string]]::new([string[]] @(if (-not $first) { Get-Content $reportedList }))
+$restricted = $PSBoundParameters.ContainsKey('RecordFiles')
+$files = @($files | Where-Object { -not $reported.Contains($_.Name) -and (-not $restricted -or $_.Name -in $RecordFiles) })
+$records = @($files | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } | Sort-Object { $_.at })
 
 # Requests to the model that read a result again: every request sends the whole context. A request follows each batch
 # of tool calls (PostToolBatch, "before the next model call") and starts each turn (UserPromptSubmit), according to the

@@ -462,6 +462,27 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Submission_LeavesToTheNextReport_ARecordWrittenAfterIt_WhateverItsTime()
+    {
+        // A hook still running at the submission writes its record afterwards, with the time it started at, earlier
+        // than the records the report covers: it belongs to the next report, never to none.
+        await RecordAsync("Read", Path.Combine(Root, "src", "App.cs"), 100);
+        await RecordAsync("Grep", "pattern", 10);
+        var late = Path.Combine(Records, "0001.json");
+        var lateRecord = await File.ReadAllTextAsync(late);
+        File.Delete(late);
+
+        var result = await SubmitAsync(await JudgementAsync(Judgement));
+        Assert.True(result.Succeeded, result.Output);
+        await File.WriteAllTextAsync(late, lateRecord);
+        var next = await SummaryAsync();
+
+        Assert.True(next.Succeeded, next.Output);
+        Assert.Contains("| Découvert | Code et tests | 1 | 40 |", next.Output);
+        Assert.DoesNotContain("Recherches", next.Output);
+    }
+
+    [Fact]
     public async Task Submission_RefusesAJudgementWithoutItsSections()
     {
         var judgement = await JudgementAsync("## Utile\n\n- Tout.\n");
@@ -494,7 +515,7 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
         var result = await SubmitAsync(await JudgementAsync(Judgement));
 
         Assert.False(result.Succeeded, result.Output);
-        Assert.False(File.Exists(Path.Combine(Records, "last-report.txt")));
+        Assert.False(File.Exists(Path.Combine(Records, "reported.txt")));
         Assert.Contains("la règle appliquée", await File.ReadAllTextAsync(Path.Combine(Records, "report.md")));
     }
 

@@ -16,8 +16,9 @@
     GitHub refuses is tried again (.github/scripts/GitHub.psm1): one accepted twice stores the report twice, which the
     treatment counts once, by its identifier.
 
-    The report is kept in the consumption folder of the scratchpad, report.md; once dispatched, the next report of the
-    session starts after it (last-report.txt). A failed dispatch leaves the records to the next report.
+    The report is kept in the consumption folder of the scratchpad, report.md; once dispatched, the names of the record
+    files it covered are added to reported.txt, which the next report of the session leaves out. A failed dispatch leaves
+    the records to the next report.
 
 .EXAMPLE
     ./scripts/Submit-SessionConsumption.ps1 -Scratchpad $scratchpad -Judgement "$scratchpad/judgement.md"
@@ -45,10 +46,12 @@ if ($missing) { throw "The judgement lacks these sections: $($missing -join ', '
 
 $folder = Join-Path $Scratchpad 'consumption'
 New-Item -ItemType Directory -Force $folder | Out-Null
-# The last record the report covers, fixed before summing up: the hook keeps recording in the background meanwhile.
-$until = @(Get-ChildItem $folder -Filter *.json | ForEach-Object { (Get-Content $_.FullName -Raw | ConvertFrom-Json).at } |
-        Sort-Object -Descending) | Select-Object -First 1
-$summary = & (Join-Path $PSScriptRoot 'Get-SessionConsumption.ps1') -Scratchpad $Scratchpad -Root $Root -UserHome $UserHome -Until $until
+# The record files the report covers, fixed before summing up: the hook keeps recording in the background meanwhile,
+# and a record written after this list goes to the next report, whatever its time.
+$reportedList = Join-Path $folder 'reported.txt'
+$reported = [Collections.Generic.HashSet[string]]::new([string[]] @(if (Test-Path $reportedList) { Get-Content $reportedList }))
+$included = @(Get-ChildItem $folder -Filter *.json | ForEach-Object Name | Where-Object { -not $reported.Contains($_) })
+$summary = & (Join-Path $PSScriptRoot 'Get-SessionConsumption.ps1') -Scratchpad $Scratchpad -Root $Root -UserHome $UserHome -RecordFiles $included
 
 $id = [Guid]::NewGuid().ToString('N')
 $branch = git -C $Root branch --show-current 2>$null
@@ -96,5 +99,5 @@ finally {
     Remove-Item $body -ErrorAction SilentlyContinue
 }
 
-if ($until) { [IO.File]::WriteAllText((Join-Path $folder 'last-report.txt'), $until) }
+if ($included) { [IO.File]::AppendAllLines($reportedList, [string[]] $included) }
 "Report $id dispatched; a copy is kept in $copy."
