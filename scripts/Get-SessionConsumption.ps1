@@ -178,9 +178,11 @@ $requestsAfter = 0
 $calls = [Collections.Generic.List[object]]::new()
 for ($i = $records.Count - 1; $i -ge 0; $i--) {
     $record = $records[$i]
+    # A request or a compaction of a subagent concerns its own context, never that of the session.
+    $ofSession = -not (Get-Field $record 'agentId')
     switch ($record.event) {
-        { $_ -in 'PostToolBatch', 'UserPromptSubmit' } { $requestsAfter++ }
-        'SessionStart' { if ((Get-Field $record 'source') -eq 'compact') { $requestsAfter = 0 } }
+        { $_ -in 'PostToolBatch', 'UserPromptSubmit' } { if ($ofSession) { $requestsAfter++ } }
+        'SessionStart' { if ($ofSession -and (Get-Field $record 'source') -eq 'compact') { $requestsAfter = 0 } }
         { $_ -in 'PostToolUse', 'PostToolUseFailure' } {
             $group, $category = Get-Category $record
             $tokens = Get-Tokens ([long] (Get-Field $record 'bytes'))
@@ -191,9 +193,10 @@ for ($i = $records.Count - 1; $i -ge 0; $i--) {
         }
     }
 }
-$turnCount = @($records | Where-Object event -EQ 'UserPromptSubmit').Count
-$batchCount = @($records | Where-Object event -EQ 'PostToolBatch').Count
-$compactions = @($records | Where-Object { $_.event -eq 'SessionStart' -and (Get-Field $_ 'source') -eq 'compact' }).Count
+$ofSessionRecords = @($records | Where-Object { -not (Get-Field $_ 'agentId') })
+$turnCount = @($ofSessionRecords | Where-Object event -EQ 'UserPromptSubmit').Count
+$batchCount = @($ofSessionRecords | Where-Object event -EQ 'PostToolBatch').Count
+$compactions = @($ofSessionRecords | Where-Object { $_.event -eq 'SessionStart' -and (Get-Field $_ 'source') -eq 'compact' }).Count
 $failures = @($records | Where-Object event -EQ 'error').Count
 
 "$($calls.Count) appels d'outils, $turnCount tour(s), $($turnCount + $batchCount) requête(s) au modèle, $compactions compactage(s) depuis $(if ($first) { 'le début de la session' } else { 'le relevé précédent' })."

@@ -237,6 +237,66 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Hook_RecordsWhatTheModelReceivesOfEachCallOfABatch_InTheContextOfItsAgent()
+    {
+        // The tool_response of a call in PostToolBatch is what the model receives in its tool_result, unlike the
+        // structured output of PostToolUse; agent_id, common to every hook, names the subagent the batch ran in
+        // (documentation of Claude Code, Hooks).
+        var payload = JsonSerializer.Serialize(new
+        {
+            session_id = "session",
+            scratchpad_dir = Scratchpad,
+            hook_event_name = "PostToolBatch",
+            agent_id = "a1",
+            tool_calls = new object[]
+            {
+                new { tool_name = "Write", tool_use_id = "t1", tool_input = new { content = "written" }, tool_response = "ok" },
+                new { tool_name = "Read", tool_use_id = "t2", tool_input = new { }, tool_response = new[] { new { type = "text", text = "abcdef" } } },
+            },
+        });
+
+        var result = await Processes.PowerShellAsync(
+            Path.Combine(RepositoryFiles.Root, ".claude", "hooks", "Write-ConsumptionRecord.ps1"), [], _work,
+            TimeSpan.FromMinutes(1), standardInput: payload);
+
+        Assert.True(result.Succeeded, result.Output);
+        var record = JsonDocument.Parse(await File.ReadAllTextAsync(Assert.Single(Directory.GetFiles(Records)))).RootElement;
+        Assert.Equal("a1", record.GetProperty("agentId").GetString());
+        var results = record.GetProperty("results").EnumerateArray().ToDictionary(
+            entry => entry.GetProperty("id").GetString()!, entry => entry.GetProperty("bytes").GetInt32());
+        Assert.Equal(2, results["t1"]);
+        Assert.Equal(4 + 6, results["t2"]);
+    }
+
+    [Fact]
+    public async Task Summary_MeasuresAResultAsTheModelReceivedIt()
+    {
+        // A Write answers with the whole file in its structured output, but the model receives a confirmation.
+        await RecordAsync("Write", Path.Combine(Root, "src", "App.cs"), 1000, toolUseId: "t1");
+        await EventAsync("PostToolBatch", results: [("t1", 25)]);
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("| Écrit | Écritures | 1 | 10 | 10 |", result.Output);
+    }
+
+    [Fact]
+    public async Task Summary_LeavesTheRequestsOfASubagentToItsOwnContext()
+    {
+        await RecordAsync("Read", Path.Combine(Root, "src", "App.cs"), 100);
+        await EventAsync("PostToolBatch", agentId: "a1");
+        await EventAsync("PostToolBatch", agentId: "a1");
+        await EventAsync("PostToolBatch");
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("| Découvert | Code et tests | 1 | 40 | 40 |", result.Output);
+        Assert.Contains("1 requête(s) au modèle", result.Output);
+    }
+
+    [Fact]
     public async Task Hook_RecordsTheRangeOfARead()
     {
         var payload = JsonSerializer.Serialize(new
@@ -499,20 +559,26 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
     // Records as the hook writes them, a second apart, in the order of the calls.
     private Task RecordAsync(
         string tool, string? target = null, int bytes = 0, int? subagentTokens = null, string? agentId = null, string? source = null,
-        int? subagentToolUses = null, string eventName = "PostToolUse", int? offset = null, int? limit = null)
+        int? subagentToolUses = null, string eventName = "PostToolUse", int? offset = null, int? limit = null,
+        string? toolUseId = null)
     {
         var at = new DateTime(2026, 11, 29, 10, 0, 0, DateTimeKind.Utc).AddSeconds(++_records).ToString("yyyyMMddTHHmmssfffffff");
         var record = tool == "SessionStart"
             ? JsonSerializer.Serialize(new { at, @event = "SessionStart", source })
-            : JsonSerializer.Serialize(new { at, @event = eventName, tool, target, bytes, offset, limit, subagentTokens, subagentToolUses, agentId });
+            : JsonSerializer.Serialize(new { at, @event = eventName, tool, target, bytes, offset, limit, toolUseId, subagentTokens, subagentToolUses, agentId });
         return File.WriteAllTextAsync(Path.Combine(Records, $"{_records:D4}.json"), record);
     }
 
     // A record of an event without a tool: the end of a batch of tool calls, or the start of a turn.
-    private Task EventAsync(string name)
+    // The results of a batch are the bytes the model received for each call, by its tool_use_id.
+    private Task EventAsync(string name, string? agentId = null, (string Id, int Bytes)[]? results = null)
     {
         var at = new DateTime(2026, 11, 29, 10, 0, 0, DateTimeKind.Utc).AddSeconds(++_records).ToString("yyyyMMddTHHmmssfffffff");
-        return File.WriteAllTextAsync(Path.Combine(Records, $"{_records:D4}.json"), JsonSerializer.Serialize(new { at, @event = name }));
+        var record = JsonSerializer.Serialize(new
+        {
+            at, @event = name, agentId, results = results?.Select(result => new { id = result.Id, bytes = result.Bytes }),
+        });
+        return File.WriteAllTextAsync(Path.Combine(Records, $"{_records:D4}.json"), record);
     }
 
     private Task<ProcessResult> SummaryAsync() => Processes.PowerShellAsync(

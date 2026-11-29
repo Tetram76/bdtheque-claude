@@ -69,7 +69,9 @@ try {
     else { $folder }
 
     $hookEvent = Get-Field $payload 'hook_event_name'
-    $record = @{ event = $hookEvent }
+    # The subagent the hook fires in, a field common to every hook: what happens in its context, tool calls as
+    # requests to the model, is not in that of the session.
+    $record = @{ event = $hookEvent; agentId = Get-Field $payload 'agent_id' }
     switch ($hookEvent) {
         { $_ -in 'PostToolUse', 'PostToolUseFailure' } {
             # A failed call fires PostToolUseFailure, its output in error instead of tool_response.
@@ -85,8 +87,6 @@ try {
             # its whole run (documentation of Claude Code, Hooks, Agent): no field of the hook gives its total tokens.
             $record.subagentTokens = Get-Field $response 'totalTokens'
             $record.subagentToolUses = Get-Field $response 'totalToolUseCount'
-            # A call made by a subagent, in its own context and not in that of the session.
-            $record.agentId = Get-Field $payload 'agent_id'
         }
         'SessionStart' { $record.source = Get-Field $payload 'source' }
     }
