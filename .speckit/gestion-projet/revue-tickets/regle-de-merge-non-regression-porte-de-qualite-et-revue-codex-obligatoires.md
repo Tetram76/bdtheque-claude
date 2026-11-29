@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Règle de merge : non-régression, porte de qualité et revue Codex obligatoires'
 description: 'Conditions de fusion d''une PR : non-régression, porte de qualité, approbation de Codex, validation fonctionnelle s''il y a lieu ; contrôles locaux avant push, ciblés sur la modification, suites complètes laissées au CI.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-23T20:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T16:00:00Z }
 ---
 
 # Règle de merge : non-régression, porte de qualité et revue Codex obligatoires
@@ -13,7 +13,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-23T20:30:00Z }
 - **Contrôles locaux avant push, ciblés sur la modification** (décision de l'utilisateur) : avant tout push sur la branche de PR, il suffit que l'agent exécute localement les contrôles de non-régression qui portent sur ce que le push modifie, pour détecter au plus tôt ce que la modification casse sans attendre le CI distant :
   - la compilation, pour toute modification du code, des projets et de la configuration de la solution, commentaires compris : elle valide les commentaires de documentation ;
   - les tests qui portent sur ce que la modification change (code, projets et configuration de la solution, workflow CI, fichiers Docker), y compris les tests de bout en bout et les captures de référence ([Thèmes : mise en œuvre](../../choix-implementation/socle/themes.md), captures de référence) de l'écran modifié, dans les thèmes utiles ; une modification qui ne porte que sur des commentaires ne change le comportement de rien ;
-  - les exécutions répétées qu'exige un test qui a un facteur temps ([Qualité du code](../gouvernance/qualite-du-code.md), tests qui ont un facteur temps), que le CI ne fait pas ;
+  - les exécutions répétées qu'exige un test qui a un facteur temps ([Tests qui dépendent du temps ou du thème](../gouvernance/tests-qui-dependent-du-temps-ou-du-theme.md)), que le CI ne fait pas ;
   - aucun pour une modification de la seule documentation (`.speckit/`, fichiers Markdown, skills), qu'aucun de ces contrôles ne vérifie.
 
   **Les suites complètes sont laissées au CI**, qui les exécute de toute façon : sur le poste, les tests de bout en bout de toute l'application et les captures de tous les écrans dans chaque thème occupent Docker et font attendre les autres sessions ([Chantiers en parallèle](../gouvernance/chantiers-en-parallele.md#ressources), exécutions lourdes), pour un résultat que le CI donne à chaque push.

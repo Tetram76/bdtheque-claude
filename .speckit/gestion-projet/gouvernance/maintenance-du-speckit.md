@@ -2,8 +2,10 @@
 type: Gouvernance
 title: 'Maintenance du .speckit'
 description: 'Format OKF des concepts (en-tête, socle, applies_to), carte, log.md, contrôles du bundle, forme des renvois, y compris dans les tickets ouverts ; à suivre pour toute modification du .speckit.'
-tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T15:00:00Z }
+applies_to:
+  - '.speckit/**'
+  - 'AGENTS.md'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T16:00:00Z }
 ---
 
 # Maintenance du .speckit

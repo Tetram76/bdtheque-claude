@@ -13,7 +13,7 @@ applies_to:
   - 'tests/Bdtheque.Documentation.Tests/**'
   - 'tests/Bdtheque.Api.Tests/OpenApiContractTests.cs'
   - 'tests/Bdtheque.Infrastructure.Tests/DatabaseSchemaReference*.cs'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-27T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T16:00:00Z }
 ---
 
 # Documentation technique : mise en œuvre
@@ -82,7 +82,7 @@ Mise en œuvre de [Documentation technique](../gestion-projet/gouvernance/docume
     - **Alternative écartée (`pg_dump --schema-only`)** : du SQL, sans schéma des relations, que PostgreSQL 18 marque d'une clé `\restrict` tirée au hasard à chaque exécution, sauf à la fixer par une option faite pour les tests.
     - **Alternative écartée (SchemaSpy)** : un site HTML à part, hors des cartes de cette documentation, et Java à installer.
     - **Alternative écartée (étape du job de la documentation, avec sa propre base, déclenchée par les fichiers du modèle et des migrations)** : une compilation et un téléchargement de l'image PostgreSQL de plus ([Intégration continue (CI)](../gestion-projet/depot/integration-continue-ci.md), quotas) pour une base que le job des tests a déjà, et un déclencheur à tenir aligné sur tout ce qui façonne le schéma (entités, configurations, générateur SQL des migrations, version de Npgsql, image du serveur), que le classement des sources couvre déjà.
-    - **Alternative écartée (un seul schéma des relations)** : toutes les tables dans un schéma, que Mermaid réduirait à la largeur de la page jusqu'à le rendre illisible ([Documentation technique](../gestion-projet/gouvernance/documentation-technique.md#diagrammes), découpé quand il ne l'est plus).
+    - **Alternative écartée (un seul schéma des relations)** : toutes les tables dans un schéma, que Mermaid réduirait à la largeur de la page jusqu'à le rendre illisible ([Rédaction de la documentation technique](../gestion-projet/gouvernance/redaction-de-la-documentation-technique.md#diagrammes), découpé quand il ne l'est plus).
     - **Alternative écartée (un schéma par partie du schéma : catalogue, genres et univers…)** : une partie réunit plusieurs questions et trop de clés ; Mermaid y croise les liens et superpose leurs libellés, et une table référencée par beaucoup d'autres, disposée de gauche à droite pour tenir dans la largeur de la page, les empile en une colonne de plus de deux mille pixels, leurs liens confondus à son bord (constaté, #540).
     - **Alternative écartée (disposition ELK de Mermaid)** : elle limite les croisements, mais n'est pas dans le Mermaid que DocFX embarque ; il faudrait servir à part son paquet (`@mermaid-js/layout-elk`), à épingler et à surveiller ([Mises à jour des dépendances](../gestion-projet/depot/mises-a-jour-des-dependances.md)).
 - **Rendu dans Chromium** (`Bdtheque.Documentation.Tests`, Playwright, comme les tests de bout en bout) : le site construit, chaque page est ouverte sur un écran de bureau, chaque diagramme écrit doit être rendu sans erreur de Mermaid, sans être réduit sous 0,75 de sa taille (Mermaid rétrécit un diagramme trop large à la colonne de la page, son texte avec lui), et sans requête hors du poste. Une analyse de la seule syntaxe ne verrait pas cette réduction, cause constatée des diagrammes illisibles ; la disposition elle-même (croisements, libellés), que Mermaid calcule, reste inspectée sur le rendu par l'agent.

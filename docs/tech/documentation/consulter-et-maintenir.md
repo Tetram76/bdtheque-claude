@@ -35,7 +35,7 @@ Une page décrit ce qui existe, vérifié contre le code, et rien d'autre. Ce qu
 
 ### La rédaction
 
-La documentation s'adresse d'abord à un développeur qui découvre le projet ou le maintient, même si un agent peut aussi s'en servir pour limiter sa lecture du code. Elle est donc rédigée en vraies phrases, sans style télégraphique, et donne le minimum d'explication qu'il faut pour la comprendre sans ouvrir le code : à quoi sert le mécanisme, comment ses éléments s'enchaînent, ce que signifient les termes techniques ou propres au projet, et ce qui se passe dans les cas qui comptent. Ces règles sont détaillées dans la section « Rédaction » de [Documentation technique](../../../.speckit/gestion-projet/gouvernance/documentation-technique.md#rédaction).
+La documentation s'adresse d'abord à un développeur qui découvre le projet ou le maintient, même si un agent peut aussi s'en servir pour limiter sa lecture du code. Elle est donc rédigée en vraies phrases, sans style télégraphique, et donne le minimum d'explication qu'il faut pour la comprendre sans ouvrir le code : à quoi sert le mécanisme, comment ses éléments s'enchaînent, ce que signifient les termes techniques ou propres au projet, et ce qui se passe dans les cas qui comptent. Ces règles sont détaillées dans la section « Rédaction » de [Rédaction de la documentation technique](../../../.speckit/gestion-projet/gouvernance/redaction-de-la-documentation-technique.md#rédaction).
 
 ### Les diagrammes
 

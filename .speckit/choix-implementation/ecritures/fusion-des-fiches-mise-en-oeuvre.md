@@ -1,14 +1,14 @@
 ---
 type: Choix d'implémentation
 title: 'Fusion de deux fiches : mise en œuvre'
-description: 'Côté retenu de chaque donnée envoyé par le client, fiche qui reste désignée par l''API, verrous des deux fiches puis de celles qui les désignent, report par le domaine, éléments repris de l''autre fiche avec leur identité, recherches enregistrées réécrites, deux enregistrements dans une transaction, sans empreinte, univers (verrou de la hiérarchie, paires de sous-univers homonymes, parent impossible), éditions (verrous de leurs albums, acquisition gardée entière, visuels et historique « À la une » repris, intention selon la possession), fiches pressenties (lues par la liste de leur type, ressemblance calculée en mémoire par le domaine) ; écran interactif sur le cadre des fiches de saisie ; à lire pour toute fusion.'
+description: 'Fusion de deux fiches dans l''API et le domaine : côtés retenus envoyés par le client, verrous, report des fiches qui les désignent, éléments et recherches enregistrées repris, une transaction sans empreinte, cas des univers et des éditions, fiches pressenties ; écran interactif sur le cadre des fiches de saisie ; à lire pour toute fusion.'
 applies_to:
   - 'src/Bdtheque.Api/Merge/**'
   - 'src/Bdtheque.Frontend/Components/Merge/**'
   - 'src/Bdtheque.Contracts/Admin/Merge.cs'
   - 'src/Bdtheque.Domain/Common/Resemblance.cs'
   - 'src/Bdtheque.Frontend/Components/Lists/MergeDialog.razor'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-27T12:39:41Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T16:00:00Z }
 ---
 
 # Fusion de deux fiches : mise en œuvre
