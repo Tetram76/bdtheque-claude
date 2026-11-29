@@ -177,9 +177,19 @@ $records = @($files | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFro
 # The size of a result is that of what the model received, which its batch gives (PostToolBatch); the size the call
 # recorded itself, from its structured output or its error, stands for a call that no batch gives.
 $received = @{}
+$batchAt = @{}
 foreach ($batch in $records | Where-Object event -EQ 'PostToolBatch') {
-    foreach ($result in @(Get-Field $batch 'results')) { if ($result -and $result.id) { $received[$result.id] = [long] $result.bytes } }
+    foreach ($result in @(Get-Field $batch 'results')) {
+        if ($result -and $result.id) { $received[$result.id] = [long] $result.bytes; $batchAt[$result.id] = $batch.at }
+    }
 }
+# The hooks run in the background, side by side: a record is not written in the order of the events. A call belongs
+# just before the batch it is part of, whatever the time its record was written at, so that the request after the
+# batch reads its result; any other record keeps its own time.
+$records = @($records | Sort-Object {
+        $id = Get-Field $_ 'toolUseId'
+        if ($id -and $batchAt.ContainsKey($id)) { $batchAt[$id] + '0' } else { $_.at + '1' }
+    })
 function Get-ReceivedBytes($record) {
     $id = Get-Field $record 'toolUseId'
     if ($id -and $received.ContainsKey($id)) { $received[$id] } else { [long] (Get-Field $record 'bytes') }

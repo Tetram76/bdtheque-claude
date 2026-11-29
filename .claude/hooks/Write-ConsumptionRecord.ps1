@@ -52,12 +52,14 @@ function Get-Target($toolInput) {
 
 function Write-Record([string] $folder, [hashtable] $record) {
     New-Item -ItemType Directory -Force $folder | Out-Null
-    # Compact, so that it sorts as text and that ConvertFrom-Json, which turns an ISO 8601 date into a local one, keeps it.
-    $record.at = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffffff')
+    $record.at = $startedAt
     $name = '{0}-{1:N}.json' -f $record.at, [Guid]::NewGuid()
     [IO.File]::WriteAllText((Join-Path $folder $name), ($record | ConvertTo-Json -Compress -Depth 5))
 }
 
+# Taken before the payload is read and processed, the time of the event rather than that of the end of its hook.
+# Compact, so that it sorts as text and that ConvertFrom-Json, which turns an ISO 8601 date into a local one, keeps it.
+$startedAt = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffffff')
 $text = [Console]::In.ReadToEnd()
 $folder = Join-Path ([IO.Path]::GetTempPath()) 'claude-consumption/unknown-session'
 try {

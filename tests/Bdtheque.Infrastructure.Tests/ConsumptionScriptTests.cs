@@ -282,6 +282,20 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Summary_PlacesACallBeforeItsBatch_WhateverTheOrderItsRecordWasWrittenIn()
+    {
+        // The hooks run in the background, side by side: the record of a call with a large response can be written
+        // after that of its batch. The call belongs before its batch, whose request read its result.
+        await EventAsync("PostToolBatch", results: [("t1", 100)]);
+        await RecordAsync("Read", Path.Combine(Root, "src", "App.cs"), 100, toolUseId: "t1");
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("| Découvert | Code et tests | 1 | 40 | 40 |", result.Output);
+    }
+
+    [Fact]
     public async Task Summary_LeavesTheRequestsOfASubagentToItsOwnContext()
     {
         await RecordAsync("Read", Path.Combine(Root, "src", "App.cs"), 100);
