@@ -251,7 +251,7 @@ public sealed class QualityDebtScriptTests : IAsyncLifetime
         ["PATH"] = _gitHub + Path.PathSeparator + System.Environment.GetEnvironmentVariable("PATH"),
         ["FAKE_GH_STATE"] = _gitHub,
         // No real wait between two attempts of a gh call in the tests.
-        ["QUALITY_DEBT_GH_RETRY_SECONDS"] = "0",
+        ["GITHUB_RETRY_SECONDS"] = "0",
     };
 
     // The indentation of an entry is kept; blank lines are not part of the report.

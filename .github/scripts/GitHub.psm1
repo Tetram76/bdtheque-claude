@@ -1,0 +1,48 @@
+#Requires -Version 7.3
+<#
+.SYNOPSIS
+    The calls to GitHub of the scripts of the harnesses, through gh.
+
+.DESCRIPTION
+    Shared by the quality debt along the way (QualityDebt.psm1, gestion-projet/depot/dette-qualite-au-fil-de-l-eau.md) and
+    the documentation audit (Update-DocumentationAudit.ps1, gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md).
+
+    A call that fails throws: a listing made without the issue or the pull request would read as "nothing to do", the
+    very failure a harness exists to prevent. GitHub refuses a call now and then (504 Gateway Timeout), which a second
+    attempt passes (PR #695): Invoke-Gh tries a call three times, some seconds apart, for a read or a write that a new
+    attempt repeats without harm (a whole description rewritten, a label created with --force, an issue reopened or
+    closed). Invoke-GhOnce makes a single attempt, for a write that a new attempt would repeat (an issue created): a
+    creation refused after GitHub made it would be made twice.
+#>
+Set-StrictMode -Version Latest
+
+# gh writes UTF-8, which PowerShell decodes with this encoding: the entries of the harnesses hold non-ASCII text (→) that
+# must be read as the issues and the descriptions hold it.
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+
+$script:Attempts = 3
+$script:RetryDelay = [int]($env:GITHUB_RETRY_SECONDS ?? 10)
+
+function Invoke-GhAttempts([int] $Attempts, [object[]] $Arguments) {
+    $call = $Arguments -join ' '
+    for ($attempt = 1; ; $attempt++) {
+        $failure = $null
+        try {
+            # Reset first: a command that is not a native program, as gh may be in the tests, leaves it as it was.
+            $global:LASTEXITCODE = 0
+            $output = & gh @Arguments
+            if ($LASTEXITCODE -eq 0) { return $output }
+            $failure = "exit code $LASTEXITCODE"
+        }
+        catch { $failure = $_.Exception.Message }
+        if ($attempt -ge $Attempts) { throw "gh $call failed ($failure), $attempt attempts." }
+        Write-Warning "gh $call failed ($failure), attempt $attempt of $Attempts; trying again."
+        Start-Sleep -Seconds $script:RetryDelay
+    }
+}
+
+function Invoke-Gh { Invoke-GhAttempts $script:Attempts $args }
+
+function Invoke-GhOnce { Invoke-GhAttempts 1 $args }
+
+Export-ModuleMember -Function Invoke-Gh, Invoke-GhOnce

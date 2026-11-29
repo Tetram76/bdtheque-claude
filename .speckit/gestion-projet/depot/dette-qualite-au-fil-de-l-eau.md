@@ -8,7 +8,8 @@ applies_to:
   - '.github/scripts/QualityDebt.psm1'
   - '.github/scripts/Test-QualityDebtHandled.ps1'
   - '.github/scripts/Remove-QualityDebt.ps1'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T12:57:05Z }
+  - '.github/scripts/GitHub.psm1'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T15:00:00Z }
 ---
 
 # Dette qualité au fil de l'eau des fichiers modifiés
