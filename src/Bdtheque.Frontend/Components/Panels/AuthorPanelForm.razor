@@ -72,6 +72,13 @@
     [Parameter, EditorRequired]
     public string SavedHref { get; set; } = null!;
 
+    /// <summary>
+    /// Whether <see cref="SavedHref"/> is the list of the authors, placed on the author saved and signalling it
+    /// (visuel/listes/principes-communs.md, fiche enregistrée), rather than a page shown as it is (the record in the consultation).
+    /// </summary>
+    [Parameter]
+    public bool PlacesSaved { get; set; }
+
     /// <summary>The action the opening of the panel is, recorded by the panel; none when the page under it records it.</summary>
     [Parameter]
     public AudienceFunction? Opening { get; set; }
@@ -143,7 +150,7 @@
                 : await Api.PostAsync<CreateAuthorRequest, AuthorForm>("/admin/authors", Entry.ToCreation());
             await Recorder.RecordActionAsync(
                 Entry.Id is null ? AudienceFunctions.AdminAuthorCreated : AudienceFunctions.AdminAuthorSaved, $"author={saved.Id}");
-            Navigation.NavigateTo(SavedHref);
+            Navigation.NavigateTo(PlacesSaved ? AdminListQuery.WithSaved(SavedHref, saved.Id) : SavedHref);
         }
         catch (ApiProblemException exception)
         {

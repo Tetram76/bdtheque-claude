@@ -10,6 +10,7 @@
 @inject ApiClient Api
 @inject ValueLabels Values
 @inject AudienceRecorder Recorder
+@inject ListMemory Memory
 @inject NavigationManager Navigation
 
 @* The entry form of a series (visuel/saisie-serie/contenu.md), on the model of the entry form of an album, whose frame, errors,
@@ -212,8 +213,18 @@ else
     public string? From { get; set; }
 
     // Where a record saved, created or modified, or cancelled, leads (visuel/saisie-album/contenu.md, decisions of the user): the
-    // record of the series in the consultation when the form was opened from it (#658), the list otherwise.
-    private string ReturnHref => Id is { } id && AppPaths.IsFromRecord(From) ? AppPaths.SeriesRecord(id) : AppPaths.AdminSeries;
+    // record of the series in the consultation when the form was opened from it (#658), the list otherwise, with its criteria
+    // (#612), as the user left it in the visit.
+    private string ReturnHref => Id is { } id && AppPaths.IsFromRecord(From) ? AppPaths.SeriesRecord(id) : ListHref ?? AppPaths.AdminSeries;
+
+    // Where the series saved leads: the list is placed on it and signals it (visuel/listes/principes-communs.md, fiche
+    // enregistrée); the record of the consultation is shown as it is.
+    private string SavedReturnHref(Guid saved) =>
+        Id is not null && AppPaths.IsFromRecord(From) ? ReturnHref : AdminListQuery.WithSaved(ReturnHref, saved);
+
+    /// <summary>The list of the series as the user left it in the visit, read by the prerendering, which alone has the request.</summary>
+    [PersistentState]
+    public string? ListHref { get; set; }
 
     /// <summary>For a new series, the text searched in its list, which found nothing: its title (AppPaths.NewWithSearched).</summary>
     [SupplyParameterFromQuery(Name = AppPaths.SearchedParameter)]
@@ -253,6 +264,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        ListHref ??= Memory.BackHref(AppPaths.AdminSeries);
         if (Entry is null)
         {
             try
@@ -360,18 +372,21 @@ else
         _sentRecords = content.NewRecords;
         try
         {
+            Guid saved;
             if (Entry.Id is { } id)
             {
                 await Api.PutAsync<UpdateSeriesRequest, SeriesForm>($"/admin/series/{id}", new UpdateSeriesRequest(content, Entry.Version));
                 await Recorder.RecordActionAsync(AudienceFunctions.AdminSeriesSaved, $"series={id}");
+                saved = id;
             }
             else
             {
                 var created = await Api.PostAsync<SeriesContent, SeriesForm>("/admin/series", content);
                 await Recorder.RecordActionAsync(AudienceFunctions.AdminSeriesCreated, $"series={created.Id}");
+                saved = created.Id;
             }
 
-            Navigation.NavigateTo(ReturnHref);
+            Navigation.NavigateTo(SavedReturnHref(saved));
         }
         catch (ApiProblemException exception)
         {

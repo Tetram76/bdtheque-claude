@@ -267,8 +267,8 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         await page.ChangeAsync("#album-summary", "Autre");
         await page.SubmitAsync("form");
 
-        // A modification saved leads back to the list (visuel/saisie-album/contenu.md).
-        Assert.Equal(AppPaths.AdminAlbums, new Uri(Services.GetRequiredService<NavigationManager>().Uri).AbsolutePath);
+        // A modification saved leads back to the list (visuel/saisie-album/contenu.md), placed on the album.
+        Assert.EndsWith($"{AppPaths.AdminAlbums}?saved={AlbumId}", Services.GetRequiredService<NavigationManager>().Uri);
         var (method, path, body) = Assert.Single(_api.Written);
         Assert.Equal((HttpMethod.Put, $"/admin/albums/{AlbumId}"), (method, path));
         var request = body.Deserialize<UpdateAlbumRequest>(JsonSerializerOptions.Web)!;
@@ -809,6 +809,35 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         page.WaitForAssertion(() => Assert.Equal("Lotus bleu [Le]", page.Find("#album-sort-key").GetAttribute("value")));
         Assert.Contains("/admin/sort-keys/title?title=Le%20Lotus%20bleu", _api.Requested);
         Assert.Equal("Nouvelle fiche", page.Find(".save-bar-state-long").TextContent);
+    }
+
+    // Saved or cancelled, the form leads back to the list with its criteria, as the user left it in the visit (decision of the
+    // user, #612); saved, the list is placed on the album, which it signals (visuel/listes/principes-communs.md, fiche enregistrée).
+    [Fact]
+    public async Task SavedOrCancelled_LeadsBackToTheListAsLeftInTheVisit_SavedPlacingItOnTheAlbum()
+    {
+        _request.Context.Request.Headers.Cookie =
+            $"{_request.Context.Request.Headers.Cookie}; Bdtheque.List.admin.albums={Uri.EscapeDataString($"2026-11-03|{AppPaths.AdminAlbums}?q=tintin&page=2")}";
+        var page = OpenAlbum();
+        _api.Write = (_, _, _) => FakeAdminApi.Json(Bijoux);
+
+        Assert.Equal($"{AppPaths.AdminAlbums}?q=tintin&page=2", page.Find(".save-bar a").GetAttribute("href"));
+        await page.ChangeAsync("#album-summary", "Autre");
+        await page.SubmitAsync("form");
+
+        Assert.EndsWith($"{AppPaths.AdminAlbums}?q=tintin&page=2&saved={AlbumId}", Services.GetRequiredService<NavigationManager>().Uri);
+    }
+
+    [Fact]
+    public async Task Created_LeadsBackToTheList_PlacedOnTheNewAlbum()
+    {
+        var created = Guid.NewGuid();
+        var page = OpenNew("Tintin au Tibet");
+        _api.Write = (_, _, _) => FakeAdminApi.Json(Bijoux with { Id = created }, HttpStatusCode.Created);
+
+        await page.SubmitAsync("form");
+
+        Assert.EndsWith($"{AppPaths.AdminAlbums}?saved={created}", Services.GetRequiredService<NavigationManager>().Uri);
     }
 
     // Opened from the record of the album in the consultation, the form leads back to it, saved or cancelled, its breadcrumb

@@ -41,6 +41,6 @@ public sealed record PurchaseIntentListQuery(
     public static PurchaseIntentListQuery Parse(string query)
     {
         var address = new Address(query);
-        return new PurchaseIntentListQuery(address.Search, address.Entry, address.Page, address.Delete, address.Id(ToAlbumName));
+        return new PurchaseIntentListQuery(address.Search, address.Entry, address.Page, address.Delete, address.Id(ToAlbumName)) { Saved = address.Saved };
     }
 }

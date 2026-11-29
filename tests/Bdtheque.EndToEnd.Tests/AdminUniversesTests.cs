@@ -51,8 +51,9 @@ public sealed class AdminUniversesTests(ApplicationHost application) : BrowserTe
         await Assertions.Expect(panel).ToContainTextAsync($"Ses séries et albums sont aussi ceux de Univers Hugo Pratt {_marker}.");
         await panel.GetByRole(AriaRole.Button, new() { Name = "Créer l'univers" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminUniverses, $"?q={_marker}"));
-        await Assertions.Expect(Names(page)).ToHaveTextAsync([$"Univers Hugo Pratt {_marker}", $"Corto Maltese {_marker}"]);
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminUniverses, criteria: $"q={_marker}"));
+        // The universe created is signalled (visuel/listes/principes-communs.md, fiche enregistrée).
+        await Assertions.Expect(Names(page)).ToHaveTextAsync([$"Univers Hugo Pratt {_marker}", $"Corto Maltese {_marker} Enregistré"]);
         await Assertions.Expect(page.Locator(".universe-row[data-depth='1']")).ToContainTextAsync($"Corto Maltese {_marker}");
     }
 
@@ -124,8 +125,9 @@ public sealed class AdminUniversesTests(ApplicationHost application) : BrowserTe
         await Assertions.Expect(Names(page)).ToHaveTextAsync([$"Les Antilles {_marker}"]);
         await panel.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminUniverses, $"?q={_marker}"));
-        await Assertions.Expect(Names(page)).ToHaveTextAsync([$"Mers australes {_marker}", $"Les Antilles {_marker}"]);
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminUniverses, universe.Id, $"q={_marker}"));
+        // The universe saved is signalled (visuel/listes/principes-communs.md, fiche enregistrée).
+        await Assertions.Expect(Names(page)).ToHaveTextAsync([$"Mers australes {_marker}", $"Les Antilles {_marker} Enregistré"]);
         await Assertions.Expect(page.Locator(".universe-row[data-depth='1']")).ToContainTextAsync($"Les Antilles {_marker}");
     }
 

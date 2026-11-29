@@ -35,6 +35,7 @@ internal static class SeriesEndpoints
         series.MapGet("/", ListForAdministrationAsync);
         series.MapGet("/new", GetNew);
         series.MapGet("/{id:guid}", GetAsync);
+        series.MapGet("/{id:guid}/list-position", GetListPositionAsync);
         series.MapPost("/{id:guid}/album-contributions", GetAlbumContributionsAsync);
         series.MapPost("/new/album-contributions", GetNewSeriesAlbumContributionsAsync);
         series.MapPost("/", CreateAsync);
@@ -317,6 +318,21 @@ internal static class SeriesEndpoints
             await filters.NameAsync(context, cancellationToken));
     }
 
+    /// <summary>Where a series stands in the list of the series of the administration without search nor filter.</summary>
+    /// <param name="underEntry">Whether the list is browsed by initial: under the entry of the series, rather than whole.</param>
+    private static Task<ListPosition> GetListPositionAsync(
+        Guid id, BdthequeDbContext context, CancellationToken cancellationToken, bool underEntry = false, int pageSize = Paging.DefaultSize) =>
+        ListPositions.LocateAsync<Series>(
+            context, id, underEntry, pageSize,
+            context.Series.Where(s => s.Id == id).Select(s => s.NavigationEntry),
+            async entry => InListOrder(await new SeriesFilters(null, entry, null, null, null, null, null, null)
+                .ApplyAsync(context.Series.AsNoTracking(), context, cancellationToken)).Select(s => s.Id),
+            cancellationToken);
+
+    // The order of the list of the series of the administration, by entry of the navigation, then by sort key.
+    private static IOrderedQueryable<Series> InListOrder(IQueryable<Series> series) =>
+        series.OrderByEntry(s => s.NavigationEntry).ThenBy(s => s.SortKey).ThenBy(s => s.Id);
+
     /// <summary>
     /// The list of the series of the administration (visuel/listes/liste-par-liste.md): the search, navigation and cross
     /// filters of the list of the consultation, in the same order. Each row carries the pile of covers and the number of
@@ -333,10 +349,7 @@ internal static class SeriesEndpoints
         var ranked = resembling is { } subject ? await ResemblingAsync(context, subject, pageSize, cancellationToken) : null;
         if (ranked is not null)
             series = series.Where(s => ranked.Contains(s.Id));
-        var rows = await series
-            .OrderByEntry(s => s.NavigationEntry)
-            .ThenBy(s => s.SortKey)
-            .ThenBy(s => s.Id)
+        var rows = await InListOrder(series)
             .ToPageAsync(page, pageSize, CatalogExpressions.Expand((Series s) => new
             {
                 s.Id,

@@ -16,6 +16,7 @@
 @inject RecordLabels Labels
 @inject DisplayFormatter Format
 @inject AudienceRecorder Recorder
+@inject ListMemory Memory
 @inject NavigationManager Navigation
 
 @* The entry form of an edition, and of an edition targeted by a purchase intent (visuel/saisie-edition/contenu.md), on the
@@ -367,7 +368,7 @@ else
         get
         {
             if (OpenedFromIntents)
-                return AppPaths.AdminPurchaseIntents;
+                return IntentsHref ?? AppPaths.AdminPurchaseIntents;
             return OpenedFromRecord ? AppPaths.Album(AlbumId) : AppPaths.AdminAlbumEditions(AlbumId);
         }
     }
@@ -415,8 +416,17 @@ else
         _ => L["Free.Help"],
     };
 
+    /// <summary>
+    /// The list of the intents as the user left it in the visit, with its criteria (#612), read by the prerendering, which alone
+    /// has the request: where an action asked from it leads back.
+    /// </summary>
+    [PersistentState]
+    public string? IntentsHref { get; set; }
+
     protected override async Task OnInitializedAsync()
     {
+        if (OpenedFromIntents)
+            IntentsHref ??= Memory.BackHref(AppPaths.AdminPurchaseIntents);
         if (Entry is null)
         {
             try
@@ -625,10 +635,20 @@ else
             }
             else if (Purpose is EditionPage.Conversion)
             {
-                await Api.PostAsync<ConvertPurchaseIntentToEditionRequest, PurchaseIntentsForm>(
+                // The intents of the album before the conversion, which replaces the intent converted by a new one: the intent
+                // saved, which the list of the intents signals (visuel/listes/principes-communs.md, fiche enregistrée).
+                var before = OpenedFromIntents
+                    ? (await Api.GetAsync<PurchaseIntentsForm>($"/admin/albums/{entry.AlbumId}/purchase-intents")).Intents.Select(i => i.Id).ToHashSet()
+                    : null;
+                var converted = await Api.PostAsync<ConvertPurchaseIntentToEditionRequest, PurchaseIntentsForm>(
                     $"/admin/albums/{entry.AlbumId}/purchase-intents/{IntentId}/to-edition",
                     new ConvertPurchaseIntentToEditionRequest(entry.ToPurchaseIntentContent(), entry.AlbumVersion, entry.VisualEntries()));
                 await Recorder.RecordActionAsync(AudienceFunctions.AdminPurchaseIntentConverted, $"purchase-intent={IntentId}");
+                if (before is not null && converted.Intents.Where(i => !before.Contains(i.Id)).ToList() is [var saved])
+                {
+                    Navigation.NavigateTo(AdminListQuery.WithSaved(ReturnHref, saved.Id));
+                    return;
+                }
             }
             else if (entry.Id is { } id)
             {

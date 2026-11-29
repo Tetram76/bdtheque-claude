@@ -9,6 +9,7 @@
 @inject IStringLocalizer<RuleMessages> RuleTexts
 @inject ApiClient Api
 @inject AudienceRecorder Recorder
+@inject ListMemory Memory
 @inject NavigationManager Navigation
 
 @* The entry form of a publisher and of its collections (visuel/saisie-editeur/contenu.md), on the model of the entry form of a
@@ -33,7 +34,7 @@ else
 {
     <EntryForm @key="_reading" @ref="_form" HasRedo="Tracker.HasRedo" Breadcrumb="@([new(L["Administration"], AppPaths.AdminHome), new(L["Publishers"], AppPaths.AdminPublishers), new(Entry.Id is null ? L["New"] : Subject)])"
                Title="@(Entry.Id is null ? L["New"] : L["Edit"])" Subject="@Subject" State="State" Saving="_saving"
-               SaveLabel="@(Entry.Id is null ? L["Create"] : L["Save"])" CancelHref="@AppPaths.AdminPublishers" OnSave="SaveAsync"
+               SaveLabel="@(Entry.Id is null ? L["Create"] : L["Save"])" CancelHref="@ReturnHref" OnSave="SaveAsync"
                Problem="@SaveProblem" Dates="@Dates">
         <Block Title="@L["Block.Publisher"]" Kicker="@L["Kicker.Publisher"]">
             <div class="publisher-fields">
@@ -191,8 +192,17 @@ else
     // The state of a publisher already saved: whether its form still holds what was last read or saved.
     private SaveBarState SavedState => Entry!.Fingerprint() == _savedFingerprint ? SaveBarState.Unchanged : SaveBarState.Unsaved;
 
+    // Where a record saved, created or modified, or cancelled, leads (visuel/saisie-album/contenu.md, decisions of the user): the
+    // list, with its criteria (#612), as the user left it in the visit.
+    private string ReturnHref => ListHref ?? AppPaths.AdminPublishers;
+
+    /// <summary>The list of the publishers as the user left it in the visit, read by the prerendering, which alone has the request.</summary>
+    [PersistentState]
+    public string? ListHref { get; set; }
+
     protected override async Task OnInitializedAsync()
     {
+        ListHref ??= Memory.BackHref(AppPaths.AdminPublishers);
         if (Entry is null)
         {
             try
@@ -256,19 +266,22 @@ else
         _sentCollections = [.. Entry.Kept.Select(c => c.Key)];
         try
         {
+            Guid saved;
             if (Entry.Id is { } id)
             {
                 await Api.PutAsync<UpdatePublisherRequest, PublisherForm>($"/admin/publishers/{id}", new UpdatePublisherRequest(content, Entry.Version));
                 await Recorder.RecordActionAsync(AudienceFunctions.AdminPublisherSaved, $"publisher={id}");
+                saved = id;
             }
             else
             {
                 var created = await Api.PostAsync<PublisherContent, PublisherForm>("/admin/publishers", content);
                 await Recorder.RecordActionAsync(AudienceFunctions.AdminPublisherCreated, $"publisher={created.Id}");
+                saved = created.Id;
             }
 
-            // A record saved, created or modified, leads back to the list (visuel/saisie-album/contenu.md, decision of the user).
-            Navigation.NavigateTo(AppPaths.AdminPublishers);
+            // The list placed on the publisher saved, which it signals (visuel/listes/principes-communs.md, fiche enregistrée).
+            Navigation.NavigateTo(AdminListQuery.WithSaved(ReturnHref, saved));
         }
         catch (ApiProblemException exception)
         {

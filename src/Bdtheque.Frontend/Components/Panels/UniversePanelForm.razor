@@ -66,6 +66,13 @@
     [Parameter, EditorRequired]
     public string SavedHref { get; set; } = null!;
 
+    /// <summary>
+    /// Whether <see cref="SavedHref"/> is the list of the universes, placed on the universe saved and signalling it
+    /// (visuel/listes/principes-communs.md, fiche enregistrée), rather than a page shown as it is (the record in the consultation).
+    /// </summary>
+    [Parameter]
+    public bool PlacesSaved { get; set; }
+
     /// <summary>The action the opening of the panel is, recorded by the panel; none when the page under it records it.</summary>
     [Parameter]
     public AudienceFunction? Opening { get; set; }
@@ -141,7 +148,7 @@
                 await Recorder.RecordActionAsync(AudienceFunctions.AdminUniverseParentCreated, $"universe={saved.ParentId}");
             await Recorder.RecordActionAsync(
                 Entry.Id is null ? AudienceFunctions.AdminUniverseCreated : AudienceFunctions.AdminUniverseSaved, $"universe={saved.Id}");
-            Navigation.NavigateTo(SavedHref);
+            Navigation.NavigateTo(PlacesSaved ? AdminListQuery.WithSaved(SavedHref, saved.Id) : SavedHref);
         }
         catch (ApiProblemException exception)
         {

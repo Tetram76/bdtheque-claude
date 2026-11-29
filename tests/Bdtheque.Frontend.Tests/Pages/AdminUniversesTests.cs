@@ -196,7 +196,8 @@ public sealed class AdminUniversesTests : BunitContext, IDisposable
         Assert.Equal((HttpMethod.Put, $"/admin/universes/{Corto.Id}", "Corto", "Les voyages du marin.", PrattItem.Id.ToString(), 42u),
             (written.Method, written.Path, written.Body.GetProperty("name").GetString(), written.Body.GetProperty("description").GetString(),
                 written.Body.GetProperty("parentId").GetString(), written.Body.GetProperty("version").GetUInt32()));
-        Assert.EndsWith($"{AppPaths.AdminUniverses}?q=c", Services.GetRequiredService<NavigationManager>().Uri);
+        // Back to the list, with its criteria, which signals the universe saved (visuel/listes/principes-communs.md, fiche enregistrée).
+        Assert.EndsWith($"{AppPaths.AdminUniverses}?q=c&saved={Corto.Id}", Services.GetRequiredService<NavigationManager>().Uri);
         Assert.Contains("admin.universe.saved", _audience.Functions);
     }
 
@@ -301,7 +302,7 @@ public sealed class AdminUniversesTests : BunitContext, IDisposable
 
         var written = Assert.Single(_api.Written);
         Assert.Equal((HttpMethod.Post, "/admin/universes", "Les Scorpions du désert"), (written.Method, written.Path, written.Body.GetProperty("name").GetString()));
-        Assert.EndsWith(AppPaths.AdminUniverses, Services.GetRequiredService<NavigationManager>().Uri);
+        Assert.EndsWith($"{AppPaths.AdminUniverses}?saved={Corto.Id}", Services.GetRequiredService<NavigationManager>().Uri);
         Assert.Contains("admin.universe.created", _audience.Functions);
     }
 

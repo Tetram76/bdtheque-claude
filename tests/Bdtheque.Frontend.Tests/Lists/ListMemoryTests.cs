@@ -82,6 +82,28 @@ public sealed class ListMemoryTests
         Assert.Equal(AppPaths.Home, memory.MenuHref(AppPaths.Home));
     }
 
+    // A list of the administration, whose path has two segments: the name of its cookie joins them by a dot, a slash being no
+    // character of the name of a cookie, which the request would not read back.
+    [Fact]
+    public async Task ListOfTheAdministration_IsKept_UnderANameOfCookieTheRequestReadsBack()
+    {
+        var request = Request(cookie: null, path: AppPaths.AdminAlbums, query: "?q=lotus");
+        new ListMemory(request.Accessor, new VisitCookie(request.Accessor)).Keep(new AlbumListQuery(Text: "lotus", Delete: Guid.NewGuid()));
+        await request.StartResponseAsync();
+
+        var written = Assert.Single(request.SetCookies, cookie => cookie.StartsWith("Bdtheque.List.admin.albums=", StringComparison.Ordinal));
+        var next = new TestRequest(
+            new Dictionary<string, string>
+            {
+                [BrowserVisit.CookieName] = Visit.Format(),
+                ["Bdtheque.List.admin.albums"] = Uri.UnescapeDataString(written.Split(';')[0]["Bdtheque.List.admin.albums=".Length..]),
+            });
+        next.Context.Request.Path = AppPaths.AdminEditAlbum(Guid.NewGuid());
+
+        // Left without the dialog it had open.
+        Assert.Equal($"{AppPaths.AdminAlbums}?q=lotus", new ListMemory(next.Accessor, new VisitCookie(next.Accessor)).BackHref(AppPaths.AdminAlbums));
+    }
+
     private static string Kept(BrowserVisit visit, string address) => $"{visit.Start:yyyy-MM-dd}|{address}";
 
     private static ListMemory Memory(string? cookie, string path, string query = "")

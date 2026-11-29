@@ -30,6 +30,7 @@ internal static class GenreEndpoints
         var genres = admin.MapGroup("/genres");
         genres.MapGet("/", ListForAdministrationAsync);
         genres.MapGet("/{id:guid}", GetAsync);
+        genres.MapGet("/{id:guid}/list-position", GetListPositionAsync);
         genres.MapPost("/", CreateAsync);
         genres.MapPut("/{id:guid}", UpdateAsync);
         genres.MapDeletion<Genre>(DeletionLinks);
@@ -120,6 +121,16 @@ internal static class GenreEndpoints
                 EF.Property<uint>(g, BdthequeDbContext.VersionProperty))), cancellationToken);
         return rows with { Items = MergeSuggestions.InRankOrder(rows.Items, ranked, g => g.Id) };
     }
+
+    /// <summary>Where a genre stands in the list of the genres of the administration without search.</summary>
+    /// <param name="underEntry">Whether the list is browsed by initial: under the entry of the genre, rather than whole.</param>
+    private static Task<ListPosition> GetListPositionAsync(
+        Guid id, BdthequeDbContext context, CancellationToken cancellationToken, bool underEntry = false, int pageSize = Paging.DefaultSize) =>
+        ListPositions.LocateAsync<Genre>(
+            context, id, underEntry, pageSize,
+            context.Genres.Where(g => g.Id == id).Select(g => g.NavigationEntry),
+            entry => Search(context, text: null, entry).Select(g => g.Id),
+            cancellationToken);
 
     // A longer label names another, more precise genre (« Humour noir »): no inclusion (fonctionnel/regles-metier/fusion-des-fiches.md).
     private static async Task<IReadOnlyList<Guid>> ResemblingAsync(

@@ -402,6 +402,70 @@ public sealed class AdminAlbumsTests : BunitContext, IDisposable
         Assert.Equal(["admin.albums.initial", "admin.albums"], _audience.Functions);
     }
 
+    // Back from the saving of an album (visuel/listes/principes-communs.md, fiche enregistrée): browsed by initial, the list
+    // stays so, under the entry of the album as saved, on the page that shows it.
+    [Fact]
+    public void Saved_InAListBrowsedByInitial_LeadsUnderTheEntryOfTheAlbum_OnItsPage()
+    {
+        _api.Answers[$"/admin/albums/{Bleu.Album.Id}/list-position"] = new ListPosition("B", 3);
+
+        Open($"entry=T&saved={Bleu.Album.Id}");
+
+        Assert.EndsWith($"{AppPaths.AdminAlbums}?entry=B&page=3&saved={Bleu.Album.Id}", Services.GetRequiredService<NavigationManager>().Uri);
+        Assert.Contains($"/admin/albums/{Bleu.Album.Id}/list-position?underEntry=true&pageSize=50", _api.Requested);
+    }
+
+    [Fact]
+    public void Saved_OnItsPlace_SignalsTheRowOfTheAlbum_AndItAlone()
+    {
+        _api.Answers[$"/admin/albums/{Bijoux.Album.Id}/list-position"] = new ListPosition("B", 1);
+
+        var page = Open($"entry=B&saved={Bijoux.Album.Id}");
+
+        Assert.EndsWith($"{AppPaths.AdminAlbums}?entry=B&saved={Bijoux.Album.Id}", Services.GetRequiredService<NavigationManager>().Uri);
+        var mark = Assert.Single(page.FindAll(".saved-mark"));
+        Assert.Equal("Enregistré", Text(mark));
+        // After the name, apart from it, as screen readers read it.
+        var entry = mark.Closest(".row-entry")!.TextContent;
+        Assert.StartsWith("Les Bijoux de la Castafiore", entry);
+        Assert.Matches(@"\S Enregistré$", entry);
+        // No link of the list carries the album saved further.
+        Assert.DoesNotContain(page.FindAll("a[href]"), link => link.GetAttribute("href")!.Contains("saved=", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Saved_InANarrowedList_KeepsItsCriteriaAndItsPage_AndSignalsTheRowShown()
+    {
+        var page = Open($"q=b&page=2&saved={Blacksad.Album.Id}");
+
+        Assert.EndsWith($"{AppPaths.AdminAlbums}?q=b&page=2&saved={Blacksad.Album.Id}", Services.GetRequiredService<NavigationManager>().Uri);
+        Assert.DoesNotContain(_api.Requested, path => path.Contains("list-position", StringComparison.Ordinal));
+        Assert.Contains("Blacksad", Text(Assert.Single(page.FindAll(".saved-mark")).Closest("[role='row']")!));
+    }
+
+    [Fact]
+    public void Saved_ThatNoLongerExists_LeavesTheListAsAsked_WithoutSignal()
+    {
+        _api.Failures[$"/admin/albums/{Guid.Empty}/list-position"] = HttpStatusCode.NotFound;
+
+        var page = Open($"entry=T&saved={Guid.Empty}");
+
+        Assert.EndsWith($"{AppPaths.AdminAlbums}?entry=T&saved={Guid.Empty}", Services.GetRequiredService<NavigationManager>().Uri);
+        Assert.Empty(page.FindAll(".saved-mark"));
+        Assert.NotEmpty(page.FindAll(".album-row:not(.album-row-head)"));
+    }
+
+    // The return to the list after a saving is no action of the list (choix-implementation/mesure-audience/releve-par-le-frontend.md).
+    [Fact]
+    public void Audience_BackFromASaving_TheScreenOnly()
+    {
+        _api.Answers[$"/admin/albums/{Bijoux.Album.Id}/list-position"] = new ListPosition("B", 2);
+
+        Open($"entry=B&page=2&saved={Bijoux.Album.Id}", recorded: true);
+
+        Assert.Equal(["admin.albums"], _audience.Functions);
+    }
+
     private IRenderedComponent<AdminAlbums> Open(string criteria, bool recorded = false)
     {
         Services.GetRequiredService<NavigationManager>().NavigateTo($"{AppPaths.AdminAlbums}?{criteria}");

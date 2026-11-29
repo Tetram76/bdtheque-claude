@@ -34,6 +34,15 @@ internal static class Paging
         return [.. ordered.Skip(checked((number - 1) * size)).Take(size)];
     }
 
+    /// <summary>The page, from 1, whose items of <paramref name="size"/> show the item at <paramref name="index"/>, from 0.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A size outside the bounds of <see cref="ToPageAsync"/>, or a negative index.</exception>
+    public static int PageOf(int index, int size)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        EnsureBounds(1, size);
+        return index / size + 1;
+    }
+
     private static void EnsureBounds(int number, int size)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(number, 1);

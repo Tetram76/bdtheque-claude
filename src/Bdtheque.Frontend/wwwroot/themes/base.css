@@ -644,6 +644,14 @@ input[type="radio"] {
     rotate: var(--tilt-block-title);
 }
 
+/* The row of the record just saved, in its list of the administration (visuel/listes/principes-communs.md, fiche
+   enregistrée), which the mark of its entry designates (SavedMark): a bar of the highlight on its leading edge, the mark
+   carrying the word. No tint mixed by the sheet: the contrast of the text over it would be checked by no test, as the
+   highlight over the surfaces is (choix-implementation/socle/themes.md). */
+[role="row"]:has(.saved-mark) {
+    box-shadow: inset 0.25rem 0 0 var(--color-highlight);
+}
+
 /* A cover, thumbnail or generic visual: the frame a theme gives it. Straight, as the content of a list stays; the tilt of
    the covers is only for those a page puts forward (e.g. the edition of the day of the dashboard). */
 .cover {

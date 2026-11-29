@@ -40,6 +40,7 @@ internal static class AlbumEndpoints
         var albums = admin.MapGroup("/albums");
         albums.MapGet("/", ListForAdministrationAsync);
         albums.MapGet("/{id:guid}", GetAsync);
+        albums.MapGet("/{id:guid}/list-position", GetListPositionAsync);
         albums.MapGet("/{id:guid}/editions-and-purchase-intents", GetEditionsPageAsync);
         albums.MapPost("/", CreateAsync);
         albums.MapPut("/{id:guid}", UpdateAsync);
@@ -291,6 +292,18 @@ internal static class AlbumEndpoints
                 rows.TotalCount),
             await filters.NameAsync(context, cancellationToken));
     }
+
+    /// <summary>Where an album stands in the list of the albums of the administration without search nor filter.</summary>
+    /// <param name="underEntry">Whether the list is browsed by initial: under the entry of the album, rather than whole.</param>
+    private static Task<ListPosition> GetListPositionAsync(
+        Guid id, BdthequeDbContext context, CancellationToken cancellationToken, bool underEntry = false, int pageSize = Paging.DefaultSize) =>
+        ListPositions.LocateAsync<Album>(
+            context, id, underEntry, pageSize,
+            context.Albums.Where(a => a.Id == id).Select(CatalogExpressions.EntryOfAlbum((Album a) => a)),
+            async entry => (await new AlbumFilters(null, entry, null, null, null, null, null, null, null)
+                    .ApplyAsync(context.Albums.AsNoTracking(), context, cancellationToken))
+                .OrderByAlbum(a => a).Select(a => a.Id),
+            cancellationToken);
 
     /// <summary>
     /// The albums that resemble an album (fonctionnel/regles-metier/fusion-des-fiches.md): by its label, series and title, a title

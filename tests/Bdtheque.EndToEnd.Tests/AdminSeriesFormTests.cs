@@ -59,7 +59,7 @@ public sealed class AdminSeriesFormTests(ApplicationHost application) : BrowserT
         await page.GetByRole(AriaRole.Button, new() { Name = "Créer la série" }).ClickAsync();
 
         // A record created leads back to the list (visuel/saisie-album/contenu.md).
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminSeries));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminSeries));
         using var api = Application.CreateApiClient();
         var created = Assert.Single((await api.GetFromJsonAsync<SeriesAdminList>($"/admin/series?q={_marker}"))!.Series.Items);
         var template = (await GetAsync(created.Id)).Content.EditionTemplate;
@@ -94,7 +94,7 @@ public sealed class AdminSeriesFormTests(ApplicationHost application) : BrowserT
             Assert.Empty((await api.GetFromJsonAsync<Page<PublisherAdminListItem>>($"/admin/publishers?q={_marker}"))!.Items);
         await page.GetByRole(AriaRole.Button, new() { Name = "Créer la série" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminSeries));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminSeries));
         using var client = Application.CreateApiClient();
         var created = Assert.Single((await client.GetFromJsonAsync<Page<PublisherAdminListItem>>($"/admin/publishers?q={_marker}"))!.Items);
         var series = Assert.Single((await client.GetFromJsonAsync<SeriesAdminList>($"/admin/series?q={_marker}"))!.Series.Items);
@@ -159,7 +159,7 @@ public sealed class AdminSeriesFormTests(ApplicationHost application) : BrowserT
             Assert.Empty((await api.GetFromJsonAsync<List<PublisherCollectionForm>>($"/admin/publishers/{publisher.Id}/collections"))!);
         await page.GetByRole(AriaRole.Button, new() { Name = "Créer la série" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminSeries));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminSeries));
         using var client = Application.CreateApiClient();
         var created = Assert.Single((await client.GetFromJsonAsync<List<PublisherCollectionForm>>($"/admin/publishers/{publisher.Id}/collections"))!);
         var series = Assert.Single((await client.GetFromJsonAsync<SeriesAdminList>($"/admin/series?q={_marker}"))!.Series.Items);
@@ -182,7 +182,7 @@ public sealed class AdminSeriesFormTests(ApplicationHost application) : BrowserT
         await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
 
         // A modification saved leads back to the list (visuel/saisie-album/contenu.md).
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminSeries));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminSeries));
         var saved = (await GetAsync(series.Id)).Content;
         Assert.Equal((SeriesStatus.Completed, 6, true, false, true, BindingType.Paperback),
             (saved.Status, saved.TheoreticalVolumeCount, saved.IsComplete, saved.ExcludeFromMissingVolumes, saved.ExcludeFromReleaseEstimates,

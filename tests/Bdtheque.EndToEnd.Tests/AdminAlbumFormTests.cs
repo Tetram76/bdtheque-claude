@@ -54,7 +54,7 @@ public sealed class AdminAlbumFormTests(ApplicationHost application) : BrowserTe
         await page.GetByRole(AriaRole.Button, new() { Name = "Créer l'album" }).ClickAsync();
 
         // A record created leads back to the list (visuel/saisie-album/contenu.md).
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbums));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminAlbums));
         using var api = Application.CreateApiClient();
         var created = Assert.Single((await api.GetFromJsonAsync<AlbumAdminList>($"/admin/albums?q={_marker}"))!.Albums.Items);
         var saved = await GetAsync(created.Album.Id);
@@ -106,7 +106,7 @@ public sealed class AdminAlbumFormTests(ApplicationHost application) : BrowserTe
         await Assertions.Expect(dialog).ToHaveCountAsync(0);
         await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
         // A modification saved leads back to the list (visuel/saisie-album/contenu.md).
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbums));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminAlbums));
         var credited = Assert.Single((await GetAsync(album.Id)).Content.Contributions);
         Assert.Equal(ContributionRole.Illustrator, credited.Role);
     }
@@ -142,7 +142,7 @@ public sealed class AdminAlbumFormTests(ApplicationHost application) : BrowserTe
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
         // A modification saved leads back to the list (visuel/saisie-album/contenu.md).
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbums));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminAlbums));
         var saved = (await GetAsync(album.Id)).References;
         Assert.Equal($"Genre{_marker}", Assert.Single(saved.Genres).Label);
         // At the top of the hierarchy, attached to a parent from its own panel.
@@ -169,7 +169,7 @@ public sealed class AdminAlbumFormTests(ApplicationHost application) : BrowserTe
         await page.GetByLabel("Titre").FillAsync($"Album {_marker}");
         await page.GetByRole(AriaRole.Button, new() { Name = "Créer l'album" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbums));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminAlbums));
         using var client = Application.CreateApiClient();
         var series = Assert.Single((await client.GetFromJsonAsync<SeriesCatalogList>($"/catalog/series?q=Fourneaux{_marker}"))!.Series.Items);
         var created = Assert.Single((await client.GetFromJsonAsync<AlbumAdminList>($"/admin/albums?q=Album {_marker}"))!.Albums.Items);
@@ -271,7 +271,7 @@ public sealed class AdminAlbumFormTests(ApplicationHost application) : BrowserTe
         await Assertions.Expect(page.GetByRole(AriaRole.Status).Filter(new() { HasText = "Auteurs repris de la série" })).ToContainTextAsync($"Série {_marker}");
         await Assertions.Expect(page.Locator(".role-credits-line").First).ToContainTextAsync($"Auteur{_marker}");
         await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbums));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminAlbums));
         Assert.Equal([new ContributionContent(author.Id, ContributionRole.Scenarist)], (await GetAsync(album.Id)).Content.Contributions);
     }
 
@@ -301,6 +301,30 @@ public sealed class AdminAlbumFormTests(ApplicationHost application) : BrowserTe
 
         await Assertions.Expect(scenario).ToContainTextAsync($"Second{_marker}");
         await Assertions.Expect(scenario).Not.ToContainTextAsync($"Premier{_marker}");
+    }
+
+    // Back from the saving of an album renamed, the list browsed by initial, as the user left it, is placed under the entry of
+    // its new title, on its page, its row signalled and brought into view (visuel/listes/principes-communs.md, fiche
+    // enregistrée, #346).
+    [Theory, InEachTheme]
+    public async Task Saved_ListBrowsedByInitial_IsPlacedOnTheAlbumUnderItsNewEntry_ItsRowSignalledInView(string theme)
+    {
+        var album = await CreateAlbumAsync(Content($"Alpha {_marker}"));
+        var page = await OpenAsync(theme, $"{AppPaths.AdminAlbums}?entry=A");
+        await page.GotoAsync(AppPaths.AdminEditAlbum(album.Id));
+        await PageReadiness.WaitAsync(page);
+        await ControlsPage.WaitUntilInteractiveAsync(page);
+
+        await page.GetByLabel("Titre").FillAsync($"Zèbre {_marker}");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+
+        await Assertions.Expect(page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex(
+            $@"^[a-z]+://[^/]+{AppPaths.AdminAlbums}\?entry=Z(&page=\d+)?&saved={album.Id}$"));
+        var row = page.Locator("[role='row']").Filter(new() { Has = page.Locator(".saved-mark") });
+        await Assertions.Expect(row).ToHaveCountAsync(1);
+        await Assertions.Expect(row).ToContainTextAsync($"Zèbre {_marker}");
+        await Assertions.Expect(row.Locator(".saved-mark")).ToHaveTextAsync("Enregistré");
+        await Assertions.Expect(row).ToBeInViewportAsync();
     }
 
     private async Task<IPage> OpenAsync(string theme, string path)

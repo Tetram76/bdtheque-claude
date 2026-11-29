@@ -4,7 +4,8 @@
    second way to the same place being one too many. The column of the entry is a column of a card: a missing detail is not shown,
    neither a dash nor a mention, nor an empty line (visuel/charte-graphique/convivialite-et-efficacite.md), which every list
    gets from here. *@
-<span class="row-entry">@ChildContent</span>
+@* A space between the name and the mark, which the text of the entry, and what screen readers read of it, would join otherwise. *@
+<span class="row-entry">@ChildContent@if (Saved) {@(" ")<SavedMark />}</span>
 @if (!string.IsNullOrWhiteSpace(Detail))
 {
     <span class="row-entry-detail">@Detail</span>
@@ -18,4 +19,11 @@
     /// <summary>What tells the record apart under its name (its authors, its collections, its album…), if anything does.</summary>
     [Parameter]
     public string? Detail { get; set; }
+
+    /// <summary>
+    /// Whether the record is the one just saved, whose saving led back to the list (visuel/listes/principes-communs.md, fiche
+    /// enregistrée): its entry carries the mark, which singles its row out.
+    /// </summary>
+    [Parameter]
+    public bool Saved { get; set; }
 }

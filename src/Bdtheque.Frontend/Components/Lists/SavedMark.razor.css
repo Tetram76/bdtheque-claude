@@ -1,0 +1,18 @@
+/* A pill of the color of the highlight (contracts --color-highlight, --color-text-on-highlight), apart from the green of a
+   datum changed (« Modifié ») and from the alert color: the record saved is no change pending. Written as the mark « Modifié »,
+   in the font of the entry, at the size of a note. */
+.saved-mark {
+    display: inline-block;
+    margin-inline-start: 0.5em;
+    padding: 0 0.6em;
+    border-radius: var(--radius-pill);
+    background: var(--color-highlight);
+    color: var(--color-text-on-highlight);
+    font-size: 0.6875rem;
+    font-weight: var(--font-weight-strong);
+    letter-spacing: 0.04em;
+    line-height: 1.6;
+    text-transform: uppercase;
+    vertical-align: 0.1em;
+    white-space: nowrap;
+}
