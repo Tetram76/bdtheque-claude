@@ -2,7 +2,7 @@
 
 ## 2026-11-29
 
-* **Forme** : un concept découpé peut devenir un sous-dossier avec sa carte, possibilité à envisager et non obligation ([Maintenance du .speckit](gestion-projet/gouvernance/maintenance-du-speckit.md)) (#695).
+* **Forme** : un concept découpé peut devenir un sous-dossier avec sa carte, possibilité à envisager et non obligation, de même qu'une carte qui dépasse sa limite de tokens peut voir une partie de ses entrées extraite en sous-dossier ([Maintenance du .speckit](gestion-projet/gouvernance/maintenance-du-speckit.md)) (#695).
 * **Forme** : coût de lecture du `.speckit/` réduit, contenu inchangé : `frontend.md` (84 Ko) découpé en un sous-dossier avec sa carte et un concept par sujet ([Frontend](choix-implementation/socle/frontend/index.md)) ; sept concepts propres à un moment retirés du socle et rattachés à la table des moments d'`AGENTS.md`, qui gagne « Commiter » et « Échec d'un check du CI » ; huit descriptions de la carte raccourcies ; règle du découpage en sous-dossier et socle limité à ce qui est utile à tout chantier ([Maintenance du .speckit](gestion-projet/gouvernance/maintenance-du-speckit.md)) (#694).
 * **Choix** : le bandeau d'une erreur non gérée est caché par son attribut `hidden`, que le style en ligne posé par le script de Blazor remplace, et non plus par la feuille de l'application, tant qu'elle n'est pas appliquée ([Frontend](choix-implementation/socle/frontend/index.md)) (#691).
 

@@ -3,7 +3,7 @@ type: Gouvernance
 title: 'Maintenance du .speckit'
 description: 'Format OKF des concepts (en-tête, socle, applies_to), carte, log.md, contrôles du bundle, forme des renvois, y compris dans les tickets ouverts ; à suivre pour toute modification du .speckit.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T12:40:41Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T12:46:53Z }
 ---
 
 # Maintenance du .speckit
@@ -18,7 +18,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T12:40:41Z }
   - `applies_to` : les motifs (`*`, `**`) des fichiers du dépôt que le concept régit, lorsqu'il régit du code existant ; chaque motif désigne au moins un fichier ;
   - `generated: { by, at }` : l'auteur (`claude-code/<modèle>`, ou `human:<identifiant>`) et l'instant (ISO 8601, UTC) de la dernière modification du contenu, mis à jour par toute modification ;
   - `verified` : seulement pour un contenu que l'utilisateur a explicitement validé, `{ by: human:<identifiant>, at: <instant> }`, jamais apposé d'office.
-- **Carte** : chaque dossier a un `index.md`, sans en-tête (sauf celui de la racine, qui déclare `okf_version`), qui ne fait que lister ses concepts et ses sous-dossiers, chacun avec sa description, dans l'ordre de lecture. Tout concept ajouté, retiré, déplacé ou dont la description change met à jour son `index.md` dans le même commit.
+- **Carte** : chaque dossier a un `index.md`, sans en-tête (sauf celui de la racine, qui déclare `okf_version`), qui ne fait que lister ses concepts et ses sous-dossiers, chacun avec sa description, dans l'ordre de lecture. Tout concept ajouté, retiré, déplacé ou dont la description change met à jour son `index.md` dans le même commit. Une carte qui dépasse sa limite de tokens peut voir une partie de ses entrées extraite en sous-dossier, avec sa propre carte : c'est une possibilité à envisager, non une obligation (exigence de l'utilisateur).
 - **[`log.md`](../../log.md)** : toute Pull Request qui modifie le `.speckit/` y ajoute, dans son propre contenu, une entrée courte : ce qui a changé et la PR qui le porte ; le pourquoi reste dans le concept modifié. Sa forme est celle d'OKF (§ 9, *Log files*) : une liste à plat d'entrées regroupées sous le titre de leur date (`## AAAA-MM-JJ`, ISO 8601), les dates les plus récentes en premier ; une entrée s'ajoute sous la date du jour, créée en tête du journal si elle n'y est pas encore.
 - **Contrôles** : `SpeckitStructureTests` (`Bdtheque.Infrastructure.Tests`) vérifie la structure du bundle (en-têtes, `type`, `description`, cartes, liens internes, `applies_to`) ; `scripts/Get-SpeckitConcepts.ps1` liste les concepts dont `applies_to` couvre les fichiers modifiés d'une branche ; le hook du dépôt (`.claude/settings.json`) rappelle, avant chaque commande d'un moment, les concepts que la table des moments d'`AGENTS.md` lui associe. Ses conditions de déclenchement nomment les commandes du shell qui le lancent : une commande ajoutée à la table, sans condition qui la couvre, ne rappellerait rien, ce que vérifie `SpeckitStructureTests`.
 - **Renvois** : un renvoi est un lien vers le concept qui porte ce qu'il désigne, par son **chemin relatif** depuis le fichier qui le contient (`[Titre](../dossier/concept.md)`, `[Titre](concept-voisin.md)`), suivi d'une ancre pour une section du concept (`#titre-de-la-section`) ; un dossier entier est désigné par son index (``[`fonctionnel/`](../../fonctionnel/index.md)``). Un lien qui commence par `/` est interdit, ce que vérifie `SpeckitStructureTests`.
