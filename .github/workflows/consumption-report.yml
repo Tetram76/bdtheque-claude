@@ -1,0 +1,44 @@
+name: Consumption report
+
+# Keeps the consumption report of a session (gestion-projet/gouvernance/releve-de-consommation.md) as an artifact, for
+# the weekly treatment of the consumption harness (scripts/Get-ConsumptionReports.ps1): nothing is committed, nothing
+# accumulates on an issue, and the artifact expires by itself. Dispatched by scripts/Submit-SessionConsumption.ps1
+# through the REST API, the only one the GitHub proxy of a cloud session lets through; the report travels
+# gzip-compressed and base64-encoded, within the 65,535 characters of the inputs of a workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      report:
+        description: Consumption report of a session, gzip-compressed then base64-encoded
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  keep:
+    name: Keep the report
+    runs-on: ubuntu-26.04
+    permissions: {}
+    steps:
+      # The input is read from the environment, never written into the script: its text cannot become a command.
+      - name: Decode the report
+        shell: pwsh
+        env:
+          REPORT: ${{ inputs.report }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $compressed = [IO.MemoryStream]::new([Convert]::FromBase64String($env:REPORT))
+          $gzip = [IO.Compression.GZipStream]::new($compressed, [IO.Compression.CompressionMode]::Decompress)
+          $reader = [IO.StreamReader]::new($gzip, [Text.UTF8Encoding]::new($false))
+          try { $report = $reader.ReadToEnd() } finally { $reader.Dispose() }
+          if ($report -notmatch '(?m)^- Relevé : [0-9a-f]{32}$') { throw 'The input is no consumption report.' }
+          [IO.File]::WriteAllText('report.md', $report)
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: consumption-report-${{ github.run_id }}
+          path: report.md
+          if-no-files-found: error
+          # Long enough for a treatment that was missed one week, or two.
+          retention-days: 30

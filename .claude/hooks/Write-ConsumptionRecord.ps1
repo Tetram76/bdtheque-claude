@@ -1,0 +1,88 @@
+#Requires -Version 7.3
+<#
+.SYNOPSIS
+    Records what a tool call, a turn or a compaction of the session adds to its context.
+
+.DESCRIPTION
+    Hook of the repository (.claude/settings.json) on PostToolUse, Stop and SessionStart, run in the background (async):
+    it never slows down nor blocks the session. Each call leaves a record, a file of its own in the consumption folder
+    of the session's scratchpad, which scripts/Get-SessionConsumption.ps1 sums up at the end of the session
+    (gestion-projet/gouvernance/releve-de-consommation.md).
+
+    Only what the documentation of Claude Code describes is read: the input of the hooks (tool_name, tool_input,
+    tool_response, duration_ms, scratchpad_dir…), never the transcript, whose format is internal to Claude Code and
+    changes between versions (documentation of Claude Code, Sessions).
+
+    A file per record: tool calls made together run their hooks at the same time, which would contend for a single file.
+    A record that cannot be made is replaced by a record of its failure, so that the report counts it.
+#>
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+[Console]::InputEncoding = [Text.UTF8Encoding]::new($false)
+
+# The value of a property, $null when absent: the input of each hook has its own fields.
+function Get-Field($object, [string] $name) {
+    if ($object -is [Management.Automation.PSCustomObject] -and $object.PSObject.Properties[$name]) { $object.$name }
+}
+
+# The bytes of every text a response holds, whatever its schema, which depends on the tool.
+function Measure-Text($value) {
+    if ($null -eq $value) { return 0 }
+    if ($value -is [string]) { return [Text.Encoding]::UTF8.GetByteCount($value) }
+    $total = 0
+    if ($value -is [Management.Automation.PSCustomObject]) {
+        foreach ($property in $value.PSObject.Properties) { $total += Measure-Text $property.Value }
+    }
+    elseif ($value -is [Collections.IEnumerable]) {
+        foreach ($item in $value) { $total += Measure-Text $item }
+    }
+    $total
+}
+
+# What the call read, ran or searched, the first of these fields the tool has.
+function Get-Target($toolInput) {
+    foreach ($name in 'file_path', 'notebook_path', 'command', 'pattern', 'url', 'query', 'skill', 'description', 'path') {
+        $value = Get-Field $toolInput $name
+        if ($value) { return ([string] $value -replace '\s+', ' ').Trim() }
+    }
+}
+
+function Write-Record([string] $folder, [hashtable] $record) {
+    New-Item -ItemType Directory -Force $folder | Out-Null
+    # Compact, so that it sorts as text and that ConvertFrom-Json, which turns an ISO 8601 date into a local one, keeps it.
+    $record.at = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffffff')
+    $name = '{0}-{1:N}.json' -f $record.at, [Guid]::NewGuid()
+    [IO.File]::WriteAllText((Join-Path $folder $name), ($record | ConvertTo-Json -Compress))
+}
+
+$text = [Console]::In.ReadToEnd()
+$folder = Join-Path ([IO.Path]::GetTempPath()) 'claude-consumption/unknown-session'
+try {
+    $payload = $text | ConvertFrom-Json
+    $scratchpad = Get-Field $payload 'scratchpad_dir'
+    $session = Get-Field $payload 'session_id'
+    $folder = if ($scratchpad) { Join-Path $scratchpad 'consumption' }
+    elseif ($session) { Join-Path ([IO.Path]::GetTempPath()) "claude-consumption/$session" }
+    else { $folder }
+
+    $hookEvent = Get-Field $payload 'hook_event_name'
+    $record = @{ event = $hookEvent }
+    switch ($hookEvent) {
+        'PostToolUse' {
+            $response = Get-Field $payload 'tool_response'
+            $record.tool = Get-Field $payload 'tool_name'
+            $record.target = Get-Target (Get-Field $payload 'tool_input')
+            $record.bytes = Measure-Text $response
+            $record.durationMs = Get-Field $payload 'duration_ms'
+            # The tokens a subagent consumed in its own context (documentation of Claude Code, Hooks, PostToolUse).
+            $record.subagentTokens = Get-Field $response 'totalTokens'
+            # A call made by a subagent, in its own context and not in that of the session.
+            $record.agentId = Get-Field $payload 'agent_id'
+        }
+        'SessionStart' { $record.source = Get-Field $payload 'source' }
+    }
+    Write-Record $folder $record
+}
+catch {
+    Write-Record $folder @{ event = 'error'; message = $_.Exception.Message }
+}

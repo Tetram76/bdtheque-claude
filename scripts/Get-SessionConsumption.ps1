@@ -1,0 +1,279 @@
+#Requires -Version 7.3
+<#
+.SYNOPSIS
+    Sums up what the session consumed, from the records of the hook of the repository.
+
+.DESCRIPTION
+    The hook .claude/hooks/Write-ConsumptionRecord.ps1 records each tool call, turn and compaction of the session in the
+    consumption folder of its scratchpad. This script sums those records up, as the measured part of the consumption
+    report of the session (gestion-projet/gouvernance/releve-de-consommation.md):
+
+    - each call, in the group of what the session was made to read (Imposé: the .speckit, the instructions, the
+      technical documentation) or of what it had to find out by itself (Découvert), with the tokens its result is
+      estimated at, 2.5 bytes each (the ratio measured on the .speckit,
+      gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md), and those tokens times the turns the result
+      stayed in the context, every one of which reads it again;
+    - the heaviest results, the files read again without having been changed in between, the tokens of the subagents;
+    - for the first report of the session, the instructions loaded at its start that a file holds.
+
+    A report covers the records that follow the previous report of the session (last-report.txt, written by
+    scripts/Submit-SessionConsumption.ps1). The report is published: the home folder of the user, and the name it holds,
+    is replaced by '~' wherever it appears.
+
+.EXAMPLE
+    ./scripts/Get-SessionConsumption.ps1 -Scratchpad $scratchpad
+#>
+[CmdletBinding()]
+param(
+    # The scratchpad folder of the session, whose consumption folder holds the records of the hook.
+    [Parameter(Mandatory)] [string] $Scratchpad,
+    # The working copy of the session.
+    [string] $Root = (git rev-parse --show-toplevel),
+    # The home folder of the user, where Claude Code keeps the instructions and the memory of the user.
+    [string] $UserHome = [Environment]::GetFolderPath('UserProfile'),
+    # The time of the last record the report covers, as the hook writes it and the submission fixed it; every record
+    # by default.
+    [string] $Until
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+# The report is French text: written as UTF-8, whatever the code page of the console.
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+
+$BytesPerToken = 2.5
+$folder = Join-Path $Scratchpad 'consumption'
+$rootPath = [IO.Path]::GetFullPath($Root).TrimEnd('\', '/')
+$homePath = [IO.Path]::GetFullPath($UserHome).TrimEnd('\', '/')
+
+function Get-Field($object, [string] $name) {
+    if ($object.PSObject.Properties[$name]) { $object.$name }
+}
+
+function Get-Tokens([long] $bytes) { [long] [Math]::Round($bytes / $BytesPerToken, [MidpointRounding]::AwayFromZero) }
+
+# The home folder, written with either separator, replaced by '~'.
+function Hide-Home([string] $text) {
+    $pattern = ($homePath -split '[\\/]' | ForEach-Object { [regex]::Escape($_) }) -join '[\\/]'
+    [regex]::Replace($text, $pattern, '~', [Text.RegularExpressions.RegexOptions]::IgnoreCase)
+}
+
+# A target as a cell of a Markdown table: on one line, no code span nor column broken.
+function Format-Cell([string] $text) {
+    $text = (Hide-Home $text).Replace('`', "'").Replace('|', '\|')
+    if ($text.Length -gt 120) { $text = $text.Substring(0, 119) + '…' }
+    "``$text``"
+}
+
+# The path of a file the tool designates, relative to the working copy ('/' separated), or $null outside of it.
+function Get-RelativePath([string] $target) {
+    if (-not $target -or -not [IO.Path]::IsPathRooted($target)) { return $null }
+    $relative = [IO.Path]::GetRelativePath($rootPath, [IO.Path]::GetFullPath($target)).Replace('\', '/')
+    if ($relative.StartsWith('..') -or [IO.Path]::IsPathRooted($relative)) { return $null }
+    $relative
+}
+
+$socle = @{}
+function Test-Socle([string] $relative) {
+    if (-not $socle.ContainsKey($relative)) {
+        $file = Join-Path $rootPath $relative
+        $socle[$relative] = (Test-Path $file -PathType Leaf) -and
+            (Select-String -Path $file -Pattern '^tags:.*\bsocle\b' -Quiet)
+    }
+    $socle[$relative]
+}
+
+function Get-Category($record) {
+    $tool = [string] (Get-Field $record 'tool')
+    $target = [string] (Get-Field $record 'target')
+    if (Get-Field $record 'agentId') { return 'Sous-agents', "Appels d'outils des sous-agents" }
+    switch -Regex ($tool) {
+        '^(Read|NotebookRead)$' {
+            $relative = Get-RelativePath $target
+            if ($null -eq $relative) { return 'Découvert', 'Fichiers hors du dépôt' }
+            if ($relative -match '^\.speckit/(.+/)?index\.md$') { return 'Imposé', 'Carte du .speckit' }
+            if ($relative -match '^\.speckit/') {
+                if (Test-Socle $relative) { return 'Imposé', 'Socle du .speckit' }
+                return 'Imposé', 'Concepts du chantier (.speckit)'
+            }
+            if ($relative -match '^(AGENTS|CLAUDE)\.md$|^\.claude/') { return 'Imposé', 'Instructions du dépôt' }
+            if ($relative -match '^docs/tech/') { return 'Imposé', 'Documentation technique' }
+            if ($relative -match '^(src|tests)/') { return 'Découvert', 'Code et tests' }
+            return 'Découvert', 'Autres fichiers du dépôt'
+        }
+        '^(Edit|Write|NotebookEdit)$' { return 'Écrit', 'Écritures' }
+        '^(Grep|Glob)$' { return 'Découvert', 'Recherches' }
+        '^(Bash|PowerShell)$' {
+            switch -Regex ($target) {
+                '^gh\b' { return 'Découvert', 'Commandes gh' }
+                '^git\b' { return 'Découvert', 'Commandes git' }
+                '^dotnet\b' { return 'Découvert', 'Commandes dotnet' }
+                default { return 'Découvert', 'Autres commandes' }
+            }
+        }
+        '^(WebFetch|WebSearch)$' { return 'Découvert', 'Web' }
+        '^(Agent|Task)$' { return 'Découvert', 'Sous-agents (résultat)' }
+        '^Skill$' { return 'Imposé', 'Skills' }
+        '^mcp__' { return 'Découvert', 'Outils MCP' }
+        default { return 'Découvert', 'Autres outils' }
+    }
+}
+
+# Files of instructions Claude Code loads at the start of a session, with those they import ('@path').
+function Get-InstructionFiles {
+    $files = [Collections.Generic.List[string]]::new()
+    function Add-File([string] $path) {
+        if (-not (Test-Path $path -PathType Leaf)) { return }
+        $full = [IO.Path]::GetFullPath($path)
+        if ($files.Contains($full)) { return }
+        $files.Add($full)
+        foreach ($line in [IO.File]::ReadLines($full)) {
+            if ($line -match '^@(?<import>\S+)\s*$') {
+                $import = $Matches['import'] -replace '^~', $homePath
+                Add-File ([IO.Path]::Combine((Split-Path $full), $import))
+            }
+        }
+    }
+    Add-File (Join-Path $rootPath 'CLAUDE.md')
+    Add-File (Join-Path $rootPath 'AGENTS.md')
+    Get-ChildItem (Join-Path $rootPath '.claude/rules') -Recurse -Filter *.md -ErrorAction SilentlyContinue | ForEach-Object { Add-File $_.FullName }
+    Add-File (Join-Path $homePath '.claude/CLAUDE.md')
+    Get-ChildItem (Join-Path $homePath '.claude/rules') -Recurse -Filter *.md -ErrorAction SilentlyContinue | ForEach-Object { Add-File $_.FullName }
+    $files
+}
+
+# The memory of the project: ~/.claude/projects/<project>/memory/MEMORY.md, <project> being the path of the main working
+# copy, each character neither a letter nor a digit replaced by '-' (documentation of Claude Code, Sessions).
+function Get-MemoryFile {
+    $commonDir = git -C $rootPath rev-parse --path-format=absolute --git-common-dir 2>$null
+    $main = if ($LASTEXITCODE -eq 0 -and $commonDir) { Split-Path ([IO.Path]::GetFullPath($commonDir)) } else { $rootPath }
+    $project = $main -replace '[^A-Za-z0-9]', '-'
+    Join-Path $homePath ".claude/projects/$project/memory/MEMORY.md"
+}
+
+'## Relevé chiffré'
+''
+$files = @(if (Test-Path $folder) { Get-ChildItem $folder -Filter *.json })
+if (-not $files) {
+    "Relevé chiffré indisponible : aucun enregistrement du hook de relevé dans $(Format-Cell $folder)."
+    return
+}
+
+$marker = Join-Path $folder 'last-report.txt'
+$after = if (Test-Path $marker) { (Get-Content $marker -Raw).Trim() }
+$first = -not $after
+$records = @($files | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } |
+        Where-Object { (-not $after -or [string]::CompareOrdinal($_.at, $after) -gt 0) -and (-not $Until -or [string]::CompareOrdinal($_.at, $Until) -le 0) } |
+        Sort-Object { $_.at })
+
+# Turns a result stayed in the context: the turns that end after it, up to the next compaction, which replaces the
+# context by its summary.
+$turnsAfter = 0
+$calls = [Collections.Generic.List[object]]::new()
+for ($i = $records.Count - 1; $i -ge 0; $i--) {
+    $record = $records[$i]
+    switch ($record.event) {
+        'Stop' { $turnsAfter++ }
+        'SessionStart' { if ((Get-Field $record 'source') -eq 'compact') { $turnsAfter = 0 } }
+        'PostToolUse' {
+            $group, $category = Get-Category $record
+            $tokens = Get-Tokens ([long] (Get-Field $record 'bytes'))
+            $turns = if ($group -eq 'Sous-agents') { 0 } else { $turnsAfter }
+            $calls.Insert(0, [pscustomobject]@{
+                    Record = $record; Group = $group; Category = $category; Tokens = $tokens; Turns = $turns
+                })
+        }
+    }
+}
+$turnCount = @($records | Where-Object event -EQ 'Stop').Count
+$compactions = @($records | Where-Object { $_.event -eq 'SessionStart' -and (Get-Field $_ 'source') -eq 'compact' }).Count
+$failures = @($records | Where-Object event -EQ 'error').Count
+
+"$($calls.Count) appels d'outils, $turnCount tours, $compactions compactage(s) depuis $(if ($first) { 'le début de la session' } else { 'le relevé précédent' })."
+"Tokens estimés à $($BytesPerToken.ToString([Globalization.CultureInfo]::GetCultureInfo('fr-FR'))) octets par token ; « tokens × tours » : ce que la session a relu de chaque résultat, à chaque tour où il est resté dans son contexte."
+if ($failures) { ''; "$failures enregistrement(s) du hook en échec : ce relevé est incomplet." }
+
+if ($first) {
+    ''
+    '### Instructions chargées au démarrage'
+    ''
+    '| Fichier | Octets | Tokens estimés |'
+    '| --- | ---: | ---: |'
+    $memory = Get-MemoryFile
+    foreach ($file in @(Get-InstructionFiles) + @(if (Test-Path $memory) { $memory })) {
+        $bytes = (Get-Item $file).Length
+        $name = if ($file -eq $memory) { '~/.claude/projects/<projet>/memory/MEMORY.md' }
+        elseif ($relative = Get-RelativePath $file) { $relative }
+        else { (Hide-Home $file).Replace('\', '/') }
+        "| ``$name`` | $bytes | $(Get-Tokens $bytes) |"
+    }
+    ''
+    "Non mesuré : l'invite système, les définitions des outils, la liste des skills et le contexte qu'ajoutent les hooks, que Claude Code ne donne à aucun script."
+}
+
+''
+'### Par catégorie'
+''
+'| Groupe | Catégorie | Appels | Tokens estimés | Tokens × tours |'
+'| --- | --- | ---: | ---: | ---: |'
+$order = @{ 'Imposé' = 0; 'Découvert' = 1; 'Écrit' = 2; 'Sous-agents' = 3 }
+$calls | Group-Object Group, Category | ForEach-Object {
+    [pscustomobject]@{
+        Group = $_.Group[0].Group; Category = $_.Group[0].Category; Count = $_.Count
+        Tokens = ($_.Group | Measure-Object Tokens -Sum).Sum
+        Weight = ($_.Group | ForEach-Object { $_.Tokens * $_.Turns } | Measure-Object -Sum).Sum
+    }
+} | Sort-Object { $order[$_.Group] }, { - $_.Tokens } | ForEach-Object {
+    "| $($_.Group) | $($_.Category) | $($_.Count) | $($_.Tokens) | $($_.Weight) |"
+}
+
+''
+'### Résultats les plus lourds'
+''
+'| Cible | Catégorie | Tokens estimés | Tours dans le contexte |'
+'| --- | --- | ---: | ---: |'
+$calls | Where-Object Group -NE 'Sous-agents' | Sort-Object { - $_.Tokens } | Select-Object -First 15 | ForEach-Object {
+    $target = [string] (Get-Field $_.Record 'target')
+    $shown = if ($relative = Get-RelativePath $target) { $relative } else { $target }
+    "| $(Format-Cell $shown) | $($_.Category) | $($_.Tokens) | $($_.Turns) |"
+}
+
+# A file read again although the session did not change it in between: its content was already in the context.
+''
+'### Relectures'
+''
+$reads = [ordered]@{}
+$rereadings = [Collections.Generic.List[object]]::new()
+foreach ($call in $calls | Where-Object Group -NE 'Sous-agents') {
+    $target = [string] (Get-Field $call.Record 'target')
+    $key = ([IO.Path]::IsPathRooted($target) ? [IO.Path]::GetFullPath($target) : $target).ToLowerInvariant()
+    switch -Regex ([string] (Get-Field $call.Record 'tool')) {
+        '^(Edit|Write|NotebookEdit)$' { $reads.Remove($key) }
+        '^Read$' {
+            if ($reads.Contains($key)) { $reads[$key].Count++; $reads[$key].Tokens += $call.Tokens }
+            else { $reads[$key] = [pscustomobject]@{ Target = $target; Count = 1; Tokens = 0 }; $rereadings.Add($reads[$key]) }
+        }
+    }
+}
+$reread = @($rereadings | Where-Object Count -GT 1)
+if ($reread) {
+    '| Cible | Lectures | Tokens estimés des relectures |'
+    '| --- | ---: | ---: |'
+    foreach ($entry in $reread | Sort-Object { - $_.Tokens }) {
+        $shown = if ($relative = Get-RelativePath $entry.Target) { $relative } else { $entry.Target }
+        "| $(Format-Cell $shown) | $($entry.Count) | $($entry.Tokens) |"
+    }
+}
+else { 'Aucune.' }
+
+$subagents = @($calls | Where-Object { Get-Field $_.Record 'subagentTokens' })
+if ($subagents) {
+    ''
+    '### Sous-agents'
+    ''
+    '| Description | Tokens |'
+    '| --- | ---: |'
+    foreach ($call in $subagents) {
+        "| $((Hide-Home ([string] (Get-Field $call.Record 'target'))).Replace('|', '\|')) | $(Get-Field $call.Record 'subagentTokens') |"
+    }
+}

@@ -1,6 +1,6 @@
 ---
 title: 'Contrôles périodiques'
-description: 'Cette page explique les trois contrôles planifiés de main, le contrôle qualité hebdomadaire, le contrôle documentaire hebdomadaire et le contrôle de sécurité quotidien, comment ils tiennent leur ticket de suivi et quand ils échouent, ainsi que le relevé des versions que mène l''agent et le workflow qui relie la dette au fil de l''eau aux Pull Requests ; à lire pour comprendre un échec de ces contrôles, une entrée de leur ticket, ou modifier ce qu''ils relèvent.'
+description: 'Cette page explique les trois contrôles planifiés de main, le contrôle qualité hebdomadaire, le contrôle documentaire hebdomadaire et le contrôle de sécurité quotidien, comment ils tiennent leur ticket de suivi et quand ils échouent, ainsi que le relevé des versions que mène l''agent, le workflow qui relie la dette au fil de l''eau aux Pull Requests et le relevé de consommation que publie chaque session ; à lire pour comprendre un échec de ces contrôles, une entrée de leur ticket, ou modifier ce qu''ils relèvent.'
 code:
   - '.github/workflows/quality-audit.yml'
   - '.github/workflows/security-audit.yml'
@@ -13,6 +13,11 @@ code:
   - '.github/workflows/documentation-audit.yml'
   - '.github/scripts/Measure-Speckit.ps1'
   - '.github/scripts/Update-DocumentationAudit.ps1'
+  - '.claude/hooks/Write-ConsumptionRecord.ps1'
+  - 'scripts/Get-SessionConsumption.ps1'
+  - 'scripts/Submit-SessionConsumption.ps1'
+  - 'scripts/Get-ConsumptionReports.ps1'
+  - '.github/workflows/consumption-report.yml'
 ---
 
 # Contrôles périodiques
@@ -121,9 +126,22 @@ La colonne `TooRecent` signale une version publiée depuis moins de sept jours, 
 ./scripts/Get-DependencyUpdates.ps1
 ```
 
+## Le relevé de consommation des sessions
+
+Les contrôles précédents surveillent le dépôt ; celui-ci observe les sessions de l'agent elles-mêmes. Chaque session publie, à la fin de son chantier ou de sa tâche, un relevé de ce qu'elle a consommé, que le traitement hebdomadaire lit avec ceux des autres sessions pour repérer ce qui revient : une lecture imposée qui ne sert jamais, une information que plusieurs sessions ont dû chercher, une source qui les a induites en erreur. Les règles de ce relevé sont celles de [Relevé de consommation d'une session](../../../.speckit/gestion-projet/gouvernance/releve-de-consommation.md) et de [Traitement des relevés de consommation](../../../.speckit/gestion-projet/gouvernance/traitement-des-releves-de-consommation.md).
+
+La mesure part d'un hook du dépôt, [`Write-ConsumptionRecord.ps1`](../../../.claude/hooks/Write-ConsumptionRecord.ps1), que [`.claude/settings.json`](../../../.claude/settings.json) déclare sur trois évènements de Claude Code : la fin de chaque appel d'outil (`PostToolUse`), la fin de chaque tour (`Stop`) et le démarrage de la session (`SessionStart`), dont celui qui suit un compactage du contexte. Le hook s'exécute en arrière-plan, si bien qu'il ne ralentit pas la session. Il lit l'entrée que Claude Code lui transmet, jamais la transcription de la session, dont le format est interne, et écrit un petit fichier JSON par évènement dans le dossier `consumption` du scratchpad de la session : l'outil, sa cible (fichier lu, commande, motif cherché), la taille en octets des textes de sa réponse, sa durée et, pour un sous-agent, les tokens qu'il a consommés. Un fichier par évènement évite que des appels d'outils simultanés se disputent un même fichier. Si le hook ne peut pas lire son entrée, il écrit un enregistrement d'échec dans le dossier temporaire de la machine plutôt que de ne rien laisser.
+
+[`Get-SessionConsumption.ps1`](../../../scripts/Get-SessionConsumption.ps1) fait la synthèse de ces enregistrements. Il range chaque appel dans une catégorie, d'après l'outil et le chemin du fichier : la carte, le socle et les autres concepts du `.speckit/`, les instructions du dépôt et la documentation technique forment la consommation imposée, tandis que le code, les recherches, les commandes, le web et les sous-agents forment la consommation découverte. Les tokens sont estimés à 2,5 octets par token, le rapport mesuré par le contrôle documentaire. Le script compte aussi les tours pendant lesquels chaque résultat est resté dans le contexte, puisque chaque tour le relit, jusqu'au compactage suivant, qui remplace le contexte par son résumé. Il liste encore les résultats les plus lourds, les fichiers relus sans avoir été modifiés entre deux lectures, les tokens des sous-agents et, au premier relevé de la session, les fichiers d'instructions qu'elle a chargés au démarrage. Comme le relevé est publié, le dossier personnel de l'utilisateur y est remplacé par `~`.
+
+[`Submit-SessionConsumption.ps1`](../../../scripts/Submit-SessionConsumption.ps1) joint cette synthèse au jugement que la session a rédigé, dont il vérifie les cinq sections, puis déclenche le workflow [`consumption-report.yml`](../../../.github/workflows/consumption-report.yml) par l'API REST de GitHub, la seule que le proxy d'une session dans le cloud laisse passer. Le relevé voyage compressé en gzip puis encodé en base64, car un paramètre de workflow est limité à 65 535 caractères. Le workflow, qui n'a aucun droit sur le dépôt, décode le relevé, vérifie qu'il porte bien un identifiant de relevé, et le conserve en artefact pendant trente jours. Une fois le relevé accepté, le script note dans `last-report.txt` le dernier enregistrement couvert, pour que le relevé suivant de la même session commence après lui ; si GitHub refuse le relevé, celui-ci reste dans `report.md` et les enregistrements restent au relevé suivant.
+
+Le traitement hebdomadaire réunit les relevés par [`Get-ConsumptionReports.ps1`](../../../scripts/Get-ConsumptionReports.ps1), qui liste les artefacts `consumption-report-*` créés depuis une date et non expirés, les télécharge par `gh run download` et les écrit dans un seul fichier, du plus ancien au plus récent. Un déclenchement que GitHub aurait accepté deux fois produit deux artefacts du même relevé : le script n'en garde qu'un, d'après l'identifiant que porte chaque relevé.
+
 ## Invariants à préserver
 
-- Aucun de ces contrôles n'écrit dans le dépôt ni n'ouvre de Pull Request : ils ne tiennent que leur ticket. Le workflow de la dette au fil de l'eau n'écrit pas non plus dans le dépôt ; seul son job de retrait modifie le ticket.
+- Aucun de ces contrôles n'écrit dans le dépôt ni n'ouvre de Pull Request : ils ne tiennent que leur ticket. Le workflow de la dette au fil de l'eau n'écrit pas non plus dans le dépôt ; seul son job de retrait modifie le ticket. Celui des relevés de consommation ne touche ni au dépôt ni aux tickets : il ne garde que des artefacts.
+- Le hook de relevé ne lit que l'entrée que Claude Code lui transmet, jamais la transcription de la session, dont le format change d'une version à l'autre.
 - Une entrée ne porte ni numéro de ligne ni version. Sinon, chaque modification voisine ou chaque montée de version en ferait une entrée nouvelle, et déclencherait une notification.
 - Le ticket de suivi est retrouvé par ses deux étiquettes, jamais par son titre, que l'utilisateur peut changer.
 - Aucun de ces contrôles n'est un check requis : une vulnérabilité sans correction, une dette de qualité ou un dépassement de budget de lecture ne bloque aucune fusion.

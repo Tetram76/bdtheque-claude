@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Issues'
 description: 'Tickets GitHub : type, étiquettes et leur description, tickets de suivi des harnais, décision de créer un ticket à l''initiative d''un agent, recherche d''un ticket existant ; à lire pour créer un ticket ou en décider.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T16:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T20:00:00Z }
 ---
 
 # Issues
@@ -61,6 +61,7 @@ Chaque étiquette que pose le projet porte sur GitHub une description qui résum
 | `quality-audit` | `Code quality harness: tracking issue and tickets opened from it` |
 | `ergonomy-audit` | `Functional consistency harness: tracking issue and tickets opened from it` |
 | `documentation-audit` | `Documentation harness: tracking issue and tickets opened from it` |
+| `consumption-audit` | `Session consumption harness: tracking issue and tickets opened from it` |
 
 - **Workflow qui crée une étiquette** : il lui donne la même description. `gh label create --force` réécrit la description d'une étiquette existante à chaque exécution : une autre description, sur GitHub, serait rétablie par le contrôle suivant.
 - Une étiquette ajoutée ou dont la règle change met à jour ce tableau et sa description sur GitHub dans le même mouvement. Les étiquettes par défaut de GitHub, que ce concept ne régit pas, gardent la description que GitHub leur donne.
@@ -75,6 +76,7 @@ Chaque harnais tient **un** ticket de suivi, ouvert tant qu'il a quelque chose �
 | Fonctionnel ([Contrôle de cohérence fonctionnelle](controle-de-coherence-fonctionnelle.md)) | état du contrôle de cohérence fonctionnelle | `ergonomy-audit` |
 | Qualité ([Contrôle qualité hebdomadaire](../depot/controle-qualite-hebdomadaire.md)) | dette qualité du code de `main` | `quality-audit` |
 | Documentation ([Contrôle documentaire hebdomadaire](../gouvernance/controle-documentaire-hebdomadaire.md)) | coût de lecture du `.speckit/` et d'`AGENTS.md` | `documentation-audit` |
+| Consommation ([Traitement des relevés de consommation](../gouvernance/traitement-des-releves-de-consommation.md)) | points à corriger d'après les relevés de consommation des sessions | `consumption-audit` |
 
 - **Étiquette du harnais** : elle réunit **tous** les tickets d'un harnais, son ticket de suivi comme les chantiers qui le créent ou le font évoluer (exigence de l'utilisateur).
   - **Tickets ouverts par un harnais** : tout ticket qu'ouvre un harnais, ou l'agent qui traite ce qu'il relève (suite d'un contrôle de cohérence, correction d'une dette qualité ou d'une vulnérabilité reportée, montée de version, chantier d'amélioration issu d'une revue de l'existant), reçoit l'étiquette de ce harnais dès sa création, quel que soit le harnais (exigence de l'utilisateur) : le ticket de suivi et ses suites se retrouvent ensemble, sans que l'étiquette `harness` leur soit posée.
@@ -87,7 +89,7 @@ Chaque harnais tient **un** ticket de suivi, ouvert tant qu'il a quelque chose �
   Ni décompte, ni compte rendu, ni justification, ni Pull Request, ni point déjà traité : la raison d'un rejet est portée par le mécanisme de l'outil qui l'a relevé (ex. commentaire du marquage dans SonarQube Cloud), celle d'une correction par sa Pull Request ou son ticket.
   - **Traitement dû** quand la description ne porte pas la ligne `Dernière prise en compte` : aucun traitement n'a suivi le dernier contrôle. Le concept de chaque harnais précise ce qui, en outre, le rend dû.
   - **Point traité, aussitôt retiré** : un point corrigé ou rejeté n'est plus à corriger. Dès que son traitement est acquis, c'est-à-dire dès que le contrôle ne le relèverait plus (marquage dans l'outil, fusion sur `main` de la Pull Request qui le corrige ou porte son rejet dans le code), l'agent le retire de la description, sans attendre le contrôle suivant ; ou, quand le contrôle seul sait ce qui reste (ex. vulnérabilités d'une image après une montée de version), il relance le contrôle, qui réécrit la description, puis remet la ligne de sa prise en compte. Retiré plus tôt, un point encore relevé reviendrait au contrôle suivant comme nouveau, et le ferait échouer pour lui.
-  - **Harnais sans contrôle automatique** (fonctionnel) : ses points relevés sont les tickets ouverts de ses suites, listés par leur numéro et leur titre ; seule la date de la dernière prise en compte y figure, et l'agent retire un point à la fermeture de son ticket.
+  - **Harnais sans contrôle automatique** (fonctionnel, consommation) : seule la date de la dernière prise en compte y figure. Les points relevés du harnais fonctionnel sont les tickets ouverts de ses suites, listés par leur numéro et leur titre, et l'agent retire un point à la fermeture de son ticket ; ceux du harnais consommation sont les constats de son traitement ([Traitement des relevés de consommation](../gouvernance/traitement-des-releves-de-consommation.md#ticket-de-suivi)).
   - **Dans le concept de chaque harnais**, la trace renvoie à cette règle, sans la redire : il ne précise que ce qui est propre au harnais.
 - **Ticket de suivi retrouvé par ses deux étiquettes** : un harnais, comme l'agent, le retrouve par l'étiquette du harnais **et** `harness`, jamais par la première seule, qui désigne aussi ses chantiers. Qui crée un ticket de suivi, harnais ou agent, lui pose les deux, ainsi que `agent` (§ Étiquette `agent`), un ticket de suivi n'étant jamais une demande de l'utilisateur.
 
