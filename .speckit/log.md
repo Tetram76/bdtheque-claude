@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2026-11-29
+
+* **Choix** : le bandeau d'une erreur non gérée est caché par son attribut `hidden`, que le style en ligne posé par le script de Blazor remplace, et non plus par la feuille de l'application, tant qu'elle n'est pas appliquée ([Frontend](choix-implementation/socle/frontend.md)) (#691).
+
 ## 2026-11-27
 
 * **Décisions de l'utilisateur** : dans une fiche de saisie déjà enregistrée, toute donnée changée depuis l'ouverture porte une pastille pleine « Modifié », verte, après son libellé, une donnée remise à sa valeur d'origine n'étant plus marquée ; une étiquette ajoutée est cernée de vert, une étiquette retirée reste présentée jusqu'à l'enregistrement, barrée, avec « Rétablir » ; ni le bloc ni la ligne d'un genre ne sont marqués ; une fiche rechargée après une modification faite entre-temps présente sous chaque donnée où elle diffère de la fiche rechargée ce que l'utilisateur avait saisi, avec « Reprendre » et « Rejeter », et « Enregistrer » prévient tant qu'une saisie n'est ni reprise ni rejetée ([Contenu](visuel/saisie-album/contenu.md), [Saisie selon l'entité](visuel/listes/saisie-selon-l-entite.md), [Maquettes](visuel/saisie-album/maquettes.md)) (#689).
