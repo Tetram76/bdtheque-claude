@@ -86,6 +86,7 @@ Le job ne récupère du dépôt que le `.speckit/`, `AGENTS.md` et les scripts d
 | Entrée | Ce qu'elle signale |
 | --- | --- |
 | `startup` | La lecture imposée à chaque conversation dépasse son budget. |
+| `map <fichier>` | Une carte, que lit toute conversation, dépasse le budget du socle. |
 | `socle <fichier>` | Un concept du socle dépasse le budget du socle. |
 | `size <fichier>` | Un autre fichier dépasse le budget d'un concept. |
 | `description <fichier>` | La description d'un concept, reprise par la carte, est trop longue. |

@@ -52,7 +52,7 @@ if ($issues) {
 
 $body = Join-Path ([IO.Path]::GetTempPath()) "documentation-audit-$([guid]::NewGuid().ToString('N')).md"
 @(
-    'Optimisation du `.speckit/` et d''`AGENTS.md` pour l''agent, leur principal lecteur, tenue à jour chaque semaine par le contrôle documentaire (`.github/workflows/documentation-audit.yml`, `gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md`) : lecture imposée à chaque conversation au-delà de son budget (`startup`), concept du socle (`socle`) ou autre fichier (`size`) au-delà du sien, description trop longue (`description`). Les mesures sont dans le résumé de l''exécution du contrôle.'
+    'Optimisation du `.speckit/` et d''`AGENTS.md` pour l''agent, leur principal lecteur, tenue à jour chaque semaine par le contrôle documentaire (`.github/workflows/documentation-audit.yml`, `gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md`) : lecture imposée à chaque conversation au-delà de son budget (`startup`), carte (`map`), concept du socle (`socle`) ou autre fichier (`size`) au-delà du sien, description trop longue (`description`). Les mesures sont dans le résumé de l''exécution du contrôle.'
     ''
     "Dernier contrôle : $([DateTime]::UtcNow.ToString('yyyy-MM-dd'))"
     ''

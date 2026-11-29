@@ -69,6 +69,18 @@ public sealed class DocumentationAuditScriptTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task MapOverTheSocleBudget_IsAnEntry_ThoughWithinTheBudgetOfAConcept()
+    {
+        // A map is read at every conversation, as a concept of the socle is: it weighs on the mandatory reading too.
+        await WriteAsync(".speckit/gestion/index.md", Text(550));
+
+        var result = await MeasureAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Equal(["map .speckit/gestion/index.md", "startup"], await FindingsAsync());
+    }
+
+    [Fact]
     public async Task DescriptionTooLong_IsAnEntry()
     {
         await WriteAsync(".speckit/gestion/chantier.md", Concept("Chantier", new string('d', 81), socle: false, 300));

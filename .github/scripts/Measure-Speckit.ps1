@@ -11,6 +11,7 @@
     the same from week to week.
 
       startup              the mandatory reading of a conversation exceeds its budget
+      map <file>           a map exceeds the budget of the socle, read at every conversation as the socle is
       socle <file>         a concept of the socle exceeds the budget of the socle
       size <file>          any other file exceeds the budget of a concept
       description <file>   the description of a concept, the line of the map that presents it, is too long
@@ -79,7 +80,9 @@ $startup = (Get-Sum $agents) + (Get-Sum $map) + (Get-Sum $socle)
 $entries = [Collections.Generic.List[string]]::new()
 if ($startup -gt $StartupBudget) { $entries.Add('startup') }
 foreach ($file in $files) {
-    if ($file.Socle -and $file.Bytes -gt $SocleBudget -and $file.Bytes -le $ConceptBudget) { $entries.Add("socle $($file.Path)") }
+    # A map and a concept of the socle are read at every conversation: both have the budget of the socle.
+    if ($file.Map -and $file.Bytes -gt $SocleBudget) { $entries.Add("map $($file.Path)") }
+    elseif ($file.Socle -and $file.Bytes -gt $SocleBudget -and $file.Bytes -le $ConceptBudget) { $entries.Add("socle $($file.Path)") }
     elseif ($file.Bytes -gt $ConceptBudget) { $entries.Add("size $($file.Path)") }
     if ($file.Description.Length -gt $DescriptionLimit) { $entries.Add("description $($file.Path)") }
 }
