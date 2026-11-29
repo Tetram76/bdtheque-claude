@@ -1,8 +1,8 @@
 ---
 type: Règle métier
 title: 'Fusion de deux fiches'
-description: 'Fusion de deux fiches d''un même type, depuis la liste de leur type : garder le meilleur des deux fiches, chaque donnée retenue ou écartée, aucune fiche privilégiée, fiches qui les désignent reportées sur celle qui reste, doublons créés par la fusion fusionnés avec elle, fiches pressenties proposées d''office au choix de l''autre fiche (forme commune des textes, ressemblances, données comparées par type, ordre, mesure d''audience), ce qui en découle (listes, intentions, univers, confirmation et ses suppressions d''information mises en évidence, journal) ; à lire pour toute fusion.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-27T12:16:22Z }
+description: 'Fusion de deux fiches d''un même type, depuis la liste de leur type : garder le meilleur des deux fiches donnée par donnée, aucune fiche privilégiée, fiches qui les désignent reportées, doublons créés fusionnés, fiches pressenties proposées d''office, ce qui en découle (listes, intentions, univers, confirmation, journal) ; à lire pour toute fusion.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T16:00:00Z }
 ---
 
 # Fusion de deux fiches

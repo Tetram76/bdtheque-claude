@@ -1,8 +1,8 @@
 ---
 type: Référence visuelle
 title: 'Convivialité et efficacité'
-description: 'Densité, listes compactes, tiret d''une donnée absente dans une liste à colonnes (pas sous l''entrée d''une ligne, colonne de carte), nombres nuls, données absentes d''une fiche de la consultation et d''une liste de cartes non affichées, nombre d''albums d''une série dans la collection sur ses fiches (« 0 sur X », sinon « aucun »), smartphone, boutons de taille constante, pas de mention redondante hormis la nature d''une fiche de la consultation : l''application reste bureautique.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-24T13:10:00Z }
+description: 'Densité, listes compactes, données absentes (tiret ou non affichées) et nombres nuls, nombre d''albums d''une série dans la collection sur ses fiches, smartphone, boutons de taille constante, pas de mention redondante hormis la nature d''une fiche de la consultation : l''application reste bureautique.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T16:00:00Z }
 ---
 
 # Convivialité et efficacité

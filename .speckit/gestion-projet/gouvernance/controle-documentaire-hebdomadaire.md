@@ -7,14 +7,14 @@ applies_to:
   - '.github/scripts/Measure-Speckit.ps1'
   - '.github/scripts/Update-DocumentationAudit.ps1'
   - '.github/scripts/GitHub.psm1'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T15:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T16:00:00Z }
 ---
 
 # Contrôle documentaire hebdomadaire
 
 L'agent est le principal lecteur du `.speckit/` et d'`AGENTS.md`, qu'il lit en partie à chaque conversation et en partie à chaque chantier ([Gouvernance documentaire](gouvernance-documentaire.md), format OKF). Ce qu'il lit lui coûte des tokens : le bundle doit rester optimisé pour lui, comme le code ([Qualité du code](qualite-du-code.md), code optimisé pour l'agent), et sa forme peut toujours être restructurée pour en réduire le coût ([Maintenance du .speckit](maintenance-du-speckit.md)). Le contrôle documentaire (`.github/workflows/documentation-audit.yml`) vérifie chaque semaine cette optimisation : taille des fichiers et tokens consommés par leur lecture (exigence de l'utilisateur).
 
-- **Périmètre** (décision de l'utilisateur) : le `.speckit/`, tous ses fichiers, et `AGENTS.md`. La documentation technique (`docs/tech/`) n'en fait pas partie : elle s'adresse d'abord à un lecteur humain ([Documentation technique](documentation-technique.md), rédaction).
+- **Périmètre** (décision de l'utilisateur) : le `.speckit/`, tous ses fichiers, et `AGENTS.md`. La documentation technique (`docs/tech/`) n'en fait pas partie : elle s'adresse d'abord à un lecteur humain ([Rédaction de la documentation technique](redaction-de-la-documentation-technique.md#rédaction)).
 
 ## Ce qui est relevé
 
@@ -37,7 +37,7 @@ La mesure n'est pas au token près, mais elle doit rester suffisamment fiable (e
 
 ## Ticket de suivi
 
-Le contrôle tient ses entrées dans le ticket de suivi du harnais documentation (étiquettes `documentation-audit` et `harness`, type `Task`, [Issues](../revue-tickets/issues.md#tickets-de-suivi-des-harnais)), dont il réécrit la description à chaque exécution, ouvert tant que la liste n'est pas vide. Seule une exécution sur `main` tient le ticket : une exécution lancée sur une autre branche, pour essayer une modification du contrôle ou du `.speckit/`, ne laisse ses relevés que dans son journal et son résumé. Comme pour le harnais qualité, un appel refusé par GitHub est retenté ([Dette qualité au fil de l'eau des fichiers modifiés](../depot/dette-qualite-au-fil-de-l-eau.md), check requis), sauf la création du ticket : faite par GitHub avant une réponse en erreur, elle serait faite deux fois, si bien qu'une création refusée fait échouer l'exécution, et la suivante crée le ticket.
+Le contrôle tient ses entrées dans le ticket de suivi du harnais documentation (étiquettes `documentation-audit` et `harness`, type `Task`, [Issues](../revue-tickets/issues.md#tickets-de-suivi-des-harnais)), dont il réécrit la description à chaque exécution, ouvert tant que la liste n'est pas vide. Seule une exécution sur `main` tient le ticket : une exécution lancée sur une autre branche, pour essayer une modification du contrôle ou du `.speckit/`, ne laisse ses relevés que dans son journal et son résumé. Comme pour le harnais qualité, un appel refusé par GitHub est retenté ([Dette qualité au fil de l'eau : workflow du CI](../depot/dette-qualite-au-fil-de-l-eau-workflow.md), appels retentés), sauf la création du ticket : faite par GitHub avant une réponse en erreur, elle serait faite deux fois, si bien qu'une création refusée fait échouer l'exécution, et la suivante crée le ticket.
 
 ## Traitement des entrées
 
