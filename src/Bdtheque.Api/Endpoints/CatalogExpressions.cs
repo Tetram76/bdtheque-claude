@@ -264,6 +264,12 @@ internal static class CatalogExpressions
             .ThenBy(a => a.SortKey)
             .ThenBy(a => a.Id);
 
+    /// <summary>
+    /// The entry of the navigation by initial a record is filed under by its album, that of its series for an album without a
+    /// title of its own (modele-metier/album.md): the entry <see cref="WhereAlbumEntry"/> and <see cref="OrderByAlbum"/> read.
+    /// </summary>
+    public static Expression<Func<T, string>> EntryOfAlbum<T>(Expression<Func<T, Album>> album) => Of(album, AlbumEntry);
+
     // The entry of an album, that of its series for an album without a title of its own (modele-metier/album.md).
     private static readonly Expression<Func<Album, string>> AlbumEntry = a => a.NavigationEntry ?? a.Series!.NavigationEntry;
 

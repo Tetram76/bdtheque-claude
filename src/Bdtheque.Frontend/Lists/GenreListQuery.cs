@@ -40,6 +40,6 @@ public sealed record GenreListQuery(
     {
         var address = new Address(query);
         var (edit, adding) = ReadEntry(address);
-        return new GenreListQuery(address.Search, address.Entry, address.Page, address.Delete, address.Merge, address.MergeText, edit, adding);
+        return new GenreListQuery(address.Search, address.Entry, address.Page, address.Delete, address.Merge, address.MergeText, edit, adding) { Saved = address.Saved };
     }
 }

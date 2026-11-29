@@ -7,7 +7,7 @@
    public, sees no panel and opens no circuit. *@
 @if (_administrator)
 {
-    <UniversePanelForm UniverseId="UniverseId" Searched="@Searched" CloseHref="@CloseHref" SavedHref="@SavedHref" Opening="Opening" />
+    <UniversePanelForm UniverseId="UniverseId" Searched="@Searched" CloseHref="@CloseHref" SavedHref="@SavedHref" PlacesSaved="PlacesSaved" Opening="Opening" />
 }
 
 @code {
@@ -28,6 +28,13 @@
     /// <summary>Where the universe saved leads: the page under the panel, without it.</summary>
     [Parameter, EditorRequired]
     public string SavedHref { get; set; } = null!;
+
+    /// <summary>
+    /// Whether <see cref="SavedHref"/> is the list of the universes, placed on the universe saved and signalling it
+    /// (visuel/listes/principes-communs.md, fiche enregistrée), rather than a page shown as it is (the record in the consultation).
+    /// </summary>
+    [Parameter]
+    public bool PlacesSaved { get; set; }
 
     /// <summary>
     /// The action the opening of the panel is, recorded by the panel when the page under it does not record it from its own

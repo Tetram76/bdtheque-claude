@@ -18,6 +18,9 @@ public sealed class DayPalette
     /// <summary>The nearly black text of the theme, read on a pale accent.</summary>
     public const string Ink = "#15151A";
 
+    /// <summary>The muted text of the theme (its stylesheet), read on the tint of the row of a record just saved.</summary>
+    public const string MutedText = "#5F5F66";
+
     private const double Legible = 4.5;
 
     // The border of a control (WCAG 2.2, 1.4.11).
@@ -64,6 +67,11 @@ public sealed class DayPalette
         var headerField = White.Over(deep, 0.14)
             .DarkenedUntil(color => color.ContrastWith(White) >= Legible && HeaderPlaceholder(color).ContrastWith(White) >= PlaceholderApart);
         var reflection = accent.Over(deep, 0.35).DarkenedUntil(color => color.ContrastWith(White) >= Legible);
+        // The links, of the dominant colour, darkened as much as a light paper needs.
+        var link = dominant.DarkenedUntil(color => lightPapers.All(paper => color.ContrastWith(paper) >= Legible));
+        // The row of a record just saved in its list (#346): the tint, lightened as much as the texts and links of a row need.
+        var savedRow = tint.LightenedUntil(color =>
+            color.ContrastWith(Rgb.Parse(MutedText)) >= Legible && color.ContrastWith(link) >= Legible);
         var lightOnDeep = White.Over(deep, 0.75)
             .LightenedUntil(color => new[] { deep, headerField, reflection }.All(paper => color.ContrastWith(paper) >= Legible));
 
@@ -77,8 +85,8 @@ public sealed class DayPalette
             ["day-surface"] = surface.Hex,
             ["day-tint"] = tint.Hex,
             ["day-field"] = field.Hex,
-            // The links, of the dominant colour, darkened as much as a light paper needs.
-            ["day-link"] = dominant.DarkenedUntil(color => lightPapers.All(paper => color.ContrastWith(paper) >= Legible)).Hex,
+            ["day-link"] = link.Hex,
+            ["day-saved-row"] = savedRow.Hex,
             // The deep colour as a text on a tint, darkened as much as the tint needs.
             ["day-deep-text"] = deep.DarkenedUntil(color => color.ContrastWith(tint) >= Legible).Hex,
             ["day-header-field"] = headerField.Hex,

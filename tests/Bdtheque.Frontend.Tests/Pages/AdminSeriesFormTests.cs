@@ -423,8 +423,9 @@ public sealed class AdminSeriesFormTests : BunitContext, IDisposable
         await page.ChangeAsync("#series-color", "false");
         await page.SubmitAsync("form");
 
-        // A modification saved leads back to the list (visuel/saisie-album/contenu.md).
-        Assert.Equal(AppPaths.AdminSeries, new Uri(Services.GetRequiredService<NavigationManager>().Uri).AbsolutePath);
+        // A modification saved leads back to the list (visuel/saisie-album/contenu.md), placed on the series, which it signals
+        // (visuel/listes/principes-communs.md, fiche enregistrée).
+        Assert.EndsWith($"{AppPaths.AdminSeries}?saved={Blacksad.Id}", Services.GetRequiredService<NavigationManager>().Uri);
         var (method, path, body) = Assert.Single(_api.Written);
         Assert.Equal((HttpMethod.Put, $"/admin/series/{SeriesId}"), (method, path));
         var request = body.Deserialize<UpdateSeriesRequest>(JsonSerializerOptions.Web)!;

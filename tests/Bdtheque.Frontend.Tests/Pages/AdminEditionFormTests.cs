@@ -744,11 +744,14 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         Assert.Equal(["Administration", "Intentions d'acquisition", "Les Bijoux de la Castafiore (Tintin - T. 21)"],
             page.FindAll(".breadcrumb li").Select(item => item.TextContent.Trim()));
         Assert.Equal(AppPaths.AdminPurchaseIntents, page.Find(".save-bar a").GetAttribute("href"));
-        _api.Write = (_, _, _) => FakeAdminApi.Json(new PurchaseIntentsForm(AlbumId, [new PurchaseIntentForm(IntentId, WishedId)], 13));
+        // The conversion replaces the intent on the album by a new one, on the edition: the intent saved, which the list signals
+        // (visuel/listes/principes-communs.md, fiche enregistrée).
+        var converted = Guid.NewGuid();
+        _api.Write = (_, _, _) => FakeAdminApi.Json(new PurchaseIntentsForm(AlbumId, [new PurchaseIntentForm(converted, WishedId)], 13));
 
         await page.SubmitAsync("form");
 
-        Assert.Equal(AppPaths.AdminPurchaseIntents, new Uri(Services.GetRequiredService<NavigationManager>().Uri).AbsolutePath);
+        Assert.EndsWith($"{AppPaths.AdminPurchaseIntents}?saved={converted}", Services.GetRequiredService<NavigationManager>().Uri);
     }
 
     [Fact]

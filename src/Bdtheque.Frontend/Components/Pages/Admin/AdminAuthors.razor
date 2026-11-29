@@ -8,6 +8,7 @@
 @inject AdminRecordCounts RecordCounts
 @inject DisplayFormatter Format
 @inject AudienceRecorder Recorder
+@inject ListMemory Memory
 @inject NavigationManager Navigation
 
 @* The list of the authors of the administration (visuel/listes/liste-par-liste.md), after the model of the list of the albums
@@ -80,7 +81,7 @@
                             <Monogram LastName="@row.LastName" FirstName="@row.FirstName" Pseudonym="@row.Pseudonym" />
                         </span>
                         <span class="author-main" role="cell">
-                            <RowEntry Detail="@Identity(row)">@name</RowEntry>
+                            <RowEntry Saved="@(row.Id == _query.Saved)" Detail="@Identity(row)">@name</RowEntry>
                         </span>
                         <span class="author-meta">
                             <span class="author-nationality" role="cell">
@@ -134,7 +135,7 @@
         {
             @* The panel of the author, changed or new, over the list (visuel/listes/saisie-selon-l-entite.md): its closing and its
                saving lead back to the list, with its criteria. *@
-            <AuthorEntryPanel AuthorId="_query.Edit" Searched="@NewSearched" CloseHref="@ListOnly.Href()" SavedHref="@ListOnly.Href()" />
+            <AuthorEntryPanel AuthorId="_query.Edit" Searched="@NewSearched" CloseHref="@ListOnly.Href()" SavedHref="@ListOnly.Href()" PlacesSaved="true" />
         }
         else if (_dialogAuthor is not null)
         {
@@ -200,6 +201,14 @@
         _query = AuthorListQuery.Parse(new Uri(Navigation.Uri).Query);
         try
         {
+            // Back from the saving of one of its records, the list is placed on it (visuel/listes/principes-communs.md, fiche
+            // enregistrée), unless narrowed.
+            if (await SavedRecordPlacement.PlaceAsync(Api, _query) is { } placed)
+            {
+                Navigation.NavigateTo(placed);
+                return;
+            }
+
             // The number of authors is the one of the menu, read once per request; without it, the list goes on.
             _counts = await RecordCounts.TryGetAsync();
             _list = await Api.GetAsync<Page<AuthorAdminListItem>>(_query.ApiPath());
@@ -226,6 +235,9 @@
             _candidates = await LoadCandidatesAsync(text);
         else if (_dialogAuthor is not null && _query.Merge is not null)
             await LoadSuggestionsAsync();
+
+        // The list as it presents itself, which an entry form saved or cancelled leads back to (visuel/saisie-album/contenu.md).
+        Memory.Keep(_query);
 
         if (HttpContext is { } context && HttpMethods.IsGet(context.Request.Method) && _query.Action is { } action)
             await Recorder.RecordActionAsync(action.Function, action.Parameters, context.RequestAborted);

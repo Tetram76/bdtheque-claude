@@ -10,6 +10,7 @@
 @inject AdminRecordCounts RecordCounts
 @inject DisplayFormatter Format
 @inject AudienceRecorder Recorder
+@inject ListMemory Memory
 @inject NavigationManager Navigation
 
 @* The list of the genres of the administration (visuel/listes/liste-par-liste.md), after the model of the list of the albums
@@ -87,7 +88,7 @@
 
                     <div class="genre-row" role="row">
                         <span class="genre-main" role="cell">
-                            <RowEntry>@row.Label</RowEntry>
+                            <RowEntry Saved="@(row.Id == _query.Saved)">@row.Label</RowEntry>
                         </span>
                         @Numbers(row)
                         <span class="genre-actions" role="cell">
@@ -230,6 +231,14 @@
         _query = GenreListQuery.Parse(new Uri(Navigation.Uri).Query);
         try
         {
+            // Back from the saving of one of its records, the list is placed on it (visuel/listes/principes-communs.md, fiche
+            // enregistrée), unless narrowed.
+            if (await SavedRecordPlacement.PlaceAsync(Api, _query) is { } placed)
+            {
+                Navigation.NavigateTo(placed);
+                return;
+            }
+
             // The number of genres is the one of the menu, read once per request; without it, the list goes on.
             _counts = await RecordCounts.TryGetAsync();
             _list = await Api.GetAsync<Page<GenreAdminListItem>>(_query.ApiPath());
@@ -271,6 +280,9 @@
             NewLabel ??= searched;
 
         await LoadDialogAsync();
+
+        // The list as it presents itself, which an entry form saved or cancelled leads back to (visuel/saisie-album/contenu.md).
+        Memory.Keep(_query);
 
         if (HttpContext is { } context && HttpMethods.IsGet(context.Request.Method) && _query.Action is { } action)
             await Recorder.RecordActionAsync(action.Function, action.Parameters, context.RequestAborted);
@@ -340,7 +352,7 @@
         }
 
         await Recorder.RecordActionAsync(AudienceFunctions.AdminGenreSaved, $"genre={edited}", HttpContext?.RequestAborted ?? default);
-        Navigation.NavigateTo(ListOnly.Href());
+        Navigation.NavigateTo(ListOnly.SavedHref(edited));
     }
 
     private async Task AddAsync()
@@ -357,7 +369,7 @@
         }
 
         await Recorder.RecordActionAsync(AudienceFunctions.AdminGenreCreated, $"genre={created.Id}", HttpContext?.RequestAborted ?? default);
-        Navigation.NavigateTo(ListOnly.Href());
+        Navigation.NavigateTo(ListOnly.SavedHref(created.Id));
     }
 
     // What to correct in the label, which the refused saving designates (choix-implementation/socle/frontend/fiches-de-saisie.md, champ d'une

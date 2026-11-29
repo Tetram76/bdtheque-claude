@@ -99,7 +99,7 @@ public sealed class AdminPurchaseIntentsTests(ApplicationHost application) : Bro
         await page.GetByLabel("Mode d'acquisition").SelectOptionAsync(new SelectOptionValue { Label = "Achat" });
         await page.GetByRole(AriaRole.Button, new() { Name = "Confirmer l'acquisition" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminPurchaseIntents));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminPurchaseIntents, $"?q={_marker}"));
         var editions = await EditionsPageAsync(album.Id);
         Assert.Empty(editions.PurchaseIntents);
         Assert.Equal(AcquisitionMode.Purchase, Assert.Single(editions.Editions).AcquisitionMode);
@@ -137,7 +137,7 @@ public sealed class AdminPurchaseIntentsTests(ApplicationHost application) : Bro
         await page.GetByRole(AriaRole.Button, new() { Name = "Viser cette édition" }).ClickAsync();
 
         // Back where the action was opened (decision of the user, #612), without its criteria, as after any record saved.
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminPurchaseIntents));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminPurchaseIntents, criteria: $"q={_marker}"));
         var intent = Assert.Single((await EditionsPageAsync(album.Id)).PurchaseIntents);
         Assert.Equal(2012, intent.Edition!.PublicationYear);
     }

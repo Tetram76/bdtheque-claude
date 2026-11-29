@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Contenu'
 description: 'Contenu du panneau d''un auteur : ouverture, erreurs, dates en tête, noms, nationalité, biographie, actions.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-26T14:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T10:20:00Z }
 ---
 
 # Contenu
@@ -19,4 +19,4 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-26T14:00:00Z }
   - la **biographie**, une zone de texte.
 - **Pas de nom affiché, de clé de classement ni d'initiale calculés** : ils découlent des noms par une règle simple, que l'aide rappelle, et la liste montre l'auteur à sa place dès l'enregistrement (décision de l'utilisateur).
 - **Pas de bibliographie** : le panneau ne présente pas les séries et albums de l'auteur, qui peuvent être nombreux ; un auteur se crédite sur la fiche de l'album ou de la série.
-- **Les actions**, en bas du panneau : **Annuler** et **Enregistrer** (« Créer l'auteur » en création). L'enregistrement ramène à la liste, avec ses critères.
+- **Les actions**, en bas du panneau : **Annuler** et **Enregistrer** (« Créer l'auteur » en création). L'enregistrement ramène à la liste, avec ses critères, placée sur l'auteur enregistré, qu'elle signale ([Principes communs](../listes/principes-communs.md), fiche enregistrée, décision de l'utilisateur, #346).

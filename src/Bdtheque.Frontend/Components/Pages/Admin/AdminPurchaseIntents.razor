@@ -9,6 +9,7 @@
 @inject DisplayFormatter Format
 @inject EditionTraitTexts TraitTexts
 @inject AudienceRecorder Recorder
+@inject ListMemory Memory
 @inject NavigationManager Navigation
 
 @* The list of the purchase intents of the administration (visuel/listes/liste-par-liste.md), after the model of the list of the
@@ -76,7 +77,7 @@
                     <div class="intent-row" role="row">
                         <span class="intent-cover" role="cell"><Cover VisualId="row.Cover?.VisualId" /></span>
                         <span class="intent-main" role="cell">
-                            <RowEntry>@album</RowEntry>
+                            <RowEntry Saved="@(row.Id == _query.Saved)">@album</RowEntry>
                         </span>
                         <span class="intent-meta">
                             @* What the intent targets, told apart at first glance: the whole album, any edition doing, or one
@@ -191,6 +192,14 @@
         _query = PurchaseIntentListQuery.Parse(new Uri(Navigation.Uri).Query);
         try
         {
+            // Back from the saving of one of its records, the list is placed on it (visuel/listes/principes-communs.md, fiche
+            // enregistrée), unless narrowed.
+            if (await SavedRecordPlacement.PlaceAsync(Api, _query) is { } placed)
+            {
+                Navigation.NavigateTo(placed);
+                return;
+            }
+
             // The number of intents is the one of the menu, read once per request; without it, the list goes on.
             _counts = await RecordCounts.TryGetAsync();
             _settings = await Api.GetAsync<ApplicationSettings>("/catalog/settings");
@@ -218,6 +227,9 @@
         // impact of the removal (choix-implementation/api/organisation-de-l-api.md, Écritures).
         if ((_dialogIntent ?? _convertedIntent) is { } concerned)
             await LoadImpactAsync(concerned);
+
+        // The list as it presents itself, which an entry form saved or cancelled leads back to (visuel/saisie-album/contenu.md).
+        Memory.Keep(_query);
 
         if (HttpContext is { } context && HttpMethods.IsGet(context.Request.Method) && _query.Action is { } action)
             await Recorder.RecordActionAsync(action.Function, action.Parameters, context.RequestAborted);

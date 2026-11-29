@@ -82,6 +82,14 @@ public sealed partial class ThemeContrastTests
         ("modified-border", "tag", NonText),
         ("modified", "tag", NonText),
         .. Enumerable.Range(1, 14).Select(index => ("modified-border", $"block-tint-{index}", NonText)),
+        // The row of the record just saved in its list (visuel/listes/principes-communs.md, fiche enregistrée, #346): the texts,
+        // links and controls of a row on its tint, and the bar that sets it apart from that tint and from the surface.
+        ("text", "saved-row", Text),
+        ("text-secondary", "saved-row", Text),
+        ("text-muted", "saved-row", Text),
+        ("accent-text", "saved-row", Text),
+        ("control-border", "saved-row", NonText),
+        ("saved-row-mark", "saved-row", NonText),
         // The tile of a type of record of the home page of the administration: its name, detail and links.
         ("text", "tile", Text),
         ("text-muted", "tile", Text),
