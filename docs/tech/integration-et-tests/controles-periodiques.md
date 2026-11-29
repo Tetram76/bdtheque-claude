@@ -9,6 +9,7 @@ code:
   - '.github/scripts/QualityDebt.psm1'
   - '.github/scripts/Test-QualityDebtHandled.ps1'
   - '.github/scripts/Remove-QualityDebt.ps1'
+  - '.github/scripts/GitHub.psm1'
   - '.github/workflows/documentation-audit.yml'
   - '.github/scripts/Measure-Speckit.ps1'
   - '.github/scripts/Update-DocumentationAudit.ps1'
@@ -75,7 +76,7 @@ Sur une Pull Request, le job `Quality debt along the way` exécute [`Test-Qualit
 
 Sur un push de `main`, le job `Remove the handled quality debt` exécute [`Remove-QualityDebt.ps1`](../../../.github/scripts/Remove-QualityDebt.ps1). Le script retrouve la Pull Request que le commit a fusionnée, puis retire du ticket les entrées que sa description dit `fixed` ou `rejected`, et elles seules ; une entrée reportée reste. Il relit la description du ticket juste avant de la réécrire. GitHub ne réécrit une description qu'en entier, sans écriture conditionnelle : les retraits partagent donc un groupe de concurrence qui garde en file toutes les exécutions en attente (`queue: max`), si bien qu'ils s'exécutent l'un après l'autre. Un retrait et la réécriture du contrôle hebdomadaire peuvent encore se recouvrir ; une entrée ainsi rétablie disparaît à la réécriture du contrôle suivant.
 
-Les scripts décodent la sortie de `gh` en UTF-8, car les entrées des mutants contiennent des caractères non ASCII, comme la flèche entre le code muté et son remplacement, qui doivent se retrouver tels que le ticket les porte.
+Les scripts de ce workflow et celui du contrôle documentaire passent par le même module, [`GitHub.psm1`](../../../.github/scripts/GitHub.psm1), pour chacun de leurs appels à `gh`. Un appel en échec y fait échouer le script, pour ne pas laisser croire qu'il n'y a rien à faire. Comme GitHub refuse de temps à autre un appel (`504 Gateway Timeout`), qu'une seconde tentative fait passer, `Invoke-Gh` tente chaque appel trois fois, à dix secondes d'intervalle, quand une nouvelle tentative ne fait que répéter son effet : une lecture, une description réécrite en entier, une étiquette créée avec `--force`. La création d'un ticket passe au contraire par `Invoke-GhOnce`, qui ne fait qu'une tentative : si GitHub l'avait faite avant de répondre par une erreur, une seconde tentative créerait le ticket en double. Le module décode aussi la sortie de `gh` en UTF-8, car les entrées des mutants contiennent des caractères non ASCII, comme la flèche entre le code muté et son remplacement, qui doivent se retrouver tels que le ticket les porte.
 
 ## Le contrôle documentaire hebdomadaire
 

@@ -6,7 +6,8 @@ applies_to:
   - '.github/workflows/documentation-audit.yml'
   - '.github/scripts/Measure-Speckit.ps1'
   - '.github/scripts/Update-DocumentationAudit.ps1'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T14:30:00Z }
+  - '.github/scripts/GitHub.psm1'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T15:00:00Z }
 ---
 
 # Contrôle documentaire hebdomadaire
@@ -36,7 +37,7 @@ La mesure n'est pas au token près, mais elle doit rester suffisamment fiable (e
 
 ## Ticket de suivi
 
-Le contrôle tient ses entrées dans le ticket de suivi du harnais documentation (étiquettes `documentation-audit` et `harness`, type `Task`, [Issues](../revue-tickets/issues.md#tickets-de-suivi-des-harnais)), dont il réécrit la description à chaque exécution, ouvert tant que la liste n'est pas vide. Seule une exécution sur `main` tient le ticket : une exécution lancée sur une autre branche, pour essayer une modification du contrôle ou du `.speckit/`, ne laisse ses relevés que dans son journal et son résumé.
+Le contrôle tient ses entrées dans le ticket de suivi du harnais documentation (étiquettes `documentation-audit` et `harness`, type `Task`, [Issues](../revue-tickets/issues.md#tickets-de-suivi-des-harnais)), dont il réécrit la description à chaque exécution, ouvert tant que la liste n'est pas vide. Seule une exécution sur `main` tient le ticket : une exécution lancée sur une autre branche, pour essayer une modification du contrôle ou du `.speckit/`, ne laisse ses relevés que dans son journal et son résumé. Comme pour le harnais qualité, un appel refusé par GitHub est retenté ([Dette qualité au fil de l'eau des fichiers modifiés](../depot/dette-qualite-au-fil-de-l-eau.md), check requis), sauf la création du ticket : faite par GitHub avant une réponse en erreur, elle serait faite deux fois, si bien qu'une création refusée fait échouer l'exécution, et la suivante crée le ticket.
 
 ## Traitement des entrées
 

@@ -171,6 +171,34 @@ public sealed class DocumentationAuditScriptTests : IAsyncLifetime
         Assert.True(File.Exists(Path.Combine(_work, "gh", "closed")));
     }
 
+    [Fact]
+    public async Task OccasionalRefusalOfGitHub_IsRetried()
+    {
+        // GitHub answers a call now and then with a 504, which a second attempt passes (PR #695).
+        await IssueAsync("startup");
+        await File.WriteAllTextAsync(Findings, "startup\n");
+        await File.WriteAllTextAsync(Path.Combine(_work, "gh", "refusals.txt"), "1");
+
+        var result = await UpdateAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Equal("0", (await File.ReadAllTextAsync(Path.Combine(_work, "gh", "refusals.txt"))).Trim());
+    }
+
+    [Fact]
+    public async Task RefusedCreation_IsNotRetried()
+    {
+        // A creation refused after GitHub made it would be made twice by a new attempt: the run fails instead, and the
+        // next one, finding no issue, creates it.
+        await File.WriteAllTextAsync(Findings, "startup\n");
+        await File.WriteAllTextAsync(Path.Combine(_work, "gh", "refuse-creation.txt"), "");
+
+        var result = await UpdateAsync();
+
+        Assert.False(result.Succeeded, result.Output);
+        Assert.Equal("1", (await File.ReadAllTextAsync(Path.Combine(_work, "gh", "creations.txt"))).Trim());
+    }
+
     private string Findings => Path.Combine(_work, "findings.txt");
 
     private string Summary => Path.Combine(_work, "summary.md");
@@ -214,6 +242,8 @@ public sealed class DocumentationAuditScriptTests : IAsyncLifetime
         {
             ["PATH"] = Path.Combine(_work, "gh") + Path.PathSeparator + System.Environment.GetEnvironmentVariable("PATH"),
             ["FAKE_GH_STATE"] = Path.Combine(_work, "gh"),
+            // No real wait between two attempts of a gh call in the tests.
+            ["GITHUB_RETRY_SECONDS"] = "0",
         });
 
     // gh as the script calls it: the labels created, the tracking issue listed as JSON (none while issue.md is missing),
@@ -224,6 +254,12 @@ public sealed class DocumentationAuditScriptTests : IAsyncLifetime
             $ErrorActionPreference = 'Stop'
             $state = $env:FAKE_GH_STATE
             $call = $args -join ' '
+            # GitHub refusing a call now and then (504): the number of calls still to refuse, whichever they are.
+            $refusals = "$state/refusals.txt"
+            if ((Test-Path $refusals) -and [int](Get-Content $refusals) -gt 0) {
+                Set-Content $refusals ([int](Get-Content $refusals) - 1)
+                throw 'HTTP 504: Gateway Timeout'
+            }
             switch -Regex ($call) {
                 '^label create (documentation-audit|harness|agent) --color \w+ --description .+ --force$' { break }
                 '^issue list --label documentation-audit --label harness --state all --limit 1 --json number,body,state$' {
@@ -231,6 +267,10 @@ public sealed class DocumentationAuditScriptTests : IAsyncLifetime
                     break
                 }
                 '^api repos/\{owner\}/\{repo\}/issues -f title=.+ -F body=@\S+ -f type=Task -f labels\[\]=documentation-audit -f labels\[\]=harness -f labels\[\]=agent --jq \.number$' {
+                    # Every attempt counted; a refusal of the creation, once asked for, refuses each of them.
+                    $count = if (Test-Path "$state/creations.txt") { [int](Get-Content "$state/creations.txt") } else { 0 }
+                    Set-Content "$state/creations.txt" ($count + 1)
+                    if (Test-Path "$state/refuse-creation.txt") { throw 'HTTP 504: Gateway Timeout' }
                     Copy-Item ($args[5] -replace '^body=@', '') "$state/created.md"; '693'; break
                 }
                 '^issue edit 693 --body-file \S+$' { Copy-Item $args[-1] "$state/edited.md"; break }

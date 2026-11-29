@@ -19,15 +19,9 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 
-function Invoke-Gh {
-    # Reset first: a command that is not a native program, as gh may be in the tests, leaves it as it was.
-    $global:LASTEXITCODE = 0
-    $output = & gh @args
-    if ($LASTEXITCODE -ne 0) { throw "gh $($args -join ' ') failed (exit code $LASTEXITCODE)." }
-    $output
-}
+# Invoke-Gh retries a refused call; Invoke-GhOnce, for the creation of the issue, does not.
+Import-Module (Join-Path $PSScriptRoot 'GitHub.psm1') -Force
 
 $current = @([IO.File]::ReadAllLines($Findings) | Where-Object { $_.Trim() })
 
@@ -72,7 +66,7 @@ try {
         $open = $true
         # Only the initial title: the user may change it, the issue being found by its labels alone. The type of a
         # tracking issue is Task, set at its creation through the REST API.
-        $number = Invoke-Gh api 'repos/{owner}/{repo}/issues' -f 'title=Harnais documentation : Optimisation du .speckit' -F "body=@$body" `
+        $number = Invoke-GhOnce api 'repos/{owner}/{repo}/issues' -f 'title=Harnais documentation : Optimisation du .speckit' -F "body=@$body" `
             -f type=Task -f 'labels[]=documentation-audit' -f 'labels[]=harness' -f 'labels[]=agent' --jq .number
     }
 }
