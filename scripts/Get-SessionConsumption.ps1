@@ -181,7 +181,7 @@ for ($i = $records.Count - 1; $i -ge 0; $i--) {
     switch ($record.event) {
         { $_ -in 'PostToolBatch', 'UserPromptSubmit' } { $requestsAfter++ }
         'SessionStart' { if ((Get-Field $record 'source') -eq 'compact') { $requestsAfter = 0 } }
-        'PostToolUse' {
+        { $_ -in 'PostToolUse', 'PostToolUseFailure' } {
             $group, $category = Get-Category $record
             $tokens = Get-Tokens ([long] (Get-Field $record 'bytes'))
             $requests = if ($group -eq 'Sous-agents') { 0 } else { $requestsAfter }
@@ -274,6 +274,22 @@ if ($reread) {
     }
 }
 else { 'Aucune.' }
+
+# A failed call is a detour: its error entered the context like any result.
+''
+'### Appels en échec'
+''
+$failed = @($calls | Where-Object { $_.Record.event -eq 'PostToolUseFailure' -and $_.Group -ne 'Sous-agents' })
+if ($failed) {
+    '| Cible | Catégorie | Tokens estimés |'
+    '| --- | --- | ---: |'
+    foreach ($call in $failed) {
+        $target = [string] (Get-Field $call.Record 'target')
+        $shown = if ($relative = Get-RelativePath $target) { $relative } else { $target }
+        "| $(Format-Cell $shown) | $($call.Category) | $($call.Tokens) |"
+    }
+}
+else { 'Aucun.' }
 
 $subagents = @($calls | Where-Object { Get-Field $_.Record 'subagentTokens' })
 if ($subagents) {

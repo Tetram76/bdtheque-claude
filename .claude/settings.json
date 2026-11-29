@@ -73,6 +73,19 @@
         ]
       }
     ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "& \"$env:CLAUDE_PROJECT_DIR/.claude/hooks/Write-ConsumptionRecord.ps1\"",
+            "async": true
+          }
+        ]
+      }
+    ],
     "PostToolBatch": [
       {
         "hooks": [
