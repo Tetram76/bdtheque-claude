@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Issues'
 description: 'Tickets GitHub : type, étiquettes et leur description, tickets de suivi des harnais, décision de créer un ticket à l''initiative d''un agent, recherche d''un ticket existant ; à lire pour créer un ticket ou en décider.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T20:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T17:40:00Z }
 ---
 
 # Issues
@@ -25,6 +25,8 @@ Tout ticket reçoit, dès sa création, un **type** GitHub (*issue type*), parmi
 - **`Task`** : tout ce qui ne change pas le comportement visible de l'application : ticket de suivi d'un harnais, toujours ; chantier technique (outillage, CI, harnais, déploiement, exploitation, sécurité, montée de version) ; travail technique interne, comme celui de la reprise des données.
 
 Un chantier fonctionnel du plan est un `Bug` ou une `Feature` selon la nature du travail à faire ; un chantier technique du plan est une `Task`. Un sous-ticket reçoit le type de son propre contenu, qui peut différer de celui de son ticket parent.
+
+Depuis une session cloud, que son proxy limite à l'API REST, le type et les champs personnalisés d'un ticket se renseignent d'après [Types et champs personnalisés des tickets](types-et-champs-des-tickets.md), qui porte leurs définitions.
 
 ## Étiquettes de sujet
 

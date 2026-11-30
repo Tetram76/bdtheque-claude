@@ -2,6 +2,7 @@
 
 ## 2026-11-30
 
+* **Exigence de l'utilisateur** : définitions GitHub qu'une session cloud ne peut pas lire, faute d'API GraphQL, mais peut exploiter par l'API REST : types des tickets et champs personnalisés (identifiant, nature, options) ([Types et champs personnalisés des tickets](gestion-projet/revue-tickets/types-et-champs-des-tickets.md), [Issues](gestion-projet/revue-tickets/issues.md)) (#704).
 * **Exigence de l'utilisateur** : sauf demande explicite de l'utilisateur, la rédaction d'un ticket ne doit pas inciter à contourner les grands principes du projet ; elle devrait au contraire inciter à les suivre, sans les nommer explicitement à chaque fois ([Découpage d'une phase et contenu d'un ticket](gestion-projet/revue-tickets/decoupage-d-une-phase-et-contenu-d-un-ticket.md)) ; un code naïf ne ferme pas les portes de l'avenir connu (incréments prévus, pistes déjà connues, d'où qu'elles viennent), YAGNI n'interdisant que d'implémenter pour l'avenir ([Qualité du code](gestion-projet/gouvernance/qualite-du-code.md)) (#703).
 
 ## 2026-11-29
