@@ -3,7 +3,7 @@ type: Gouvernance
 title: 'Gouvernance documentaire'
 description: 'Développement piloté par la spécification, primauté du .speckit (sur l''environnement de l''agent comme sur un ticket), rôle de l''agent, qui décide du contenu, renvoi à la mise à jour du .speckit.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T19:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T18:00:49Z }
 ---
 
 # Gouvernance documentaire

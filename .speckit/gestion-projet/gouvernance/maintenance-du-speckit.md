@@ -5,7 +5,7 @@ description: 'Format OKF des concepts (en-tête, socle, applies_to), carte, log.
 applies_to:
   - '.speckit/**'
   - 'AGENTS.md'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T19:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T18:00:49Z }
 ---
 
 # Maintenance du .speckit

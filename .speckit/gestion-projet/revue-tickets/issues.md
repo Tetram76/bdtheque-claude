@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Issues'
 description: 'Tickets GitHub : type, étiquettes et leur description, tickets de suivi des harnais, décision de créer un ticket à l''initiative d''un agent, recherche d''un ticket existant ; à lire pour créer un ticket ou en décider.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T19:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T18:00:49Z }
 ---
 
 # Issues

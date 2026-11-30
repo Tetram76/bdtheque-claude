@@ -3,7 +3,7 @@ type: Gouvernance
 title: 'Dette qualité au fil de l''eau des fichiers modifiés'
 description: 'Dette qualité au fil de l''eau des fichiers modifiés, traitée dans la Pull Request de tout chantier, dite dans sa description et vérifiée par un check requis ; s''applique à tout chantier qui modifie un fichier du dépôt.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T19:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T18:00:49Z }
 ---
 
 # Dette qualité au fil de l'eau des fichiers modifiés

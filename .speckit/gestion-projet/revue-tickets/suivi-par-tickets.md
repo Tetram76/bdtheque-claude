@@ -3,7 +3,7 @@ type: Gouvernance
 title: 'Suivi par tickets'
 description: 'Un ticket par chantier, correspondance ticket/PR, tickets reliés entièrement traités par la PR de leur chantier, demande déplacée entre tickets soumise à l''utilisateur, découpage au démarrage d''un chantier, fermeture par la PR, clôture et verrouillage, statut dans le suivi.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T19:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T18:00:49Z }
 ---
 
 # Suivi par tickets
