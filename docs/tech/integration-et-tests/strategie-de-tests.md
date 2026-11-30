@@ -17,7 +17,7 @@ code:
 
 # Stratégie de tests
 
-Cette page explique comment les tests de BDthèque sont répartis entre projets, ce dont chacun a besoin pour s'exécuter, et par quels mécanismes ils restent reproductibles alors que l'application dépend de l'heure et tire au hasard le thème de chaque visite. Les règles que suivent les tests, comme le TDD, la non-régression ou l'exécution dans chaque thème, sont fixées par [Qualité du code](../../../.speckit/gestion-projet/gouvernance/qualite-du-code.md) ; les raisons des outils retenus sont dans la section « Tests » d'[Outillage de développement](../../../.speckit/choix-implementation/outillage.md). Ce que vérifie chaque projet est résumé dans [Projets de la solution](../architecture/projets-de-la-solution.md#projets-de-tests), et la façon dont le CI les exécute dans [Intégration continue](integration-continue.md).
+Cette page explique comment les tests de BDthèque sont répartis entre projets, ce dont chacun a besoin pour s'exécuter, et par quels mécanismes ils restent reproductibles alors que l'application dépend de l'heure et tire au hasard le thème de chaque visite. Les règles que suivent les tests, comme le TDD, la non-régression ou l'exécution dans chaque thème, sont fixées par [Écriture du code](../../../.speckit/gestion-projet/gouvernance/ecriture-du-code.md#tests) ; les raisons des outils retenus sont dans la section « Tests » d'[Outillage de développement](../../../.speckit/choix-implementation/outillage.md). Ce que vérifie chaque projet est résumé dans [Projets de la solution](../architecture/projets-de-la-solution.md#projets-de-tests), et la façon dont le CI les exécute dans [Intégration continue](integration-continue.md).
 
 ## Les projets de tests et ce dont ils ont besoin
 

@@ -44,7 +44,7 @@ internal static class DomainAssert
 
     /// <summary>
     /// Asserts that <paramref name="action"/> throws exactly <typeparamref name="TException"/>, with a message of its own: the
-    /// journal never lacks the information of an error (gestion-projet/gouvernance/qualite-du-code.md, the journal).
+    /// journal never lacks the information of an error (gestion-projet/gouvernance/ecriture-du-code.md, the journal).
     /// </summary>
     /// <remarks>
     /// An argument exception appends its parameter, and its value, to its own message: an empty message of its own leaves a

@@ -7,12 +7,12 @@ applies_to:
   - '.github/scripts/Measure-Speckit.ps1'
   - '.github/scripts/Update-DocumentationAudit.ps1'
   - '.github/scripts/GitHub.psm1'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T16:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T19:00:00Z }
 ---
 
 # Contrôle documentaire hebdomadaire
 
-L'agent est le principal lecteur du `.speckit/` et d'`AGENTS.md`, qu'il lit en partie à chaque conversation et en partie à chaque chantier ([Gouvernance documentaire](gouvernance-documentaire.md), format OKF). Ce qu'il lit lui coûte des tokens : le bundle doit rester optimisé pour lui, comme le code ([Qualité du code](qualite-du-code.md), code optimisé pour l'agent), et sa forme peut toujours être restructurée pour en réduire le coût ([Maintenance du .speckit](maintenance-du-speckit.md)). Le contrôle documentaire (`.github/workflows/documentation-audit.yml`) vérifie chaque semaine cette optimisation : taille des fichiers et tokens consommés par leur lecture (exigence de l'utilisateur).
+L'agent est le principal lecteur du `.speckit/` et d'`AGENTS.md`, qu'il lit en partie à chaque conversation et en partie à chaque chantier ([Maintenance du .speckit](maintenance-du-speckit.md), format OKF). Ce qu'il lit lui coûte des tokens : le bundle doit rester optimisé pour lui, comme le code ([Écriture du code](ecriture-du-code.md#code-optimisé-pour-lagent)), et sa forme peut toujours être restructurée pour en réduire le coût ([Maintenance du .speckit](maintenance-du-speckit.md)). Le contrôle documentaire (`.github/workflows/documentation-audit.yml`) vérifie chaque semaine cette optimisation : taille des fichiers et tokens consommés par leur lecture (exigence de l'utilisateur).
 
 - **Périmètre** (décision de l'utilisateur) : le `.speckit/`, tous ses fichiers, et `AGENTS.md`. La documentation technique (`docs/tech/`) n'en fait pas partie : elle s'adresse d'abord à un lecteur humain ([Rédaction de la documentation technique](redaction-de-la-documentation-technique.md#rédaction)).
 
@@ -41,7 +41,7 @@ Le contrôle tient ses entrées dans le ticket de suivi du harnais documentation
 
 ## Traitement des entrées
 
-Au moment que fixe [Traitement du contrôle documentaire à la reprise du travail](traitement-du-controle-documentaire-a-la-reprise-du-travail.md), chaque entrée est traitée comme un retour de revue ([Revue de code](../revue-tickets/revue-de-code.md)) : contre-vérification, cause de fond, puis correction, report tracé ou rejet justifié. Comme pour le contrôle qualité, une entrée est soit **à corriger**, soit **non pertinente** ([Contrôle qualité hebdomadaire](../depot/controle-qualite-hebdomadaire.md#traitement-des-entrées)).
+Au moment que fixe [Harnais à la reprise du travail](harnais-a-la-reprise-du-travail.md), chaque entrée est traitée comme un retour de revue ([Revue de code](../revue-tickets/revue-de-code.md)) : contre-vérification, cause de fond, puis correction, report tracé ou rejet justifié. Comme pour le contrôle qualité, une entrée est soit **à corriger**, soit **non pertinente** ([Contrôle qualité hebdomadaire](../depot/controle-qualite-hebdomadaire.md#traitement-des-entrées)).
 
 - **Correction de la forme** : la cause d'un coût est presque toujours la forme du bundle, que l'agent restructure sans validation préalable ([Maintenance du .speckit](maintenance-du-speckit.md)). C'est le cas d'un concept qui traite plusieurs sujets, découpé, d'une carte trop longue, restructurée selon les règles de la carte, d'un concept au socle qui ne vaut qu'à un moment du travail, désigné par la table des moments d'`AGENTS.md`, d'une description raccourcie à ce qui dit quand le concept s'applique, d'une redite remplacée par un renvoi. Rien de ce dont l'utilisateur est seul décisionnaire n'est modifié, ajouté ni retiré ([Qui décide du contenu](gouvernance-documentaire.md#qui-décide-du-contenu)) : un concept de `fonctionnel/`, `visuel/` ou `contraintes-techniques/` peut être découpé ou déplacé, mais son texte n'est réduit que sur la décision de l'utilisateur.
 - **Volume borné** : un traitement par exécution du contrôle au plus, en une seule Pull Request de l'agent, qui suit le cycle de toute Pull Request ; ce qu'il ne couvre pas reste au traitement suivant.
