@@ -1,8 +1,8 @@
 ---
 type: Gouvernance
 title: 'Découpage d''une phase et contenu d''un ticket'
-description: 'Création des tickets au découpage d''une phase, règles transverses à appliquer au découpage, ajustement du .speckit avant la première release du socle, consolidation d''une phase, contenu d''un ticket ; à lire pour découper une phase ou rédiger un ticket.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T16:00:00Z }
+description: 'Création des tickets au découpage d''une phase, règles transverses à appliquer au découpage, ajustement du .speckit avant la première release du socle, consolidation d''une phase, contenu d''un ticket et rédaction fidèle aux grands principes du projet ; à lire pour découper une phase ou rédiger un ticket.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T16:30:00Z }
 ---
 
 # Découpage d'une phase et contenu d'un ticket
@@ -25,3 +25,5 @@ Le ticket est plus précis que la ligne du suivi, sans pour autant être un plan
 - les **éléments techniques déjà statués** pendant ou avant le découpage de la phase.
 
 Le ticket **ne décrit jamais comment implémenter** le chantier : la rédaction d'un ticket n'implique **pas** la création du plan d'implémentation, qui relève de l'agent au moment de réaliser le chantier.
+
+**Rédaction fidèle aux grands principes du projet** (exigence de l'utilisateur) : sauf demande **explicite** de l'utilisateur, la rédaction d'un ticket **ne doit pas** inciter à contourner les grands principes du projet (ex. KISS, DRY, YAGNI de [Qualité du code](../gouvernance/qualite-du-code.md), affirmation vérifiée de [Règles de travail de l'agent](../gouvernance/regles-de-travail-de-l-agent.md)). Elle **devrait**, au contraire, inciter à les suivre, sans les nommer explicitement à chaque fois : c'est la formulation même du ticket qui y conduit. Ex. #702, premier incrément d'un mode à construire au plus simple : « le mode est conçu pour accueillir ensuite les données qui ont un impact » incitait à prévoir ce dont seuls les incréments suivants auraient besoin, contre YAGNI, et « les listes, la recherche avancée, ou les deux » allait contre le « au plus simple » du ticket.
