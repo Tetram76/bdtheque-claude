@@ -3,7 +3,7 @@ type: Journal
 title: 'Journal des évènements externes'
 description: 'Journal des évènements externes au dépôt (déploiements, incidents) ; tenu sur demande de l''utilisateur seulement ; conditionne les règles liées au premier déploiement.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T19:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T18:00:49Z }
 ---
 
 # Journal des évènements externes

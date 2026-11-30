@@ -3,7 +3,7 @@ type: Gouvernance
 title: 'Mise à jour du .speckit'
 description: 'Information de l''utilisateur consignée sans attendre dans le concept concerné ; le sens, pas la formulation : mots au sens exact, subtilités conservées, reformulation soumise à l''utilisateur.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T19:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T18:00:49Z }
 ---
 
 # Mise à jour du .speckit

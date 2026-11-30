@@ -3,7 +3,7 @@ type: Gouvernance
 title: 'Qualité du code'
 description: 'Exigence de rigueur (cause de fond, relecture, propre dès le départ, rendu vérifié), pragmatisme, KISS, DRY, YAGNI sans code naïf, SOLID ; s''applique à tout travail, l''écriture du code étant précisée par Écriture du code.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T19:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T18:00:49Z }
 ---
 
 # Qualité du code

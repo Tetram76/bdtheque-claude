@@ -3,7 +3,7 @@ type: Gouvernance
 title: 'Harnais à la reprise du travail'
 description: 'À chaque reprise du travail : quels harnais sont dus (versions, qualité, cohérence fonctionnelle, documentation, consommation), d''après leur ticket de suivi, et qui le vérifie ; un harnais dû se mène selon son concept.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T19:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T18:00:49Z }
 ---
 
 # Harnais à la reprise du travail

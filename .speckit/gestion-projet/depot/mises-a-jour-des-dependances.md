@@ -10,7 +10,7 @@ applies_to:
   - 'docker-compose.yml'
   - '.github/workflows/**'
   - 'scripts/Get-DependencyUpdates.ps1'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T19:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T18:00:49Z }
 ---
 
 # Mises à jour des dépendances
