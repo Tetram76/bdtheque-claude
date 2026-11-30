@@ -3,7 +3,7 @@ type: Gouvernance
 title: 'Qualité du code'
 description: 'Exigence de rigueur (cause de fond, ressources libérées, journal, rendu vérifié), pragmatisme, KISS, DRY, YAGNI sans code naïf, SOLID, TDD, non-régression et tests qui dépendent du temps ou du thème, code optimisé pour l''agent, commentaires, langue ; s''applique à tout code.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T16:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T16:40:00Z }
 ---
 
 # Qualité du code
@@ -25,6 +25,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T16:00:00Z }
   - **KISS** (*Keep It Simple, Stupid*) : privilégier la solution la plus simple qui répond au besoin réel, éviter la complexité non justifiée.
   - **DRY** (*Don't Repeat Yourself*) : éviter la duplication de logique ou de connaissance ; factoriser lorsque c'est pertinent, sans sur-factoriser prématurément.
   - **YAGNI** (*You Aren't Gonna Need It*) : ne pas implémenter de fonctionnalité, abstraction, paramétrage ou mécanisme complexe qui n'est pas demandé, faute d'un besoin avéré (ex. une parallélisation).
+    - **Pas sans réfléchir** (exigence de l'utilisateur) : YAGNI veut seulement dire qu'on n'implémente pas pour l'avenir ; connaître l'avenir (incréments prévus, pistes d'un ticket parent) permet de ne pas fermer des portes.
     - **Jamais un code naïf** (exigence de l'utilisateur) : un code naïf n'est admis en aucun cas, ni face à ce qui échoue, ni face à des alternatives, ni face à des cas probables, ni dans aucune autre situation ; YAGNI ne l'autorise jamais.
       - **Ce que l'application ne maîtrise pas** : en particulier, YAGNI n'écarte jamais la gestion des échecs ordinaires de ce que l'application ne maîtrise pas : réseau, service ou source externe ([Sources de données externes](../../contraintes-techniques/architecture-deploiement/sources-de-donnees-externes.md)), autre processus, système de fichiers. Pour ces dépendances, l'échec est un cas normal, presque plus probable que la réussite : il est traité dès la première version du code (délai borné, erreur interceptée, comportement dégradé défini, journalisation) et testé comme tout autre cas. Exemple conforme : le rafraîchissement des plages ISBN (`src/Bdtheque.Frontend/Formatting/IsbnRangesRefresher.cs`), qui borne son téléchargement, conserve les dernières plages obtenues en cas d'échec, le retente plus tard et le journalise, ce que ses tests vérifient.
   - **SOLID** : respecter les cinq principes de conception orientée objet (responsabilité unique, ouvert/fermé, substitution de Liskov, ségrégation des interfaces, inversion des dépendances) dans l'organisation du code.
