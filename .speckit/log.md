@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2026-11-30
+
+* **Exigence de l'utilisateur** : sauf demande explicite de l'utilisateur, la rédaction d'un ticket ne doit pas inciter à contourner les grands principes du projet ; elle devrait au contraire inciter à les suivre, sans les nommer explicitement à chaque fois ([Découpage d'une phase et contenu d'un ticket](gestion-projet/revue-tickets/decoupage-d-une-phase-et-contenu-d-un-ticket.md)) ; un code naïf ne ferme pas les portes de l'avenir connu (incréments prévus, pistes déjà connues, d'où qu'elles viennent), YAGNI n'interdisant que d'implémenter pour l'avenir ([Qualité du code](gestion-projet/gouvernance/qualite-du-code.md)) (#703).
+
 ## 2026-11-29
 
 * **Exigence de l'utilisateur** : harnais consommation, amélioration continue des tokens consommés par les sessions : toute session publie, à la fin de son chantier ou de sa tâche, un relevé de ce qu'elle a consommé, imposé ou découvert, utile ou non, et de ce qui l'a induite en erreur, sans rien optimiser elle-même ; relevés traités plusieurs sources ensemble, chaque semaine pour commencer, sources d'erreur en tête ; **Choix** : partie chiffrée tirée d'un hook du dépôt en arrière-plan, et non de la transcription, au format interne ; relevé conservé en artefact par un workflow déclenché par l'API REST, seule admise dans le cloud, plutôt qu'en commentaires d'un ticket ([Relevé de consommation d'une session](gestion-projet/gouvernance/releve-de-consommation.md), [Traitement des relevés de consommation](gestion-projet/gouvernance/traitement-des-releves-de-consommation.md), [Traitement des relevés de consommation à la reprise du travail](gestion-projet/gouvernance/traitement-des-releves-de-consommation-a-la-reprise-du-travail.md), [Issues](gestion-projet/revue-tickets/issues.md), [Chantiers en parallèle](gestion-projet/gouvernance/chantiers-en-parallele.md)) (#700).
