@@ -3,7 +3,7 @@ type: Gouvernance
 title: 'Suivi par tickets'
 description: 'Un ticket par chantier, correspondance ticket/PR, tickets reliés entièrement traités par la PR de leur chantier, demande déplacée entre tickets soumise à l''utilisateur, découpage au démarrage d''un chantier, fermeture par la PR, clôture et verrouillage, statut dans le suivi.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T16:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T19:00:00Z }
 ---
 
 # Suivi par tickets
@@ -31,4 +31,4 @@ Chaque chantier listé dans [`suivi-implementation/`](../../suivi-implementation
 - **Statut** : l'état d'un chantier (à faire / fait) est **défini par l'état de son ticket** (ouvert / fermé). Le suivi de `main` le reflète uniquement par la mise en forme du numéro du ticket : **barré** (`~~#<numéro>~~`) lorsque le ticket est fermé, normal lorsqu'il est ouvert ; aucune autre colonne ou mention de statut. Sur la branche de la Pull Request d'un chantier, le numéro est barré **par le tout premier commit**, avant tout autre changement, alors que le ticket est encore ouvert : il part ainsi dès le premier push, et n'exige jamais un push ultérieur, qui déclencherait une revue Codex de plus ([Budget IA](../gouvernance/budget-ia.md)). Il n'arrive sur `main` qu'avec le merge de la PR, qui ferme le ticket.
 - **Version** : le ticket d'un chantier du suivi est rattaché, dès sa création, au jalon de la version qui le livre, et sa Pull Request au même jalon ; les sous-tickets d'un ticket découpé, à celui de leur ticket parent. Les autres tickets et Pull Requests suivent [Versions et releases](../depot/versions-et-releases.md).
 - **Contenu du suivi** : pour chaque chantier, le suivi indique le **numéro du ticket** et en décrit succinctement le contenu (en pratique, son titre).
-- **Cohérence suivi ↔ tickets** : toute correction apportée au découpage dans le suivi est **reportée dans le ticket concerné**, dans le respect de [Contenu d'un ticket](decoupage-d-une-phase-et-contenu-d-un-ticket.md#contenu-dun-ticket).
+- **Cohérence suivi ↔ tickets** : toute Pull Request qui précise ou corrige le découpage d'un chantier met à jour, dans la même Pull Request, le suivi **et** le ticket concerné, dans le respect de [Contenu d'un ticket](decoupage-d-une-phase-et-contenu-d-un-ticket.md#contenu-dun-ticket).

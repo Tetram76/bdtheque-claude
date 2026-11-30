@@ -66,10 +66,9 @@ user gave in this conversation; only the tickets within it are candidates.
 
 ## Harnesses: never counted as chantiers, run as one
 
-The harnesses due when work resumes — version survey
-(`releve-des-versions-a-la-reprise-du-travail.md`), quality treatment
-(`traitement-du-controle-qualite-a-la-reprise-du-travail.md`), functional
-consistency check (`controle-de-coherence-a-la-reprise-du-travail.md`) — are
+The harnesses due when work resumes (`harnais-a-la-reprise-du-travail.md`:
+version survey, quality, functional consistency, documentation and consumption
+treatments) are
 handled during the batch, but are **not counted as chantiers of the batch**:
 never in the order of priority, never counted in the number of chantiers the
 user set. They are **run as a chantier**, though: their session **takes one

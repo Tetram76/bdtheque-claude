@@ -10,7 +10,7 @@ applies_to:
   - 'docker-compose.yml'
   - '.github/workflows/**'
   - 'scripts/Get-DependencyUpdates.ps1'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T16:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T19:00:00Z }
 ---
 
 # Mises à jour des dépendances
@@ -26,7 +26,8 @@ Les montées de version relèvent de l'agent (point technique, [Prise de décisi
 
   Les images de l'application, publiées par le dépôt lui-même, n'en sont pas.
 - **Relevé par l'agent** (`scripts/Get-DependencyUpdates.ps1`) : à chaque reprise du travail, l'agent vérifie si le relevé est dû (au plus un par contrôle de sécurité quotidien, ci-dessous, fréquence) et, s'il l'est, exécute ce script, qui interroge les sources officielles (NuGet, métadonnées de publication de .NET, registres Docker Hub et Microsoft, versions publiées des actions GitHub). Il liste, pour chaque technologie épinglée, la version la plus récente de sa version majeure et, à part, la version majeure la plus récente, pour qu'une version majeure écartée (ex. une version de .NET qui n'est pas LTS) ne masque pas les correctifs de celle en usage ; chacune avec sa portée (corrective, mineure, majeure) et sa date de publication, ainsi que les vulnérabilités connues, celles des packages NuGet et celles que tient le contrôle de sécurité quotidien (ci-dessous), sans rien modifier. Il s'arrête sur une action dont l'empreinte n'est pas celle de la version de son commentaire.
-  - **Fréquence** : [Relevé des versions à la reprise du travail](releve-des-versions-a-la-reprise-du-travail.md).
+  - **Fréquence** : [Harnais à la reprise du travail](../gouvernance/harnais-a-la-reprise-du-travail.md).
+  - **Alternative écartée (relevé exécuté par le contrôle quotidien lui-même)** : le script n'est que la moitié du travail ; décider, pour chaque vulnérabilité et chaque version, de ce qui est applicable reste la revue de l'agent, qu'il faudrait tracer de toute façon.
   - **Aucun outil externe** : le relevé et le contrôle de sécurité n'emploient que les sources officielles, l'outillage du SDK .NET, Docker Scout (déjà employé par le CI) et la base des vulnérabilités de GitHub (*GitHub Advisory Database*), qui n'ouvre aucune PR. Aucun robot ne modifie le contenu du dépôt ni n'ouvre de Pull Request, le contrôle de sécurité ne tenant qu'un ticket : une montée est une Pull Request de l'agent, faite de ses commits signés.
     - **Alternative écartée (mises à jour de Dependabot, *version updates* et *security updates*)** : leurs PR, prêtes pour la revue dès leur ouverture, déclencheraient une revue Codex avant même la revue de l'agent ([Budget IA](../gouvernance/budget-ia.md)).
     - **Alternative écartée (Renovate, application hébergée ou auto-hébergée)** : un outil externe de plus, doté d'un accès en écriture au dépôt ; auto-hébergé, il exige en outre une application GitHub et ses secrets, seule identité sous laquelle ses commits seraient signés (`required_signatures`). Son apport, ouvrir lui-même les PR, est sans objet : la montée n'est traitée qu'à la reprise du travail, par l'agent, qui fait sa revue et ses adaptations.

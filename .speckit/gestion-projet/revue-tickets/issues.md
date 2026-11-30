@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Issues'
 description: 'Tickets GitHub : type, étiquettes et leur description, tickets de suivi des harnais, décision de créer un ticket à l''initiative d''un agent, recherche d''un ticket existant ; à lire pour créer un ticket ou en décider.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T17:40:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T19:00:00Z }
 ---
 
 # Issues
@@ -49,7 +49,7 @@ Tout ticket créé **à l'initiative d'un agent** reçoit l'étiquette `agent` d
 
 ## Description des étiquettes
 
-Chaque étiquette que pose le projet porte sur GitHub une description qui résume en une phrase sa règle de pose : qui parcourt la liste des étiquettes, ou en choisit une, sait sans lire ce concept à quels tickets elle va. Elle est en anglais, comme tout contenu technique ([Qualité du code](../gouvernance/qualite-du-code.md), langue des fichiers techniques), et c'est celle-ci :
+Chaque étiquette que pose le projet porte sur GitHub une description qui résume en une phrase sa règle de pose : qui parcourt la liste des étiquettes, ou en choisit une, sait sans lire ce concept à quels tickets elle va. Elle est en anglais, comme tout contenu technique ([Écriture du code](../gouvernance/ecriture-du-code.md#commentaires-et-langue)), et c'est celle-ci :
 
 | Étiquette | Description sur GitHub |
 | --- | --- |
@@ -89,7 +89,9 @@ Chaque harnais tient **un** ticket de suivi, ouvert tant qu'il a quelque chose �
   3. les **points relevés à corriger**.
 
   Ni décompte, ni compte rendu, ni justification, ni Pull Request, ni point déjà traité : la raison d'un rejet est portée par le mécanisme de l'outil qui l'a relevé (ex. commentaire du marquage dans SonarQube Cloud), celle d'une correction par sa Pull Request ou son ticket.
-  - **Traitement dû** quand la description ne porte pas la ligne `Dernière prise en compte` : aucun traitement n'a suivi le dernier contrôle. Le concept de chaque harnais précise ce qui, en outre, le rend dû.
+  - **Alternative écartée (commentaire du ticket à chaque traitement)** : les commentaires s'accumuleraient sans fin sur un ticket qui reste ouvert tant qu'il a quelque chose à suivre, alors que seule compte la date du dernier traitement.
+  - **Alternative écartée (trace dans un fichier du dépôt)** : elle exigerait un commit sur `main` à chaque traitement, ce qu'interdit [Règle absolue : interdiction de pousser directement sur `main`](../depot/regle-absolue-interdiction-de-pousser-directement-sur-main.md).
+  - **Traitement dû** quand la description ne porte pas la ligne `Dernière prise en compte` : aucun traitement n'a suivi le dernier contrôle. [Harnais à la reprise du travail](../gouvernance/harnais-a-la-reprise-du-travail.md) précise ce qui, en outre, rend dû chaque harnais.
   - **Point traité, aussitôt retiré** : un point corrigé ou rejeté n'est plus à corriger. Dès que son traitement est acquis, c'est-à-dire dès que le contrôle ne le relèverait plus (marquage dans l'outil, fusion sur `main` de la Pull Request qui le corrige ou porte son rejet dans le code), l'agent le retire de la description, sans attendre le contrôle suivant ; ou, quand le contrôle seul sait ce qui reste (ex. vulnérabilités d'une image après une montée de version), il relance le contrôle, qui réécrit la description, puis remet la ligne de sa prise en compte. Retiré plus tôt, un point encore relevé reviendrait au contrôle suivant comme nouveau, et le ferait échouer pour lui.
   - **Harnais sans contrôle automatique** (fonctionnel, consommation) : seule la date de la dernière prise en compte y figure. Les points relevés du harnais fonctionnel sont les tickets ouverts de ses suites, listés par leur numéro et leur titre, et l'agent retire un point à la fermeture de son ticket ; ceux du harnais consommation sont les constats de son traitement ([Traitement des relevés de consommation](../gouvernance/traitement-des-releves-de-consommation.md#ticket-de-suivi)).
   - **Dans le concept de chaque harnais**, la trace renvoie à cette règle, sans la redire : il ne précise que ce qui est propre au harnais.

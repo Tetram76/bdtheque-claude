@@ -1,15 +1,16 @@
 ---
 type: Gouvernance
 title: 'Maintenance du .speckit'
-description: 'Format OKF des concepts (en-tête, socle, applies_to), carte, log.md, contrôles du bundle, forme des renvois, y compris dans les tickets ouverts ; à suivre pour toute modification du .speckit.'
+description: 'Format OKF des concepts (en-tête, socle, applies_to), carte, log.md, contrôles du bundle, forme des renvois, y compris dans les tickets ouverts, nature des documents (référence ou journal) ; à suivre pour toute modification du .speckit.'
 applies_to:
   - '.speckit/**'
   - 'AGENTS.md'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T16:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T19:00:00Z }
 ---
 
 # Maintenance du .speckit
 
+- **Format OKF, carte et concepts** : le `.speckit/` est un bundle au format **OKF** (*Open Knowledge Format*, v0.2, [spécification](https://github.com/GoogleCloudPlatform/open-knowledge-format/blob/main/SPEC.md)), fait d'une **carte** et de **concepts**, découpé pour limiter ce qui entre dans le contexte de l'agent à ce qu'exige le chantier (`AGENTS.md`, lecture du `.speckit/`), selon les règles ci-dessous.
 - Les concepts du `.speckit/` sont des **documents vivants** : l'agent peut les restructurer à tout moment (fusion, découpage, déplacement, création de concepts ou de dossiers) si cela améliore leur clarté, leur cohérence ou le coût de leur lecture.
 - Toute restructuration est faite sans validation préalable, dans le même esprit d'autonomie qui régit les décisions techniques. Elle porte sur la **forme** uniquement : elle ne modifie, n'ajoute ni ne retire aucun contenu dont l'utilisateur est seul décisionnaire (cf. [Qui décide du contenu](gouvernance-documentaire.md#qui-décide-du-contenu)).
 - **Concept** : un fichier Markdown par concept, consacré à un seul sujet, assez petit pour qu'un chantier n'ait à lire que ce qui le concerne ; un concept qui traite plusieurs sujets indépendants est découpé. Un concept découpé en plusieurs peut devenir un **sous-dossier**, avec sa carte (`index.md`) et un concept par sujet, que la carte du dossier parent présente en une entrée : c'est une possibilité à envisager, non une obligation (exigence de l'utilisateur ; ex. [`choix-implementation/socle/frontend/`](../../choix-implementation/socle/frontend/index.md)). Son en-tête YAML (OKF) porte :
@@ -28,3 +29,14 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T16:00:00Z }
 
   Hors du `.speckit/` (code, tests, configuration, skills), le renvoi est le chemin du concept depuis la racine du `.speckit/` (ex. `gestion-projet/depot/integration-continue-ci.md`). Tout déplacement ou renommage d'un concept ou d'une section met à jour les renvois qui le désignent, dans le `.speckit/` comme dans le reste du dépôt.
 - **Tickets ouverts** : leur description renvoie au `.speckit/` comme le reste du dépôt, et un ticket qui reste à réaliser ne mène jamais à un concept ou à une section qui n'existe plus. La Pull Request qui déplace ou renomme un concept ou une section met donc à jour, à sa fusion, les renvois des tickets ouverts qui le désignent ; de même pour un nom que le `.speckit/` change (ex. celui d'un thème), repris par les tickets ouverts qui le citent. Ces tickets sont hors du dépôt : aucun contrôle ne le vérifie, et la recherche de leurs renvois fait partie de cette fusion.
+
+## Nature des documents
+
+La forme d'un document dépend de sa **nature** :
+
+- **Document de référence** : tout concept du `.speckit/`, hormis les journaux. **Le speckit n'est pas un historique de décisions** : le contenu d'un document de référence ne décrit que l'état actuel et cible du projet, et le pourquoi de ses choix (alternatives écartées comprises) — jamais le récit de son évolution (date d'une décision, décisions successives, ce qui valait auparavant).
+  - Toute nouvelle information est **intégrée dans le contenu existant** (mise à jour d'une section, enrichissement d'une définition, ajout dans la liste appropriée), jamais ajoutée à la fin comme une entrée de journal.
+  - En cas de changement de décision, l'**ancienne information est remplacée**, pas conservée à côté de la nouvelle avec une mention de type « anciennement », « auparavant » ou « suite à ».
+  - Le document doit rester cohérent, lisible et structuré comme une documentation vivante.
+  - Les **métadonnées datées** de son en-tête (`generated`, `verified`, ci-dessus) sont admises : elles situent le document dans le temps sans rien raconter de son évolution.
+- **Journal** : il consigne des évènements dans l'ordre du temps, ce qui est son objet même ; les règles d'un document de référence ne s'y appliquent donc pas, et chacun a les siennes : celles de `journal-evenements.md` sont dans le fichier lui-même, celles de `log.md` ci-dessus (§ `log.md`). Le `.speckit/` en compte deux, distincts : [`journal-evenements.md`](../../journal-evenements.md), les évènements extérieurs au dépôt, que son historique ne permet pas de retrouver ; [`log.md`](../../log.md), les changements du `.speckit/` lui-même.
