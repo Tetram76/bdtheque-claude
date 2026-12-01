@@ -743,26 +743,24 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         }
 
         /// <summary>A saved search of the editions of a collection of a publisher, which designates it.</summary>
-        public async Task SavedSearchOfCollectionAsync(string name, Guid collection) =>
-            await PostAsync<SavedSearchContent, SavedSearchForm>("/admin/saved-searches", new(
-                name, EntityKind.Edition,
-                new SearchLink("publisherCollection", new SearchCriterion("record", SearchComparison.Is, [collection.ToString()])), []));
+        public Task SavedSearchOfCollectionAsync(string name, Guid collection) =>
+            SavedSearchAsync(name, EntityKind.Edition, new SearchLink("publisherCollection", RecordIs(collection)));
 
         /// <summary>A saved search of the albums classed under a genre, which designates it.</summary>
-        public async Task SavedSearchOfGenreAsync(string name, Guid genre) =>
-            await PostAsync<SavedSearchContent, SavedSearchForm>("/admin/saved-searches", new(
-                name, EntityKind.Album,
-                new SearchLink("genres", new SearchCriterion("record", SearchComparison.Is, [genre.ToString()]), new SearchQuantifier(SearchQuantifierKind.Any)), []));
+        public Task SavedSearchOfGenreAsync(string name, Guid genre) =>
+            SavedSearchAsync(name, EntityKind.Album, new SearchLink("genres", RecordIs(genre), new SearchQuantifier(SearchQuantifierKind.Any)));
 
         /// <summary>A saved search of the editions that designates one of them.</summary>
-        public async Task SavedSearchOfEditionAsync(string name, Guid edition) =>
-            await PostAsync<SavedSearchContent, SavedSearchForm>("/admin/saved-searches", new(
-                name, EntityKind.Edition, new SearchCriterion("record", SearchComparison.Is, [edition.ToString()]), []));
+        public Task SavedSearchOfEditionAsync(string name, Guid edition) => SavedSearchAsync(name, EntityKind.Edition, RecordIs(edition));
 
         /// <summary>A saved search of the albums that designates one of them.</summary>
-        public async Task SavedSearchAsync(string name, Guid album) =>
-            await PostAsync<SavedSearchContent, SavedSearchForm>("/admin/saved-searches", new(
-                name, EntityKind.Album, new SearchCriterion("record", SearchComparison.Is, [album.ToString()]), []));
+        public Task SavedSearchAsync(string name, Guid album) => SavedSearchAsync(name, EntityKind.Album, RecordIs(album));
+
+        private async Task SavedSearchAsync(string name, EntityKind entity, SearchCondition criteria) =>
+            await PostAsync<SavedSearchContent, SavedSearchForm>("/admin/saved-searches", new(name, entity, criteria, []));
+
+        // The criterion of a saved search that designates a record: the record compared to it.
+        private static SearchCriterion RecordIs(Guid record) => new("record", SearchComparison.Is, [record.ToString()]);
 
         /// <summary>
         /// Draws the edition in the spotlight of the days around today in universal time, which cover the date of the browser
