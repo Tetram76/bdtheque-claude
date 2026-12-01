@@ -2,7 +2,7 @@
 
 ## 2026-12-01
 
-* **Choix** : fusion de deux fiches, en-tête des deux fiches donné une fois à la vue de la fusion, son détail présenté par son style dans le premier groupe présenté, bloc des homonymes compris, et recherches enregistrées comptées pour toute fusion par le mécanisme commun, dans ce qui passe à la fiche et dans la confirmation ([Fusion de deux fiches : mise en œuvre](choix-implementation/ecritures/fusion-des-fiches-mise-en-oeuvre.md)) ; chaque ISBN de tout texte qui peut citer un libellé, quel que soit le nombre de libellés cités, d'un seul bloc par un même composant, étiquettes comprises ([Frontend : présentation](choix-implementation/socle/frontend/presentation.md)) (#707, #708, #710, PR à venir).
+* **Choix** : fusion de deux fiches, en-tête des deux fiches donné une fois à la vue de la fusion, son détail présenté par son style dans le premier groupe présenté, bloc des homonymes compris, et recherches enregistrées comptées pour toute fusion par le mécanisme commun, dans ce qui passe à la fiche et dans la confirmation ([Fusion de deux fiches : mise en œuvre](choix-implementation/ecritures/fusion-des-fiches-mise-en-oeuvre.md)) ; chaque ISBN de tout texte qui peut citer un libellé, quel que soit le nombre de libellés cités, d'un seul bloc par un même composant, étiquettes comprises ([Frontend : présentation](choix-implementation/socle/frontend/presentation.md)) (#722, tickets #707, #708 et #710).
 
 ## 2026-11-30
 
