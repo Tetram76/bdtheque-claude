@@ -20,10 +20,11 @@ function Get-JudgementItems([string] $Text, [string] $Title) {
     [regex]::Matches($body, '(?ms)^- .*?(?=^- |\z)') | ForEach-Object { $_.Value.Trim() }
 }
 
-# The value of a field of an item, '<field> : <value>' on a line of its own, as a nested item or not; $null without it.
+# The value of a field of an item, '<field> : <value>' on a line of its own, as a nested item or not; $null without it,
+# or empty. Only horizontal blanks surround it: an empty field never takes the next line for its value.
 function Get-ItemField([string] $Item, [string] $Field) {
-    $match = [regex]::Match($Item, "(?m)^\s*(-\s+)?$([regex]::Escape($Field))\s*:\s*(?<value>.+?)\s*$")
-    if ($match.Success) { $match.Groups['value'].Value }
+    $match = [regex]::Match($Item, "(?m)^[ \t]*(-[ \t]+)?$([regex]::Escape($Field))[ \t]*:[ \t]*(?<value>[^\r\n]*?)[ \t]*\r?$")
+    if ($match.Success -and $match.Groups['value'].Value) { $match.Groups['value'].Value }
 }
 
 Export-ModuleMember -Function Get-JudgementItems, Get-ItemField

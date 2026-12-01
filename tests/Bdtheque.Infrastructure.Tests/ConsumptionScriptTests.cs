@@ -768,6 +768,8 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
     [InlineData("  - Source : `x.md`\n  - Nature : vague\n  - Règle qui aurait dû l'éviter : aucune\n  - Coût : 1 push", "vague")]
     // A field is a line of its own, which the treatment reads as such: one written in a sentence would be lost to it.
     [InlineData("  Source : `x.md`, Nature : ambiguë, Règle qui aurait dû l'éviter : aucune, Coût : 1 push", "Nature")]
+    // An empty field never takes the next line for its value.
+    [InlineData("  - Source :\n  - Nature : propre à l'agent\n  - Règle qui aurait dû l'éviter : aucune\n  - Coût : 1 push", "lacks, each on a line of its own: Source.")]
     public async Task Submission_RefusesAnErrorWithoutItsFields(string fields, string expected)
     {
         // The judgement of a session is read as written, with the line endings of its machine.
