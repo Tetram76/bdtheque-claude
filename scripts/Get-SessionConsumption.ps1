@@ -262,8 +262,13 @@ $reportedList = Join-Path $folder 'reported.txt'
 $first = -not (Test-Path $reportedList)
 $reported = [Collections.Generic.HashSet[string]]::new([string[]] @(if (-not $first) { Get-Content $reportedList }))
 $restricted = $PSBoundParameters.ContainsKey('RecordFiles')
-$files = @($files | Where-Object { -not $reported.Contains($_.Name) -and (-not $restricted -or $_.Name -in $RecordFiles) })
-$records = @($files | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } | Sort-Object { $_.at })
+$parsed = @{}
+foreach ($file in $files) { $parsed[$file.Name] = Get-Content $file.FullName -Raw | ConvertFrom-Json }
+$records = @($files | Where-Object { -not $reported.Contains($_.Name) -and (-not $restricted -or $_.Name -in $RecordFiles) } |
+        ForEach-Object { $parsed[$_.Name] } | Sort-Object { $_.at })
+# The starts of the session, whichever report covered them: the model is the session's, not the report's, and only the
+# start of the session gives it.
+$starts = @($parsed.Values | Where-Object { $_.event -eq 'SessionStart' } | Sort-Object { $_.at })
 
 # Requests to the model that read a result again: every request sends the whole context. A request follows each batch
 # of tool calls (PostToolBatch, "before the next model call") and starts each turn (UserPromptSubmit), according to the
@@ -300,8 +305,7 @@ foreach ($record in $records | Where-Object { (Get-Field $_ 'tool') -in 'Bash', 
 # The model of the session, which the start of the session gives, and the limits of an image it reads: an image larger
 # than the long edge or the visual tokens of its tier is resized, its aspect kept (documentation of Claude, Vision and
 # Vision coordinates). Claude 4.7 and later models are in the high resolution tier, all others in the standard one.
-$model = $records | Where-Object { $_.event -eq 'SessionStart' -and (Get-Field $_ 'model') } | ForEach-Object model |
-    Select-Object -Last 1
+$model = $starts | Where-Object { Get-Field $_ 'model' } | ForEach-Object model | Select-Object -Last 1
 $standard = $model -match '^claude-(?:[a-z]+-)?(?<major>\d+)(?:-(?<minor>\d)(?!\d))?' -and
     ([int] $Matches['major'] -lt 4 -or ([int] $Matches['major'] -eq 4 -and [int] ($Matches['minor'] ?? 0) -lt 7))
 $MaxEdge, $MaxImageTokens = if ($standard) { 1568, 1568 } else { 2576, 4784 }

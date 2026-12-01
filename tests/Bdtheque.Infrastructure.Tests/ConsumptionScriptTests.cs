@@ -329,6 +329,23 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Summary_KeepsTheModelOfTheSession_InTheReportsAfterTheFirst()
+    {
+        // The model comes with the start of the session, which the first report covers: a session that publishes a
+        // report per task still knows its model, and the tier of its images, in the next ones.
+        await RecordAsync("SessionStart", source: "startup", model: "claude-haiku-4-5");
+        var first = await SubmitAsync(await JudgementAsync(Judgement));
+        Assert.True(first.Succeeded, first.Output);
+        await RecordAsync("Read", Path.Combine(Root, "capture.png"), 10, images: [(1920, 1080)]);
+
+        var next = await SummaryAsync();
+
+        Assert.True(next.Succeeded, next.Output);
+        Assert.Contains("Modèle : claude-haiku-4-5", next.Output);
+        Assert.Contains($"| Découvert | Images | 1 | {52 * 30 + 4} | 0 |", next.Output);
+    }
+
+    [Fact]
     public async Task Summary_ListsTheLongestCalls_AndTheTimeTheRecordsCover()
     {
         await RecordAsync("PowerShell", "dotnet test", 5, durationMs: 125_000);
