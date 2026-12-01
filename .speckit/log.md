@@ -2,6 +2,7 @@
 
 ## 2026-12-01
 
+* **Choix** : PostgreSQL 19 en production et dans les tests, prise en charge par Npgsql 10 établie par les tests du dépôt, version du serveur non déclarée au fournisseur ([Version de PostgreSQL](choix-implementation/deploiement/version-de-postgresql.md)) ; mentions de la version 18 retirées de [Collation des colonnes texte](choix-implementation/persistance/collation-des-colonnes-texte.md) et de [Documentation technique : mise en œuvre](choix-implementation/documentation-technique.md) (#727, ticket #724).
 * **Décision de l'utilisateur** : les recherches de l'en-tête, de l'administration comme de la consultation, n'ont aucun rappel de ce sur quoi porte leur recherche ([Contenu](visuel/liste-albums/contenu.md)) (#726).
 * **Choix** : consigne de la recherche de l'autre fiche du dialogue de fusion écrite une fois par type ([Frontend : listes de l'administration](choix-implementation/socle/frontend/listes-de-l-administration.md)) (#726).
 * **Exigence de l'utilisateur** : nouveau grand principe du projet, *secure by design* ([Qualité du code](gestion-projet/gouvernance/qualite-du-code.md)) (#722).
