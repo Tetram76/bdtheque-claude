@@ -181,8 +181,14 @@ function Get-WordCategory([string] $word, [string] $folder) {
     $wildcard = $word.IndexOfAny([char[]] '*?') -ge 0
     $candidates = if ([IO.Path]::IsPathRooted($word)) { @($word) }
     else { @((Join-Path $folder $word), (Join-Path $rootPath $word), (Join-Path $rootPath ".speckit/$word")) }
-    $path = $candidates | Where-Object { $wildcard -or (Test-Path -LiteralPath $_) } | Select-Object -First 1
-    $relative = if ($path) { Get-RelativePath ($path -replace '[*?]', 'x') }
+    # Each candidate brought back to the repository first, a worktree removed since included, then looked for in the
+    # working copy: what the command read there is what the repository holds.
+    $path = $null; $relative = $null
+    foreach ($candidate in $candidates) {
+        $inRepository = Get-RelativePath ($candidate -replace '[*?]', 'x')
+        $located = if ($inRepository) { Join-Path $rootPath $inRepository } else { $candidate }
+        if ($wildcard -or (Test-Path -LiteralPath $located)) { $path = $located; $relative = $inRepository; break }
+    }
     if ($null -eq $relative -or $relative -notmatch '^\.speckit(/|$)') {
         if ($path -or ($word -match '[/\\]|\.\w+$' -and $word -notmatch '\.speckit')) { return 'outside' }
         return $null

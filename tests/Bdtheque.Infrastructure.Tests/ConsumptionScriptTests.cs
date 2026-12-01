@@ -221,7 +221,8 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
     [Fact]
     public async Task Summary_ClassifiesACommandThatOnlyReadsTheSpeckit_AsTheReadingOfItsFiles()
     {
-        await RecordAsync("PowerShell", "cat .speckit/index.md", 25);
+        // A worktree, removed before the report, held the same .speckit.
+        await RecordAsync("PowerShell", $"cat {Path.Combine(Root, ".claude", "worktrees", "gone", ".speckit", "index.md")}", 25);
         await RecordAsync("Bash", $"cd {Path.Combine(Root, ".speckit")} && cat gestion/chantier.md", 50);
         await RecordAsync("PowerShell", "Get-Content .speckit/gestion/socle.md, .speckit/gestion/chantier.md", 75);
         await RecordAsync("Bash", "for f in .speckit/index.md .speckit/*/index.md; do echo \"$f\"; cat \"$f\"; done", 100);
