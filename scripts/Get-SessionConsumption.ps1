@@ -164,17 +164,19 @@ function Get-CommandFolder([string] $command) {
     [IO.Path]::IsPathRooted($Matches['dir']) ? $Matches['dir'] : (Join-Path $rootPath $Matches['dir'])
 }
 
-# The words of a command that may name a file: its redirections and its change of folder are no reading, and options,
-# variables and words that are no path (a line range of sed, a pattern) say nothing of the files.
+# The words of a command that may name a file: its redirections and its change of folder are no reading, and options
+# and variables say nothing of the files.
 function Get-PathWords([string] $command) {
     $words = [regex]::Replace([regex]::Replace($command, $Redirection, ' '), $ChangeDirectory, ' ')
     [regex]::Matches($words, '[^\s''"|;&(),<>{}]+') | ForEach-Object Value |
-        Where-Object { -not $_.StartsWith('-') -and -not $_.Contains('$') -and $_ -match '[/\\]|\.\w+$' }
+        Where-Object { -not $_.StartsWith('-') -and -not $_.Contains('$') }
 }
 
 # What a word of a command names, from the folder of the command, the repository or the .speckit: 'outside' for a file
-# found outside of the .speckit, or for a file that is not found and is no .speckit one; the category of a .speckit file,
-# '' for a folder of it or a wildcard other than the map; $null for a .speckit file that is not found.
+# found outside of the .speckit, whatever its name (a Dockerfile has no extension), or for a path that is not found and
+# is no .speckit one; the category of a .speckit file, '' for a folder of it or a wildcard other than the map; $null
+# for a word that names nothing found and is no path (a program, a line range of sed, a pattern), or for a .speckit
+# file that is not found.
 function Get-WordCategory([string] $word, [string] $folder) {
     $wildcard = $word.IndexOfAny([char[]] '*?') -ge 0
     $candidates = if ([IO.Path]::IsPathRooted($word)) { @($word) }
@@ -182,7 +184,7 @@ function Get-WordCategory([string] $word, [string] $folder) {
     $path = $candidates | Where-Object { $wildcard -or (Test-Path -LiteralPath $_) } | Select-Object -First 1
     $relative = if ($path) { Get-RelativePath ($path -replace '[*?]', 'x') }
     if ($null -eq $relative -or $relative -notmatch '^\.speckit(/|$)') {
-        if ($path -or $word -notmatch '\.speckit') { return 'outside' }
+        if ($path -or ($word -match '[/\\]|\.\w+$' -and $word -notmatch '\.speckit')) { return 'outside' }
         return $null
     }
     if ($relative -match '(^|/)index\.md$') { return 'Carte du .speckit' }
