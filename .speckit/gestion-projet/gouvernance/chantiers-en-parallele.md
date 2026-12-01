@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Chantiers en parallèle'
 description: 'Lot de chantiers menés en parallèle, chacun dans sa session : orchestrateur, nombre et choix des chantiers, harnais, brief, messages et surveillances des sessions, ressources ; à lire pour lancer un lot ou l''un de ses chantiers.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T10:10:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T19:01:50Z }
 ---
 
 # Chantiers en parallèle
@@ -59,6 +59,7 @@ Ce qui suit vaut pour toute session que lance l'orchestrateur, celle des harnais
   - une réponse dont il a besoin est attendue pendant un délai borné ([Règles de travail de l'agent](regles-de-travail-de-l-agent.md), durée d'une commande) ; à son expiration, il vérifie l'état réel (dépôt, Pull Request, ticket, transcription de la session destinataire), puis se passe de la réponse s'il le peut, ou renvoie le message s'il reste nécessaire ;
   - **Destinataire qui ne peut plus lire** (exigence de l'utilisateur) : avant d'attendre la réponse à un message, ou de le renvoyer, l'expéditeur vérifie l'état de la session destinataire. Une session archivée ou supprimée ne lit plus aucun message et n'y répond jamais : elle n'a aucune chance d'en accuser réception ni d'y répondre. L'expéditeur ne l'attend donc pas et ne lui renvoie rien : il vérifie l'état réel (dépôt, Pull Request, ticket) et se passe de la réponse, ou s'adresse à qui peut répondre (l'orchestrateur, l'utilisateur).
   - **Messages reçus pris en compte, primordial** (exigence de l'utilisateur) : il est **primordial** que les sessions, l'orchestrateur compris, prennent en compte les messages qu'elles reçoivent, et leur apportent une réponse dans les plus brefs délais si nécessaire : un message reçu est lu le plus vite possible, et, s'il demande une réponse, il y est répondu aussi vite que possible.
+    - **Pauses pendant les tâches longues** (exigence de l'utilisateur) : prendre en compte les messages reçus implique de faire des pauses pendant les tâches longues. Un tour qui enchaîne plusieurs tâches longues peut dépasser le délai de lecture imparti à un message, qui est alors perdu (ci-dessus) : une session n'enchaîne donc pas plusieurs tâches longues dans un même tour sans pause qui lui permette de lire les messages reçus.
 - **Surveillances à la charge de la session** (exigence de l'utilisateur) : les surveillances d'un chantier (CI, revue Codex, analyse SonarQube Cloud…) sont à la charge de sa session ; personne ne les fait pour elle, ni l'orchestrateur, ni l'utilisateur. Chacune est **bornée dans le temps** ([Règles de travail de l'agent](regles-de-travail-de-l-agent.md), durée d'une commande) : à l'expiration de son délai maximal, la session relit elle-même l'état réel (checks, commentaires, réactions), au lieu de se fier au silence du script qui surveille. Un script de surveillance mal écrit peut ne rien détecter sans s'apercevoir qu'il est mal écrit.
 
 ## Choix des chantiers
