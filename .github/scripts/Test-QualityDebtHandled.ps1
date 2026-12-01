@@ -7,8 +7,9 @@
 .DESCRIPTION
     A chantier fixes the debt along the way of the files it changes anyway (gestion-projet/depot/dette-qualite-au-fil-de-l-eau.md).
     Run by .github/workflows/quality-debt.yml on every pull request, whatever environment its session works in, this
-    check lists the entries along the way on its changed files, a moved file counting at its former path, where the
-    audit saw its entries, as at its new one; each must be handled in its description, between the markers
+    check lists the entries along the way on its changed files, overdue or not, a moved file counting at its former path,
+    where the audit saw its entries, as at its new one; a deferred entry, set aside explicitly with the ticket that carries
+    its correction, is that ticket's to fix, not theirs. Each must be handled in its description, between the markers
     <!-- quality-debt --> and <!-- end-quality-debt -->, by a line "fixed <entry>", "rejected <entry>" or
     "deferred #<ticket> <entry>". The check fails on any entry left out, and writes the lines to add.
 

@@ -8,9 +8,11 @@ name: Quality audit
 # up, once. It is no required check and blocks nothing. The issue lists the points to fix only, by urgency, each once:
 # critical (what makes a condition of the quality gate fail, a problem of a blocker or high severity), priority
 # (every other problem of SonarQube Cloud), and the rest, style and mutants, fixed along the way even when new, which
-# never fail the run; the first run sets the reference, nothing new. The agent treats the critical then priority entries at a
-# resumption of work, once per run at most, and records the date of that processing in the issue body: rewriting
-# the whole body here removes it, which makes the next treatment due (gestion-projet/revue-tickets/issues.md).
+# never fail the run; the first run sets the reference, nothing new. An entry along the way that no chantier fixed within
+# a month of the day this audit first saw it is overdue, unless deferred explicitly to a ticket. The agent treats the
+# critical, priority then overdue entries at a resumption of work, once per run at most, the overdue ones in a session
+# dedicated to them, and records the date of that processing in the issue body: rewriting the whole body here removes
+# it, which makes the next treatment due (gestion-projet/revue-tickets/issues.md).
 on:
   schedule:
     - cron: "23 4 * * 1"
@@ -203,16 +205,24 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
+      # The script that sorts the debt along the way, alone.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
       - name: Download the findings
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: findings-*
           merge-multiple: true
 
-      # The issue body holds the debt in three lists by urgency, each between its markers, every entry in one of them only;
+      # The issue body holds the debt in lists by urgency, each between its markers, every entry in one of them only;
       # an entry missing from all is new. Critical: the critical entries of SonarQube Cloud, whatever their age.
       # Priority: every other problem of SonarQube Cloud, fixed before it makes a rating fall. The rest, style and mutants,
-      # is fixed along the way, even when new.
+      # is fixed along the way, even when new; each of its lines starts with the date this audit first saw its entry, so
+      # that an entry no chantier fixed within a month is overdue, treated in a session dedicated to it, and a deferred
+      # one goes on with its ticket, set aside explicitly (Format-DebtAlongTheWay.ps1).
       - name: Update the known entries
         run: |
           export LC_ALL=C
@@ -229,19 +239,26 @@ jobs:
             gh issue view "$issue" --json body -q .body | tr -d '\r' > previous.md
             # A single sed each, which succeeds whether or not the list is empty (a filtering grep would fail on an
             # empty one under pipefail).
-            # The known entries are those of the three lists.
+            # The known entries are those of every list, a line along the way without its date and ticket.
             sed -n '/^<!-- critical -->$/,/^<!-- end-critical -->$/{/^<!--/d;/^```/d;p}
                     /^<!-- to-treat -->$/,/^<!-- end-to-treat -->$/{/^<!--/d;/^```/d;p}
-                    /^<!-- list -->$/,/^<!-- end -->$/{/^<!--/d;/^```/d;p}' previous.md | sort -u > known.txt
+                    /^<!-- overdue -->$/,/^<!-- end-overdue -->$/{/^<!--/d;/^```/d;p}
+                    /^<!-- list -->$/,/^<!-- end -->$/{/^<!--/d;/^```/d;p}
+                    /^<!-- deferred -->$/,/^<!-- end-deferred -->$/{/^<!--/d;/^```/d;p}' previous.md \
+              | sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2} (#[0-9]+ )?//' | sort -u > known.txt
             comm -23 current.txt known.txt > new.txt
+            previous=(-Previous previous.md)
           else
             # The first run sets the reference: the existing debt, nothing new.
             : > new.txt
+            previous=()
           fi
           # Critical, then every other problem of SonarQube Cloud as priority, then the rest (style, mutants), even new.
           sort -u critical-sonar.txt | comm -12 - current.txt > critical.txt
           { grep -E '^(sonar|hotspot) ' current.txt || true; } | comm -23 - critical.txt > to-treat.txt
           sort -u critical.txt to-treat.txt | comm -23 current.txt - > debt.txt
+          # Overdue, along the way, deferred: by the date each entry was first seen and the ticket of a deferred one.
+          pwsh -NoProfile ./.github/scripts/Format-DebtAlongTheWay.ps1 -Debt debt.txt "${previous[@]}" -Output along-the-way.md
           {
             echo "Dette qualité du code de \`main\`, tenue à jour chaque semaine par le contrôle qualité (\`.github/workflows/quality-audit.yml\`, \`gestion-projet/depot/controle-qualite-hebdomadaire.md\`) : problèmes de SonarQube Cloud (\`sonar\`, \`hotspot\`, \`gate\` pour une condition de la porte de qualité qu'aucun problème ne désigne), écarts aux règles de style (\`style\`), mutants survivants (\`mutant\`)."
             echo
@@ -267,15 +284,7 @@ jobs:
             echo '```'
             echo "<!-- end-to-treat -->"
             echo
-            echo "## Au fil de l'eau"
-            echo
-            echo "Écarts de style et mutants survivants, même nouveaux : corrigés quand un chantier modifie de toute façon le fichier concerné."
-            echo
-            echo "<!-- list -->"
-            echo '```text'
-            cat debt.txt
-            echo '```'
-            echo "<!-- end -->"
+            cat along-the-way.md
           } > body.md
           if [ -z "$issue" ]; then
             # Only the initial title: the user may change it, the issue being found by its labels alone. The type of

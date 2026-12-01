@@ -68,9 +68,9 @@ Il en va de même de tout ce que demande l'environnement de l'agent (consignes d
 
 ## Dette qualité au fil de l'eau
 
-Les écarts de style et les mutants survivants que relève le contrôle qualité hebdomadaire ne sont corrigés que par les chantiers qui modifient leurs fichiers. Les règles sont celles de [Dette qualité au fil de l'eau des fichiers modifiés](.speckit/gestion-projet/depot/dette-qualite-au-fil-de-l-eau.md) (socle), et valent pour tout agent, quel que soit l'environnement de sa session :
+Les écarts de style et les mutants survivants que relève le contrôle qualité hebdomadaire sont corrigés par les chantiers qui modifient leurs fichiers ; passé un mois, par une session dédiée. Les règles sont celles de [Dette qualité au fil de l'eau des fichiers modifiés](.speckit/gestion-projet/depot/dette-qualite-au-fil-de-l-eau.md) (socle), et valent pour tout agent, quel que soit l'environnement de sa session :
 
-- **Lecture** : dès que les fichiers que modifie le chantier sont connus, la section « Au fil de l'eau » du ticket de suivi du harnais qualité (étiquettes `quality-audit` et `harness`) est lue ; chaque entrée qui porte sur l'un d'eux est traitée dans la même Pull Request.
+- **Lecture** : dès que les fichiers que modifie le chantier sont connus, les sections « Hors délai » et « Au fil de l'eau » du ticket de suivi du harnais qualité (étiquettes `quality-audit` et `harness`) sont lues ; chaque entrée qui porte sur l'un d'eux est traitée dans la même Pull Request. Une entrée de la section « Reportées », écartée explicitement avec son ticket, ne l'est pas.
 - **Description** : la description de la Pull Request dit le traitement de chacune (`fixed`, `rejected` ou `deferred #<ticket>`), entre les marqueurs `<!-- quality-debt -->` et `<!-- end-quality-debt -->` ; le check requis `Quality debt along the way` échoue tant qu'il en manque une, et donne les lignes à ajouter.
 - **Retrait** : à la fusion, le CI retire lui-même du ticket de suivi les entrées corrigées ou rejetées.
 
