@@ -8,7 +8,7 @@ applies_to:
   - 'scripts/Submit-SessionConsumption.ps1'
   - 'scripts/ConsumptionJudgement.psm1'
   - '.github/workflows/consumption-report.yml'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T19:31:30Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T19:46:43Z }
 ---
 
 # Relevé de consommation d'une session
@@ -35,7 +35,7 @@ Produite par `scripts/Get-SessionConsumption.ps1`, d'après ce que le hook du d�
 Un fichier est rangé d'après ce qu'il est dans le dépôt, quelle que soit la façon dont la session l'a lu, pour que la part imposée soit mesurée telle qu'elle est :
 
 - un fichier lu dans un worktree du dépôt (`.claude/worktrees/<nom>/`), le plus souvent supprimé avant le relevé, est le fichier du dépôt dont il est la copie ;
-- une commande qui ne fait que lire des fichiers du `.speckit/` (`cat`, `Get-Content`…) compte comme la lecture de ces fichiers (carte, socle, concepts, ou « lectures groupées » quand elle en mêle plusieurs), et la lecture d'une copie qu'elle en a faite (ex. dans le scratchpad), comme la leur ; une commande qui nomme aussi un fichier hors du `.speckit/` reste une commande ;
+- une commande qui ne fait que lire des fichiers du `.speckit/` (`cat`, `Get-Content`…) compte comme la lecture de ces fichiers (carte, socle, concepts, ou « lectures groupées » quand elle en mêle plusieurs), et la lecture d'une copie qu'elle en a faite (ex. dans le scratchpad), comme la leur, même dans un relevé suivant de la session ; une commande qui nomme aussi un fichier hors du `.speckit/`, reste une commande ;
 - une image, que le modèle lit par carrés de 28 pixels, quelle que soit la taille de son fichier, après l'avoir réduite à la limite du palier de son modèle (documentation de Claude, *Vision* et *Vision coordinates*), est comptée d'après ses dimensions, dans une catégorie à part, et non d'après les octets de ses données, qui la surestiment de plusieurs dizaines de fois.
 
 Pour chaque catégorie, la partie chiffrée donne les tokens estimés et ces tokens multipliés par les requêtes au modèle qui ont suivi le résultat tant qu'il est resté dans le contexte, chaque requête relisant tout le contexte ; le tour encore en cours au moment du relevé compte jusqu'où il est allé. Elle donne le modèle de la session et la durée que couvrent ses enregistrements, et relève aussi les résultats les plus lourds, avec l'outil de chacun (l'outil tient lieu de cible à un appel qui n'en a pas), les appels les plus longs, les appels en échec, les relectures d'un fichier que la session n'a pas modifié entre-temps, comptées sur les seules lignes déjà lues (lire la suite d'une sortie coupée n'est pas une relecture), pour chaque sous-agent, les tokens de sa dernière requête et ses appels d'outils (aucun hook ne reçoit le total de ses tokens, que la documentation de Claude Code réserve à sa télémétrie) et, au premier relevé de la session, les fichiers d'instructions chargés à son démarrage. Ce que Claude Code ne donne à aucun script n'y est pas mesuré : l'invite système, les définitions des outils, la liste des skills, le contexte ajouté par les hooks. La session le signale dans son jugement quand elle l'a vu peser (ex. le contexte d'un plugin interdit, injecté par le hook de démarrage de ce plugin).

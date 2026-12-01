@@ -239,6 +239,23 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Summary_ClassifiesTheReadOfACopyOfTheSpeckit_InTheReportsAfterTheCopy()
+    {
+        // Where a copy comes from belongs to the session, as its model: a copy made before a report and read after it
+        // is still a copy of the .speckit.
+        var copy = Path.Combine(Scratchpad, "socle.txt");
+        await RecordAsync("PowerShell", $"Get-Content .speckit/gestion/socle.md > {copy}", 0);
+        var first = await SubmitAsync(await JudgementAsync(Judgement));
+        Assert.True(first.Succeeded, first.Output);
+        await RecordAsync("Read", copy, 100);
+
+        var next = await SummaryAsync();
+
+        Assert.True(next.Succeeded, next.Output);
+        Assert.Contains("| Imposé | Socle du .speckit | 1 | 40 | 0 |", next.Output);
+    }
+
+    [Fact]
     public async Task Summary_ClassifiesTheReadOfACopyOfTheSpeckit_AsTheReadingOfTheCopiedFiles()
     {
         var copy = Path.Combine(Scratchpad, "socle.txt");

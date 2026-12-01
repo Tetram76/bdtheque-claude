@@ -267,9 +267,9 @@ $parsed = @{}
 foreach ($file in $files) { $parsed[$file.Name] = Get-Content $file.FullName -Raw | ConvertFrom-Json }
 $records = @($files | Where-Object { -not $reported.Contains($_.Name) -and (-not $restricted -or $_.Name -in $RecordFiles) } |
         ForEach-Object { $parsed[$_.Name] } | Sort-Object { $_.at })
-# The starts of the session, whichever report covered them: the model is the session's, not the report's, and only the
-# start of the session gives it.
-$starts = @($parsed.Values | Where-Object { $_.event -eq 'SessionStart' } | Sort-Object { $_.at })
+# The whole history of the session, whichever report covered each record: what belongs to the session and not to a
+# report, its model and where its copies of the .speckit come from, is read there; what the report counts is not.
+$history = @($parsed.Values | Sort-Object { $_.at })
 
 # Requests to the model that read a result again: every request sends the whole context. A request follows each batch
 # of tool calls (PostToolBatch, "before the next model call") and starts each turn (UserPromptSubmit), according to the
@@ -298,15 +298,16 @@ foreach ($record in $records | Where-Object { Get-Field $_ 'toolUseId' }) {
         $record | Add-Member -Force images @(Get-Field $result 'images')
     }
 }
-# The commands that copy the .speckit somewhere, before the reads of the copies they made.
-foreach ($record in $records | Where-Object { (Get-Field $_ 'tool') -in 'Bash', 'PowerShell' -and -not (Get-Field $_ 'agentId') }) {
+# The commands that copy the .speckit somewhere, before the reads of the copies they made, a previous report included.
+foreach ($record in $history | Where-Object { (Get-Field $_ 'tool') -in 'Bash', 'PowerShell' -and -not (Get-Field $_ 'agentId') }) {
     if ($category = Get-SpeckitCommandCategory ([string] $record.target)) { Register-Copies $record.target $category }
 }
 
 # The model of the session, which the start of the session gives, and the limits of an image it reads: an image larger
 # than the long edge or the visual tokens of its tier is resized, its aspect kept (documentation of Claude, Vision and
 # Vision coordinates). Claude 4.7 and later models are in the high resolution tier, all others in the standard one.
-$model = $starts | Where-Object { Get-Field $_ 'model' } | ForEach-Object model | Select-Object -Last 1
+$model = $history | Where-Object { $_.event -eq 'SessionStart' -and (Get-Field $_ 'model') } | ForEach-Object model |
+    Select-Object -Last 1
 $standard = $model -match '^claude-(?:[a-z]+-)?(?<major>\d+)(?:-(?<minor>\d)(?!\d))?' -and
     ([int] $Matches['major'] -lt 4 -or ([int] $Matches['major'] -eq 4 -and [int] ($Matches['minor'] ?? 0) -lt 7))
 $MaxEdge, $MaxImageTokens = if ($standard) { 1568, 1568 } else { 2576, 4784 }
