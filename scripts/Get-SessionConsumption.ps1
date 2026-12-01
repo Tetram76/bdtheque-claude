@@ -172,6 +172,21 @@ function Get-PathWords([string] $command) {
         Where-Object { -not $_.StartsWith('-') -and -not $_.Contains('$') }
 }
 
+# The file a word of a command names, looked for from the folder of the command, the repository, then the .speckit: its
+# path and its path in the repository ($null outside of it), or nothing. Each candidate is brought back to the
+# repository first, a worktree removed since included, then looked for in the working copy: what the command read
+# there is what the repository holds.
+function Find-WordFile([string] $word, [string] $folder, [bool] $wildcard) {
+    $candidates = if ([IO.Path]::IsPathRooted($word)) { @($word) }
+    else { @((Join-Path $folder $word), (Join-Path $rootPath $word), (Join-Path $rootPath ".speckit/$word")) }
+    foreach ($candidate in $candidates) {
+        $inRepository = Get-RelativePath ($candidate -replace '[*?]', 'x')
+        $located = if ($inRepository) { Join-Path $rootPath $inRepository } else { $candidate }
+        if ($wildcard -or (Test-Path -LiteralPath $located)) { return $located, $inRepository }
+    }
+    return $null, $null
+}
+
 # What a word of a command names, from the folder of the command, the repository or the .speckit: 'outside' for a file
 # found outside of the .speckit, whatever its name (a Dockerfile has no extension), or for a path that is not found and
 # is no .speckit one; the category of a .speckit file, '' for a folder of it or a wildcard other than the map; $null
@@ -179,16 +194,7 @@ function Get-PathWords([string] $command) {
 # file that is not found.
 function Get-WordCategory([string] $word, [string] $folder) {
     $wildcard = $word.IndexOfAny([char[]] '*?') -ge 0
-    $candidates = if ([IO.Path]::IsPathRooted($word)) { @($word) }
-    else { @((Join-Path $folder $word), (Join-Path $rootPath $word), (Join-Path $rootPath ".speckit/$word")) }
-    # Each candidate brought back to the repository first, a worktree removed since included, then looked for in the
-    # working copy: what the command read there is what the repository holds.
-    $path = $null; $relative = $null
-    foreach ($candidate in $candidates) {
-        $inRepository = Get-RelativePath ($candidate -replace '[*?]', 'x')
-        $located = if ($inRepository) { Join-Path $rootPath $inRepository } else { $candidate }
-        if ($wildcard -or (Test-Path -LiteralPath $located)) { $path = $located; $relative = $inRepository; break }
-    }
+    $path, $relative = Find-WordFile $word $folder $wildcard
     if ($null -eq $relative -or $relative -notmatch '^\.speckit(/|$)') {
         if ($path -or ($word -match '[/\\]|\.\w+$' -and $word -notmatch '\.speckit')) { return 'outside' }
         return $null
