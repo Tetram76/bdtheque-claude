@@ -335,6 +335,29 @@ public sealed class PresentationTests : BunitContext
         Assert.Equal("Dargaud [1978] - ISBN\u00A0978-2-205-01234-5", text.TextContent());
     }
 
+    // Every ISBN of a text, wherever it is and however many labels the text cites (the two editions of a merge), the text
+    // unchanged (#710).
+    [Fact]
+    public void LabelText_KeepsEachIsbnOfAText_InABlockOfItsOwn()
+    {
+        const string text = "«\u00A0Dupuis - ISBN\u00A02-8001-1234-5\u00A0» et «\u00A0Dupuis - ISBN\u00A0978-2-8001-1234-5\u00A0»";
+
+        var label = Render<LabelText>(parameters => parameters.Add(p => p.Text, text));
+
+        Assert.Equal(["ISBN\u00A02-8001-1234-5", "ISBN\u00A0978-2-8001-1234-5"], label.FindAll(".label-isbn").Select(isbn => isbn.TextContent));
+        Assert.Equal(text, label.TextContent());
+    }
+
+    // A tag may present the label of an edition (the record a filter of the change log is set on): its ISBN stays in a block.
+    [Fact]
+    public void Tag_KeepsTheIsbnOfItsText_InABlock()
+    {
+        var tag = Render<Tag>(parameters => parameters.Add(p => p.Text, "Fiche : Édition Dupuis - ISBN\u00A0978-2-8001-1234-5").Add(p => p.RemoveHref, "/admin/change-log"));
+
+        Assert.Equal("ISBN\u00A0978-2-8001-1234-5", tag.Find(".tag-text .label-isbn").TextContent);
+        Assert.Equal("Fiche : Édition Dupuis - ISBN\u00A0978-2-8001-1234-5", tag.Find(".tag-text").TextContent);
+    }
+
     [Fact]
     public void LabelText_WithoutIsbn_IsTheTextAlone()
     {

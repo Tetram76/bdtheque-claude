@@ -44,11 +44,11 @@ else
                Problem="@MergeProblem">
         <BarOptions><MergeShowAll @bind-All="_all" /></BarOptions>
         <ChildContent>
-            <MergeView Reduced="!_all">
-                @foreach (var (block, index) in Blocks.Select((block, index) => (block, index)))
+            <MergeView Reduced="!_all" First="Head(Preview.First)" Second="Head(Preview.Second)">
+                @foreach (var block in Blocks)
                 {
-                    <MergeData @key="block.Key" Title="@L[$"Block.{block.Key}"]" Kicker="@L[$"Kicker.{block.Key}"]" First="Head(Preview.First, index == FirstShown)"
-                               Second="Head(Preview.Second, index == FirstShown)" Result="@(block.Key == EditionBlock ? Result : null)">
+                    <MergeData @key="block.Key" Title="@L[$"Block.{block.Key}"]" Kicker="@L[$"Kicker.{block.Key}"]"
+                               Result="@(block.Key == EditionBlock ? Result : null)">
                         @foreach (var row in block.Rows)
                         {
                             <MergeChoice @key="row.Key" Id="@($"merge-{row.Key}")" Label="@row.Label" FirstRecord="@FirstName"
@@ -68,15 +68,8 @@ else
     {
         <Dialog Id="merge-confirmation" Title="@L["Confirm.Title"]" Tone="DialogTone.Merge" OnClose="() => _confirming = false">
             <ChildContent>
-                <p>@Merge.Definitive</p>
-                <ul class="merge-impact">
-                    <li>@Merge.OneRecord(KeptLabel)</li>
-                    @if (Merge.Linked(Outcome.Links) is { } linked)
-                    {
-                        <li>@L["Confirm.Linked", Citation.Of(KeptLabel), linked]</li>
-                    }
-                </ul>
-                <MergeRemovals Lines="Removals" />
+                <MergeConfirmation Kept="@KeptLabel" Links="Outcome.Links" Linked="@((kept, linked) => L["Confirm.Linked", kept, linked].Value)"
+                                   Removals="Removals" />
             </ChildContent>
             <Actions>
                 <Button Variant="ButtonVariant.Delete" Label="@Merge.ConfirmLabel" OnClick="MergeAsync" Disabled="_merging" />
@@ -179,9 +172,6 @@ else
         ("Copy", key => key is AcquisitionKey or ConditionKey or SecondHandKey or DedicatedKey or ReferenceKey or NotesKey),
         ("Visuals", key => key.StartsWith(VisualKind + "-", StringComparison.Ordinal)),
     ];
-
-    // The block whose heads carry the detail of the two records: the first one presented (visuel/fusion/fusion-de-deux-fiches.md).
-    private int FirstShown => _all ? 0 : Math.Max(0, Blocks.ToList().FindIndex(b => b.Rows.Any(r => MergeView.HasChoice(r.First, r.Second, same: r.Same))));
 
     private IEnumerable<(string Key, List<Row> Rows)> Blocks
     {
@@ -333,12 +323,8 @@ else
     // What the data chosen make of the edition, as its entry form says it: its label; nothing of a part left to choose.
     private RenderFragment? Result => !KeptLabelChosen ? null : @<span>@L["Result.Label"] : <strong><LabelText Text="@KeptLabel" /></strong></span>;
 
-    /// <summary>
-    /// The head of a record above a block: its detail above the first block only, the blocks after it naming the record only; an
-    /// edition targeted by an intent says it is the intent.
-    /// </summary>
-    private MergeRecordHead Head(EditionMergeRecord record, bool detailed) =>
-        new(LabelOf(record), detailed && record.IsTargeted ? L["Head.Targeted"].Value : null, detailed ? record.ModifiedAt : null);
+    // An edition targeted by an intent says it is the intent.
+    private MergeRecordHead Head(EditionMergeRecord record) => new(LabelOf(record), record.IsTargeted ? L["Head.Targeted"].Value : null, record.ModifiedAt);
 
     private string Count(MergeLinkCount link) => L[$"Links.{link.Kind}.{(link.Total == 1 ? "One" : "Other")}", link.Total].Value;
 

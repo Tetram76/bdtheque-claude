@@ -41,7 +41,9 @@ public sealed class SeriesMergeEndpointsTests(ApiWebApplicationFactory factory) 
         Assert.Equal(
             [(seeded.Goscinny, ContractEnums.ContributionRole.Scenarist), (seeded.Uderzo, ContractEnums.ContributionRole.Illustrator)],
             preview.First.Contributions.Select(c => (c.Author.Id, c.Role)));
-        Assert.Equal([new MergeLinkCount(ContractEnums.EntityKind.Album, 3, 2, 1, 0)], preview.Links);
+        Assert.Equal(
+            [new MergeLinkCount(ContractEnums.EntityKind.Album, 3, 2, 1, 0), new MergeLinkCount(ContractEnums.EntityKind.SavedSearch, 0, 0, 0, 0)],
+            preview.Links);
     }
 
     [Fact]

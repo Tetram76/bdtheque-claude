@@ -59,6 +59,30 @@ public sealed class AdminUniverseMergeTests(MergeApplication application) : Brow
         Assert.Equal(("Clone wars", first.Id), (keptPair.Name, keptPair.ParentId));
     }
 
+    // A universe and its sub-universe of the same name, without description: the parent of the sub-universe cannot be kept, so
+    // that nothing is to choose but their homonymous sub-universes, whose block, the first presented, says the detail of the two
+    // universes above its pairs (visuel/fusion/fusion-de-deux-fiches.md, #707); once every data is presented, the block of their
+    // data says it.
+    [Theory, InEachTheme]
+    public async Task Merge_WithTheHomonymsAloneToChoose_SaysTheDetailOfBothUniversesAboveThePairs(string theme)
+    {
+        var first = await CreateAsync($"Star Wars {_marker}");
+        var second = await CreateAsync($"Star Wars {_marker}", first.Id);
+        await CreateAsync("Clone Wars", first.Id);
+        await CreateAsync("Clone wars", second.Id);
+        var page = await OpenAsync(theme, $"{AppPaths.AdminMergeUniverses}?universe={first.Id}&other={second.Id}");
+        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+
+        var pairs = page.Locator(".merge-group", new() { Has = page.GetByRole(AriaRole.Heading, new() { Name = "Sous-univers homonymes" }) });
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Ce que garde la fiche" })).ToBeHiddenAsync();
+        await Assertions.Expect(pairs.Locator(".merge-records-lead")).ToBeVisibleAsync();
+        await Assertions.Expect(pairs.Locator(".merge-records-detail").First).ToContainTextAsync("2 sous-univers · modifié le");
+
+        await page.GetByRole(AriaRole.Checkbox, new() { Name = "Tout afficher" }).CheckAsync();
+        await Assertions.Expect(pairs.Locator(".merge-records-lead")).ToBeHiddenAsync();
+        await Assertions.Expect(page.Locator(".merge-records-detail:visible")).ToHaveCountAsync(2);
+    }
+
     [Theory, InEachTheme]
     public async Task Merge_WithOneOfItsSubUniverses_PresentsItsParentAsImpossible_AndRetainsTheOther(string theme)
     {

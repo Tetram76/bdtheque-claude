@@ -14,6 +14,17 @@
     display: none;
 }
 
+/* The detail of the two records (what is attached to them, their last modification) in the heads of the first group presented
+   only (visuel/fusion/fusion-de-deux-fiches.md): every group after a group presented leaves it out, as the heads of the two
+   records at the top of a block of homonyms, which only say it when that block is the first presented. Every group is presented
+   in the full display; in the reduced one, only a group with a row to choose. */
+.merge-view:not([data-reduced]) ::deep .merge-group ~ .merge-group .merge-records-detail,
+.merge-view:not([data-reduced]) ::deep .merge-group ~ .merge-group .merge-records-lead,
+.merge-view[data-reduced] ::deep .merge-group:has(.merge-choice-options) ~ .merge-group .merge-records-detail,
+.merge-view[data-reduced] ::deep .merge-group:has(.merge-choice-options) ~ .merge-group .merge-records-lead {
+    display: none;
+}
+
 .merge-view-empty {
     display: none;
     margin: 0;

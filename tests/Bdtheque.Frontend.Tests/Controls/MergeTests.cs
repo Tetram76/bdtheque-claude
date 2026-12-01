@@ -12,9 +12,12 @@ namespace Bdtheque.Frontend.Tests.Controls;
 /// </summary>
 public sealed class MergeTests : BunitContext
 {
+    private static readonly DateTimeOffset Modified = new(2026, 4, 18, 10, 0, 0, TimeSpan.Zero);
+
     public MergeTests() =>
         Services.AddLogging().AddLocalization().AddSingleton<Bdtheque.Frontend.Formatting.IsbnFormatter>().AddSingleton<Bdtheque.Frontend.Formatting.RecordLabels>()
-            .AddSingleton<Bdtheque.Frontend.Formatting.Citation>();
+            .AddSingleton<Bdtheque.Frontend.Formatting.Citation>()
+            .AddScoped(_ => new Bdtheque.Frontend.Formatting.BrowserTimeZone { Name = "Europe/Paris" }).AddScoped<Bdtheque.Frontend.Formatting.DisplayFormatter>();
 
     private MergeTexts Texts => new(Services.GetRequiredService<IStringLocalizer<MergeTexts>>(), Services.GetRequiredService<Bdtheque.Frontend.Formatting.Citation>());
 
@@ -117,18 +120,143 @@ public sealed class MergeTests : BunitContext
         ]));
     }
 
-    // Another block of data to choose (the homonymous collections of two publishers) has its own title, its heads only naming the
-    // records, whose block of data has already said what is linked to them.
+    // The heads of the two merged records are given once, to the view: every block of their data presents them, their detail
+    // marked for the style of the view, which presents it in the first group presented only, a block apart of homonyms included
+    // (visuel/fusion/fusion-de-deux-fiches.md, #707).
     [Fact]
-    public void Data_OfAnotherBlock_HasItsOwnTitle_AndHeadsThatOnlyNameTheRecords()
+    public void Data_OfTheMergedRecords_HaveTheHeadsTheViewGives_TheirDetailForTheFirstGroupPresented()
+    {
+        var view = Render<MergeView>(parameters => parameters
+            .Add(p => p.First, new MergeRecordHead("Dupuis", "3 séries · 2 collections", Modified))
+            .Add(p => p.Second, new MergeRecordHead("Éditions Dupuis", null, Modified))
+            .AddChildContent<MergeData>()
+            .AddChildContent<MergeData>(data => data.Add(p => p.Title, "Collections homonymes").Add(p => p.Kicker, "Collections")));
+
+        var blocks = view.FindAll(".merge-data");
+        Assert.Equal(["Ce que garde la fiche", "Collections homonymes"], blocks.Select(b => b.QuerySelector("h2")!.TextContent.Trim()));
+        // The date in the culture of the request, which this test leaves as it is.
+        var date = Services.GetRequiredService<Bdtheque.Frontend.Formatting.DisplayFormatter>().LocalDate(Modified);
+        Assert.All(blocks, block => Assert.Equal(
+            [$"3 séries · 2 collections · modifié le {date}", $"modifié le {date}"],
+            block.QuerySelectorAll(".merge-records-detail").Select(d => d.TextContent.Trim())));
+    }
+
+    // A block whose rows sit under the heads of other records (the pairs of homonymous sub-universes) leads with the heads of the
+    // two merged records alone, which the style of the view presents when that block is the first group presented.
+    [Fact]
+    public void Data_InTheLead_PresentsTheHeadsOfTheMergedRecordsAlone()
+    {
+        var view = Render<MergeView>(parameters => parameters
+            .Add(p => p.First, new MergeRecordHead("Star Wars", "1 sous-univers", Modified)).Add(p => p.Second, new MergeRecordHead("Star wars", null, Modified))
+            .AddChildContent<MergeData>(data => data.Add(p => p.Framed, false).Add(p => p.Lead, true).AddChildContent("<p class=\"row\">ignored</p>")));
+
+        var lead = view.Find(".merge-records-lead");
+        Assert.Equal(["Star Wars", "Star wars"], lead.QuerySelectorAll(".merge-data-head strong").Select(h => h.TextContent));
+        Assert.Equal(2, lead.QuerySelectorAll(".merge-records-detail").Length);
+        Assert.Empty(view.FindAll(".row"));
+    }
+
+    // A pair of homonyms within a block has the heads of its own two records, their detail always, never that of the merged records.
+    [Fact]
+    public void Data_OfAPairOfHomonyms_HasTheHeadsOfItsOwnRecords()
     {
         var data = Render<MergeData>(parameters => parameters
-            .Add(p => p.Title, "Collections homonymes").Add(p => p.Kicker, "Collections")
-            .Add(p => p.First, new MergeRecordHead("Dupuis", null, null)).Add(p => p.Second, new MergeRecordHead("dupuis", null, null)));
+            .Add(p => p.Framed, false)
+            .Add(p => p.First, new MergeRecordHead("Clone Wars", null, Modified)).Add(p => p.Second, new MergeRecordHead("Clone wars", null, Modified)));
 
-        Assert.Equal("Collections homonymes", data.Find("h2").TextContent.Trim());
-        Assert.Equal(["Dupuis", "dupuis"], data.FindAll(".merge-data-head").Select(h => h.TextContent.Trim()));
-        Assert.Empty(data.FindAll(".merge-data-head-detail"));
+        Assert.Equal(["Clone Wars", "Clone wars"], data.FindAll(".merge-data-head strong").Select(h => h.TextContent));
+        Assert.Equal(2, data.FindAll(".merge-data-head-detail").Count);
+        Assert.Empty(data.FindAll(".merge-records-detail"));
+    }
+
+    // What is attached to a record, in its head, as its list says it; the saved searches designate the record, said with what
+    // passes to it only.
+    [Fact]
+    public void Head_SaysWhatIsAttachedToTheRecord_WithoutTheSavedSearches()
+    {
+        Assert.Equal(
+            new MergeRecordHead("SF", "12 séries · 1 album", Modified),
+            Texts.Head("SF", [(EntityKind.Series, 12), (EntityKind.Album, 1), (EntityKind.Universe, 0), (EntityKind.SavedSearch, 2)], Modified));
+        Assert.Equal(new MergeRecordHead("SF", null, Modified), Texts.Head("SF", [(EntityKind.SavedSearch, 2)], Modified));
+        Assert.Equal(
+            new MergeRecordHead("Gotlib", "crédité sur 2 séries", Modified), Texts.Head("Gotlib", [(EntityKind.Series, 2)], Modified, "crédité sur {0}"));
+        Assert.Equal(
+            [(EntityKind.Album, 2), (EntityKind.SavedSearch, 1)],
+            MergeTexts.Of([new MergeLinkCount(EntityKind.Album, 3, 1, 2, 0), new MergeLinkCount(EntityKind.SavedSearch, 1, 0, 1, 0)], MergeSide.Second));
+    }
+
+    // Every merge counts the saved searches that designated either record (#708), named here, last of what passes to the record.
+    [Fact]
+    public void Links_OfTheSavedSearches_AreNamedForEveryMerge()
+    {
+        var links = Render<MergeLinks>(parameters => parameters
+            .Add(p => p.Links, [new MergeLinkCount(EntityKind.Album, 2, 2, 0, 0), new MergeLinkCount(EntityKind.SavedSearch, 3, 3, 1, 1)])
+            .Add(p => p.FirstName, "Gotlib").Add(p => p.SecondName, "Marcel Gotlib")
+            .Add(p => p.Count, link => $"Crédité sur {link.Total} albums"));
+
+        Assert.Equal(
+            ["Crédité sur 2 albums les 2 de «\u00A0Gotlib\u00A0»",
+             "3 recherches enregistrées les 3 de «\u00A0Gotlib\u00A0» et celle de «\u00A0Marcel Gotlib\u00A0», dont 1 commune aux deux fiches"],
+            links.FindAll(".merge-links li").Select(line => line.TextContent.Trim()));
+    }
+
+    // The confirmation says what the record will be linked to, then the saved searches that will designate it, last in the order
+    // of the entity types, then what else the page says, then, apart, what the merge will delete.
+    [Fact]
+    public void Confirmation_SaysTheSavedSearchesThatWillDesignateTheRecord_AfterWhatItWillBeLinkedTo()
+    {
+        var confirmation = Render<MergeConfirmation>(parameters => parameters
+            .Add(p => p.Kept, "Gotlib")
+            .Add(p => p.Links, [new MergeLinkCount(EntityKind.Album, 26, 24, 3, 1), new MergeLinkCount(EntityKind.SavedSearch, 2, 1, 1, 0)])
+            .Add(p => p.Linked, (kept, linked) => $"{kept} sera crédité sur {linked}.")
+            .Add(p => p.Lines, ["Autre chose."]).Add(p => p.Removals, ["1 genre : «\u00A0Humour\u00A0», de «\u00A0B\u00A0»"]));
+
+        Assert.Equal("La fusion est définitive.", confirmation.Find("p").TextContent);
+        Assert.Equal(
+            [
+                "Les deux fiches n'en feront plus qu'une : «\u00A0Gotlib\u00A0».",
+                "«\u00A0Gotlib\u00A0» sera crédité sur les 26 albums des deux fiches.",
+                "Les 2 recherches enregistrées des deux fiches désigneront «\u00A0Gotlib\u00A0».",
+                "Autre chose.",
+            ],
+            confirmation.FindAll(".merge-impact li").Select(line => line.TextContent));
+        Assert.Equal(["1 genre : «\u00A0Humour\u00A0», de «\u00A0B\u00A0»"], confirmation.FindAll(".merge-removals li").Select(line => line.TextContent));
+    }
+
+    [Fact]
+    public void Designating_OneSavedSearch_OrNone()
+    {
+        Assert.Equal("La recherche enregistrée des deux fiches désignera «\u00A0SF\u00A0».",
+            Texts.Designating([new MergeLinkCount(EntityKind.SavedSearch, 1, 1, 1, 1)], "SF"));
+        Assert.Null(Texts.Designating([new MergeLinkCount(EntityKind.SavedSearch, 0, 0, 0, 0)], "SF"));
+        Assert.Null(Texts.Designating([new MergeLinkCount(EntityKind.Album, 2, 2, 0, 0)], "SF"));
+        // Not with what the record will be linked to.
+        Assert.Null(Texts.Linked([new MergeLinkCount(EntityKind.SavedSearch, 2, 2, 0, 0)]));
+    }
+
+    // Each ISBN of a label an option or a line of the merge cites is in a block that a line never breaks, however many labels a
+    // text cites (fonctionnel/presentation/libelle-d-une-edition.md, #710).
+    [Fact]
+    public void Texts_ThatCiteTheLabelOfAnEdition_KeepEachIsbnInABlock()
+    {
+        const string first = "Dupuis [1987] - ISBN\u00A02-8001-1234-5";
+        const string second = "Dupuis [1987] - ISBN\u00A0978-2-8001-1234-5";
+        var choice = Render<MergeChoice>(parameters => parameters
+            .Add(p => p.Id, "merge-isbn").Add(p => p.Label, "ISBN").Add(p => p.FirstRecord, first).Add(p => p.SecondRecord, second)
+            .Add(p => p.First, "ISBN\u00A02-8001-1234-5").Add(p => p.Second, "ISBN\u00A0978-2-8001-1234-5"));
+        var links = Render<MergeLinks>(parameters => parameters
+            .Add(p => p.Links, [new MergeLinkCount(EntityKind.PurchaseIntent, 2, 1, 1, 0)])
+            .Add(p => p.FirstName, first).Add(p => p.SecondName, second).Add(p => p.Count, link => $"{link.Total} intentions")
+            .Add(p => p.Withdrawn, [$"L'intention d'acquisition de l'édition «\u00A0{second}\u00A0» sera retirée."]));
+        var confirmation = Render<MergeConfirmation>(parameters => parameters
+            .Add(p => p.Kept, first).Add(p => p.Links, [new MergeLinkCount(EntityKind.PurchaseIntent, 1, 1, 0, 0)])
+            .Add(p => p.Linked, (kept, linked) => $"{kept} aura {linked}.").Add(p => p.Removals, [$"1 visuel : Couverture, de «\u00A0{second}\u00A0»"]));
+
+        Assert.Equal(4, choice.FindAll(".label-isbn").Count);
+        Assert.Equal(["ISBN\u00A02-8001-1234-5", "ISBN\u00A0978-2-8001-1234-5"], links.Find(".merge-links-detail").QuerySelectorAll(".label-isbn").Select(i => i.TextContent));
+        Assert.Single(links.Find(".merge-links-withdrawn").QuerySelectorAll(".label-isbn"));
+        Assert.Equal(2, confirmation.FindAll(".merge-impact .label-isbn").Count);
+        Assert.Single(confirmation.FindAll(".merge-removals .label-isbn"));
     }
 
     [Fact]
@@ -170,5 +298,6 @@ public sealed class MergeTests : BunitContext
     [InlineData(EntityKind.Edition)]
     [InlineData(EntityKind.PurchaseIntent)]
     [InlineData(EntityKind.Universe)]
+    [InlineData(EntityKind.SavedSearch)]
     public void Texts_NameEveryTypeAMergeLinks(EntityKind kind) => Assert.True(Texts.Names(kind));
 }

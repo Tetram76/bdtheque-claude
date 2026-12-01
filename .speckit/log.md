@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2026-12-01
+
+* **Choix** : fusion de deux fiches, en-tête des deux fiches donné une fois à la vue de la fusion, son détail présenté par son style dans le premier groupe présenté, bloc des homonymes compris, et recherches enregistrées comptées pour toute fusion par le mécanisme commun, dans ce qui passe à la fiche et dans la confirmation ([Fusion de deux fiches : mise en œuvre](choix-implementation/ecritures/fusion-des-fiches-mise-en-oeuvre.md)) ; chaque ISBN de tout texte qui peut citer un libellé, quel que soit le nombre de libellés cités, d'un seul bloc par un même composant, étiquettes comprises ([Frontend : présentation](choix-implementation/socle/frontend/presentation.md)) (#707, #708, #710, PR à venir).
+
 ## 2026-11-30
 
 * **Exigence de l'utilisateur** : un ticket créé par le contrôle de cohérence fonctionnelle est rattaché au jalon le plus récent des tickets à l'origine de l'écart, au jalon en cours si celui-ci est fermé, à aucun si aucun jalon n'est relevé ([Contrôle de cohérence fonctionnelle](gestion-projet/revue-tickets/controle-de-coherence-fonctionnelle.md), [Versions et releases](gestion-projet/depot/versions-et-releases.md)) ; dates `generated` de #705 corrigées (heure locale prise pour l'UTC) (#721).

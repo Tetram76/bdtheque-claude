@@ -35,8 +35,8 @@ else
                Problem="@MergeProblem">
         <BarOptions><MergeShowAll @bind-All="_all" /></BarOptions>
         <ChildContent>
-            <MergeView Reduced="!_all">
-                <MergeData First="Head(Preview.First)" Second="Head(Preview.Second)" Result="@Result">
+            <MergeView Reduced="!_all" First="Head(Preview.First, MergeSide.First)" Second="Head(Preview.Second, MergeSide.Second)">
+                <MergeData Result="@Result">
                     <MergeChoice Id="merge-name" Label="@L["Name"]" FirstRecord="@Preview.First.Name" SecondRecord="@Preview.Second.Name"
                                  First="@Preview.First.Name" Second="@Preview.Second.Name" @bind-Selected="Choices!.Name" />
                     <MergeChoice Id="merge-parent" Label="@L["Parent"]" FirstRecord="@Preview.First.Name" SecondRecord="@Preview.Second.Name"
@@ -48,6 +48,8 @@ else
                 @if (Preview.Pairs.Count > 0)
                 {
                     <Block Title="@L["Pairs.Title"]" Kicker="@L["Pairs.Kicker"]" class="merge-group">
+                        @* The heads of the two universes, which say their detail here when this block is the first presented. *@
+                        <MergeData Framed="false" Lead="true" />
                         <p class="merge-pairs-lead">@L["Pairs.Lead"]</p>
                         @for (var index = 0; index < Preview.Pairs.Count; index++)
                         {
@@ -76,18 +78,8 @@ else
     {
         <Dialog Id="merge-confirmation" Title="@L["Confirm.Title"]" Tone="DialogTone.Merge" OnClose="() => _confirming = false">
             <ChildContent>
-                <p>@Merge.Definitive</p>
-                <ul class="merge-impact">
-                    <li>@Merge.OneRecord(KeptName)</li>
-                    @if (Merge.Linked(Preview.Links) is { } linked)
-                    {
-                        <li>@L["Confirm.Gathers", Citation.Of(KeptName), linked]</li>
-                    }
-                    @if (Preview.Pairs.Count > 0)
-                    {
-                        <li>@L["Confirm.Pairs", Merge.Enumerate([.. Preview.Pairs.Select(p => Citation.Of(PairPath(p)))])]</li>
-                    }
-                </ul>
+                <MergeConfirmation Kept="@KeptName" Links="Preview.Links" Linked="@((kept, linked) => L["Confirm.Gathers", kept, linked].Value)"
+                                   Lines="ConfirmedPairs" />
             </ChildContent>
             <Actions>
                 <Button Variant="ButtonVariant.Delete" Label="@Merge.ConfirmLabel" OnClick="MergeAsync" Disabled="_merging" />
@@ -210,12 +202,13 @@ else
         }
     }
 
-    private MergeRecordHead Head(UniverseMergeRecord record)
-    {
-        var links = Preview!.Links.Select(l => (l.Kind, Count: record == Preview.First ? l.First : l.Second)).Where(l => l.Count > 0)
-            .Select(l => L[$"Links.{l.Kind}.{(l.Count == 1 ? "One" : "Other")}", l.Count].Value).ToList();
-        return new MergeRecordHead(record.Name, links.Count == 0 ? null : string.Join(" · ", links), record.ModifiedAt);
-    }
+    // What is attached to the universe, as the list of the universes says it (« 4 séries · 31 albums · 3 sous-univers »).
+    private MergeRecordHead Head(UniverseMergeRecord record, MergeSide side) => Merge.Head(record.Name, MergeTexts.Of(Preview!.Links, side), record.ModifiedAt);
+
+    // The homonymous sub-universes the merge makes one each, which the confirmation says after what passes to the universe.
+    private IReadOnlyList<string> ConfirmedPairs => Preview!.Pairs.Count == 0
+        ? []
+        : [L["Confirm.Pairs", Merge.Enumerate([.. Preview.Pairs.Select(p => Citation.Of(PairPath(p)))])].Value];
 
     private string Count(MergeLinkCount link) => L[$"Links.{link.Kind}.{(link.Total == 1 ? "One" : "Other")}", link.Total].Value;
 

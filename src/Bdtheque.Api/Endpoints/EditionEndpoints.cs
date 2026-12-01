@@ -78,10 +78,18 @@ internal static class EditionEndpoints
         }
 
         var (firstEdition, secondEdition) = (editions[0], editions[1]);
+        // The saved searches designating either edition pass to the one that remains, whichever acquisition is kept.
+        var searches = await RecordMerge.CountSavedSearchesAsync(context, first, second, cancellationToken);
         return new EditionMergePreview(
             await MergeRecordAsync(context, firstEdition, cancellationToken),
             await MergeRecordAsync(context, secondEdition, cancellationToken),
-            [MergeOutcome(firstEdition, secondEdition, MergeSide.First), MergeOutcome(firstEdition, secondEdition, MergeSide.Second)]);
+            [
+                .. new[] { MergeSide.First, MergeSide.Second }.Select(acquisition =>
+                {
+                    var outcome = MergeOutcome(firstEdition, secondEdition, acquisition);
+                    return outcome with { Links = RecordMerge.With(outcome.Links, searches) };
+                }),
+            ]);
     }
 
     // What the merge does for the acquisition of one edition: owned, the edition that remains loses the intents of both; not owned,

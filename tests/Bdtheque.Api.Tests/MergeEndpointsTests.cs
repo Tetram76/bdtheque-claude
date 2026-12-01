@@ -37,8 +37,27 @@ public sealed class MergeEndpointsTests(ApiWebApplicationFactory factory) : ICla
         Assert.Equal((first.Id, first.Label, first.Version), (preview!.First.Id, preview.First.Label, preview.First.Version));
         Assert.Equal((second.Id, second.Label, second.Version), (preview.Second.Id, preview.Second.Label, preview.Second.Version));
         Assert.Equal(
-            [new MergeLinkCount(EntityKind.Series, 2, 2, 1, 1), new MergeLinkCount(EntityKind.Album, 4, 3, 2, 1)],
+            [
+                new MergeLinkCount(EntityKind.Series, 2, 2, 1, 1), new MergeLinkCount(EntityKind.Album, 4, 3, 2, 1),
+                new MergeLinkCount(EntityKind.SavedSearch, 0, 0, 0, 0),
+            ],
             preview.Links);
+    }
+
+    // A saved search designating either genre designates the genre that remains: it passes to it, last in the order of the
+    // entity types, one designating both counted once (fonctionnel/regles-metier/fusion-des-fiches.md).
+    [Fact]
+    public async Task GenreMergePreview_CountsTheSavedSearchesDesignatingEitherGenre_OnceForBoth()
+    {
+        var first = await CreateGenreAsync();
+        var second = await CreateGenreAsync();
+        await CreateSearchAsync(GenreIs(first.Id));
+        await CreateSearchAsync(GenreIs(first.Id));
+        await CreateSearchAsync(new SearchGroup(SearchOperator.Or, [GenreIs(first.Id), GenreIs(second.Id)]));
+
+        var preview = await _client.GetFromJsonAsync<GenreMergePreview>($"/admin/genres/merge?first={first.Id}&second={second.Id}");
+
+        Assert.Equal(new MergeLinkCount(EntityKind.SavedSearch, 3, 3, 1, 1), preview!.Links[^1]);
     }
 
     [Fact]
@@ -154,7 +173,10 @@ public sealed class MergeEndpointsTests(ApiWebApplicationFactory factory) : ICla
         Assert.Equal(first.LastName, preview!.First.LastName);
         Assert.Equal(second.Version, preview.Second.Version);
         Assert.Equal(
-            [new MergeLinkCount(EntityKind.Series, 2, 2, 1, 1), new MergeLinkCount(EntityKind.Album, 3, 3, 1, 1)],
+            [
+                new MergeLinkCount(EntityKind.Series, 2, 2, 1, 1), new MergeLinkCount(EntityKind.Album, 3, 3, 1, 1),
+                new MergeLinkCount(EntityKind.SavedSearch, 0, 0, 0, 0),
+            ],
             preview.Links);
     }
 
@@ -279,6 +301,9 @@ public sealed class MergeEndpointsTests(ApiWebApplicationFactory factory) : ICla
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<AuthorForm>())!;
     }
+
+    private static SearchLink GenreIs(Guid genre) =>
+        new("genres", new SearchCriterion("record", SearchComparison.Is, [genre.ToString()]), new SearchQuantifier(SearchQuantifierKind.Any));
 
     private async Task<SavedSearchForm> CreateSearchAsync(SearchCondition criteria)
     {

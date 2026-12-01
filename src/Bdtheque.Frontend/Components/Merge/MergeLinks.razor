@@ -1,22 +1,25 @@
 @using Bdtheque.Contracts.Admin
 @inject IStringLocalizer<MergeLinks> L
 @inject Citation Citation
+@inject IStringLocalizer<MergeTexts> MergeLocalizer
 
 @* What passes to the record, in the order of the entity types (visuel/fusion/fusion-de-deux-fiches.md): a line per type of
    linked records, its total after the merge, then where it comes from. What was linked to both is counted once and said
-   common to both records, never a duplicate removed: nothing of it is lost (decision of the user). A record the merge deletes
-   besides the other one is said apart, after them. *@
+   common to both records, never a duplicate removed: nothing of it is lost (decision of the user). The saved searches that
+   designated either record, which every merge counts (RecordMerge in the API), come last, in the order of the entity types,
+   named here for every merge. A record the merge deletes besides the other one is said apart, after them. The name of a record
+   that holds the label of an edition keeps its ISBN in a block (LabelText). *@
 <Block Title="@L["Title"]" Kicker="@L["Kicker"]">
     @if (Links.Any(l => l.Total > 0) || Withdrawn.Count > 0)
     {
         <ul class="merge-links">
             @foreach (var link in Links.Where(l => l.Total > 0))
             {
-                <li><strong>@Count(link)</strong> <span class="merge-links-detail">@Detail(link)</span></li>
+                <li><strong>@CountOf(link)</strong> <span class="merge-links-detail"><LabelText Text="@Detail(link)" /></span></li>
             }
             @foreach (var withdrawn in Withdrawn)
             {
-                <li class="merge-links-withdrawn"><Icon Name="IconName.Exclamation" /> <span>@withdrawn</span></li>
+                <li class="merge-links-withdrawn"><Icon Name="IconName.Exclamation" /> <span><LabelText Text="@withdrawn" /></span></li>
             }
         </ul>
     }
@@ -45,9 +48,15 @@
     [Parameter]
     public IReadOnlyList<string> Withdrawn { get; set; } = [];
 
-    /// <summary>The total of a type, as the page says it (« Crédité sur 26 albums », « 55 albums »).</summary>
+    /// <summary>
+    /// The total of a type of records the page links, as the page says it (« Crédité sur 26 albums », « 55 albums »); the saved
+    /// searches are named by every merge the same.
+    /// </summary>
     [Parameter, EditorRequired]
     public Func<MergeLinkCount, string> Count { get; set; } = null!;
+
+    private string CountOf(MergeLinkCount link) =>
+        link.Kind == Bdtheque.Contracts.Enums.EntityKind.SavedSearch ? new MergeTexts(MergeLocalizer, Citation).Count(link.Kind, link.Total) : Count(link);
 
     // « les 24 de « Gotlib » et celle de « Marcel Gotlib », dont 1 commune aux deux fiches »: a record with nothing of the type is
     // not named, one record is « celui » or « celle », as the type is said; each name cited

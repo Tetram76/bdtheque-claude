@@ -102,4 +102,52 @@
   <data name="Discarded.Other.EditionVisual" xml:space="preserve">
     <value>{0} visuels : {1}, de {2}</value>
   </data>
+  <data name="Count.One.Series" xml:space="preserve">
+    <value>1 série</value>
+  </data>
+  <data name="Count.Other.Series" xml:space="preserve">
+    <value>{0} séries</value>
+  </data>
+  <data name="Count.One.Album" xml:space="preserve">
+    <value>1 album</value>
+  </data>
+  <data name="Count.Other.Album" xml:space="preserve">
+    <value>{0} albums</value>
+  </data>
+  <data name="Count.One.PublisherCollection" xml:space="preserve">
+    <value>1 collection</value>
+  </data>
+  <data name="Count.Other.PublisherCollection" xml:space="preserve">
+    <value>{0} collections</value>
+  </data>
+  <data name="Count.One.Edition" xml:space="preserve">
+    <value>1 édition</value>
+  </data>
+  <data name="Count.Other.Edition" xml:space="preserve">
+    <value>{0} éditions</value>
+  </data>
+  <data name="Count.One.PurchaseIntent" xml:space="preserve">
+    <value>1 intention</value>
+  </data>
+  <data name="Count.Other.PurchaseIntent" xml:space="preserve">
+    <value>{0} intentions</value>
+  </data>
+  <data name="Count.One.Universe" xml:space="preserve">
+    <value>1 sous-univers</value>
+  </data>
+  <data name="Count.Other.Universe" xml:space="preserve">
+    <value>{0} sous-univers</value>
+  </data>
+  <data name="Count.One.SavedSearch" xml:space="preserve">
+    <value>1 recherche enregistrée</value>
+  </data>
+  <data name="Count.Other.SavedSearch" xml:space="preserve">
+    <value>{0} recherches enregistrées</value>
+  </data>
+  <data name="Designating.One" xml:space="preserve">
+    <value>La recherche enregistrée des deux fiches désignera {0}.</value>
+  </data>
+  <data name="Designating.Other" xml:space="preserve">
+    <value>Les {0} recherches enregistrées des deux fiches désigneront {1}.</value>
+  </data>
 </root>

@@ -75,4 +75,13 @@
   <data name="Common.Other.PurchaseIntent" xml:space="preserve">
     <value>, dont {0} communes aux deux fiches</value>
   </data>
+  <data name="Part.One.SavedSearch" xml:space="preserve">
+    <value>celle de {0}</value>
+  </data>
+  <data name="Common.One.SavedSearch" xml:space="preserve">
+    <value>, dont 1 commune aux deux fiches</value>
+  </data>
+  <data name="Common.Other.SavedSearch" xml:space="preserve">
+    <value>, dont {0} communes aux deux fiches</value>
+  </data>
 </root>

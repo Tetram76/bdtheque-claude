@@ -41,11 +41,11 @@ else
                Problem="@MergeProblem">
         <BarOptions><MergeShowAll @bind-All="_all" /></BarOptions>
         <ChildContent>
-            <MergeView Reduced="!_all">
-                @foreach (var (block, index) in Blocks.Select((block, index) => (block, index)))
+            <MergeView Reduced="!_all" First="Head(Preview.First, MergeSide.First)" Second="Head(Preview.Second, MergeSide.Second)">
+                @foreach (var block in Blocks)
                 {
-                    <MergeData @key="block.Key" Title="@L[$"Block.{block.Key}"]" Kicker="@L[$"Kicker.{block.Key}"]" First="Head(Preview.First, index == FirstShown)"
-                               Second="Head(Preview.Second, index == FirstShown)" Result="@(block.Key == AlbumBlock ? Result : null)">
+                    <MergeData @key="block.Key" Title="@L[$"Block.{block.Key}"]" Kicker="@L[$"Kicker.{block.Key}"]"
+                               Result="@(block.Key == AlbumBlock ? Result : null)">
                         @foreach (var row in block.Rows)
                         {
                             <MergeChoice @key="row.Key" Id="@($"merge-{row.Key}")" Label="@row.Label" FirstRecord="@FirstName"
@@ -64,15 +64,8 @@ else
     {
         <Dialog Id="merge-confirmation" Title="@L["Confirm.Title"]" Tone="DialogTone.Merge" OnClose="() => _confirming = false">
             <ChildContent>
-                <p>@Merge.Definitive</p>
-                <ul class="merge-impact">
-                    <li>@Merge.OneRecord(KeptLabel)</li>
-                    @if (Merge.Linked(Preview.Links) is { } linked)
-                    {
-                        <li>@L["Confirm.Linked", Citation.Of(KeptLabel), linked]</li>
-                    }
-                </ul>
-                <MergeRemovals Lines="Removals" />
+                <MergeConfirmation Kept="@KeptLabel" Links="Preview.Links" Linked="@((kept, linked) => L["Confirm.Linked", kept, linked].Value)"
+                                   Removals="Removals" />
             </ChildContent>
             <Actions>
                 <Button Variant="ButtonVariant.Delete" Label="@Merge.ConfirmLabel" OnClick="MergeAsync" Disabled="_merging" />
@@ -177,9 +170,6 @@ else
         ("Classification", key => key.StartsWith(GenreKind + "-", StringComparison.Ordinal) || key.StartsWith(UniverseKind + "-", StringComparison.Ordinal)),
         ("Reading", key => key is SummaryKey or NotesKey or RatingKey),
     ];
-
-    // The block whose heads carry the detail of the two records: the first one presented (visuel/fusion/fusion-de-deux-fiches.md).
-    private int FirstShown => _all ? 0 : Math.Max(0, Blocks.ToList().FindIndex(b => b.Rows.Any(r => MergeView.HasChoice(r.First, r.Second, same: r.Same))));
 
     private IEnumerable<(string Key, List<Row> Rows)> Blocks
     {
@@ -388,23 +378,15 @@ else
     // Whether every part of the label is chosen.
     private bool KeptLabelChosen => new[] { TitleKey, SeriesKey, TypeKey, SpecialIssueKey, VolumeKey }.All(key => Choices![key] is not null);
 
-    /// <summary>
-    /// The head of a record above a block: its detail above the first block only, the blocks after it naming the record only.
-    /// </summary>
-    private MergeRecordHead Head(AlbumMergeRecord record, bool detailed)
+    // The editions and intents of the album (« 2 éditions · 1 intention »): the intent the merge withdraws is linked to the album
+    // all the same, which its head says.
+    private MergeRecordHead Head(AlbumMergeRecord record, MergeSide side)
     {
-        var name = LabelOf(record);
-        if (!detailed)
-            return new MergeRecordHead(name, null, null);
-        var side = record == Preview!.First ? MergeSide.First : MergeSide.Second;
-        // The intent the merge withdraws is linked to the album all the same, which its head says.
-        var withdrawn = Preview.WithdrawnPurchaseIntents.Contains(side) ? 1 : 0;
-        var parts = Preview.Links
-            .Select(l => (l.Kind, Count: (side == MergeSide.First ? l.First : l.Second) + (l.Kind == EntityKind.PurchaseIntent ? withdrawn : 0)))
-            .Where(l => l.Count > 0)
-            .Select(l => L[$"Head.{l.Kind}.{(l.Count == 1 ? "One" : "Other")}", l.Count].Value)
-            .ToList();
-        return new MergeRecordHead(name, parts.Count == 0 ? null : string.Join(" · ", parts), record.ModifiedAt);
+        var withdrawn = Preview!.WithdrawnPurchaseIntents.Contains(side) ? 1 : 0;
+        return Merge.Head(
+            LabelOf(record),
+            MergeTexts.Of(Preview.Links, side).Select(l => (l.Kind, l.Count + (l.Kind == EntityKind.PurchaseIntent ? withdrawn : 0))),
+            record.ModifiedAt);
     }
 
     private string Count(MergeLinkCount link) => L[$"Links.{link.Kind}.{(link.Total == 1 ? "One" : "Other")}", link.Total].Value;
