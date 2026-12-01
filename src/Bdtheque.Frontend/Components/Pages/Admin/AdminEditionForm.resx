@@ -256,19 +256,13 @@
     <value>{0} visuels</value>
   </data>
   <data name="Problem.Functional.Conflict" xml:space="preserve">
-    <value>L'album de cette édition a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n'a été écrasé. Rechargez la fiche pour partir de son état actuel ; vos changements restent consultables avant de recharger.</value>
+    <value>L'album de cette édition a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n'a été écrasé.</value>
   </data>
   <data name="Problem.Functional.NotFound" xml:space="preserve">
     <value>Une fiche que cite le formulaire (l'album, l'édition, son éditeur ou sa collection) a été supprimée entre-temps : rien n'a été enregistré.</value>
   </data>
   <data name="Problem.Technical.Text" xml:space="preserve">
     <value>L'application n'a pas pu enregistrer l'édition. Vos changements sont toujours là, dans le formulaire : réessayez dans quelques instants.</value>
-  </data>
-  <data name="Changes.Checked" xml:space="preserve">
-    <value>Cochée</value>
-  </data>
-  <data name="Changes.Unchecked" xml:space="preserve">
-    <value>Décochée</value>
   </data>
   <data name="PurchaseIntents" xml:space="preserve">
     <value>Intentions d&apos;acquisition</value>

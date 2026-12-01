@@ -43,7 +43,7 @@
     <value>Créer l'univers</value>
   </data>
   <data name="Problem.Functional.Conflict" xml:space="preserve">
-    <value>L&apos;univers a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé. Rechargez la fiche pour partir de son état actuel ; votre saisie reste dans le panneau jusque-là.</value>
+    <value>L&apos;univers a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé.</value>
   </data>
   <data name="Problem.Functional.NotFound" xml:space="preserve">
     <value>L&apos;univers, ou son univers parent, a été supprimé entre-temps : rien n&apos;a été enregistré.</value>

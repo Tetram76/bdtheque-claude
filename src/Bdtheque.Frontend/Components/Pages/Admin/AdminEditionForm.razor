@@ -791,7 +791,7 @@ else
     // A conflict can always be reloaded: a new edition or intent is written, as a modified one, under the version of its album,
     // which the form read and which only a reload reads anew.
     private RenderFragment? SaveProblem => _saveProblem is not { } problem ? null
-        : @<SaveError Problem="problem" Conflict="@L["Problem.Functional.Conflict"]" NotFound="@L["Problem.Functional.NotFound"]"
+        : @<SaveError Problem="problem" OffersEntryAgain="true" Conflict="@L["Problem.Functional.Conflict"]" NotFound="@L["Problem.Functional.NotFound"]"
                       Technical="@L["Problem.Technical.Text"]" CanReload="true" OnReload="ReloadAsync" OnShowChanges="ShowChangesAsync"
                       OnRetry="SaveAsync" />;
 
@@ -832,15 +832,15 @@ else
         Listed("readingDirection", L["ReadingDirection"], e => e.ReadingDirection, (e, v) => e.ReadingDirection = v),
         new("pages", L["Pages"], e => Invariant(e.PageCount), e => e.PageCount?.ToString(CultureInfo.CurrentCulture),
             (from, to) => to.PageCount = from.PageCount),
-        new("color", L["Color"], e => Checked(e.IsColor), e => Checked(e.IsColor), (from, to) => to.IsColor = from.IsColor),
+        EntryData.Flag<EditionEntry>("color", L["Color"], e => e.IsColor, (from, to) => to.IsColor = from.IsColor, Values),
         // Taken as the user chooses it: a purchase is never free.
         new("mode", L["Mode"], e => e.AcquisitionMode?.ToString(), e => Named(e.AcquisitionMode),
             (from, to) => to.ChooseAcquisitionMode(from.AcquisitionMode)),
         new("date", DateLabel, e => e.AcquisitionDate?.ToString("O", CultureInfo.InvariantCulture),
             e => e.AcquisitionDate is { } date ? Format.Date(date) : null, (from, to) => to.AcquisitionDate = from.AcquisitionDate),
         Listed("condition", L["Condition"], e => e.Condition, (e, v) => e.Condition = v),
-        new("secondHand", L["SecondHand"], e => Checked(e.IsSecondHand), e => Checked(e.IsSecondHand), (from, to) => to.IsSecondHand = from.IsSecondHand),
-        new("dedicated", L["Dedicated"], e => Checked(e.IsDedicated), e => Checked(e.IsDedicated), (from, to) => to.IsDedicated = from.IsDedicated),
+        EntryData.Flag<EditionEntry>("secondHand", L["SecondHand"], e => e.IsSecondHand, (from, to) => to.IsSecondHand = from.IsSecondHand, Values),
+        EntryData.Flag<EditionEntry>("dedicated", L["Dedicated"], e => e.IsDedicated, (from, to) => to.IsDedicated = from.IsDedicated, Values),
         new("reference", L["Reference"], e => e.PersonalReference, e => e.PersonalReference, (from, to) => to.PersonalReference = from.PersonalReference),
         new("notes", L["Notes"], e => e.PersonalNotes, e => e.PersonalNotes, (from, to) => to.PersonalNotes = from.PersonalNotes),
         // An amount and its currency, entered side by side, are a single datum, as they are a single field.
@@ -850,12 +850,12 @@ else
             (from, to) => TakeAmount(to, () => (to.InitialValueAmount, to.InitialValueCurrency) = (from.InitialValueAmount, from.InitialValueCurrency), from.InitialValueAmount)),
         // Taken as the user checks it: a free edition has no value. A purchase is never free, the mode « Achat » disabling the box:
         // an edition free entered under another mode takes that mode back with it, which allowed it.
-        new("free", L["Free"], e => Checked(e.IsFree), e => Checked(e.IsFree), (from, to) =>
+        EntryData.Flag<EditionEntry>("free", L["Free"], e => e.IsFree, (from, to) =>
         {
             if (from.IsFree && to.AcquisitionMode == AcquisitionMode.Purchase)
                 to.ChooseAcquisitionMode(from.AcquisitionMode);
             to.SetFree(from.IsFree);
-        }),
+        }, Values),
         // Les visuels: the ordered list of them, each by what it is (one the edition has, or one added, waiting) and its type. Taken
         // back whole, those added included: one no longer kept is removed by the block, which a dialog tells.
         new("visuals", L["Visuals"], e => string.Join(',', e.Visuals.Select(v => $"{v.Key}:{v.Type}")), e => e.Visuals.Count switch
@@ -934,5 +934,4 @@ else
 
     private string? Named<TEnum>(TEnum? value) where TEnum : struct, Enum => value is { } named ? Values.Of(named) : null;
 
-    private string Checked(bool value) => value ? L["Changes.Checked"] : L["Changes.Unchecked"];
 }

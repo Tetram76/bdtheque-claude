@@ -459,9 +459,9 @@ public sealed class AdminAuthorsTests : BunitContext, IDisposable
     }
 
     // Changed or deleted meanwhile: nothing overwritten nor saved, what was typed staying in the panel until the author is
-    // reloaded, within the panel.
+    // reloaded, within the panel, and offered again under each datum once reloaded, as the text says (#706).
     [Theory]
-    [InlineData(HttpStatusCode.Conflict, "Fiche modifiée entre-temps", "L'auteur a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n'a été écrasé. Rechargez la fiche pour partir de son état actuel ; votre saisie reste dans le panneau jusque-là.")]
+    [InlineData(HttpStatusCode.Conflict, "Fiche modifiée entre-temps", "L'auteur a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n'a été écrasé. Rechargez la fiche pour partir de son état actuel ; ce que vous avez saisi vous sera de nouveau proposé sous chaque donnée que vous avez changée.")]
     [InlineData(HttpStatusCode.NotFound, "Fiche supprimée entre-temps", "L'auteur a été supprimé entre-temps : rien n'a été enregistré.")]
     public async Task Panel_AnAuthorChangedOrDeletedMeanwhile_OffersToReloadIt(HttpStatusCode status, string title, string text)
     {

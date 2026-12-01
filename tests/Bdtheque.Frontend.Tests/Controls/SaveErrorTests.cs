@@ -102,9 +102,43 @@ public sealed class SaveErrorTests : BunitContext
 
         Assert.Equal(["Recharger la fiche"], saveError.FindAll(".error-actions button").Select(button => button.TextContent.Trim()));
     }
-    private IRenderedComponent<SaveError> RenderSaveError(ApiProblem problem, bool staticForm, bool canReload = true, bool canShowChanges = true) =>
+
+    // A form whose reload offers again what was entered (an entry form, in page or panel, #706) says so once, after what the
+    // form says of its record: written here, the same for every such form.
+    [Fact]
+    public void Conflict_OfAFormThatOffersTheEntryAgain_SaysItWillBeOfferedUnderEachDatum()
+    {
+        var saveError = RenderSaveError(
+            new ApiProblem(ProblemCategory.Functional, StatusCodes.Status409Conflict, null, null), staticForm: false, offersEntryAgain: true);
+
+        Assert.Equal("Conflit. Rechargez la fiche pour partir de son état actuel ; ce que vous avez saisi vous sera de nouveau proposé "
+            + "sous chaque donnée que vous avez changée.", saveError.Find("[data-error-text]").TextContent.Trim());
+    }
+
+    // Deleted meanwhile, there is nothing to reload into: the text of the form alone.
+    [Fact]
+    public void NotFound_OfAFormThatOffersTheEntryAgain_SaysNothingOfIt()
+    {
+        var saveError = RenderSaveError(
+            new ApiProblem(ProblemCategory.Functional, StatusCodes.Status404NotFound, null, null), staticForm: false, offersEntryAgain: true);
+
+        Assert.Equal("Supprimée.", saveError.Find("[data-error-text]").TextContent.Trim());
+    }
+
+    // A form that keeps nothing at the reload (a row, a merge) keeps its own text.
+    [Fact]
+    public void Conflict_OfAFormThatDoesNotOfferTheEntryAgain_IsItsOwnText()
+    {
+        var saveError = RenderSaveError(new ApiProblem(ProblemCategory.Functional, StatusCodes.Status409Conflict, null, null), staticForm: false);
+
+        Assert.Equal("Conflit.", saveError.Find("[data-error-text]").TextContent.Trim());
+    }
+
+    private IRenderedComponent<SaveError> RenderSaveError(
+        ApiProblem problem, bool staticForm, bool canReload = true, bool canShowChanges = true, bool offersEntryAgain = false) =>
         Render<SaveError>(parameters => parameters
             .Add(p => p.Problem, problem)
+            .Add(p => p.OffersEntryAgain, offersEntryAgain)
             .Add(p => p.Conflict, "Conflit.")
             .Add(p => p.NotFound, "Supprimée.")
             .Add(p => p.Technical, "Non enregistrée.")

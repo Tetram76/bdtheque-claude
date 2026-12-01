@@ -158,7 +158,9 @@ public sealed class AdminSecondFactorLoginTests(SecondFactorApplication applicat
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminHome));
         var signedIn = Application.Clock.UtcNow!.Value;
         await PageReadiness.GotoAsync(page, AppPaths.AdminSettings);
-        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+        // Arrived, its first field focused (#716): the answer of the browser to that call is activity of the circuit, which
+        // would otherwise reach it after the clock moved, as an activity past the timeout.
+        await PageReadiness.WaitUntilEntryFormArrivedAsync(page);
 
         // Past the timeout, for the cookie as for the circuit.
         Application.Clock.UtcNow = signedIn + frontend::Bdtheque.Frontend.Security.AdminSessions.IdleTimeout + TimeSpan.FromSeconds(1);

@@ -425,7 +425,7 @@ else
 
     // The three categories told apart at first glance, each with what the user can do about it (visuel/saisie-album/contenu.md).
     private RenderFragment? SaveProblem => _saveProblem is not { } problem ? null
-        : @<SaveError Problem="problem" Conflict="@L["Problem.Functional.Conflict"]" NotFound="@L["Problem.Functional.NotFound"]"
+        : @<SaveError Problem="problem" OffersEntryAgain="true" Conflict="@L["Problem.Functional.Conflict"]" NotFound="@L["Problem.Functional.NotFound"]"
                       Technical="@L["Problem.Technical.Text"]" CanReload="@(Entry!.Id is not null)" OnReload="ReloadAsync" OnShowChanges="ShowChangesAsync"
                       OnRetry="SaveAsync" />;
 
@@ -450,11 +450,10 @@ else
         new("sortKey", L["Changes.SortKey"], e => e.ManualSortKey, e => e.ManualSortKey ?? L["Changes.SortKey.Auto"],
             (from, to) => to.ManualSortKey = from.ManualSortKey),
         new("volume", L["Volume"], e => Number(e.VolumeNumber), e => Number(e.VolumeNumber), (from, to) => to.VolumeNumber = from.VolumeNumber),
-        new("omnibus", L["Type.Omnibus"], e => YesNo(e.IsOmnibus), e => YesNo(e.IsOmnibus), (from, to) => to.IsOmnibus = from.IsOmnibus),
+        EntryData.Flag<AlbumEntry>("omnibus", L["Type.Omnibus"], e => e.IsOmnibus, (from, to) => to.IsOmnibus = from.IsOmnibus, Values),
         new("range", L["Range"], RangeValue, e => L["Changes.Range", Bound(e.StartVolumeNumber), Bound(e.EndVolumeNumber)],
             (from, to) => (to.StartVolumeNumber, to.EndVolumeNumber) = (from.StartVolumeNumber, from.EndVolumeNumber), e => e.IsOmnibus),
-        new("specialIssue", L["Type.SpecialIssue"], e => YesNo(e.IsSpecialIssue), e => YesNo(e.IsSpecialIssue),
-            (from, to) => to.IsSpecialIssue = from.IsSpecialIssue),
+        EntryData.Flag<AlbumEntry>("specialIssue", L["Type.SpecialIssue"], e => e.IsSpecialIssue, (from, to) => to.IsSpecialIssue = from.IsSpecialIssue, Values),
         new("publication", L["Publication"], e => $"{e.FirstPublicationYear}-{e.FirstPublicationMonth}", PublicationText,
             (from, to) => (to.FirstPublicationYear, to.FirstPublicationMonth) = (from.FirstPublicationYear, from.FirstPublicationMonth)),
         .. CitedRecords.AuthorData<AlbumEntry>(e => e.Cited, Values.Of),
@@ -487,7 +486,6 @@ else
 
     private CitedRecords? ReadCited => Entry!.Id is null ? null : ReadEntry!.Cited;
 
-    private string YesNo(bool value) => value ? L["Changes.Yes"] : L["Changes.No"];
 
     private static string? Number(int? value) => value?.ToString(CultureInfo.CurrentCulture);
     // A bound of the range, « — » when empty, inside the text of the range.

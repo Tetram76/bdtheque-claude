@@ -13,3 +13,15 @@ export function revealProblem(entryForm) {
     target.scrollIntoView({ block: "center" });
     field?.focus({ preventScroll: true });
 }
+
+// The first field of the form gets the focus on arrival (choix-implementation/socle/frontend/structure.md, decision of the
+// user, #716), once the circuit has rendered the form again: the field the prerendered page had focused is replaced then.
+// From wherever the arrival left the focus (the title, after an enhanced navigation; the button of the menu of the
+// administration, that the menu gives it back to as it closes; nowhere), never away from a control of the form the user has
+// reached meanwhile. The first control of the blocks that holds a datum: a text, a list, a choice drawn by the application.
+export function focusFirstField(entryForm) {
+    if (entryForm.querySelector("form")?.contains(document.activeElement))
+        return;
+    entryForm.querySelector(".entry-form-blocks :is(input:not([type='hidden']), select, textarea, button[role='combobox']):not(:disabled)")
+        ?.focus();
+}

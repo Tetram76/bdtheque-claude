@@ -14,7 +14,7 @@
         <ErrorMessage Problem="Problem" Entry="true" Message="@Business" RefusalHint="RefusalHint" />
         break;
     case ProblemCategory.Functional:
-        <ErrorMessage Problem="Problem" Entry="true" Message="@(Problem.Status == StatusCodes.Status404NotFound ? NotFound : Conflict)">
+        <ErrorMessage Problem="Problem" Entry="true" Message="@(Problem.Status == StatusCodes.Status404NotFound ? NotFound : ConflictText)">
             <Actions>
                 @if (CanReload)
                 {
@@ -55,9 +55,22 @@
     [Parameter, EditorRequired]
     public ApiProblem Problem { get; set; } = null!;
 
-    /// <summary>The record modified in the meantime: nothing was overwritten.</summary>
+    /// <summary>
+    /// The record modified in the meantime: nothing was overwritten. What the reload does with what was entered follows it
+    /// when the form offers it again (<see cref="OffersEntryAgain"/>).
+    /// </summary>
     [Parameter, EditorRequired]
     public string Conflict { get; set; } = null!;
+
+    /// <summary>
+    /// Whether the reload of the record offers again, under each datum the user changed, what they had entered (an entry form,
+    /// in page or panel; visuel/saisie-album/contenu.md, #329): the text of a conflict says so, written here once for every
+    /// such form, so that none can say otherwise (#706). A form that keeps nothing at the reload (a row, a merge) says it itself.
+    /// </summary>
+    [Parameter]
+    public bool OffersEntryAgain { get; set; }
+
+    private string ConflictText => OffersEntryAgain ? $"{Conflict} {L["Conflict.EntryOfferedAgain"]}" : Conflict;
 
     /// <summary>The record, or one the form cites, deleted in the meantime: nothing was saved.</summary>
     [Parameter, EditorRequired]

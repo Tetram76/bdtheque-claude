@@ -21,6 +21,18 @@ public sealed record EntryDatum<TEntry>(
     string Key, string Label, Func<TEntry, string?> Value, Func<TEntry, string?> Text, Action<TEntry, TEntry> Take,
     Func<TEntry, bool>? Shown = null);
 
+/// <summary>The data of a kind that every form declares the same way.</summary>
+public static class EntryData
+{
+    /// <summary>
+    /// A datum with two values, entered by a box to check: what the user reads of it is the value of the datum, « Oui » or
+    /// « Non », in every form (visuel/saisie-album/contenu.md, decision of the user, #714).
+    /// </summary>
+    public static EntryDatum<TEntry> Flag<TEntry>(
+        string key, string label, Func<TEntry, bool> flag, Action<TEntry, TEntry> take, Formatting.ValueLabels values) =>
+        new(key, label, e => flag(e) ? "true" : "false", e => values.Of(flag(e)), take);
+}
+
 /// <summary>
 /// What a control presents of its datum (<see cref="EntryTracker{TEntry}.State"/>): whether it is modified, and what the user
 /// had entered in it before the record was reloaded, which they take or reject.

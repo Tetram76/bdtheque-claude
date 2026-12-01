@@ -54,12 +54,6 @@
   <data name="Changes.Range" xml:space="preserve">
     <value>{0} à {1}</value>
   </data>
-  <data name="Changes.No" xml:space="preserve">
-    <value>Non</value>
-  </data>
-  <data name="Changes.Yes" xml:space="preserve">
-    <value>Oui</value>
-  </data>
   <data name="Changes.SortKey" xml:space="preserve">
     <value>Clé de tri</value>
   </data>
@@ -115,7 +109,7 @@
     <value>Modifier l&apos;album {0}</value>
   </data>
   <data name="Problem.Functional.Conflict" xml:space="preserve">
-    <value>L&apos;album a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé. Rechargez la fiche pour partir de son état actuel ; vos changements restent consultables avant de recharger.</value>
+    <value>L&apos;album a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé.</value>
   </data>
   <data name="Problem.Functional.NotFound" xml:space="preserve">
     <value>Une fiche que cite le formulaire (l&apos;album, sa série, un auteur, un genre ou un univers) a été supprimée entre-temps : rien n&apos;a été enregistré.</value>
