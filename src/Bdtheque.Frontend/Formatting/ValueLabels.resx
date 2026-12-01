@@ -207,4 +207,10 @@
   <data name="EntityKind.SavedSearch" xml:space="preserve">
     <value>Recherches enregistrées</value>
   </data>
+  <data name="Boolean.True" xml:space="preserve">
+    <value>Oui</value>
+  </data>
+  <data name="Boolean.False" xml:space="preserve">
+    <value>Non</value>
+  </data>
 </root>

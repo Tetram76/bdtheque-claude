@@ -35,6 +35,8 @@ public sealed class AdminSettingsFormCaptureTests(AdministrationApplication appl
         var page = await NewCapturePageAsync(theme, ScreenCaptureTests.Viewports[viewport]);
         await ApplicationHost.SignInAsync(page, AppPaths.AdminSettings);
         await PageReadiness.WaitAsync(page);
+        // Captured as the user finds it, its first field with the focus of arrival (#716), or as the state below leaves it.
+        await PageReadiness.WaitUntilEntryFormArrivedAsync(page);
 
         if (state == "edit-changed")
         {

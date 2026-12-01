@@ -130,6 +130,13 @@
     [Parameter]
     public bool HasRedo { get; set; }
 
+    /// <summary>
+    /// Whether the first field gets the focus on arrival, as on every entry form (#716); not on a merge, which enters nothing
+    /// and whose first control is the choice of a datum, its title keeping the focus.
+    /// </summary>
+    [Parameter]
+    public bool FocusesFirstField { get; set; } = true;
+
     /// <summary>Whether the record cannot be saved yet.</summary>
     [Parameter]
     public bool SaveDisabled { get; set; }
@@ -138,11 +145,18 @@
     /// Brings into view what is to correct, the error of the saving being rendered: the first field in error, focused, or
     /// else the error itself (wwwroot/entry-form.js).
     /// </summary>
-    public async Task RevealProblemAsync()
+    public async Task RevealProblemAsync() => await (await ModuleAsync()).InvokeVoidAsync("revealProblem", _root);
+
+    // The first field of every entry form in page gets the focus on arrival (#716), written here once: rendered by its circuit,
+    // the form replaces the prerendered one, whose field the browser or Blazor (FocusOnNavigate) would have focused.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        _module ??= await JS.InvokeAsync<IJSObjectReference>("import", $"./{Assets["entry-form.js"]}");
-        await _module.InvokeVoidAsync("revealProblem", _root);
+        if (firstRender && RendererInfo.IsInteractive && FocusesFirstField)
+            await (await ModuleAsync()).InvokeVoidAsync("focusFirstField", _root);
     }
+
+    private async Task<IJSObjectReference> ModuleAsync() =>
+        _module ??= await JS.InvokeAsync<IJSObjectReference>("import", $"./{Assets["entry-form.js"]}");
 
     private Task SubmitAsync()
     {

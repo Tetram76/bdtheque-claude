@@ -36,6 +36,8 @@ public sealed class AdminEditionVisualsCaptureTests(RecordsApplication applicati
         var page = await NewCapturePageAsync(theme, ScreenCaptureTests.Viewports[viewport]);
         await ApplicationHost.SignInAsync(page, AppPaths.AdminEditEdition(Application.AlbumId, Application.FirstEditionId));
         await PageReadiness.WaitAsync(page);
+        // Captured as the user finds it, its first field with the focus of arrival (#716), or as the state below leaves it.
+        await PageReadiness.WaitUntilEntryFormArrivedAsync(page);
         var visuals = page.Locator(".edition-visuals");
         // Every thumbnail loaded, none captured half drawn.
         foreach (var thumbnail in await visuals.Locator(".edition-visual img").AllAsync())

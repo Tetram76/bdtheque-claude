@@ -20,6 +20,12 @@ public sealed class ValueLabels(IStringLocalizer<ValueLabels> texts)
         return text.ResourceNotFound ? member : text;
     }
 
+    /// <summary>
+    /// The value of a datum with two values, entered by a box to check: « Oui » or « Non », the value of the datum rather than
+    /// the state of its box (visuel/saisie-album/contenu.md, decision of the user, #714).
+    /// </summary>
+    public string Of(bool value) => texts[value ? "Boolean.True" : "Boolean.False"];
+
     /// <summary>Whether a value has no label: what the tests check of every value of the enumerations presented.</summary>
     public bool ResourceNotFound(Enum value) => texts[Key(value)].ResourceNotFound;
 

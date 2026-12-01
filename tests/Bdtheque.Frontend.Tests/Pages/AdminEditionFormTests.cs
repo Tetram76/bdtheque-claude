@@ -824,6 +824,9 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         await page.ChangeAsync("#edition-year", "2011");
         await page.ChangeAsync("#edition-mode", "Gift");
         await page.ChangeAsync("#edition-price", "12,5");
+        // A box to check, named by the value of its datum (visuel/saisie-album/contenu.md, decision of the user, #714).
+        var color = ColorBox(page).HasAttribute("checked");
+        await page.ChangeAsync(() => ColorBox(page), !color);
         await page.SubmitAsync("form");
 
         var error = page.Find("[role=alert]");
@@ -833,8 +836,9 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         await page.ClickAsync(() => page.Find("[role=alert]").QuerySelectorAll("button")[1]);
 
         var changes = page.Find("dialog .changes-dialog-list");
-        Assert.Equal(["Année d'édition", "Mode d'acquisition", "Valeur d'acquisition"], changes.QuerySelectorAll("dt").Select(dt => dt.TextContent));
-        Assert.Equal(["2011", "Offerte", "12,50 €"], changes.QuerySelectorAll("dd").Select(dd => dd.TextContent));
+        var entered = changes.QuerySelectorAll("dt").Zip(changes.QuerySelectorAll("dd"), (dt, dd) => (dt.TextContent, dd.TextContent)).ToList();
+        Assert.Equal([("Année d'édition", "2011"), ("En couleur", color ? "Non" : "Oui"), ("Mode d'acquisition", "Offerte"),
+            ("Valeur d'acquisition", "12,50 €")], entered);
         Assert.Contains("admin.edition-form.changes", _audience.Functions);
     }
 
@@ -1668,4 +1672,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         await page.ChangeAsync("#edition-collection-creation-name", name);
         await page.ClickAsync(".dialog-actions .button[data-variant=primary]");
     }
+
+    private static AngleSharp.Dom.IElement ColorBox<TComponent>(IRenderedComponent<TComponent> page) where TComponent : Microsoft.AspNetCore.Components.IComponent =>
+        page.FindAll("label.choice").Single(choice => choice.TextContent.Trim() == "En couleur").QuerySelector("input")!;
 }

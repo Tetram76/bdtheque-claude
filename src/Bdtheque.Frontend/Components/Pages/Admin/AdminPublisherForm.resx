@@ -73,7 +73,7 @@
     <value>Aucune collection.</value>
   </data>
   <data name="Collections.Add" xml:space="preserve">
-    <value>Ajouter une collection</value>
+    <value>Nouvelle collection</value>
   </data>
   <data name="Collection.Name" xml:space="preserve">
     <value>Nom de la collection</value>
@@ -157,7 +157,7 @@
     <value>, modifié le</value>
   </data>
   <data name="Problem.Functional.Conflict" xml:space="preserve">
-    <value>L&apos;éditeur a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé. Rechargez la fiche pour partir de son état actuel ; vos changements restent consultables avant de recharger.</value>
+    <value>L&apos;éditeur a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé.</value>
   </data>
   <data name="Problem.Functional.NotFound" xml:space="preserve">
     <value>L&apos;éditeur, ou l&apos;une de ses collections, a été supprimé entre-temps : rien n&apos;a été enregistré.</value>

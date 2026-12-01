@@ -480,6 +480,9 @@ public sealed class AdminSeriesFormTests : BunitContext, IDisposable
 
         await page.InputAsync("#series-title", "Blacksad, l'intégrale");
         await page.ChangeAsync("#series-status", "Completed");
+        // A box to check, named by the value of its datum (visuel/saisie-album/contenu.md, decision of the user, #714).
+        var complete = page.Find("input[aria-describedby=series-complete-help]").HasAttribute("checked");
+        await page.ChangeAsync("input[aria-describedby=series-complete-help]", !complete);
         ChoosePublisher(page, null);
         await page.ChangeAsync("#series-binding", "Paperback");
         await page.SubmitAsync("form");
@@ -492,8 +495,9 @@ public sealed class AdminSeriesFormTests : BunitContext, IDisposable
         await page.ClickAsync(() => page.Find("[role=alert]").QuerySelectorAll("button")[1]);
 
         var changes = page.Find("dialog .changes-dialog-list");
-        Assert.Equal(["Titre", "Statut", "Éditeur", "Collection", "Reliure"], changes.QuerySelectorAll("dt").Select(dt => dt.TextContent));
-        Assert.Equal(["Blacksad, l'intégrale", "Terminée", "—", "—", "Brochée"], changes.QuerySelectorAll("dd").Select(dd => dd.TextContent));
+        Assert.Equal(["Titre", "Statut", "Complète dans la collection", "Éditeur", "Collection", "Reliure"], changes.QuerySelectorAll("dt").Select(dt => dt.TextContent));
+        Assert.Equal(["Blacksad, l'intégrale", "Terminée", complete ? "Non" : "Oui", "—", "—", "Brochée"],
+            changes.QuerySelectorAll("dd").Select(dd => dd.TextContent));
         Assert.Contains("admin.series-form.changes", _audience.Functions);
     }
 

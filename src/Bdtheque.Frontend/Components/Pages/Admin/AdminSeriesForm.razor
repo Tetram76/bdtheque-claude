@@ -447,7 +447,7 @@ else
 
     // The three categories told apart at first glance, each with what the user can do about it (visuel/saisie-serie/contenu.md).
     private RenderFragment? SaveProblem => _saveProblem is not { } problem ? null
-        : @<SaveError Problem="problem" Conflict="@L["Problem.Functional.Conflict"]" NotFound="@L["Problem.Functional.NotFound"]"
+        : @<SaveError Problem="problem" OffersEntryAgain="true" Conflict="@L["Problem.Functional.Conflict"]" NotFound="@L["Problem.Functional.NotFound"]"
                       Technical="@L["Problem.Technical.Text"]" CanReload="@(Entry!.Id is not null)" OnReload="ReloadAsync" OnShowChanges="ShowChangesAsync"
                       OnRetry="SaveAsync" />;
 
@@ -466,11 +466,11 @@ else
         new("status", L["Status"], e => e.Status?.ToString(), e => Named(e.Status), (from, to) => to.Status = from.Status),
         new("volumes", L["Volumes"], e => e.TheoreticalVolumeCount?.ToString(CultureInfo.InvariantCulture),
             e => e.TheoreticalVolumeCount?.ToString(CultureInfo.CurrentCulture), (from, to) => to.TheoreticalVolumeCount = from.TheoreticalVolumeCount),
-        new("complete", L["Complete"], e => Checked(e.IsComplete), e => Checked(e.IsComplete), (from, to) => to.IsComplete = from.IsComplete),
-        new("excludeFromMissingVolumes", L["ExcludeFromMissingVolumes"], e => Checked(e.ExcludeFromMissingVolumes),
-            e => Checked(e.ExcludeFromMissingVolumes), (from, to) => to.ExcludeFromMissingVolumes = from.ExcludeFromMissingVolumes),
-        new("excludeFromReleaseEstimates", L["ExcludeFromReleaseEstimates"], e => Checked(e.ExcludeFromReleaseEstimates),
-            e => Checked(e.ExcludeFromReleaseEstimates), (from, to) => to.ExcludeFromReleaseEstimates = from.ExcludeFromReleaseEstimates),
+        EntryData.Flag<SeriesEntry>("complete", L["Complete"], e => e.IsComplete, (from, to) => to.IsComplete = from.IsComplete, Values),
+        EntryData.Flag<SeriesEntry>("excludeFromMissingVolumes", L["ExcludeFromMissingVolumes"], e => e.ExcludeFromMissingVolumes,
+            (from, to) => to.ExcludeFromMissingVolumes = from.ExcludeFromMissingVolumes, Values),
+        EntryData.Flag<SeriesEntry>("excludeFromReleaseEstimates", L["ExcludeFromReleaseEstimates"], e => e.ExcludeFromReleaseEstimates,
+            (from, to) => to.ExcludeFromReleaseEstimates = from.ExcludeFromReleaseEstimates, Values),
         .. CitedRecords.AuthorData<SeriesEntry>(e => e.Cited, Values.Of),
         new("publisher", L["Publisher"], e => e.Publisher?.Id.ToString(), e => e.Publisher?.Label, (from, to) =>
             to.NewPublishers.AddRange(from.NewPublishers.Where(p => p.Key == from.Publisher?.Id && to.NewPublishers.All(o => o.Key != p.Key)))),
@@ -530,5 +530,4 @@ else
     private CitedRecords? ReadCited => Entry!.Id is null ? null : ReadEntry!.Cited;
     private string? Named<TEnum>(TEnum? value) where TEnum : struct, Enum => value is { } named ? Values.Of(named) : null;
 
-    private string Checked(bool value) => value ? L["Changes.Checked"] : L["Changes.Unchecked"];
 }
