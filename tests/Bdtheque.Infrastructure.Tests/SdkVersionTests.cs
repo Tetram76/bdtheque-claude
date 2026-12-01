@@ -23,6 +23,25 @@ public sealed partial class SdkVersionTests
         Assert.All(imageVersions.Concat(workflowVersions), found => Assert.Equal((found.File, expected), found));
     }
 
+    [Fact]
+    public void Workflows_ReuseTheSdkOfTheRunnerImage()
+    {
+        // The runner image already holds the exact SDK of the workflows: reusing it spares each job two downloads
+        // (the SDK, and the LTS runtime of the pre-pass) and their failures, and an SDK the image lacks is still
+        // installed online.
+        var steps = Directory.GetFiles(Path.Combine(RepositoryFiles.Root, ".github", "workflows"), "*.yml")
+            .SelectMany(file => SetupDotnetStep().Matches(File.ReadAllText(file))
+                .Select(match => (File: Path.GetRelativePath(RepositoryFiles.Root, file), Inputs: match.Groups["inputs"].Value)))
+            .ToList();
+
+        Assert.NotEmpty(steps);
+        Assert.All(steps, step =>
+        {
+            Assert.True(CheckLatestOff().IsMatch(step.Inputs), $"{step.File}: setup-dotnet without check-latest: false.");
+            Assert.True(LtsPrepassSkipped().IsMatch(step.Inputs), $"{step.File}: setup-dotnet without skip-lts-prepass: true.");
+        });
+    }
+
     private static IEnumerable<(string File, string Version)> Versions(Regex pattern, string file) =>
         pattern.Matches(File.ReadAllText(file))
             .Select(match => (Path.GetRelativePath(RepositoryFiles.Root, file), match.Groups["version"].Value));
@@ -32,4 +51,14 @@ public sealed partial class SdkVersionTests
 
     [GeneratedRegex(@"dotnet-version:\s*""?(?<version>[^\s""]+)")]
     private static partial Regex WorkflowSdk();
+
+    // The step's own lines: those after its uses line, up to the next step of the list or the end of the file.
+    [GeneratedRegex(@"uses:\s*actions/setup-dotnet@[^\n]*\n(?<inputs>(?:[ \t]*(?!- )[^\n]*\n)*?)(?=[ \t]*- |\z)")]
+    private static partial Regex SetupDotnetStep();
+
+    [GeneratedRegex(@"^\s*check-latest:\s*false\s*$", RegexOptions.Multiline)]
+    private static partial Regex CheckLatestOff();
+
+    [GeneratedRegex(@"^\s*skip-lts-prepass:\s*true\s*$", RegexOptions.Multiline)]
+    private static partial Regex LtsPrepassSkipped();
 }
