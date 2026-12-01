@@ -5,7 +5,8 @@ name: Quality debt
 # harness must work whatever environment the session of a chantier runs in, cloud or workstation: it lives here, not
 # in a tool of the session. On a pull request, a required check fails while an entry along the way on a changed file
 # is not handled in its description, and runs again when the description is edited. On main, the entries the merged
-# pull request fixed or rejected are removed from the tracking issue at once (gestion-projet/revue-tickets/issues.md).
+# pull request fixed or rejected are removed from the tracking issue at once (gestion-projet/revue-tickets/issues.md),
+# and the ones it deferred are set aside there with their ticket, so that nobody treats them by mistake.
 on:
   pull_request:
     branches: [main]
