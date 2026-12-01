@@ -130,7 +130,7 @@ $ReadingCommand = '(?i)(^|[\s;&|(])(cat|head|tail|sed|less|more|type|gc|Get-Cont
 $ChangeDirectory = '(?i)(^|[;&]\s*)(cd|Set-Location|Push-Location|sl)\s+(-Path\s+)?[''"]?(?<dir>[^\s''";&|]+)[''"]?'
 $Redirection = '(?i)(\d?>>?|\|\s*(Out-File|Set-Content|Add-Content|tee)(\s+-(File)?Path)?)\s*[''"]?(?<file>[^\s''";|]+)[''"]?'
 function Get-SpeckitCommandCategory([string] $command) {
-    if ($command -notmatch $ReadingCommand) { return $null }
+    if ($command -notmatch $ReadingCommand -or -not (Test-ReadingOnly $command)) { return $null }
     $folder = Get-CommandFolder $command
     # Counted, never tested for truth: a wildcard of the .speckit alone names it by an empty category, which is false.
     $named = @(Get-PathWords $command | ForEach-Object { Get-WordCategory $_ $folder } | Where-Object { $null -ne $_ })
@@ -138,6 +138,22 @@ function Get-SpeckitCommandCategory([string] $command) {
     $kinds = @($named | Where-Object { $_ } | Sort-Object -Unique)
     if ($kinds.Count -eq 1) { return $kinds[0] }
     'Lectures groupées du .speckit'
+}
+
+# Whether each step of a command only reads, lists or walks files (cat, Get-Content, ls, cd, a loop, echo…): the output
+# of any other program (a build, tests) is no reading of the .speckit, whatever files the command also reads. A step
+# that assigns a variable is judged by what it runs; a step that is only a text or a variable prints nothing else.
+$ReadingPrograms = 'cat', 'head', 'tail', 'sed', 'less', 'more', 'type', 'gc', 'get-content', 'cd', 'set-location',
+    'push-location', 'pop-location', 'sl', 'ls', 'dir', 'gci', 'get-childitem', 'for', 'do', 'done', 'echo', 'printf',
+    'write-output', 'write-host', 'foreach', 'foreach-object', '%', 'where-object', '?', 'select-object', 'sort-object'
+function Test-ReadingOnly([string] $command) {
+    foreach ($step in [regex]::Split($command, '&&|\|\||[;|\r\n]')) {
+        $step = $step.Trim() -replace '^[{}()\s]+', '' -replace '^\$[\w:]+\s*=\s*', ''
+        $program = ($step -split '\s+', 2)[0]
+        if (-not $program -or $program -match '^["''$@]') { continue }
+        if ($program.ToLowerInvariant() -notin $ReadingPrograms) { return $false }
+    }
+    $true
 }
 
 # The folder a command places itself in before reading (cd, Set-Location…), the repository by default.

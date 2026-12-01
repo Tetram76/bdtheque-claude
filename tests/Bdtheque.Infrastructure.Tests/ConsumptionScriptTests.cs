@@ -226,8 +226,10 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
         await RecordAsync("Bash", "for f in .speckit/index.md .speckit/*/index.md; do echo \"$f\"; cat \"$f\"; done", 100);
         // A wildcard alone says the .speckit, not which part of it.
         await RecordAsync("Bash", "cat .speckit/gestion/*.md", 50);
-        // A command that also reads a file outside of the .speckit is a command like any other.
+        // A command that also reads a file outside of the .speckit, or runs anything else, is a command like any other.
         await RecordAsync("Bash", "cat .speckit/index.md src/App.cs", 250);
+        await RecordAsync("PowerShell", "cat .speckit/index.md; dotnet test", 100);
+        await RecordAsync("PowerShell", "$x = dotnet test; cat .speckit/index.md", 100);
 
         var result = await SummaryAsync();
 
@@ -235,7 +237,7 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
         Assert.Contains("| Imposé | Carte du .speckit | 2 | 50 | 0 |", result.Output);
         Assert.Contains("| Imposé | Concepts du chantier (.speckit) | 1 | 20 | 0 |", result.Output);
         Assert.Contains("| Imposé | Lectures groupées du .speckit | 2 | 50 | 0 |", result.Output);
-        Assert.Contains("| Découvert | Autres commandes | 1 | 100 | 0 |", result.Output);
+        Assert.Contains("| Découvert | Autres commandes | 3 | 180 | 0 |", result.Output);
     }
 
     [Fact]
