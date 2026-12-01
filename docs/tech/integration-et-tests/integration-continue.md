@@ -127,7 +127,7 @@ Ce job construit et analyse les deux images de l'application, dans une matrice `
 
 Plusieurs tests lisent `ci.yml` pour s'assurer qu'il reste cohérent avec le reste du dépôt :
 
-- [`SdkVersionTests`](../../../tests/Bdtheque.Infrastructure.Tests/SdkVersionTests.cs) vérifie que chaque `dotnet-version` des workflows est celle du SDK des Dockerfiles.
+- [`SdkVersionTests`](../../../tests/Bdtheque.Infrastructure.Tests/SdkVersionTests.cs) vérifie que chaque `dotnet-version` des workflows est celle du SDK des Dockerfiles, et que chaque étape `actions/setup-dotnet` porte `check-latest: false` et `skip-lts-prepass: true` : le SDK exact déjà présent sur l'image `ubuntu-26.04` de l'exécuteur est réutilisé sans téléchargement, ni du SDK ni d'un runtime LTS préalable, et n'est installé en ligne que si l'image ne l'a pas.
 - [`DockerHubPullsTests`](../../../tests/Bdtheque.Infrastructure.Tests/DockerHubPullsTests.cs) vérifie que les Dockerfiles ne téléchargent aucune image de Docker Hub, et que l'analyse des images de `ci.yml` et de `docker-publish.yml` ne lit aucune image publiée.
 - [`TestThemesTests`](../../../tests/Bdtheque.EndToEnd.Tests/TestThemesTests.cs), parmi les tests de bout en bout, vérifie que la matrice des thèmes est celle des thèmes proposés, dans le même ordre, et que le premier job exécute aussi les tests sans trait.
 
