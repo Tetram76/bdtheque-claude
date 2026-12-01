@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Chantiers en parallèle'
 description: 'Lot de chantiers menés en parallèle, chacun dans sa session : orchestrateur, nombre et choix des chantiers, harnais, brief, messages et surveillances des sessions, ressources ; à lire pour lancer un lot ou l''un de ses chantiers.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T18:00:49Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T10:10:00Z }
 ---
 
 # Chantiers en parallèle
@@ -98,4 +98,5 @@ Ce qui suit vaut pour toute session que lance l'orchestrateur, celle des harnais
 
 - **Évaluées à chaque lancement** : avant de lancer un chantier, l'agent évalue les ressources du poste à cet instant ([Règles de travail de l'agent](regles-de-travail-de-l-agent.md), ressources d'une commande) : processeurs et mémoire libres, espace disque, service Docker et ressources de sa machine virtuelle, exécutions lourdes déjà en cours (tests de bout en bout, captures, environnement de validation fonctionnelle). Une évaluation faite pour un lancement ne vaut pas pour le suivant.
 - **Parallélisme effectif** : le nombre de chantiers menés en même temps, la session des harnais comprise, est le plus petit entre le maximum de 3 (§ Le lot) et celui que les ressources permettent. Une ressource qui ne suffit pas à un chantier de plus retarde son lancement, ce que l'agent signale à l'utilisateur avec la ressource en cause.
+- **Orchestrateur dans une session cloud** (exigence de l'utilisateur) : un lot peut être lancé par un orchestrateur qui tourne dans une session cloud, et non sur le poste de l'utilisateur. Les sessions du lot sont alors lancées par l'outil de création de session du cloud, chacune dans son propre conteneur : les ressources d'une session se mesurent dans son conteneur, sous Linux, et non sur le poste. La validation fonctionnelle ne dépend pas du lieu de la session : l'utilisateur lance sur son poste la version de la Pull Request ([Environnement de validation fonctionnelle](../../choix-implementation/deploiement/environnement-de-validation-fonctionnelle.md)), qui reste un environnement partagé, une version à la fois.
 - **Exécutions lourdes** : les sessions du lot se partagent le poste. Chacune vérifie, avant une commande qui démarre des conteneurs ou des navigateurs, qu'aucune autre session n'a d'exécution lourde en cours, et dimensionne la sienne d'après les ressources réelles ; l'environnement de validation fonctionnelle n'est lancé que pour une session à la fois.

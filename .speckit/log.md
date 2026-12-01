@@ -2,6 +2,7 @@
 
 ## 2026-12-01
 
+* **Exigence de l'utilisateur** : un lot de chantiers peut être lancé par un orchestrateur dans une session cloud : sessions lancées par l'outil de création de session du cloud, chacune dans son conteneur, ressources mesurées sous Linux dans ce conteneur, validation fonctionnelle toujours faite sur le poste depuis la Pull Request ([Chantiers en parallèle](gestion-projet/gouvernance/chantiers-en-parallele.md), skill `chantiers-paralleles`) (#722).
 * **Choix** : fusion de deux fiches, en-tête des deux fiches donné une fois à la vue de la fusion, son détail présenté par son style dans le premier groupe présenté, bloc des homonymes compris, et recherches enregistrées comptées pour toute fusion par le mécanisme commun, dans ce qui passe à la fiche et dans la confirmation ([Fusion de deux fiches : mise en œuvre](choix-implementation/ecritures/fusion-des-fiches-mise-en-oeuvre.md)) ; chaque ISBN de tout texte qui peut citer un libellé, quel que soit le nombre de libellés cités, d'un seul bloc par un même composant, étiquettes comprises ([Frontend : présentation](choix-implementation/socle/frontend/presentation.md)) (#722, tickets #707, #708 et #710).
 
 ## 2026-11-30
