@@ -45,7 +45,7 @@ Prévues :
 | Frontend | Blazor, rendu côté serveur (.NET 10) |
 | Backend API | ASP.NET Core Minimal API (.NET 10) |
 | ORM | EF Core 10 + Npgsql |
-| Base de données | PostgreSQL 18 |
+| Base de données | PostgreSQL 19 |
 | ML | ML.NET, embarqué dans l'API (prévu) |
 | Conteneurisation | Docker Compose |
 
@@ -120,6 +120,23 @@ docker compose exec db psql -U bdtheque -d bdtheque -c 'SELECT array_agg("Id"), 
 ```
 
 liste les genres devenus égaux, avec leurs identifiants (utilisateur et base selon `POSTGRES_USER` et `POSTGRES_DB`). Renommer l'un d'eux par son identifiant — la comparaison des libellés ignorant la casse et les accents, une condition sur le libellé les viserait tous —, par `UPDATE "Genres" SET "Label" = '…' WHERE "Id" = '…'`, puis `docker compose restart api`.
+
+**Changement de version majeure de PostgreSQL** (ex. de 18 à 19, entre les versions 0.1 et 0.2 de l'application) : l'image `postgres` range sa base dans un dossier propre à sa version majeure, dans le volume `db-data`, et refuse de démarrer tant qu'une base d'une autre version s'y trouve (`there appears to be PostgreSQL data in: /var/lib/postgresql/18/docker`). Les données se reprennent par une sauvegarde faite avec l'ancienne image, restaurée dans la nouvelle avant le premier démarrage d'`api`. En SSH, depuis le dossier du projet (utilisateur et base selon `POSTGRES_USER` et `POSTGRES_DB`, `18` étant l'ancienne version majeure) :
+
+```bash
+# Avant la mise à jour, avec l'ancienne image : sauvegarde de la base
+docker compose exec -T db pg_dump -U bdtheque -d bdtheque -Fc > bdtheque.dump
+docker compose down
+# Mettre à jour docker-compose.yml et .env, puis mettre l'ancienne base de côté, dans le volume
+docker compose pull
+docker compose run --rm --no-deps --entrypoint mv db /var/lib/postgresql/18/docker /var/lib/postgresql/18/sauvegarde
+# Nouvelle base, restaurée avant le démarrage d'api
+docker compose up -d --wait db
+docker compose exec -T db pg_restore -U bdtheque -d bdtheque --exit-on-error < bdtheque.dump
+docker compose up -d
+```
+
+L'ancienne base reste dans le volume (`/var/lib/postgresql/18/sauvegarde`) : une fois la nouvelle version vérifiée, la supprimer par `docker compose run --rm --no-deps --entrypoint rm db -rf /var/lib/postgresql/18`.
 
 ### HTTPS : reverse proxy du NAS
 
