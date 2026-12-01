@@ -49,13 +49,20 @@ $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot '../.github/scripts/GitHub.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'ConsumptionJudgement.psm1') -Force
 
+# A submission the script refuses, for what the session can correct: each reason written as it is on the error output,
+# and not as an exception, whose view PowerShell wraps to the width of the console, cutting the reason the session reads.
+function Stop-Submission([string[]] $Reasons) {
+    foreach ($reason in $Reasons) { [Console]::Error.WriteLine($reason) }
+    exit 1
+}
+
 $Sections = '## Utile', '## Inutile', "## Découvert faute de l'avoir reçu", '## Induit en erreur', '## Détours'
 $judgementText = [IO.File]::ReadAllText($Judgement).ReplaceLineEndings("`n")
 $missing = @($Sections | Where-Object { $judgementText -notmatch "(?m)^$([regex]::Escape($_))\s*$" })
-if ($missing) { throw "The judgement lacks these sections: $($missing -join ', ')." }
+if ($missing) { Stop-Submission "The judgement lacks these sections: $($missing -join ', ')." }
 
 $issues = @($Issue -split '[\s,]+' | Where-Object { $_ } | ForEach-Object { [int] ($_.TrimStart('#')) })
-if ($Kind -eq 'chantier' -and -not $issues) { throw 'The report of a chantier names its tickets: -Issue <numbers>.' }
+if ($Kind -eq 'chantier' -and -not $issues) { Stop-Submission 'The report of a chantier names its tickets: -Issue <numbers>.' }
 
 # The fields the treatment gathers the errors by, each on a line of its own, and the natures of a source
 # (gestion-projet/gouvernance/releve-de-consommation.md).
@@ -77,7 +84,7 @@ foreach ($item in Get-JudgementItems $judgementText '## Inutile') {
         $faults.Add("The useless reading '$(($item -split "`n")[0].Substring(2))' does not start with what imposed it, [socle], [carte], [moment : <moment>], [applies_to : <file>], [renvoi], [instructions], [hook] or [choix].")
     }
 }
-if ($faults) { throw ($faults -join "`n") }
+if ($faults) { Stop-Submission $faults }
 
 $folder = Join-Path $Scratchpad 'consumption'
 New-Item -ItemType Directory -Force $folder | Out-Null
@@ -154,7 +161,7 @@ try {
 finally { $gzip.Dispose() }
 $payload = [Convert]::ToBase64String($compressed.ToArray())
 if ($payload.Length -gt $MaxPayload) {
-    throw "The report takes $($payload.Length) characters once compressed, more than the $MaxPayload a workflow accepts; shorten the judgement. The report is kept in $copy."
+    Stop-Submission "The report takes $($payload.Length) characters once compressed, more than the $MaxPayload a workflow accepts; shorten the judgement. The report is kept in $copy."
 }
 
 $body = Join-Path $folder 'dispatch.json'
