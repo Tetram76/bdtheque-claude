@@ -147,7 +147,7 @@ $ReadingPrograms = 'cat', 'head', 'tail', 'sed', 'less', 'more', 'type', 'gc', '
     'push-location', 'pop-location', 'sl', 'ls', 'dir', 'gci', 'get-childitem', 'for', 'do', 'done', 'echo', 'printf',
     'write-output', 'write-host', 'foreach', 'foreach-object', '%', 'where-object', '?', 'select-object', 'sort-object'
 function Test-ReadingOnly([string] $command) {
-    # The redirections a reading may end with (> file, | Set-Content file…) are copies, which Register-Copies keeps:
+    # The redirections a reading may end with (> file, | Set-Content file…) are copies, which Update-Copies keeps:
     # removed first, as Get-PathWords does, so that one description of them holds for both.
     foreach ($step in [regex]::Split([regex]::Replace($command, $Redirection, ' '), '&&|\|\||[;|\r\n]')) {
         $step = $step.Trim() -replace '^[{}()\s]+', '' -replace '^\$[\w:]+\s*=\s*', ''
@@ -202,19 +202,23 @@ function Get-CommandCategory([string] $command) {
 }
 
 # Files a command that reads the .speckit copied it to (a copy in the scratchpad, read afterwards), with the category of
-# what they hold: reading the copy is reading the .speckit.
+# what they hold at this point of the session: reading the copy is reading the .speckit, until the file is written
+# with anything else. The session is walked in order, so that each read finds what the file held then.
 $copies = @{}
-function Register-Copies([string] $command, [string] $category) {
+function Get-CopyKey([string] $file) {
+    if ($file -and [IO.Path]::IsPathRooted($file)) { [IO.Path]::GetFullPath($file).ToLowerInvariant() }
+}
+
+# The files a command writes to: copies of what it read of the .speckit, for $category; otherwise no copy any more.
+function Update-Copies([string] $command, [string] $category) {
     foreach ($match in [regex]::Matches($command, $Redirection)) {
-        $file = $match.Groups['file'].Value
-        if ($file.StartsWith('&') -or -not [IO.Path]::IsPathRooted($file)) { continue }
-        $copies[[IO.Path]::GetFullPath($file).ToLowerInvariant()] = $category
+        if (-not ($key = Get-CopyKey $match.Groups['file'].Value)) { continue }
+        if ($category) { $copies[$key] = $category } else { $copies.Remove($key) }
     }
 }
 
 function Get-CopyCategory([string] $target) {
-    if (-not $target -or -not [IO.Path]::IsPathRooted($target)) { return $null }
-    $copies[[IO.Path]::GetFullPath($target).ToLowerInvariant()]
+    if ($key = Get-CopyKey $target) { $copies[$key] }
 }
 
 function Get-Category($record) {
@@ -318,9 +322,19 @@ foreach ($record in $records | Where-Object { Get-Field $_ 'toolUseId' }) {
         $record | Add-Member -Force images @(Get-Field $result 'images')
     }
 }
-# The commands that copy the .speckit somewhere, before the reads of the copies they made, a previous report included.
-foreach ($record in $history | Where-Object { (Get-Field $_ 'tool') -in 'Bash', 'PowerShell' -and -not (Get-Field $_ 'agentId') }) {
-    if ($category = Get-SpeckitCommandCategory ([string] $record.target)) { Register-Copies $record.target $category }
+# Each call of the session classified in the order of the session, a previous report included: a read of a copy finds
+# what the copy held when read, after the commands and the writes that came before it. A command that reads the
+# .speckit makes copies of it; any other write to a file makes it no copy.
+foreach ($record in $history | Where-Object { $_.event -in 'PostToolUse', 'PostToolUseFailure' }) {
+    $group, $category = Get-Category $record
+    $record | Add-Member -Force group $group
+    $record | Add-Member -Force category $category
+    if (Get-Field $record 'agentId') { continue }
+    $target = [string] (Get-Field $record 'target')
+    switch -Regex ([string] (Get-Field $record 'tool')) {
+        '^(Bash|PowerShell)$' { Update-Copies $target (Get-SpeckitCommandCategory $target) }
+        '^(Write|Edit|NotebookEdit)$' { if ($key = Get-CopyKey $target) { $copies.Remove($key) } }
+    }
 }
 
 # The model of the session, which the start of the session gives, and the limits of an image it reads: an image larger
@@ -369,7 +383,7 @@ for ($i = $records.Count - 1; $i -ge 0; $i--) {
         { $_ -in 'PostToolBatch', 'UserPromptSubmit' } { if ($ofSession) { $requestsAfter++ } }
         'SessionStart' { if ($ofSession -and (Get-Field $record 'source') -eq 'compact') { $requestsAfter = 0 } }
         { $_ -in 'PostToolUse', 'PostToolUseFailure' } {
-            $group, $category = Get-Category $record
+            $group, $category = $record.group, $record.category
             $tokens = [long] (Get-CallTokens $record)
             $requests = if ($group -eq 'Sous-agents') { 0 } else { $requestsAfter }
             $calls.Insert(0, [pscustomobject]@{

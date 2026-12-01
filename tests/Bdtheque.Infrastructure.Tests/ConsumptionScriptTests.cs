@@ -244,6 +244,29 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Summary_ClassifiesTheReadOfACopy_ByWhatItHeldWhenRead()
+    {
+        // A copy is rewritten as the session goes: each read is of what it held then, and a copy overwritten with
+        // anything else is no copy of the .speckit any more.
+        var copy = Path.Combine(Scratchpad, "context.txt");
+        await RecordAsync("PowerShell", $"Get-Content .speckit/gestion/socle.md > {copy}", 0);
+        await RecordAsync("Read", copy, 50);
+        await RecordAsync("PowerShell", $"cat .speckit/index.md > {copy}", 0);
+        await RecordAsync("Read", copy, 25);
+        await RecordAsync("Write", copy, 0);
+        await RecordAsync("Read", copy, 100);
+        await RecordAsync("PowerShell", $"dotnet test > {copy}", 0);
+        await RecordAsync("Read", copy, 100);
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("| Imposé | Socle du .speckit | 2 | 20 | 0 |", result.Output);
+        Assert.Contains("| Imposé | Carte du .speckit | 2 | 10 | 0 |", result.Output);
+        Assert.Contains("| Découvert | Fichiers hors du dépôt | 2 | 80 | 0 |", result.Output);
+    }
+
+    [Fact]
     public async Task Summary_ClassifiesTheReadOfACopyOfTheSpeckit_InTheReportsAfterTheCopy()
     {
         // Where a copy comes from belongs to the session, as its model: a copy made before a report and read after it
