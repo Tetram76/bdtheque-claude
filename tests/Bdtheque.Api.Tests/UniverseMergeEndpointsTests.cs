@@ -42,6 +42,8 @@ public sealed class UniverseMergeEndpointsTests(ApiWebApplicationFactory factory
         Assert.Equal(
             [new MergeLinkCount(EntityKind.Album, 4, 3, 2, 1), new MergeLinkCount(EntityKind.Universe, 3, 2, 3, 2)],
             preview.Links.Where(l => l.Total > 0));
+        // The saved searches last, in the order of the entity types, none designating either universe.
+        Assert.Equal(new MergeLinkCount(EntityKind.SavedSearch, 0, 0, 0, 0), preview.Links[^1]);
         Assert.True(preview.First.ParentChoosable && preview.Second.ParentChoosable);
     }
 

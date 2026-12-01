@@ -193,6 +193,20 @@ public sealed class AdminChangeLogTests : BunitContext, IDisposable
     }
 
     [Fact]
+    // The history of an edition: the ISBN of its label in a block, which the line of its filter never breaks
+    // (fonctionnel/presentation/libelle-d-une-edition.md).
+    public void History_OfAnEdition_KeepsTheIsbnOfItsFilterInABlock()
+    {
+        Answer([EditionCreated], record: new ChangeLogRecord(RecordType.Edition, new EditionLabel(Iris, "Albert René", null, 2023, "9782864976875")));
+
+        var page = Open($"record={EditionId}");
+
+        var filter = page.Find(".active-filters .tag");
+        Assert.Equal("ISBN 9782864976875", filter.QuerySelector(".label-isbn")!.TextContent);
+        Assert.EndsWith("Albert René [2023] - ISBN 9782864976875", filter.QuerySelector(".tag-text")!.TextContent);
+    }
+
+    [Fact]
     // The type, the operation and the period, chosen in the panel; the days of the period in the time zone of the browser.
     public void Filters_TheTypeTheOperationAndThePeriod()
     {

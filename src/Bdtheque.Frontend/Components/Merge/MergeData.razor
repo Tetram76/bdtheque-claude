@@ -1,9 +1,10 @@
 @inject IStringLocalizer<MergeData> L
 
-@* What the record keeps of the two merged records (visuel/fusion/fusion-de-deux-fiches.md): the head of each record above its
-   values, a row per data (MergeChoice), then what the data chosen make of the record. Laid out by the width of the block
+@* What the record keeps of the two merged records (visuel/fusion/fusion-de-deux-fiches.md): the heads of the two records above
+   their values, a row per data (MergeChoice), then what the data chosen make of the record. Laid out by the width of the block
    itself (container query): side by side, the values sit under the heads of their records; on a smartphone, the heads go,
-   each value carrying the name of its record. *@
+   each value carrying the name of its record. The heads are those the view gives (MergeView), their detail presented in the
+   first group presented only; a pair of homonyms within a block has the heads of its own two records, their detail always. *@
 @if (Framed)
 {
     <Block Title="@(Title ?? L["Title"])" Kicker="@(Kicker ?? L["Kicker"])" class="merge-data merge-group">
@@ -16,12 +17,19 @@ else
 }
 
 @code {
-    /// <summary>The head of the first record: its name, what is linked to it, its last modification.</summary>
-    [Parameter, EditorRequired]
-    public MergeRecordHead First { get; set; } = null!;
+    /// <summary>
+    /// The head of the first record of a pair of homonyms within a block (a pair of homonymous sub-universes); by default, that of
+    /// the first merged record, which the view gives.
+    /// </summary>
+    [Parameter]
+    public MergeRecordHead? First { get; set; }
 
-    [Parameter, EditorRequired]
-    public MergeRecordHead Second { get; set; } = null!;
+    [Parameter]
+    public MergeRecordHead? Second { get; set; }
+
+    /// <summary>The heads of the two merged records, which the view gives every block of their data (MergeView).</summary>
+    [CascadingParameter(Name = MergeView.HeadsName)]
+    public MergeView.MergeHeads? Heads { get; set; }
 
     /// <summary>
     /// The title of the block, « Ce que garde la fiche » by default; another block of data to choose has its own (« Collections
@@ -41,6 +49,14 @@ else
     [Parameter]
     public bool Framed { get; set; } = true;
 
+    /// <summary>
+    /// Only the heads of the two merged records, at the top of a block whose rows sit under the heads of other records (the
+    /// pairs of homonymous sub-universes): presented when the block is the first group presented, to say the detail of the two
+    /// records there, by the style of the view (MergeView).
+    /// </summary>
+    [Parameter]
+    public bool Lead { get; set; }
+
     /// <summary>The rows of the data (MergeChoice).</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
@@ -49,14 +65,20 @@ else
     [Parameter]
     public RenderFragment? Result { get; set; }
 
+    // The heads of its own pair of records, or those of the two merged records, whose detail the view presents in its first group.
+    private bool OwnHeads => First is not null && Second is not null;
+
     private RenderFragment Content =>
         @<text>
-            <div class="merge-data-frame">
+            <div class="@(Lead ? "merge-data-frame merge-records-lead" : "merge-data-frame")">
                 <div class="merge-data-grid">
                     <span class="merge-data-corner" aria-hidden="true"></span>
-                    @Head(First)
-                    @Head(Second)
-                    @ChildContent
+                    @Head(OwnHeads ? First! : Heads!.First)
+                    @Head(OwnHeads ? Second! : Heads!.Second)
+                    @if (!Lead)
+                    {
+                        @ChildContent
+                    }
                 </div>
             </div>
             @if (Result is not null)
@@ -68,15 +90,12 @@ else
     private RenderFragment Head(MergeRecordHead head) =>
         @<span class="merge-data-head">
             <strong><LabelText Text="@head.Name" /></strong>
-            @if (head.ModifiedAt is { } modifiedAt)
-            {
-                <span class="merge-data-head-detail">
-                    @if (head.Links is not null)
-                    {
-                        @head.Links<text> · </text>
-                    }
-                    @L["Modified"] <LocalDateTime Value="modifiedAt" DateOnly />
-                </span>
-            }
+            <span class="@(OwnHeads ? "merge-data-head-detail" : "merge-data-head-detail merge-records-detail")">
+                @if (head.Links is not null)
+                {
+                    @head.Links<text> · </text>
+                }
+                @L["Modified"] <LocalDateTime Value="head.ModifiedAt" DateOnly />
+            </span>
         </span>;
 }

@@ -44,7 +44,10 @@ public sealed class AlbumMergeEndpointsTests(ApiWebApplicationFactory factory) :
             preview.First.Contributions.Select(c => (c.Author.Id, c.Role)));
         // The edition targeted counts as its intent.
         Assert.Equal(
-            [new MergeLinkCount(ContractEnums.EntityKind.Edition, 2, 1, 1, 0), new MergeLinkCount(ContractEnums.EntityKind.PurchaseIntent, 1, 1, 0, 0)],
+            [
+                new MergeLinkCount(ContractEnums.EntityKind.Edition, 2, 1, 1, 0), new MergeLinkCount(ContractEnums.EntityKind.PurchaseIntent, 1, 1, 0, 0),
+                new MergeLinkCount(ContractEnums.EntityKind.SavedSearch, 0, 0, 0, 0),
+            ],
             preview.Links);
         Assert.Empty(preview.WithdrawnPurchaseIntents);
     }
@@ -70,6 +73,19 @@ public sealed class AlbumMergeEndpointsTests(ApiWebApplicationFactory factory) :
 
         Assert.Empty(preview.WithdrawnPurchaseIntents);
         Assert.Equal(new MergeLinkCount(ContractEnums.EntityKind.PurchaseIntent, 1, 1, 1, 1), preview.Links[1]);
+    }
+
+    // The links of two albums are counted in memory, the saved searches by the common mechanism of the merge.
+    [Fact]
+    public async Task AlbumMergePreview_CountsTheSavedSearchesDesignatingEitherAlbum()
+    {
+        var seeded = await SeedAsync();
+        await CreateSearchAsync(ContractEnums.EntityKind.Edition, new SearchLink(
+            "album", new SearchCriterion("record", SearchComparison.Is, [seeded.Second.ToString()])));
+
+        var preview = (await _client.GetFromJsonAsync<AlbumMergePreview>($"/admin/albums/merge?first={seeded.First}&second={seeded.Second}"))!;
+
+        Assert.Equal(new MergeLinkCount(ContractEnums.EntityKind.SavedSearch, 1, 0, 1, 0), preview.Links[^1]);
     }
 
     [Fact]

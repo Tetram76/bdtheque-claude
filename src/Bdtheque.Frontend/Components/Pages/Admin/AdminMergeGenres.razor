@@ -33,8 +33,8 @@ else
                Problem="@MergeProblem">
         <BarOptions><MergeShowAll @bind-All="_all" /></BarOptions>
         <ChildContent>
-            <MergeView Reduced="!_all">
-                <MergeData First="Head(Preview.First)" Second="Head(Preview.Second)">
+            <MergeView Reduced="!_all" First="Head(Preview.First, MergeSide.First)" Second="Head(Preview.Second, MergeSide.Second)">
+                <MergeData>
                     <MergeChoice Id="merge-label" Label="@L["Label"]" FirstRecord="@Preview.First.Label" SecondRecord="@Preview.Second.Label"
                                  First="@Preview.First.Label" Second="@Preview.Second.Label" @bind-Selected="Choices!.Label" />
                 </MergeData>
@@ -47,14 +47,7 @@ else
     {
         <Dialog Id="merge-confirmation" Title="@L["Confirm.Title"]" Tone="DialogTone.Merge" OnClose="() => _confirming = false">
             <ChildContent>
-                <p>@Merge.Definitive</p>
-                <ul class="merge-impact">
-                    <li>@Merge.OneRecord(Kept)</li>
-                    @if (Merge.Linked(Preview.Links) is { } linked)
-                    {
-                        <li>@L["Confirm.Classes", Citation.Of(Kept), linked]</li>
-                    }
-                </ul>
+                <MergeConfirmation Kept="@Kept" Links="Preview.Links" Linked="@((kept, linked) => L["Confirm.Classes", kept, linked].Value)" />
             </ChildContent>
             <Actions>
                 <Button Variant="ButtonVariant.Delete" Label="@Merge.ConfirmLabel" OnClick="MergeAsync" Disabled="_merging" />
@@ -120,7 +113,8 @@ else
         }
     }
 
-    private static MergeRecordHead Head(GenreMergeRecord record) => new(record.Label, null, record.ModifiedAt);
+    // What the genre classes, as the list of the genres says it (« 12 séries · 48 albums »).
+    private MergeRecordHead Head(GenreMergeRecord record, MergeSide side) => Merge.Head(record.Label, MergeTexts.Of(Preview!.Links, side), record.ModifiedAt);
 
     private string Count(MergeLinkCount link) => L[$"Links.{link.Kind}.{(link.Total == 1 ? "One" : "Other")}", link.Total].Value;
 

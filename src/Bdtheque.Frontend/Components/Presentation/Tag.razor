@@ -7,12 +7,14 @@
 @* A tag in error (a record created on the spot that the saving refused) is bordered as a control in error; its removal, the
    only thing to act on in it, is described by the error and gets the focus as a field to correct does (entry-form.js). *@
 @* A tag removed from a list of an entry form is restored in place rather than removed (visuel/saisie-album/contenu.md, #355). *@
+@* Its text may cite the label of an edition (the record a filter of the change log is set on), whose ISBN stays in a block
+   (LabelText), whichever tag presents it. *@
 <span class="tag" data-variant="@Variant.ToString().ToLowerInvariant()" data-invalid="@(Invalid ? "true" : null)">
     @if (Icon is { } icon)
     {
         <Icon Name="icon" />
     }
-    <span class="tag-text">@Text</span>
+    <span class="tag-text"><LabelText Text="@Text" /></span>
     @if (Note is not null)
     {
         <span class="visually-hidden">@Note</span>

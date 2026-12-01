@@ -7,6 +7,7 @@ using System.Text.RegularExpressions;
 using Bdtheque.Contracts.Admin;
 using Bdtheque.Contracts.Catalog;
 using Bdtheque.Contracts.Enums;
+using Bdtheque.Contracts.Search;
 using frontend::Bdtheque.Frontend.Navigation;
 using SkiaSharp;
 
@@ -29,6 +30,16 @@ public sealed partial class AdminMergeTests(MergeApplication application) : Brow
     {
         var first = await CreateGenreAsync($"Science-fiction {_marker}");
         var second = await CreateGenreAsync($"SF {_marker}");
+        using (var seeding = Application.CreateApiClient())
+        {
+            (await seeding.PostAsJsonAsync("/admin/albums", new AlbumContent(
+                $"Dune {_marker}", null, null, AlbumType.Regular, false, null, null, null, null, null, null, null, null, [first.Id], [], []))).EnsureSuccessStatusCode();
+            (await seeding.PostAsJsonAsync("/admin/saved-searches", new SavedSearchContent(
+                $"Science-fiction {_marker}", EntityKind.Album,
+                new SearchLink("genres", new SearchCriterion("record", SearchComparison.Is, [first.Id.ToString()]), new SearchQuantifier(SearchQuantifierKind.Any)),
+                []))).EnsureSuccessStatusCode();
+        }
+
         var page = await OpenAsync(theme, $"{AppPaths.AdminGenres}?q={_marker}&merge={first.Id}&mergeQ={Uri.EscapeDataString($"SF {_marker}")}");
 
         var dialog = page.GetByRole(AriaRole.Dialog, new() { Name = "Fusionner deux genres" });
@@ -38,6 +49,10 @@ public sealed partial class AdminMergeTests(MergeApplication application) : Brow
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminMergeGenres, $"?other={second.Id}&genre={first.Id}"));
         await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Fusionner deux genres");
+        // What each genre classes in its head, as the list of the genres says it; the saved search that designates the first one
+        // passes to the genre that remains, last of what passes to it.
+        await Assertions.Expect(page.Locator(".merge-records-detail").First).ToContainTextAsync("1 album · modifié le");
+        await Assertions.Expect(page.Locator(".merge-links li").Last).ToHaveTextAsync($"1 recherche enregistrée celle de « Science-fiction {_marker} »");
         var merge = page.GetByRole(AriaRole.Button, new() { Name = "Fusionner…" });
         // Two labels, neither favoured: nothing is chosen for the user.
         await Assertions.Expect(page.Locator(".save-bar-state-long")).ToHaveTextAsync("1 donnée reste à choisir");
@@ -50,6 +65,7 @@ public sealed partial class AdminMergeTests(MergeApplication application) : Brow
         var confirmation = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Fusionner les deux genres ?" });
         await Assertions.Expect(confirmation).ToContainTextAsync("La fusion est définitive.");
         await Assertions.Expect(confirmation).ToContainTextAsync($"Les deux fiches n'en feront plus qu'une : «\u00A0SF {_marker}\u00A0».");
+        await Assertions.Expect(confirmation).ToContainTextAsync($"La recherche enregistrée des deux fiches désignera «\u00A0SF {_marker}\u00A0».");
         await confirmation.GetByRole(AriaRole.Button, new() { Name = "Fusionner définitivement" }).ClickAsync();
 
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminGenres));
@@ -195,6 +211,29 @@ public sealed partial class AdminMergeTests(MergeApplication application) : Brow
         Assert.Equal(System.Net.HttpStatusCode.NotFound, (await api.GetAsync($"/admin/series/{second.Id}")).StatusCode);
     }
 
+    // The detail of the two series (what is attached to them, their last modification) in the heads of the first block presented
+    // only (visuel/fusion/fusion-de-deux-fiches.md): « Résumé et notes », the title being the same, in the reduced display;
+    // « La série », the first block, once every data is presented.
+    [Theory, InEachTheme]
+    public async Task SeriesMerge_SaysTheDetailOfBothSeries_InTheHeadsOfTheFirstBlockPresented(string theme)
+    {
+        var first = await CreateSeriesAsync($"Lucky Luke {_marker}", "Le cow-boy solitaire.");
+        var second = await CreateSeriesAsync($"Lucky Luke {_marker}", "L'homme qui tire plus vite que son ombre.");
+        var page = await OpenAsync(theme, $"{AppPaths.AdminMergeSeries}?series={first.Id}&other={second.Id}");
+        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+
+        var details = page.Locator(".merge-records-detail:visible");
+        await Assertions.Expect(details).ToHaveCountAsync(2);
+        await Assertions.Expect(page.Locator(".merge-data", new() { Has = page.GetByRole(AriaRole.Heading, new() { Name = "Résumé et notes" }) })
+            .Locator(".merge-records-detail:visible")).ToHaveCountAsync(2);
+        await Assertions.Expect(details.First).ToContainTextAsync("1 album · modifié le");
+
+        await page.GetByRole(AriaRole.Checkbox, new() { Name = "Tout afficher" }).CheckAsync();
+        await Assertions.Expect(page.Locator(".merge-data", new() { Has = page.GetByRole(AriaRole.Heading, new() { Name = "La série" }) })
+            .Locator(".merge-records-detail:visible")).ToHaveCountAsync(2);
+        await Assertions.Expect(details).ToHaveCountAsync(2);
+    }
+
     [Theory, InEachTheme]
     public async Task AlbumMerge_FromTheDialogOfTheList_SaysTheIntentWithdrawn_AndKeepsTheEditionOfTheOther(string theme)
     {
@@ -271,6 +310,8 @@ public sealed partial class AdminMergeTests(MergeApplication application) : Brow
 
         var confirmation = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Fusionner les deux éditions ?" });
         await Assertions.Expect(confirmation).ToContainTextAsync("La fusion est définitive.");
+        // The ISBN of the label the edition keeps, in a block that a line never breaks (fonctionnel/presentation/libelle-d-une-edition.md).
+        await Assertions.Expect(confirmation.Locator(".merge-impact .label-isbn").First).ToHaveCSSAsync("white-space", "nowrap");
         await confirmation.GetByRole(AriaRole.Button, new() { Name = "Fusionner définitivement" }).ClickAsync();
 
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminEditions));
@@ -404,11 +445,11 @@ public sealed partial class AdminMergeTests(MergeApplication application) : Brow
         return (await response.Content.ReadFromJsonAsync<AlbumForm>())!;
     }
 
-    private async Task<SeriesForm> CreateSeriesAsync(string title)
+    private async Task<SeriesForm> CreateSeriesAsync(string title, string? summary = null)
     {
         using var api = Application.CreateApiClient();
         var response = await api.PostAsJsonAsync("/admin/series", new SeriesContent(
-            title, null, null, null, false, false, false, null, null, new SeriesEditionTemplate(null, null, null, null, null, null, null, null, null),
+            title, null, null, null, false, false, false, summary, null, new SeriesEditionTemplate(null, null, null, null, null, null, null, null, null),
             [], [], []));
         response.EnsureSuccessStatusCode();
         var series = (await response.Content.ReadFromJsonAsync<SeriesForm>())!;

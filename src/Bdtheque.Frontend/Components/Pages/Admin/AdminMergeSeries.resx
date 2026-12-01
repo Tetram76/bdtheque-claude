@@ -108,12 +108,6 @@
   <data name="Result.Failed" xml:space="preserve">
     <value>La clé de tri n&apos;a pas pu être calculée.</value>
   </data>
-  <data name="Head.Album.One" xml:space="preserve">
-    <value>1 album</value>
-  </data>
-  <data name="Head.Album.Other" xml:space="preserve">
-    <value>{0} albums</value>
-  </data>
   <data name="Links.Album.One" xml:space="preserve">
     <value>1 album</value>
   </data>

@@ -3,6 +3,7 @@ using Bdtheque.Contracts.Catalog;
 using Bdtheque.Contracts.Enums;
 using Bdtheque.Frontend.Formatting;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 
 namespace Bdtheque.Frontend.Tests.Formatting;
 
@@ -12,9 +13,16 @@ namespace Bdtheque.Frontend.Tests.Formatting;
 /// </summary>
 public sealed class RecordLabelsTests
 {
-    private readonly RecordLabels _labels =
-        new ServiceCollection().AddLogging().AddLocalization().AddSingleton<IsbnFormatter>().AddSingleton<RecordLabels>()
-            .BuildServiceProvider().GetRequiredService<RecordLabels>();
+    private readonly RecordLabels _labels;
+    private readonly IStringLocalizer<RecordLabels> _texts;
+
+    public RecordLabelsTests()
+    {
+        var services = new ServiceCollection().AddLogging().AddLocalization().AddSingleton<IsbnFormatter>().AddSingleton<RecordLabels>()
+            .BuildServiceProvider();
+        _labels = services.GetRequiredService<RecordLabels>();
+        _texts = services.GetRequiredService<IStringLocalizer<RecordLabels>>();
+    }
 
     [Theory]
     [InlineData("Le Lotus bleu", "Tintin", 5, "Le Lotus bleu (Tintin - T. 5)")]
@@ -109,15 +117,25 @@ public sealed class RecordLabelsTests
             new EditionSummary(Guid.NewGuid(), Guid.NewGuid(), "Glénat", null, null, 2004, "9782723445671")));
     }
 
-    // An ISBN is a single block (fonctionnel/presentation/libelle-d-une-edition.md): the label tells it apart, mention
-    // included, for the presentation that keeps it on one line; the text of the label is left as it is.
+    // An ISBN is a single block (fonctionnel/presentation/libelle-d-une-edition.md): a text tells apart each ISBN it holds,
+    // mention included, wherever it is and however many labels the text cites, for the presentation that keeps it on one line;
+    // the text is left as it is. Each ISBN is in brackets here.
     [Theory]
-    [InlineData("Dargaud (Lucky Luke) [1978] - ISBN\u00A0978-2-205-01234-5", "Dargaud (Lucky Luke) [1978] - ", "ISBN\u00A0978-2-205-01234-5")]
-    [InlineData("Blacksad - T. 7 · Dargaud - ISBN\u00A0978-2-205-01234-5", "Blacksad - T. 7 · Dargaud - ", "ISBN\u00A0978-2-205-01234-5")]
-    [InlineData("Dargaud (Lucky Luke) [1978]", "Dargaud (Lucky Luke) [1978]", null)]
-    [InlineData("ISBN Pratique (Tome 1)", "ISBN Pratique (Tome 1)", null)]
-    public void SplitIsbn_SetsTheIsbnOfALabelApart(string label, string lead, string? isbn) =>
-        Assert.Equal((lead, isbn), _labels.SplitIsbn(label));
+    [InlineData("Dargaud (Lucky Luke) [1978] - ISBN\u00A0978-2-205-01234-5", "Dargaud (Lucky Luke) [1978] - |[ISBN\u00A0978-2-205-01234-5]")]
+    [InlineData("Blacksad - T. 7 · Dargaud - ISBN\u00A0978-2-205-01234-5", "Blacksad - T. 7 · Dargaud - |[ISBN\u00A0978-2-205-01234-5]")]
+    [InlineData(
+        "«\u00A0Dupuis - ISBN\u00A02-8001-0123-X\u00A0» et «\u00A0Dupuis - ISBN\u00A0978-2-8001-0123-4\u00A0»",
+        "«\u00A0Dupuis - |[ISBN\u00A02-8001-0123-X]|\u00A0» et «\u00A0Dupuis - |[ISBN\u00A0978-2-8001-0123-4]|\u00A0»")]
+    [InlineData("Fiche : Dupuis - ISBN\u00A09782800101234 : retirée", "Fiche : Dupuis - |[ISBN\u00A09782800101234]| : retirée")]
+    [InlineData("Dupuis - ISBN\u00A0978 2 8001 0123 4", "Dupuis - |[ISBN\u00A0978 2 8001 0123 4]")]
+    [InlineData("ISBN\u00A0978-2-8001 - suite", "[ISBN\u00A0978-2-8001]| - suite")]
+    [InlineData("Dargaud (Lucky Luke) [1978]", "Dargaud (Lucky Luke) [1978]")]
+    [InlineData("ISBN Pratique (Tome 1)", "ISBN Pratique (Tome 1)")]
+    [InlineData("ISBN\u00A0inconnu", "ISBN\u00A0inconnu")]
+    public void SplitIsbns_SetsEachIsbnOfATextApart(string text, string parts) =>
+        Assert.Equal(
+            parts.Split('|'),
+            RecordLabels.SplitIsbns(text, _texts).Select(part => part.Isbn ? $"[{part.Text}]" : part.Text));
 
     // The label of a record of the change log, from what it was built from at the time of the write
     // (modele-metier/entree-du-journal-des-modifications.md): an album and an edition as above, an author by its main

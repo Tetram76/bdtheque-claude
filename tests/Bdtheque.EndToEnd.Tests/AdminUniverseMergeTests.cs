@@ -59,6 +59,53 @@ public sealed class AdminUniverseMergeTests(MergeApplication application) : Brow
         Assert.Equal(("Clone wars", first.Id), (keptPair.Name, keptPair.ParentId));
     }
 
+    // A universe and its sub-universe of the same name, without description: the parent of the sub-universe cannot be kept, so
+    // that nothing is to choose but their homonymous sub-universes, whose block, the first presented, says the detail of the two
+    // universes above its pairs (visuel/fusion/fusion-de-deux-fiches.md, #707); once every data is presented, the block of their
+    // data says it.
+    [Theory, InEachTheme]
+    public async Task Merge_WithTheHomonymsAloneToChoose_SaysTheDetailOfBothUniversesAboveThePairs(string theme)
+    {
+        var first = await CreateAsync($"Star Wars {_marker}");
+        var second = await CreateAsync($"Star Wars {_marker}", first.Id);
+        await CreateAsync("Clone Wars", first.Id);
+        await CreateAsync("Clone wars", second.Id);
+        var page = await OpenAsync(theme, $"{AppPaths.AdminMergeUniverses}?universe={first.Id}&other={second.Id}");
+        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+
+        var pairs = page.Locator(".merge-group", new() { Has = page.GetByRole(AriaRole.Heading, new() { Name = "Sous-univers homonymes" }) });
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Ce que garde la fiche" })).ToBeHiddenAsync();
+        await Assertions.Expect(pairs.Locator(".merge-records-lead")).ToBeVisibleAsync();
+        await Assertions.Expect(pairs.Locator(".merge-records-detail").First).ToContainTextAsync("2 sous-univers · modifié le");
+
+        await page.GetByRole(AriaRole.Checkbox, new() { Name = "Tout afficher" }).CheckAsync();
+        await Assertions.Expect(pairs.Locator(".merge-records-lead")).ToBeHiddenAsync();
+        await Assertions.Expect(page.Locator(".merge-records-detail:visible")).ToHaveCountAsync(2);
+    }
+
+    // Pairs of homonymous sub-universes at two levels: the name of each pair is chosen on its own, a choice in one never changing
+    // that of the other (each its own group of radios, reported by the user).
+    [Theory, InEachTheme]
+    public async Task Merge_ThePairsOfSeveralLevels_EachChosenOnItsOwn(string theme)
+    {
+        var first = await CreateAsync($"Ombre {_marker}");
+        var second = await CreateAsync($"ombre {_marker}", (await CreateAsync($"West {_marker}")).Id);
+        var archipelago = await CreateAsync("Archipel", first.Id);
+        var archipelagoTwin = await CreateAsync("archipel", second.Id);
+        await CreateAsync("Port-Grisé", archipelago.Id);
+        await CreateAsync("Port-grisé", archipelagoTwin.Id);
+        var page = await OpenAsync(theme, $"{AppPaths.AdminMergeUniverses}?universe={first.Id}&other={second.Id}");
+        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+
+        var upper = page.GetByRole(AriaRole.Region, new() { Name = "Archipel", Exact = true }).GetByRole(AriaRole.Radiogroup, new() { Name = "Nom", Exact = true });
+        var lower = page.GetByRole(AriaRole.Region, new() { Name = "Archipel › Port-Grisé" }).GetByRole(AriaRole.Radiogroup, new() { Name = "Nom", Exact = true });
+        await upper.Locator("input[value=First]").CheckAsync();
+        await lower.Locator("input[value=Second]").CheckAsync();
+
+        await Assertions.Expect(upper.Locator("input[value=First]")).ToBeCheckedAsync();
+        await Assertions.Expect(lower.Locator("input[value=Second]")).ToBeCheckedAsync();
+    }
+
     [Theory, InEachTheme]
     public async Task Merge_WithOneOfItsSubUniverses_PresentsItsParentAsImpossible_AndRetainsTheOther(string theme)
     {

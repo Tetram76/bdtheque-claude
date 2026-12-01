@@ -44,6 +44,7 @@ public sealed class PublisherMergeEndpointsTests(ApiWebApplicationFactory factor
                 new MergeLinkCount(EntityKind.PublisherCollection, 3, 2, 2, 1),
                 new MergeLinkCount(EntityKind.Edition, 3, 2, 1, 0),
                 new MergeLinkCount(EntityKind.PurchaseIntent, 1, 1, 0, 0),
+                new MergeLinkCount(EntityKind.SavedSearch, 0, 0, 0, 0),
             ],
             preview.Links);
     }

@@ -331,6 +331,9 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         await data.AlbumAsync(OneShot("Les Phares jumeaux", 2023, 5, [scienceFiction, sf], [],
             [Credit(arnaud, ContributionRole.Scenarist), Credit(arnautTwin, ContributionRole.Scenarist), Credit(tanabe, ContributionRole.Illustrator)]));
         await data.AlbumAsync(OneShot("Orbite basse", 2024, 2, [sf], [], [Credit(arnautTwin, ContributionRole.Scenarist)]));
+        // A saved search of each genre, which passes to the genre that remains (fonctionnel/regles-metier/fusion-des-fiches.md).
+        await data.SavedSearchOfGenreAsync("Albums de science-fiction", scienceFiction);
+        await data.SavedSearchOfGenreAsync("Albums de SF", sf);
         // A series saved again under its title in words, to merge with « 13 Lunes »: the same scenarist, a colourist instead of
         // its illustrator, another publisher with its collection, another format and status, a genre and a universe of its own,
         // a summary, and the next volume, which passes to the series that remains.
@@ -365,6 +368,14 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         var ashMoon = await data.UniverseAsync("Lune cendrée", null, ombreluneTwin);
         await data.AlbumAsync(OneShot("La Marée rousse", 2022, 9, [], [ashMoon, archipelagoTwin], [Credit(arnaud, ContributionRole.Scenarist)]));
         await data.UniverseAsync(NestedTwinUniverse, "Ombrelune avant sa refonte.", watchersCity);
+        // A universe saved again under itself, of the same name, without description, each with a sub-universe homonymous to the
+        // other's: its parent cannot be kept, so that the merge has nothing to choose but the homonyms, whose block, the first
+        // presented, says the detail of the two universes (visuel/fusion/fusion-de-deux-fiches.md).
+        var seas = await data.UniverseAsync(SunkenSeasUniverse, null, null);
+        var seasTwin = await data.UniverseAsync(SunkenSeasUniverse, null, seas);
+        var abysses = await data.UniverseAsync("Abysses", "Les fosses sans fond des mers d'ombre.", seas);
+        await data.UniverseAsync("abysses", null, seasTwin);
+        await data.AlbumAsync(OneShot("Les Noyés de l'abîme", 2021, 3, [], [abysses], [Credit(arnaud, ContributionRole.Scenarist)]));
 
         // An album modified in several of its data at once, which the change log presents one by one
         // (visuel/journal/journal-des-modifications.md, Entrées): its rating changed, a genre added, an author withdrawn, a
@@ -394,6 +405,8 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
             Isbn = Isbn("978290512302"), Category = EditionCategory.FirstEdition, PageCount = 64, Condition = EditionCondition.Good,
             PersonalReference = TwinEditionReference,
         });
+        // A saved search of that edition, which passes to the edition that remains.
+        await data.SavedSearchOfEditionAsync("Première édition du phare", lighthouseFirstTwin);
         await data.VisualAsync(lighthouseTwin, lighthouseFirstTwin, VisualType.Cover, Images.Portrait(0.56));
         await data.VisualAsync(lighthouseTwin, lighthouseFirstTwin, VisualType.Plate, Images.Landscape(0.42));
         // An album wished for as a whole, saved again outside its series: to merge with « Le Récif d'argent », which has an
@@ -474,6 +487,9 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
     /// A duplicate of « Ombrelune » saved under one of its sub-universes, to merge with it: its parent cannot be kept.
     /// </summary>
     public const string NestedTwinUniverse = "Ombrelune (ancienne)";
+
+    /// <summary>A universe saved again under itself, of the same name, to merge with it, nothing but their homonyms to choose.</summary>
+    public const string SunkenSeasUniverse = "Mers d'Ombre";
 
     /// <summary>The album « Le Phare aux mille lanternes » saved again under its title in figures, to merge with it.</summary>
     public const string TwinAlbumTitle = "Le Phare aux 1000 lanternes";
@@ -727,15 +743,24 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         }
 
         /// <summary>A saved search of the editions of a collection of a publisher, which designates it.</summary>
-        public async Task SavedSearchOfCollectionAsync(string name, Guid collection) =>
-            await PostAsync<SavedSearchContent, SavedSearchForm>("/admin/saved-searches", new(
-                name, EntityKind.Edition,
-                new SearchLink("publisherCollection", new SearchCriterion("record", SearchComparison.Is, [collection.ToString()])), []));
+        public Task SavedSearchOfCollectionAsync(string name, Guid collection) =>
+            SavedSearchAsync(name, EntityKind.Edition, new SearchLink("publisherCollection", RecordIs(collection)));
+
+        /// <summary>A saved search of the albums classed under a genre, which designates it.</summary>
+        public Task SavedSearchOfGenreAsync(string name, Guid genre) =>
+            SavedSearchAsync(name, EntityKind.Album, new SearchLink("genres", RecordIs(genre), new SearchQuantifier(SearchQuantifierKind.Any)));
+
+        /// <summary>A saved search of the editions that designates one of them.</summary>
+        public Task SavedSearchOfEditionAsync(string name, Guid edition) => SavedSearchAsync(name, EntityKind.Edition, RecordIs(edition));
 
         /// <summary>A saved search of the albums that designates one of them.</summary>
-        public async Task SavedSearchAsync(string name, Guid album) =>
-            await PostAsync<SavedSearchContent, SavedSearchForm>("/admin/saved-searches", new(
-                name, EntityKind.Album, new SearchCriterion("record", SearchComparison.Is, [album.ToString()]), []));
+        public Task SavedSearchAsync(string name, Guid album) => SavedSearchAsync(name, EntityKind.Album, RecordIs(album));
+
+        private async Task SavedSearchAsync(string name, EntityKind entity, SearchCondition criteria) =>
+            await PostAsync<SavedSearchContent, SavedSearchForm>("/admin/saved-searches", new(name, entity, criteria, []));
+
+        // The criterion of a saved search that designates a record: the record compared to it.
+        private static SearchCriterion RecordIs(Guid record) => new("record", SearchComparison.Is, [record.ToString()]);
 
         /// <summary>
         /// Draws the edition in the spotlight of the days around today in universal time, which cover the date of the browser

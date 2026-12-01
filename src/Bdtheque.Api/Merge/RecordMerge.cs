@@ -19,7 +19,8 @@ internal static class RecordMerge
 {
     /// <summary>
     /// The records a type of linked records counts for each of the two merged records, and for the record they become, in the
-    /// order of the entity types the screen presents.
+    /// order of the entity types the screen presents, the saved searches designating either record included
+    /// (<see cref="WithSavedSearchesAsync"/>).
     /// </summary>
     /// <param name="links">For each type, the records linked to a record, by its identifier.</param>
     public static async Task<IReadOnlyList<MergeLinkCount>> CountLinksAsync(
@@ -27,15 +28,46 @@ internal static class RecordMerge
         IReadOnlyList<(EntityKind Kind, Func<BdthequeDbContext, Guid, IQueryable<Guid>> Records)> links, CancellationToken cancellationToken)
     {
         var counts = new List<MergeLinkCount>();
-        foreach (var (kind, records) in links.OrderBy(l => EntityKindOrder.Of(l.Kind)))
-        {
-            var ofFirst = await records(context, first).Distinct().ToListAsync(cancellationToken);
-            var ofSecond = await records(context, second).Distinct().ToListAsync(cancellationToken);
-            var common = ofFirst.Intersect(ofSecond).Count();
-            counts.Add(new MergeLinkCount(kind, ofFirst.Count + ofSecond.Count - common, ofFirst.Count, ofSecond.Count, common));
-        }
+        foreach (var (kind, records) in links)
+            counts.Add(await CountAsync(kind, records(context, first), records(context, second), cancellationToken));
 
-        return counts;
+        return await WithSavedSearchesAsync(context, first, second, counts, cancellationToken);
+    }
+
+    /// <summary>
+    /// The links of two merged records, counted by the caller, with the saved searches designating either record
+    /// (<see cref="CountSavedSearchesAsync"/>), in the order of the entity types.
+    /// </summary>
+    public static async Task<IReadOnlyList<MergeLinkCount>> WithSavedSearchesAsync(
+        BdthequeDbContext context, Guid first, Guid second, IEnumerable<MergeLinkCount> links, CancellationToken cancellationToken) =>
+        With(links, await CountSavedSearchesAsync(context, first, second, cancellationToken));
+
+    /// <summary>
+    /// The saved searches designating either merged record, which then designate the record that remains
+    /// (fonctionnel/regles-metier/fusion-des-fiches.md): the one count of them for every type of records, so that no merge can
+    /// leave them out of what passes to the record.
+    /// </summary>
+    public static Task<MergeLinkCount> CountSavedSearchesAsync(BdthequeDbContext context, Guid first, Guid second, CancellationToken cancellationToken)
+    {
+        // A version 7 Guid, created by the domain (choix-implementation/persistance/identifiants.md), identifies a single record,
+        // whatever its type: its identifier alone tells the designations of either merged record.
+        IQueryable<Guid> Designating(Guid record) =>
+            context.SavedSearches.AsNoTracking().IgnoreAutoIncludes().Where(s => s.Designations.Any(d => d.RecordId == record)).Select(s => s.Id);
+
+        return CountAsync(EntityKind.SavedSearch, Designating(first), Designating(second), cancellationToken);
+    }
+
+    /// <summary>Links counted apart (<see cref="CountSavedSearchesAsync"/>) added to the others, in the order of the entity types.</summary>
+    public static IReadOnlyList<MergeLinkCount> With(IEnumerable<MergeLinkCount> links, MergeLinkCount added) =>
+        [.. links.Append(added).OrderBy(l => EntityKindOrder.Of(l.Kind))];
+
+    private static async Task<MergeLinkCount> CountAsync(
+        EntityKind kind, IQueryable<Guid> ofFirstRecord, IQueryable<Guid> ofSecondRecord, CancellationToken cancellationToken)
+    {
+        var ofFirst = await ofFirstRecord.Distinct().ToListAsync(cancellationToken);
+        var ofSecond = await ofSecondRecord.Distinct().ToListAsync(cancellationToken);
+        var common = ofFirst.Intersect(ofSecond).Count();
+        return new MergeLinkCount(kind, ofFirst.Count + ofSecond.Count - common, ofFirst.Count, ofSecond.Count, common);
     }
 
     /// <summary>

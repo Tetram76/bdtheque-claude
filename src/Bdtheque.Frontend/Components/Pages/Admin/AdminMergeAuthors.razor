@@ -34,8 +34,8 @@ else
                Problem="@MergeProblem">
         <BarOptions><MergeShowAll @bind-All="_all" /></BarOptions>
         <ChildContent>
-            <MergeView Reduced="!_all">
-                <MergeData First="Head(Preview.First, FirstName)" Second="Head(Preview.Second, SecondName)" Result="@Result">
+            <MergeView Reduced="!_all" First="Head(Preview.First, FirstName, MergeSide.First)" Second="Head(Preview.Second, SecondName, MergeSide.Second)">
+                <MergeData Result="@Result">
                     @Choice("merge-first-name", L["FirstName"], a => a.FirstName, Choices!.FirstName, side => Choose(c => c.FirstName = side))
                     @Choice("merge-last-name", L["LastName"], a => a.LastName, Choices.LastName, side => Choose(c => c.LastName = side))
                     @Choice("merge-pseudonym", L["Pseudonym"], a => a.Pseudonym, Choices.Pseudonym, side => Choose(c => c.Pseudonym = side))
@@ -51,14 +51,7 @@ else
     {
         <Dialog Id="merge-confirmation" Title="@L["Confirm.Title"]" Tone="DialogTone.Merge" OnClose="() => _confirming = false">
             <ChildContent>
-                <p>@Merge.Definitive</p>
-                <ul class="merge-impact">
-                    <li>@Merge.OneRecord(KeptName)</li>
-                    @if (Merge.Linked(Preview.Links) is { } linked)
-                    {
-                        <li>@L["Confirm.Credited", Citation.Of(KeptName), linked]</li>
-                    }
-                </ul>
+                <MergeConfirmation Kept="@KeptName" Links="Preview.Links" Linked="@((kept, linked) => L["Confirm.Credited", kept, linked].Value)" />
             </ChildContent>
             <Actions>
                 <Button Variant="ButtonVariant.Delete" Label="@Merge.ConfirmLabel" OnClick="MergeAsync" Disabled="_merging" />
@@ -206,12 +199,9 @@ else
         _ => null,
     };
 
-    private MergeRecordHead Head(AuthorMergeRecord record, string name)
-    {
-        var links = Preview!.Links.Select(l => (l.Kind, Count: record == Preview.First ? l.First : l.Second)).Where(l => l.Count > 0)
-            .Select(l => L[$"Head.{l.Kind}.{(l.Count == 1 ? "One" : "Other")}", l.Count].Value).ToList();
-        return new MergeRecordHead(name, links.Count == 0 ? null : L["Head.Credited", string.Join(" · ", links)].Value, record.ModifiedAt);
-    }
+    // What the author is credited on (« crédité sur 2 séries · 24 albums »).
+    private MergeRecordHead Head(AuthorMergeRecord record, string name, MergeSide side) =>
+        Merge.Head(name, MergeTexts.Of(Preview!.Links, side), record.ModifiedAt, L["Head.Credited"].Value);
 
     private string Count(MergeLinkCount link) => L[$"Links.{link.Kind}.{(link.Total == 1 ? "One" : "Other")}", link.Total].Value;
 

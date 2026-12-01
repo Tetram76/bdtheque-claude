@@ -70,7 +70,7 @@ internal static class AlbumEndpoints
         return new AlbumMergePreview(
             await MergeRecordAsync(context, firstAlbum, cancellationToken),
             await MergeRecordAsync(context, secondAlbum, cancellationToken),
-            MergeLinks(firstAlbum, secondAlbum, withdrawn),
+            await RecordMerge.WithSavedSearchesAsync(context, first, second, MergeLinks(firstAlbum, secondAlbum, withdrawn), cancellationToken),
             [
                 .. firstAlbum.PurchaseIntents.Any(withdrawn.Contains) ? [MergeSide.First] : Array.Empty<MergeSide>(),
                 .. secondAlbum.PurchaseIntents.Any(withdrawn.Contains) ? [MergeSide.Second] : Array.Empty<MergeSide>(),

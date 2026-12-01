@@ -1,0 +1,53 @@
+@using Bdtheque.Contracts.Admin
+@inject IStringLocalizer<MergeTexts> MergeLocalizer
+@inject Citation Citation
+
+@* What the confirmation of a merge says (visuel/fusion/fusion-de-deux-fiches.md), in the future, the confirmation preceding what
+   it says: the merge is definitive; the two records will make one; what it will be linked to, as the page says it; the saved
+   searches that will designate it, last in the order of the entity types, for every merge; what else the page says; then, set
+   apart, what the merge will delete (MergeRemovals). Each line that cites the label of an edition keeps its ISBN in a block
+   (LabelText). *@
+<p>@Texts.Definitive</p>
+<ul class="merge-impact">
+    <li><LabelText Text="@Texts.OneRecord(Kept)" /></li>
+    @if (Texts.Linked(Links) is { } linked)
+    {
+        <li><LabelText Text="@Linked(Citation.Of(Kept), linked)" /></li>
+    }
+    @if (Texts.Designating(Links, Kept) is { } designating)
+    {
+        <li><LabelText Text="@designating" /></li>
+    }
+    @foreach (var line in Lines)
+    {
+        <li><LabelText Text="@line" /></li>
+    }
+</ul>
+<MergeRemovals Lines="Removals" />
+
+@code {
+    /// <summary>The name of the record that remains, as the data chosen make it.</summary>
+    [Parameter, EditorRequired]
+    public string Kept { get; set; } = null!;
+
+    /// <summary>The records linked to the merged records, by type, in the order of the entity types.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<MergeLinkCount> Links { get; set; } = [];
+
+    /// <summary>
+    /// What the page says the record will be linked to, from its name, cited, and the records (« « Gotlib » sera crédité sur
+    /// les 2 séries et les 26 albums des deux fiches. »).
+    /// </summary>
+    [Parameter, EditorRequired]
+    public Func<string, string, string> Linked { get; set; } = null!;
+
+    /// <summary>What else the page says the merge will do (the homonymous sub-universes merged with two universes).</summary>
+    [Parameter]
+    public IReadOnlyList<string> Lines { get; set; } = [];
+
+    /// <summary>What the merge will delete, each line as MergeRemovals says it; nothing by default.</summary>
+    [Parameter]
+    public IReadOnlyList<string> Removals { get; set; } = [];
+
+    private MergeTexts Texts => new(MergeLocalizer, Citation);
+}

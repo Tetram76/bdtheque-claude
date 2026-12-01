@@ -121,9 +121,10 @@ public sealed class AdminMergeSeriesTests : BunitContext, IDisposable
         Assert.Equal(["Identification", "Suivi", "Réglages", "Contributions", "Publication", "Classement", "Lecture", "Pré-remplissage"],
             page.FindAll(".merge-data .block-kicker").Select(kicker => kicker.TextContent.Trim()));
         Assert.Equal(["Titre", "Clé de tri", "Statut"], page.FindAll(".merge-data")[0].QuerySelectorAll(".merge-choice-label").Select(label => label.TextContent.Trim()));
-        // The albums and the last modification of each series in the heads of the first block alone.
-        Assert.Equal(2, page.FindAll(".merge-data-head-detail").Count);
-        Assert.Contains("38 albums", page.FindAll(".merge-data")[0].TextContent);
+        // The albums and the last modification of each series in the heads of every block, which the style of the view presents
+        // in the first block presented only.
+        Assert.All(page.FindAll(".merge-data"), block => Assert.Equal(2, block.QuerySelectorAll(".merge-records-detail").Length));
+        Assert.Contains("38 albums · modifié le", page.FindAll(".merge-data")[0].TextContent);
     }
 
     [Fact]

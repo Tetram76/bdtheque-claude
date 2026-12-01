@@ -40,7 +40,9 @@ public sealed class EditionMergeEndpointsTests(ApiWebApplicationFactory factory)
         // Two owned editions: nothing passes to the edition that remains, nothing is withdrawn, whichever acquisition is kept.
         Assert.All(preview.Outcomes, o =>
         {
-            Assert.Equal([new MergeLinkCount(ContractEnums.EntityKind.PurchaseIntent, 0, 0, 0, 0)], o.Links);
+            Assert.Equal(
+                [new MergeLinkCount(ContractEnums.EntityKind.PurchaseIntent, 0, 0, 0, 0), new MergeLinkCount(ContractEnums.EntityKind.SavedSearch, 0, 0, 0, 0)],
+                o.Links);
             Assert.Empty(o.WithdrawnPurchaseIntents);
         });
     }
@@ -55,10 +57,22 @@ public sealed class EditionMergeEndpointsTests(ApiWebApplicationFactory factory)
         Assert.True(preview.Second.IsTargeted);
         var ofOwned = preview.Outcomes.Single(o => o.Acquisition == MergeSide.First);
         Assert.Equal([MergeSide.Second], ofOwned.WithdrawnPurchaseIntents);
-        Assert.Equal(0, ofOwned.Links.Single().Total);
+        Assert.Equal(0, ofOwned.Links[0].Total);
         var ofTargeted = preview.Outcomes.Single(o => o.Acquisition == MergeSide.Second);
         Assert.Empty(ofTargeted.WithdrawnPurchaseIntents);
-        Assert.Equal(new MergeLinkCount(ContractEnums.EntityKind.PurchaseIntent, 1, 0, 1, 0), ofTargeted.Links.Single());
+        Assert.Equal(new MergeLinkCount(ContractEnums.EntityKind.PurchaseIntent, 1, 0, 1, 0), ofTargeted.Links[0]);
+    }
+
+    // The saved searches designating either edition pass to the one that remains, whichever acquisition is kept.
+    [Fact]
+    public async Task EditionMergePreview_CountsTheSavedSearchesDesignatingEitherEdition_WhicheverAcquisitionIsKept()
+    {
+        var seeded = await SeedAsync();
+        await CreateSearchAsync(ContractEnums.EntityKind.Edition, new SearchCriterion("record", SearchComparison.Is, [seeded.First.ToString()]));
+
+        var preview = await PreviewAsync(seeded.First, seeded.Second);
+
+        Assert.All(preview.Outcomes, o => Assert.Equal(new MergeLinkCount(ContractEnums.EntityKind.SavedSearch, 1, 1, 0, 0), o.Links[^1]));
     }
 
     [Fact]

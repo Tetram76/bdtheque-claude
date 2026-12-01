@@ -109,10 +109,12 @@ public sealed class AdminMergeAlbumsTests : BunitContext, IDisposable
         Assert.Equal(["Régulier", "Intégrale, tomes 1 à 2"], Values(page, "merge-type"));
         Assert.Equal(["1956", "mars 1987"], Values(page, "merge-publication"));
         Assert.Equal(["Auto", "Marque jaune (manuelle)"], Values(page, "merge-sort-key"));
-        // Each album named by its label, its series included, and its editions and intents in the heads of the first block alone.
+        // Each album named by its label, its series included, and its editions and intents in the heads of each block, which the
+        // style of the view presents in the first block presented only.
         Assert.Equal("«\u00A0La Marque jaune (Blake et Mortimer - T. 6)\u00A0» et «\u00A0La marque jaune (INT. - 6 [1 à 2])\u00A0»", page.Find(".entry-form-subject").TextContent.Trim());
-        Assert.Contains("2 éditions · 1 intention", page.FindAll(".merge-data")[0].TextContent);
-        Assert.Equal(2, page.FindAll(".merge-data-head-detail").Count);
+        Assert.All(page.FindAll(".merge-data"), block => Assert.StartsWith("2 éditions · 1 intention · modifié le", block.QuerySelectorAll(".merge-records-detail")[0].TextContent.Trim()));
+        // The intent the merge withdraws is attached to the second album all the same.
+        Assert.StartsWith("1 intention · modifié le", page.FindAll(".merge-data")[0].QuerySelectorAll(".merge-records-detail")[1].TextContent.Trim());
     }
 
     [Fact]
@@ -144,8 +146,8 @@ public sealed class AdminMergeAlbumsTests : BunitContext, IDisposable
         Assert.DoesNotContain("Scénario", reduced);
         Assert.Contains("Titre", reduced);
         Assert.Empty(page.FindAll(".merge-choice-same"));
-        // The detail of the two albums in the heads of the first block presented.
-        Assert.Equal(2, page.FindAll(".merge-data-head-detail").Count);
+        // The detail of the two albums in the heads of every block, which the style of the view presents in the first presented.
+        Assert.All(page.FindAll(".merge-data"), block => Assert.Equal(2, block.QuerySelectorAll(".merge-records-detail").Length));
 
         await page.ChangeAsync(".merge-show-all", true);
 

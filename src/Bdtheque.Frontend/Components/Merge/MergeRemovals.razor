@@ -2,7 +2,8 @@
 
 @* What the merge will delete, in the confirmation (visuel/fusion/fusion-de-deux-fiches.md): apart from what it changes, under its
    own heading and the alert mark, a line per deletion, so that a deletion of information cannot be mistaken for a change
-   (fonctionnel/regles-metier/fusion-des-fiches.md, decision of the user, #646). Nothing without a deletion. *@
+   (fonctionnel/regles-metier/fusion-des-fiches.md, decision of the user, #646). Nothing without a deletion. A line that cites the
+   label of an edition keeps its ISBN in a block (LabelText). *@
 @if (Lines.Count > 0)
 {
     <div class="merge-removals">
@@ -10,7 +11,7 @@
         <ul>
             @foreach (var line in Lines)
             {
-                <li>@line</li>
+                <li><LabelText Text="@line" /></li>
             }
         </ul>
     </div>

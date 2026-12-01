@@ -151,7 +151,7 @@ public sealed class AdminMergeEditionsTests : BunitContext, IDisposable
         };
         var page = Open();
         // The edition targeted presented as the intent.
-        Assert.Contains("intention d'acquisition", page.FindAll(".merge-data-head-detail")[1].TextContent);
+        Assert.Contains("intention d'acquisition", page.FindAll(".merge-records-detail")[1].TextContent);
         Assert.Equal(["Achat, le 12/03/2004 · prix d'achat 12,50 €", "Intention d'acquisition"], Values(page, "merge-acquisition"));
         Assert.Empty(page.FindAll(".merge-links-withdrawn"));
 

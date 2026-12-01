@@ -181,7 +181,8 @@ merged included; once freed, its place is filled like a chantier's.
      reliés; `lien-entre-pull-requests-et-issues.md`);
    - it is one chantier: one session, one place, one in the number of the
      batch, ranked as the best ranked of its tickets.
-3. **Resources, now** (PowerShell, every command bounded in time):
+3. **Resources, now**, every command bounded in time. On the user's Windows
+   machine (PowerShell):
 
    ```powershell
    $os = Get-CimInstance Win32_OperatingSystem
@@ -191,6 +192,21 @@ merged included; once freed, its place is filled like a chantier's.
    $j = Start-Job { docker info --format '{{.NCPU}} cpu / {{.MemTotal}} mem / {{.ContainersRunning}} running'; docker ps --format '{{.Names}} {{.Status}}' }
    if (Wait-Job $j -Timeout 20) { Receive-Job $j } else { 'docker: no answer in 20 s'; Stop-Job $j }; Remove-Job $j -Force
    ```
+
+   When the orchestrator runs in a **cloud session** (« Orchestrateur dans
+   une session cloud » of the concept), each session of the batch has its own
+   container: measure the resources there, under Linux, and not on the
+   machine of the user:
+
+   ```bash
+   nproc; free -g | head -2; df -h . | tail -1
+   timeout 20 docker info --format '{{.NCPU}} cpu / {{.MemTotal}} mem / {{.ContainersRunning}} running' || echo 'docker: no answer in 20 s'
+   ```
+
+   The functional validation does not depend on where a session runs: the
+   user launches the version of the pull request on their machine
+   (`scripts/Start-Validation.ps1 -PullRequest <n>`), one version at a time,
+   which stays the shared resource of the batch.
 
    Decide from these figures how many chantiers more fit, within the maximum
    of 3 at once (the harness session, while it runs, taking one), beside the
@@ -224,7 +240,10 @@ merged included; once freed, its place is filled like a chantier's.
 ## 3. Launch
 
 One session per chantier: `start_session`, `initiation: "user_asked"`,
-`context: "fresh"`, `use_worktree: true`, title `#<n> <ticket title>`.
+`context: "fresh"`, `use_worktree: true`, title `#<n> <ticket title>`. In a
+cloud session, where `start_session` is absent, `create_session` (Claude Code
+Remote), title `#<n> <ticket title>`, the brief as its `prompt`: the session
+gets its own container.
 
 The brief tells the session **only what is specific to the batch and that it
 cannot find by itself** (« Brief d'une session » of the concept). It never

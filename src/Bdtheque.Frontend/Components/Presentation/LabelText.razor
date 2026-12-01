@@ -1,16 +1,17 @@
-@inject RecordLabels Labels
+@inject IStringLocalizer<RecordLabels> Texts
 
-@* The label of a record as text, its ISBN in a block that a line never breaks, neither from its mention nor at one of its
-   hyphens (fonctionnel/presentation/libelle-d-une-edition.md). The text itself is left as it is: an ISBN copied from the page
-   is found again by the search, which ignores ordinary hyphens and spaces only. *@
-@_lead@if (_isbn is not null){<span class="label-isbn">@_isbn</span>}
+@* A text that may cite the label of a record, each ISBN in it in a block that a line never breaks, neither from its mention nor
+   at one of its hyphens, wherever it is in the text and however many labels the text cites
+   (fonctionnel/presentation/libelle-d-une-edition.md): the one mechanism of the ISBN in a block, which every component that
+   presents such a text calls (RecordLabels.SplitIsbns). The text itself is left as it is: an ISBN copied from the page is found
+   again by the search, which ignores ordinary hyphens and spaces only. *@
+@foreach (var (part, isbn) in _parts){if (isbn){<span class="label-isbn">@part</span>}else{@part}}
 
 @code {
     [Parameter, EditorRequired]
     public string Text { get; set; } = "";
 
-    private string _lead = "";
-    private string? _isbn;
+    private IReadOnlyList<(string Text, bool Isbn)> _parts = [];
 
-    protected override void OnParametersSet() => (_lead, _isbn) = Labels.SplitIsbn(Text);
+    protected override void OnParametersSet() => _parts = RecordLabels.SplitIsbns(Text, Texts);
 }

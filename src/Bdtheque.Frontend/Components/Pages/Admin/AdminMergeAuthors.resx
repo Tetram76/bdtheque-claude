@@ -33,20 +33,8 @@
   <data name="FirstName" xml:space="preserve">
     <value>Prénom</value>
   </data>
-  <data name="Head.Album.One" xml:space="preserve">
-    <value>1 album</value>
-  </data>
-  <data name="Head.Album.Other" xml:space="preserve">
-    <value>{0} albums</value>
-  </data>
   <data name="Head.Credited" xml:space="preserve">
     <value>crédité sur {0}</value>
-  </data>
-  <data name="Head.Series.One" xml:space="preserve">
-    <value>1 série</value>
-  </data>
-  <data name="Head.Series.Other" xml:space="preserve">
-    <value>{0} séries</value>
   </data>
   <data name="LastName" xml:space="preserve">
     <value>Nom</value>

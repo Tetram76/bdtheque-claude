@@ -93,18 +93,6 @@
   <data name="Result.Failed" xml:space="preserve">
     <value>La clé de tri n&apos;a pas pu être calculée.</value>
   </data>
-  <data name="Head.Edition.One" xml:space="preserve">
-    <value>1 édition</value>
-  </data>
-  <data name="Head.Edition.Other" xml:space="preserve">
-    <value>{0} éditions</value>
-  </data>
-  <data name="Head.PurchaseIntent.One" xml:space="preserve">
-    <value>1 intention</value>
-  </data>
-  <data name="Head.PurchaseIntent.Other" xml:space="preserve">
-    <value>{0} intentions</value>
-  </data>
   <data name="Links.Edition.One" xml:space="preserve">
     <value>1 édition</value>
   </data>

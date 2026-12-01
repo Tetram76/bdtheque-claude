@@ -99,14 +99,51 @@ public sealed class RecordLabels(IStringLocalizer<RecordLabels> texts, IsbnForma
         AfterThePublisher(edition.PublisherCollectionName, edition.PublicationYear, edition.Isbn);
 
     /// <summary>
-    /// A label split before its ISBN, mention included, which always ends it: an ISBN is a single block, which the
-    /// presentation keeps on one line (fonctionnel/presentation/libelle-d-une-edition.md). <c>Isbn</c> is <c>null</c> for a
-    /// label without ISBN, whole in <c>Lead</c>.
+    /// A text split around each ISBN it holds, mention included, wherever it is and however many labels of editions the text
+    /// cites: an ISBN is a single block, which the presentation keeps on one line (fonctionnel/presentation/libelle-d-une-edition.md).
+    /// The ISBN of a label follows its mention and the no-break space that joins them (<see cref="Edition(EditionSummary)"/>),
+    /// formatted with its hyphens, or as entered, its characters separated by a hyphen or a space at most; whatever follows is
+    /// text again. The parts, in order, make the text as it is. Static, with the texts of the labels only, for any component
+    /// that presents a text to call it.
     /// </summary>
-    public (string Lead, string? Isbn) SplitIsbn(string label)
+    public static IReadOnlyList<(string Text, bool Isbn)> SplitIsbns(string text, IStringLocalizer<RecordLabels> texts)
     {
-        var start = label.LastIndexOf($" - {texts["Isbn"]}\u00A0", StringComparison.Ordinal);
-        return start < 0 ? (label, null) : (label[..(start + 3)], label[(start + 3)..]);
+        var mention = IsbnMention(texts);
+        var parts = new List<(string Text, bool Isbn)>();
+        var plain = 0;
+        for (var at = text.IndexOf(mention, StringComparison.Ordinal); at >= 0; at = text.IndexOf(mention, at + mention.Length, StringComparison.Ordinal))
+        {
+            var end = IsbnEnd(text, at + mention.Length);
+            if (end == at + mention.Length)
+                continue;
+            if (at > plain)
+                parts.Add((text[plain..at], false));
+            parts.Add((text[at..end], true));
+            plain = end;
+        }
+
+        if (plain < text.Length || parts.Count == 0)
+            parts.Add((text[plain..], false));
+        return parts;
+    }
+
+    // The mention that precedes an ISBN in a label, and the no-break space that joins it to the ISBN.
+    private static string IsbnMention(IStringLocalizer<RecordLabels> texts) => $"{texts["Isbn"]}\u00A0";
+
+    // Where the ISBN that starts at start ends: after its last digit or check character, a single hyphen or space between two
+    // of them belonging to it; start itself when none follows the mention.
+    private static int IsbnEnd(string text, int start)
+    {
+        var end = start;
+        for (var index = start; index < text.Length; index++)
+        {
+            if (char.IsAsciiDigit(text[index]) || text[index] is 'X' or 'x')
+                end = index + 1;
+            else if (text[index] is not ('-' or ' ') || end != index || end == start)
+                break;
+        }
+
+        return end;
     }
 
     /// <summary>
@@ -150,7 +187,7 @@ public sealed class RecordLabels(IStringLocalizer<RecordLabels> texts, IsbnForma
         if (publicationYear is { } year)
             label += string.Create(CultureInfo.InvariantCulture, $" [{year}]");
         if (isbn is not null)
-            label += $" - {texts["Isbn"]}\u00A0{isbns.Format(isbn)}";
+            label += $" - {IsbnMention(texts)}{isbns.Format(isbn)}";
         return label;
     }
 

@@ -37,11 +37,11 @@ else
                Problem="@MergeProblem">
         <BarOptions><MergeShowAll @bind-All="_all" /></BarOptions>
         <ChildContent>
-            <MergeView Reduced="!_all">
-                @foreach (var (block, index) in Blocks.Select((block, index) => (block, index)))
+            <MergeView Reduced="!_all" First="Head(Preview.First, MergeSide.First)" Second="Head(Preview.Second, MergeSide.Second)">
+                @foreach (var block in Blocks)
                 {
-                    <MergeData @key="block.Key" Title="@L[$"Block.{block.Key}"]" Kicker="@L[$"Kicker.{block.Key}"]" First="Head(Preview.First, index == FirstShown)"
-                               Second="Head(Preview.Second, index == FirstShown)" Result="@(block.Key == SeriesBlock ? Result : null)">
+                    <MergeData @key="block.Key" Title="@L[$"Block.{block.Key}"]" Kicker="@L[$"Kicker.{block.Key}"]"
+                               Result="@(block.Key == SeriesBlock ? Result : null)">
                         @foreach (var row in block.Rows)
                         {
                             <MergeChoice @key="row.Key" Id="@($"merge-{row.Key}")" Label="@row.Label" FirstRecord="@Preview.First.Title"
@@ -59,15 +59,8 @@ else
     {
         <Dialog Id="merge-confirmation" Title="@L["Confirm.Title"]" Tone="DialogTone.Merge" OnClose="() => _confirming = false">
             <ChildContent>
-                <p>@Merge.Definitive</p>
-                <ul class="merge-impact">
-                    <li>@Merge.OneRecord(KeptTitle)</li>
-                    @if (Merge.Linked(Preview.Links) is { } linked)
-                    {
-                        <li>@L["Confirm.Albums", Citation.Of(KeptTitle), linked]</li>
-                    }
-                </ul>
-                <MergeRemovals Lines="Removals" />
+                <MergeConfirmation Kept="@KeptTitle" Links="Preview.Links" Linked="@((kept, linked) => L["Confirm.Albums", kept, linked].Value)"
+                                   Removals="Removals" />
             </ChildContent>
             <Actions>
                 <Button Variant="ButtonVariant.Delete" Label="@Merge.ConfirmLabel" OnClick="MergeAsync" Disabled="_merging" />
@@ -148,9 +141,6 @@ else
         ("Reading", key => key is SummaryKey or NotesKey),
         ("Template", key => key is CategoryKey or ConditionKey or BindingKey or FormatKey or OrientationKey or ReadingDirectionKey or ColorKey),
     ];
-
-    // The block whose heads carry the detail of the two records: the first one presented (visuel/fusion/fusion-de-deux-fiches.md).
-    private int FirstShown => _all ? 0 : Math.Max(0, Blocks.ToList().FindIndex(b => b.Rows.Any(r => MergeView.HasChoice(r.First, r.Second, same: r.Same))));
 
     private IEnumerable<(string Key, List<Row> Rows)> Blocks
     {
@@ -354,19 +344,8 @@ else
         _ => null,
     };
 
-    /// <summary>
-    /// The head of a record above a block: its detail above the first block only, the blocks after it naming the record only.
-    /// </summary>
-    private MergeRecordHead Head(SeriesMergeRecord record, bool detailed)
-    {
-        if (!detailed)
-            return new MergeRecordHead(record.Title, null, null);
-        var albums = Preview!.Links.Where(l => l.Kind == EntityKind.Album).Sum(l => record == Preview.First ? l.First : l.Second);
-        if (albums == 0)
-            return new MergeRecordHead(record.Title, null, record.ModifiedAt);
-        var plural = albums == 1 ? "One" : "Other";
-        return new MergeRecordHead(record.Title, L[$"Head.Album.{plural}", albums].Value, record.ModifiedAt);
-    }
+    // The albums of the series (« 38 albums »).
+    private MergeRecordHead Head(SeriesMergeRecord record, MergeSide side) => Merge.Head(record.Title, MergeTexts.Of(Preview!.Links, side), record.ModifiedAt);
 
     private string Count(MergeLinkCount link) => L[$"Links.{link.Kind}.{(link.Total == 1 ? "One" : "Other")}", link.Total].Value;
 

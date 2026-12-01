@@ -5,7 +5,8 @@
    of each record, which a click retains, the other one being discarded; a value missing is chosen too, discarding the other
    one. The same value in both records is presented once, with nothing to choose. Placed in the grid of MergeData, its
    name and its values are cells of the grid, the values side by side under the record they come from, or, on a smartphone,
-   one under the other, each preceded by the name of its record. *@
+   one under the other, each preceded by the name of its record. A value or a name that holds the label of an edition keeps its
+   ISBN in a block (LabelText). *@
 @* Left out of the reduced display when there is nothing to choose (MergeView). *@
 @if (Reduced && !MergeView.HasChoice(First, Second, Impossible is not null, Same))
 {
@@ -15,7 +16,7 @@
 @if (IsSame)
 {
     <div class="merge-choice-same">
-        <span class="merge-choice-value" data-long="@Long">@if (First is null) { <NotSet Brief /> } else { @First }</span>
+        <span class="merge-choice-value" data-long="@Long">@if (First is null) { <NotSet Brief /> } else { <LabelText Text="@First" /> }</span>
         <span class="merge-choice-note">@L["Same"]</span>
     </div>
 }
@@ -109,8 +110,8 @@ else
                 <span class="merge-choice-picture">@picture</span>
             }
             <label class="merge-choice-text" for="@($"{Id}-{side}")">
-                <span class="merge-choice-record">@record</span>
-                <span class="merge-choice-value" data-long="@Long">@if (value is null) { <NotSet Brief /> } else { @value }</span>
+                <span class="merge-choice-record"><LabelText Text="@record" /></span>
+                <span class="merge-choice-value" data-long="@Long">@if (value is null) { <NotSet Brief /> } else { <LabelText Text="@value" /> }</span>
                 @if (Impossible == side)
                 {
                     <span class="merge-choice-reason">@ImpossibleReason</span>
