@@ -70,7 +70,7 @@ function Get-Images($record) { @(Get-Field $record 'images' | Where-Object { $_ 
 
 # A target as a cell of a Markdown table: on one line, no code span nor column broken.
 function Format-Cell([string] $text) {
-    $text = (Hide-Home $text).Replace('`', "'").Replace('|', '\|')
+    $text = ((Hide-Home $text) -replace '\s+', ' ').Trim().Replace('`', "'").Replace('|', '\|')
     if ($text.Length -gt 120) { $text = $text.Substring(0, 119) + '…' }
     "``$text``"
 }
@@ -545,7 +545,7 @@ if ($subagents) {
     '| Description | Tokens de sa dernière requête | Appels d''outils |'
     '| --- | ---: | ---: |'
     foreach ($call in $subagents) {
-        "| $((Hide-Home ([string] (Get-Field $call.Record 'target'))).Replace('|', '\|')) | $(Get-Field $call.Record 'subagentTokens') | $(Get-Field $call.Record 'subagentToolUses') |"
+        "| $(((Hide-Home ([string] (Get-Field $call.Record 'target'))) -replace '\s+', ' ').Replace('|', '\|')) | $(Get-Field $call.Record 'subagentTokens') | $(Get-Field $call.Record 'subagentToolUses') |"
     }
     ''
     "Les tokens d'un sous-agent ne sont que ceux de sa dernière requête au modèle : Claude Code ne donne à aucun hook le total de son déroulé, réservé à sa télémétrie OpenTelemetry. Ses appels d'outils, eux, portent sur tout son déroulé."

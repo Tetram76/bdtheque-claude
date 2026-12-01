@@ -111,7 +111,7 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
             scratchpad_dir = Scratchpad,
             hook_event_name = "PostToolUseFailure",
             tool_name = "PowerShell",
-            tool_input = new { command = "dotnet test" },
+            tool_input = new { command = "dotnet build\ndotnet test" },
             error = "boom é",
         });
 
@@ -122,7 +122,8 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
         Assert.True(result.Succeeded, result.Output);
         var record = JsonDocument.Parse(await File.ReadAllTextAsync(Assert.Single(Directory.GetFiles(Records)))).RootElement;
         Assert.Equal("PostToolUseFailure", record.GetProperty("event").GetString());
-        Assert.Equal("dotnet test", record.GetProperty("target").GetString());
+        // The lines of a command are its steps: kept as they are, for the summary to tell them apart.
+        Assert.Equal("dotnet build\ndotnet test", record.GetProperty("target").GetString());
         Assert.Equal(7, record.GetProperty("bytes").GetInt32());
     }
 
@@ -229,6 +230,7 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
         // A command that also reads a file outside of the .speckit, or runs anything else, is a command like any other.
         await RecordAsync("Bash", "cat .speckit/index.md src/App.cs", 250);
         await RecordAsync("PowerShell", "cat .speckit/index.md; dotnet test", 100);
+        await RecordAsync("Bash", "cat .speckit/index.md\ndotnet test", 100);
         // A file without extension is a file all the same.
         await WriteAsync(Root, "Dockerfile", "FROM x");
         await RecordAsync("Bash", "cat .speckit/index.md Dockerfile", 100);
@@ -240,7 +242,9 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
         Assert.Contains("| Imposé | Carte du .speckit | 2 | 50 | 0 |", result.Output);
         Assert.Contains("| Imposé | Concepts du chantier (.speckit) | 1 | 20 | 0 |", result.Output);
         Assert.Contains("| Imposé | Lectures groupées du .speckit | 2 | 50 | 0 |", result.Output);
-        Assert.Contains("| Découvert | Autres commandes | 4 | 220 | 0 |", result.Output);
+        Assert.Contains("| Découvert | Autres commandes | 5 | 260 | 0 |", result.Output);
+        // A command of several lines is shown on one.
+        Assert.Contains("| `cat .speckit/index.md dotnet test` | Bash |", result.Output);
     }
 
     [Fact]

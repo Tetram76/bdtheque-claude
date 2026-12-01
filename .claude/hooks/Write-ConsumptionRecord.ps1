@@ -94,11 +94,12 @@ function Measure-Response($value) {
     @{ bytes = $bytes; images = @($images) }
 }
 
-# What the call read, ran or searched, the first of these fields the tool has.
+# What the call read, ran or searched, the first of these fields the tool has, as it is: the lines of a command are
+# its steps, which the summary tells apart; only its display puts it on one line.
 function Get-Target($toolInput) {
     foreach ($name in 'file_path', 'notebook_path', 'command', 'pattern', 'url', 'query', 'skill', 'description', 'path') {
         $value = Get-Field $toolInput $name
-        if ($value) { return ([string] $value -replace '\s+', ' ').Trim() }
+        if ($value) { return ([string] $value).Trim() }
     }
 }
 
