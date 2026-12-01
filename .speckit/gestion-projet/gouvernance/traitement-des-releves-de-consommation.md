@@ -4,7 +4,8 @@ title: 'Traitement des relevés de consommation'
 description: 'Traitement périodique des relevés de consommation des sessions : relevés réunis, analyse sur plusieurs sources, sources d''erreur en tête, ticket de suivi, une Pull Request au plus ; à lire quand le traitement est dû.'
 applies_to:
   - 'scripts/Get-ConsumptionReports.ps1'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T18:54:45Z }
+  - 'scripts/ConsumptionJudgement.psm1'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T19:31:30Z }
 ---
 
 # Traitement des relevés de consommation

@@ -25,6 +25,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot '../.github/scripts/GitHub.psm1') -Force
+Import-Module (Join-Path $PSScriptRoot 'ConsumptionJudgement.psm1') -Force
 
 $pages = (Invoke-Gh api 'repos/{owner}/{repo}/actions/artifacts?per_page=100' --paginate --slurp) -join "`n" | ConvertFrom-Json
 $artifacts = @($pages | ForEach-Object { $_.artifacts } |
@@ -52,10 +53,10 @@ finally { Remove-Item $download -Recurse -Force -ErrorAction SilentlyContinue }
 # sessions name being corrected first.
 $sources = @{}
 foreach ($report in $reports) {
-    $section = [regex]::Match($report.ReplaceLineEndings("`n"), '(?ms)^## Induit en erreur\s*$(?<body>.*?)(?=^## |\z)').Groups['body'].Value
     $named = [Collections.Generic.HashSet[string]]::new()
-    foreach ($match in [regex]::Matches($section, '(?m)^\s*-\s*Source\s*:\s*(?<source>.+?)\s*$')) {
-        $source = $match.Groups['source'].Value
+    foreach ($item in Get-JudgementItems $report '## Induit en erreur') {
+        $source = Get-ItemField $item 'Source'
+        if (-not $source) { continue }
         if (-not $sources.ContainsKey($source)) { $sources[$source] = [pscustomobject]@{ Source = $source; Reports = 0; Errors = 0 } }
         $sources[$source].Errors++
         if ($named.Add($source)) { $sources[$source].Reports++ }

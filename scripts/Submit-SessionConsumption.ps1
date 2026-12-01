@@ -47,6 +47,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot '../.github/scripts/GitHub.psm1') -Force
+Import-Module (Join-Path $PSScriptRoot 'ConsumptionJudgement.psm1') -Force
 
 $Sections = '## Utile', '## Inutile', "## Découvert faute de l'avoir reçu", '## Induit en erreur', '## Détours'
 $judgementText = [IO.File]::ReadAllText($Judgement).ReplaceLineEndings("`n")
@@ -56,32 +57,22 @@ if ($missing) { throw "The judgement lacks these sections: $($missing -join ', '
 $issues = @($Issue -split '[\s,]+' | Where-Object { $_ } | ForEach-Object { [int] ($_.TrimStart('#')) })
 if ($Kind -eq 'chantier' -and -not $issues) { throw 'The report of a chantier names its tickets: -Issue <numbers>.' }
 
-# The items of a section of the judgement: each line that starts with '- ', with the indented lines that follow it.
-function Get-Items([string] $title) {
-    $pattern = '(?ms)^' + [regex]::Escape($title) + '\s*$(?<body>.*?)(?=^## |\z)'
-    $body = [regex]::Match($judgementText, $pattern).Groups['body'].Value
-    if ($body.Trim() -match '^(- )?Rien\.$') { return }
-    [regex]::Matches($body, '(?ms)^- .*?(?=^- |\z)') | ForEach-Object { $_.Value.Trim() }
-}
-
-# The fields the treatment gathers the errors by, and the natures of a source
+# The fields the treatment gathers the errors by, each on a line of its own, and the natures of a source
 # (gestion-projet/gouvernance/releve-de-consommation.md).
 $ErrorFields = 'Source', 'Nature', "Règle qui aurait dû l'éviter", 'Coût'
 $Natures = 'fausse ou périmée', 'ambiguë', 'contradictoire', 'manquante', 'trompeuse', "inadaptée à l'environnement", "propre à l'agent"
 $Imposers = '(socle|carte|renvoi|instructions|hook|choix|moment\s*:[^\]]+|applies_to\s*:[^\]]+)'
 $faults = [Collections.Generic.List[string]]::new()
-foreach ($item in Get-Items '## Induit en erreur') {
+foreach ($item in Get-JudgementItems $judgementText '## Induit en erreur') {
     $name = ($item -split "`n")[0]
-    $lacking = @($ErrorFields | Where-Object { $item -notmatch "(?m)(^|\s)$([regex]::Escape($_))\s*:" })
-    if ($lacking) { $faults.Add("The error '$name' lacks: $($lacking -join ', ').") }
-    if ($item -match '(?m)(^|\s)Nature\s*:\s*(?<nature>[^\n]+)') {
-        $nature = $Matches['nature'].Trim()
-        if (-not ($Natures | Where-Object { $nature.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) })) {
-            $faults.Add("The nature '$nature' of the error '$name' is none of: $($Natures -join ', ').")
-        }
+    $lacking = @($ErrorFields | Where-Object { $null -eq (Get-ItemField $item $_) })
+    if ($lacking) { $faults.Add("The error '$name' lacks, each on a line of its own: $($lacking -join ', ').") }
+    $nature = Get-ItemField $item 'Nature'
+    if ($nature -and -not ($Natures | Where-Object { $nature.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) })) {
+        $faults.Add("The nature '$nature' of the error '$name' is none of: $($Natures -join ', ').")
     }
 }
-foreach ($item in Get-Items '## Inutile') {
+foreach ($item in Get-JudgementItems $judgementText '## Inutile') {
     if ($item -notmatch "^- \[$Imposers\]") {
         $faults.Add("The useless reading '$(($item -split "`n")[0].Substring(2))' does not start with what imposed it, [socle], [carte], [moment : <moment>], [applies_to : <file>], [renvoi], [instructions], [hook] or [choix].")
     }

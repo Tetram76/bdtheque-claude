@@ -6,8 +6,9 @@ applies_to:
   - '.claude/hooks/Write-ConsumptionRecord.ps1'
   - 'scripts/Get-SessionConsumption.ps1'
   - 'scripts/Submit-SessionConsumption.ps1'
+  - 'scripts/ConsumptionJudgement.psm1'
   - '.github/workflows/consumption-report.yml'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T18:54:45Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T19:31:30Z }
 ---
 
 # Relevé de consommation d'une session
@@ -60,6 +61,8 @@ Pour une Pull Request, le relevé donne ce qu'elle a coûté, d'après GitHub : 
   - `Nature :` `fausse ou périmée`, `ambiguë`, `contradictoire` (avec une autre source), `manquante`, `trompeuse` (une sortie d'outil qui a mal orienté), `inadaptée à l'environnement` (juste sur le poste, fausse dans le cloud, ou l'inverse) ou `propre à l'agent` ;
   - `Règle qui aurait dû l'éviter :` la règle du `.speckit/`, du skill ou de l'outil qui, appliquée, l'aurait évitée, ou `aucune` ;
   - `Coût :` tours, tokens, travail repris, pushes, exécutions du CI, revues.
+
+  Chaque champ tient sur sa propre ligne, en sous-point ou non : la soumission et le traitement le lisent ainsi, par la même définition (`scripts/ConsumptionJudgement.psm1`), si bien qu'un champ accepté à la soumission est toujours compté au traitement.
 
   Une erreur n'est dite induite par une source que si la session cite le passage de cette source qui la justifiait ; sinon, elle est propre à l'agent, et relevée comme telle. Une erreur propre que plusieurs sessions répètent montre un cadre qui ne les en protège pas, ce que le champ `Règle qui aurait dû l'éviter` désigne ([Issues](../revue-tickets/issues.md#décision-de-créer-un-ticket), raison d'être d'un ticket) ;
 - **`## Détours`** : hypothèses invalidées, essais, commandes en échec, et ce qu'ils ont coûté. La partie chiffrée aide à les retrouver (relectures, résultats les plus lourds).

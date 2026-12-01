@@ -764,6 +764,8 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
     [Theory]
     [InlineData("  - Source : propre à l'agent\n  - Nature : propre à l'agent\n  - Coût : 1 push", "Règle qui aurait dû l'éviter")]
     [InlineData("  - Source : `x.md`\n  - Nature : vague\n  - Règle qui aurait dû l'éviter : aucune\n  - Coût : 1 push", "vague")]
+    // A field is a line of its own, which the treatment reads as such: one written in a sentence would be lost to it.
+    [InlineData("  Source : `x.md`, Nature : ambiguë, Règle qui aurait dû l'éviter : aucune, Coût : 1 push", "Nature")]
     public async Task Submission_RefusesAnErrorWithoutItsFields(string fields, string expected)
     {
         // The judgement of a session is read as written, with the line endings of its machine.
@@ -819,7 +821,8 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
             ]}]
             """);
         Directory.CreateDirectory(Path.Combine(State, "reports"));
-        const string error = "## Induit en erreur\n\n- A.\n  - Source : `skill.md` § Watching\n  - Nature : inadaptée à l'environnement\n";
+        // A field is read on its own line, as a nested item or not, as the submission accepts it.
+        const string error = "## Induit en erreur\n\n- A.\n  Source : `skill.md` § Watching\n  - Nature : inadaptée à l'environnement\n";
         await File.WriteAllTextAsync(Path.Combine(State, "reports", "consumption-report-11.md"),
             $"# Relevé\n- Relevé : first\n\n{error}- B.\n  - Source : propre à l'agent\n  - Nature : propre à l'agent\n\n## Détours\n\n- Source : pas une erreur\n");
         await File.WriteAllTextAsync(Path.Combine(State, "reports", "consumption-report-12.md"), $"# Relevé\n- Relevé : second\n\n{error}");
