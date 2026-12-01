@@ -1,0 +1,21 @@
+@using Bdtheque.Contracts.Enums
+@inject IStringLocalizer<RecordSearchEmpty> L
+
+@* A search of the header that finds nothing, in the administration as in the consultation (#709): it recalls what it looks
+   into, that is, for each type of record it searches, what the search of its list looks into. That is written here once, type by
+   type, in the single order of the types (fonctionnel/presentation/ordre-des-types-de-fiche.md), each search giving only the
+   types it searches, so that both searches recall a type the same way, and recall every type they search. *@
+<EmptyList Message="@Message" SearchedIn="@SearchedIn" />
+
+@code {
+    /// <summary>What the search says: what to type before any search, or that nothing matches the text searched.</summary>
+    [Parameter, EditorRequired]
+    public string Message { get; set; } = null!;
+
+    /// <summary>The types of record the search looks for, in any order.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyCollection<EntityKind> Kinds { get; set; } = [];
+
+    private string SearchedIn =>
+        L["SearchedIn", string.Join(L["Separator"], Kinds.OrderBy(EntityKindOrder.Of).Select(kind => L[$"Kind.{kind}"].Value))];
+}

@@ -39,7 +39,7 @@
     else if (_text is null || _groups is { Count: 0 })
     {
         <Block Title="@L["Title"]" TitleHidden="true">
-            <EmptyList Message="@(_text is null ? L["Prompt"] : L["None", Citation.Of(_text)])" SearchedIn="@L["SearchedIn"]" />
+            <RecordSearchEmpty Message="@(_text is null ? L["Prompt"] : L["None", Citation.Of(_text)])" Kinds="SearchedKinds" />
         </Block>
     }
     else if (_groups is not null)
@@ -71,6 +71,14 @@
     /// among close names, few enough for every type to show at a glance; its list presents the others.
     /// </summary>
     public const int HitCount = 5;
+
+    // The types the search looks for, one per search below, whose recall says what each one looks into; the saved searches are
+    // searched by the administration alone.
+    private static readonly EntityKind[] SearchedKinds =
+    [
+        EntityKind.Series, EntityKind.Album, EntityKind.Publisher, EntityKind.PublisherCollection, EntityKind.Edition,
+        EntityKind.PurchaseIntent, EntityKind.Author, EntityKind.Genre, EntityKind.Universe,
+    ];
 
     [CascadingParameter]
     private HttpContext? HttpContext { get; set; }

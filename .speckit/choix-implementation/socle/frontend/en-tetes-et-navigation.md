@@ -8,7 +8,7 @@ applies_to:
   - 'src/Bdtheque.Frontend/Components/Pages/Admin/AdminSearch.razor*'
   - 'src/Bdtheque.Frontend/Components/Pages/ConsultationSearch.razor*'
   - 'src/Bdtheque.Frontend/wwwroot/scroll-row.js'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T12:02:29Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T12:00:00Z }
 ---
 
 # Frontend : en-têtes et navigation
@@ -19,6 +19,8 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T12:02:29Z }
   - **Alternative écartée (point d'accès de l'API propre à la recherche, qui réunit les types)** : une seconde écriture du texte recherché, de l'ordre et du nom de chaque type, qui divergerait de celle des listes au premier changement de l'une d'elles, pour épargner quelques requêtes internes à `frontend` et `api`, sans effet sensible sur quelques milliers de fiches.
 - **Recherche simple de la consultation composée de même des recherches de ses listes** ([Structure de l'application](../../../fonctionnel/structure-de-l-application.md)) : chaque type de fiche est cherché par la liste de la consultation qui le lit, jamais par celle de l'administration, et présenté par les lignes de cette liste, écrites une fois pour la liste et la recherche ; un type sans liste dans la consultation (éditeur, collection, édition, genre, univers) n'est présenté que par son entrée, qui mène où la consultation le mène ([Entités recherchées](../../../fonctionnel/recherche-avancee/entites-recherchees.md)). Une édition visée par une intention d'acquisition n'y figure que comme cette intention.
   - **Alternative écartée (lignes de chaque type récrites par la page de la recherche)** : une seconde présentation des albums, des séries, des auteurs et des intentions, qui divergerait de celle des listes au premier changement de l'une.
+- **Rappel des deux recherches de l'en-tête écrit une fois, type par type** ([Contenu](../../../visuel/liste-albums/contenu.md), liste vide) : ce sur quoi porte la recherche de chaque type de fiche, celle de sa liste, est écrit par un composant commun aux deux recherches, dans l'ordre unique des types ([Ordre des types de fiche](../../../fonctionnel/presentation/ordre-des-types-de-fiche.md)) ; chaque recherche n'y apporte que les types qu'elle cherche, déclarés avec ses recherches, si bien qu'elle ne peut ni taire un type qu'elle cherche, ni le rappeler autrement que l'autre.
+  - **Alternative écartée (phrase propre à chaque recherche)** : c'est ainsi que le rappel de la recherche de l'administration, repris mot pour mot de celle de la consultation, taisait les recherches enregistrées, et que l'un et l'autre disaient « le nom d'un auteur » quand sa liste cherche aussi son prénom et son pseudonyme (contrôle de cohérence, #709).
 - **Nombres de fiches du menu de l'administration lus une fois par requête** ; sans eux, le menu mène partout de même.
 - **Ordre des types de fiche de l'administration écrit une fois**, par le plan de l'administration, que présente son menu et que suivent les cartes de son accueil ([En-tête et menu](../../../visuel/administration/en-tete-et-menu.md), décision de l'utilisateur, #477) : une carte dont la liste n'est pas au plan n'y aurait pas de place, ce que le plan refuse.
   - **Alternative écartée (ordre écrit dans chaque composant)** : c'est ainsi que l'accueil et le menu avaient divergé, les éditions avant les séries sur l'un, après elles sur l'autre (contrôle de cohérence, #477).

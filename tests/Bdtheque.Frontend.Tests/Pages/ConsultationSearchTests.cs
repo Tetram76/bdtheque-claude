@@ -180,8 +180,12 @@ public sealed class ConsultationSearchTests : BunitContext, IDisposable
 
         var empty = page.Find(".empty-list");
         Assert.Equal("Rien ne correspond à « zzz ».", Text(empty.QuerySelector("strong")!));
-        Assert.StartsWith("La recherche porte sur ce qui nomme chaque fiche dans sa liste", Text(empty.QuerySelector("span")!));
-        Assert.EndsWith("sans tenir compte des majuscules ni des accents.", Text(empty.QuerySelector("span")!));
+        Assert.Equal(
+            "La recherche porte sur ce qui nomme chaque fiche dans sa liste : le titre d'une série ; le titre d'un album ou celui de sa série ; "
+            + "le nom d'un éditeur ; le nom d'une collection ; l'ISBN d'une édition ; le titre de l'album d'une intention d'acquisition, "
+            + "celui de sa série ou l'ISBN de l'édition visée ; le nom, le prénom ou le pseudonyme d'un auteur ; le libellé d'un genre ; "
+            + "le nom d'un univers, sans tenir compte des majuscules ni des accents.",
+            Text(empty.QuerySelector("span")!));
         Assert.Empty(page.FindAll(".search-group"));
     }
 

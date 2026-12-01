@@ -21,9 +21,6 @@
   <data name="Search.Placeholder" xml:space="preserve">
     <value>Titre, nom ou ISBN…</value>
   </data>
-  <data name="SearchedIn" xml:space="preserve">
-    <value>ce qui nomme chaque fiche dans sa liste : le titre d'une série ou d'un album, le nom d'un auteur, d'un éditeur, d'une collection, d'un genre ou d'un univers, l'ISBN d'une édition</value>
-  </data>
   <data name="Prompt" xml:space="preserve">
     <value>Saisissez le titre, le nom ou l'ISBN de la fiche à modifier.</value>
   </data>

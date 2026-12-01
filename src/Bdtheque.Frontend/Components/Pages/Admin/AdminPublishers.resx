@@ -132,8 +132,8 @@
   <data name="Merge.Placeholder" xml:space="preserve">
     <value>Nom de l'autre éditeur…</value>
   </data>
-  <data name="Merge.Prompt" xml:space="preserve">
-    <value>Recherchez l'autre éditeur par son nom.</value>
+  <data name="Merge.SearchedBy" xml:space="preserve">
+    <value>l'autre éditeur par son nom</value>
   </data>
   <data name="Merge.None" xml:space="preserve">
     <value>Aucun autre éditeur ne correspond à {0}.</value>
@@ -170,8 +170,5 @@
   </data>
   <data name="Merge.Suggestions" xml:space="preserve">
     <value>Éditeurs pressentis</value>
-  </data>
-  <data name="Merge.SuggestionsPrompt" xml:space="preserve">
-    <value>Ou recherchez l&apos;autre éditeur par son nom.</value>
   </data>
 </root>

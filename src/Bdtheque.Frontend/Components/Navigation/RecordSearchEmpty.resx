@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="SearchedIn" xml:space="preserve">
+    <value>ce qui nomme chaque fiche dans sa liste : {0}</value>
+  </data>
+  <data name="Separator" xml:space="preserve">
+    <value> ; </value>
+  </data>
+  <data name="Kind.Series" xml:space="preserve">
+    <value>le titre d'une série</value>
+  </data>
+  <data name="Kind.Album" xml:space="preserve">
+    <value>le titre d'un album ou celui de sa série</value>
+  </data>
+  <data name="Kind.Publisher" xml:space="preserve">
+    <value>le nom d'un éditeur</value>
+  </data>
+  <data name="Kind.PublisherCollection" xml:space="preserve">
+    <value>le nom d'une collection</value>
+  </data>
+  <data name="Kind.Edition" xml:space="preserve">
+    <value>l'ISBN d'une édition</value>
+  </data>
+  <data name="Kind.PurchaseIntent" xml:space="preserve">
+    <value>le titre de l'album d'une intention d'acquisition, celui de sa série ou l'ISBN de l'édition visée</value>
+  </data>
+  <data name="Kind.Author" xml:space="preserve">
+    <value>le nom, le prénom ou le pseudonyme d'un auteur</value>
+  </data>
+  <data name="Kind.Genre" xml:space="preserve">
+    <value>le libellé d'un genre</value>
+  </data>
+  <data name="Kind.Universe" xml:space="preserve">
+    <value>le nom d'un univers</value>
+  </data>
+  <data name="Kind.SavedSearch" xml:space="preserve">
+    <value>le nom d'une recherche enregistrée</value>
+  </data>
+</root>
