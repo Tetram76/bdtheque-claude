@@ -132,8 +132,9 @@ $Redirection = '(?i)(\d?>>?|\|\s*(Out-File|Set-Content|Add-Content|tee)(\s+-(Fil
 function Get-SpeckitCommandCategory([string] $command) {
     if ($command -notmatch $ReadingCommand) { return $null }
     $folder = Get-CommandFolder $command
-    $named = @(foreach ($word in Get-PathWords $command) { Get-WordCategory $word $folder }) | Where-Object { $null -ne $_ }
-    if (-not $named -or 'outside' -in $named) { return $null }
+    # Counted, never tested for truth: a wildcard of the .speckit alone names it by an empty category, which is false.
+    $named = @(Get-PathWords $command | ForEach-Object { Get-WordCategory $_ $folder } | Where-Object { $null -ne $_ })
+    if ($named.Count -eq 0 -or 'outside' -in $named) { return $null }
     $kinds = @($named | Where-Object { $_ } | Sort-Object -Unique)
     if ($kinds.Count -eq 1) { return $kinds[0] }
     'Lectures groupées du .speckit'
