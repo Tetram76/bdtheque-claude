@@ -196,9 +196,166 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
         Assert.Contains("| Découvert | Code et tests | 1 | 100 | 200 |", result.Output);
         Assert.Contains("| Découvert | Recherches | 1 | 4 | 8 |", result.Output);
         Assert.Contains("| Découvert | Commandes gh | 1 | 2 | 4 |", result.Output);
-        Assert.Contains("| `src/App.cs` | Code et tests | 100 | 2 |", result.Output);
+        Assert.Contains("| `src/App.cs` | Read | Code et tests | 100 | 2 |", result.Output);
         Assert.Contains("7 appels d'outils, 1 tour(s), 3 requête(s) au modèle, 0 compactage(s)", result.Output);
         Assert.DoesNotContain("ne sont pas mesurées", result.Output);
+    }
+
+    [Fact]
+    public async Task Summary_ClassifiesAFileReadInAWorktree_AsTheFileOfTheRepository()
+    {
+        // A session works in a worktree of the repository, often removed before its report: a .speckit read there is
+        // the .speckit, not an instruction of the repository nor a file outside of it.
+        await RecordAsync("Read", Path.Combine(Root, ".claude", "worktrees", "topic", ".speckit", "gestion", "socle.md"), 50);
+        await RecordAsync("Read", Path.Combine(Root, ".claude", "worktrees", "topic", "src", "App.cs"), 25);
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("| Imposé | Socle du .speckit | 1 | 20 | 0 |", result.Output);
+        Assert.Contains("| Découvert | Code et tests | 1 | 10 | 0 |", result.Output);
+        Assert.DoesNotContain("Instructions du dépôt", result.Output);
+    }
+
+    [Fact]
+    public async Task Summary_ClassifiesACommandThatOnlyReadsTheSpeckit_AsTheReadingOfItsFiles()
+    {
+        await RecordAsync("PowerShell", "cat .speckit/index.md", 25);
+        await RecordAsync("Bash", $"cd {Path.Combine(Root, ".speckit")} && cat gestion/chantier.md", 50);
+        await RecordAsync("PowerShell", "Get-Content .speckit/gestion/socle.md, .speckit/gestion/chantier.md", 75);
+        await RecordAsync("Bash", "for f in .speckit/index.md .speckit/*/index.md; do echo \"$f\"; cat \"$f\"; done", 100);
+        // A command that also reads a file outside of the .speckit is a command like any other.
+        await RecordAsync("Bash", "cat .speckit/index.md src/App.cs", 250);
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("| Imposé | Carte du .speckit | 2 | 50 | 0 |", result.Output);
+        Assert.Contains("| Imposé | Concepts du chantier (.speckit) | 1 | 20 | 0 |", result.Output);
+        Assert.Contains("| Imposé | Lectures groupées du .speckit | 1 | 30 | 0 |", result.Output);
+        Assert.Contains("| Découvert | Autres commandes | 1 | 100 | 0 |", result.Output);
+    }
+
+    [Fact]
+    public async Task Summary_ClassifiesTheReadOfACopyOfTheSpeckit_AsTheReadingOfTheCopiedFiles()
+    {
+        var copy = Path.Combine(Scratchpad, "socle.txt");
+        await RecordAsync("PowerShell", $"Get-Content .speckit/gestion/socle.md > {copy} 2>&1", 0);
+        await RecordAsync("Read", copy, 100);
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("| Imposé | Socle du .speckit | 2 | 40 | 0 |", result.Output);
+        Assert.DoesNotContain("Fichiers hors du dépôt", result.Output);
+    }
+
+    [Theory]
+    [InlineData("png")]
+    [InlineData("jpeg")]
+    [InlineData("gif")]
+    [InlineData("webp")]
+    public async Task Hook_RecordsTheDimensionsOfAnImage_InsteadOfTheBytesOfItsData(string format)
+    {
+        // The model reads an image as patches of its pixels, whatever the size of its file (documentation of Claude,
+        // Vision): the base64 data of an image says nothing of its tokens.
+        var payload = JsonSerializer.Serialize(new
+        {
+            session_id = "session",
+            scratchpad_dir = Scratchpad,
+            hook_event_name = "PostToolBatch",
+            tool_calls = new object[]
+            {
+                new
+                {
+                    tool_name = "Read", tool_use_id = "t1", tool_input = new { },
+                    tool_response = new object[]
+                    {
+                        new { type = "image", source = new { type = "base64", data = Image(format, 1920, 1080) } },
+                    },
+                },
+            },
+        });
+
+        var result = await Processes.PowerShellAsync(
+            Path.Combine(RepositoryFiles.Root, ".claude", "hooks", "Write-ConsumptionRecord.ps1"), [], _work,
+            TimeSpan.FromMinutes(1), standardInput: payload);
+
+        Assert.True(result.Succeeded, result.Output);
+        var record = JsonDocument.Parse(await File.ReadAllTextAsync(Assert.Single(Directory.GetFiles(Records)))).RootElement;
+        var call = Assert.Single(record.GetProperty("results").EnumerateArray().ToList());
+        // Only the texts beside the image count as bytes: "image" and "base64".
+        Assert.Equal(5 + 6, call.GetProperty("bytes").GetInt32());
+        var image = Assert.Single(call.GetProperty("images").EnumerateArray().ToList());
+        Assert.Equal(1920, image.GetProperty("width").GetInt32());
+        Assert.Equal(1080, image.GetProperty("height").GetInt32());
+    }
+
+    [Fact]
+    public async Task Hook_RecordsTheModelOfTheSession()
+    {
+        var payload = JsonSerializer.Serialize(new
+        {
+            session_id = "session", scratchpad_dir = Scratchpad, hook_event_name = "SessionStart", source = "startup",
+            model = "claude-opus-5-5",
+        });
+
+        var result = await Processes.PowerShellAsync(
+            Path.Combine(RepositoryFiles.Root, ".claude", "hooks", "Write-ConsumptionRecord.ps1"), [], _work,
+            TimeSpan.FromMinutes(1), standardInput: payload);
+
+        Assert.True(result.Succeeded, result.Output);
+        var record = JsonDocument.Parse(await File.ReadAllTextAsync(Assert.Single(Directory.GetFiles(Records)))).RootElement;
+        Assert.Equal("claude-opus-5-5", record.GetProperty("model").GetString());
+    }
+
+    [Theory]
+    // 69 × 39 patches of 28 pixels, within both limits of the high resolution tier.
+    [InlineData("claude-opus-5-5", 1920, 1080, 2691)]
+    // Resized to 1456 × 819 on the standard tier, the example of the documentation (Claude, Vision coordinates).
+    [InlineData("claude-haiku-4-5", 1920, 1080, 52 * 30)]
+    // Dimensions the hook could not read: the largest cost of an image on the tier.
+    [InlineData("claude-opus-5-5", 0, 0, 4784)]
+    public async Task Summary_EstimatesAnImageByItsPixels_OnTheTierOfTheModel(string model, int width, int height, int tokens)
+    {
+        await RecordAsync("SessionStart", source: "startup", model: model);
+        await RecordAsync("Read", Path.Combine(Root, "capture.png"), 10, images: [(width, height)]);
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains($"Modèle : {model}", result.Output);
+        Assert.Contains($"| Découvert | Images | 1 | {tokens + 4} | 0 |", result.Output);
+    }
+
+    [Fact]
+    public async Task Summary_ListsTheLongestCalls_AndTheTimeTheRecordsCover()
+    {
+        await RecordAsync("PowerShell", "dotnet test", 5, durationMs: 125_000);
+        await RecordAsync("Grep", "pattern", 5, durationMs: 300);
+        await RecordAsync("Read", Path.Combine(Root, "src", "App.cs"), 5, agentId: "a1", durationMs: 900_000);
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        // Records a second apart: the first at 10:00:01, the last at 10:00:03.
+        Assert.Contains("Durée couverte par les enregistrements : 0:00:02.", result.Output);
+        Assert.Contains("### Appels les plus longs", result.Output);
+        Assert.Contains("| `dotnet test` | PowerShell | 125 |", result.Output);
+        Assert.Contains("| `pattern` | Grep | 0,3 |", result.Output);
+        // The calls of a subagent run in its own context, apart from those of the session.
+        Assert.DoesNotContain("| 900 |", result.Output);
+    }
+
+    [Fact]
+    public async Task Summary_NamesTheToolOfACallWithoutTarget()
+    {
+        await RecordAsync("TodoWrite", null, 100);
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("| `(TodoWrite)` | TodoWrite | Autres outils | 40 | 0 |", result.Output);
     }
 
     [Fact]
@@ -535,6 +692,135 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Submission_HeadsTheReportWithItsChantier_AndTheCostOfItsPullRequest()
+    {
+        await RecordAsync("Read", Path.Combine(Root, "src", "App.cs"), 100);
+        await File.WriteAllTextAsync(Path.Combine(State, "pull.json"), """
+            {"state": "closed", "created_at": "2026-11-30T08:00:00Z", "merged_at": "2026-11-30T11:30:00Z", "commits": 5,
+             "head": {"ref": "chore/topic"}}
+            """);
+        await File.WriteAllTextAsync(Path.Combine(State, "reviews.json"), """
+            [[{"user": {"login": "chatgpt-codex-connector[bot]"}}, {"user": {"login": "someone"}}],
+             [{"user": {"login": "chatgpt-codex-connector[bot]"}}]]
+            """);
+        await File.WriteAllTextAsync(Path.Combine(State, "runs.json"), """
+            [{"workflow_runs": [{"conclusion": "failure"}, {"conclusion": "success"}]},
+             {"workflow_runs": [{"conclusion": "success"}]}]
+            """);
+
+        var result = await SubmitAsync(await JudgementAsync(Judgement), "-Kind", "chantier", "-Issue", "12,13", "-PullRequest", "34");
+
+        Assert.True(result.Succeeded, result.Output);
+        var report = DispatchedReport();
+        Assert.Contains("- Nature : chantier", report);
+        Assert.Contains("- Tickets : #12, #13", report);
+        Assert.Contains("- Pull Request : #34", report);
+        Assert.DoesNotContain("- Branche", report);
+        Assert.Contains("- Fusionnée 3 h 30 min après son ouverture", report);
+        Assert.Contains("- Commits : 5", report);
+        Assert.Contains("- Exécutions du CI : 3, dont 1 en échec", report);
+        Assert.Contains("- Revues de Codex avec retours : 2", report);
+    }
+
+    [Fact]
+    public async Task Submission_WithTheCostOfThePullRequestUnavailable_SaysSo_AndStillDispatches()
+    {
+        // GitHub out of reach for the cost of the pull request: the report, which matters more, still goes.
+        await RecordAsync("Read", Path.Combine(Root, "src", "App.cs"), 100);
+
+        var result = await SubmitAsync(await JudgementAsync(Judgement), "-Kind", "chantier", "-Issue", "12", "-PullRequest", "34");
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("Coût de la Pull Request indisponible", DispatchedReport());
+    }
+
+    [Fact]
+    public async Task Submission_OfAChantierWithoutItsTicket_Fails()
+    {
+        var result = await SubmitAsync(await JudgementAsync(Judgement), "-Kind", "chantier");
+
+        Assert.False(result.Succeeded, result.Output);
+        Assert.Contains("-Issue", result.Output);
+        Assert.False(File.Exists(Path.Combine(State, "dispatch.json")));
+    }
+
+    [Theory]
+    [InlineData("  - Source : propre à l'agent\n  - Nature : propre à l'agent\n  - Coût : 1 push", "Règle qui aurait dû l'éviter")]
+    [InlineData("  - Source : `x.md`\n  - Nature : vague\n  - Règle qui aurait dû l'éviter : aucune\n  - Coût : 1 push", "vague")]
+    public async Task Submission_RefusesAnErrorWithoutItsFields(string fields, string expected)
+    {
+        // The judgement of a session is read as written, with the line endings of its machine.
+        var judgement = Judgement.ReplaceLineEndings("\n").Replace("## Induit en erreur\n\n- Rien.", $"## Induit en erreur\n\n- Une erreur.\n{fields}");
+
+        var result = await SubmitAsync(await JudgementAsync(judgement));
+
+        Assert.False(result.Succeeded, result.Output);
+        Assert.Contains(expected, result.Output);
+        Assert.False(File.Exists(Path.Combine(State, "dispatch.json")));
+    }
+
+    [Fact]
+    public async Task Submission_RefusesAUselessReading_WithoutWhatImposedIt()
+    {
+        var judgement = Judgement.ReplaceLineEndings("\n").Replace("## Inutile\n\n- Rien.", "## Inutile\n\n- `licences.md` : sans objet.");
+
+        var result = await SubmitAsync(await JudgementAsync(judgement));
+
+        Assert.False(result.Succeeded, result.Output);
+        Assert.Contains("`licences.md` : sans objet.", result.Output);
+    }
+
+    [Fact]
+    public async Task Submission_AcceptsTheStructuredJudgement()
+    {
+        await RecordAsync("Read", Path.Combine(Root, "src", "App.cs"), 100);
+        // Lines ending in CRLF, as a judgement written on Windows.
+        var judgement = Judgement.ReplaceLineEndings("\n")
+            .Replace("## Inutile\n\n- Rien.", "## Inutile\n\n- [socle] `licences.md` : sans objet.\n- [moment : Créer une Pull Request] `x.md` : rien.")
+            .Replace("## Induit en erreur\n\n- Rien.", """
+                ## Induit en erreur
+
+                - Trailer ignoré.
+                  - Source : `docs/tech/documentation/consulter-et-maintenir.md` § Maintenir
+                  - Nature : ambiguë
+                  - Règle qui aurait dû l'éviter : aucune
+                  - Coût : 1 push, 1 CI
+                """.ReplaceLineEndings("\n")).ReplaceLineEndings("\r\n");
+
+        var result = await SubmitAsync(await JudgementAsync(judgement));
+
+        Assert.True(result.Succeeded, result.Output);
+    }
+
+    [Fact]
+    public async Task Gathering_CountsTheSourcesOfErrorAcrossTheReports()
+    {
+        await File.WriteAllTextAsync(Path.Combine(State, "artifacts.json"), """
+            [{"artifacts": [
+              {"id": 1, "name": "consumption-report-11", "created_at": "2026-11-25T09:00:00Z", "expired": false, "workflow_run": {"id": 11}},
+              {"id": 2, "name": "consumption-report-12", "created_at": "2026-11-26T09:00:00Z", "expired": false, "workflow_run": {"id": 12}}
+            ]}]
+            """);
+        Directory.CreateDirectory(Path.Combine(State, "reports"));
+        const string error = "## Induit en erreur\n\n- A.\n  - Source : `skill.md` § Watching\n  - Nature : inadaptée à l'environnement\n";
+        await File.WriteAllTextAsync(Path.Combine(State, "reports", "consumption-report-11.md"),
+            $"# Relevé\n- Relevé : first\n\n{error}- B.\n  - Source : propre à l'agent\n  - Nature : propre à l'agent\n\n## Détours\n\n- Source : pas une erreur\n");
+        await File.WriteAllTextAsync(Path.Combine(State, "reports", "consumption-report-12.md"), $"# Relevé\n- Relevé : second\n\n{error}");
+        var output = Path.Combine(_work, "reports.md");
+
+        var result = await Processes.PowerShellAsync(
+            Path.Combine(RepositoryFiles.Root, "scripts", "Get-ConsumptionReports.ps1"),
+            ["-Since", "2026-11-24", "-Output", output], _work, TimeSpan.FromMinutes(1), GhEnvironment());
+
+        Assert.True(result.Succeeded, result.Output);
+        var reports = await File.ReadAllTextAsync(output);
+        Assert.StartsWith("# Sources d'erreur citées", reports);
+        Assert.Contains("| `skill.md` § Watching | 2 | 2 |", reports);
+        Assert.Contains("| propre à l'agent | 1 | 1 |", reports);
+        Assert.DoesNotContain("pas une erreur", reports.Split("- Relevé : first")[0]);
+    }
+
+    [Fact]
     public async Task Gathering_KeepsTheReportsOfThePeriod_OnceEach()
     {
         await File.WriteAllTextAsync(Path.Combine(State, "artifacts.json"), """
@@ -567,6 +853,33 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
         Assert.DoesNotContain("- Relevé : old", reports);
         Assert.Contains("2 relevé(s)", result.Output);
     }
+
+    private string DispatchedReport()
+    {
+        var body = JsonDocument.Parse(File.ReadAllText(Path.Combine(State, "dispatch.json"))).RootElement;
+        return Decompress(body.GetProperty("inputs").GetProperty("report").GetString()!);
+    }
+
+    // The first bytes of an image of the format, as base64: what its header says of its dimensions, nothing more.
+    private static string Image(string format, int width, int height)
+    {
+        byte[] bytes = format switch
+        {
+            "png" => [0x89, (byte)'P', (byte)'N', (byte)'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, (byte)'I', (byte)'H', (byte)'D', (byte)'R',
+                .. BigEndian(width, 4), .. BigEndian(height, 4), 8, 6, 0, 0, 0],
+            // An APP0 segment before the frame, which the reader skips by its length.
+            "jpeg" => [0xFF, 0xD8, 0xFF, 0xE0, 0, 4, 0, 0, 0xFF, 0xC0, 0, 11, 8, .. BigEndian(height, 2), .. BigEndian(width, 2), 3, 0, 0],
+            "gif" => [(byte)'G', (byte)'I', (byte)'F', (byte)'8', (byte)'9', (byte)'a', .. LittleEndian(width, 2), .. LittleEndian(height, 2), 0, 0, 0],
+            "webp" => [(byte)'R', (byte)'I', (byte)'F', (byte)'F', 0, 0, 0, 0, (byte)'W', (byte)'E', (byte)'B', (byte)'P',
+                (byte)'V', (byte)'P', (byte)'8', (byte)'X', 10, 0, 0, 0, 0, 0, 0, 0, .. LittleEndian(width - 1, 3), .. LittleEndian(height - 1, 3)],
+            _ => throw new ArgumentOutOfRangeException(nameof(format)),
+        };
+        return Convert.ToBase64String(bytes);
+    }
+
+    private static byte[] BigEndian(int value, int length) => [.. Enumerable.Range(0, length).Select(i => (byte)(value >> (8 * (length - 1 - i))))];
+
+    private static byte[] LittleEndian(int value, int length) => [.. Enumerable.Range(0, length).Select(i => (byte)(value >> (8 * i)))];
 
     private static string Text(int length) => new('x', length);
 
@@ -610,12 +923,17 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
     private Task RecordAsync(
         string tool, string? target = null, int bytes = 0, int? subagentTokens = null, string? agentId = null, string? source = null,
         int? subagentToolUses = null, string eventName = "PostToolUse", int? offset = null, int? limit = null,
-        string? toolUseId = null)
+        string? toolUseId = null, string? model = null, int? durationMs = null, (int Width, int Height)[]? images = null)
     {
         var at = new DateTime(2026, 11, 29, 10, 0, 0, DateTimeKind.Utc).AddSeconds(++_records).ToString("yyyyMMddTHHmmssfffffff");
+        var shapes = images?.Select(image => new { width = image.Width, height = image.Height });
         var record = tool == "SessionStart"
-            ? JsonSerializer.Serialize(new { at, @event = "SessionStart", source })
-            : JsonSerializer.Serialize(new { at, @event = eventName, tool, target, bytes, offset, limit, toolUseId, subagentTokens, subagentToolUses, agentId });
+            ? JsonSerializer.Serialize(new { at, @event = "SessionStart", source, model })
+            : JsonSerializer.Serialize(new
+            {
+                at, @event = eventName, tool, target, bytes, offset, limit, toolUseId, subagentTokens, subagentToolUses, agentId,
+                durationMs, images = shapes,
+            });
         return File.WriteAllTextAsync(Path.Combine(Records, $"{_records:D4}.json"), record);
     }
 
@@ -635,9 +953,11 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
         Path.Combine(RepositoryFiles.Root, "scripts", "Get-SessionConsumption.ps1"),
         ["-Scratchpad", Scratchpad, "-Root", Root, "-UserHome", Home], _work, TimeSpan.FromMinutes(1));
 
+    // A session without chantier unless the options say otherwise.
     private Task<ProcessResult> SubmitAsync(string judgement, params string[] options) => Processes.PowerShellAsync(
         Path.Combine(RepositoryFiles.Root, "scripts", "Submit-SessionConsumption.ps1"),
-        ["-Scratchpad", Scratchpad, "-Judgement", judgement, "-Root", Root, "-UserHome", Home, .. options], _work,
+        ["-Scratchpad", Scratchpad, "-Judgement", judgement, "-Root", Root, "-UserHome", Home,
+            .. options.Contains("-Kind") ? options : ["-Kind", "question", .. options]], _work,
         TimeSpan.FromMinutes(1), GhEnvironment());
 
     private Dictionary<string, string> GhEnvironment() => new()
@@ -668,6 +988,13 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
                 }
                 '^api repos/\{owner\}/\{repo\}/actions/artifacts\?per_page=100 --paginate --slurp$' {
                     [IO.File]::ReadAllText("$state/artifacts.json"); break
+                }
+                '^api repos/\{owner\}/\{repo\}/pulls/\d+$' { [IO.File]::ReadAllText("$state/pull.json"); break }
+                '^api repos/\{owner\}/\{repo\}/pulls/\d+/reviews\?per_page=100 --paginate --slurp$' {
+                    [IO.File]::ReadAllText("$state/reviews.json"); break
+                }
+                '^api repos/\{owner\}/\{repo\}/actions/workflows/ci\.yml/runs\?event=pull_request&branch=chore%2Ftopic&per_page=100 --paginate --slurp$' {
+                    [IO.File]::ReadAllText("$state/runs.json"); break
                 }
                 '^run download \d+ --name (?<name>\S+) --dir (?<dir>\S+)$' {
                     New-Item -ItemType Directory -Force $Matches['dir'] | Out-Null

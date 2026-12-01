@@ -9,12 +9,14 @@
     consumption folder of its scratchpad. This script sums those records up, as the measured part of the consumption
     report of the session (gestion-projet/gouvernance/releve-de-consommation.md):
 
-    - each call, in the group of what the session was made to read (Imposé: the .speckit, the instructions, the
-      technical documentation) or of what it had to find out by itself (Découvert), with the tokens its result is
-      estimated at, 2.5 bytes each (the ratio measured on the .speckit,
-      gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md), and those tokens times the requests to the
-      model that followed it while it stayed in the context, every one of which reads it again;
-    - the heaviest results, the files read again without having been changed in between, the tokens of the subagents;
+    - each call, in the group of what the session was made to read (Imposé: the .speckit, read by any tool, in any
+      worktree, or in a copy a command made of it, the instructions, the technical documentation) or of what it had to
+      find out by itself (Découvert), with the tokens its result is estimated at, 2.5 bytes each for a text (the ratio
+      measured on the .speckit, gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md) and by its pixels for
+      an image, and those tokens times the requests to the model that followed it while it stayed in the context,
+      every one of which reads it again;
+    - the model, the time the records cover, the heaviest results and the longest calls, the files read again without
+      having been changed in between, the tokens of the subagents;
     - for the first report of the session, the instructions loaded at its start that a file holds.
 
     A report covers the records that no previous report of the session covered (reported.txt, the names of the record
@@ -46,6 +48,10 @@ $BytesPerToken = 2.5
 $folder = Join-Path $Scratchpad 'consumption'
 $rootPath = [IO.Path]::GetFullPath($Root).TrimEnd('\', '/')
 $homePath = [IO.Path]::GetFullPath($UserHome).TrimEnd('\', '/')
+# The main working copy, that of the session being possibly one of its worktrees: a file the session read in the one
+# is a file of the repository as much as in the other.
+$commonDir = git -C $rootPath rev-parse --path-format=absolute --git-common-dir 2>$null
+$mainPath = if ($LASTEXITCODE -eq 0 -and $commonDir) { Split-Path ([IO.Path]::GetFullPath($commonDir)) } else { $rootPath }
 
 function Get-Field($object, [string] $name) {
     if ($object.PSObject.Properties[$name]) { $object.$name }
@@ -59,6 +65,9 @@ function Hide-Home([string] $text) {
     [regex]::Replace($text, $pattern, '~', [Text.RegularExpressions.RegexOptions]::IgnoreCase)
 }
 
+# The images a call returned, none for a record without any.
+function Get-Images($record) { @(Get-Field $record 'images' | Where-Object { $_ }) }
+
 # A target as a cell of a Markdown table: on one line, no code span nor column broken.
 function Format-Cell([string] $text) {
     $text = (Hide-Home $text).Replace('`', "'").Replace('|', '\|')
@@ -66,12 +75,27 @@ function Format-Cell([string] $text) {
     "``$text``"
 }
 
-# The path of a file the tool designates, relative to the working copy ('/' separated), or $null outside of it.
+# The target of a call as a cell, relative to the repository when it is a file of it; the tool between parentheses for
+# a call without target, which would leave the row impossible to tell apart.
+function Format-Target($record) {
+    $target = [string] (Get-Field $record 'target')
+    if (-not $target) { return Format-Cell "($(Get-Field $record 'tool'))" }
+    Format-Cell ((Get-RelativePath $target) ?? $target)
+}
+
+# The path of a file the tool designates, relative to the repository ('/' separated), or $null outside of it. A file of
+# a worktree of the repository (.claude/worktrees/<name>/), often removed before the report, is the file of the
+# repository it is a copy of.
 function Get-RelativePath([string] $target) {
     if (-not $target -or -not [IO.Path]::IsPathRooted($target)) { return $null }
-    $relative = [IO.Path]::GetRelativePath($rootPath, [IO.Path]::GetFullPath($target)).Replace('\', '/')
-    if ($relative.StartsWith('..') -or [IO.Path]::IsPathRooted($relative)) { return $null }
-    $relative
+    try { $full = [IO.Path]::GetFullPath($target) } catch { return $null }
+    foreach ($base in $rootPath, $mainPath) {
+        $relative = [IO.Path]::GetRelativePath($base, $full).Replace('\', '/')
+        if ($relative.StartsWith('..') -or [IO.Path]::IsPathRooted($relative)) { continue }
+        while ($relative -match '^\.claude/worktrees/[^/]+/(?<file>.+)$') { $relative = $Matches['file'] }
+        return $relative
+    }
+    $null
 }
 
 $socle = @{}
@@ -99,19 +123,80 @@ function Get-ReadCategory([string] $target) {
     'Découvert', 'Autres fichiers du dépôt'
 }
 
+# The category of the .speckit files a command only reads (cat, Get-Content…), $null for any other command: a session
+# that reads the .speckit by a command reads what it is made to read, as much as by the Read tool. A command that also
+# names a file outside of the .speckit is a command like any other.
+$ReadingCommand = '(?i)(^|[\s;&|(])(cat|head|tail|sed|less|more|type|gc|Get-Content)(?=\s)'
+$ChangeDirectory = '(?i)(^|[;&]\s*)(cd|Set-Location|Push-Location|sl)\s+(-Path\s+)?[''"]?(?<dir>[^\s''";&|]+)[''"]?'
+$Redirection = '(?i)(\d?>>?|\|\s*(Out-File|Set-Content|Add-Content|tee)(\s+-(File)?Path)?)\s*[''"]?(?<file>[^\s''";|]+)[''"]?'
+function Get-SpeckitCommandCategory([string] $command) {
+    if ($command -notmatch $ReadingCommand) { return $null }
+    $base = $rootPath
+    if ($command -match $ChangeDirectory) {
+        $base = [IO.Path]::IsPathRooted($Matches['dir']) ? $Matches['dir'] : (Join-Path $rootPath $Matches['dir'])
+    }
+    $words = [regex]::Replace([regex]::Replace($command, $Redirection, ' '), $ChangeDirectory, ' ')
+    $kinds = [Collections.Generic.HashSet[string]]::new()
+    $speckit = $false
+    foreach ($word in [regex]::Matches($words, '[^\s''"|;&(),<>{}]+') | ForEach-Object Value) {
+        # Options, variables and words that are no path (a line range of sed, a pattern) say nothing of the files.
+        if ($word.StartsWith('-') -or $word.Contains('$') -or $word -notmatch '[/\\]|\.\w+$') { continue }
+        $wildcard = $word.IndexOfAny([char[]] '*?') -ge 0
+        $candidates = if ([IO.Path]::IsPathRooted($word)) { @($word) }
+        else { @((Join-Path $base $word), (Join-Path $rootPath $word), (Join-Path $rootPath ".speckit/$word")) }
+        $path = $candidates | Where-Object { $wildcard -or (Test-Path -LiteralPath $_) } | Select-Object -First 1
+        $relative = if ($path) { Get-RelativePath ($wildcard ? $path.Replace('*', 'x').Replace('?', 'x') : $path) }
+        if ($null -eq $relative -or $relative -notmatch '^\.speckit(/|$)') {
+            if ($path -or $word -notmatch '\.speckit') { return $null }
+            continue
+        }
+        $speckit = $true
+        if ($relative -match '(^|/)index\.md$') { [void] $kinds.Add('Carte du .speckit') }
+        elseif ($wildcard -or (Test-Path -LiteralPath $path -PathType Container)) { }
+        elseif (Test-Socle $relative) { [void] $kinds.Add('Socle du .speckit') }
+        else { [void] $kinds.Add('Concepts du chantier (.speckit)') }
+    }
+    if (-not $speckit) { return $null }
+    if ($kinds.Count -eq 1) { return @($kinds)[0] }
+    'Lectures groupées du .speckit'
+}
+
 # The category of a command, by the program it runs.
 function Get-CommandCategory([string] $command) {
+    $speckit = Get-SpeckitCommandCategory $command
+    if ($speckit) { return 'Imposé', $speckit }
     $program = ($command -split '\s+', 2)[0]
     $category = @{ 'gh' = 'Commandes gh'; 'git' = 'Commandes git'; 'dotnet' = 'Commandes dotnet' }[$program]
     'Découvert', ($category ?? 'Autres commandes')
+}
+
+# Files a command that reads the .speckit copied it to (a copy in the scratchpad, read afterwards), with the category of
+# what they hold: reading the copy is reading the .speckit.
+$copies = @{}
+function Register-Copies([string] $command, [string] $category) {
+    foreach ($match in [regex]::Matches($command, $Redirection)) {
+        $file = $match.Groups['file'].Value
+        if ($file.StartsWith('&') -or -not [IO.Path]::IsPathRooted($file)) { continue }
+        try { $copies[[IO.Path]::GetFullPath($file).ToLowerInvariant()] = $category } catch { }
+    }
+}
+
+function Get-CopyCategory([string] $target) {
+    if (-not $target -or -not [IO.Path]::IsPathRooted($target)) { return $null }
+    try { $copies[[IO.Path]::GetFullPath($target).ToLowerInvariant()] } catch { $null }
 }
 
 function Get-Category($record) {
     $tool = [string] (Get-Field $record 'tool')
     $target = [string] (Get-Field $record 'target')
     if (Get-Field $record 'agentId') { return 'Sous-agents', "Appels d'outils des sous-agents" }
+    if (@(Get-Images $record).Count) { return 'Découvert', 'Images' }
     switch -Regex ($tool) {
-        '^(Read|NotebookRead)$' { return Get-ReadCategory $target }
+        '^(Read|NotebookRead)$' {
+            $copy = Get-CopyCategory $target
+            if ($copy) { return 'Imposé', $copy }
+            return Get-ReadCategory $target
+        }
         '^(Edit|Write|NotebookEdit)$' { return 'Écrit', 'Écritures' }
         '^(Grep|Glob)$' { return 'Découvert', 'Recherches' }
         '^(Bash|PowerShell)$' { return Get-CommandCategory $target }
@@ -149,9 +234,7 @@ function Get-InstructionFiles {
 # The memory of the project: ~/.claude/projects/<project>/memory/MEMORY.md, <project> being the path of the main working
 # copy, each character neither a letter nor a digit replaced by '-' (documentation of Claude Code, Sessions).
 function Get-MemoryFile {
-    $commonDir = git -C $rootPath rev-parse --path-format=absolute --git-common-dir 2>$null
-    $main = if ($LASTEXITCODE -eq 0 -and $commonDir) { Split-Path ([IO.Path]::GetFullPath($commonDir)) } else { $rootPath }
-    $project = $main -replace '[^A-Za-z0-9]', '-'
+    $project = $mainPath -replace '[^A-Za-z0-9]', '-'
     Join-Path $homePath ".claude/projects/$project/memory/MEMORY.md"
 }
 
@@ -182,7 +265,7 @@ $received = @{}
 $batchAt = @{}
 foreach ($batch in $records | Where-Object event -EQ 'PostToolBatch') {
     foreach ($result in @(Get-Field $batch 'results')) {
-        if ($result -and $result.id) { $received[$result.id] = [long] $result.bytes; $batchAt[$result.id] = $batch.at }
+        if ($result -and $result.id) { $received[$result.id] = $result; $batchAt[$result.id] = $batch.at }
     }
 }
 # The hooks run in the background, side by side: a record is not written in the order of the events. A call belongs
@@ -192,9 +275,52 @@ $records = @($records | Sort-Object {
         $id = Get-Field $_ 'toolUseId'
         if ($id -and $batchAt.ContainsKey($id)) { $batchAt[$id] + '0' } else { $_.at + '1' }
     })
-function Get-ReceivedBytes($record) {
-    $id = Get-Field $record 'toolUseId'
-    if ($id -and $received.ContainsKey($id)) { $received[$id] } else { [long] (Get-Field $record 'bytes') }
+# What the model received of a call: the texts, in bytes, and the images, by their dimensions.
+foreach ($record in $records | Where-Object { Get-Field $_ 'toolUseId' }) {
+    if ($result = $received[$record.toolUseId]) {
+        $record | Add-Member -Force bytes ([long] $result.bytes)
+        $record | Add-Member -Force images @(Get-Field $result 'images')
+    }
+}
+# The commands that copy the .speckit somewhere, before the reads of the copies they made.
+foreach ($record in $records | Where-Object { (Get-Field $_ 'tool') -in 'Bash', 'PowerShell' -and -not (Get-Field $_ 'agentId') }) {
+    if ($category = Get-SpeckitCommandCategory ([string] $record.target)) { Register-Copies $record.target $category }
+}
+
+# The model of the session, which the start of the session gives, and the limits of an image it reads: an image larger
+# than the long edge or the visual tokens of its tier is resized, its aspect kept (documentation of Claude, Vision and
+# Vision coordinates). Claude 4.7 and later models are in the high resolution tier, all others in the standard one.
+$model = $records | Where-Object { $_.event -eq 'SessionStart' -and (Get-Field $_ 'model') } | ForEach-Object model |
+    Select-Object -Last 1
+$standard = $model -match '^claude-(?:[a-z]+-)?(?<major>\d+)(?:-(?<minor>\d)(?!\d))?' -and
+    ([int] $Matches['major'] -lt 4 -or ([int] $Matches['major'] -eq 4 -and [int] ($Matches['minor'] ?? 0) -lt 7))
+$MaxEdge, $MaxImageTokens = if ($standard) { 1568, 1568 } else { 2576, 4784 }
+
+function Get-ImageTokens($image) {
+    $width = [int] (Get-Field $image 'width'); $height = [int] (Get-Field $image 'height')
+    # Dimensions the hook could not read: the largest cost of an image.
+    if ($width -le 0 -or $height -le 0) { return $MaxImageTokens }
+    $long = [Math]::Max($width, $height); $ratio = [Math]::Min($width, $height) / $long
+    function Measure-Patches([int] $edge) {
+        $other = [Math]::Max(1, [Math]::Round($edge * $ratio, [MidpointRounding]::ToEven))
+        [Math]::Ceiling($edge / 28) * [Math]::Ceiling($other / 28)
+    }
+    function Test-Fits([int] $edge) { [Math]::Ceiling($edge / 28) * 28 -le $MaxEdge -and (Measure-Patches $edge) -le $MaxImageTokens }
+    # The largest long edge that fits both limits, found by bisection as the reference implementation does.
+    if (-not (Test-Fits $long)) {
+        $low = 1; $high = $long - 1
+        while ($low -lt $high) {
+            $middle = [int] [Math]::Ceiling(($low + $high) / 2)
+            if (Test-Fits $middle) { $low = $middle } else { $high = $middle - 1 }
+        }
+        $long = $low
+    }
+    [long] (Measure-Patches $long)
+}
+
+function Get-CallTokens($record) {
+    $images = [long] ((Get-Images $record | ForEach-Object { Get-ImageTokens $_ } | Measure-Object -Sum).Sum)
+    (Get-Tokens ([long] (Get-Field $record 'bytes'))) + $images
 }
 
 $requestsAfter = 0
@@ -208,7 +334,7 @@ for ($i = $records.Count - 1; $i -ge 0; $i--) {
         'SessionStart' { if ($ofSession -and (Get-Field $record 'source') -eq 'compact') { $requestsAfter = 0 } }
         { $_ -in 'PostToolUse', 'PostToolUseFailure' } {
             $group, $category = Get-Category $record
-            $tokens = Get-Tokens (Get-ReceivedBytes $record)
+            $tokens = [long] (Get-CallTokens $record)
             $requests = if ($group -eq 'Sous-agents') { 0 } else { $requestsAfter }
             $calls.Insert(0, [pscustomobject]@{
                     Record = $record; Group = $group; Category = $category; Tokens = $tokens; Requests = $requests
@@ -223,7 +349,15 @@ $compactions = @($ofSessionRecords | Where-Object { $_.event -eq 'SessionStart' 
 $failures = @($records | Where-Object event -EQ 'error').Count
 
 "$($calls.Count) appels d'outils, $turnCount tour(s), $($turnCount + $batchCount) requête(s) au modèle, $compactions compactage(s) depuis $(if ($first) { 'le début de la session' } else { 'le relevé précédent' })."
-"Tokens estimés à $($BytesPerToken.ToString([Globalization.CultureInfo]::GetCultureInfo('fr-FR'))) octets par token ; « tokens × requêtes » : ce que la session a relu de chaque résultat, à chaque requête au modèle qui l'a suivi tant qu'il est resté dans son contexte."
+$french = [Globalization.CultureInfo]::GetCultureInfo('fr-FR')
+"Modèle : $(if ($model) { "$model." } else { 'inconnu (palier haute résolution supposé pour les images).' })"
+if ($records.Count) {
+    $times = @($records | ForEach-Object at | Sort-Object)
+    $span = [datetime]::ParseExact($times[-1], 'yyyyMMddTHHmmssfffffff', $null) -
+        [datetime]::ParseExact($times[0], 'yyyyMMddTHHmmssfffffff', $null)
+    "Durée couverte par les enregistrements : $([int][Math]::Floor($span.TotalHours)):$($span.ToString('mm\:ss'))."
+}
+"Tokens estimés à $($BytesPerToken.ToString($french)) octets par token pour un texte, et pour une image d'après ses pixels, par carrés de 28 pixels, après le redimensionnement qu'en fait le modèle ; « tokens × requêtes » : ce que la session a relu de chaque résultat, à chaque requête au modèle qui l'a suivi tant qu'il est resté dans son contexte."
 if ($failures) { ''; "$failures enregistrement(s) du hook en échec : ce relevé est incomplet." }
 # Without a single batch recorded, the requests are unknown, not absent: the product would read as nothing read again.
 if ($calls.Count -and -not $batchCount) { ''; "Aucune fin de lot d'appels relevée (évènement PostToolBatch) : les requêtes au modèle, et les « tokens × requêtes », ne sont pas mesurées." }
@@ -265,13 +399,26 @@ $calls | Group-Object Group, Category | ForEach-Object {
 ''
 '### Résultats les plus lourds'
 ''
-'| Cible | Catégorie | Tokens estimés | Requêtes qui l''ont relu |'
-'| --- | --- | ---: | ---: |'
+'| Cible | Outil | Catégorie | Tokens estimés | Requêtes qui l''ont relu |'
+'| --- | --- | --- | ---: | ---: |'
 $calls | Where-Object Group -NE 'Sous-agents' | Sort-Object { - $_.Tokens } | Select-Object -First 15 | ForEach-Object {
-    $target = [string] (Get-Field $_.Record 'target')
-    $shown = if ($relative = Get-RelativePath $target) { $relative } else { $target }
-    "| $(Format-Cell $shown) | $($_.Category) | $($_.Tokens) | $($_.Requests) |"
+    "| $(Format-Target $_.Record) | $(Get-Field $_.Record 'tool') | $($_.Category) | $($_.Tokens) | $($_.Requests) |"
 }
+
+# The calls that kept the session waiting the longest, its own: a subagent waits in its own context.
+''
+'### Appels les plus longs'
+''
+$longest = @($calls | Where-Object { $_.Group -ne 'Sous-agents' -and [long] (Get-Field $_.Record 'durationMs') -gt 0 } |
+        Sort-Object { - [long] $_.Record.durationMs } | Select-Object -First 10)
+if ($longest) {
+    '| Cible | Outil | Durée (s) |'
+    '| --- | --- | ---: |'
+    foreach ($call in $longest) {
+        "| $(Format-Target $call.Record) | $(Get-Field $call.Record 'tool') | $(([long] $call.Record.durationMs / 1000).ToString('0.#', $french)) |"
+    }
+}
+else { 'Aucune durée relevée.' }
 
 # The lines a Read covers, [first, last + 1): from its offset (the first line by default), as many as its limit, 2000 by
 # default, as the Read tool of Claude Code describes them.
@@ -336,11 +483,7 @@ $failed = @($calls | Where-Object { $_.Record.event -eq 'PostToolUseFailure' -an
 if ($failed) {
     '| Cible | Catégorie | Tokens estimés |'
     '| --- | --- | ---: |'
-    foreach ($call in $failed) {
-        $target = [string] (Get-Field $call.Record 'target')
-        $shown = if ($relative = Get-RelativePath $target) { $relative } else { $target }
-        "| $(Format-Cell $shown) | $($call.Category) | $($call.Tokens) |"
-    }
+    foreach ($call in $failed) { "| $(Format-Target $call.Record) | $($call.Category) | $($call.Tokens) |" }
 }
 else { 'Aucun.' }
 
