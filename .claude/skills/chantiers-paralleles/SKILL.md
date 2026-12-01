@@ -43,7 +43,7 @@ user gave in this conversation; only the tickets within it are candidates.
 ## 1. The batch
 
 - A batch is **always run in parallel**, never one chantier after the other
-  by choice: **3 at once at most**, the harness session included (below),
+  by choice: **3 at once at most**, the harness sessions included (below),
   fewer only when the resources (step 2.3)
   or a dependency between chantiers require it. Never ask the user how many
   at once.
@@ -54,7 +54,7 @@ user gave in this conversation; only the tickets within it are candidates.
   ranked candidates and the dropped ones, then ask how many chantiers the
   batch counts — never before, the user deciding from that ranking.
 - Count the places taken: a chantier whose pull request is not merged yet,
-  and the harness session until every harness given to it is done (its
+  and each harness session until every harness given to it is done (its
   pull request merged included). A harness never counts in the number of
   chantiers of the batch (below), but its session takes a place.
 - A sub-ticket is a chantier like the others. When it is launched, give it to
@@ -71,25 +71,38 @@ version survey, quality, functional consistency, documentation and consumption
 treatments) are
 handled during the batch, but are **not counted as chantiers of the batch**:
 never in the order of priority, never counted in the number of chantiers the
-user set. They are **run as a chantier**, though: their session **takes one
-of the places** of the chantiers run at once — it counts in the maximum of 3,
-from its launch until every harness given to it is done, its pull request
-merged included; once freed, its place is filled like a chantier's.
+user set. They are **run as a chantier**, though: each harness session
+**takes one of the places** of the chantiers run at once — it counts in the
+maximum of 3, from its launch until every harness given to it is done, its
+pull request merged included; once freed, its place is filled like a
+chantier's.
 
 - **Checked once for the batch, by the orchestrator alone**, at its start:
   read each tracking ticket (labels `security-audit`, `quality-audit`,
-  `ergonomy-audit`, each with `harness`) and decide from those concepts which
-  are due. Give the due ones to **one separate session** (step 3, launched
-  like a chantier's, resources evaluated, in one of the places; title
-  `Harnais <week or date>`), whose brief names the harnesses given to it and
-  is otherwise a chantier's brief (step 3); no chantier session checks or
-  runs them.
+  `ergonomy-audit`, `documentation-audit`, `consumption-audit`, each with
+  `harness`) and decide from `harnais-a-la-reprise-du-travail.md` which are
+  due. **Never group them all in one session**:
+  - **one session per harness that may have to modify the repository**,
+    through the pull request it opens itself (below: version survey,
+    quality, documentation and consumption treatments), even if its
+    treatment ends with no pull request; title `Harnais <harness> <week or
+    date>`;
+  - **one single session for the harnesses that only catalogue the problems
+    they identify as tickets**, without modifying the repository (functional
+    consistency check); title `Harnais tickets <week or date>`.
+
+  Each is launched like a chantier's (step 3, resources evaluated, in one of
+  the places). **Harness sessions take the free places first**, at the start
+  of the batch and at every freed place: launch the due harness sessions
+  still waiting for a place, then the chantiers; its brief names the harnesses given to it and is otherwise a
+  chantier's brief (step 3); no chantier session checks or runs them.
 - **A pull request opened by a harness itself** (monthly or security version
-  bump, corrections of the quality treatment), with no ticket of its own, is
-  part of that harness: its session carries it to the merge; it is not a
+  bump, corrections of the quality, documentation or consumption
+  treatment), with no ticket of its own, is part of that harness: its
+  session carries it to the merge; it is not a
   chantier of the batch. It counts for the **independence** of the chantiers
   (step 2.2): a chantier touching the same files waits for its merge.
-- **Follow-up tickets**: the harness session follows the rule on creating
+- **Follow-up tickets**: each harness session follows the rule on creating
   tickets (`.speckit/gestion-projet/revue-tickets/issues.md`, « Décision de
   créer un ticket »): what a harness treatment can fix is fixed in its pull
   request. What it does open as a ticket (consistency gap, the check having
@@ -209,7 +222,7 @@ merged included; once freed, its place is filled like a chantier's.
    which stays the shared resource of the batch.
 
    Decide from these figures how many chantiers more fit, within the maximum
-   of 3 at once (the harness session, while it runs, taking one), beside the
+   of 3 at once (each harness session, while it runs, taking one), beside the
    heavy runs in progress (end-to-end tests, captures, `bdtheque-validation-*`
    containers of the functional validation), and launch that many of the
    candidates (step 3) — every free place filled. If none fits, do not
@@ -227,7 +240,7 @@ merged included; once freed, its place is filled like a chantier's.
      or to come, with what it waits for (a free place, a dependency: name
      it). The ones to come are the current choice, which the next pass may
      change;
-   - the harness session, when harnesses are due: the harnesses it handles,
+   - each harness session, when harnesses are due: the harnesses it handles,
      its state and the place it takes, outside the number of chantiers of
      the selection;
    - the candidates dropped, each with its reason (independence, dependency),
@@ -256,12 +269,12 @@ and says nothing of how to carry out the chantier. Written in French, the
 brief (`prompt`, and `background` for the rest) holds:
 
 - its ticket and its title, or every ticket of a group of linked tickets;
-  for the harness session, the harnesses given to it;
+  for a harness session, the harness or harnesses given to it;
 - the orchestrator's session id, and the session ids of the other sessions
   of the batch;
 - the other chantiers in progress (by ticket, pull request and session id)
   and the files they may share with this one;
-- the harnesses, kept apart: which are due and which session runs them
+- the harnesses, kept apart: which are due and which session runs each
   (with its pull request, if any), or that none is due;
 - the resources measured at this launch and how they are shared (e.g. how to
   start Docker on this machine, a heavy run in progress elsewhere);
@@ -312,7 +325,7 @@ chosen before the others; the whole selection was presented at step 2.4.
   the app relays at the end of a session's turn do not always say whether the
   chantier is over, and an archived session sends none: when a session goes
   quiet, check its pull request on GitHub.
-- A note from the harness session: once every harness given to it is done,
+- A note from a harness session: once every harness given to it is done,
   check its trace in the body of each tracking ticket
   (`gh issue view <n> --json body`), a ticket for each follow-up, and its
   pull request merged, cleaned as below; then archive the session and leave
