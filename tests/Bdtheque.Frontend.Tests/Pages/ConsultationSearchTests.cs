@@ -180,7 +180,7 @@ public sealed class ConsultationSearchTests : BunitContext, IDisposable
         var page = Open("q=zzz");
 
         var empty = page.Find(".empty-list");
-        Assert.Equal("Rien ne correspond à « zzz ».", Text(empty.QuerySelector("strong")!));
+        Assert.Equal("Aucune fiche ne correspond à « zzz ».", Text(empty.QuerySelector("strong")!));
         // No recall of what the search looks into: it looks into every list at once (decision of the user, #709).
         Assert.Null(empty.QuerySelector("span"));
         Assert.Empty(page.FindAll(".search-group"));
