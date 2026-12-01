@@ -51,9 +51,11 @@ else
                         @* The heads of the two universes, which say their detail here when this block is the first presented. *@
                         <MergeData Framed="false" Lead="true" />
                         <p class="merge-pairs-lead">@L["Pairs.Lead"]</p>
-                        @for (var index = 0; index < Preview.Pairs.Count; index++)
+                        @* Each pair with its own index: the rows of a pair are the content of its MergeData, rendered after the
+                           loop, which would read a loop counter at its last value, every pair then sharing the identifiers and
+                           the group of radios of the last one. *@
+                        @foreach (var (pair, index) in Preview.Pairs.Select((pair, index) => (pair, index)))
                         {
-                            var pair = Preview.Pairs[index];
                             var choice = Choices!.Pairs[index];
                             <section class="merge-pair merge-group" aria-label="@PairPath(pair)">
                                 <h3 class="merge-pair-title">@PairPath(pair)</h3>

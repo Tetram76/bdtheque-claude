@@ -83,6 +83,29 @@ public sealed class AdminUniverseMergeTests(MergeApplication application) : Brow
         await Assertions.Expect(page.Locator(".merge-records-detail:visible")).ToHaveCountAsync(2);
     }
 
+    // Pairs of homonymous sub-universes at two levels: the name of each pair is chosen on its own, a choice in one never changing
+    // that of the other (each its own group of radios, reported by the user).
+    [Theory, InEachTheme]
+    public async Task Merge_ThePairsOfSeveralLevels_EachChosenOnItsOwn(string theme)
+    {
+        var first = await CreateAsync($"Ombre {_marker}");
+        var second = await CreateAsync($"ombre {_marker}", (await CreateAsync($"West {_marker}")).Id);
+        var archipelago = await CreateAsync("Archipel", first.Id);
+        var archipelagoTwin = await CreateAsync("archipel", second.Id);
+        await CreateAsync("Port-Grisé", archipelago.Id);
+        await CreateAsync("Port-grisé", archipelagoTwin.Id);
+        var page = await OpenAsync(theme, $"{AppPaths.AdminMergeUniverses}?universe={first.Id}&other={second.Id}");
+        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+
+        var upper = page.GetByRole(AriaRole.Region, new() { Name = "Archipel", Exact = true }).GetByRole(AriaRole.Radiogroup, new() { Name = "Nom", Exact = true });
+        var lower = page.GetByRole(AriaRole.Region, new() { Name = "Archipel › Port-Grisé" }).GetByRole(AriaRole.Radiogroup, new() { Name = "Nom", Exact = true });
+        await upper.Locator("input[value=First]").CheckAsync();
+        await lower.Locator("input[value=Second]").CheckAsync();
+
+        await Assertions.Expect(upper.Locator("input[value=First]")).ToBeCheckedAsync();
+        await Assertions.Expect(lower.Locator("input[value=Second]")).ToBeCheckedAsync();
+    }
+
     [Theory, InEachTheme]
     public async Task Merge_WithOneOfItsSubUniverses_PresentsItsParentAsImpossible_AndRetainsTheOther(string theme)
     {
