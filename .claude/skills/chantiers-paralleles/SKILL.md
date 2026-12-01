@@ -300,7 +300,8 @@ chosen before the others; the whole selection was presented at step 2.4.
   read a message received as soon as possible and, if it asks for a reply,
   reply as soon as possible. This implies **pauses during long tasks**: a
   turn that chains several long tasks may exceed the reading delay of a
-  message, which is then lost; never chain several long tasks in one turn
+  message, which is then lost, and a pending message may have an impact on
+  the work in progress; never chain several long tasks in one turn
   without a pause that lets the session read the messages it received.
 - Each message or note of a session of the batch: report it to the user in a
   line or two, with the links of its pull request; never fabricate its
