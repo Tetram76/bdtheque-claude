@@ -8,7 +8,7 @@ applies_to:
   - 'scripts/Submit-SessionConsumption.ps1'
   - 'scripts/ConsumptionJudgement.psm1'
   - '.github/workflows/consumption-report.yml'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T20:36:57Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T21:21:00Z }
 ---
 
 # Relevé de consommation d'une session
@@ -19,7 +19,7 @@ Ce harnais est distinct du [Contrôle documentaire hebdomadaire](controle-docume
 
 ## Qui et quand
 
-- **Toute session** (exigence de l'utilisateur) : chantier ou non, orchestrateur et session des harnais d'un lot compris ([Chantiers en parallèle](chantiers-en-parallele.md)), sur le poste comme dans le cloud.
+- **Toute session** (exigence de l'utilisateur) : chantier ou non, orchestrateur et sessions des harnais d'un lot compris ([Chantiers en parallèle](chantiers-en-parallele.md)), sur le poste comme dans le cloud.
 - **À la fin de son chantier**, une fois la clôture et le ménage faits, ou à son abandon ; pour une session sans chantier, à la fin de sa tâche. Une session qui enchaîne plusieurs tâches publie un relevé par tâche : chacun couvre ce qui suit le précédent.
 - **Proportionné** : le relevé d'une session courte est court. Il est un constat, pas une analyse : l'analyse est celle du traitement, sur plusieurs relevés.
 
