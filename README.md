@@ -124,7 +124,10 @@ liste les genres devenus égaux, avec leurs identifiants (utilisateur et base se
 **Changement de version majeure de PostgreSQL** (ex. de 18 à 19, entre les versions 0.1 et 0.2 de l'application) : l'image `postgres` range sa base dans un dossier propre à sa version majeure, dans le volume `db-data`, et refuse de démarrer tant qu'une base d'une autre version s'y trouve (`there appears to be PostgreSQL data in: /var/lib/postgresql/18/docker`). Les données se reprennent par une sauvegarde faite avec l'ancienne image, restaurée dans la nouvelle avant le premier démarrage d'`api`. En SSH, depuis le dossier du projet (utilisateur et base selon `POSTGRES_USER` et `POSTGRES_DB`, `18` étant l'ancienne version majeure) :
 
 ```bash
-# Avant la mise à jour, avec l'ancienne image : sauvegarde de la base
+# Avant la mise à jour, avec l'ancienne image : sauvegarde de la base, application arrêtée
+# (sans quoi ce qu'elle écrirait après la sauvegarde serait perdu)
+docker compose down
+docker compose up -d --wait db
 docker compose exec -T db pg_dump -U bdtheque -d bdtheque -Fc > bdtheque.dump
 docker compose down
 # Mettre à jour docker-compose.yml et .env, puis mettre l'ancienne base de côté, dans le volume
