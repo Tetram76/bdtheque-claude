@@ -266,6 +266,25 @@ public sealed class ValidationDataLoaderTests(ValidationDataLoaderTests.LoadedAp
         Assert.Contains(universes, universe => universe is { Name: ValidationDataLoader.UnattachedUniverse, ParentId: null, SeriesCount: 0, AlbumCount: 0 });
     }
 
+    // visuel/fusion/fusion-de-deux-fiches.md: two genres to merge, each designated by a saved search, which passes to the genre that
+    // remains; and a universe saved again under itself, with nothing to choose but their homonymous sub-universes.
+    [Fact]
+    public async Task Merges_OfTwoGenresDesignatedBySavedSearches_AndOfTwoUniversesWithTheirHomonymsAloneToChoose()
+    {
+        var genres = (await _client.GetFromJsonAsync<Page<Bdtheque.Contracts.Admin.GenreAdminListItem>>("/admin/genres?pageSize=100"))!.Items;
+        var (scienceFiction, sf) = (genres.Single(g => g.Label == "Science-fiction"), genres.Single(g => g.Label == ValidationDataLoader.TwinGenre));
+        var genrePreview = await _client.GetFromJsonAsync<Bdtheque.Contracts.Admin.GenreMergePreview>($"/admin/genres/merge?first={scienceFiction.Id}&second={sf.Id}");
+        Assert.Contains(genrePreview!.Links, link => link is { Kind: EntityKind.SavedSearch, First: 1, Second: 1 });
+
+        var universes = (await _client.GetFromJsonAsync<Page<Bdtheque.Contracts.Admin.UniverseAdminListItem>>("/admin/universes?pageSize=100"))!.Items
+            .Where(u => u.Name == ValidationDataLoader.SunkenSeasUniverse).OrderBy(u => u.ParentId is not null).ToList();
+        var universePreview = await _client.GetFromJsonAsync<Bdtheque.Contracts.Admin.UniverseMergePreview>(
+            $"/admin/universes/merge?first={universes[0].Id}&second={universes[1].Id}");
+        Assert.Equal((universePreview!.First.Name, null), (universePreview.Second.Name, universePreview.First.Description ?? universePreview.Second.Description));
+        Assert.False(universePreview.Second.ParentChoosable);
+        Assert.Single(universePreview.Pairs);
+    }
+
     // The entries of the navigation by initial other than a letter (fonctionnel/presentation/tri-et-navigation-par-initiale.md),
     // in the lists of the publishers and of the genres (visuel/listes/liste-par-liste.md).
     [Fact]
