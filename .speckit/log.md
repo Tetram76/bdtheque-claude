@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2026-12-01
+
+* **Choix** : une montée de Playwright reprend, dans sa Pull Request et sans validation de l'utilisateur, les références des captures que le Chromium monté ne change que par l'anticrénelage, une fois vérifiées identiques à l'ancienne version et chaque écart examiné ; un écart visible ou qui varie d'une exécution à l'autre reste hors de ce cas ([Thèmes](choix-implementation/socle/themes.md)) (#725).
+
 ## 2026-11-30
 
 * **Exigence de l'utilisateur** : un ticket créé par le contrôle de cohérence fonctionnelle est rattaché au jalon le plus récent des tickets à l'origine de l'écart, au jalon en cours si celui-ci est fermé, à aucun si aucun jalon n'est relevé ([Contrôle de cohérence fonctionnelle](gestion-projet/revue-tickets/controle-de-coherence-fonctionnelle.md), [Versions et releases](gestion-projet/depot/versions-et-releases.md)) ; dates `generated` de #705 corrigées (heure locale prise pour l'UTC) (#721).
