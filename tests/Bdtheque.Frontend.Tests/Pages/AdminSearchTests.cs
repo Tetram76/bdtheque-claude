@@ -83,6 +83,7 @@ public sealed class AdminSearchTests : BunitContext, IDisposable
         var page = Open("q=%20");
 
         Assert.Equal("Saisissez le titre, le nom ou l'ISBN de la fiche à modifier.", Text(page.Find(".empty-list strong")));
+        Assert.Empty(page.FindAll(".empty-list span"));
         Assert.Empty(page.FindAll(".search-group"));
         Assert.DoesNotContain(_api.Requested, path => path.StartsWith("/admin/", StringComparison.Ordinal) && !path.StartsWith("/admin/record-counts", StringComparison.Ordinal));
     }
@@ -197,18 +198,14 @@ public sealed class AdminSearchTests : BunitContext, IDisposable
     }
 
     [Fact]
-    public void NothingFound_SaysSo_AndRecallsWhatTheSearchLooksInto()
+    public void NothingFound_SaysSo_WithoutRecallingWhatTheSearchLooksInto()
     {
         var page = Open("q=zzz");
 
         var empty = page.Find(".empty-list");
         Assert.Equal("Aucune fiche ne correspond à « zzz ».", Text(empty.QuerySelector("strong")!));
-        Assert.Equal(
-            "La recherche porte sur ce qui nomme chaque fiche dans sa liste : le titre d'une série ; le titre d'un album ou celui de sa série ; "
-            + "le nom d'un éditeur ; le nom d'une collection ; l'ISBN d'une édition ; le titre de l'album d'une intention d'acquisition, "
-            + "celui de sa série ou l'ISBN de l'édition visée ; le nom, le prénom ou le pseudonyme d'un auteur ; le libellé d'un genre ; "
-            + "le nom d'un univers ; le nom d'une recherche enregistrée, sans tenir compte des majuscules ni des accents.",
-            Text(empty.QuerySelector("span")!));
+        // No recall of what the search looks into: it looks into every list at once (decision of the user, #709).
+        Assert.Null(empty.QuerySelector("span"));
         Assert.Empty(page.FindAll(".search-group"));
     }
 
