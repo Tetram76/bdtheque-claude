@@ -12,6 +12,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Conflict.EntryOfferedAgain" xml:space="preserve">
+    <value>Rechargez la fiche pour partir de son état actuel ; ce que vous avez saisi vous sera de nouveau proposé sous chaque donnée que vous avez changée.</value>
+  </data>
   <data name="Reload" xml:space="preserve">
     <value>Recharger la fiche</value>
   </data>

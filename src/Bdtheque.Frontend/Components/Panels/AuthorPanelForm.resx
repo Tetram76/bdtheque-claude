@@ -52,7 +52,7 @@
     <value>Il faut au moins le nom ou le pseudonyme ; un duo ou un collectif crédité sous un nom commun est un auteur, sous ce nom. Le pseudonyme tient lieu de nom : sans lui, l'auteur est classé à son nom, puis son prénom.</value>
   </data>
   <data name="Problem.Functional.Conflict" xml:space="preserve">
-    <value>L&apos;auteur a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé. Rechargez la fiche pour partir de son état actuel ; votre saisie reste dans le panneau jusque-là.</value>
+    <value>L&apos;auteur a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé.</value>
   </data>
   <data name="Problem.Functional.NotFound" xml:space="preserve">
     <value>L&apos;auteur a été supprimé entre-temps : rien n&apos;a été enregistré.</value>

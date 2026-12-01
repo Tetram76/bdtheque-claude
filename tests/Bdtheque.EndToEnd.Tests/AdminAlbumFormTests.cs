@@ -31,6 +31,9 @@ public sealed class AdminAlbumFormTests(ApplicationHost application) : BrowserTe
 
         // Rendered by its circuit first: until then, the prerendered form answers no click, its breadcrumb's included.
         await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+        // The first field gets the focus on arrival, once the circuit has rendered the form (choix-implementation/socle/frontend/
+        // structure.md, decision of the user, #716).
+        await Assertions.Expect(page.Locator("#album-series")).ToBeFocusedAsync();
         await page.GetByRole(AriaRole.Navigation, new() { Name = "Fil d'Ariane" }).GetByRole(AriaRole.Link, new() { Name = "Albums" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Nouvel album" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminNewAlbum));

@@ -32,6 +32,9 @@ public sealed class AdminSeriesFormTests(ApplicationHost application) : BrowserT
 
         // Rendered by its circuit first: until then, the prerendered form answers no click, its breadcrumb's included.
         await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+        // The first field gets the focus on arrival, once the circuit has rendered the form (choix-implementation/socle/frontend/
+        // structure.md, decision of the user, #716).
+        await Assertions.Expect(page.Locator("#series-title")).ToBeFocusedAsync();
         await page.GetByRole(AriaRole.Navigation, new() { Name = "Fil d'Ariane" }).GetByRole(AriaRole.Link, new() { Name = "Séries" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Nouvelle série" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminNewSeries));

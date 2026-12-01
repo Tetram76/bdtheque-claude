@@ -82,6 +82,38 @@ public sealed class AdminPublisherFormTests(ApplicationHost application) : Brows
         Assert.Equal(["Écritures (poche)", "Les Romans (À suivre)", "Sakka"], saved.Collections.Select(c => c.Name));
     }
 
+    // The first field of every entry form gets the focus on arrival (choix-implementation/socle/frontend/structure.md, decision
+    // of the user, #716): reached by a link of its list, which Blazor follows by an enhanced navigation, and once its circuit
+    // has rendered it again; the field stays in the keyboard path.
+    [Theory, InEachTheme]
+    public async Task Arrival_ByALinkOfItsList_FocusesTheName(string theme)
+    {
+        var page = await OpenAsync(theme, AppPaths.AdminPublishers);
+
+        // The button of the header; the empty list offers it too.
+        await page.GetByRole(AriaRole.Link, new() { Name = "Nouvel éditeur" }).First.ClickAsync();
+        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+
+        var name = page.GetByLabel("Nom(obligatoire)");
+        await Assertions.Expect(name).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await Assertions.Expect(page.GetByLabel("Site web")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Shift+Tab");
+        await Assertions.Expect(name).ToBeFocusedAsync();
+    }
+
+    // Loaded by the browser, the same: the field the page marks, once its circuit has rendered it again.
+    [Theory, InEachTheme]
+    public async Task Arrival_LoadedByTheBrowser_FocusesTheName(string theme)
+    {
+        var page = await OpenAsync(theme, AppPaths.AdminNewPublisher);
+        await page.ReloadAsync();
+        await PageReadiness.WaitAsync(page);
+        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+
+        await Assertions.Expect(page.GetByLabel("Nom(obligatoire)")).ToBeFocusedAsync();
+    }
+
     [Theory, InEachTheme]
     public async Task Save_WithoutName_IsToCorrect_OnTheName_WhichGetsTheFocus(string theme)
     {
@@ -152,7 +184,7 @@ public sealed class AdminPublisherFormTests(ApplicationHost application) : Brows
     {
         var names = page.GetByLabel("Nom de la collection");
         var count = await names.CountAsync();
-        await page.GetByRole(AriaRole.Button, new() { Name = "Ajouter une collection" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Nouvelle collection" }).ClickAsync();
         await Assertions.Expect(names).ToHaveCountAsync(count + 1);
         await names.Last.FillAsync(name);
     }

@@ -198,7 +198,7 @@
     // The three categories told apart at first glance, as on an entry form (visuel/listes/saisie-selon-l-entite.md): no
     // « Voir mes changements », what was typed staying in the panel until the reload.
     private RenderFragment? SaveProblem => _problem is not { } problem ? null
-        : @<SaveError Problem="problem" Conflict="@L["Problem.Functional.Conflict"]" NotFound="@L["Problem.Functional.NotFound"]"
+        : @<SaveError Problem="problem" OffersEntryAgain="true" Conflict="@L["Problem.Functional.Conflict"]" NotFound="@L["Problem.Functional.NotFound"]"
                       Technical="@L["Problem.Technical.Text"]" CanReload="@(Entry!.Id is not null)" OnReload="ReloadAsync" OnRetry="SaveAsync" />;
 
     private RenderFragment? Dates => Entry is { CreatedAt: { } created, ModifiedAt: { } modified }

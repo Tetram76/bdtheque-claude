@@ -32,6 +32,9 @@ public sealed class AdminEditionFormTests(ApplicationHost application) : Browser
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminNewAlbumEdition(album.Id)));
         await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Nouvelle édition");
+        // The first field gets the focus on arrival, once the circuit has rendered the form (choix-implementation/socle/frontend/
+        // structure.md, decision of the user, #716).
+        await Assertions.Expect(page.GetByRole(AriaRole.Combobox, new() { Name = "Éditeur(obligatoire)", Exact = true })).ToBeFocusedAsync();
         await page.GetByRole(AriaRole.Combobox, new() { Name = "Éditeur(obligatoire)", Exact = true }).PressSequentiallyAsync($"Éditeur{_marker}");
         await page.GetByRole(AriaRole.Option, new() { Name = $"Éditeur{_marker}", Exact = true }).ClickAsync();
         var collectionField = page.GetByRole(AriaRole.Combobox, new() { Name = "Collection" });

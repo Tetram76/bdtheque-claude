@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2026-12-01
+
+* **Décisions de l'utilisateur** (contrôle de cohérence, écarts B) : la valeur d'une case à cocher modifiée se dit « Oui » ou « Non » dans « Voir mes changements » et la ligne « Votre saisie », dans toutes les fiches de saisie (#714) ([Contenu](visuel/saisie-album/contenu.md)) ; le premier champ de toute fiche de saisie reçoit le focus à l'arrivée, en page comme en panneau ou dans la ligne (#716) ([Contrôles](visuel/saisie-album/controles.md)) ; le bouton qui crée une collection dans la saisie d'un éditeur s'intitule « Nouvelle collection » (#620) ([Contenu](visuel/saisie-editeur/contenu.md)). **Choix** : focus du premier champ d'une fiche en page posé par son cadre, une fois rendue par son circuit ([Frontend : structure](choix-implementation/socle/frontend/structure.md)) (#723).
+
 ## 2026-11-30
 
 * **Exigence de l'utilisateur** : un ticket créé par le contrôle de cohérence fonctionnelle est rattaché au jalon le plus récent des tickets à l'origine de l'écart, au jalon en cours si celui-ci est fermé, à aucun si aucun jalon n'est relevé ([Contrôle de cohérence fonctionnelle](gestion-projet/revue-tickets/controle-de-coherence-fonctionnelle.md), [Versions et releases](gestion-projet/depot/versions-et-releases.md)) ; dates `generated` de #705 corrigées (heure locale prise pour l'UTC) (#721).

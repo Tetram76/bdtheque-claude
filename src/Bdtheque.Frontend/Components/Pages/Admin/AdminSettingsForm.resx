@@ -49,7 +49,7 @@
     <value>Paramétrage modifié le</value>
   </data>
   <data name="Problem.Functional.Conflict" xml:space="preserve">
-    <value>Le paramétrage a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé. Rechargez la fiche pour partir de son état actuel ; vos changements restent consultables avant de recharger.</value>
+    <value>Le paramétrage a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé.</value>
   </data>
   <data name="Problem.Technical.Text" xml:space="preserve">
     <value>L&apos;application n&apos;a pas pu enregistrer le paramétrage. Vos changements sont toujours là, dans le formulaire : réessayez dans quelques instants.</value>

@@ -200,6 +200,11 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
     public async Task AddedCollection_IsMarkedNew_AndLeavesTheListWhenRemoved()
     {
         var page = OpenPublisher();
+        // Named as every button that creates a record (« Nouvel album », « Nouveau genre »…), its accessible name included
+        // (visuel/saisie-editeur/contenu.md, decision of the user, #620).
+        var add = page.Find(".publisher-collections-add");
+        Assert.Equal("Nouvelle collection", add.TextContent.Trim());
+        Assert.Null(add.GetAttribute("aria-label"));
 
         await page.ClickAsync(".publisher-collections-add");
 

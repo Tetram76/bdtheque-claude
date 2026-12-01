@@ -209,6 +209,19 @@ public sealed class AdminMergeSeriesTests : BunitContext, IDisposable
         Assert.Contains(page.FindAll("button"), button => button.TextContent.Trim() == "Recharger la fiche");
     }
 
+    // A merge enters nothing: its first control, the choice of a datum, does not get the focus that the frame gives the first
+    // field of an entry form on arrival (#716).
+    [Fact]
+    public void Arrival_LeavesTheFocusToTheTitle()
+    {
+        var focus = JSInterop.SetupModule(module => module.Identifier == "import" && ((string)module.Arguments[0]!).EndsWith("entry-form.js"))
+            .SetupVoid("focusFirstField", _ => true);
+
+        Open();
+
+        Assert.Empty(focus.Invocations);
+    }
+
     private IRenderedComponent<AdminMergeSeries> Open()
     {
         Services.GetRequiredService<NavigationManager>().NavigateTo($"{AppPaths.AdminMergeSeries}?series={First}&other={Second}");

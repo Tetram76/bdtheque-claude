@@ -217,7 +217,7 @@
     <value>, modifiée le</value>
   </data>
   <data name="Problem.Functional.Conflict" xml:space="preserve">
-    <value>La série a été modifiée entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé. Rechargez la fiche pour partir de son état actuel ; vos changements restent consultables avant de recharger.</value>
+    <value>La série a été modifiée entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé.</value>
   </data>
   <data name="Problem.Functional.NotFound" xml:space="preserve">
     <value>Une fiche que cite le formulaire (la série, son éditeur ou sa collection, un auteur, un genre ou un univers) a été supprimée entre-temps : rien n&apos;a été enregistré.</value>
@@ -230,12 +230,6 @@
   </data>
   <data name="Changes.SortKey.Auto" xml:space="preserve">
     <value>Auto, calculée à partir du titre</value>
-  </data>
-  <data name="Changes.Checked" xml:space="preserve">
-    <value>Cochée</value>
-  </data>
-  <data name="Changes.Unchecked" xml:space="preserve">
-    <value>Décochée</value>
   </data>
   <data name="Collection.Unread" xml:space="preserve">
     <value>Les collections de l&apos;éditeur n&apos;ont pas pu être lues : choisissez-le de nouveau.</value>

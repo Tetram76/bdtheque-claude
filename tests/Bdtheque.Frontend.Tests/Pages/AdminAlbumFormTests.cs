@@ -445,16 +445,33 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
     [Fact]
     public async Task Error_OfASaving_IsBroughtIntoView()
     {
-        // visuel/saisie-album/contenu.md: the first field to correct gets the focus, the page scrolling to it.
+        // visuel/saisie-album/contenu.md: the first field to correct gets the focus, the page scrolling to it. The module of
+        // the frame, imported once by its first rendering (the focus of arrival), is set up before it.
+        var reveal = EntryFormModule().SetupVoid("revealProblem", _ => true);
         var page = OpenNew();
-        var reveal = JSInterop.SetupModule(module => module.Identifier == "import" && ((string)module.Arguments[0]!).EndsWith("entry-form.js"))
-            .SetupVoid("revealProblem", _ => true);
         _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Business, HttpStatusCode.UnprocessableEntity, "Album.TitleRequiredWithoutSeries");
 
         await page.SubmitAsync("form");
 
         Assert.Single(reveal.Invocations);
     }
+
+    // The first field of the form gets the focus on arrival, once rendered by its circuit (EntryForm, decision of the user,
+    // #716): asked once, on the form itself.
+    [Fact]
+    public void Arrival_FocusesTheFirstFieldOfTheForm_Once()
+    {
+        var focus = EntryFormModule().SetupVoid("focusFirstField", _ => true);
+
+        var page = OpenAlbum();
+        // Rendered again (e.g. as the user types): the focus stays where the user has it.
+        page.Render();
+
+        Assert.Single(focus.Invocations);
+    }
+
+    private BunitJSModuleInterop EntryFormModule() =>
+        JSInterop.SetupModule(module => module.Identifier == "import" && ((string)module.Arguments[0]!).EndsWith("entry-form.js"));
 
     [Fact]
     public async Task FunctionalError_ModifiedMeanwhile_OffersToReloadAndToSeeTheChanges()
@@ -463,19 +480,25 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Functional, HttpStatusCode.Conflict);
 
         await page.InputAsync("#album-title", "Le Lotus rouge");
+        // A box to check, named by the value of its datum (visuel/saisie-album/contenu.md, decision of the user, #714).
+        var specialIssue = SpecialIssueBox(page).HasAttribute("checked");
+        await page.ChangeAsync(() => SpecialIssueBox(page), !specialIssue);
         await page.SubmitAsync("form");
 
         var error = page.Find("[role=alert]");
         Assert.Equal("functional", error.GetAttribute("data-error-category"));
         Assert.Equal("Fiche modifiée entre-temps", error.QuerySelector("[data-error-label]")!.TextContent);
-        Assert.Contains("rien n'a été écrasé", error.TextContent);
+        // What the reload does with what was typed, the text common to the forms that offer it again (#706).
+        Assert.Equal("L'album a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n'a été écrasé. "
+            + "Rechargez la fiche pour partir de son état actuel ; ce que vous avez saisi vous sera de nouveau proposé sous chaque "
+            + "donnée que vous avez changée.", error.QuerySelector("[data-error-text]")!.TextContent.Trim());
         Assert.Equal(["Recharger la fiche", "Voir mes changements"], error.QuerySelectorAll("button").Select(b => b.TextContent.Trim()));
 
         await page.ClickAsync(() => page.Find("[role=alert]").QuerySelectorAll("button")[1]);
 
         var changes = page.Find("dialog .changes-dialog-list");
-        Assert.Equal(["Titre"], changes.QuerySelectorAll("dt").Select(dt => dt.TextContent));
-        Assert.Equal(["Le Lotus rouge"], changes.QuerySelectorAll("dd").Select(dd => dd.TextContent));
+        Assert.Equal(["Titre", "Hors-série"], changes.QuerySelectorAll("dt").Select(dt => dt.TextContent));
+        Assert.Equal(["Le Lotus rouge", specialIssue ? "Non" : "Oui"], changes.QuerySelectorAll("dd").Select(dd => dd.TextContent));
         Assert.Contains("admin.album.changes", _audience.Functions);
     }
 
@@ -1091,4 +1114,7 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
             [.. universes.Select(u => new UniverseInHierarchy(new UniverseListItem(Guid.NewGuid(), u, null, null), []))],
             []),
         DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch);
+
+    private static AngleSharp.Dom.IElement SpecialIssueBox<TComponent>(IRenderedComponent<TComponent> page) where TComponent : Microsoft.AspNetCore.Components.IComponent =>
+        page.FindAll("label.choice").Single(choice => choice.TextContent.Trim() == "Hors-série").QuerySelector("input")!;
 }

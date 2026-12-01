@@ -110,6 +110,17 @@ public static class PageReadiness
         await (await page.WaitForFunctionAsync("() => document.querySelector('.entry-form[data-interactive]') !== null")).DisposeAsync();
 
     /// <summary>
+    /// Waits for an entry form in page to be rendered by its circuit and its first field to have the focus of arrival
+    /// (<c>EntryForm</c>, #716): the state in which the user finds the form, the same at every run.
+    /// </summary>
+    public static async Task WaitUntilEntryFormArrivedAsync(IPage page)
+    {
+        await WaitUntilEntryFormInteractiveAsync(page);
+        // The handle of the value the wait returns, of no use.
+        await (await page.WaitForFunctionAsync("() => document.activeElement?.closest('.entry-form-blocks') != null")).DisposeAsync();
+    }
+
+    /// <summary>
     /// Waits for the side panel of an author or a universe to be rendered by its circuit (<c>EntryPanel</c>,
     /// <c>data-interactive</c>): until then, the prerendered panel answers neither typing nor clicks.
     /// </summary>

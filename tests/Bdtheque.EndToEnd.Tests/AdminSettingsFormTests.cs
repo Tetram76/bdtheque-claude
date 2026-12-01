@@ -48,6 +48,10 @@ public sealed class AdminSettingsFormTests(SettingsApplication application) : Br
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminSettings));
         // The address changes before the enhanced navigation brings the page, its header with it.
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Modifier le paramétrage");
+        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+        // The first field gets the focus on arrival, once the circuit has rendered the form (choix-implementation/socle/frontend/
+        // structure.md, decision of the user, #716).
+        await Assertions.Expect(page.Locator("#settings-album-label-format")).ToBeFocusedAsync();
         // The entry chosen has served: the page it leads to is shown without the menu (wwwroot/popover-menus.js), which the
         // enhanced navigation would otherwise leave open over it.
         await Assertions.Expect(plan).ToBeHiddenAsync();
