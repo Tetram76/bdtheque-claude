@@ -6,8 +6,10 @@
 .DESCRIPTION
     The report of a session (gestion-projet/gouvernance/releve-de-consommation.md) joins what
     scripts/Get-SessionConsumption.ps1 sums up of the records of the hook and the judgement the session wrote, a Markdown
-    file with its five sections. The report is dispatched to the workflow .github/workflows/consumption-report.yml,
-    which keeps it as an artifact for the weekly treatment: nothing is committed, nothing accumulates on an issue, and
+    file with its five sections, whose form it checks first: the fields of each error and what imposed each useless
+    reading are what the treatment gathers the reports by. It heads the report with the nature of the session, its
+    tickets and its pull request, and adds what the pull request cost. The report is dispatched to the workflow
+    .github/workflows/consumption-report.yml, which keeps it as an artifact for the weekly treatment: nothing is committed, nothing accumulates on an issue, and
     an artifact expires by itself.
 
     The dispatch goes through the REST API of GitHub (gh api), the only one the GitHub proxy of a cloud session lets
@@ -21,7 +23,7 @@
     the records to the next report.
 
 .EXAMPLE
-    ./scripts/Submit-SessionConsumption.ps1 -Scratchpad $scratchpad -Judgement "$scratchpad/judgement.md"
+    ./scripts/Submit-SessionConsumption.ps1 -Scratchpad $scratchpad -Judgement "$scratchpad/judgement.md" -Kind chantier -Issue 12 -PullRequest 34
 #>
 [CmdletBinding()]
 param(
@@ -29,6 +31,13 @@ param(
     [Parameter(Mandatory)] [string] $Scratchpad,
     # The judgement of the session, in Markdown, with its five sections.
     [Parameter(Mandatory)] [string] $Judgement,
+    # What the session did: the reports of sessions of a same nature are compared together.
+    [Parameter(Mandatory)] [ValidateSet('chantier', 'harnais', 'orchestrateur', 'question')] [string] $Kind,
+    # The tickets of its chantier (numbers, comma separated or not), required for a chantier: they tie the report to the
+    # work it measures, which the branch no longer does once the session has cleaned it up.
+    [string[]] $Issue = @(),
+    # The pull request of its chantier, whose cost (commits, runs of the CI, reviews of Codex) the report gives.
+    [int] $PullRequest,
     [string] $Root = (git rev-parse --show-toplevel),
     [string] $UserHome = [Environment]::GetFolderPath('UserProfile'),
     # The largest input of a workflow, a little under the 65,535 characters GitHub accepts.
@@ -38,11 +47,44 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot '../.github/scripts/GitHub.psm1') -Force
+Import-Module (Join-Path $PSScriptRoot 'ConsumptionJudgement.psm1') -Force
+
+# A submission the script refuses, for what the session can correct: each reason written as it is on the error output,
+# and not as an exception, whose view PowerShell wraps to the width of the console, cutting the reason the session reads.
+function Stop-Submission([string[]] $Reasons) {
+    foreach ($reason in $Reasons) { [Console]::Error.WriteLine($reason) }
+    exit 1
+}
 
 $Sections = '## Utile', '## Inutile', "## Découvert faute de l'avoir reçu", '## Induit en erreur', '## Détours'
-$judgementText = [IO.File]::ReadAllText($Judgement)
+$judgementText = [IO.File]::ReadAllText($Judgement).ReplaceLineEndings("`n")
 $missing = @($Sections | Where-Object { $judgementText -notmatch "(?m)^$([regex]::Escape($_))\s*$" })
-if ($missing) { throw "The judgement lacks these sections: $($missing -join ', ')." }
+if ($missing) { Stop-Submission "The judgement lacks these sections: $($missing -join ', ')." }
+
+$issues = @($Issue -split '[\s,]+' | Where-Object { $_ } | ForEach-Object { [int] ($_.TrimStart('#')) })
+if ($Kind -eq 'chantier' -and -not $issues) { Stop-Submission 'The report of a chantier names its tickets: -Issue <numbers>.' }
+
+# The fields the treatment gathers the errors by, each on a line of its own, and the natures of a source
+# (gestion-projet/gouvernance/releve-de-consommation.md).
+$ErrorFields = 'Source', 'Nature', "Règle qui aurait dû l'éviter", 'Coût'
+$Natures = 'fausse ou périmée', 'ambiguë', 'contradictoire', 'manquante', 'trompeuse', "inadaptée à l'environnement", "propre à l'agent"
+$Imposers = '(socle|carte|renvoi|instructions|hook|choix|moment\s*:[^\]]+|applies_to\s*:[^\]]+)'
+$faults = [Collections.Generic.List[string]]::new()
+foreach ($item in Get-JudgementItems $judgementText '## Induit en erreur') {
+    $name = ($item -split "`n")[0]
+    $lacking = @($ErrorFields | Where-Object { $null -eq (Get-ItemField $item $_) })
+    if ($lacking) { $faults.Add("The error '$name' lacks, each on a line of its own: $($lacking -join ', ').") }
+    $nature = Get-ItemField $item 'Nature'
+    if ($nature -and -not ($Natures | Where-Object { $nature.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) })) {
+        $faults.Add("The nature '$nature' of the error '$name' is none of: $($Natures -join ', ').")
+    }
+}
+foreach ($item in Get-JudgementItems $judgementText '## Inutile') {
+    if ($item -notmatch "^- \[$Imposers\]") {
+        $faults.Add("The useless reading '$(($item -split "`n")[0].Substring(2))' does not start with what imposed it, [socle], [carte], [moment : <moment>], [applies_to : <file>], [renvoi], [instructions], [hook] or [choix].")
+    }
+}
+if ($faults) { Stop-Submission $faults }
 
 $folder = Join-Path $Scratchpad 'consumption'
 New-Item -ItemType Directory -Force $folder | Out-Null
@@ -53,18 +95,53 @@ $reported = [Collections.Generic.HashSet[string]]::new([string[]] @(if (Test-Pat
 $included = @(Get-ChildItem $folder -Filter *.json | ForEach-Object Name | Where-Object { -not $reported.Contains($_) })
 $summary = & (Join-Path $PSScriptRoot 'Get-SessionConsumption.ps1') -Scratchpad $Scratchpad -Root $Root -UserHome $UserHome -RecordFiles $included
 
+# A duration as hours and minutes.
+function Format-Duration([TimeSpan] $span) { "$([int] [Math]::Floor($span.TotalHours)) h $($span.ToString('mm')) min" }
+
+# What the pull request of the chantier cost, from GitHub, by its REST API, the only one a cloud session can call: what
+# an error costs is a commit, a run of the CI and a review of Codex more. GitHub out of reach, the report still goes, as
+# it matters more, and says so.
+function Get-PullRequestCost([int] $number) {
+    '### Coût de la Pull Request'
+    ''
+    try {
+        $pull = (Invoke-Gh api "repos/{owner}/{repo}/pulls/$number") -join "`n" | ConvertFrom-Json
+        $reviews = @((Invoke-Gh api "repos/{owner}/{repo}/pulls/$number/reviews?per_page=100" --paginate --slurp) -join "`n" |
+                ConvertFrom-Json | ForEach-Object { $_ } | Where-Object { $_.user.login -eq 'chatgpt-codex-connector[bot]' })
+        $branch = [Uri]::EscapeDataString($pull.head.ref)
+        $runs = @((Invoke-Gh api "repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pull_request&branch=$branch&per_page=100" --paginate --slurp) -join "`n" |
+                ConvertFrom-Json | ForEach-Object { $_.workflow_runs })
+    }
+    catch {
+        "Coût de la Pull Request indisponible : $($_.Exception.Message)"
+        return
+    }
+    $opened = [DateTimeOffset] $pull.created_at
+    if ($pull.merged_at) { "- Fusionnée $(Format-Duration (([DateTimeOffset] $pull.merged_at) - $opened)) après son ouverture" }
+    elseif ($pull.state -eq 'closed') { "- Fermée sans fusion $(Format-Duration (([DateTimeOffset] $pull.closed_at) - $opened)) après son ouverture" }
+    else { "- Ouverte depuis $(Format-Duration ([DateTimeOffset]::UtcNow - $opened))" }
+    "- Commits : $($pull.commits)"
+    "- Exécutions du CI : $($runs.Count), dont $(@($runs | Where-Object conclusion -EQ 'failure').Count) en échec"
+    "- Revues de Codex avec retours : $($reviews.Count)"
+}
+
 $id = [Guid]::NewGuid().ToString('N')
-$branch = git -C $Root branch --show-current 2>$null
 $environment = if ($env:CLAUDE_CODE_REMOTE -eq 'true') { 'cloud' } else { 'poste' }
+Push-Location $Root
+try { $cost = @(if ($PullRequest) { ''; Get-PullRequestCost $PullRequest }) }
+finally { Pop-Location }
 $report = @(
     '# Relevé de consommation d''une session'
     ''
     "- Relevé : $id"
     "- Date : $([DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ'))"
-    "- Branche : $(if ($LASTEXITCODE -eq 0 -and $branch) { $branch } else { '—' })"
+    "- Nature : $Kind"
+    "- Tickets : $(if ($issues) { ($issues | ForEach-Object { "#$_" }) -join ', ' } else { '—' })"
+    "- Pull Request : $(if ($PullRequest) { "#$PullRequest" } else { '—' })"
     "- Environnement : $environment"
     ''
     $summary
+    $cost
     ''
     $judgementText.TrimEnd()
 ) -join "`n"
@@ -84,7 +161,7 @@ try {
 finally { $gzip.Dispose() }
 $payload = [Convert]::ToBase64String($compressed.ToArray())
 if ($payload.Length -gt $MaxPayload) {
-    throw "The report takes $($payload.Length) characters once compressed, more than the $MaxPayload a workflow accepts; shorten the judgement. The report is kept in $copy."
+    Stop-Submission "The report takes $($payload.Length) characters once compressed, more than the $MaxPayload a workflow accepts; shorten the judgement. The report is kept in $copy."
 }
 
 $body = Join-Path $folder 'dispatch.json'

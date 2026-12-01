@@ -4,7 +4,8 @@ title: 'Traitement des relevés de consommation'
 description: 'Traitement périodique des relevés de consommation des sessions : relevés réunis, analyse sur plusieurs sources, sources d''erreur en tête, ticket de suivi, une Pull Request au plus ; à lire quand le traitement est dû.'
 applies_to:
   - 'scripts/Get-ConsumptionReports.ps1'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T20:00:00Z }
+  - 'scripts/ConsumptionJudgement.psm1'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T19:31:30Z }
 ---
 
 # Traitement des relevés de consommation
@@ -13,7 +14,7 @@ Les relevés que publient les sessions ([Relevé de consommation d'une session](
 
 ## Réunion des relevés
 
-`pwsh ./scripts/Get-ConsumptionReports.ps1 -Since <date de la dernière prise en compte> -Output <fichier du scratchpad>` réunit dans un fichier les relevés publiés depuis cette date, chacun une fois, du plus ancien au plus récent. Les artefacts expirent au bout de 30 jours : un traitement manqué une semaine, voire deux, retrouve encore les relevés. Dans le cloud, `gh run download`, qu'emploie le script, n'a pas encore été essayé : le traitement se fait d'abord sur le poste.
+`pwsh ./scripts/Get-ConsumptionReports.ps1 -Since <date de la dernière prise en compte> -Output <fichier du scratchpad>` réunit dans un fichier les relevés publiés depuis cette date, chacun une fois, du plus ancien au plus récent, précédés du tableau des sources d'erreur qu'ils citent (champ `Source :` de leurs erreurs), avec le nombre de relevés et d'erreurs qui citent chacune : la première étape de l'analyse. Les artefacts expirent au bout de 30 jours : un traitement manqué une semaine, voire deux, retrouve encore les relevés. Dans le cloud, `gh run download`, qu'emploie le script, n'a pas encore été essayé : le traitement se fait d'abord sur le poste.
 
 ## Analyse
 
