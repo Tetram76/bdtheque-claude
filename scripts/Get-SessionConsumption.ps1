@@ -88,7 +88,7 @@ function Format-Target($record) {
 # repository it is a copy of.
 function Get-RelativePath([string] $target) {
     if (-not $target -or -not [IO.Path]::IsPathRooted($target)) { return $null }
-    try { $full = [IO.Path]::GetFullPath($target) } catch { return $null }
+    $full = [IO.Path]::GetFullPath($target)
     foreach ($base in $rootPath, $mainPath) {
         $relative = [IO.Path]::GetRelativePath($base, $full).Replace('\', '/')
         if ($relative.StartsWith('..') -or [IO.Path]::IsPathRooted($relative)) { continue }
@@ -177,13 +177,13 @@ function Register-Copies([string] $command, [string] $category) {
     foreach ($match in [regex]::Matches($command, $Redirection)) {
         $file = $match.Groups['file'].Value
         if ($file.StartsWith('&') -or -not [IO.Path]::IsPathRooted($file)) { continue }
-        try { $copies[[IO.Path]::GetFullPath($file).ToLowerInvariant()] = $category } catch { }
+        $copies[[IO.Path]::GetFullPath($file).ToLowerInvariant()] = $category
     }
 }
 
 function Get-CopyCategory([string] $target) {
     if (-not $target -or -not [IO.Path]::IsPathRooted($target)) { return $null }
-    try { $copies[[IO.Path]::GetFullPath($target).ToLowerInvariant()] } catch { $null }
+    $copies[[IO.Path]::GetFullPath($target).ToLowerInvariant()]
 }
 
 function Get-Category($record) {
