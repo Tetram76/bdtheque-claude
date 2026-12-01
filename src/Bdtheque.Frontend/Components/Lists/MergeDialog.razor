@@ -25,7 +25,7 @@
                fiches pressenties); a search replaces them by what it finds, and its cross brings them back. *@
             <p class="merge-suggestions" id="@SuggestionsId">@SuggestionsLabel</p>
             @Choices(Suggestions!, "aria-labelledby", SuggestionsId)
-            <p class="dialog-note">@SuggestionsPrompt</p>
+            <p class="dialog-note">@L["SuggestionsPrompt", SearchedBy]</p>
         }
         else if (Candidates is null)
         {
@@ -34,7 +34,7 @@
             {
                 <ErrorMessage Problem="SuggestionsProblem" Compact="true" TechnicalText="@L["SuggestionsFailed"]" />
             }
-            <p class="dialog-note">@Prompt</p>
+            <p class="dialog-note">@L["Prompt", SearchedBy]</p>
         }
         else if (Candidates.Count == 0)
         {
@@ -103,9 +103,12 @@
     [Parameter]
     public IReadOnlyList<MergeCandidate>? Candidates { get; set; }
 
-    /// <summary>What to search, before any search, when no record resembles the record chosen.</summary>
+    /// <summary>
+    /// What the search of the other record looks into (e.g. « l'autre album par son titre ou par celui de sa série »): the dialog
+    /// asks for it before any search, then, below the records proposed, as what to search instead, written once for both (#709).
+    /// </summary>
     [Parameter, EditorRequired]
-    public string Prompt { get; set; } = null!;
+    public string SearchedBy { get; set; } = null!;
 
     /// <summary>The other records that resemble the record chosen, the closest first, proposed before any search.</summary>
     [Parameter]
@@ -118,10 +121,6 @@
     /// <summary>The name of the records proposed (e.g. « Albums pressentis »).</summary>
     [Parameter, EditorRequired]
     public string SuggestionsLabel { get; set; } = null!;
-
-    /// <summary>What to search instead, below the records proposed (e.g. « Ou recherchez l'autre album… »).</summary>
-    [Parameter, EditorRequired]
-    public string SuggestionsPrompt { get; set; } = null!;
 
     /// <summary>What a search that found no other record says.</summary>
     [Parameter, EditorRequired]

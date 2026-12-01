@@ -84,6 +84,7 @@ public sealed class ConsultationSearchTests : BunitContext, IDisposable
         var page = Open("q=%20");
 
         Assert.Equal("Saisissez un titre, un nom ou un ISBN.", Text(page.Find(".empty-list strong")));
+        Assert.Empty(page.FindAll(".empty-list span"));
         Assert.Empty(page.FindAll(".search-group"));
         Assert.DoesNotContain(_api.Requested, path => path.StartsWith("/catalog/", StringComparison.Ordinal));
     }
@@ -174,14 +175,14 @@ public sealed class ConsultationSearchTests : BunitContext, IDisposable
     }
 
     [Fact]
-    public void NothingFound_SaysSo_AndRecallsWhatTheSearchLooksInto()
+    public void NothingFound_SaysSo_WithoutRecallingWhatTheSearchLooksInto()
     {
         var page = Open("q=zzz");
 
         var empty = page.Find(".empty-list");
-        Assert.Equal("Rien ne correspond à « zzz ».", Text(empty.QuerySelector("strong")!));
-        Assert.StartsWith("La recherche porte sur ce qui nomme chaque fiche dans sa liste", Text(empty.QuerySelector("span")!));
-        Assert.EndsWith("sans tenir compte des majuscules ni des accents.", Text(empty.QuerySelector("span")!));
+        Assert.Equal("Aucune fiche ne correspond à « zzz ».", Text(empty.QuerySelector("strong")!));
+        // No recall of what the search looks into: it looks into every list at once (decision of the user, #709).
+        Assert.Null(empty.QuerySelector("span"));
         Assert.Empty(page.FindAll(".search-group"));
     }
 

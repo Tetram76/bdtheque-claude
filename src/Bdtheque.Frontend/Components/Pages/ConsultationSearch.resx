@@ -21,14 +21,11 @@
   <data name="Search.Placeholder" xml:space="preserve">
     <value>Un album, une série, un auteur…</value>
   </data>
-  <data name="SearchedIn" xml:space="preserve">
-    <value>ce qui nomme chaque fiche dans sa liste : le titre d'une série ou d'un album, le nom d'un auteur, d'un éditeur, d'une collection, d'un genre ou d'un univers, l'ISBN d'une édition</value>
-  </data>
   <data name="Prompt" xml:space="preserve">
     <value>Saisissez un titre, un nom ou un ISBN.</value>
   </data>
   <data name="None" xml:space="preserve">
-    <value>Rien ne correspond à {0}.</value>
+    <value>Aucune fiche ne correspond à {0}.</value>
   </data>
   <data name="More" xml:space="preserve">
     <value>Voir les {0}</value>

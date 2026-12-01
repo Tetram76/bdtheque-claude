@@ -266,10 +266,23 @@ public sealed class AdminEditionsTests : BunitContext, IDisposable
 
         Assert.Equal("Éditions pressenties", Text(dialog.QuerySelector(".merge-suggestions")!));
         Assert.Equal(["Dupuis (Repérages)"], dialog.QuerySelectorAll(".merge-candidate strong").Select(Text));
-        Assert.Contains("Ou recherchez l'autre édition par son ISBN ou par le titre de son album.", dialog.QuerySelectorAll(".dialog-note").Select(Text));
+        Assert.Contains("Ou recherchez l'autre édition par son ISBN ou par le titre de son album ou de sa série.", dialog.QuerySelectorAll(".dialog-note").Select(Text));
         Assert.Contains(_api.Requested, requested => requested == path);
         Assert.Equal("true", dialog.QuerySelector("#edition-merge-continue input[name='suggested']")!.GetAttribute("value"));
     }
+    // The search finds the other edition by its ISBN or by the title of its album or of its series (visuel/liste-albums/contenu.md,
+    // fusion), which the dialog says whole.
+    [Fact]
+    public void Merge_WithoutAnEditionThatResemblesIt_SaysWhatTheSearchLooksInto()
+    {
+        _api.Answers[$"/admin/editions?resembling={Glenat.Edition.Id}&pageSize={MergeDialog.SuggestionCount}"] = new EditionAdminList(Page([], 0), NoFilters);
+
+        var dialog = Open($"merge={Glenat.Edition.Id}").Find("dialog");
+
+        Assert.Empty(dialog.QuerySelectorAll(".merge-candidate"));
+        Assert.Equal("Recherchez l'autre édition par son ISBN ou par le titre de son album ou de sa série.", Text(dialog.QuerySelector(".dialog-note")!));
+    }
+
     [Fact]
     public void Merge_ADialogThatSearchesTheOtherEditionByItsIsbnOrItsAlbum_AndContinuesWithTheOneChosen()
     {
@@ -283,7 +296,7 @@ public sealed class AdminEditionsTests : BunitContext, IDisposable
         Assert.Equal(AppPaths.AdminMergeEditions, next.GetAttribute("action"));
         Assert.Equal(Glenat.Edition.Id.ToString(), next.QuerySelector("input[name='edition']")!.GetAttribute("value"));
         // By its ISBN or the title of its album or series: an edition without ISBN is found too.
-        Assert.Equal("ISBN ou titre de l'album…", dialog.QuerySelector("input[type=search]")!.GetAttribute("placeholder"));
+        Assert.Equal("ISBN, album ou série…", dialog.QuerySelector("input[type=search]")!.GetAttribute("placeholder"));
         Assert.Contains(_api.Requested, path => path == "/admin/editions?q=978&pageSize=11&byAlbum=true");
     }
 

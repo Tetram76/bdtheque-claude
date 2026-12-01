@@ -21,4 +21,10 @@
   <data name="SuggestionsFailed" xml:space="preserve">
     <value>Les fiches pressenties n'ont pas pu être lues. Recherchez l'autre fiche.</value>
   </data>
+  <data name="Prompt" xml:space="preserve">
+    <value>Recherchez {0}.</value>
+  </data>
+  <data name="SuggestionsPrompt" xml:space="preserve">
+    <value>Ou recherchez {0}.</value>
+  </data>
 </root>

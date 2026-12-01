@@ -38,7 +38,7 @@
     else if (_text is null || _groups is { Count: 0 })
     {
         <Block Title="@L["Title"]" TitleHidden="true">
-            <EmptyList Message="@(_text is null ? L["Prompt"] : L["None", Citation.Of(_text)])" SearchedIn="@L["SearchedIn"]" />
+            <EmptyList Message="@(_text is null ? L["Prompt"] : L["None", Citation.Of(_text)])" />
         </Block>
     }
     else if (_groups is not null)

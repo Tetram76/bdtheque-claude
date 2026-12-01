@@ -153,8 +153,8 @@
                              Action="@AppPaths.AdminEditions" Criteria="@((ListOnly with { Merge = _dialogEdition.Edition.Id }).Parameters())"
                              Text="@_query.MergeText" SearchLabel="@L["Merge.Search"]" Placeholder="@L["Merge.Placeholder"]"
                              Candidates="_candidates" Suggestions="_suggestions" SuggestionsProblem="_suggestionsProblem"
-                             SuggestionsLabel="@L["Merge.Suggestions"]" SuggestionsPrompt="@L["Merge.SuggestionsPrompt"]"
-                             Prompt="@L["Merge.Prompt"]" None="@L["Merge.None", Citation.Of(_query.MergeText ?? "")]"
+                             SuggestionsLabel="@L["Merge.Suggestions"]"
+                             SearchedBy="@L["Merge.SearchedBy"]" None="@L["Merge.None", Citation.Of(_query.MergeText ?? "")]"
                              CandidatesLabel="@L["Merge.Candidates"]" Note="@L["Merge.Note"]" ContinueAction="@AppPaths.AdminMergeEditions"
                              SubjectName="edition" SubjectId="_dialogEdition.Edition.Id" />
             }

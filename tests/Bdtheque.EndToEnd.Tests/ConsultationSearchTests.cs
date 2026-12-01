@@ -62,7 +62,7 @@ public sealed class ConsultationSearchTests(ApplicationHost application) : Brows
     {
         var page = await NewPageAsync(theme);
         await PageReadiness.GotoAsync(page, $"{AppPaths.Search}?q=zz{_marker}");
-        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync($"Rien ne correspond à « zz{_marker} ».");
+        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync($"Aucune fiche ne correspond à « zz{_marker} ».");
 
         await page.Locator("form.list-search").GetByRole(AriaRole.Link, new() { Name = "Effacer la recherche" }).ClickAsync();
 

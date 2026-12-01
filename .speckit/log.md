@@ -2,6 +2,8 @@
 
 ## 2026-12-01
 
+* **Décision de l'utilisateur** : les recherches de l'en-tête, de l'administration comme de la consultation, n'ont aucun rappel de ce sur quoi porte leur recherche ([Contenu](visuel/liste-albums/contenu.md)) (#726).
+* **Choix** : consigne de la recherche de l'autre fiche du dialogue de fusion écrite une fois par type ([Frontend : listes de l'administration](choix-implementation/socle/frontend/listes-de-l-administration.md)) (#726).
 * **Exigence de l'utilisateur** : nouveau grand principe du projet, *secure by design* ([Qualité du code](gestion-projet/gouvernance/qualite-du-code.md)) (#722).
 * **Exigence de l'utilisateur** : un lot de chantiers peut être lancé par un orchestrateur dans une session cloud : sessions lancées par l'outil de création de session du cloud, chacune dans son conteneur, ressources mesurées sous Linux dans ce conteneur, validation fonctionnelle toujours faite sur le poste depuis la Pull Request ([Chantiers en parallèle](gestion-projet/gouvernance/chantiers-en-parallele.md), skill `chantiers-paralleles`) (#722).
 * **Choix** : fusion de deux fiches, en-tête des deux fiches donné une fois à la vue de la fusion, son détail présenté par son style dans le premier groupe présenté, bloc des homonymes compris, et recherches enregistrées comptées pour toute fusion par le mécanisme commun, dans ce qui passe à la fiche et dans la confirmation ([Fusion de deux fiches : mise en œuvre](choix-implementation/ecritures/fusion-des-fiches-mise-en-oeuvre.md)) ; chaque ISBN de tout texte qui peut citer un libellé, quel que soit le nombre de libellés cités, d'un seul bloc par un même composant, étiquettes comprises ([Frontend : présentation](choix-implementation/socle/frontend/presentation.md)) (#722, tickets #707, #708 et #710).
