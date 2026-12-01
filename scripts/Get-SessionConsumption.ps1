@@ -9,12 +9,14 @@
     consumption folder of its scratchpad. This script sums those records up, as the measured part of the consumption
     report of the session (gestion-projet/gouvernance/releve-de-consommation.md):
 
-    - each call, in the group of what the session was made to read (Imposé: the .speckit, read by any tool, in any
-      worktree, or in a copy a command made of it, the instructions, the technical documentation) or of what it had to
-      find out by itself (Découvert), with the tokens its result is estimated at, 2.5 bytes each for a text (the ratio
-      measured on the .speckit, gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md) and by its pixels for
-      an image, and those tokens times the requests to the model that followed it while it stayed in the context,
-      every one of which reads it again;
+    - each call, in the group of what the session was made to read (Imposé: the .speckit, in any worktree, the
+      instructions, the technical documentation), of the commands that run a reading program and name the .speckit,
+      which AGENTS.md forbids when they read it (À vérifier), or of what it had to find out by itself (Découvert), with
+      the tokens
+      its result is estimated at, 2.5 bytes each for a text (the ratio measured on the .speckit,
+      gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md) and by its pixels for an image, and those
+      tokens times the requests to the model that followed it while it stayed in the context, every one of which reads
+      it again;
     - the model, the time the records cover, the heaviest results and the longest calls, the files read again without
       having been changed in between, the tokens of the subagents;
     - for the first report of the session, the instructions loaded at its start that a file holds.
@@ -123,114 +125,21 @@ function Get-ReadCategory([string] $target) {
     'Découvert', 'Autres fichiers du dépôt'
 }
 
-# The category of the .speckit files a command only reads (cat, Get-Content…), $null for any other command: a session
-# that reads the .speckit by a command reads what it is made to read, as much as by the Read tool. A command that also
-# names a file outside of the .speckit is a command like any other.
+# A command that runs a reading program (cat, Get-Content…) and names the .speckit: AGENTS.md has the .speckit read by
+# the file reading tool, never by a command. Such a command most often reads the .speckit, but may only name it (in a
+# text, a path given to another program): it is set apart, with all its output, and listed for the treatment to check,
+# rather than parsed into what it read, which no rule a summary can hold tells for sure.
 $ReadingCommand = '(?i)(^|[\s;&|(])(cat|head|tail|sed|less|more|type|gc|Get-Content)(?=\s)'
-$ChangeDirectory = '(?i)(^|[;&]\s*)(cd|Set-Location|Push-Location|sl)\s+(-Path\s+)?[''"]?(?<dir>[^\s''";&|]+)[''"]?'
-$Redirection = '(?i)(\d?>>?|\|\s*(Out-File|Set-Content|Add-Content|tee)(\s+-(File)?Path)?)\s*[''"]?(?<file>[^\s''";|]+)[''"]?'
-function Get-SpeckitCommandCategory([string] $command) {
-    if ($command -notmatch $ReadingCommand -or -not (Test-ReadingOnly $command)) { return $null }
-    $folder = Get-CommandFolder $command
-    # Counted, never tested for truth: a wildcard of the .speckit alone names it by an empty category, which is false.
-    $named = @(Get-PathWords $command | ForEach-Object { Get-WordCategory $_ $folder } | Where-Object { $null -ne $_ })
-    if ($named.Count -eq 0 -or 'outside' -in $named) { return $null }
-    $kinds = @($named | Where-Object { $_ } | Sort-Object -Unique)
-    if ($kinds.Count -eq 1) { return $kinds[0] }
-    'Lectures groupées du .speckit'
-}
-
-# Whether each step of a command only reads, lists or walks files (cat, Get-Content, ls, cd, a loop, echo…): the output
-# of any other program (a build, tests) is no reading of the .speckit, whatever files the command also reads. A step
-# that assigns a variable is judged by what it runs; a step that is only a text or a variable prints nothing else.
-$ReadingPrograms = 'cat', 'head', 'tail', 'sed', 'less', 'more', 'type', 'gc', 'get-content', 'cd', 'set-location',
-    'push-location', 'pop-location', 'sl', 'ls', 'dir', 'gci', 'get-childitem', 'for', 'do', 'done', 'echo', 'printf',
-    'write-output', 'write-host', 'foreach', 'foreach-object', '%', 'where-object', '?', 'select-object', 'sort-object'
-function Test-ReadingOnly([string] $command) {
-    # The redirections a reading may end with (> file, | Set-Content file…) are copies, which Update-Copies keeps:
-    # removed first, as Get-PathWords does, so that one description of them holds for both.
-    foreach ($step in [regex]::Split([regex]::Replace($command, $Redirection, ' '), '&&|\|\||[;|\r\n]')) {
-        $step = $step.Trim() -replace '^[{}()\s]+', '' -replace '^\$[\w:]+\s*=\s*', ''
-        $program = ($step -split '\s+', 2)[0]
-        if (-not $program -or $program -match '^["''$@]') { continue }
-        if ($program.ToLowerInvariant() -notin $ReadingPrograms) { return $false }
-    }
-    $true
-}
-
-# The folder a command places itself in before reading (cd, Set-Location…), the repository by default.
-function Get-CommandFolder([string] $command) {
-    if ($command -notmatch $ChangeDirectory) { return $rootPath }
-    [IO.Path]::IsPathRooted($Matches['dir']) ? $Matches['dir'] : (Join-Path $rootPath $Matches['dir'])
-}
-
-# The words of a command that may name a file: its redirections and its change of folder are no reading, and options
-# and variables say nothing of the files.
-function Get-PathWords([string] $command) {
-    $words = [regex]::Replace([regex]::Replace($command, $Redirection, ' '), $ChangeDirectory, ' ')
-    [regex]::Matches($words, '[^\s''"|;&(),<>{}]+') | ForEach-Object Value |
-        Where-Object { -not $_.StartsWith('-') -and -not $_.Contains('$') }
-}
-
-# The file a word of a command names, looked for from the folder of the command, the repository, then the .speckit: its
-# path and its path in the repository ($null outside of it), or nothing. Each candidate is brought back to the
-# repository first, a worktree removed since included, then looked for in the working copy: what the command read
-# there is what the repository holds.
-function Find-WordFile([string] $word, [string] $folder, [bool] $wildcard) {
-    $candidates = if ([IO.Path]::IsPathRooted($word)) { @($word) }
-    else { @((Join-Path $folder $word), (Join-Path $rootPath $word), (Join-Path $rootPath ".speckit/$word")) }
-    foreach ($candidate in $candidates) {
-        $inRepository = Get-RelativePath ($candidate -replace '[*?]', 'x')
-        $located = if ($inRepository) { Join-Path $rootPath $inRepository } else { $candidate }
-        if ($wildcard -or (Test-Path -LiteralPath $located)) { return $located, $inRepository }
-    }
-    return $null, $null
-}
-
-# What a word of a command names, from the folder of the command, the repository or the .speckit: 'outside' for a file
-# found outside of the .speckit, whatever its name (a Dockerfile has no extension), or for a path that is not found and
-# is no .speckit one; the category of a .speckit file, '' for a folder of it or a wildcard other than the map; $null
-# for a word that names nothing found and is no path (a program, a line range of sed, a pattern), or for a .speckit
-# file that is not found.
-function Get-WordCategory([string] $word, [string] $folder) {
-    $wildcard = $word.IndexOfAny([char[]] '*?') -ge 0
-    $path, $relative = Find-WordFile $word $folder $wildcard
-    if ($null -eq $relative -or $relative -notmatch '^\.speckit(/|$)') {
-        if ($path -or ($word -match '[/\\]|\.\w+$' -and $word -notmatch '\.speckit')) { return 'outside' }
-        return $null
-    }
-    if ($relative -match '(^|/)index\.md$') { return 'Carte du .speckit' }
-    if ($wildcard -or (Test-Path -LiteralPath $path -PathType Container)) { return '' }
-    (Test-Socle $relative) ? 'Socle du .speckit' : 'Concepts du chantier (.speckit)'
+function Test-SpeckitReading([string] $command) {
+    $command -match $ReadingCommand -and $command -match '\.speckit([/\\\s''"]|$)'
 }
 
 # The category of a command, by the program it runs.
 function Get-CommandCategory([string] $command) {
-    $speckit = Get-SpeckitCommandCategory $command
-    if ($speckit) { return 'Imposé', $speckit }
+    if (Test-SpeckitReading $command) { return 'À vérifier', 'Commandes de lecture qui nomment le .speckit' }
     $program = ($command -split '\s+', 2)[0]
     $category = @{ 'gh' = 'Commandes gh'; 'git' = 'Commandes git'; 'dotnet' = 'Commandes dotnet' }[$program]
     'Découvert', ($category ?? 'Autres commandes')
-}
-
-# Files a command that reads the .speckit copied it to (a copy in the scratchpad, read afterwards), with the category of
-# what they hold at this point of the session: reading the copy is reading the .speckit, until the file is written
-# with anything else. The session is walked in order, so that each read finds what the file held then.
-$copies = @{}
-function Get-CopyKey([string] $file) {
-    if ($file -and [IO.Path]::IsPathRooted($file)) { [IO.Path]::GetFullPath($file).ToLowerInvariant() }
-}
-
-# The files a command writes to: copies of what it read of the .speckit, for $category; otherwise no copy any more.
-function Update-Copies([string] $command, [string] $category) {
-    foreach ($match in [regex]::Matches($command, $Redirection)) {
-        if (-not ($key = Get-CopyKey $match.Groups['file'].Value)) { continue }
-        if ($category) { $copies[$key] = $category } else { $copies.Remove($key) }
-    }
-}
-
-function Get-CopyCategory([string] $target) {
-    if ($key = Get-CopyKey $target) { $copies[$key] }
 }
 
 function Get-Category($record) {
@@ -239,11 +148,7 @@ function Get-Category($record) {
     if (Get-Field $record 'agentId') { return 'Sous-agents', "Appels d'outils des sous-agents" }
     if (@(Get-Images $record).Count) { return 'Découvert', 'Images' }
     switch -Regex ($tool) {
-        '^(Read|NotebookRead)$' {
-            $copy = Get-CopyCategory $target
-            if ($copy) { return 'Imposé', $copy }
-            return Get-ReadCategory $target
-        }
+        '^(Read|NotebookRead)$' { return Get-ReadCategory $target }
         '^(Edit|Write|NotebookEdit)$' { return 'Écrit', 'Écritures' }
         '^(Grep|Glob)$' { return 'Découvert', 'Recherches' }
         '^(Bash|PowerShell)$' { return Get-CommandCategory $target }
@@ -303,9 +208,9 @@ $parsed = @{}
 foreach ($file in $files) { $parsed[$file.Name] = Get-Content $file.FullName -Raw | ConvertFrom-Json }
 $records = @($files | Where-Object { -not $reported.Contains($_.Name) -and (-not $restricted -or $_.Name -in $RecordFiles) } |
         ForEach-Object { $parsed[$_.Name] } | Sort-Object { $_.at })
-# The whole history of the session, whichever report covered each record: what belongs to the session and not to a
-# report, its model and where its copies of the .speckit come from, is read there; what the report counts is not.
-$history = @($parsed.Values | Sort-Object { $_.at })
+# The starts of the session, whichever report covered them: the model belongs to the session, not to the report, and only
+# the start of the session gives it.
+$starts = @($parsed.Values | Where-Object { $_.event -eq 'SessionStart' } | Sort-Object { $_.at })
 
 # Requests to the model that read a result again: every request sends the whole context. A request follows each batch
 # of tool calls (PostToolBatch, "before the next model call") and starts each turn (UserPromptSubmit), according to the
@@ -334,26 +239,10 @@ foreach ($record in $records | Where-Object { Get-Field $_ 'toolUseId' }) {
         $record | Add-Member -Force images @(Get-Field $result 'images')
     }
 }
-# Each call of the session classified in the order of the session, a previous report included: a read of a copy finds
-# what the copy held when read, after the commands and the writes that came before it. A command that reads the
-# .speckit makes copies of it; any other write to a file makes it no copy.
-foreach ($record in $history | Where-Object { $_.event -in 'PostToolUse', 'PostToolUseFailure' }) {
-    $group, $category = Get-Category $record
-    $record | Add-Member -Force group $group
-    $record | Add-Member -Force category $category
-    if (Get-Field $record 'agentId') { continue }
-    $target = [string] (Get-Field $record 'target')
-    switch -Regex ([string] (Get-Field $record 'tool')) {
-        '^(Bash|PowerShell)$' { Update-Copies $target (Get-SpeckitCommandCategory $target) }
-        '^(Write|Edit|NotebookEdit)$' { if ($key = Get-CopyKey $target) { $copies.Remove($key) } }
-    }
-}
-
 # The model of the session, which the start of the session gives, and the limits of an image it reads: an image larger
 # than the long edge or the visual tokens of its tier is resized, its aspect kept (documentation of Claude, Vision and
 # Vision coordinates). Claude 4.7 and later models are in the high resolution tier, all others in the standard one.
-$model = $history | Where-Object { $_.event -eq 'SessionStart' -and (Get-Field $_ 'model') } | ForEach-Object model |
-    Select-Object -Last 1
+$model = $starts | Where-Object { Get-Field $_ 'model' } | ForEach-Object model | Select-Object -Last 1
 $standard = $model -match '^claude-(?:[a-z]+-)?(?<major>\d+)(?:-(?<minor>\d)(?!\d))?' -and
     ([int] $Matches['major'] -lt 4 -or ([int] $Matches['major'] -eq 4 -and [int] ($Matches['minor'] ?? 0) -lt 7))
 $MaxEdge, $MaxImageTokens = if ($standard) { 1568, 1568 } else { 2576, 4784 }
@@ -395,7 +284,7 @@ for ($i = $records.Count - 1; $i -ge 0; $i--) {
         { $_ -in 'PostToolBatch', 'UserPromptSubmit' } { if ($ofSession) { $requestsAfter++ } }
         'SessionStart' { if ($ofSession -and (Get-Field $record 'source') -eq 'compact') { $requestsAfter = 0 } }
         { $_ -in 'PostToolUse', 'PostToolUseFailure' } {
-            $group, $category = $record.group, $record.category
+            $group, $category = Get-Category $record
             $tokens = [long] (Get-CallTokens $record)
             $requests = if ($group -eq 'Sous-agents') { 0 } else { $requestsAfter }
             $calls.Insert(0, [pscustomobject]@{
@@ -447,7 +336,7 @@ if ($first) {
 ''
 '| Groupe | Catégorie | Appels | Tokens estimés | Tokens × requêtes |'
 '| --- | --- | ---: | ---: | ---: |'
-$order = @{ 'Imposé' = 0; 'Découvert' = 1; 'Écrit' = 2; 'Sous-agents' = 3 }
+$order = @{ 'Imposé' = 0; 'À vérifier' = 1; 'Découvert' = 2; 'Écrit' = 3; 'Sous-agents' = 4 }
 $calls | Group-Object Group, Category | ForEach-Object {
     [pscustomobject]@{
         Group = $_.Group[0].Group; Category = $_.Group[0].Category; Count = $_.Count
@@ -467,6 +356,19 @@ $calls | Where-Object Group -NE 'Sous-agents' | Sort-Object { - $_.Tokens } | Se
     "| $(Format-Target $_.Record) | $(Get-Field $_.Record 'tool') | $($_.Category) | $($_.Tokens) | $($_.Requests) |"
 }
 
+# The commands to check, each shown: whether it read the .speckit or only named it is for the treatment to tell.
+''
+'### Commandes à vérifier'
+''
+$toCheck = @($calls | Where-Object Group -EQ 'À vérifier' | Sort-Object { - $_.Tokens } | Select-Object -First 15)
+if ($toCheck) {
+    'Commandes qui emploient un programme de lecture et nomment le `.speckit/`, à lire pour dire si elles l''ont lu (écart à `AGENTS.md`) ou seulement nommé.'
+    ''
+    '| Cible | Outil | Tokens estimés |'
+    '| --- | --- | ---: |'
+    foreach ($call in $toCheck) { "| $(Format-Target $call.Record) | $(Get-Field $call.Record 'tool') | $($call.Tokens) |" }
+}
+else { 'Aucune.' }
 # The calls that kept the session waiting the longest, its own: a subagent waits in its own context.
 ''
 '### Appels les plus longs'

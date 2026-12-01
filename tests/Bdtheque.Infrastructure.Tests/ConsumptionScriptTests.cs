@@ -219,94 +219,37 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Summary_ClassifiesACommandThatOnlyReadsTheSpeckit_AsTheReadingOfItsFiles()
+    public async Task Summary_SetsApartACommandThatReadsAndNamesTheSpeckit_ForTheTreatmentToCheck()
     {
-        // A worktree, removed before the report, held the same .speckit.
-        await RecordAsync("PowerShell", $"cat {Path.Combine(Root, ".claude", "worktrees", "gone", ".speckit", "index.md")}", 25);
+        // AGENTS.md has the .speckit read by the file reading tool: a command that runs a reading program and names the
+        // .speckit, alone or with anything else, is set apart with all its output, and listed for the treatment to tell
+        // whether it read the .speckit or only named it.
+        await RecordAsync("PowerShell", "cat .speckit/index.md", 25);
         await RecordAsync("Bash", $"cd {Path.Combine(Root, ".speckit")} && cat gestion/chantier.md", 50);
-        await RecordAsync("PowerShell", "Get-Content .speckit/gestion/socle.md, .speckit/gestion/chantier.md", 75);
-        await RecordAsync("Bash", "for f in .speckit/index.md .speckit/*/index.md; do echo \"$f\"; cat \"$f\"; done", 100);
-        // A wildcard alone says the .speckit, not which part of it.
-        await RecordAsync("Bash", "cat .speckit/gestion/*.md", 50);
-        // A command that also reads a file outside of the .speckit, or runs anything else, is a command like any other.
-        await RecordAsync("Bash", "cat .speckit/index.md src/App.cs", 250);
-        await RecordAsync("PowerShell", "cat .speckit/index.md; dotnet test", 100);
-        await RecordAsync("Bash", "cat .speckit/index.md\ndotnet test", 100);
-        // A file without extension is a file all the same.
-        await WriteAsync(Root, "Dockerfile", "FROM x");
-        await RecordAsync("Bash", "cat .speckit/index.md Dockerfile", 100);
-        await RecordAsync("PowerShell", "$x = dotnet test; cat .speckit/index.md", 100);
-
-        var result = await SummaryAsync();
-
-        Assert.True(result.Succeeded, result.Output);
-        Assert.Contains("| Imposé | Carte du .speckit | 2 | 50 | 0 |", result.Output);
-        Assert.Contains("| Imposé | Concepts du chantier (.speckit) | 1 | 20 | 0 |", result.Output);
-        Assert.Contains("| Imposé | Lectures groupées du .speckit | 2 | 50 | 0 |", result.Output);
-        Assert.Contains("| Découvert | Autres commandes | 5 | 260 | 0 |", result.Output);
-        // A command of several lines is shown on one.
-        Assert.Contains("| `cat .speckit/index.md dotnet test` | Bash |", result.Output);
-    }
-
-    [Fact]
-    public async Task Summary_ClassifiesTheReadOfACopy_ByWhatItHeldWhenRead()
-    {
-        // A copy is rewritten as the session goes: each read is of what it held then, and a copy overwritten with
-        // anything else is no copy of the .speckit any more.
-        var copy = Path.Combine(Scratchpad, "context.txt");
+        await RecordAsync("PowerShell", "Get-Content .speckit\\gestion\\socle.md; dotnet test", 75);
+        await RecordAsync("Bash", "for f in .speckit/*/index.md; do\n  cat \"$f\"\ndone", 100);
+        // The copy such a command made is a file outside of the repository: what is checked is the command that made it.
+        var copy = Path.Combine(Scratchpad, "socle.txt");
         await RecordAsync("PowerShell", $"Get-Content .speckit/gestion/socle.md > {copy}", 0);
         await RecordAsync("Read", copy, 50);
-        await RecordAsync("PowerShell", $"cat .speckit/index.md > {copy}", 0);
-        await RecordAsync("Read", copy, 25);
-        await RecordAsync("Write", copy, 0);
-        await RecordAsync("Read", copy, 100);
-        await RecordAsync("PowerShell", $"dotnet test > {copy}", 0);
-        await RecordAsync("Read", copy, 100);
+        // Naming the .speckit without a reading program, or reading anything else, is nothing to check.
+        await RecordAsync("PowerShell", "git add .speckit", 10);
+        await RecordAsync("Bash", "cat src/App.cs", 25);
+        await RecordAsync("Bash", "cat .speckitx/notes.md", 25);
 
         var result = await SummaryAsync();
 
         Assert.True(result.Succeeded, result.Output);
-        Assert.Contains("| Imposé | Socle du .speckit | 2 | 20 | 0 |", result.Output);
-        Assert.Contains("| Imposé | Carte du .speckit | 2 | 10 | 0 |", result.Output);
-        Assert.Contains("| Découvert | Fichiers hors du dépôt | 2 | 80 | 0 |", result.Output);
+        Assert.Contains("| À vérifier | Commandes de lecture qui nomment le .speckit | 5 | 100 | 0 |", result.Output);
+        Assert.Contains("| Découvert | Fichiers hors du dépôt | 1 | 20 | 0 |", result.Output);
+        Assert.Contains("| Découvert | Commandes git | 1 | 4 | 0 |", result.Output);
+        Assert.Contains("| Découvert | Autres commandes | 2 | 20 | 0 |", result.Output);
+        Assert.DoesNotContain("| Imposé |", result.Output);
+        Assert.Contains("### Commandes à vérifier", result.Output);
+        Assert.Contains("| `cat .speckit/index.md` | PowerShell | 10 |", result.Output);
+        // A command of several lines is shown on one.
+        Assert.Contains("| `for f in .speckit/*/index.md; do cat \"$f\" done` | Bash | Commandes de lecture qui nomment le .speckit |", result.Output);
     }
-
-    [Fact]
-    public async Task Summary_ClassifiesTheReadOfACopyOfTheSpeckit_InTheReportsAfterTheCopy()
-    {
-        // Where a copy comes from belongs to the session, as its model: a copy made before a report and read after it
-        // is still a copy of the .speckit.
-        var copy = Path.Combine(Scratchpad, "socle.txt");
-        await RecordAsync("PowerShell", $"Get-Content .speckit/gestion/socle.md > {copy}", 0);
-        var first = await SubmitAsync(await JudgementAsync(Judgement));
-        Assert.True(first.Succeeded, first.Output);
-        await RecordAsync("Read", copy, 100);
-
-        var next = await SummaryAsync();
-
-        Assert.True(next.Succeeded, next.Output);
-        Assert.Contains("| Imposé | Socle du .speckit | 1 | 40 | 0 |", next.Output);
-    }
-
-    [Fact]
-    public async Task Summary_ClassifiesTheReadOfACopyOfTheSpeckit_AsTheReadingOfTheCopiedFiles()
-    {
-        var copy = Path.Combine(Scratchpad, "socle.txt");
-        var piped = Path.Combine(Scratchpad, "map.txt");
-        await RecordAsync("PowerShell", $"Get-Content .speckit/gestion/socle.md > {copy} 2>&1", 0);
-        // A copy made by a pipeline is a copy as much as one made by a redirection.
-        await RecordAsync("PowerShell", $"Get-Content .speckit/index.md | Set-Content {piped}", 0);
-        await RecordAsync("Read", copy, 100);
-        await RecordAsync("Read", piped, 50);
-
-        var result = await SummaryAsync();
-
-        Assert.True(result.Succeeded, result.Output);
-        Assert.Contains("| Imposé | Socle du .speckit | 2 | 40 | 0 |", result.Output);
-        Assert.Contains("| Imposé | Carte du .speckit | 2 | 20 | 0 |", result.Output);
-        Assert.DoesNotContain("Fichiers hors du dépôt", result.Output);
-    }
-
     [Theory]
     [InlineData("png")]
     [InlineData("jpeg")]
