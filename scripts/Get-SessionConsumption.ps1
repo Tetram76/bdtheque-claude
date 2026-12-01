@@ -131,34 +131,44 @@ $ChangeDirectory = '(?i)(^|[;&]\s*)(cd|Set-Location|Push-Location|sl)\s+(-Path\s
 $Redirection = '(?i)(\d?>>?|\|\s*(Out-File|Set-Content|Add-Content|tee)(\s+-(File)?Path)?)\s*[''"]?(?<file>[^\s''";|]+)[''"]?'
 function Get-SpeckitCommandCategory([string] $command) {
     if ($command -notmatch $ReadingCommand) { return $null }
-    $base = $rootPath
-    if ($command -match $ChangeDirectory) {
-        $base = [IO.Path]::IsPathRooted($Matches['dir']) ? $Matches['dir'] : (Join-Path $rootPath $Matches['dir'])
-    }
-    $words = [regex]::Replace([regex]::Replace($command, $Redirection, ' '), $ChangeDirectory, ' ')
-    $kinds = [Collections.Generic.HashSet[string]]::new()
-    $speckit = $false
-    foreach ($word in [regex]::Matches($words, '[^\s''"|;&(),<>{}]+') | ForEach-Object Value) {
-        # Options, variables and words that are no path (a line range of sed, a pattern) say nothing of the files.
-        if ($word.StartsWith('-') -or $word.Contains('$') -or $word -notmatch '[/\\]|\.\w+$') { continue }
-        $wildcard = $word.IndexOfAny([char[]] '*?') -ge 0
-        $candidates = if ([IO.Path]::IsPathRooted($word)) { @($word) }
-        else { @((Join-Path $base $word), (Join-Path $rootPath $word), (Join-Path $rootPath ".speckit/$word")) }
-        $path = $candidates | Where-Object { $wildcard -or (Test-Path -LiteralPath $_) } | Select-Object -First 1
-        $relative = if ($path) { Get-RelativePath ($wildcard ? $path.Replace('*', 'x').Replace('?', 'x') : $path) }
-        if ($null -eq $relative -or $relative -notmatch '^\.speckit(/|$)') {
-            if ($path -or $word -notmatch '\.speckit') { return $null }
-            continue
-        }
-        $speckit = $true
-        if ($relative -match '(^|/)index\.md$') { [void] $kinds.Add('Carte du .speckit') }
-        elseif ($wildcard -or (Test-Path -LiteralPath $path -PathType Container)) { }
-        elseif (Test-Socle $relative) { [void] $kinds.Add('Socle du .speckit') }
-        else { [void] $kinds.Add('Concepts du chantier (.speckit)') }
-    }
-    if (-not $speckit) { return $null }
-    if ($kinds.Count -eq 1) { return @($kinds)[0] }
+    $folder = Get-CommandFolder $command
+    $named = @(foreach ($word in Get-PathWords $command) { Get-WordCategory $word $folder }) | Where-Object { $null -ne $_ }
+    if (-not $named -or 'outside' -in $named) { return $null }
+    $kinds = @($named | Where-Object { $_ } | Sort-Object -Unique)
+    if ($kinds.Count -eq 1) { return $kinds[0] }
     'Lectures groupées du .speckit'
+}
+
+# The folder a command places itself in before reading (cd, Set-Location…), the repository by default.
+function Get-CommandFolder([string] $command) {
+    if ($command -notmatch $ChangeDirectory) { return $rootPath }
+    [IO.Path]::IsPathRooted($Matches['dir']) ? $Matches['dir'] : (Join-Path $rootPath $Matches['dir'])
+}
+
+# The words of a command that may name a file: its redirections and its change of folder are no reading, and options,
+# variables and words that are no path (a line range of sed, a pattern) say nothing of the files.
+function Get-PathWords([string] $command) {
+    $words = [regex]::Replace([regex]::Replace($command, $Redirection, ' '), $ChangeDirectory, ' ')
+    [regex]::Matches($words, '[^\s''"|;&(),<>{}]+') | ForEach-Object Value |
+        Where-Object { -not $_.StartsWith('-') -and -not $_.Contains('$') -and $_ -match '[/\\]|\.\w+$' }
+}
+
+# What a word of a command names, from the folder of the command, the repository or the .speckit: 'outside' for a file
+# found outside of the .speckit, or for a file that is not found and is no .speckit one; the category of a .speckit file,
+# '' for a folder of it or a wildcard other than the map; $null for a .speckit file that is not found.
+function Get-WordCategory([string] $word, [string] $folder) {
+    $wildcard = $word.IndexOfAny([char[]] '*?') -ge 0
+    $candidates = if ([IO.Path]::IsPathRooted($word)) { @($word) }
+    else { @((Join-Path $folder $word), (Join-Path $rootPath $word), (Join-Path $rootPath ".speckit/$word")) }
+    $path = $candidates | Where-Object { $wildcard -or (Test-Path -LiteralPath $_) } | Select-Object -First 1
+    $relative = if ($path) { Get-RelativePath ($path -replace '[*?]', 'x') }
+    if ($null -eq $relative -or $relative -notmatch '^\.speckit(/|$)') {
+        if ($path -or $word -notmatch '\.speckit') { return 'outside' }
+        return $null
+    }
+    if ($relative -match '(^|/)index\.md$') { return 'Carte du .speckit' }
+    if ($wildcard -or (Test-Path -LiteralPath $path -PathType Container)) { return '' }
+    (Test-Socle $relative) ? 'Socle du .speckit' : 'Concepts du chantier (.speckit)'
 }
 
 # The category of a command, by the program it runs.
