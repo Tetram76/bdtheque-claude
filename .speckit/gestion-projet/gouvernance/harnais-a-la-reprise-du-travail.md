@@ -1,12 +1,14 @@
 ---
 type: Gouvernance
 title: 'Harnais à la reprise du travail'
-description: 'À chaque reprise du travail : quels harnais sont dus (versions, qualité, cohérence fonctionnelle, documentation, consommation), d''après leur ticket de suivi, et qui le vérifie ; un harnais dû se mène selon son concept.'
+description: 'Objet d''un harnais : maîtriser les conséquences de problèmes potentiels, jamais trouver à tout prix à corriger ; à chaque reprise du travail, quels harnais sont dus (versions, qualité, cohérence fonctionnelle, documentation, consommation), d''après leur ticket de suivi, et qui le vérifie ; un harnais dû se mène selon son concept.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T18:00:49Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T20:56:00Z }
 ---
 
 # Harnais à la reprise du travail
+
+**Objet d'un harnais** (exigence de l'utilisateur) : un harnais ne sert pas à trouver des problèmes à corriger à tout prix. Il sert à identifier des problèmes potentiels, et à faire en sorte que leurs conséquences soient maîtrisées avant qu'elles deviennent problématiques. S'il n'y a pas de problème, ou si ses conséquences sont négligeables, il n'y a rien à corriger. Un traitement n'invente jamais de problème, et ne cherche pas la petite bête pour justifier une session de travail : un traitement qui ne trouve rien à corriger le constate, et ne pose que sa trace.
 
 À chaque reprise du travail, avant le chantier, le ticket de suivi de chaque harnais (étiquette du harnais et `harness`, [Issues](../revue-tickets/issues.md#tickets-de-suivi-des-harnais)) est lu, dans l'ordre du tableau, et dit si son traitement est dû. Un traitement dû est mené selon le concept du harnais, lu en entier, et sa trace posée dans la description du ticket : la ligne `Dernière prise en compte`, que l'agent ajoute à chaque traitement ([Issues](../revue-tickets/issues.md#tickets-de-suivi-des-harnais), traitement dû). Sinon, la reprise passe au harnais suivant, puis au chantier : le traitement reste valable jusqu'au contrôle suivant, et une Pull Request qu'il a ouverte se poursuit selon ses propres règles.
 
