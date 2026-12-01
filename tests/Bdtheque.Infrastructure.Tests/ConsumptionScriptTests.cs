@@ -261,13 +261,18 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
     public async Task Summary_ClassifiesTheReadOfACopyOfTheSpeckit_AsTheReadingOfTheCopiedFiles()
     {
         var copy = Path.Combine(Scratchpad, "socle.txt");
+        var piped = Path.Combine(Scratchpad, "map.txt");
         await RecordAsync("PowerShell", $"Get-Content .speckit/gestion/socle.md > {copy} 2>&1", 0);
+        // A copy made by a pipeline is a copy as much as one made by a redirection.
+        await RecordAsync("PowerShell", $"Get-Content .speckit/index.md | Set-Content {piped}", 0);
         await RecordAsync("Read", copy, 100);
+        await RecordAsync("Read", piped, 50);
 
         var result = await SummaryAsync();
 
         Assert.True(result.Succeeded, result.Output);
         Assert.Contains("| Imposé | Socle du .speckit | 2 | 40 | 0 |", result.Output);
+        Assert.Contains("| Imposé | Carte du .speckit | 2 | 20 | 0 |", result.Output);
         Assert.DoesNotContain("Fichiers hors du dépôt", result.Output);
     }
 

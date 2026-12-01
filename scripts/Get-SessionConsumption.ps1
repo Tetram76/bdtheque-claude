@@ -147,7 +147,9 @@ $ReadingPrograms = 'cat', 'head', 'tail', 'sed', 'less', 'more', 'type', 'gc', '
     'push-location', 'pop-location', 'sl', 'ls', 'dir', 'gci', 'get-childitem', 'for', 'do', 'done', 'echo', 'printf',
     'write-output', 'write-host', 'foreach', 'foreach-object', '%', 'where-object', '?', 'select-object', 'sort-object'
 function Test-ReadingOnly([string] $command) {
-    foreach ($step in [regex]::Split($command, '&&|\|\||[;|\r\n]')) {
+    # The redirections a reading may end with (> file, | Set-Content file…) are copies, which Register-Copies keeps:
+    # removed first, as Get-PathWords does, so that one description of them holds for both.
+    foreach ($step in [regex]::Split([regex]::Replace($command, $Redirection, ' '), '&&|\|\||[;|\r\n]')) {
         $step = $step.Trim() -replace '^[{}()\s]+', '' -replace '^\$[\w:]+\s*=\s*', ''
         $program = ($step -split '\s+', 2)[0]
         if (-not $program -or $program -match '^["''$@]') { continue }
