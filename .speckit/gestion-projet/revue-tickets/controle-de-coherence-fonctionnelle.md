@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Contrôle de cohérence fonctionnelle'
 description: 'Contrôle hebdomadaire de la cohérence de toute l''application, au sein des familles d''écrans et de points d''entrée de même nature et pour chaque règle transversale : sources confrontées, classement des écarts, suites, trace ; à lire quand le contrôle est dû ou demandé.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T18:16:06Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T21:21:00Z }
 ---
 
 # Contrôle de cohérence fonctionnelle
@@ -28,7 +28,7 @@ Pour chaque famille et chaque axe transversal, trois sources sont confrontées :
   - **Alternative écartée (questions posées par la session du contrôle, une à une ou réunies sur une page)** : toutes les questions d'un contrôle arrivent alors dans la même session, ce que l'utilisateur refuse, quelle que soit leur forme (exigence de l'utilisateur, #409).
 - **C — l'écart est justifié** : le `.speckit/` en donne la raison. Rien n'est fait.
 
-Le contrôle lui-même ne modifie ni le `.speckit/` ni le code, et n'a pas de Pull Request : ne pouvant rien corriger lui-même, il fait de chacune de ses suites un ticket, réalisé par sa propre Pull Request ([Issues](issues.md#décision-de-créer-un-ticket)). Plusieurs écarts d'une même cause font un seul ticket, qui porte cette cause ([Qualité du code](../gouvernance/qualite-du-code.md), la cause de fond). Il se termine quand la date de sa prise en compte est écrite dans la description de son ticket (§ Trace). Dans un lot de chantiers en parallèle, il n'est pas compté comme un chantier du lot, mais exécuté comme tel : la session des harnais qui le mène occupe une des places des chantiers menés en même temps ; ses suites, elles, y sont candidates comme tout ticket ouvert ([Chantiers en parallèle](../gouvernance/chantiers-en-parallele.md#harnais)).
+Le contrôle lui-même ne modifie ni le `.speckit/` ni le code, et n'a pas de Pull Request : ne pouvant rien corriger lui-même, il fait de chacune de ses suites un ticket, réalisé par sa propre Pull Request ([Issues](issues.md#décision-de-créer-un-ticket)). Plusieurs écarts d'une même cause font un seul ticket, qui porte cette cause ([Qualité du code](../gouvernance/qualite-du-code.md), la cause de fond). Il se termine quand la date de sa prise en compte est écrite dans la description de son ticket (§ Trace). Dans un lot de chantiers en parallèle, il n'est pas compté comme un chantier du lot, mais exécuté comme tel : la session qui le mène, avec les autres harnais qui ne font que cataloguer en tickets ce qu'ils identifient, occupe une des places des chantiers menés en même temps ; ses suites, elles, y sont candidates comme tout ticket ouvert ([Chantiers en parallèle](../gouvernance/chantiers-en-parallele.md#harnais)).
 
 **Jalon d'une suite** (exigence de l'utilisateur) : un ticket créé par le contrôle est rattaché, dès sa création, au jalon le plus récent des tickets à l'origine de l'écart ; si ce jalon est déjà fermé, au jalon en cours, celui de la première version non publiée ([Versions et releases](../depot/versions-et-releases.md)) ; si aucun jalon n'est relevé parmi ces tickets, le ticket ne reçoit pas non plus de jalon.
 

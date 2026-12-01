@@ -3,7 +3,7 @@ type: Gouvernance
 title: 'Harnais à la reprise du travail'
 description: 'Objet d''un harnais : maîtriser les conséquences de problèmes potentiels, jamais trouver à tout prix à corriger ; à chaque reprise du travail, quels harnais sont dus (versions, qualité, cohérence fonctionnelle, documentation, consommation), d''après leur ticket de suivi, et qui le vérifie ; un harnais dû se mène selon son concept.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T20:56:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T21:21:00Z }
 ---
 
 # Harnais à la reprise du travail
@@ -22,4 +22,4 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T20:56:00Z }
 
 - **Relevé des versions : un relevé par contrôle de sécurité quotidien.** Entre deux exécutions du contrôle quotidien ([Mises à jour des dépendances](../depot/mises-a-jour-des-dependances.md)), rien de ce qui décide d'une montée ne change : les vulnérabilités connues sont celles du contrôle, et une version tout juste publiée attend 7 jours. Plusieurs chantiers lancés le même jour ne refont donc ni le relevé ni sa revue. Le traitement d'une vulnérabilité est acquis par la fusion de la Pull Request de sa correction.
 - **Contrôle qualité** : le ticket est lu juste après le relevé des versions, sans relevé supplémentaire, le contrôle qualité hebdomadaire l'ayant déjà fait ; un traitement au plus a lieu par exécution du contrôle. La dette au fil de l'eau ne rend jamais le traitement dû : les chantiers qui modifient ses fichiers la corrigent ([Dette qualité au fil de l'eau des fichiers modifiés](../depot/dette-qualite-au-fil-de-l-eau.md)). Les entrées critiques passent en tête du traitement, comme une vulnérabilité connue au relevé des versions.
-- **Qui le vérifie** : hors lot, la session qui reprend le travail, qui mène les harnais dus avant son chantier ; dans un lot de chantiers en parallèle, l'**orchestrateur seul**, une fois pour le lot, qui confie les harnais dus à une session à part, la session des harnais : ils sont traités, avec les Pull Requests qu'ils ouvrent, sans être des chantiers du lot ([Chantiers en parallèle](chantiers-en-parallele.md#harnais)) ; chaque session de chantier les trouverait dus le même jour.
+- **Qui le vérifie** : hors lot, la session qui reprend le travail, qui mène les harnais dus avant son chantier ; dans un lot de chantiers en parallèle, l'**orchestrateur seul**, une fois pour le lot, qui confie les harnais dus à des sessions à part, les sessions des harnais (une par harnais qui peut modifier le dépôt, une seule pour ceux qui ne font que cataloguer en tickets ce qu'ils identifient) : ils sont traités, avec les Pull Requests qu'ils ouvrent, sans être des chantiers du lot ([Chantiers en parallèle](chantiers-en-parallele.md#harnais)) ; chaque session de chantier les trouverait dus le même jour.
