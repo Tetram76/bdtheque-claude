@@ -5,6 +5,9 @@ code:
   - '.github/workflows/quality-audit.yml'
   - '.github/workflows/security-audit.yml'
   - 'scripts/Get-DependencyUpdates.ps1'
+  - 'scripts/DependencyUpdates.psm1'
+  - 'scripts/Invoke-DependencyUpdates.ps1'
+  - '.github/workflows/dependency-updates.yml'
   - '.github/workflows/quality-debt.yml'
   - '.github/scripts/QualityDebt.psm1'
   - '.github/scripts/Test-QualityDebtHandled.ps1'
@@ -116,16 +119,22 @@ Ce contrôle échoue une seule fois pour chaque vulnérabilité nouvelle, et non
 
 ## Le relevé des versions
 
-Le contrôle de sécurité dit quelles vulnérabilités sont connues, mais pas quelles nouvelles versions existent. C'est l'objet du relevé des versions, que l'agent mène lui-même avec [`Get-DependencyUpdates.ps1`](../../../scripts/Get-DependencyUpdates.ps1). Le script demande `dotnet` et un `gh` authentifié ; il ne lit que les sources officielles et ne modifie rien. Il liste chaque version disponible avec sa portée et sa date :
+Le contrôle de sécurité dit quelles vulnérabilités sont connues, mais pas quelles nouvelles versions existent. C'est l'objet du relevé des versions, que l'agent mène lui-même avec [`Get-DependencyUpdates.ps1`](../../../scripts/Get-DependencyUpdates.ps1). Le script demande `dotnet`, `git` et un `gh` authentifié ; il ne lit que les sources officielles et ne modifie rien. Il s'exécute sur le poste comme dans une session cloud, dont le proxy refuse GraphQL et l'API des autres dépôts : il lit le dépôt lui-même par l'API REST de GitHub, et les versions des actions par `git`. Il liste chaque version disponible avec sa portée et sa date :
 
 - Pour les packages NuGet, les outils .NET locaux et les actions des workflows, il donne la version la plus récente de la version majeure en usage et, à part, la version majeure la plus récente.
 - Pour les images de .NET, qu'il lit dans [`docker/api/Dockerfile`](../../../docker/api/Dockerfile), il donne le dernier SDK et le dernier runtime du canal en usage, ainsi que chaque canal LTS plus récent.
 - Pour l'image PostgreSQL de `docker-compose.yml`, il donne la version la plus récente de sa version majeure, la version majeure la plus récente, et une version d'Alpine plus récente s'il en existe une.
 
-La colonne `TooRecent` signale une version publiée depuis moins de sept jours, seuil réglable par `-MinimumAgeDays`. Le script affiche ensuite les vulnérabilités connues des packages NuGet, puis la dernière exécution du contrôle de sécurité sur `main` et les vulnérabilités de son ticket. Il s'arrête si l'empreinte d'une action ne correspond pas au commit de la version indiquée dans son commentaire.
+Les versions d'une action sont les tags `vX.Y.Z` de son dépôt, que le module [`DependencyUpdates.psm1`](../../../scripts/DependencyUpdates.psm1) lit par `git ls-remote`, chacun avec le commit qu'il désigne (celui du tag annoté une fois déréférencé). Seule leur release donne leur date de publication, que le module lit par l'API de GitHub pour les versions qu'il signale ; la date d'un tag, ou de son commit, n'en tient pas lieu, car elle peut précéder la publication de plusieurs années. La colonne `TooRecent` signale une version publiée depuis moins de sept jours, seuil réglable par `-MinimumAgeDays`. Elle vaut `unknown`, avec un avertissement, pour une version dont la date de publication ne peut pas être lue, comme le tag d'une action qui n'a pas de release : une telle version n'est jamais présentée comme assez ancienne pour être retenue. Le script affiche ensuite les vulnérabilités connues des packages NuGet, puis la dernière exécution du contrôle de sécurité sur `main` et les vulnérabilités de son ticket. Il s'arrête si l'empreinte d'une action ne correspond pas au commit de la version indiquée dans son commentaire.
 
 ```powershell
 ./scripts/Get-DependencyUpdates.ps1
+```
+
+Dans une session cloud, le proxy refuse l'API de GitHub de tout autre dépôt que celui de la session : exécuté là, le script ne pourrait pas dater les releases des actions, et marquerait `unknown` chacune de leurs versions plus récentes. L'agent y lance donc le relevé dans GitHub Actions, où cette API répond. [`Invoke-DependencyUpdates.ps1`](../../../scripts/Invoke-DependencyUpdates.ps1) déclenche le workflow [`dependency-updates.yml`](../../../.github/workflows/dependency-updates.yml), qui exécute `Get-DependencyUpdates.ps1` avec le jeton du workflow et encadre sa sortie de deux marqueurs. Chaque lancement passe au workflow une demande qui lui est propre, que le workflow reprend dans le titre de son exécution : le script reconnaît ainsi sa propre exécution, jamais celle d'un autre lancement, sur une autre branche ou pour une autre session, puis la suit par son identifiant jusqu'à sa fin, et affiche le relevé qu'il lit entre ces marqueurs dans le journal du job. Il ne fait appel qu'à l'API REST du dépôt lui-même, la seule que le proxy laisse passer. Il lit la liste complète des exécutions du dépôt, parce que les listes filtrées par workflow ou par branche peuvent être en retard sur elle. Une exécution en échec, ou qui ne se termine pas dans son délai (quinze minutes par défaut), le fait échouer, avec le journal du job dans le premier cas.
+
+```powershell
+./scripts/Invoke-DependencyUpdates.ps1
 ```
 
 ## Le relevé de consommation des sessions

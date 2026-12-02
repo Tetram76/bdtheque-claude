@@ -1,5 +1,10 @@
 # Journal des changements du .speckit
 
+## 2026-12-02
+
+* **Exigence de l'utilisateur** : l'utilisateur exerce un droit de regard sur tout document qui n'est pas de la seule compétence de l'agent et pour lequel l'agent n'a pas déjà l'obligation de le lui faire relire ; il en valide le contenu, non les métadonnées ([Gouvernance documentaire](gestion-projet/gouvernance/gouvernance-documentaire.md)) (#733).
+* **Choix** : relevé des versions exécutable dans une session cloud, versions et commits des actions lus par git, module `scripts/DependencyUpdates.psm1` régi par [Mises à jour des dépendances](gestion-projet/depot/mises-a-jour-des-dependances.md) ; dans une session cloud, relevé exécuté dans GitHub Actions par le workflow à la demande `dependency-updates.yml` ([Intégration continue (CI)](gestion-projet/depot/integration-continue-ci.md)) ; une version dont la date de publication ne peut pas être lue n'est pas retenue, la date d'un tag n'en tenant pas lieu (#733).
+
 ## 2026-12-01
 
 * **Exigence de l'utilisateur** : une entrée au fil de l'eau du contrôle qualité qu'aucun chantier n'a corrigée dans un délai d'un mois devient hors délai, et est traitée dans une session dédiée ; une entrée écartée volontairement l'est explicitement, dans la section « Reportées » du ticket de suivi avec son ticket, pour ne pas être traitée à tort. **Choix** : date du premier relevé portée par chaque entrée au fil de l'eau, entrée reportée déplacée par le retrait à la fusion ([Contrôle qualité hebdomadaire](gestion-projet/depot/controle-qualite-hebdomadaire.md), [Dette qualité au fil de l'eau des fichiers modifiés](gestion-projet/depot/dette-qualite-au-fil-de-l-eau.md), [Dette qualité au fil de l'eau : workflow du CI](gestion-projet/depot/dette-qualite-au-fil-de-l-eau-workflow.md), [Harnais à la reprise du travail](gestion-projet/gouvernance/harnais-a-la-reprise-du-travail.md)) (#732).
