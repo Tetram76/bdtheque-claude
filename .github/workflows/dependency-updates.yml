@@ -4,8 +4,18 @@ name: Dependency updates
 # releases of every action: a cloud session's proxy refuses that API for any repository but the session's own.
 # scripts/Invoke-DependencyUpdates.ps1 dispatches it and prints the watch from the log of the job, between the markers
 # written below. The watch changes nothing; deciding what to upgrade stays the agent's.
+
+# The request of the dispatch, in the title of the run: Invoke-DependencyUpdates.ps1 finds its own run by it, never the
+# run of another dispatch.
+run-name: Dependency updates ${{ inputs.request }}
+
 on:
   workflow_dispatch:
+    inputs:
+      request:
+        description: Identifier of the dispatch, written in the title of the run
+        required: false
+        default: ""
 
 # The runs of the security audit and its tracking issue, read by the watch; the releases of the actions are public.
 permissions:

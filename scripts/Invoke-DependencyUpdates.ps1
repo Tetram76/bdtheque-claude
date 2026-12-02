@@ -7,8 +7,10 @@
     Version watch of gestion-projet/depot/mises-a-jour-des-dependances.md, for a session that cannot date the releases
     of the actions itself: a cloud session's proxy refuses the GitHub API of any repository but its own, which
     Get-DependencyUpdates.ps1 needs for those dates. The workflow .github/workflows/dependency-updates.yml runs the same
-    script where that API answers; this one dispatches it, waits for the run the dispatch created, and prints the watch
-    from the log of its job. Only the REST API of the repository itself is called, which the proxy lets through.
+    script where that API answers; this one dispatches it with a request of its own, which the workflow writes in the
+    title of its run, waits for that run and prints the watch from the log of its job: a run of another dispatch, on
+    another branch or for another session, is never read. Only the REST API of the repository itself is called, which
+    the proxy lets through.
 #>
 [CmdletBinding()]
 param(
@@ -22,23 +24,28 @@ param(
 $ErrorActionPreference = 'Stop'
 $workflow = '.github/workflows/dependency-updates.yml'
 
-# The runs of the repository, newest first. The list filtered by workflow or branch lags behind the full one (seen on
-# 2026-12-02), so the full list is read and filtered here.
-function Get-WatchRun {
+# The run of this dispatch, found by the request in its title (run-name of the workflow), then followed by its id. The
+# list filtered by workflow or branch lags behind the full one (seen on 2026-12-02), so the full list is read here.
+function Find-WatchRun([string] $Title) {
     $runs = gh api 'repos/{owner}/{repo}/actions/runs?per_page=30' --jq '.workflow_runs'
     if ($LASTEXITCODE -ne 0) { throw "Listing the workflow runs failed with exit code $LASTEXITCODE." }
-    @($runs | ConvertFrom-Json) | Where-Object { $_.path -eq $workflow -and $_.event -eq 'workflow_dispatch' }
+    @($runs | ConvertFrom-Json) | Where-Object { $_.path -eq $workflow -and $_.display_title -eq $Title } | Select-Object -First 1
 }
 
-# The runs that existed before the dispatch are never the one to read, however their times compare with this machine's.
-$before = @(Get-WatchRun | ForEach-Object id)
-gh api -X POST 'repos/{owner}/{repo}/actions/workflows/dependency-updates.yml/dispatches' -f "ref=$Ref"
+function Get-WatchRun([long] $Id) {
+    $run = gh api "repos/{owner}/{repo}/actions/runs/$Id"
+    if ($LASTEXITCODE -ne 0) { throw "Reading run $Id failed with exit code $LASTEXITCODE." }
+    $run | ConvertFrom-Json
+}
+
+$request = [guid]::NewGuid().ToString('N')
+gh api -X POST 'repos/{owner}/{repo}/actions/workflows/dependency-updates.yml/dispatches' -f "ref=$Ref" -f "inputs[request]=$request"
 if ($LASTEXITCODE -ne 0) { throw "Dispatching the version watch failed with exit code $LASTEXITCODE." }
 
 $deadline = [DateTimeOffset]::UtcNow.AddSeconds($TimeoutSeconds)
 $run = $null
 while ($true) {
-    $run = Get-WatchRun | Where-Object { $_.id -notin $before } | Select-Object -First 1
+    $run = if ($run) { Get-WatchRun $run.id } else { Find-WatchRun "Dependency updates $request" }
     if ($run -and $run.status -eq 'completed') { break }
     if ([DateTimeOffset]::UtcNow -ge $deadline) {
         $state = if ($run) { "run $($run.id) is $($run.status)" } else { 'no run was created' }
