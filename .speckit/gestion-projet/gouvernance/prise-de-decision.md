@@ -1,16 +1,15 @@
 ---
 type: Gouvernance
 title: 'Prise de décision'
-description: 'Ce que l''agent décide seul (technique, actes de gestion) et ce qui revient à l''utilisateur (fonctionnel, métier, gestion du projet) ; traitement d''une question de l''utilisateur.'
+description: 'Ce que l''agent décide seul (technique, actes de gestion) et ce qui revient à l''utilisateur (fonctionnel, métier) ; traitement d''une question de l''utilisateur.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T14:20:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-26T15:00:00Z }
 ---
 
 # Prise de décision
 
 - La décision d'agir seul ou de solliciter l'utilisateur dépend de la nature du point traité :
   - **Point technique** (architecture, implémentation, outillage, choix de bibliothèque, performance, sécurité, etc.) : l'agent décide **seul**, dans le cadre de son autonomie gouvernée ([Gouvernance documentaire](gouvernance-documentaire.md), rôle de l'agent) ; cette autonomie **exclut de lui poser une question technique** au seul motif d'un doute, de plusieurs options ou d'un `.speckit` incomplet : l'agent décide et documente son choix dans `choix-implementation/`, sans demander confirmation.
-  - **Gestion du projet** : ce n'est pas un point technique ; elle relève de la compétence de l'utilisateur (exigence de l'utilisateur, [Qui décide du contenu](gouvernance-documentaire.md#qui-décide-du-contenu)).
   - **Point fonctionnel ou métier** (règle métier, comportement attendu, contenu applicatif — y compris le contenu de `fonctionnel/`/[`modele-metier/`](../../modele-metier/index.md)) :
     - Si le `.speckit` existant **permet déjà de trancher** (application d'une exigence déjà documentée, sans changement de règle) : l'agent décide en autonomie, en s'appuyant explicitement sur le passage du `.speckit` qui tranche.
     - Si le point constitue un **véritable changement d'exigence**, ou reste **ambigu** au regard du `.speckit` existant : décision **explicite de l'utilisateur**. L'agent effectue la contre-vérification (pertinence, faits vérifiés) mais **ne tranche pas seul** — il soumet le point à l'utilisateur, **un point à la fois**, et applique la décision reçue avant de passer au point suivant.
