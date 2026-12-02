@@ -3,6 +3,7 @@ using System.Net;
 using AngleSharp.Dom;
 using Bdtheque.Contracts.Admin;
 using Bdtheque.Contracts.Catalog;
+using Bdtheque.Contracts.Enums;
 using Bdtheque.Frontend.Components.Controls;
 using Bdtheque.Frontend.Components.Pages;
 using Bdtheque.Frontend.Lists;
@@ -23,14 +24,14 @@ namespace Bdtheque.Frontend.Tests.Pages;
 public sealed class SeriesListTests : BunitContext, IDisposable
 {
     private static readonly SeriesCatalogListItem Gaston = new(
-        Guid.Parse("01900000-0000-7000-8000-000000000011"), "Gaston",
-        new SeriesOverview(3, [new AlbumCover(Guid.Parse("01900000-0000-7000-8000-0000000000c1"), TestCovers.Palette), null, null]), 1);
+        Guid.Parse("01900000-0000-7000-8000-000000000011"), "Gaston", SeriesStatus.Completed,
+        new SeriesOverview(3, [new AlbumCover(Guid.Parse("01900000-0000-7000-8000-0000000000c1"), TestCovers.Palette), null, null]), 1, true);
 
     private static readonly SeriesCatalogListItem Blueberry = new(
-        Guid.Parse("01900000-0000-7000-8000-000000000012"), "Blueberry", new SeriesOverview(28, [null, null, null]), 0);
+        Guid.Parse("01900000-0000-7000-8000-000000000012"), "Blueberry", null, new SeriesOverview(28, [null, null, null]), 0, false);
 
     private static readonly SeriesCatalogListItem Empty = new(
-        Guid.Parse("01900000-0000-7000-8000-000000000013"), "Zorro", new SeriesOverview(0, []), 0);
+        Guid.Parse("01900000-0000-7000-8000-000000000013"), "Zorro", SeriesStatus.Abandoned, new SeriesOverview(0, []), 0, false);
 
     private static readonly SeriesListFilters NoFilters = new(null, null, null, null, null);
 
@@ -63,17 +64,52 @@ public sealed class SeriesListTests : BunitContext, IDisposable
     }
 
     [Fact]
-    public void Row_LeadsToTheRecordOfItsSeries_WithItsPileOfCoversAndItsAlbumsInTheCollection()
+    public void Header_NamesTheColumnsOfTheListOfTheAdministration_WithoutItsModificationNorItsActions()
     {
-        var rows = Open("").FindAll(".series-row:not(.series-row-head)");
+        // The columns of its model in the administration, the modification serving the administration only
+        // (visuel/listes/listes-de-la-consultation.md).
+        Assert.Equal(
+            ["Couvertures", "Série", "Statut", "Albums", "Avancement"],
+            Open("").FindAll(".series-row-head [role='columnheader']").Select(Text));
+    }
 
-        Assert.Equal(3, rows.Count);
-        var gaston = rows[1];
+    [Fact]
+    public void Row_LeadsToTheRecordOfItsSeries_WithItsPileOfCovers()
+    {
+        var gaston = Open("").FindAll(".series-row:not(.series-row-head)")[1];
+
         Assert.Equal("Gaston", Text(gaston.QuerySelector($"a[href='{AppPaths.SeriesRecord(Gaston.Id)}']")!));
         Assert.Equal(3, gaston.QuerySelectorAll(".series-pile .cover").Length);
-        // Out of all its albums, a zero included (visuel/charte-graphique/convivialite-et-efficacite.md).
-        Assert.Equal("1 album sur 3 dans la collection", Text(gaston.QuerySelector(".series-albums")!));
-        Assert.Equal("0 album sur 28 dans la collection", Text(rows[0].QuerySelector(".series-albums")!));
+    }
+
+    [Fact]
+    public void Rows_TheSeriesItsStatusItsAlbumsAndWhetherItIsComplete_AsTheListOfTheAdministrationSaysThem()
+    {
+        var rows = Open("").FindAll(".series-row:not(.series-row-head)").Select(row => (
+            Text(row.QuerySelector(".row-entry")!),
+            Text(row.QuerySelector(".series-status")!),
+            Text(row.QuerySelector(".series-albums")!),
+            Text(row.QuerySelector(".series-complete")!)));
+
+        Assert.Equal(
+            [
+                // The phrase of every list, a zero omitted; « N sur M » is that of the records
+                // (visuel/charte-graphique/convivialite-et-efficacite.md, #711).
+                ("Blueberry", "—Non renseigné", "28 albums", "À compléter"),
+                ("Gaston", "Terminée", "3 albums dont 1 dans la collection", "Complète"),
+                ("Zorro", "Abandonnée", "—Aucun album", "À compléter"),
+            ],
+            rows);
+    }
+
+    [Fact]
+    public void Rows_TheProgressATag_FilledWhenComplete_DashedToComplete_OnlyTheCompleteOneMarked()
+    {
+        var cells = Open("").FindAll(".series-row:not(.series-row-head) .series-complete");
+
+        Assert.Equal(["dashed", "filled", "dashed"], cells.Select(cell => cell.QuerySelector(".tag")!.GetAttribute("data-variant")));
+        // Marked, for the row on two lines to keep only a complete series (visuel/listes/liste-par-liste.md).
+        Assert.Equal([false, true, false], cells.Select(cell => cell.HasAttribute("data-complete")));
     }
 
     [Fact]

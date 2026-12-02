@@ -12,7 +12,7 @@
 * [Fusion de deux fiches](fusion/index.md)
 * [Journal des modifications](journal/index.md)
 * [Liste des albums](liste-albums/index.md)
-* [Listes de l'administration](listes/index.md)
+* [Listes de l'administration et de la consultation](listes/index.md)
 * [Saisie d'un album](saisie-album/index.md)
 * [Saisie d'un auteur](saisie-auteur/index.md)
 * [Saisie d'un éditeur](saisie-editeur/index.md)

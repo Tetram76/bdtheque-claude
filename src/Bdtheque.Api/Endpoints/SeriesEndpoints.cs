@@ -290,8 +290,10 @@ internal static class SeriesEndpoints
     /// <summary>
     /// The list of the series of the consultation: the series found by their title, narrowed by the cross filters
     /// (choix-implementation/api/recherche.md) and the possession of their albums
-    /// (fonctionnel/regles-metier/perimetre-de-la-consultation.md). Each row carries the pile of covers and the number of albums
-    /// of the series, its covers among the editions the list presents, and its albums in the collection.
+    /// (fonctionnel/regles-metier/perimetre-de-la-consultation.md). Each row carries what the list of the administration does
+    /// but the modification and the version (visuel/listes/listes-de-la-consultation.md): its status, the pile of covers and the
+    /// number of albums of the series, its covers among the editions the list presents, its albums in the collection, and
+    /// whether it is complete.
     /// </summary>
     private static async Task<SeriesCatalogList> ListAsync(
         BdthequeDbContext context, [AsParameters] SeriesFilters filters, CancellationToken cancellationToken, int page = 1,
@@ -306,14 +308,20 @@ internal static class SeriesEndpoints
             {
                 s.Id,
                 s.Title,
+                s.Status,
                 AlbumsInCollectionCount = context.Albums.Count(a => a.SeriesId == s.Id && a.Editions.Any(e => e.IsOwned())),
+                s.IsComplete,
             }), cancellationToken);
         var overviews = await CatalogWorks.OverviewsAsync(
             context, [.. rows.Items.Select(r => r.Id)], cancellationToken, ownedEditionsOnly: filters.PresentsOwnedEditionsOnly);
 
         return new SeriesCatalogList(
             new Page<SeriesCatalogListItem>(
-                [.. rows.Items.Select(r => new SeriesCatalogListItem(r.Id, r.Title, overviews[r.Id], r.AlbumsInCollectionCount))],
+                [
+                    .. rows.Items.Select(r => new SeriesCatalogListItem(
+                        r.Id, r.Title, EnumMapping.Map<ContractEnums.SeriesStatus>(r.Status), overviews[r.Id], r.AlbumsInCollectionCount,
+                        r.IsComplete)),
+                ],
                 rows.Number, rows.Size, rows.TotalCount),
             await filters.NameAsync(context, cancellationToken));
     }

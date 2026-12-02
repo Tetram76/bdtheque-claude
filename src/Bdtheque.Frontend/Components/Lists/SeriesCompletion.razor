@@ -1,0 +1,11 @@
+@inject IStringLocalizer<SeriesCompletion> L
+
+@* Whether the user deems a series complete, always a tag in every list (visuel/listes/liste-par-liste.md, #538): filled
+   for « Complète », what is there, dashed for « À compléter », what is only expected, as the possession of an album. Written
+   once for the lists of the series of the administration and of the consultation, which can no longer diverge. *@
+<Tag Text="@L[IsComplete ? "Complete" : "Incomplete"]" Variant="@(IsComplete ? TagVariant.Filled : TagVariant.Dashed)" />
+
+@code {
+    [Parameter, EditorRequired]
+    public bool IsComplete { get; set; }
+}
