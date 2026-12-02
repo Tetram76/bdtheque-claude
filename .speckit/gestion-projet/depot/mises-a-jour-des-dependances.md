@@ -11,7 +11,7 @@ applies_to:
   - '.github/workflows/**'
   - 'scripts/Get-DependencyUpdates.ps1'
   - 'scripts/DependencyUpdates.psm1'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T14:10:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T14:25:00Z }
 ---
 
 # Mises à jour des dépendances
@@ -41,7 +41,8 @@ Les montées de version relèvent de l'agent (point technique, [Prise de décisi
   - **Correction dès qu'elle est disponible** : à chaque relevé, l'agent cherche, pour chaque vulnérabilité, une correction applicable (version corrigée d'un package, tag plus récent ou reconstruit d'une image) ; il l'applique en tête, sans attendre la montée mensuelle ni le délai de 7 jours. Une vulnérabilité sans correction disponible reste suivie par le contrôle jusqu'à la parution de sa correction.
   - **Aucun blocage par une vulnérabilité qu'on ne peut pas encore corriger** : le contrôle quotidien n'est pas un check requis, et l'audit NuGet n'est qu'un avertissement dans les constructions (`WarningsNotAsErrors`, `Directory.Build.props`) malgré `TreatWarningsAsErrors` ; ni le développement ni la fusion d'une PR n'attendent donc une correction qui n'existe pas.
   - **Autres versions** : une montée par mois au plus, au premier relevé d'un mois qui n'en a pas encore connu : les versions mineures et correctives disponibles y sont réunies en une seule Pull Request, pour limiter les revues Codex et les exécutions du CI (quotas, [Intégration continue (CI)](integration-continue-ci.md)).
-  - **Délai de 7 jours** avant de retenir une version tout juste publiée (colonne `TooRecent` du relevé), pour qu'une version retirée ou corrigée aussitôt ne soit pas prise.
+  - **Délai de 7 jours** avant de retenir une version tout juste publiée (colonne `TooRecent` du relevé), pour qu'une version retirée ou corrigée aussitôt ne soit pas prise. Une version dont la date de publication ne peut pas être lue (`unknown`, ex. une action dans une session cloud, dont le proxy refuse l'API des releases des autres dépôts) n'est pas retenue, faute de savoir si le délai est écoulé : sa montée attend un relevé qui lit cette date.
+    - **Alternative écartée (date du tag d'une action, ou de son commit, lue par git)** : c'est la date de l'objet git, non celle de la publication de la release, qui peut lui être postérieure de plusieurs années (un tag léger posé sur un ancien commit) ; la version passerait pour ancienne le jour même de sa publication.
   - **Versions majeures** : celle d'une technologie de la stack est un chantier à part (ci-dessous) ; celle d'une autre dépendance rejoint la montée mensuelle.
   - **Hors de la revue Codex jusqu'à la revue de l'agent** : la Pull Request d'une montée est ouverte en brouillon ([Ouverture de la PR](../revue-tickets/revue-codex-bloquante.md#ouverture-de-la-pr)) ; l'agent ne la passe en « prête pour la revue » qu'une fois sa revue de l'existant faite (ci-dessous), ce qui déclenche la seule revue Codex de la montée.
 - **Aucune montée sans sa revue** : toute montée de version, quelle qu'en soit la portée (correctif de sécurité compris), et quelle que soit la technologie (bibliothèque, SDK, image Docker, PostgreSQL, action GitHub…), est une montée de version au sens de [Exploitation des technologies retenues](../../contraintes-techniques/exploitation-des-technologies-retenues.md). Sa **revue de l'existant**, au regard de la nouvelle version, est donc une condition de sa fusion, au même titre que la non-régression et la revue Codex ([Règle de merge](../revue-tickets/regle-de-merge-non-regression-porte-de-qualite-et-revue-codex-obligatoires.md)) : l'agent la mène **avant** de passer la PR en « prête pour la revue », et une PR dont la revue n'est pas faite n'est pas fusionnée.

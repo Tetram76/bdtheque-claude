@@ -67,6 +67,52 @@ public sealed class DependencyUpdatesScriptTests : IDisposable
     }
 
     [Fact]
+    public async Task EachRelease_LooksUpItsOwnPublicationDate()
+    {
+        await File.WriteAllTextAsync(Path.Combine(_state, "acme-setup-tool"), Tags);
+        await File.WriteAllTextAsync(Path.Combine(_state, "acme-setup-tool-v1.0.0"), "2026-10-01T08:00:00Z");
+        await File.WriteAllTextAsync(Path.Combine(_state, "acme-setup-tool-v1.1.0"), "2026-11-20T08:00:00Z");
+
+        var result = await RunAsync(
+            "Get-ActionReleases $repository | Sort-Object Version | ForEach-Object { \"$($_.Name) $(& $_.Published)\" }");
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Equal(["v1.0.0 2026-10-01T08:00:00Z", "v1.1.0 2026-11-20T08:00:00Z"], Lines(result.Output));
+    }
+
+    [Fact]
+    public async Task ReleaseWhosePublicationCannotBeRead_IsUnknown_NeverTakenForAnOldOne()
+    {
+        // The release API refused, as in a cloud session: the date of the tag or of its commit could be years older
+        // than the publication of the release, so it cannot stand for it.
+        await File.WriteAllTextAsync(Path.Combine(_state, "acme-setup-tool"), Tags);
+
+        var result = await RunAsync("""
+            $release = Get-ActionReleases $repository | Where-Object Name -EQ 'v1.1.0'
+            $update = New-Update "Action $repository" 'v1.0.0' $release.Name ([version] '1.0.0') $release.Version (& $release.Published) -Now ([DateTimeOffset] '2026-12-02T00:00:00Z') -MinimumAgeDays 7
+            "$($update.Kind)|$($update.Published)|$($update.TooRecent)"
+            """);
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("minor||unknown", Lines(result.Output));
+        Assert.Contains($"Action {Repository}: the publication date of v1.1.0 cannot be read", result.Output);
+    }
+
+    [Theory]
+    [InlineData("2026-11-26T00:00:01Z", "True")]
+    [InlineData("2026-11-25T00:00:00Z", "False")]
+    public async Task ReleasePublishedWithinTheWait_IsTooRecent(string published, string tooRecent)
+    {
+        var result = await RunAsync($"""
+            $update = New-Update 'Action x' 'v1.0.0' 'v1.0.1' ([version] '1.0.0') ([version] '1.0.1') '{published}' -Now ([DateTimeOffset] '2026-12-02T00:00:00Z') -MinimumAgeDays 7
+            "$($update.Kind)|$($update.Published)|$($update.TooRecent)"
+            """);
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Equal([$"patch|{published[..10]}|{tooRecent}"], Lines(result.Output));
+    }
+
+    [Fact]
     public async Task FailedListingOfTheTags_StopsTheWatchWithItsCause()
     {
         // No tags served: git fails, as for an unknown repository or a refused network.

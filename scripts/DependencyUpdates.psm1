@@ -4,9 +4,10 @@
     The GitHub Actions of the version watch, as Get-DependencyUpdates.ps1 reads them.
 
 .DESCRIPTION
-    Version watch of gestion-projet/depot/mises-a-jour-des-dependances.md. The releases of an action are read by git
-    rather than by the GitHub API: a cloud session's proxy lets git read any public repository, but its gh reaches the
-    API of the session's own repository only, so the watch would stop there at the first action.
+    Version watch of gestion-projet/depot/mises-a-jour-des-dependances.md. The releases of an action and their commits
+    are read by git rather than by the GitHub API: a cloud session's proxy lets git read any public repository, but its
+    gh reaches the API of the session's own repository only, so the watch would stop there at the first action. Only
+    their publication dates need the API: unreadable there, they are unknown, never guessed.
 #>
 
 $ErrorActionPreference = 'Stop'
@@ -40,24 +41,45 @@ function Get-ActionReleases {
 
 function Get-ActionPublished {
     <#
-    The date a release appeared in its repository: the date of its annotated tag, else of the commit its lightweight tag
-    designates, fetched alone without its files. Without the API, it is the closest date to the publication of the
-    release: a release is only published on an existing tag, so this date may precede it, never follow it.
+    The publication date of a release, which only its GitHub release gives: the date of a tag, or of its commit, says
+    when the object was made, not when the version was published, and can be years older (git for-each-ref, taggerdate
+    and committerdate). Where the API cannot be read (a cloud session's proxy refuses the API of any other repository)
+    or the tag has no release, the date is unknown: $null, which New-Update never takes for an old date.
     #>
     param([string] $Repository, [string] $Tag)
-    $local = Join-Path ([System.IO.Path]::GetTempPath()) "dependency-updates-$([guid]::NewGuid().ToString('N'))"
-    try {
-        git init --quiet --bare $local
-        git -C $local fetch --quiet --depth=1 --filter=tree:0 --no-tags "https://github.com/$Repository.git" "+refs/tags/${Tag}:refs/tags/$Tag"
-        if ($LASTEXITCODE -ne 0) { throw "Action ${Repository}: fetching $Tag failed with exit code $LASTEXITCODE." }
-        $date = git -C $local for-each-ref --format='%(if)%(taggerdate)%(then)%(taggerdate:iso-strict)%(else)%(committerdate:iso-strict)%(end)' "refs/tags/$Tag"
-        # Without a date, the release would pass for an old one (New-Update): it would escape the wait of 7 days.
-        if (-not $date) { throw "Action ${Repository}: no date for $Tag." }
-        $date
+    $published = gh api "repos/$Repository/releases/tags/$Tag" --jq '.published_at' 2>$null
+    if ($LASTEXITCODE -ne 0 -or -not $published) {
+        Write-Warning "Action ${Repository}: the publication date of $Tag cannot be read (release API refused, or no release)."
+        return $null
     }
-    finally {
-        Remove-Item $local -Recurse -Force -ErrorAction SilentlyContinue
+    $published
+}
+
+function Get-UpdateKind {
+    param([version] $Current, [version] $Latest)
+    if ($Latest.Major -ne $Current.Major) { 'major' }
+    elseif ($Latest.Minor -ne $Current.Minor) { 'minor' }
+    else { 'patch' }
+}
+
+function New-Update {
+    <#
+    A line of the watch. TooRecent tells whether the version was published less than $MinimumAgeDays ago, which the
+    update policy waits before taking it; an unknown publication date gives 'unknown', never $false: a version that may
+    have been published yesterday is not one that waited long enough.
+    #>
+    param(
+        [string] $Component, [string] $Current, [string] $Latest, [version] $CurrentVersion, [version] $LatestVersion,
+        $Published, [DateTimeOffset] $Now, [int] $MinimumAgeDays
+    )
+    [pscustomobject]@{
+        Component = $Component
+        Current   = $Current
+        Latest    = $Latest
+        Kind      = Get-UpdateKind $CurrentVersion $LatestVersion
+        Published = if ($Published) { ([DateTimeOffset] $Published).ToString('yyyy-MM-dd') } else { '' }
+        TooRecent = if ($Published) { ($Now - [DateTimeOffset] $Published).TotalDays -lt $MinimumAgeDays } else { 'unknown' }
     }
 }
 
-Export-ModuleMember -Function Get-ActionReleases, Get-ActionPublished
+Export-ModuleMember -Function Get-ActionReleases, Get-ActionPublished, New-Update

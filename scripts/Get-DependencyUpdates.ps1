@@ -24,22 +24,8 @@ Import-Module (Join-Path $PSScriptRoot 'DependencyUpdates.psm1') -Force
 $root = Split-Path $PSScriptRoot -Parent
 $now = [DateTimeOffset]::UtcNow
 
-function Get-UpdateKind([version] $current, [version] $latest) {
-    if ($latest.Major -ne $current.Major) { 'major' }
-    elseif ($latest.Minor -ne $current.Minor) { 'minor' }
-    else { 'patch' }
-}
-
-function New-Update([string] $component, [string] $current, [string] $latest, [version] $currentVersion, [version] $latestVersion, $published) {
-    [pscustomobject]@{
-        Component = $component
-        Current   = $current
-        Latest    = $latest
-        Kind      = Get-UpdateKind $currentVersion $latestVersion
-        Published = if ($published) { ([DateTimeOffset] $published).ToString('yyyy-MM-dd') } else { '' }
-        TooRecent = [bool] ($published -and ($now - [DateTimeOffset] $published).TotalDays -lt $MinimumAgeDays)
-    }
-}
+# The moment and the wait every line of the watch is measured against (New-Update).
+$age = @{ Now = $now; MinimumAgeDays = $MinimumAgeDays }
 
 function Get-NuGetPublished([string] $id, [string] $version) {
     # The SemVer 2.0.0 hive: the SemVer 1.0.0 one omits any version that depends on a SemVer 2.0.0
@@ -59,7 +45,7 @@ function Add-Update([string] $component, [string] $current, [version] $currentVe
     $newestMajor = $newer | Where-Object { $_.Version.Major -gt $currentVersion.Major } | Select-Object -Last 1
     foreach ($release in @($sameMajor, $newestMajor) | Where-Object { $_ }) {
         $published = if ($release.Published -is [scriptblock]) { & $release.Published } else { $release.Published }
-        $updates.Add((New-Update $component $current $release.Name $currentVersion $release.Version $published))
+        $updates.Add((New-Update $component $current $release.Name $currentVersion $release.Version $published @age))
     }
 }
 
@@ -94,15 +80,15 @@ $runtime = [regex]::Match($dockerfile, 'dotnet/aspnet:(\d+\.\d+\.\d+)').Groups[1
 $channel = ([version] $runtime).ToString(2)
 $release = Invoke-RestMethod "https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/$channel/releases.json"
 if ([version] $release.'latest-sdk' -gt [version] $sdk) {
-    $updates.Add((New-Update 'Image dotnet/sdk' $sdk $release.'latest-sdk' $sdk $release.'latest-sdk' $release.'latest-release-date'))
+    $updates.Add((New-Update 'Image dotnet/sdk' $sdk $release.'latest-sdk' $sdk $release.'latest-sdk' $release.'latest-release-date' @age))
 }
 if ([version] $release.'latest-release' -gt [version] $runtime) {
-    $updates.Add((New-Update 'Image dotnet/aspnet' $runtime $release.'latest-release' $runtime $release.'latest-release' $release.'latest-release-date'))
+    $updates.Add((New-Update 'Image dotnet/aspnet' $runtime $release.'latest-release' $runtime $release.'latest-release' $release.'latest-release-date' @age))
 }
 (Invoke-RestMethod 'https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/releases-index.json').'releases-index' |
     Where-Object { [version] $_.'channel-version' -gt [version] $channel -and $_.'release-type' -eq 'lts' -and $_.'support-phase' -ne 'preview' } |
     ForEach-Object {
-        $updates.Add((New-Update ".NET $($_.'channel-version') (LTS)" $runtime $_.'latest-release' $runtime $_.'latest-release' $_.'latest-release-date'))
+        $updates.Add((New-Update ".NET $($_.'channel-version') (LTS)" $runtime $_.'latest-release' $runtime $_.'latest-release' $_.'latest-release-date' @age))
     }
 
 # PostgreSQL image: same Alpine flavour, newest patch of the current major and newest major.
@@ -117,12 +103,12 @@ $pgTags |
     Group-Object { $_.Version.Major -eq $pgVersion.Major } |
     ForEach-Object {
         $best = $_.Group | Sort-Object Version, Alpine -Descending | Select-Object -First 1
-        $updates.Add((New-Update 'Image postgres' $pgTag $best.Name $pgVersion $best.Version $best.Updated))
+        $updates.Add((New-Update 'Image postgres' $pgTag $best.Name $pgVersion $best.Version $best.Updated @age))
     }
 $pgAlpine = [version] ($pgTag -replace '^.*-alpine', '')
 $newerAlpine = $pgTags | Where-Object { $_.Version -eq $pgVersion -and $_.Alpine -gt $pgAlpine } | Sort-Object Alpine -Descending | Select-Object -First 1
 if ($newerAlpine) {
-    $updates.Add((New-Update 'Image postgres (Alpine)' $pgTag $newerAlpine.Name $pgAlpine $newerAlpine.Alpine $newerAlpine.Updated))
+    $updates.Add((New-Update 'Image postgres (Alpine)' $pgTag $newerAlpine.Name $pgAlpine $newerAlpine.Alpine $newerAlpine.Updated @age))
 }
 
 # GitHub Actions: each action is pinned to the commit of an exact release of its repository, named in a
