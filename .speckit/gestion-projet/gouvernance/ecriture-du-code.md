@@ -8,7 +8,7 @@ applies_to:
   - 'scripts/**'
   - '.github/**'
   - 'docker/**'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T18:00:49Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T19:30:00Z }
 ---
 
 # Écriture du code
@@ -22,6 +22,7 @@ Ces règles précisent, pour l'écriture de tout code (code de l'application, te
 - **Le journal, aussi important que l'application** (exigence de l'utilisateur) : en cas de problème en production, on doit **toujours** pouvoir analyser le problème. L'information qu'apporte le journal peut être incomplète, parce qu'on n'a pas forcément pensé à tout au moment de l'implémentation, mais elle n'est **jamais absente** : aucune situation ne laisse sans aucune information. Une erreur levée sans message, ou au message vide, en est un défaut au même titre qu'un défaut de l'application, et les tests le vérifient comme tout comportement ([Journalisation](../../choix-implementation/socle/transverse/journalisation.md)) ; un mutant qui vide un message d'erreur est donc un test qui manque, jamais un mutant sans effet ([Contrôle qualité hebdomadaire](../depot/controle-qualite-hebdomadaire.md)).
 - **Le code de l'application est écrit avant tout pour l'application** : sa conception suit le besoin et la documentation officielle des outils, et les tests ne dictent jamais comment il est écrit. Il peut être légèrement aménagé pour aider les tests (ex. une horloge remplaçable), sans que sa conception en dépende ; un test qui ne sait pas exercer la forme juste du code s'adapte à elle, par l'outil employé selon sa documentation ou par une doublure dans les tests (ex. un envoi de fichiers détaché du choix qui le lance, parce que l'outil de test bloquait sur un traitement attendu, interdit, #369) (exigence de l'utilisateur).
 - **Son propre code d'abord** : face à un comportement anormal ou instable (test instable, lenteur, délai dépassé), l'agent relit d'abord son propre code, et l'usage qu'il fait des outils au regard de leur documentation, avant de mettre en cause un outil largement adopté, son moteur ou l'environnement.
+- **Problème propre aux sessions cloud, corrigé pour elles seules** (exigence de l'utilisateur) : un problème qui n'existe que dans les sessions cloud (ex. le refus de l'API GraphQL de GitHub par leur proxy) se corrige pour les sessions cloud seulement ; ce qui fonctionne sur le poste n'est pas modifié. Les scripts, skills et outils gardent leurs commandes du poste, et reçoivent, là où elles figurent, leur variante pour le cloud, retenue sur `CLAUDE_CODE_REMOTE=true` (ex. skills `codex-review-loop`, `sonarcloud-pr-analysis` et `chantiers-paralleles`).
 - Le code doit suivre les **best practices communément admises** pour chaque technologie utilisée (conventions de nommage, patterns architecturaux, sécurité, performance, etc.). Ces best practices sont à vérifier via les sources officielles ([Règles de travail de l'agent](regles-de-travail-de-l-agent.md)).
 
 ## Tests
