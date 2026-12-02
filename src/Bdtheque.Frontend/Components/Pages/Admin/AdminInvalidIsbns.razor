@@ -12,6 +12,7 @@
 @inject DisplayFormatter Format
 @inject IsbnFormatter Isbns
 @inject AudienceRecorder Recorder
+@inject ListMemory Memory
 @inject NavigationManager Navigation
 
 @* The editions whose ISBN has an inconsistent check digit (visuel/listes/liste-par-liste.md,
@@ -100,7 +101,7 @@
                     <div class="isbn-row" role="row" data-accepted="@(row.IsAccepted ? "true" : null)">
                         <span class="isbn-cover" role="cell"><Cover VisualId="row.Cover?.VisualId" /></span>
                         <span class="isbn-main" role="cell">
-                            <RowEntry Detail="@AlbumLabel(row.Album)"><LabelText Text="@label" /></RowEntry>
+                            <RowEntry Saved="@(row.Edition.Id == _query.Saved)" Detail="@AlbumLabel(row.Album)"><LabelText Text="@label" /></RowEntry>
                         </span>
                         <span class="isbn-meta">
                             @if (states)
@@ -148,13 +149,13 @@
                             }
                             else
                             {
-                                <Button Href="@AppPaths.AdminEditEdition(row.Album.Id, row.Edition.Id)" Icon="IconName.Edit" Label="@edit"
+                                <Button Href="@AppPaths.AdminEditEditionFromInvalidIsbns(row.Album.Id, row.Edition.Id)" Icon="IconName.Edit" Label="@edit"
                                         IconOnlyOnSmartphone="true" aria-label="@($"{edit} : {Citation.Of(label)}")" />
                             }
                             <ActionsMenu Id="@($"isbn-actions-{row.Edition.Id:N}")" Label="@L["More", Citation.Of(label)]">
                                 @if (row.CorrectedIsbn is not null)
                                 {
-                                    <MenuItem Href="@AppPaths.AdminEditEdition(row.Album.Id, row.Edition.Id)" Icon="IconName.Edit" Label="@edit" />
+                                    <MenuItem Href="@AppPaths.AdminEditEditionFromInvalidIsbns(row.Album.Id, row.Edition.Id)" Icon="IconName.Edit" Label="@edit" />
                                 }
                                 <MenuItem Type="submit" Icon="IconName.Check" Label="@L[row.IsAccepted ? "Revoke" : "Accept"]"
                                           form="@FormId(row.IsAccepted ? Revocation : Acceptance)" name="@TargetName" value="@Target(row)" />
@@ -226,6 +227,14 @@
         _query = InvalidIsbnListQuery.Parse(new Uri(Navigation.Uri).Query);
         try
         {
+            // Back from the saving of one of its editions, the list is placed on it (visuel/listes/principes-communs.md, fiche
+            // enregistrée), unless narrowed, as it is by default, presenting the errors to correct.
+            if (await SavedRecordPlacement.PlaceAsync(Api, _query) is { } placed)
+            {
+                Navigation.NavigateTo(placed);
+                return;
+            }
+
             // The number of errors to correct, that of the home page of the administration.
             _checks = await Api.GetAsync<AdminChecks>("/admin/checks");
             _settings = await Api.GetAsync<ApplicationSettings>("/catalog/settings");
@@ -244,6 +253,10 @@
             _list = null;
             return;
         }
+
+        // The list as it presents itself, which the entry form of an edition opened from it leads back to
+        // (visuel/saisie-edition/contenu.md, #715).
+        Memory.Keep(_query);
 
         if (HttpContext is { } context && HttpMethods.IsGet(context.Request.Method) && _query.Action is { } action)
             await Recorder.RecordActionAsync(action.Function, action.Parameters, context.RequestAborted);

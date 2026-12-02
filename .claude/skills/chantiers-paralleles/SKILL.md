@@ -301,6 +301,23 @@ brief (`prompt`, and `background` for the rest) holds:
   tickets submitted to the orchestrator, exchanges, watches), never a copy
   of it.
 
+**FORBIDDEN in a brief** (« INTERDIT dans un brief » of the concept) — never,
+not in its text, not in its title, not in the session's title:
+
+- a **solution**, a method or a lead (e.g. « API REST au lieu de GraphQL »);
+- the **scope** of what the session changes: files, lines or passages to
+  handle, even « to check and complete », or code and scripts cited as a
+  model;
+- a **decision that belongs to the session** on its chantier or its ticket
+  (e.g. removing a point of the ticket at the merge);
+- a list of concepts, a rule of the `.speckit/` copied, or any other
+  instruction on how to carry out the chantier.
+
+The ticket says what is asked; how to answer it is the session's alone. The
+same holds for anything the orchestrator says of a chantier: never describe
+it by a solution in messages to the other sessions, never present its brief
+to the user as instructions given to the session.
+
 Tell the user, in one line per chantier, which ticket started and why it was
 chosen before the others; the whole selection was presented at step 2.4.
 
@@ -312,6 +329,22 @@ chosen before the others; the whole selection was presented at step 2.4.
   It sends them no instruction of its own on how to do their work, not even
   after an incident: never a copy of a rule of the `.speckit/`, nor a list of
   concepts to read.
+- **Responsible, make sure nothing is forgotten** (« Responsable, il veille
+  à ce que rien ne soit oublié » of the concept): for what the orchestrator
+  is responsible for without doing it itself (a session's consumption
+  report, the cleanup of a finished chantier, tickets submitted), as soon as
+  it notes something missing, it asks the session for it **in the same
+  turn**, then checks it is done — never just noting the absence and
+  waiting.
+- **State of GitHub, watched by the orchestrator alone** (« État de GitHub,
+  surveillé par l'orchestrateur seul » of the concept): on a difficulty of
+  GitHub (`https://www.githubstatus.com/api/v2/summary.json`), the
+  orchestrator tells the sessions, watches the state itself, and tells them
+  when it is restored; a session told so does not watch it itself. The
+  difficulty may come from a session: when a session reports a problem of
+  GitHub, the orchestrator checks the state of GitHub, tells the other
+  sessions, watches it, and tells all of them when it is restored; the
+  session that reported does not watch it itself.
 - **A message may be read very late, or lost** (« Messages lus tard, voire
   perdus » of the concept): a successful `SendMessage` only says it reached
   the session, not that it was read; silence is neither a reply nor an
@@ -361,6 +394,20 @@ chosen before the others; the whole selection was presented at step 2.4.
   git branch --list <branch>              # empty: local branch deleted
   git worktree list                       # the session's worktree, until archived
   ```
+
+  **Before archiving, make sure the session sent up its consumption report**
+  (« Relevé de consommation remonté avant l'archivage » of the concept): its
+  end note gives the report id; check that a successful run of the workflow
+  that keeps it followed:
+
+  ```bash
+  gh api 'repos/Tetram76/bdtheque-claude/actions/workflows/consumption-report.yml/runs?per_page=20' --jq '.workflow_runs[] | "\(.created_at) \(.status) \(.conclusion)"'
+  ```
+
+  If not, ask the session for it **in the same turn**, never just noting
+  its absence and waiting, and archive only once it is sent up; a
+  session that cannot publish it any more is reported to the user, with the
+  cause, before archiving. An archived session publishes nothing more.
 
   Then archive the session (`archive_session`, reason « PR #<pr> merged »),
   unless the app already did. Archiving does not always remove its worktree,

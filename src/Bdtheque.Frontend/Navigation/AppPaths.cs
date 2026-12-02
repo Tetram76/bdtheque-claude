@@ -211,6 +211,24 @@ public static class AppPaths
     /// <summary>The value of <see cref="FromParameter"/> for the list of the purchase intents.</summary>
     public const string FromPurchaseIntents = "acquisition-intents";
 
+    /// <summary>The value of <see cref="FromParameter"/> for the list of the editions.</summary>
+    public const string FromEditions = "editions";
+
+    /// <summary>The value of <see cref="FromParameter"/> for the list of the ISBN to check.</summary>
+    public const string FromInvalidIsbns = "invalid-isbns";
+
+    /// <summary>
+    /// The entry form of an edition opened from the list of the editions, which it leads back to once saved or cancelled
+    /// (visuel/saisie-edition/contenu.md, decision of the user, #715).
+    /// </summary>
+    public static string AdminEditEditionFromEditions(Guid albumId, Guid id) => $"{AdminEditEdition(albumId, id)}?{FromParameter}={FromEditions}";
+
+    /// <summary>
+    /// The entry form of an edition, owned or targeted by a purchase intent, opened from the list of the ISBN to check, which it
+    /// leads back to once saved or cancelled (visuel/saisie-edition/contenu.md, decision of the user, #715).
+    /// </summary>
+    public static string AdminEditEditionFromInvalidIsbns(Guid albumId, Guid id) => $"{AdminEditEdition(albumId, id)}?{FromParameter}={FromInvalidIsbns}";
+
     /// <summary>
     /// The value of <see cref="FromParameter"/> for a record of the consultation, the one of what the form enters (the album of
     /// an edition or of a purchase intent): its link to its entry form opens it, and the form leads back to it once saved or

@@ -19,7 +19,9 @@ public sealed class AdminAlbumEditionsTests(ApplicationHost application) : Brows
     private readonly string _marker = Guid.NewGuid().ToString("N")[..8];
 
     [Theory, InEachTheme]
-    public async Task ListOfTheAlbums_LeadsToThePage_WhoseFilDAraneLeadsToTheListOfTheIntents(string theme)
+    // Under its album, which the fil d'Ariane names without leading anywhere, then back to the list of the albums
+    // (visuel/editions-album/contenu.md, #616).
+    public async Task ListOfTheAlbums_LeadsToThePage_WhoseFilDArianeNamesTheAlbumAndLeadsToTheListOfTheAlbums(string theme)
     {
         await CreateAlbumAsync($"Le Château des étoiles {_marker}");
         var page = await OpenAsync(theme, $"{AppPaths.AdminAlbums}?q={_marker}");
@@ -28,8 +30,11 @@ public sealed class AdminAlbumEditionsTests(ApplicationHost application) : Brows
 
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Éditions et intentions d'acquisition");
         await Assertions.Expect(page.Locator(".album-editions-subject")).ToHaveTextAsync($"Le Château des étoiles {_marker}");
-        await page.GetByRole(AriaRole.Navigation, new() { Name = "Fil d'Ariane" }).GetByRole(AriaRole.Link, new() { Name = "Intentions d'acquisition" }).ClickAsync();
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminPurchaseIntents));
+        var breadcrumb = page.GetByRole(AriaRole.Navigation, new() { Name = "Fil d'Ariane" });
+        await Assertions.Expect(breadcrumb).ToContainTextAsync($"Le Château des étoiles {_marker}");
+        await Assertions.Expect(breadcrumb.GetByRole(AriaRole.Link, new() { Name = $"Le Château des étoiles {_marker}" })).ToHaveCountAsync(0);
+        await breadcrumb.GetByRole(AriaRole.Link, new() { Name = "Albums" }).ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.OfPath(AppPaths.AdminAlbums));
     }
 
     [Theory, InEachTheme]

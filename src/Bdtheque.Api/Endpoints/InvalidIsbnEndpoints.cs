@@ -1,3 +1,4 @@
+using System.Data;
 using Bdtheque.Contracts.Admin;
 using Bdtheque.Contracts.Catalog;
 using Bdtheque.Domain.Common;
@@ -19,6 +20,7 @@ internal static class InvalidIsbnEndpoints
     public static void MapInvalidIsbns(this RouteGroupBuilder admin)
     {
         admin.MapGet("/editions/invalid-isbns", ListAsync);
+        admin.MapGet("/editions/invalid-isbns/{id:guid}/list-position", GetListPositionAsync);
 
         // `rootId`, as for every write on an edition: the album, root of its aggregate.
         var edition = admin.MapGroup("/albums/{rootId:guid}/editions/{id:guid}");
@@ -79,6 +81,27 @@ internal static class InvalidIsbnEndpoints
             new Page<InvalidIsbnListItem>(items, rows.Number, rows.Size, rows.TotalCount),
             await filters.NameAsync(context, cancellationToken),
             errors.Count(e => e.IsAccepted));
+    }
+
+    /// <summary>
+    /// Where an edition stands in the list of the ISBN to check without search nor filter, every error presented, the list a
+    /// saving of the edition opened from it leads back to (visuel/listes/principes-communs.md, fiche enregistrée): an edition
+    /// whose ISBN no longer has an inconsistent check digit is not found there. The check digit being verified in memory, the
+    /// identifiers of the list are filtered in memory, in its order, in a single snapshot with the entry of the edition.
+    /// </summary>
+    private static async Task<ListPosition> GetListPositionAsync(
+        Guid id, BdthequeDbContext context, CancellationToken cancellationToken, bool underEntry = false, int pageSize = Paging.DefaultSize)
+    {
+        await using var snapshot = await context.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken);
+        var entry = await context.Editions.Where(e => e.Id == id).Select(CatalogExpressions.EntryOfAlbum((Edition e) => e.Album))
+                        .SingleOrDefaultAsync(cancellationToken)
+                    ?? throw new EntityNotFoundException(typeof(Edition), id);
+        var listed = await EditionEndpoints.InListOrder(
+                context.Editions.AsNoTracking().Where(e => e.Isbn != null).WhereAlbumEntry(e => e.Album, underEntry ? entry : null))
+            .Select(e => new { e.Id, e.Isbn })
+            .ToListAsync(cancellationToken);
+        var ordered = listed.Where(e => !IsbnChecksumValidator.IsValid(e.Isbn)).Select(e => e.Id).ToList();
+        return ListPositions.Locate<Edition>(ordered, id, pageSize, entry);
     }
 
     private sealed record IsbnError(Guid Id, bool IsAccepted);

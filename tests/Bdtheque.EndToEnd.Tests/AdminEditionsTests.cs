@@ -36,6 +36,26 @@ public sealed class AdminEditionsTests(ApplicationHost application) : BrowserTes
     }
 
     [Theory, InEachTheme]
+    // Back where its entry form was opened, the list keeping its criteria, the edition saved signalled
+    // (visuel/saisie-edition/contenu.md, decision of the user, #715).
+    public async Task Edition_ModifiedFromTheList_LeadsBackToIt_WithItsRowSignalled(string theme)
+    {
+        var publisher = await CreatePublisherAsync($"Glénat {_marker}");
+        var album = await CreateAlbumAsync($"Les Lunes de Saturne {_marker}");
+        await CreateEditionAsync(album, publisher, null);
+        var page = await OpenAsync(theme, $"{AppPaths.AdminEditions}?albumId={album.Id}");
+
+        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier « Glénat {_marker}" }).ClickAsync();
+        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+        await page.GetByLabel("Année d'édition").FillAsync("2004");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminEditions, criteria: $"albumId={album.Id}"));
+        var row = page.Locator("[role='row']").Filter(new() { Has = page.Locator(".saved-mark") });
+        await Assertions.Expect(row).ToContainTextAsync($"Glénat {_marker} [2004]");
+    }
+
+    [Theory, InEachTheme]
     public async Task Search_OnTheIsbnTypedWithoutItsHyphens_NarrowsTheList(string theme)
     {
         var digits = Random.Shared.NextInt64(1_000_000_000, 10_000_000_000).ToString(CultureInfo.InvariantCulture);

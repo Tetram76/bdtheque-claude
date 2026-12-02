@@ -5,51 +5,21 @@ namespace Bdtheque.Frontend.Lists;
 
 /// <summary>
 /// The criteria of a list of the administration (visuel/listes/listes-de-l-administration.md, after the model of the list of
-/// the albums): those of every list (<see cref="ListQuery"/>), and the dialogs of a row its address opens, the deletion and the
-/// merge of a record, or the entry of a record in the list itself.
+/// the albums): those of every list an entry form leads back to (<see cref="SavedRecordListQuery"/>), and the dialogs of a row
+/// its address opens, the deletion and the merge of a record, or the entry of a record in the list itself.
 /// </summary>
 /// <param name="Delete">The record whose deletion dialog is open.</param>
 /// <param name="Merge">The record whose merge dialog is open.</param>
 /// <param name="MergeText">The search of the other record, in the merge dialog.</param>
 public abstract record AdminListQuery(string? Text, string? Entry, int Page, bool FiltersOpen, Guid? Delete, Guid? Merge, string? MergeText)
-    : ListQuery(Text, Entry, Page, FiltersOpen)
+    : SavedRecordListQuery(Text, Entry, Page, FiltersOpen)
 {
     internal const string DeleteName = "delete";
     internal const string MergeName = "merge";
     internal const string MergeTextName = "mergeQ";
-    internal const string SavedName = "saved";
-
-    /// <summary>
-    /// The record just saved, whose saving led back to the list (visuel/listes/principes-communs.md, fiche enregistrée): the
-    /// list is placed on it, unless narrowed, and signals its row. Only the return after the saving carries it
-    /// (<see cref="SavedHref(Guid)"/>): no link of the list does, so that the signal goes with the first step taken from it.
-    /// </summary>
-    public Guid? Saved { get; init; }
 
     /// <summary>The functions the audience measurement follows for the actions of the list.</summary>
     protected abstract ListFunctions Functions { get; }
-
-    protected sealed override bool IsReturnAfterSaving => Saved is not null;
-
-    /// <summary>The address of the list with these criteria, back from the saving of <paramref name="saved"/>.</summary>
-    public string SavedHref(Guid saved) => WithSaved(Href(), saved);
-
-    /// <summary>
-    /// The address of a list, <paramref name="listHref"/> as the user left it (<see cref="ListMemory"/>), back from the saving
-    /// of <paramref name="saved"/>: where an entry form saved on a page of its own leads.
-    /// </summary>
-    public static string WithSaved(string listHref, Guid saved) =>
-        $"{listHref}{(listHref.Contains('?', StringComparison.Ordinal) ? '&' : '?')}{SavedName}={saved}";
-
-    /// <summary>
-    /// Where the record <paramref name="saved"/> stands in the list without search nor filter, in the API: under its own entry
-    /// for a list browsed by initial, in the whole list otherwise, in pages of the size of the list.
-    /// </summary>
-    public string ListPositionApiPath(Guid saved) =>
-        $"{ApiRoute}/{saved}/list-position?underEntry={(Entry is not null ? "true" : "false")}&pageSize={PageSize.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
-
-    /// <summary>The list at <paramref name="entry"/> of the navigation and at <paramref name="page"/>, its other criteria kept.</summary>
-    public AdminListQuery At(string? entry, int page) => this with { Entry = entry, Page = page };
 
     protected sealed override ListCriteriaFunctions CriteriaFunctions => new(Functions.Search, Functions.Filter, Functions.Initial, Functions.Page);
 
@@ -116,15 +86,13 @@ public abstract record AdminListQuery(string? Text, string? Entry, int Page, boo
 
     /// <inheritdoc cref="ListQuery.Address"/>
     /// <remarks>The dialogs of a row, besides the criteria of every list.</remarks>
-    protected new sealed class Address(string query) : ListQuery.Address(query)
+    protected new sealed class Address(string query) : SavedRecordListQuery.Address(query)
     {
         public Guid? Delete => Id(DeleteName);
 
         public Guid? Merge => Id(MergeName);
 
         public string? MergeText => Text(MergeTextName);
-
-        public Guid? Saved => Id(SavedName);
     }
 }
 

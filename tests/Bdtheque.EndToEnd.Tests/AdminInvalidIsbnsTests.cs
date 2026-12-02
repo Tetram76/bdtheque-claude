@@ -65,6 +65,25 @@ public sealed class AdminInvalidIsbnsTests(ApplicationHost application) : Browse
     }
 
     [Theory, InEachTheme]
+    // Back where its entry form was opened, the list keeping its criteria, the edition saved signalled: whoever goes through the
+    // ISBN to check stays on the list, on the next error (visuel/saisie-edition/contenu.md, decision of the user, #715).
+    public async Task Edition_ModifiedFromTheList_LeadsBackToIt_WithItsRowSignalled(string theme)
+    {
+        var publisher = await CreatePublisherAsync($"Delcourt {_marker}");
+        var edition = await CreateEditionAsync(await CreateAlbumAsync($"De cape et de crocs {_marker}"), publisher, "978-2-7560-1234-0");
+        var page = await OpenAsync(theme, $"{AppPaths.AdminInvalidIsbns}?publisherId={publisher.Id}");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « Delcourt {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Modifier l'édition" }).ClickAsync();
+        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+        await page.GetByLabel("Année d'édition").FillAsync("2004");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminInvalidIsbns, edition, $"publisherId={publisher.Id}"));
+        await Assertions.Expect(Rows(page).Filter(new() { Has = page.Locator(".saved-mark") })).ToContainTextAsync($"Delcourt {_marker} [2004]");
+    }
+
+    [Theory, InEachTheme]
     public async Task Accept_TakesTheErrorOutOfTheList_TheStateShowsIt_AndItIsAcceptedNoMore(string theme)
     {
         var publisher = await CreatePublisherAsync($"Delcourt {_marker}");
@@ -120,7 +139,7 @@ public sealed class AdminInvalidIsbnsTests(ApplicationHost application) : Browse
         await Assertions.Expect(Rows(page).Locator(".isbn-acquisition")).ToHaveTextAsync(["Intention"]);
         await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier l'intention : « Dupuis {_marker}" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminEditEdition(album.Id, edition)));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminEditEditionFromInvalidIsbns(album.Id, edition)));
     }
 
     [Theory]

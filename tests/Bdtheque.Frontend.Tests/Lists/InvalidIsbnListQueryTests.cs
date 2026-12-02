@@ -41,6 +41,21 @@ public sealed class InvalidIsbnListQueryTests
         Assert.Equal("admin.invalid-isbns.search", InvalidIsbnListQuery.Parse("q=978").Action!.Value.Function.Key);
     }
 
+    // The edition just saved, whose entry form opened from the list leads back to it (visuel/listes/principes-communs.md, fiche
+    // enregistrée, #715): read from the address, never written in the links of the list, and no action of the list.
+    [Fact]
+    public void Saved_ReadFromTheAddress_NeitherInTheLinksNorAnAction()
+    {
+        var edition = Guid.Parse("01900000-0000-7000-8000-000000000001");
+
+        var query = InvalidIsbnListQuery.Parse($"state=All&saved={edition}");
+
+        Assert.Equal(edition, query.Saved);
+        Assert.Equal($"{AppPaths.AdminInvalidIsbns}?state=All", query.Href());
+        Assert.Null(query.Action);
+        Assert.Equal($"/admin/editions/invalid-isbns/{edition}/list-position?underEntry=false&pageSize=50", query.ListPositionApiPath(edition));
+    }
+
     [Fact]
     public void ApiPath_AsksThePageOfTheListOfTheIsbnToCheck()
     {

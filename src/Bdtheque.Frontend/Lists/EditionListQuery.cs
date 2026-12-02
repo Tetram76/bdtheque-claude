@@ -57,6 +57,6 @@ public sealed record EditionListQuery(
             address.FiltersOpen,
             address.Delete,
             address.Merge,
-            address.MergeText);
+            address.MergeText) { Saved = address.Saved };
     }
 }

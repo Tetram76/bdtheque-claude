@@ -119,12 +119,12 @@ public sealed class AdminEditionsTests : BunitContext, IDisposable
         var id = Glenat.Edition.Id;
 
         // « Modifier » alone opens the record: the entry of the row is no link (visuel/liste-albums/contenu.md, Actions d'une ligne).
-        Assert.Equal(["Modifier « Glénat [2004] - ISBN 978-2-7234-4567-1 »"], row.QuerySelectorAll($"a[href='{AppPaths.AdminEditEdition(Lunes.Id, id)}']").Select(link => Normalized(link.GetAttribute("aria-label")!)));
+        Assert.Equal(["Modifier « Glénat [2004] - ISBN 978-2-7234-4567-1 »"], row.QuerySelectorAll($"a[href='{AppPaths.AdminEditEditionFromEditions(Lunes.Id, id)}']").Select(link => Normalized(link.GetAttribute("aria-label")!)));
         // « Modifier », then the editions and purchase intents of its album, as a row of the list of the albums
         // (visuel/listes/principes-communs.md, Actions): an edition is entered from its album.
         Assert.Equal(
             [
-                ("Modifier « Glénat [2004] - ISBN 978-2-7234-4567-1 »", AppPaths.AdminEditEdition(Lunes.Id, id)),
+                ("Modifier « Glénat [2004] - ISBN 978-2-7234-4567-1 »", AppPaths.AdminEditEditionFromEditions(Lunes.Id, id)),
                 ("Éditions et intentions d'acquisition de « ...Et après (Les Lunes de Saturne - T. 1) »", AppPaths.AdminAlbumEditions(Lunes.Id)),
             ],
             row.QuerySelectorAll(".edition-actions > a.button").Select(button => (Normalized(button.GetAttribute("aria-label")!), button.GetAttribute("href"))));
@@ -347,6 +347,29 @@ public sealed class AdminEditionsTests : BunitContext, IDisposable
         Open("q=978&entry=B", recorded: true);
 
         Assert.Equal(["admin.editions.initial", "admin.editions"], _audience.Functions);
+    }
+
+    // Back from the saving of an edition opened from the list (visuel/listes/principes-communs.md, fiche enregistrée, #715):
+    // browsed by initial, the list stays so, under the entry of the album of the edition, on the page that shows it.
+    [Fact]
+    public void Saved_InAListBrowsedByInitial_LeadsUnderTheEntryOfItsAlbum_OnItsPage()
+    {
+        _api.Answers[$"/admin/editions/{Glenat.Edition.Id}/list-position"] = new ListPosition("E", 2);
+
+        Open($"entry=T&saved={Glenat.Edition.Id}");
+
+        Assert.EndsWith($"{AppPaths.AdminEditions}?entry=E&page=2&saved={Glenat.Edition.Id}", Services.GetRequiredService<NavigationManager>().Uri);
+        Assert.Contains($"/admin/editions/{Glenat.Edition.Id}/list-position?underEntry=true&pageSize=50", _api.Requested);
+    }
+
+    [Fact]
+    public void Saved_InANarrowedList_SignalsTheRowShown_AndItAlone()
+    {
+        var page = Open($"q=978&saved={Glenat.Edition.Id}");
+
+        Assert.DoesNotContain(_api.Requested, path => path.Contains("list-position", StringComparison.Ordinal));
+        Assert.Contains("Glénat", Text(Assert.Single(page.FindAll(".saved-mark")).Closest("[role='row']")!));
+        Assert.DoesNotContain(page.FindAll("a[href]"), link => link.GetAttribute("href")!.Contains("saved=", StringComparison.Ordinal));
     }
 
     private IRenderedComponent<AdminEditions> Open(string criteria, bool recorded = false)

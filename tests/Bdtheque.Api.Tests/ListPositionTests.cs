@@ -20,6 +20,9 @@ namespace Bdtheque.Api.Tests;
 public sealed class ListPositionTests(ApiWebApplicationFactory factory) : IClassFixture<ApiWebApplicationFactory>
 {
     private const int PageSize = 2;
+    // The same ISBN, its check digit consistent or not (fonctionnel/regles-metier/validation-de-l-isbn.md).
+    private const string ConsistentIsbn = "9782203001206";
+    private const string InconsistentIsbn = "9782203001207";
     private static readonly SeriesEditionTemplate NoTemplate = new(null, null, null, null, null, null, null, null, null);
 
     private readonly HttpClient _client = factory.CreateApiClient();
@@ -112,6 +115,56 @@ public sealed class ListPositionTests(ApiWebApplicationFactory factory) : IClass
     }
 
     [Fact]
+    public async Task Edition_IsOnThePageOfItsList_UnderTheEntryOfItsAlbum()
+    {
+        var album = await CreateAlbumAsync($"Xylophage {_marker}", null);
+        var publisher = await CreatePublisherAsync();
+        await CreateOwnedEditionAsync(album.Id, publisher.Id, null, 2001);
+        await CreateOwnedEditionAsync(album.Id, publisher.Id, null, 2002);
+        var edition = await CreateOwnedEditionAsync(album.Id, publisher.Id, null, 2003);
+
+        await AssertPlacedAsync("editions", edition.Id, "X", async query =>
+            (await GetAsync<EditionAdminList>($"/admin/editions?{query}")).Editions.Items.Select(row => row.Edition.Id));
+    }
+
+    [Fact]
+    public async Task Edition_TargetedByAnIntent_IsNotFoundInTheListOfTheEditions()
+    {
+        // The list of the editions presents those of the collection only, an edition targeted being one of the intents.
+        var album = await CreateAlbumAsync($"Yole {_marker}", null);
+        var targeted = await CreateIntendedEditionAsync(album.Id, (await CreatePublisherAsync()).Id, null);
+
+        var response = await _client.GetAsync($"/admin/editions/{targeted}/list-position");
+
+        await ProblemAssert.IsProblemAsync(response, HttpStatusCode.NotFound, ProblemTypes.Functional);
+    }
+
+    [Fact]
+    public async Task EditionWithAnInconsistentIsbn_IsOnThePageOfTheListOfTheIsbnToCheck_EveryErrorPresented()
+    {
+        var album = await CreateAlbumAsync($"Wapiti {_marker}", null);
+        var publisher = await CreatePublisherAsync();
+        await CreateOwnedEditionAsync(album.Id, publisher.Id, InconsistentIsbn, 2001);
+        // An edition targeted by an intent is one of the errors of the list as well as an owned one.
+        await CreateIntendedEditionAsync(album.Id, publisher.Id, InconsistentIsbn);
+        var edition = await CreateOwnedEditionAsync(album.Id, publisher.Id, InconsistentIsbn, 2003);
+
+        await AssertPlacedAsync("editions/invalid-isbns", edition.Id, "W", async query =>
+            (await GetAsync<InvalidIsbnList>($"/admin/editions/invalid-isbns?state=All&{query}")).Editions.Items.Select(row => row.Edition.Id));
+    }
+
+    [Fact]
+    public async Task EditionWithAConsistentIsbn_IsNotFoundInTheListOfTheIsbnToCheck()
+    {
+        var album = await CreateAlbumAsync($"Wombat {_marker}", null);
+        var edition = await CreateOwnedEditionAsync(album.Id, (await CreatePublisherAsync()).Id, ConsistentIsbn, 2001);
+
+        var response = await _client.GetAsync($"/admin/editions/invalid-isbns/{edition.Id}/list-position");
+
+        await ProblemAssert.IsProblemAsync(response, HttpStatusCode.NotFound, ProblemTypes.Functional);
+    }
+
+    [Fact]
     public async Task Record_ThatNoLongerExists_IsNotFound()
     {
         var response = await _client.GetAsync($"/admin/genres/{Guid.NewGuid()}/list-position");
@@ -142,6 +195,29 @@ public sealed class ListPositionTests(ApiWebApplicationFactory factory) : IClass
     private Task<AlbumForm> CreateAlbumAsync(string? title, Guid? seriesId) =>
         PostAsync<AlbumForm>("/admin/albums", new AlbumContent(
             title, null, seriesId, AlbumType.Regular, false, null, null, null, null, null, null, null, null, [], [], []));
+
+    private Task<PublisherForm> CreatePublisherAsync() => PostAsync<PublisherForm>("/admin/publishers", new PublisherContent($"Casterman {Guid.NewGuid():N}", null, []));
+
+    private async Task<EditionForm> CreateOwnedEditionAsync(Guid albumId, Guid publisherId, string? isbn, int year) =>
+        await PostAsync<EditionForm>(
+            $"/admin/albums/{albumId}/editions",
+            new CreateEditionRequest(
+                new EditionContent(publisherId, null, year, isbn, null, null, null, null, null, null, false, true, null,
+                    AcquisitionMode.Purchase, false, null, null, null, false, null, null, null, null),
+                await GetAlbumVersionAsync(albumId)));
+
+    // The identifier of the edition the new intent targets.
+    private async Task<Guid> CreateIntendedEditionAsync(Guid albumId, Guid publisherId, string? isbn)
+    {
+        var form = await PostAsync<PurchaseIntentsForm>(
+            $"/admin/albums/{albumId}/purchase-intents",
+            new CreatePurchaseIntentRequest(
+                new PurchaseIntentEditionContent(publisherId, null, null, isbn, null, null, null, null, null, null, true),
+                await GetAlbumVersionAsync(albumId)));
+        return Assert.Single(form.Intents).EditionId!.Value;
+    }
+
+    private async Task<uint> GetAlbumVersionAsync(Guid albumId) => (await GetAsync<AlbumForm>($"/admin/albums/{albumId}")).Version;
 
     private async Task<TForm> PostAsync<TForm>(string uri, object request)
     {

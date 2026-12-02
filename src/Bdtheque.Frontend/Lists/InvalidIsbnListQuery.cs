@@ -7,7 +7,8 @@ namespace Bdtheque.Frontend.Lists;
 /// <summary>
 /// The criteria of the list of the ISBN to check (visuel/listes/liste-par-liste.md), which its address carries: those of the list
 /// of the editions, its search on the ISBN, the navigation by initial of its albums and its cross filters, and the state of the
-/// errors it presents, those to correct by default. No dialog opens over it: its actions are written at once from their row.
+/// errors it presents, those to correct by default, and the edition just saved, whose entry form opened from it leads back to it
+/// (<see cref="SavedRecordListQuery"/>). No dialog opens over it: its actions are written at once from their row.
 /// </summary>
 /// <param name="State">The errors presented: <c>null</c> for those to correct, the default, which is no filter.</param>
 public sealed record InvalidIsbnListQuery(
@@ -19,7 +20,7 @@ public sealed record InvalidIsbnListQuery(
     Guid? PublisherId = null,
     Guid? PublisherCollectionId = null,
     int Page = 1,
-    bool FiltersOpen = false) : ListQuery(Text, Entry, Page, FiltersOpen)
+    bool FiltersOpen = false) : SavedRecordListQuery(Text, Entry, Page, FiltersOpen)
 {
     internal const string StateName = "state";
 
@@ -66,6 +67,6 @@ public sealed record InvalidIsbnListQuery(
             address.Id(EditionListQuery.PublisherName),
             address.Id(EditionListQuery.PublisherCollectionName),
             address.Page,
-            address.FiltersOpen);
+            address.FiltersOpen) { Saved = address.Saved };
     }
 }
