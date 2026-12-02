@@ -652,51 +652,7 @@ else
         _sentRecords = entry.Added();
         try
         {
-            // The record saved, which the page the form leads back to signals (visuel/listes/principes-communs.md, fiche
-            // enregistrée, #715): none for a purchase confirmed, which leaves no intent in the list.
-            Guid? saved = null;
-            if (Purpose is EditionPage.Confirmation)
-            {
-                await ConfirmAsync(entry);
-            }
-            else if (Purpose is EditionPage.Conversion)
-            {
-                // The conversion replaces the intent converted by a new one, on the new edition: the intent in the list of the
-                // intents, the edition it targets on the page of the editions of the album.
-                var before = await IntentIdsAsync(entry.AlbumId);
-                var converted = await Api.PostAsync<ConvertPurchaseIntentToEditionRequest, PurchaseIntentsForm>(
-                    $"/admin/albums/{entry.AlbumId}/purchase-intents/{IntentId}/to-edition",
-                    new ConvertPurchaseIntentToEditionRequest(entry.ToPurchaseIntentContent(), entry.AlbumVersion, entry.VisualEntries()));
-                await Recorder.RecordActionAsync(AudienceFunctions.AdminPurchaseIntentConverted, $"purchase-intent={IntentId}");
-                if (NewIntent(converted, before) is { } intent)
-                    saved = OpenedFromIntents ? intent.Id : intent.EditionId;
-            }
-            else if (entry.Id is { } id)
-            {
-                await Api.PutAsync<UpdateEditionRequest, EditionForm>(
-                    $"/admin/albums/{entry.AlbumId}/editions/{id}", new UpdateEditionRequest(entry.ToContent(), entry.AlbumVersion, entry.VisualEntries()));
-                await (entry.PurchaseIntentId is { } intent
-                    ? Recorder.RecordActionAsync(AudienceFunctions.AdminPurchaseIntentSaved, $"purchase-intent={intent}")
-                    : Recorder.RecordActionAsync(AudienceFunctions.AdminEditionSaved, $"edition={id}"));
-                saved = id;
-            }
-            else if (entry.IsPurchaseIntent)
-            {
-                var before = await IntentIdsAsync(entry.AlbumId);
-                var created = await Api.PostAsync<CreatePurchaseIntentRequest, PurchaseIntentsForm>(
-                    $"/admin/albums/{entry.AlbumId}/purchase-intents",
-                    new CreatePurchaseIntentRequest(entry.ToPurchaseIntentContent(), entry.AlbumVersion, entry.VisualEntries()));
-                await Recorder.RecordActionAsync(AudienceFunctions.AdminPurchaseIntentCreated, $"album={entry.AlbumId}");
-                saved = NewIntent(created, before)?.EditionId;
-            }
-            else
-            {
-                var created = await Api.PostAsync<CreateEditionRequest, EditionForm>(
-                    $"/admin/albums/{entry.AlbumId}/editions", new CreateEditionRequest(entry.ToContent(), entry.AlbumVersion, entry.VisualEntries()));
-                await Recorder.RecordActionAsync(AudienceFunctions.AdminEditionCreated, $"edition={created.Id}");
-                saved = created.Id;
-            }
-
+            var saved = await WriteAsync(entry);
             Navigation.NavigateTo(saved is { } record ? SavedReturnHref(record) : ReturnHref);
         }
         catch (ApiProblemException exception)
@@ -708,6 +664,56 @@ else
         {
             _saving = false;
         }
+    }
+
+    // Writes the entry as the page is for, and returns the record saved, which the page the form leads back to signals
+    // (visuel/listes/principes-communs.md, fiche enregistrée, #715): none for a purchase confirmed, which leaves no intent in the
+    // list.
+    private async Task<Guid?> WriteAsync(EditionEntry entry)
+    {
+        if (Purpose is EditionPage.Confirmation)
+        {
+            await ConfirmAsync(entry);
+            return null;
+        }
+        if (Purpose is EditionPage.Conversion)
+            return await ConvertAsync(entry);
+        if (entry.Id is { } id)
+        {
+            await Api.PutAsync<UpdateEditionRequest, EditionForm>(
+                $"/admin/albums/{entry.AlbumId}/editions/{id}", new UpdateEditionRequest(entry.ToContent(), entry.AlbumVersion, entry.VisualEntries()));
+            await (entry.PurchaseIntentId is { } intent
+                ? Recorder.RecordActionAsync(AudienceFunctions.AdminPurchaseIntentSaved, $"purchase-intent={intent}")
+                : Recorder.RecordActionAsync(AudienceFunctions.AdminEditionSaved, $"edition={id}"));
+            return id;
+        }
+        if (entry.IsPurchaseIntent)
+        {
+            var before = await IntentIdsAsync(entry.AlbumId);
+            var created = await Api.PostAsync<CreatePurchaseIntentRequest, PurchaseIntentsForm>(
+                $"/admin/albums/{entry.AlbumId}/purchase-intents",
+                new CreatePurchaseIntentRequest(entry.ToPurchaseIntentContent(), entry.AlbumVersion, entry.VisualEntries()));
+            await Recorder.RecordActionAsync(AudienceFunctions.AdminPurchaseIntentCreated, $"album={entry.AlbumId}");
+            return NewIntent(created, before)?.EditionId;
+        }
+        var edition = await Api.PostAsync<CreateEditionRequest, EditionForm>(
+            $"/admin/albums/{entry.AlbumId}/editions", new CreateEditionRequest(entry.ToContent(), entry.AlbumVersion, entry.VisualEntries()));
+        await Recorder.RecordActionAsync(AudienceFunctions.AdminEditionCreated, $"edition={edition.Id}");
+        return edition.Id;
+    }
+
+    // The conversion replaces the intent converted by a new one, on the new edition: the intent in the list of the intents, the
+    // edition it targets on the page of the editions of the album.
+    private async Task<Guid?> ConvertAsync(EditionEntry entry)
+    {
+        var before = await IntentIdsAsync(entry.AlbumId);
+        var converted = await Api.PostAsync<ConvertPurchaseIntentToEditionRequest, PurchaseIntentsForm>(
+            $"/admin/albums/{entry.AlbumId}/purchase-intents/{IntentId}/to-edition",
+            new ConvertPurchaseIntentToEditionRequest(entry.ToPurchaseIntentContent(), entry.AlbumVersion, entry.VisualEntries()));
+        await Recorder.RecordActionAsync(AudienceFunctions.AdminPurchaseIntentConverted, $"purchase-intent={IntentId}");
+        if (NewIntent(converted, before) is not { } intent)
+            return null;
+        return OpenedFromIntents ? intent.Id : intent.EditionId;
     }
 
     // The intents of the album, before a write that adds one, which the intents it returns then tell apart.
