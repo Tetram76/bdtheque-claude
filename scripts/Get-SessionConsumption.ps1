@@ -301,21 +301,26 @@ function Get-CallTokens($record) {
     (Get-Tokens ([long] (Get-Field $record 'bytes'))) + $images
 }
 
-$requestsAfter = 0
+# The requests that followed a call in its own context, by context: that of the session ('') and that of each subagent.
+$requestsAfter = @{}
 $calls = [Collections.Generic.List[object]]::new()
 for ($i = $records.Count - 1; $i -ge 0; $i--) {
     $record = $records[$i]
     # A request or a compaction of a subagent concerns its own context, never that of the session.
-    $ofSession = -not (Get-Field $record 'agentId')
+    # Interpolated, not cast: a field the record lacks gives no value, which [string] keeps as $null, no key.
+    $context = "$(Get-Field $record 'agentId')"
     switch ($record.event) {
-        { $_ -in 'PostToolBatch', 'UserPromptSubmit' } { if ($ofSession) { $requestsAfter++ } }
-        'SessionStart' { if ($ofSession -and (Get-Field $record 'source') -eq 'compact') { $requestsAfter = 0 } }
+        { $_ -in 'PostToolBatch', 'UserPromptSubmit' } { $requestsAfter[$context] = [long] $requestsAfter[$context] + 1 }
+        'SessionStart' { if ((Get-Field $record 'source') -eq 'compact') { $requestsAfter[$context] = 0 } }
         { $_ -in 'PostToolUse', 'PostToolUseFailure' } {
             $group, $category = Get-Category $record
             $tokens = [long] (Get-CallTokens $record)
-            $requests = if ($group -eq 'Sous-agents') { 0 } else { $requestsAfter }
+            $ofContext = [long] $requestsAfter[$context]
+            # The session reads again only what its own context holds; the share of the cost, whatever context held it.
+            $requests = if ($group -eq 'Sous-agents') { 0 } else { $ofContext }
             $calls.Insert(0, [pscustomobject]@{
                     Record = $record; Group = $group; Category = $category; Tokens = $tokens; Requests = $requests
+                    ContextRequests = $ofContext
                 })
         }
     }
@@ -404,7 +409,7 @@ foreach ($call in $calls) {
     if (-not $byFile.Contains($relative)) { $byFile[$relative] = [pscustomobject]@{ Path = $relative; Changed = $false; Weight = [long] 0 } }
     $entry = $byFile[$relative]
     if (Test-Change $call.Record) { $entry.Changed = $true }
-    $entry.Weight += ($call.Tokens + (Get-Tokens ([long] (Get-Field $call.Record 'written')))) * ($call.Requests + 1)
+    $entry.Weight += ($call.Tokens + (Get-Tokens ([long] (Get-Field $call.Record 'written')))) * ($call.ContextRequests + 1)
 }
 $shared = @($byFile.Values | Where-Object Changed)
 $basis = 'modifiés'

@@ -184,6 +184,26 @@ public sealed partial class ConsumptionScriptTests
     }
 
     [Fact]
+    public async Task Summary_WeighsTheFilesOfASubagent_ByTheRequestsOfItsOwnContext()
+    {
+        await RecordAsync("SessionStart", source: "startup", model: "claude-opus-5-5", transcript: Transcript);
+        await TranscriptAsync(Transcript, Usage("m1", "claude-opus-5-5", input: 1_000_000));
+        await RecordAsync("Read", Path.Combine(Root, "src", "App.cs"), 100);
+        await RecordAsync("Read", Path.Combine(Root, "src", "Sub.cs"), 100, agentId: "a1");
+        await EventAsync("PostToolBatch", agentId: "a1");
+        await EventAsync("PostToolBatch", agentId: "a1");
+        await EventAsync("PostToolBatch", agentId: "a1");
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        // Sub.cs stayed in the context of the subagent for its 3 requests that followed, besides its own: 40 × 4;
+        // App.cs, in that of the session, which made none since.
+        Assert.Contains("| `src/App.cs` | 40 | 0.80 |", result.Output);
+        Assert.Contains("| `src/Sub.cs` | 160 | 3.20 |", result.Output);
+    }
+
+    [Fact]
     public async Task Summary_OfASessionThatChangedNothing_SharesTheCostBetweenTheFilesItRead()
     {
         await RecordAsync("SessionStart", source: "startup", model: "claude-opus-5-5", transcript: Transcript);
