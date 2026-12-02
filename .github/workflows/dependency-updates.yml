@@ -1,0 +1,48 @@
+name: Dependency updates
+
+# The version watch of gestion-projet/depot/mises-a-jour-des-dependances.md, run on demand by the agent where the
+# GitHub API reads the releases of every action: a cloud session's proxy refuses that API for any repository but the
+# session's own, so the watch it runs itself cannot date the releases of the actions. The agent reads the result in the
+# log of the job. The watch changes nothing; deciding what to upgrade stays the agent's.
+on:
+  workflow_dispatch:
+  # Trial of this workflow on its pull request, before it reaches main, where workflow_dispatch needs it.
+  pull_request:
+    paths:
+      - .github/workflows/dependency-updates.yml
+      - scripts/Get-DependencyUpdates.ps1
+      - scripts/DependencyUpdates.psm1
+
+# The runs of the security audit and its tracking issue, read by the watch; the releases of the actions are public.
+permissions:
+  contents: read
+  actions: read
+  issues: read
+
+jobs:
+  watch:
+    name: Version watch
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The SDK of the Dockerfiles (SdkVersionTests).
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.404"
+          # The SDK of the runner image when it has it, without the LTS runtime pre-pass: no download (SdkVersionTests).
+          check-latest: false
+          skip-lts-prepass: true
+
+      # The vulnerable packages the watch lists are read from the restored solution.
+      - name: Restore
+        run: dotnet restore Bdtheque.slnx
+
+      - name: Watch the versions
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/Get-DependencyUpdates.ps1
