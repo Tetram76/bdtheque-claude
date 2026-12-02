@@ -1,14 +1,14 @@
 ---
 type: Gouvernance
 title: 'Relevé de consommation d''une session'
-description: 'Relevé que toute session publie à la fin de son chantier ou de sa tâche : consommation imposée ou découverte, utile ou non, ce qui l''a induite en erreur ; hook, scripts et conservation en artefact ; à lire avant de publier son relevé.'
+description: 'Relevé que toute session publie à la fin de son chantier ou de sa tâche : consommation imposée ou découverte, utile ou non, coût estimé en dollars, ce qui l''a induite en erreur ; hook, scripts et conservation en artefact ; à lire avant de publier son relevé.'
 applies_to:
   - '.claude/hooks/Write-ConsumptionRecord.ps1'
   - 'scripts/Get-SessionConsumption.ps1'
   - 'scripts/Submit-SessionConsumption.ps1'
   - 'scripts/ConsumptionJudgement.psm1'
   - '.github/workflows/consumption-report.yml'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T21:21:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T19:30:00Z }
 ---
 
 # Relevé de consommation d'une session
@@ -38,7 +38,7 @@ Un fichier est rangé d'après ce qu'il est dans le dépôt, pour que la part im
 - une commande qui emploie un programme de lecture (`cat`, `Get-Content`…) et nomme le `.speckit/` le lit le plus souvent autrement que par l'outil de lecture de fichiers, qu'exige `AGENTS.md`, mais peut aussi ne faire que le nommer (dans un texte, un chemin passé à un autre programme). Elle est relevée à part, **à vérifier**, avec toute sa sortie, et listée dans le relevé : le traitement dit, en la lisant, si elle est un écart à cette règle. Le relevé ne cherche pas à distinguer ce qu'elle a lu ou lancé d'autre, ce qu'aucune règle d'analyse d'une commande ne fait sûrement ; la lecture d'une copie qu'elle a faite (ex. dans le scratchpad) compte parmi les fichiers lus hors du dépôt ;
 - une image, que le modèle lit par carrés de 28 pixels, quelle que soit la taille de son fichier, après l'avoir réduite à la limite du palier de son modèle (documentation de Claude, *Vision* et *Vision coordinates*), est comptée d'après ses dimensions, dans une catégorie à part, et non d'après les octets de ses données, qui la surestiment de plusieurs dizaines de fois.
 
-Pour chaque catégorie, la partie chiffrée donne les tokens estimés et ces tokens multipliés par les requêtes au modèle qui ont suivi le résultat tant qu'il est resté dans le contexte, chaque requête relisant tout le contexte ; le tour encore en cours au moment du relevé compte jusqu'où il est allé. Elle donne le modèle de la session et la durée que couvrent ses enregistrements, et relève aussi les résultats les plus lourds, avec l'outil de chacun (l'outil tient lieu de cible à un appel qui n'en a pas), les appels les plus longs, les appels en échec, les relectures d'un fichier que la session n'a pas modifié entre-temps, comptées sur les seules lignes déjà lues (lire la suite d'une sortie coupée n'est pas une relecture), pour chaque sous-agent, les tokens de sa dernière requête et ses appels d'outils (aucun hook ne reçoit le total de ses tokens, que la documentation de Claude Code réserve à sa télémétrie) et, au premier relevé de la session, les fichiers d'instructions chargés à son démarrage. Ce que Claude Code ne donne à aucun script n'y est pas mesuré : l'invite système, les définitions des outils, la liste des skills, le contexte ajouté par les hooks. La session le signale dans son jugement quand elle l'a vu peser (ex. le contexte d'un plugin interdit, injecté par le hook de démarrage de ce plugin).
+Pour chaque catégorie, la partie chiffrée donne les tokens estimés et ces tokens multipliés par les requêtes au modèle qui ont suivi le résultat tant qu'il est resté dans le contexte, chaque requête relisant tout le contexte ; le tour encore en cours au moment du relevé compte jusqu'où il est allé. Elle donne le modèle de la session et la durée que couvrent ses enregistrements, et relève aussi les résultats les plus lourds, avec l'outil de chacun (l'outil tient lieu de cible à un appel qui n'en a pas), les appels les plus longs, les appels en échec, les relectures d'un fichier que la session n'a pas modifié entre-temps, comptées sur les seules lignes déjà lues (lire la suite d'une sortie coupée n'est pas une relecture), pour chaque sous-agent, les tokens de sa dernière requête et ses appels d'outils (aucun hook ne reçoit le total de ses tokens, que la documentation de Claude Code réserve à sa télémétrie) et, au premier relevé de la session, les fichiers d'instructions chargés à son démarrage. Elle donne enfin le **coût estimé de la session en dollars**, et sa répartition entre les fichiers du dépôt que la session a lus ou modifiés, ce qu'exige l'analyse du coût en dollars du traitement ([Traitement des relevés de consommation](traitement-des-releves-de-consommation.md#analyse-du-coût-en-dollars)) ; une estimation suffit, sans précision au centime (exigence de l'utilisateur). Ce que Claude Code ne donne à aucun script n'y est pas mesuré : l'invite système, les définitions des outils, la liste des skills, le contexte ajouté par les hooks. La session le signale dans son jugement quand elle l'a vu peser (ex. le contexte d'un plugin interdit, injecté par le hook de démarrage de ce plugin).
 
 ### En-tête et coût de la Pull Request
 
@@ -47,7 +47,7 @@ L'en-tête du relevé dit ce que la session a fait, pour que le traitement compa
 - la **nature** de la session : `chantier`, `harnais`, `orchestrateur` ou `question` ;
 - ses **tickets**, exigés pour un chantier, et sa **Pull Request**.
 
-Pour une Pull Request, le relevé donne ce qu'elle a coûté, d'après GitHub : son délai d'ouverture jusqu'à sa fusion ou sa fermeture, ses commits, les exécutions du CI qu'elle a déclenchées et celles en échec, les revues de Codex avec retours. C'est le coût réel d'une erreur, que le jugement ne fait qu'estimer ; GitHub injoignable, le relevé part quand même, et le dit.
+Pour une Pull Request, le relevé donne ce qu'elle a coûté, d'après GitHub : son délai d'ouverture jusqu'à sa fusion ou sa fermeture, ses commits, les exécutions du CI qu'elle a déclenchées et celles en échec, les revues de Codex avec retours ; et sa complexité, à laquelle le traitement rapporte son coût en dollars : ses fichiers modifiés et ses lignes ajoutées et retirées. C'est le coût réel d'une erreur, que le jugement ne fait qu'estimer ; GitHub injoignable, le relevé part quand même, et le dit.
 
 ### Jugement de la session
 
