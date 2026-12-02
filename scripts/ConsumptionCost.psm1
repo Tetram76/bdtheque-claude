@@ -23,6 +23,34 @@ function Get-Value($object, [string] $name) {
     if ($object -is [Management.Automation.PSCustomObject] -and $object.PSObject.Properties[$name]) { $object.$name }
 }
 
+# The entries of a transcript that may be messages of the model, parsed; a line that does not parse is skipped.
+function Read-ModelEntry([string] $file) {
+    foreach ($line in [IO.File]::ReadLines($file)) {
+        # Only the lines of the model are parsed: the others, the tool results among them, are the larger part.
+        if (-not $line.Contains('"usage"') -or -not $line.Contains('"assistant"')) { continue }
+        try { $line | ConvertFrom-Json -Depth 64 } catch { continue }
+    }
+}
+
+# The usage of a message of the model an entry of the transcript holds, $null for any other entry.
+function ConvertTo-UsageMessage($entry, [bool] $ofSubagent) {
+    $message = Get-Value $entry 'message'
+    $usage = Get-Value $message 'usage'
+    $id = Get-Value $message 'id'
+    if ((Get-Value $entry 'type') -ne 'assistant' -or -not $usage -or -not $id) { return $null }
+    $creation = Get-Value $usage 'cache_creation'
+    # Without the detail of the cache writes, they are taken as writes for 5 minutes, the default duration.
+    $write5m = if ($creation) { [long] (Get-Value $creation 'ephemeral_5m_input_tokens') } else { [long] (Get-Value $usage 'cache_creation_input_tokens') }
+    [pscustomobject]@{
+        Id = $id; Model = [string] (Get-Value $message 'model'); Subagent = $ofSubagent
+        Input = [long] (Get-Value $usage 'input_tokens'); Write5m = $write5m
+        Write1h = [long] (Get-Value $creation 'ephemeral_1h_input_tokens')
+        Read = [long] (Get-Value $usage 'cache_read_input_tokens'); Output = [long] (Get-Value $usage 'output_tokens')
+        WebSearches = [long] (Get-Value (Get-Value $usage 'server_tool_use') 'web_search_requests')
+        Speed = [string] (Get-Value $usage 'speed'); Geography = [string] (Get-Value $usage 'inference_geo')
+    }
+}
+
 <#
 .SYNOPSIS
     The messages of the model a transcript and those of its subagents record, each once, with their usage.
@@ -35,28 +63,10 @@ function Get-TranscriptMessage {
     $files = @($Transcript) + @(if (Test-Path $subagents) { Get-ChildItem $subagents -Filter *.jsonl | ForEach-Object FullName })
     $messages = [ordered]@{}
     foreach ($file in $files) {
-        $ofSubagent = $file -ne $Transcript
-        foreach ($line in [IO.File]::ReadLines($file)) {
-            # Only the lines of the model are parsed: the others, the tool results among them, are the larger part.
-            if (-not $line.Contains('"usage"') -or -not $line.Contains('"assistant"')) { continue }
-            try { $entry = $line | ConvertFrom-Json -Depth 64 } catch { continue }
-            $message = Get-Value $entry 'message'
-            $usage = Get-Value $message 'usage'
-            $id = Get-Value $message 'id'
-            if ((Get-Value $entry 'type') -ne 'assistant' -or -not $usage -or -not $id) { continue }
-            $creation = Get-Value $usage 'cache_creation'
-            $written = [long] (Get-Value $usage 'cache_creation_input_tokens')
-            # Without the detail of the cache writes, they are taken as writes for 5 minutes, the default duration.
-            $write1h = if ($creation) { [long] (Get-Value $creation 'ephemeral_1h_input_tokens') } else { 0 }
-            $write5m = if ($creation) { [long] (Get-Value $creation 'ephemeral_5m_input_tokens') } else { $written }
+        foreach ($entry in Read-ModelEntry $file) {
+            $message = ConvertTo-UsageMessage $entry ($file -ne $Transcript)
             # The last line of a message holds its usage once complete.
-            $messages[$id] = [pscustomobject]@{
-                Id = $id; Model = [string] (Get-Value $message 'model'); Subagent = $ofSubagent
-                Input = [long] (Get-Value $usage 'input_tokens'); Write5m = $write5m; Write1h = $write1h
-                Read = [long] (Get-Value $usage 'cache_read_input_tokens'); Output = [long] (Get-Value $usage 'output_tokens')
-                WebSearches = [long] (Get-Value (Get-Value $usage 'server_tool_use') 'web_search_requests')
-                Speed = [string] (Get-Value $usage 'speed'); Geography = [string] (Get-Value $usage 'inference_geo')
-            }
+            if ($message) { $messages[$message.Id] = $message }
         }
     }
     # A message Claude Code makes up itself, without any request to the model, has no usage worth a cost.
