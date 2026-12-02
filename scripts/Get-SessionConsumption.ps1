@@ -164,6 +164,11 @@ function Get-CommandCategory([string] $command) {
 $ReadingTool = '^(Read|NotebookRead)$'
 $WritingTool = '^(Edit|MultiEdit|Write|NotebookEdit)$'
 
+# A call that changed its file: one of a writing tool that succeeded, a failed one leaving the file as it was.
+function Test-Change($record) {
+    [string] (Get-Field $record 'tool') -match $WritingTool -and $record.event -eq 'PostToolUse'
+}
+
 function Get-Category($record) {
     $tool = [string] (Get-Field $record 'tool')
     $target = [string] (Get-Field $record 'target')
@@ -392,13 +397,13 @@ else {
 $byFile = [ordered]@{}
 foreach ($call in $calls) {
     $tool = [string] (Get-Field $call.Record 'tool')
-    $changes = $tool -match $WritingTool
-    if (-not $changes -and $tool -notmatch $ReadingTool) { continue }
+    # A failed writing call weighs in the context all the same: what the model wrote of it entered it.
+    if ($tool -notmatch $WritingTool -and $tool -notmatch $ReadingTool) { continue }
     $relative = Get-RelativePath ([string] (Get-Field $call.Record 'target'))
     if (-not $relative) { continue }
     if (-not $byFile.Contains($relative)) { $byFile[$relative] = [pscustomobject]@{ Path = $relative; Changed = $false; Weight = [long] 0 } }
     $entry = $byFile[$relative]
-    if ($changes) { $entry.Changed = $true }
+    if (Test-Change $call.Record) { $entry.Changed = $true }
     $entry.Weight += ($call.Tokens + (Get-Tokens ([long] (Get-Field $call.Record 'written')))) * ($call.Requests + 1)
 }
 $shared = @($byFile.Values | Where-Object Changed)
@@ -517,7 +522,7 @@ foreach ($call in $calls | Where-Object Group -NE 'Sous-agents') {
     $target = [string] (Get-Field $call.Record 'target')
     $key = ([IO.Path]::IsPathRooted($target) ? [IO.Path]::GetFullPath($target) : $target).ToLowerInvariant()
     switch -Regex ([string] (Get-Field $call.Record 'tool')) {
-        $WritingTool { $reads.Remove($key) }
+        $WritingTool { if (Test-Change $call.Record) { $reads.Remove($key) } }
         '^Read$' {
             $range = Get-ReadRange $call.Record
             if (-not $reads.Contains($key)) {

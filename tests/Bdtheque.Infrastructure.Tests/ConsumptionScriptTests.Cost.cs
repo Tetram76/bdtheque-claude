@@ -167,6 +167,23 @@ public sealed partial class ConsumptionScriptTests
     }
 
     [Fact]
+    public async Task Summary_TakesAFailedWrite_ForNoChange()
+    {
+        await RecordAsync("SessionStart", source: "startup", model: "claude-opus-5-5", transcript: Transcript);
+        await TranscriptAsync(Transcript, Usage("m1", "claude-opus-5-5", input: 1_000_000));
+        await RecordAsync("Read", Path.Combine(Root, "src", "App.cs"), 100);
+        await RecordAsync("Edit", Path.Combine(Root, "src", "App.cs"), 0, written: 50, eventName: "PostToolUseFailure");
+        await RecordAsync("Read", Path.Combine(Root, "src", "App.cs"), 100);
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        // The file stayed as read: the cost goes to the files read, and the second reading is a rereading.
+        Assert.Contains("fichiers du dépôt lus, aucun n'ayant été modifié", result.Output);
+        Assert.Contains("| `src/App.cs` | 2 | 40 |", result.Output);
+    }
+
+    [Fact]
     public async Task Summary_OfASessionThatChangedNothing_SharesTheCostBetweenTheFilesItRead()
     {
         await RecordAsync("SessionStart", source: "startup", model: "claude-opus-5-5", transcript: Transcript);
