@@ -122,13 +122,31 @@ chantier's.
    gh pr list --state open --json number,title,isDraft,headRefName
    ```
 
+   In a cloud session (`CLAUDE_CODE_REMOTE=true`), whose proxy refuses
+   GraphQL, hence `gh issue` and `gh pr`, the same through REST (pages read
+   one by one, `--paginate` being able to stop after the first; the issues
+   endpoint also returns the pull requests, left out here):
+
+   ```bash
+   for page in $(seq 1 20); do
+     out=$(gh api "repos/Tetram76/bdtheque-claude/issues?state=open&per_page=100&page=$page" \
+       --jq 'length, (.[]|select(.pull_request == null)|"#\(.number) \(.title) [\(.milestone.title // "no milestone")] \([.labels[].name]|join(","))")') \
+       || { echo 'query failed: retry'; break; }
+     printf '%s\n' "$out" | tail -n +2
+     [ "$(printf '%s\n' "$out" | head -n 1)" -lt 100 ] && break
+   done
+   gh api 'repos/Tetram76/bdtheque-claude/pulls?state=open&per_page=100' \
+     --jq '.[]|"#\(.number) draft=\(.draft) \(.head.ref) \(.title)"'
+   ```
+
    **Tickets created by the sessions of the batch** — the orchestrator never
    relies on a note alone to know them; it reads them on GitHub:
    - the sub-tickets of every ticket of the batch, launched or not:
      `gh api repos/Tetram76/bdtheque-claude/issues/<n>/sub_issues --jq '.[] | "#\(.number) \(.state) \(.title)"'`;
    - the tickets opened since the batch started (a problem a session
      reported, a review point deferred to a ticket):
-     `gh issue list --state open --search "created:>=<start date of the batch>" --json number,title,milestone`.
+     `gh issue list --state open --search "created:>=<start date of the batch>" --json number,title,milestone`
+     (cloud session: `gh api -X GET search/issues -f q='repo:Tetram76/bdtheque-claude is:issue is:open created:>=<start date of the batch>' -f per_page=100 --jq '.items[]|"#\(.number) \(.title) [\(.milestone.title // "no milestone")]"'`).
 
    Each of them is a candidate of step 2 like any other ticket, and each
    sub-ticket counts in the number of chantiers of the batch.
@@ -327,7 +345,8 @@ chosen before the others; the whole selection was presented at step 2.4.
   quiet, check its pull request on GitHub.
 - A note from a harness session: once every harness given to it is done,
   check its trace in the body of each tracking ticket
-  (`gh issue view <n> --json body`), a ticket for each follow-up, and its
+  (`gh issue view <n> --json body`; cloud session:
+  `gh api repos/Tetram76/bdtheque-claude/issues/<n> --jq .body`), a ticket for each follow-up, and its
   pull request merged, cleaned as below; then archive the session and leave
   the tracking tickets open. Its place is then free: back to step 2, like
   after a merge. Its follow-up tickets join the candidates (step 2.1).
