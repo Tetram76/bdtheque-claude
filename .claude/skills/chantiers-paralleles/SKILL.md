@@ -294,6 +294,11 @@ chosen before the others; the whole selection was presented at step 2.4.
   It sends them no instruction of its own on how to do their work, not even
   after an incident: never a copy of a rule of the `.speckit/`, nor a list of
   concepts to read.
+- **State of GitHub, watched by the orchestrator alone** (« État de GitHub,
+  surveillé par l'orchestrateur seul » of the concept): on a difficulty of
+  GitHub (`https://www.githubstatus.com/api/v2/summary.json`), the
+  orchestrator tells the sessions, watches the state itself, and tells them
+  when it is restored; a session told so does not watch it itself.
 - **A message may be read very late, or lost** (« Messages lus tard, voire
   perdus » of the concept): a successful `SendMessage` only says it reached
   the session, not that it was read; silence is neither a reply nor an
