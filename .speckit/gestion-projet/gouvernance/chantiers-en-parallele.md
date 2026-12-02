@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Chantiers en parallèle'
 description: 'Lot de chantiers menés en parallèle, chacun dans sa session : orchestrateur, nombre et choix des chantiers, harnais, brief, messages et surveillances des sessions, ressources ; à lire pour lancer un lot ou l''un de ses chantiers.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T18:09:28Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T18:27:41Z }
 ---
 
 # Chantiers en parallèle
@@ -47,7 +47,7 @@ Ce qui suit vaut pour toute session que lance l'orchestrateur, celles des harnai
 - **Notification de l'orchestrateur** (exigence de l'utilisateur) : une session prévient l'orchestrateur par un message à chaque **évènement majeur** qui appelle sa réaction (lancer le chantier suivant, solliciter l'utilisateur, consentir à un ticket), et seulement alors :
   - la fin de son chantier (Pull Request fusionnée, ticket commenté et verrouillé, branches et worktree nettoyés), avec la Pull Request, le commit fusionné et ce qui reste éventuellement à faire ;
   - son abandon ;
-  - un problème qui la bloque ou qui dépasse son chantier, dont un problème de GitHub qu'elle constate (check ou webhook qui échoue ou ne se présente pas sans rapport avec sa Pull Request, appel de l'API refusé ou en erreur), que l'orchestrateur prend alors en charge (§ État de GitHub, surveillé par l'orchestrateur seul) ;
+  - un problème qui la bloque ou qui dépasse son chantier, dont un problème de GitHub qu'elle constate (check ou webhook qui échoue ou ne se présente pas sans rapport avec sa Pull Request, appel de l'API en échec dont la cause est établie du côté de GitHub), que l'orchestrateur prend alors en charge (§ État de GitHub, surveillé par l'orchestrateur seul). Un appel refusé n'est pas pour autant un problème de GitHub : dans une session cloud surtout, le refus peut venir du proxy de la session (exigence de l'utilisateur) ; sa cause est établie avant de le signaler comme tel, et un refus propre à la session reste le sien ;
   - un ticket qu'elle ne peut éviter de créer, soumis à l'orchestrateur avant sa création (ci-dessous), ou un découpage de son ticket, qui deviennent des candidats du lot (§ Choix des chantiers) ;
   - une attente de l'utilisateur (décision, validation fonctionnelle).
 
