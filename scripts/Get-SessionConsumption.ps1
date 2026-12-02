@@ -356,7 +356,8 @@ else {
     $messages = @($all | Where-Object { -not $alreadyPriced.Contains($_.Id) })
     foreach ($message in $messages) { $message | Add-Member -Force Cost (Get-MessageCost $message $prices) }
     $cost = Get-Total @($messages | Where-Object { $null -ne $_.Cost }) Cost
-    if ($PricedList) { [IO.File]::WriteAllLines($PricedList, [string[]] @($messages | ForEach-Object Id)) }
+    # A request without a known price stays to be priced: the report that follows the addition of its price counts it.
+    if ($PricedList) { [IO.File]::WriteAllLines($PricedList, [string[]] @($messages | Where-Object { $null -ne $_.Cost } | ForEach-Object Id)) }
     "Coût estimé : $($cost.ToString('0.00', $invariant)) USD, au prix de l'API (l'équivalent, pour un abonnement, de ce que la session a consommé), pour $($messages.Count) requête(s) au modèle depuis $(if ($alreadyPriced.Count) { 'le relevé précédent' } else { 'le début de la session' }), sous-agents compris ; tarifs de ``scripts/consumption-prices.json``, relevés le $($prices.checked)."
     if ($messages) {
         ''
@@ -374,7 +375,7 @@ else {
     if ($unpriced) {
         ''
         $names = ($unpriced | ForEach-Object Model | Sort-Object -Unique | ForEach-Object { '`' + $_ + '`' }) -join ', '
-        "Coût partiel : $($unpriced.Count) requête(s) d'un modèle sans tarif connu ($names) n'y sont pas comptées ; son tarif est à ajouter à ``scripts/consumption-prices.json``."
+        "Coût partiel : $($unpriced.Count) requête(s) d'un modèle sans tarif connu ($names) n'y sont pas comptées ; son tarif est à ajouter à ``scripts/consumption-prices.json``, et le relevé suivant les comptera."
     }
 }
 

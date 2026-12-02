@@ -183,6 +183,25 @@ public sealed partial class ConsumptionScriptTests
     }
 
     [Fact]
+    public async Task Submission_LeavesTheRequestsOfAModelWithoutPrice_ToTheNextReport()
+    {
+        // Once its price is added, the report that follows counts them: the submission did not.
+        await RecordAsync("SessionStart", source: "startup", model: "claude-opus-5-5", transcript: Transcript);
+        await TranscriptAsync(Transcript,
+            Usage("m1", "claude-opus-5-5", input: 1_000_000),
+            Usage("m2", "claude-future-9", input: 1_000_000));
+
+        var first = await SubmitAsync(await JudgementAsync(Judgement));
+        Assert.True(first.Succeeded, first.Output);
+        Assert.Contains("`claude-future-9`", DispatchedReport());
+        var next = await SummaryAsync();
+
+        Assert.True(next.Succeeded, next.Output);
+        Assert.Contains("`claude-future-9`", next.Output);
+        Assert.Contains("sans tarif connu", next.Output);
+    }
+
+    [Fact]
     public async Task Gathering_WritesTheDataOfTheCostAnalysis_WithTheAxesOfEachFile()
     {
         await File.WriteAllTextAsync(Path.Combine(State, "artifacts.json"), """
