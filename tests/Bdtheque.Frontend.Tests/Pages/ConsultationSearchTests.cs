@@ -232,7 +232,7 @@ public sealed class ConsultationSearchTests : BunitContext, IDisposable
     private void AnswerEveryType()
     {
         _api.Answers["/catalog/series"] = new SeriesCatalogList(
-            new Page<SeriesCatalogListItem>([new(Album.SeriesId!.Value, "Astérix", new SeriesOverview(1, []), 1)], 1, ConsultationSearch.HitCount, 1),
+            new Page<SeriesCatalogListItem>([new(Album.SeriesId!.Value, "Astérix", null, new SeriesOverview(1, []), 1, false)], 1, ConsultationSearch.HitCount, 1),
             NoSeriesFilters);
         _api.Answers["/catalog/albums"] = new AlbumCatalogList(
             new Page<AlbumCatalogListItem>(

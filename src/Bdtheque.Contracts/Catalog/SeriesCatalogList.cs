@@ -1,4 +1,5 @@
 using Bdtheque.Contracts.Admin;
+using Bdtheque.Contracts.Enums;
 
 namespace Bdtheque.Contracts.Catalog;
 
@@ -8,7 +9,10 @@ namespace Bdtheque.Contracts.Catalog;
 /// </summary>
 public sealed record SeriesCatalogList(Page<SeriesCatalogListItem> Series, SeriesListFilters Filters);
 
-/// <summary>A series as a row of the list of the consultation presents it.</summary>
+/// <summary>
+/// A series as a row of the list of the consultation presents it: the columns of the list of the administration, but its
+/// modification and its version (visuel/listes/listes-de-la-consultation.md).
+/// </summary>
 /// <param name="Overview">
 /// Its pile of covers and the number of its albums, the covers taken among the editions the list presents
 /// (fonctionnel/regles-metier/couverture-d-un-album.md): the owned editions only in the list limited to them, all of them
@@ -18,4 +22,6 @@ public sealed record SeriesCatalogList(Page<SeriesCatalogListItem> Series, Serie
 /// Its albums that are part of the collection, an album only targeted by a purchase intent being none
 /// (fonctionnel/regles-metier/appartenance-a-la-collection.md).
 /// </param>
-public sealed record SeriesCatalogListItem(Guid Id, string Title, SeriesOverview Overview, int AlbumsInCollectionCount);
+/// <param name="IsComplete">Whether the user deems the series complete: « Complète », otherwise « À compléter ».</param>
+public sealed record SeriesCatalogListItem(
+    Guid Id, string Title, SeriesStatus? Status, SeriesOverview Overview, int AlbumsInCollectionCount, bool IsComplete);

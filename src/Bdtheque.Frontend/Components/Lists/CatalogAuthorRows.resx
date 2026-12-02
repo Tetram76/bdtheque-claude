@@ -17,10 +17,5 @@
   <data name="Column.Nationality" xml:space="preserve"><value>Nationalité</value></data>
   <data name="Column.Albums" xml:space="preserve"><value>Crédité sur</value></data>
   <data name="Column.Roles" xml:space="preserve"><value>Rôles</value></data>
-  <data name="Albums.None" xml:space="preserve"><value>Aucun album</value></data>
-  <data name="Albums.One" xml:space="preserve"><value>1 album</value></data>
-  <data name="Albums.Other" xml:space="preserve"><value>{0} albums</value></data>
-  <data name="Albums.InCollection" xml:space="preserve"><value>{0} dont {1} dans la collection</value></data>
-  <data name="Albums.AllInCollection" xml:space="preserve"><value>{0} dans la collection</value></data>
   <data name="Roles.None" xml:space="preserve"><value>Aucun rôle</value></data>
 </root>

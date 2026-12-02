@@ -25,10 +25,10 @@ public sealed class CatalogSeriesListTests(ApiWebApplicationFactory factory) : I
     private readonly string _marker = Guid.NewGuid().ToString("N")[..8];
 
     [Fact]
-    public async Task Row_CarriesTheTitleThePileOfCoversTheAlbumsAndThoseInTheCollection()
+    public async Task Row_CarriesTheTitleTheStatusThePileOfCoversTheAlbumsThoseInTheCollectionAndWhetherItIsComplete()
     {
         var publisher = await CreatePublisherAsync("Dupuis");
-        var series = await CreateSeriesAsync($"Gaston {_marker}");
+        var series = await CreateSeriesAsync($"Gaston {_marker}", SeriesStatus.Completed, isComplete: true);
         var first = await CreateAlbumAsync(series.Id, 1);
         var cover = await UploadCoverAsync(first.Id, await CreateOwnedEditionAsync(first.Id, publisher.Id, 1960));
         await CreateIntendedEditionAsync((await CreateAlbumAsync(series.Id, 2)).Id, publisher.Id, 1961);
@@ -37,6 +37,8 @@ public sealed class CatalogSeriesListTests(ApiWebApplicationFactory factory) : I
         var row = Assert.Single((await ListAsync($"q={_marker}")).Series.Items);
 
         Assert.Equal((series.Id, $"Gaston {_marker}"), (row.Id, row.Title));
+        // Public data its record presents, as the list of the administration does (visuel/listes/listes-de-la-consultation.md).
+        Assert.Equal((SeriesStatus.Completed, true), (row.Status, row.IsComplete));
         Assert.Equal(3, row.Overview.AlbumCount);
         Assert.Equal([cover, null, null], row.Overview.FirstVolumeCovers);
         // An album only targeted by an intent is no album of the collection.
@@ -98,8 +100,8 @@ public sealed class CatalogSeriesListTests(ApiWebApplicationFactory factory) : I
     private Task<PublisherForm> CreatePublisherAsync(string name) =>
         PostAsync<PublisherForm>("/admin/publishers", new PublisherContent($"{name} {Guid.NewGuid():N}", null, []));
 
-    private Task<SeriesForm> CreateSeriesAsync(string title) =>
-        PostAsync<SeriesForm>("/admin/series", new SeriesContent(title, null, null, null, false, false, false, null, null, NoTemplate, [], [], []));
+    private Task<SeriesForm> CreateSeriesAsync(string title, SeriesStatus? status = null, bool isComplete = false) =>
+        PostAsync<SeriesForm>("/admin/series", new SeriesContent(title, null, status, null, isComplete, false, false, null, null, NoTemplate, [], [], []));
 
     private Task<AlbumForm> CreateAlbumAsync(Guid seriesId, int volumeNumber) =>
         PostAsync<AlbumForm>("/admin/albums", new AlbumContent(

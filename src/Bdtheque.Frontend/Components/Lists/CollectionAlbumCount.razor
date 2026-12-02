@@ -1,0 +1,33 @@
+@inject IStringLocalizer<CollectionAlbumCount> L
+@inject DisplayFormatter Format
+
+@* Albums, and those of them in the collection, in one phrase, as every list says them (visuel/listes/liste-par-liste.md,
+   #416, #711): « 7 albums dans la collection » when all are, « 9 albums dont 4 dans la collection » when part of them are,
+   « 9 albums » when none is, a zero saying nothing; « N sur M » is the wording of the records
+   (visuel/charte-graphique/convivialite-et-efficacite.md). Written once for the lists of the series, of the administration
+   and of the consultation, and that of the authors of the consultation, whose phrases can no longer diverge; the column only
+   writes it, its cell marking a zero. *@
+<ListCount Value="AlbumCount" None="@L["None"]">@Text(L, Format, AlbumCount, InCollectionCount)</ListCount>
+
+@code {
+    /// <summary>The albums counted: those of a series, or those an author is credited on.</summary>
+    [Parameter, EditorRequired]
+    public int AlbumCount { get; set; }
+
+    /// <summary>Those of them that are part of the collection.</summary>
+    [Parameter, EditorRequired]
+    public int InCollectionCount { get; set; }
+
+    /// <summary>The phrase as a text, for what presents it outside a column (a candidate of a merge): « Aucun album » for none.</summary>
+    public static string Text(IStringLocalizer<CollectionAlbumCount> texts, DisplayFormatter format, int albumCount, int inCollectionCount)
+    {
+        if (albumCount == 0)
+            return texts["None"];
+        var albums = albumCount == 1 ? texts["One"].Value : texts["Other", format.Number(albumCount)].Value;
+        if (inCollectionCount == 0)
+            return albums;
+        return inCollectionCount == albumCount
+            ? texts["AllInCollection", albums]
+            : texts["InCollection", albums, format.Number(inCollectionCount)];
+    }
+}
