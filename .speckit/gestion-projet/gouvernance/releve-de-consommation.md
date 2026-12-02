@@ -10,7 +10,7 @@ applies_to:
   - 'scripts/ConsumptionCost.psm1'
   - 'scripts/consumption-prices.json'
   - '.github/workflows/consumption-report.yml'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T21:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T21:32:11Z }
 ---
 
 # Relevé de consommation d'une session
