@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Chantiers en parallèle'
 description: 'Lot de chantiers menés en parallèle, chacun dans sa session : orchestrateur, nombre et choix des chantiers, harnais, brief, messages et surveillances des sessions, ressources ; à lire pour lancer un lot ou l''un de ses chantiers.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T18:07:55Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T18:09:28Z }
 ---
 
 # Chantiers en parallèle
@@ -43,11 +43,11 @@ Ce qui suit vaut pour toute session que lance l'orchestrateur, celles des harnai
     - **Alternative écartée (brief qui nomme les principaux concepts du chantier et rappelle les règles à suivre)** : une session prend cette liste pour le périmètre de sa lecture, à la place d'`AGENTS.md`, et laisse de côté les autres concepts de son chantier (constaté, #637).
 - **Rôle de l'orchestrateur en cours de lot** (exigence de l'utilisateur) : il **relaie les consignes de l'utilisateur** aux sessions et **facilite la communication entre les sessions**. Il ne leur envoie aucune consigne de son cru sur la manière de faire leur travail.
   - **Ce que l'utilisateur donne pendant un lot, toujours consigné** (exigence de l'utilisateur) : tout ce que l'utilisateur donne pendant un lot (règle, contrainte, comportement, etc.) est toujours consigné dans le `.speckit/`, pas forcément immédiatement. L'orchestrateur ne commitant jamais, il le confie à la Pull Request d'un chantier du lot ; il dit aussitôt à l'utilisateur quelle session et quelle Pull Request le consignent, puis lui confirme que la session a accepté.
-  - **État de GitHub, surveillé par l'orchestrateur seul** (exigence de l'utilisateur) : l'orchestrateur prévient les sessions d'une difficulté de GitHub, telle que l'état qu'il publie la signale (githubstatus.com, `https://www.githubstatus.com/api/v2/summary.json`), en surveille lui-même l'état, puis les prévient quand la situation est rétablie, pour que chaque session ne fasse pas cette surveillance dans son coin. Une session ainsi prévenue ne surveille pas elle-même l'état de GitHub : elle attend le message de l'orchestrateur, sans prendre pour une cause propre à sa Pull Request un check ou un webhook qui échoue ou ne se présente pas pendant la difficulté.
+  - **État de GitHub, surveillé par l'orchestrateur seul** (exigence de l'utilisateur) : l'orchestrateur prévient les sessions d'une difficulté de GitHub, telle que l'état qu'il publie la signale (githubstatus.com, `https://www.githubstatus.com/api/v2/summary.json`), en surveille lui-même l'état, puis les prévient quand la situation est rétablie, pour que chaque session ne fasse pas cette surveillance dans son coin. La difficulté peut aussi venir d'une session : quand une session signale un problème de GitHub, ce rôle revient de même à l'orchestrateur (exigence de l'utilisateur), qui vérifie l'état de GitHub, prévient les autres sessions, le surveille, puis prévient toutes les sessions au rétablissement. Une session ainsi prévenue, comme celle qui a signalé, ne surveille pas elle-même l'état de GitHub : elle attend le message de l'orchestrateur, sans prendre pour une cause propre à sa Pull Request un check ou un webhook qui échoue ou ne se présente pas pendant la difficulté.
 - **Notification de l'orchestrateur** (exigence de l'utilisateur) : une session prévient l'orchestrateur par un message à chaque **évènement majeur** qui appelle sa réaction (lancer le chantier suivant, solliciter l'utilisateur, consentir à un ticket), et seulement alors :
   - la fin de son chantier (Pull Request fusionnée, ticket commenté et verrouillé, branches et worktree nettoyés), avec la Pull Request, le commit fusionné et ce qui reste éventuellement à faire ;
   - son abandon ;
-  - un problème qui la bloque ou qui dépasse son chantier ;
+  - un problème qui la bloque ou qui dépasse son chantier, dont un problème de GitHub qu'elle constate (check ou webhook qui échoue ou ne se présente pas sans rapport avec sa Pull Request, appel de l'API refusé ou en erreur), que l'orchestrateur prend alors en charge (§ État de GitHub, surveillé par l'orchestrateur seul) ;
   - un ticket qu'elle ne peut éviter de créer, soumis à l'orchestrateur avant sa création (ci-dessous), ou un découpage de son ticket, qui deviennent des candidats du lot (§ Choix des chantiers) ;
   - une attente de l'utilisateur (décision, validation fonctionnelle).
 

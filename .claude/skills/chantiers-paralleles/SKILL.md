@@ -298,7 +298,11 @@ chosen before the others; the whole selection was presented at step 2.4.
   surveillé par l'orchestrateur seul » of the concept): on a difficulty of
   GitHub (`https://www.githubstatus.com/api/v2/summary.json`), the
   orchestrator tells the sessions, watches the state itself, and tells them
-  when it is restored; a session told so does not watch it itself.
+  when it is restored; a session told so does not watch it itself. The
+  difficulty may come from a session: when a session reports a problem of
+  GitHub, the orchestrator checks the state of GitHub, tells the other
+  sessions, watches it, and tells all of them when it is restored; the
+  session that reported does not watch it itself.
 - **A message may be read very late, or lost** (« Messages lus tard, voire
   perdus » of the concept): a successful `SendMessage` only says it reached
   the session, not that it was read; silence is neither a reply nor an
