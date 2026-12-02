@@ -150,6 +150,23 @@ public sealed partial class ConsumptionScriptTests
     }
 
     [Fact]
+    public async Task Summary_SharesTheCost_WithTheFilesAMultiEditChanged()
+    {
+        await RecordAsync("SessionStart", source: "startup", model: "claude-opus-5-5", transcript: Transcript);
+        await TranscriptAsync(Transcript, Usage("m1", "claude-opus-5-5", input: 1_000_000));
+        await RecordAsync("MultiEdit", Path.Combine(Root, "src", "App.cs"), 5, written: 50);
+        await RecordAsync("Read", Path.Combine(Root, "src", "Other.cs"), 1000);
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        // The file it changed bears the whole cost, the file only read none of it: (2 + 20) × 1 = 22.
+        Assert.Contains("| `src/App.cs` | 22 | 4.00 |", result.Output);
+        Assert.DoesNotContain("src/Other.cs", Distribution(result.Output));
+        Assert.Contains("| Écrit | Écritures | 1 |", result.Output);
+    }
+
+    [Fact]
     public async Task Summary_OfASessionThatChangedNothing_SharesTheCostBetweenTheFilesItRead()
     {
         await RecordAsync("SessionStart", source: "startup", model: "claude-opus-5-5", transcript: Transcript);

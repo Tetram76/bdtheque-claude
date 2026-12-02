@@ -160,14 +160,18 @@ function Get-CommandCategory([string] $command) {
     'Découvert', ($category ?? 'Autres commandes')
 }
 
+# The tools that read a file, and those that change one: the latter are those whose writing the hook records.
+$ReadingTool = '^(Read|NotebookRead)$'
+$WritingTool = '^(Edit|MultiEdit|Write|NotebookEdit)$'
+
 function Get-Category($record) {
     $tool = [string] (Get-Field $record 'tool')
     $target = [string] (Get-Field $record 'target')
     if (Get-Field $record 'agentId') { return 'Sous-agents', "Appels d'outils des sous-agents" }
     if (@(Get-Images $record).Count) { return 'Découvert', 'Images' }
     switch -Regex ($tool) {
-        '^(Read|NotebookRead)$' { return Get-ReadCategory $target }
-        '^(Edit|Write|NotebookEdit)$' { return 'Écrit', 'Écritures' }
+        $ReadingTool { return Get-ReadCategory $target }
+        $WritingTool { return 'Écrit', 'Écritures' }
         '^(Grep|Glob)$' { return 'Découvert', 'Recherches' }
         '^(Bash|PowerShell)$' { return Get-CommandCategory $target }
         '^(WebFetch|WebSearch)$' { return 'Découvert', 'Web' }
@@ -388,12 +392,13 @@ else {
 $byFile = [ordered]@{}
 foreach ($call in $calls) {
     $tool = [string] (Get-Field $call.Record 'tool')
-    if ($tool -notmatch '^(Read|NotebookRead|Edit|Write|NotebookEdit)$') { continue }
+    $changes = $tool -match $WritingTool
+    if (-not $changes -and $tool -notmatch $ReadingTool) { continue }
     $relative = Get-RelativePath ([string] (Get-Field $call.Record 'target'))
     if (-not $relative) { continue }
     if (-not $byFile.Contains($relative)) { $byFile[$relative] = [pscustomobject]@{ Path = $relative; Changed = $false; Weight = [long] 0 } }
     $entry = $byFile[$relative]
-    if ($tool -notmatch 'Read$') { $entry.Changed = $true }
+    if ($changes) { $entry.Changed = $true }
     $entry.Weight += ($call.Tokens + (Get-Tokens ([long] (Get-Field $call.Record 'written')))) * ($call.Requests + 1)
 }
 $shared = @($byFile.Values | Where-Object Changed)
@@ -512,7 +517,7 @@ foreach ($call in $calls | Where-Object Group -NE 'Sous-agents') {
     $target = [string] (Get-Field $call.Record 'target')
     $key = ([IO.Path]::IsPathRooted($target) ? [IO.Path]::GetFullPath($target) : $target).ToLowerInvariant()
     switch -Regex ([string] (Get-Field $call.Record 'tool')) {
-        '^(Edit|Write|NotebookEdit)$' { $reads.Remove($key) }
+        $WritingTool { $reads.Remove($key) }
         '^Read$' {
             $range = Get-ReadRange $call.Record
             if (-not $reads.Contains($key)) {
