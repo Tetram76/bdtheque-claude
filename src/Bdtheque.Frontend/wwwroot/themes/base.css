@@ -107,6 +107,8 @@
        on its leading edge, which sets it apart from that tint. Each theme gives both its own colors. */
     --color-saved-row: #E6ECF4;
     --color-saved-row-mark: var(--color-accent);
+    /* The width of that bar, which a row that begins with a text, and no visual, makes room for (AdminAlbumEditions). */
+    --saved-row-mark-width: 0.3125rem;
     /* A filled tag (e.g. « Possédé », an active filter): its own fill, which a theme sets apart from the accent. */
     --color-tag: #E3E1DA;
     --color-text-on-tag: #1D1D21;
@@ -655,7 +657,7 @@ input[type="radio"] {
    the sheet (choix-implementation/socle/themes.md). */
 [role="row"]:has(.saved-mark) {
     background: var(--color-saved-row);
-    box-shadow: inset 0.3125rem 0 0 var(--color-saved-row-mark);
+    box-shadow: inset var(--saved-row-mark-width) 0 0 var(--color-saved-row-mark);
 }
 
 /* A cover, thumbnail or generic visual: the frame a theme gives it. Straight, as the content of a list stays; the tilt of
