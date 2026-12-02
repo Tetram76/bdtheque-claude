@@ -117,6 +117,10 @@ public sealed class SeriesListTests(ApplicationHost application) : BrowserTest<A
 
         Assert.True(title >= 120, $"{theme} at {width}px: the title is {title}px wide.");
         Assert.False(overflow, $"{theme} at {width}px: the page overflows sideways.");
+        // At the width of the mockups' desktop, the table has all the columns of the administration but its modification
+        // (visuel/listes/listes-de-la-consultation.md).
+        if (width == 1440)
+            await Assertions.Expect(page.GetByRole(AriaRole.Columnheader, new() { Name = "Avancement" })).ToBeVisibleAsync();
     }
 
     private static ILocator Titles(IPage page) => page.GetByRole(AriaRole.Table, new() { Name = "Séries" }).Locator(".row-entry a");

@@ -14,6 +14,7 @@
   </resheader>
   <data name="Column.Covers" xml:space="preserve"><value>Couvertures</value></data>
   <data name="Column.Series" xml:space="preserve"><value>Série</value></data>
+  <data name="Column.Status" xml:space="preserve"><value>Statut</value></data>
   <data name="Column.Albums" xml:space="preserve"><value>Albums</value></data>
-  <data name="Albums.None" xml:space="preserve"><value>Aucun album</value></data>
+  <data name="Column.Complete" xml:space="preserve"><value>Avancement</value></data>
 </root>

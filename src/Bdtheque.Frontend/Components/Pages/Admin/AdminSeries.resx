@@ -75,27 +75,6 @@
   <data name="Column.Actions" xml:space="preserve">
     <value>Actions</value>
   </data>
-  <data name="Albums.None" xml:space="preserve">
-    <value>Aucun album</value>
-  </data>
-  <data name="Albums.One" xml:space="preserve">
-    <value>1 album</value>
-  </data>
-  <data name="Albums.Other" xml:space="preserve">
-    <value>{0} albums</value>
-  </data>
-  <data name="Albums.InCollection" xml:space="preserve">
-    <value>{0} dont {1} dans la collection</value>
-  </data>
-  <data name="Albums.AllInCollection" xml:space="preserve">
-    <value>{0} dans la collection</value>
-  </data>
-  <data name="Complete" xml:space="preserve">
-    <value>Complète</value>
-  </data>
-  <data name="Incomplete" xml:space="preserve">
-    <value>À compléter</value>
-  </data>
   <data name="Edit" xml:space="preserve">
     <value>Modifier</value>
   </data>

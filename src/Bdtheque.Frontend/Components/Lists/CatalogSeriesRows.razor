@@ -1,14 +1,18 @@
 @using Bdtheque.Contracts.Admin
 @using Bdtheque.Contracts.Catalog
 @inject IStringLocalizer<CatalogSeriesRows> L
+@inject ValueLabels Values
 
 @* The rows of series of the consultation, which its list of the series and its search present alike: each row leads to the
-   record of its series, with its albums in the collection out of all of them. *@
+   record of its series, with the columns of the list of the administration, but its modification
+   (visuel/listes/listes-de-la-consultation.md): its status, its albums and those in the collection, and its progress. *@
 <div class="series-rows" role="table" aria-label="@Label">
     <div class="series-row series-row-head" role="row">
         <span class="series-pile" role="columnheader"><span class="visually-hidden">@L["Column.Covers"]</span></span>
         <span class="series-main" role="columnheader">@L["Column.Series"]</span>
+        <span class="series-status" role="columnheader">@L["Column.Status"]</span>
         <span class="series-albums" role="columnheader">@L["Column.Albums"]</span>
+        <span class="series-complete" role="columnheader">@L["Column.Complete"]</span>
     </div>
     @foreach (var row in Rows)
     {
@@ -17,12 +21,21 @@
             <span class="series-main" role="cell">
                 <RowEntry><a href="@AppPaths.SeriesRecord(row.Id)">@row.Title</a></RowEntry>
             </span>
-            @* Its albums in the collection, out of all of them, as its record says it; a series without album has nothing
-               to say there, its zero taking the dash of a list (visuel/charte-graphique/convivialite-et-efficacite.md). *@
-            <span class="series-albums" role="cell" data-zero="@(row.Overview.AlbumCount == 0)">
-                <ListCount Value="row.Overview.AlbumCount" None="@L["Albums.None"]">
-                    <SeriesInCollection OwnedCount="row.AlbumsInCollectionCount" AlbumCount="row.Overview.AlbumCount" />
-                </ListCount>
+            <span class="series-meta">
+                <span class="series-status" role="cell">
+                    @if (row.Status is { } status)
+                    {
+                        @Values.Of(status)
+                    }
+                    else
+                    {
+                        <NotSet Brief="true" />
+                    }
+                </span>
+                <span class="series-albums" role="cell" data-zero="@(row.Overview.AlbumCount == 0)">
+                    <CollectionAlbumCount AlbumCount="row.Overview.AlbumCount" InCollectionCount="row.AlbumsInCollectionCount" />
+                </span>
+                <span class="series-complete" role="cell" data-complete="@row.IsComplete"><SeriesCompletion IsComplete="row.IsComplete" /></span>
             </span>
         </div>
     }
