@@ -283,6 +283,23 @@ brief (`prompt`, and `background` for the rest) holds:
   tickets submitted to the orchestrator, exchanges, watches), never a copy
   of it.
 
+**FORBIDDEN in a brief** (« INTERDIT dans un brief » of the concept) — never,
+not in its text, not in its title, not in the session's title:
+
+- a **solution**, a method or a lead (e.g. « API REST au lieu de GraphQL »);
+- the **scope** of what the session changes: files, lines or passages to
+  handle, even « to check and complete », or code and scripts cited as a
+  model;
+- a **decision that belongs to the session** on its chantier or its ticket
+  (e.g. removing a point of the ticket at the merge);
+- a list of concepts, a rule of the `.speckit/` copied, or any other
+  instruction on how to carry out the chantier.
+
+The ticket says what is asked; how to answer it is the session's alone. The
+same holds for anything the orchestrator says of a chantier: never describe
+it by a solution in messages to the other sessions, never present its brief
+to the user as instructions given to the session.
+
 Tell the user, in one line per chantier, which ticket started and why it was
 chosen before the others; the whole selection was presented at step 2.4.
 
