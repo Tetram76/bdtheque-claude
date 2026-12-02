@@ -714,7 +714,8 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
         await RecordAsync("Read", Path.Combine(Root, "src", "App.cs"), 100);
         await File.WriteAllTextAsync(Path.Combine(State, "pull.json"), """
             {"state": "closed", "created_at": "2026-11-30T08:00:00Z", "merged_at": "2026-11-30T11:30:00Z", "commits": 5,
-             "head": {"ref": "chore/topic"}}
+             "title": "feat(albums): fiche d'un album", "changed_files": 7, "additions": 120, "deletions": 30,
+             "milestone": {"title": "v0.2.0"}, "head": {"ref": "chore/topic"}}
             """);
         await File.WriteAllTextAsync(Path.Combine(State, "reviews.json"), """
             [[{"user": {"login": "chatgpt-codex-connector[bot]"}}, {"user": {"login": "someone"}}],
@@ -737,6 +738,10 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
         Assert.Contains("- Commits : 5", report);
         Assert.Contains("- Exécutions du CI : 3, dont 1 en échec", report);
         Assert.Contains("- Revues de Codex avec retours : 2", report);
+        // What the treatment relates its cost to: its complexity, and the phase of the plan its milestone stands for.
+        Assert.Contains("- Titre : feat(albums): fiche d'un album", report);
+        Assert.Contains("- Jalon : v0.2.0", report);
+        Assert.Contains("- Complexité : 7 fichier(s) modifié(s), +120 / -30 ligne(s)", report);
     }
 
     [Fact]
@@ -945,16 +950,17 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
     private Task RecordAsync(
         string tool, string? target = null, int bytes = 0, int? subagentTokens = null, string? agentId = null, string? source = null,
         int? subagentToolUses = null, string eventName = "PostToolUse", int? offset = null, int? limit = null,
-        string? toolUseId = null, string? model = null, int? durationMs = null, (int Width, int Height)[]? images = null)
+        string? toolUseId = null, string? model = null, int? durationMs = null, (int Width, int Height)[]? images = null,
+        string? transcript = null, int? written = null)
     {
         var at = new DateTime(2026, 11, 29, 10, 0, 0, DateTimeKind.Utc).AddSeconds(++_records).ToString("yyyyMMddTHHmmssfffffff");
         var shapes = images?.Select(image => new { width = image.Width, height = image.Height });
         var record = tool == "SessionStart"
-            ? JsonSerializer.Serialize(new { at, @event = "SessionStart", source, model })
+            ? JsonSerializer.Serialize(new { at, @event = "SessionStart", source, model, transcript })
             : JsonSerializer.Serialize(new
             {
                 at, @event = eventName, tool, target, bytes, offset, limit, toolUseId, subagentTokens, subagentToolUses, agentId,
-                durationMs, images = shapes,
+                durationMs, images = shapes, written,
             });
         return File.WriteAllTextAsync(Path.Combine(Records, $"{_records:D4}.json"), record);
     }

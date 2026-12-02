@@ -5,7 +5,8 @@ description: 'Traitement périodique des relevés de consommation des sessions :
 applies_to:
   - 'scripts/Get-ConsumptionReports.ps1'
   - 'scripts/ConsumptionJudgement.psm1'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T19:30:00Z }
+  - 'scripts/consumption-parts.json'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T21:00:00Z }
 ---
 
 # Traitement des relevés de consommation
@@ -14,7 +15,7 @@ Les relevés que publient les sessions ([Relevé de consommation d'une session](
 
 ## Réunion des relevés
 
-`pwsh ./scripts/Get-ConsumptionReports.ps1 -Since <date de la dernière prise en compte> -Output <fichier du scratchpad>` réunit dans un fichier les relevés publiés depuis cette date, chacun une fois, du plus ancien au plus récent, précédés du tableau des sources d'erreur qu'ils citent (champ `Source :` de leurs erreurs), avec le nombre de relevés et d'erreurs qui citent chacune : la première étape de l'analyse. Les artefacts expirent au bout de 30 jours : un traitement manqué une semaine, voire deux, retrouve encore les relevés. Dans le cloud, `gh run download`, qu'emploie le script, n'a pas encore été essayé : le traitement se fait d'abord sur le poste.
+`pwsh ./scripts/Get-ConsumptionReports.ps1 -Since <date de la dernière prise en compte> -Output <fichier du scratchpad>` réunit dans un fichier les relevés publiés depuis cette date, chacun une fois, du plus ancien au plus récent, précédés du tableau des sources d'erreur qu'ils citent (champ `Source :` de leurs erreurs), avec le nombre de relevés et d'erreurs qui citent chacune : la première étape de l'analyse ; avec `-CostData`, il écrit aussi les données de l'analyse du coût en dollars ([Mise en œuvre](#mise-en-œuvre)). Les artefacts expirent au bout de 30 jours : un traitement manqué une semaine, voire deux, retrouve encore les relevés. Dans le cloud, `gh run download`, qu'emploie le script, n'a pas encore été essayé : le traitement se fait d'abord sur le poste.
 
 ## Analyse
 
@@ -41,6 +42,17 @@ En plus de l'analyse ci-dessus, chaque traitement établit, puis complète d'un 
 - **Une estimation suffit** : l'analyse n'exige pas une précision au centime (exigence de l'utilisateur).
 - **Dans un artefact claude.ai** (décision de l'utilisateur) : l'artefact porte à la fois les données de l'analyse et leur présentation, privées à l'utilisateur, et chaque traitement l'alimente. Les relevés expirant au bout de 30 jours ([Relevé de consommation d'une session](releve-de-consommation.md#outillage)), l'artefact garde de chacun ce qu'exige l'analyse, pour toute la durée du projet.
   - **Alternative écartée (fichier de données du dépôt, mis à jour par la Pull Request du traitement)** : un traitement sans rien d'autre à corriger ouvrirait une Pull Request, et une revue Codex, pour ses seules données ([Budget IA](budget-ia.md)).
+
+### Mise en œuvre
+
+- **L'artefact** est le tableau de bord « Coût des sessions en dollars — bdtheque » (`https://claude.ai/artifact/WTy8ytq35GrYVVcLR48g4S`), fait du type *Data* de claude.ai : chiffres clés, coût par nature de session, nuage du coût de chaque Pull Request selon ses lignes modifiées et son tableau, coût par couche technique, par partie fonctionnelle et par phase.
+- **Ses données sont un seul fichier JSON cumulatif**, joint à l'artefact, que lisent ses trois sources (relevés des sessions, Pull Requests, répartition entre fichiers). À chaque traitement :
+  1. le fichier joint est relu (`read_asset`) dans le scratchpad ;
+  2. `Get-ConsumptionReports.ps1 … -CostData <nouveau fichier> -PreviousCostData <fichier relu>` y ajoute les relevés réunis, chacun une fois, par son identifiant, une Pull Request prenant l'état que donne son relevé le plus récent ;
+  3. le nouveau fichier est joint à l'artefact (`upload_asset`), l'adresse et la date de mise à jour (`updated`) de ses trois sources sont remplacées, puis l'ancien fichier est supprimé (`delete_asset`).
+  - **Alternative écartée (lignes enregistrées dans la base de l'artefact)** : une source de ce type est bornée à 1 000 lignes, que la durée du projet dépasse.
+- **Le coût d'une Pull Request** est la somme du coût des sessions dont le relevé la nomme ; sa complexité, ses lignes ajoutées et retirées et ses fichiers modifiés.
+- **Les axes d'un fichier** sont déduits de son chemin par `scripts/consumption-parts.json` : sa couche technique et sa partie fonctionnelle, la première règle dont le motif le désigne. Un fichier de l'application qu'aucune règle de partie ne désigne tombe dans « Transverse » : le traitement complète alors les règles, à mesure que l'application grandit. **La phase** d'une session est le jalon de sa Pull Request ; une session sans Pull Request est « Hors Pull Request ».
 
 ## Ticket de suivi
 

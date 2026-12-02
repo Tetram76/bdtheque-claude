@@ -14,8 +14,10 @@
 
     Only what the documentation of Claude Code describes is read: the input of the hooks (tool_name, tool_input,
     tool_response, duration_ms, scratchpad_dir, the model at SessionStart…), never the transcript, whose format is
-    internal to Claude Code and changes between versions (documentation of Claude Code, Sessions). An image a response
-    holds is recorded by its dimensions, not by the bytes of its data: the model reads it as patches of its pixels.
+    internal to Claude Code and changes between versions (documentation of Claude Code, Sessions): its path only is
+    recorded (transcript_path), for the summary to estimate the cost of the session from the usage of its requests
+    (scripts/ConsumptionCost.psm1). An image a response holds is recorded by its dimensions, not by the bytes of its data:
+    the model reads it as patches of its pixels.
 
     A file per record: tool calls made together run their hooks at the same time, which would contend for a single file.
     A record that cannot be made is replaced by a record of its failure, so that the report counts it.
@@ -150,7 +152,17 @@ try {
             # its whole run (documentation of Claude Code, Hooks, Agent): no field of the hook gives its total tokens.
             $record.subagentTokens = Get-Field $response 'totalTokens'
             $record.subagentToolUses = Get-Field $response 'totalToolUseCount'
+            # What a call writes is in its input, which stays in the context like its result: the share of the cost of
+            # the session a file it changed bears counts it.
+            if ($record.tool -in 'Edit', 'MultiEdit', 'Write', 'NotebookEdit') {
+                $toolInput = Get-Field $payload 'tool_input'
+                $record.written = Measure-Text @((Get-Field $toolInput 'content'), (Get-Field $toolInput 'new_string'),
+                    (Get-Field $toolInput 'new_source'), @(Get-Field $toolInput 'edits' | ForEach-Object { Get-Field $_ 'new_string' })) ([Collections.Generic.List[object]]::new())
+            }
         }
+        # The transcript of the session, where the usage of each request to the model is: recorded at each start and
+        # each turn, a session that began before the hook recorded it still gives it.
+        'UserPromptSubmit' { $record.transcript = Get-Field $payload 'transcript_path' }
         # What the model receives of each call of the batch, the content of its tool_result (documentation of Claude
         # Code, Hooks, PostToolBatch), unlike the structured output of PostToolUse (e.g. the whole file a Write wrote).
         'PostToolBatch' {
@@ -165,6 +177,7 @@ try {
         # depends on it, and comparing sessions too.
         'SessionStart' {
             $record.source = Get-Field $payload 'source'
+            $record.transcript = Get-Field $payload 'transcript_path'
             $model = Get-Field $payload 'model'
             $record.model = if ($model -is [Management.Automation.PSCustomObject]) { Get-Field $model 'id' } else { $model }
         }
