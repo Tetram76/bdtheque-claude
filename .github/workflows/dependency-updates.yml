@@ -46,3 +46,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: ./scripts/Get-DependencyUpdates.ps1
+
+      # Trial only: the publication date of a real release, read as the watch reads it.
+      - name: Trial - publication date of an action release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Import-Module ./scripts/DependencyUpdates.psm1
+          "docker/scout-action v1.30.0 published: $(Get-ActionPublished 'docker/scout-action' 'v1.30.0')"
+          "actions/checkout v7.0.1 published: $(Get-ActionPublished 'actions/checkout' 'v7.0.1')"
