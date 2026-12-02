@@ -1,17 +1,11 @@
 name: Dependency updates
 
-# The version watch of gestion-projet/depot/mises-a-jour-des-dependances.md, run on demand by the agent where the
-# GitHub API reads the releases of every action: a cloud session's proxy refuses that API for any repository but the
-# session's own, so the watch it runs itself cannot date the releases of the actions. The agent reads the result in the
-# log of the job. The watch changes nothing; deciding what to upgrade stays the agent's.
+# The version watch of gestion-projet/depot/mises-a-jour-des-dependances.md, run on demand where the GitHub API dates the
+# releases of every action: a cloud session's proxy refuses that API for any repository but the session's own.
+# scripts/Invoke-DependencyUpdates.ps1 dispatches it and prints the watch from the log of the job, between the markers
+# written below. The watch changes nothing; deciding what to upgrade stays the agent's.
 on:
   workflow_dispatch:
-  # Trial of this workflow on its pull request, before it reaches main, where workflow_dispatch needs it.
-  pull_request:
-    paths:
-      - .github/workflows/dependency-updates.yml
-      - scripts/Get-DependencyUpdates.ps1
-      - scripts/DependencyUpdates.psm1
 
 # The runs of the security audit and its tracking issue, read by the watch; the releases of the actions are public.
 permissions:
@@ -45,14 +39,7 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: ./scripts/Get-DependencyUpdates.ps1
-
-      # Trial only: the publication date of a real release, read as the watch reads it.
-      - name: Trial - publication date of an action release
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          Import-Module ./scripts/DependencyUpdates.psm1
-          "docker/scout-action v1.30.0 published: $(Get-ActionPublished 'docker/scout-action' 'v1.30.0')"
-          "actions/checkout v7.0.1 published: $(Get-ActionPublished 'actions/checkout' 'v7.0.1')"
+          '--- version watch ---'
+          ./scripts/Get-DependencyUpdates.ps1
+          '--- end of version watch ---'
