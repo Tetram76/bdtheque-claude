@@ -10,7 +10,7 @@
     its review, is the agent's work.
 
     Covered: NuGet packages (Directory.Packages.props) and local .NET tools, .NET SDK and runtime
-    images, PostgreSQL image, GitHub Actions of the workflows. Requires dotnet and an authenticated gh.
+    images, PostgreSQL image, GitHub Actions of the workflows. Requires dotnet, git and an authenticated gh.
 #>
 [CmdletBinding()]
 param(
@@ -124,11 +124,49 @@ if ($newerAlpine) {
     $updates.Add((New-Update 'Image postgres (Alpine)' $pgTag $newerAlpine.Name $pgAlpine $newerAlpine.Alpine $newerAlpine.Updated))
 }
 
-# The commit a tag designates, through the tag object of an annotated tag.
-function Get-TagCommit([string] $repo, [string] $tag) {
-    $target = (gh api "repos/$repo/git/ref/tags/$tag" | ConvertFrom-Json).object
-    if ($target.type -eq 'tag') { $target = (gh api "repos/$repo/git/tags/$($target.sha)" | ConvertFrom-Json).object }
-    $target.sha
+# The releases of an action, read by git rather than by the GitHub API: a cloud session's proxy lets git read any
+# public repository, but its gh reaches the API of the session's own repository only, so the watch would stop there at
+# the first action. Each release is a vX.Y.Z tag, with the commit it designates: the one an annotated tag peels to
+# (the ^{} line), else the tag's own.
+function Get-ActionReleases([string] $repo) {
+    $lines = git ls-remote --tags "https://github.com/$repo.git"
+    if ($LASTEXITCODE -ne 0) { throw "Action ${repo}: git ls-remote failed with exit code $LASTEXITCODE." }
+    $commits = @{}
+    foreach ($line in $lines) {
+        $sha, $ref = $line -split '\t'
+        if ($ref -match '^refs/tags/(v\d+\.\d+\.\d+)(\^\{\})?$' -and ($Matches[2] -or -not $commits.ContainsKey($Matches[1]))) {
+            $commits[$Matches[1]] = $sha
+        }
+    }
+    $getPublished = ${function:Get-ActionPublished}
+    foreach ($tag in $commits.Keys) {
+        $name = $tag
+        [pscustomobject]@{
+            Version   = [version] $name.Substring(1)
+            Name      = $name
+            Commit    = $commits[$name]
+            Published = { & $getPublished $repo $name }.GetNewClosure()
+        }
+    }
+}
+
+# The date a release appeared in its repository: the date of its annotated tag, else of the commit its lightweight tag
+# designates, fetched alone without its files. Without the API, it is the closest date to the publication of the release:
+# a release is only published on an existing tag, so this date may precede it, never follow it.
+function Get-ActionPublished([string] $repo, [string] $tag) {
+    $local = Join-Path ([System.IO.Path]::GetTempPath()) "dependency-updates-$([guid]::NewGuid().ToString('N'))"
+    try {
+        git init --quiet --bare $local
+        git -C $local fetch --quiet --depth=1 --filter=tree:0 --no-tags "https://github.com/$repo.git" "+refs/tags/${tag}:refs/tags/$tag"
+        if ($LASTEXITCODE -ne 0) { throw "Action ${repo}: fetching $tag failed with exit code $LASTEXITCODE." }
+        $date = git -C $local for-each-ref --format='%(if)%(taggerdate)%(then)%(taggerdate:iso-strict)%(else)%(committerdate:iso-strict)%(end)' "refs/tags/$tag"
+        # Without a date, the release would pass for an old one (New-Update): it would escape the wait of 7 days.
+        if (-not $date) { throw "Action ${repo}: no date for $tag." }
+        $date
+    }
+    finally {
+        Remove-Item $local -Recurse -Force -ErrorAction SilentlyContinue
+    }
 }
 
 # GitHub Actions: each action is pinned to the commit of an exact release of its repository, named in a
@@ -139,13 +177,11 @@ Get-ChildItem (Join-Path $root '.github/workflows') -Filter *.yml |
     ForEach-Object { [pscustomobject]@{ Repo = $_.Matches[0].Groups[1].Value; Commit = $_.Matches[0].Groups[2].Value; Version = $_.Matches[0].Groups[3].Value } } |
     Sort-Object Repo, Commit, Version -Unique |
     ForEach-Object {
-        $released = Get-TagCommit $_.Repo "v$($_.Version)"
+        $releases = @(Get-ActionReleases $_.Repo)
+        $released = ($releases | Where-Object Name -EQ "v$($_.Version)").Commit
         if ($released -ne $_.Commit) {
             throw "Action $($_.Repo): commit $($_.Commit) is not the one of v$($_.Version) ($released)."
         }
-        $releases = gh api "repos/$($_.Repo)/releases?per_page=100" | ConvertFrom-Json |
-            Where-Object { -not $_.draft -and -not $_.prerelease -and $_.tag_name -match '^v(\d+\.\d+\.\d+)$' } |
-            ForEach-Object { [pscustomobject]@{ Version = [version] $Matches[1]; Name = $_.tag_name; Published = $_.published_at } }
         Add-Update "Action $($_.Repo)" "v$($_.Version)" $_.Version $releases
     }
 
@@ -175,16 +211,19 @@ else {
 # Daily security audit (security-audit.yml): every known vulnerability of the NuGet packages, of the
 # images and of the actions, kept in its tracking issue whether or not the repository is being worked on.
 # The tracking issue bears both security-audit, which also groups the chantiers of the harness, and harness.
-$audit = gh run list --workflow security-audit.yml --branch main --limit 1 --json conclusion,createdAt,url 2>$null | ConvertFrom-Json
+$audit = gh run list --workflow security-audit.yml --branch main --limit 1 --json conclusion,createdAt,url | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw "Reading the runs of the security audit failed with exit code $LASTEXITCODE." }
 if (-not $audit) {
     Write-Output 'Daily security audit: no run yet'
 }
 else {
     Write-Output "Daily security audit: $($audit[0].conclusion) ($($audit[0].createdAt.ToString('yyyy-MM-dd'))) $($audit[0].url)"
-    $issue = gh issue list --label security-audit --label harness --state all --limit 1 --json number,state,body,url | ConvertFrom-Json
+    # The REST API, not gh issue list: that one goes through GraphQL, which a cloud session's proxy refuses.
+    $issue = gh api 'repos/{owner}/{repo}/issues?labels=security-audit,harness&state=all&per_page=1' | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0) { throw "Reading the tracking issue of the security audit failed with exit code $LASTEXITCODE." }
     if ($issue) {
         $known = [regex]::Match($issue[0].body, '(?s)```text\r?\n(.*?)```').Groups[1].Value.Trim()
-        Write-Output "Known vulnerabilities ($($issue[0].state), $($issue[0].url)):"
+        Write-Output "Known vulnerabilities ($($issue[0].state), $($issue[0].html_url)):"
         Write-Output $(if ($known) { $known } else { 'none' })
     }
 }
