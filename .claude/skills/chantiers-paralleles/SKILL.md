@@ -383,8 +383,14 @@ chosen before the others; the whole selection was presented at step 2.4.
   pull request merged, cleaned as below; then archive the session and leave
   the tracking tickets open. Its place is then free: back to step 2, like
   after a merge. Its follow-up tickets join the candidates (step 2.1).
-- A note that reports a merged (or abandoned) pull request: **check the
-  cleanup** and finish it if needed, before launching the next chantier:
+- A note that reports a merged (or abandoned) pull request: **make sure the
+  session cleaned up behind itself** (« Ménage des sessions, responsabilité
+  de l'orchestrateur » of the concept), before launching the next chantier.
+  Check the real state, not the note: ticket, branches and worktree below,
+  and anything else it left on the way (temporary artifact of a decision
+  mock-up: `Artifact` `list`; scheduled task: `list_triggers`). As soon as
+  something is missing, ask the session for it **in the same turn**, then
+  check it is done; finish yourself only what the session can no longer do:
 
   ```bash
   # gh issue/pr view do not expose the lock: the REST API does (a PR is an issue there)
