@@ -80,12 +80,12 @@ public sealed class AdminAlbumEditionsTests : BunitContext, IDisposable
     {
         var page = Open("");
 
-        // Under its album, each level leading to what it names, never the path of the entry form of the album
+        // Under its album, which situates the page without leading anywhere, never the path of the entry form of the album
         // (visuel/editions-album/contenu.md, #616).
         Assert.Equal(
             [
                 ("Administration", AppPaths.AdminHome), ("Albums", AppPaths.AdminAlbums),
-                ("Les Bijoux de la Castafiore (Tintin - T. 21)", AppPaths.AdminEditAlbum(AlbumId)), ("Éditions et intentions d'acquisition", null),
+                ("Les Bijoux de la Castafiore (Tintin - T. 21)", null), ("Éditions et intentions d'acquisition", null),
             ],
             page.FindAll(".breadcrumb li").Select(item => (Text(item), item.QuerySelector("a")?.GetAttribute("href"))));
         Assert.Equal("Éditions et intentions d'acquisition", Text(page.Find("h1")));

@@ -1,7 +1,8 @@
 @inject IStringLocalizer<Breadcrumb> L
 
 @* The fil d'Ariane of a page, under the header (e.g. Administration › Albums › the album, visuel/saisie-album/contenu.md):
-   each level leads to its page, the last one is the current page. A level is the label of a record, whose ISBN a line never
+   each level leads to its page, but one without a page, that only situates the page (the album of the page of its editions,
+   visuel/editions-album/contenu.md), and the last one, the current page. A level is the label of a record, whose ISBN a line never
    breaks (fonctionnel/presentation/libelle-d-une-edition.md). *@
 <nav class="breadcrumb" aria-label="@L["Label"]">
     <ol>

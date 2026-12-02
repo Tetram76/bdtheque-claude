@@ -397,15 +397,15 @@ else
     private bool OpenedFromRecord => Purpose == EditionPage.Edition && AppPaths.IsFromRecord(From);
 
     // An action asked from the list of the intents names the intent it realizes or converts (its album, and the edition it
-    // targets) after that list; any other page, the album, which leads to its entry form, the page of its editions, then the
-    // edition by its full label, ISBN included (visuel/saisie-edition/contenu.md, #470, #616), or what the page does for a new
-    // one: each level leads to what it names.
+    // targets) after that list; any other page, the album, which situates the page without leading anywhere, the page of its
+    // editions, then the edition by its full label, ISBN included (visuel/saisie-edition/contenu.md, #470, #616), or what the
+    // page does for a new one.
     private IReadOnlyList<BreadcrumbItem> Breadcrumb => OpenedFromIntents
         ? [new(L["Administration"], AppPaths.AdminHome), ListOfThePage, new(IntentLabel)]
         :
         [
-            new(L["Administration"], AppPaths.AdminHome), ListOfThePage, new(AlbumLabel, AppPaths.AdminEditAlbum(Entry!.AlbumId)),
-            new(L["AlbumEditions"], AppPaths.AdminAlbumEditions(Entry.AlbumId)), new(EditionLabel),
+            new(L["Administration"], AppPaths.AdminHome), ListOfThePage, new(AlbumLabel),
+            new(L["AlbumEditions"], AppPaths.AdminAlbumEditions(Entry!.AlbumId)), new(EditionLabel),
         ];
 
     // The intent an action realizes or converts: on the whole album, the album; on an edition, the album and that edition.

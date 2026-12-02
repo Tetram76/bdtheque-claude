@@ -107,7 +107,7 @@
        on its leading edge, which sets it apart from that tint. Each theme gives both its own colors. */
     --color-saved-row: #E6ECF4;
     --color-saved-row-mark: var(--color-accent);
-    /* The width of that bar, which a row that begins with a text, and no visual, makes room for (AdminAlbumEditions). */
+    /* The width of that bar, a border of the row, which takes its own room before the content of the row. */
     --saved-row-mark-width: 0.3125rem;
     /* A filled tag (e.g. « Possédé », an active filter): its own fill, which a theme sets apart from the accent. */
     --color-tag: #E3E1DA;
@@ -654,10 +654,12 @@ input[type="radio"] {
 /* The row of the record just saved, in its list of the administration (visuel/listes/principes-communs.md, fiche
    enregistrée, decision of the user, #346), which the mark of its entry designates (SavedMark, read by screen readers
    only): its own tint and its bar, contracts of each theme that the test of the contrasts checks, never a tint mixed by
-   the sheet (choix-implementation/socle/themes.md). */
+   the sheet (choix-implementation/socle/themes.md). The bar is a border of the leading edge, which takes its own room:
+   drawn over the margin of the row, narrower than it, it covered the beginning of a row that starts with a text (a
+   genre, a publisher, a universe, an intent of the page of the editions of an album, #715). */
 [role="row"]:has(.saved-mark) {
     background: var(--color-saved-row);
-    box-shadow: inset var(--saved-row-mark-width) 0 0 var(--color-saved-row-mark);
+    border-inline-start: var(--saved-row-mark-width) solid var(--color-saved-row-mark);
 }
 
 /* A cover, thumbnail or generic visual: the frame a theme gives it. Straight, as the content of a list stays; the tilt of

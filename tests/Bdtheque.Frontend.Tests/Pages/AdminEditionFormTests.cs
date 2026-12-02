@@ -165,11 +165,11 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         Assert.Equal("ISBN\u00a0978-2-203-00120-8", page.Find(".breadcrumb [aria-current] .label-isbn").TextContent);
         Assert.Equal("Modifier l'édition", page.Find("h1").TextContent.Trim());
         Assert.Equal("Casterman [2007] - ISBN 978-2-203-00120-8", page.Find(".entry-form-subject").TextContent.Trim());
-        // Each level of the breadcrumb leads to what it names (visuel/saisie-edition/contenu.md, #616): the album to its own form,
-        // as the heading does, then the page of its editions; neither link to the consultation, nor deletion, nor confirmation of
-        // a purchase: those are the page of the editions'. The menus of the visuals lead to their originals, as their own tests show.
+        // The album situates the page in the breadcrumb without leading anywhere (visuel/saisie-edition/contenu.md, #616), the page
+        // of its editions does; the heading leads to its own form. Neither link to the consultation, nor deletion, nor confirmation
+        // of a purchase: those are the page of the editions'. The menus of the visuals lead to their originals, as their own tests show.
         Assert.Equal(
-            [AppPaths.AdminHome, AppPaths.AdminAlbums, AppPaths.AdminEditAlbum(AlbumId), AppPaths.AdminAlbumEditions(AlbumId)],
+            [AppPaths.AdminHome, AppPaths.AdminAlbums, AppPaths.AdminAlbumEditions(AlbumId), AppPaths.AdminEditAlbum(AlbumId)],
             page.FindAll(".entry-form-heading a, .entry-form-body a:not(.menu-item)").Select(link => link.GetAttribute("href")).Distinct());
     }
 
@@ -776,7 +776,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         var owned = Open(AppPaths.AdminEditEditionFromRecord(AlbumId, EditionId), EditionId);
 
         Assert.Equal(AppPaths.Album(AlbumId), owned.Find(".save-bar a").GetAttribute("href"));
-        Assert.Equal([AppPaths.AdminHome, AppPaths.AdminAlbums, AppPaths.AdminEditAlbum(AlbumId), AppPaths.AdminAlbumEditions(AlbumId)],
+        Assert.Equal([AppPaths.AdminHome, AppPaths.AdminAlbums, AppPaths.AdminAlbumEditions(AlbumId)],
             owned.FindAll("nav.breadcrumb a").Select(a => a.GetAttribute("href")));
     }
 
@@ -803,7 +803,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
     {
         var page = Open($"{AppPaths.AdminEditEdition(AlbumId, EditionId)}?{AppPaths.FromParameter}={from}", EditionId);
         Assert.Equal(list, page.Find(".save-bar a").GetAttribute("href"));
-        Assert.Equal([AppPaths.AdminHome, AppPaths.AdminAlbums, AppPaths.AdminEditAlbum(AlbumId), AppPaths.AdminAlbumEditions(AlbumId)],
+        Assert.Equal([AppPaths.AdminHome, AppPaths.AdminAlbums, AppPaths.AdminAlbumEditions(AlbumId)],
             page.FindAll("nav.breadcrumb a").Select(a => a.GetAttribute("href")));
         _api.Write = (_, _, _) => FakeAdminApi.Json(Owned);
 

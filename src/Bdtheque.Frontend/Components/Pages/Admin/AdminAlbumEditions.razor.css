@@ -118,14 +118,6 @@
     border-block-end: 1px solid var(--color-rule);
 }
 
-/* The row of the record just saved, signalled as in a list (visuel/editions-album/contenu.md, #715): the bar on its leading
-   edge (themes/base.css) is wider than the margin of the row, and would cover the beginning of a row that starts with a
-   text, an intent; the row makes room for it, an edition as well, so that both start at the same place. */
-.edition-row:has(.saved-mark),
-.intent-row:has(.saved-mark) {
-    padding-inline-start: calc(var(--space-xs) + var(--saved-row-mark-width));
-}
-
 .edition-row {
     grid-template-columns: 2.25rem minmax(0, 1fr) auto;
     grid-template-areas: "cover main actions" "cover detail detail";

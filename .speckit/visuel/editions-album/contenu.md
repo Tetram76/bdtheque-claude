@@ -2,15 +2,16 @@
 type: Référence visuelle
 title: 'Contenu'
 description: 'Contenu de la page des éditions et intentions d''acquisition d''un album.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T13:52:05Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T16:56:59Z }
 ---
 
 # Contenu
 
 - **En-tête et menu** de l'administration, l'entrée « Albums » étant l'entrée courante du menu.
-- **Fil d'Ariane** : Administration, Albums, qui mène à leur liste ([`liste-albums/`](../liste-albums/index.md)), l'album, qui mène à sa fiche de saisie ([`saisie-album/`](../saisie-album/index.md)), puis « Éditions et intentions d'acquisition » : chaque niveau mène à ce qu'il nomme, et la page se range sous son album, dont elle ne reprend pas le chemin, celui de sa fiche de saisie (Administration, Albums, l'album), qui la confondrait avec elle (décision de l'utilisateur, #616). Comme tout fil d'Ariane de l'administration, il ramène à une liste, celle de l'entrée courante du menu.
+- **Fil d'Ariane** : Administration, Albums, qui mène à leur liste ([`liste-albums/`](../liste-albums/index.md)), l'album, en texte simple, puis « Éditions et intentions d'acquisition » : la page se range sous son album, dont elle ne reprend pas le chemin, celui de sa fiche de saisie (Administration, Albums, l'album), qui la confondrait avec elle (décision de l'utilisateur, #616). L'album situe la page sans mener nulle part : dans l'administration, on ne peut le renvoyer à sa fiche de la consultation, d'où l'on ne reviendrait pas, et sa fiche de saisie n'est pas ce qu'on attend en remontant le fil d'Ariane ; elle s'ouvre par « Modifier », dans le bloc de l'album (décision de l'utilisateur à la validation, #616). Comme tout fil d'Ariane de l'administration, il ramène à une liste, celle de l'entrée courante du menu.
   - **Alternative écartée (Administration, Intentions d'acquisition, puis l'album)** : le seul fil d'Ariane de l'administration dont la liste n'est pas celle de l'entrée courante du menu, quand la saisie d'une édition du même album remonte par la liste des albums (décision de l'utilisateur, #616).
   - **Alternative écartée (Administration, Albums, puis l'album)** : le chemin de la fiche de saisie de l'album lui-même, pour une autre page (décision de l'utilisateur, #616).
+  - **Alternative écartée (l'album menant à sa fiche de saisie)** : ce n'est pas l'endroit où l'on s'attend à remonter (décision de l'utilisateur à la validation, #616).
 - **Retour d'une saisie** : une édition ou une intention enregistrée depuis cette page y ramène, sa ligne signalée comme la fiche enregistrée d'une liste ([Principes communs](../listes/principes-communs.md), fiche enregistrée), nouvelle comprise ; une saisie annulée y ramène sans rien signaler (décision de l'utilisateur, #715).
 - **Titre** « Éditions et intentions d'acquisition », suivi du libellé de l'album ([Libellé d'un album](../../fonctionnel/presentation/libelle-d-un-album.md)).
 - **L'album**, en bref, pour savoir de quel album il s'agit sans quitter la page : sa vignette de couverture (visuel générique sans couverture), son libellé, ses auteurs, sa date de première publication et sa possession (« Possédé », « Catalogué » ou « Intention », comme dans la liste des albums) ; à droite, l'un sous l'autre, **Voir dans la consultation** puis **Modifier**, qui ouvre la fiche de saisie de l'album (réduits à leur icône sur smartphone) ; l'aide rappelle que l'album lui-même se modifie sur sa fiche de saisie.

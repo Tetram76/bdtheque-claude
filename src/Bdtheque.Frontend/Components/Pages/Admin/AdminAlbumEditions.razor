@@ -33,9 +33,9 @@ else if (_page is { } page)
     var album = page.Album;
     <div class="album-editions">
         <div class="album-editions-heading">
-            @* Under its album, each level leading to what it names: the list of the albums, the entry form of the album, then the
-               page itself, never the path of that entry form, which it would be mistaken for (visuel/editions-album/contenu.md, #616). *@
-            <Breadcrumb Items="@([new(L["Administration"], AppPaths.AdminHome), new(L["Albums"], AppPaths.AdminAlbums), new(AlbumLabel, AppPaths.AdminEditAlbum(Id)), new(L["Title"])])" />
+            @* Under its album, which situates the page without leading anywhere: in the administration, neither its record of the
+               consultation nor its entry form is where one goes back up the breadcrumb (visuel/editions-album/contenu.md, #616). *@
+            <Breadcrumb Items="@([new(L["Administration"], AppPaths.AdminHome), new(L["Albums"], AppPaths.AdminAlbums), new(AlbumLabel), new(L["Title"])])" />
             <h1>@L["Title"]</h1>
             <p class="album-editions-subject">@AlbumLabel</p>
         </div>
