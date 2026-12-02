@@ -369,6 +369,19 @@ chosen before the others; the whole selection was presented at step 2.4.
   git worktree list                       # the session's worktree, until archived
   ```
 
+  **Before archiving, make sure the session sent up its consumption report**
+  (« Relevé de consommation remonté avant l'archivage » of the concept): its
+  end note gives the report id; check that a successful run of the workflow
+  that keeps it followed:
+
+  ```bash
+  gh api 'repos/Tetram76/bdtheque-claude/actions/workflows/consumption-report.yml/runs?per_page=20' --jq '.workflow_runs[] | "\(.created_at) \(.status) \(.conclusion)"'
+  ```
+
+  If not, ask the session for it and archive only once it is sent up; a
+  session that cannot publish it any more is reported to the user, with the
+  cause, before archiving. An archived session publishes nothing more.
+
   Then archive the session (`archive_session`, reason « PR #<pr> merged »),
   unless the app already did. Archiving does not always remove its worktree,
   and the app reuses worktree folders for new sessions (a folder's name says
