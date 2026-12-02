@@ -5,6 +5,7 @@ code:
   - '.github/workflows/quality-audit.yml'
   - '.github/workflows/security-audit.yml'
   - 'scripts/Get-DependencyUpdates.ps1'
+  - 'scripts/DependencyUpdates.psm1'
   - '.github/workflows/quality-debt.yml'
   - '.github/scripts/QualityDebt.psm1'
   - '.github/scripts/Test-QualityDebtHandled.ps1'
@@ -122,7 +123,7 @@ Le contrôle de sécurité dit quelles vulnérabilités sont connues, mais pas q
 - Pour les images de .NET, qu'il lit dans [`docker/api/Dockerfile`](../../../docker/api/Dockerfile), il donne le dernier SDK et le dernier runtime du canal en usage, ainsi que chaque canal LTS plus récent.
 - Pour l'image PostgreSQL de `docker-compose.yml`, il donne la version la plus récente de sa version majeure, la version majeure la plus récente, et une version d'Alpine plus récente s'il en existe une.
 
-Les versions d'une action sont les tags `vX.Y.Z` de son dépôt, que le script lit par `git ls-remote`, chacun avec le commit qu'il désigne (celui du tag annoté une fois déréférencé). Leur date est celle du tag annoté, ou à défaut celle du commit d'un tag léger, que le script récupère seul, sans ses fichiers : une release ne se publie que sur un tag qui existe, si bien que cette date peut précéder sa publication, jamais la suivre. La colonne `TooRecent` signale une version publiée depuis moins de sept jours, seuil réglable par `-MinimumAgeDays`. Le script affiche ensuite les vulnérabilités connues des packages NuGet, puis la dernière exécution du contrôle de sécurité sur `main` et les vulnérabilités de son ticket. Il s'arrête si l'empreinte d'une action ne correspond pas au commit de la version indiquée dans son commentaire.
+Les versions d'une action sont les tags `vX.Y.Z` de son dépôt, que le module [`DependencyUpdates.psm1`](../../../scripts/DependencyUpdates.psm1) lit par `git ls-remote`, chacun avec le commit qu'il désigne (celui du tag annoté une fois déréférencé). Leur date est celle du tag annoté, ou à défaut celle du commit d'un tag léger, que le script récupère seul, sans ses fichiers : une release ne se publie que sur un tag qui existe, si bien que cette date peut précéder sa publication, jamais la suivre. La colonne `TooRecent` signale une version publiée depuis moins de sept jours, seuil réglable par `-MinimumAgeDays`. Le script affiche ensuite les vulnérabilités connues des packages NuGet, puis la dernière exécution du contrôle de sécurité sur `main` et les vulnérabilités de son ticket. Il s'arrête si l'empreinte d'une action ne correspond pas au commit de la version indiquée dans son commentaire.
 
 ```powershell
 ./scripts/Get-DependencyUpdates.ps1

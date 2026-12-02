@@ -20,6 +20,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSScriptRoot 'DependencyUpdates.psm1') -Force
 $root = Split-Path $PSScriptRoot -Parent
 $now = [DateTimeOffset]::UtcNow
 
@@ -122,51 +123,6 @@ $pgAlpine = [version] ($pgTag -replace '^.*-alpine', '')
 $newerAlpine = $pgTags | Where-Object { $_.Version -eq $pgVersion -and $_.Alpine -gt $pgAlpine } | Sort-Object Alpine -Descending | Select-Object -First 1
 if ($newerAlpine) {
     $updates.Add((New-Update 'Image postgres (Alpine)' $pgTag $newerAlpine.Name $pgAlpine $newerAlpine.Alpine $newerAlpine.Updated))
-}
-
-# The releases of an action, read by git rather than by the GitHub API: a cloud session's proxy lets git read any
-# public repository, but its gh reaches the API of the session's own repository only, so the watch would stop there at
-# the first action. Each release is a vX.Y.Z tag, with the commit it designates: the one an annotated tag peels to
-# (the ^{} line), else the tag's own.
-function Get-ActionReleases([string] $repo) {
-    $lines = git ls-remote --tags "https://github.com/$repo.git"
-    if ($LASTEXITCODE -ne 0) { throw "Action ${repo}: git ls-remote failed with exit code $LASTEXITCODE." }
-    $commits = @{}
-    foreach ($line in $lines) {
-        $sha, $ref = $line -split '\t'
-        if ($ref -match '^refs/tags/(v\d+\.\d+\.\d+)(\^\{\})?$' -and ($Matches[2] -or -not $commits.ContainsKey($Matches[1]))) {
-            $commits[$Matches[1]] = $sha
-        }
-    }
-    $getPublished = ${function:Get-ActionPublished}
-    foreach ($tag in $commits.Keys) {
-        $name = $tag
-        [pscustomobject]@{
-            Version   = [version] $name.Substring(1)
-            Name      = $name
-            Commit    = $commits[$name]
-            Published = { & $getPublished $repo $name }.GetNewClosure()
-        }
-    }
-}
-
-# The date a release appeared in its repository: the date of its annotated tag, else of the commit its lightweight tag
-# designates, fetched alone without its files. Without the API, it is the closest date to the publication of the release:
-# a release is only published on an existing tag, so this date may precede it, never follow it.
-function Get-ActionPublished([string] $repo, [string] $tag) {
-    $local = Join-Path ([System.IO.Path]::GetTempPath()) "dependency-updates-$([guid]::NewGuid().ToString('N'))"
-    try {
-        git init --quiet --bare $local
-        git -C $local fetch --quiet --depth=1 --filter=tree:0 --no-tags "https://github.com/$repo.git" "+refs/tags/${tag}:refs/tags/$tag"
-        if ($LASTEXITCODE -ne 0) { throw "Action ${repo}: fetching $tag failed with exit code $LASTEXITCODE." }
-        $date = git -C $local for-each-ref --format='%(if)%(taggerdate)%(then)%(taggerdate:iso-strict)%(else)%(committerdate:iso-strict)%(end)' "refs/tags/$tag"
-        # Without a date, the release would pass for an old one (New-Update): it would escape the wait of 7 days.
-        if (-not $date) { throw "Action ${repo}: no date for $tag." }
-        $date
-    }
-    finally {
-        Remove-Item $local -Recurse -Force -ErrorAction SilentlyContinue
-    }
 }
 
 # GitHub Actions: each action is pinned to the commit of an exact release of its repository, named in a
