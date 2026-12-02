@@ -159,16 +159,17 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
 
         // The edition by its full label, ISBN included, as everywhere (visuel/saisie-edition/contenu.md, #470): its ISBN in a
         // block that a line never breaks.
-        Assert.Equal(["Administration", "Albums", "Les Bijoux de la Castafiore (Tintin - T. 21)", "Casterman [2007] - ISBN\u00a0978-2-203-00120-8"],
+        Assert.Equal(
+            ["Administration", "Albums", "Les Bijoux de la Castafiore (Tintin - T. 21)", "Éditions et intentions d'acquisition", "Casterman [2007] - ISBN\u00a0978-2-203-00120-8"],
             page.FindAll(".breadcrumb li").Select(item => item.TextContent.Trim()));
         Assert.Equal("ISBN\u00a0978-2-203-00120-8", page.Find(".breadcrumb [aria-current] .label-isbn").TextContent);
         Assert.Equal("Modifier l'édition", page.Find("h1").TextContent.Trim());
         Assert.Equal("Casterman [2007] - ISBN 978-2-203-00120-8", page.Find(".entry-form-subject").TextContent.Trim());
-        // The album leads to the page of its editions from the breadcrumb, and to its own form from the heading; neither link
-        // to the consultation, nor deletion, nor confirmation of a purchase: those are the page of the editions'. The menus of the visuals
-        // lead to their originals, as their own tests show.
+        // Each level of the breadcrumb leads to what it names (visuel/saisie-edition/contenu.md, #616): the album to its own form,
+        // as the heading does, then the page of its editions; neither link to the consultation, nor deletion, nor confirmation of
+        // a purchase: those are the page of the editions'. The menus of the visuals lead to their originals, as their own tests show.
         Assert.Equal(
-            [AppPaths.AdminHome, AppPaths.AdminAlbums, AppPaths.AdminAlbumEditions(AlbumId), AppPaths.AdminEditAlbum(AlbumId)],
+            [AppPaths.AdminHome, AppPaths.AdminAlbums, AppPaths.AdminEditAlbum(AlbumId), AppPaths.AdminAlbumEditions(AlbumId)],
             page.FindAll(".entry-form-heading a, .entry-form-body a:not(.menu-item)").Select(link => link.GetAttribute("href")).Distinct());
     }
 
@@ -716,12 +717,16 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         var page = OpenConversion(IntentId);
 
         Assert.Equal("Viser une édition plutôt que l'album", page.Find("h1").TextContent.Trim());
-        Assert.Equal(["Administration", "Albums", "Les Bijoux de la Castafiore (Tintin - T. 21)", "Viser une édition plutôt que l'album"],
+        Assert.Equal(
+            ["Administration", "Albums", "Les Bijoux de la Castafiore (Tintin - T. 21)", "Éditions et intentions d'acquisition", "Viser une édition plutôt que l'album"],
             page.FindAll(".breadcrumb li").Select(item => item.TextContent.Trim()));
         Assert.Equal(["L'édition", "Fabrication", "Les visuels"], page.FindAll(".block-title").Select(title => title.TextContent.Trim()));
         Assert.Equal("Viser cette édition", page.Find(".save-bar button[type=submit]").TextContent.Trim());
         Assert.Equal(new FunctionUse("admin.purchase-intent-conversion", new PresentedRecord(RecordType.PurchaseIntent, IntentId), null), FirstUse());
-        _api.Write = (_, _, _) => FakeAdminApi.Json(new PurchaseIntentsForm(AlbumId, [new PurchaseIntentForm(IntentId, WishedId)], 13));
+        // The conversion replaces the intent on the album by a new one, on the new edition, which the page of the album signals
+        // (visuel/editions-album/contenu.md, #715).
+        var converted = Guid.NewGuid();
+        _api.Write = (_, _, _) => FakeAdminApi.Json(new PurchaseIntentsForm(AlbumId, [new PurchaseIntentForm(converted, WishedId)], 13));
 
         await page.ChangeAsync("#edition-year", "2013");
         await page.SubmitAsync("form");
@@ -730,7 +735,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         Assert.Equal((HttpMethod.Post, $"/admin/albums/{AlbumId}/purchase-intents/{IntentId}/to-edition"), (method, path));
         var request = body.Deserialize<ConvertPurchaseIntentToEditionRequest>(JsonSerializerOptions.Web)!;
         Assert.Equal((NewIntent.Edition with { PublicationYear = 2013 }, 12u), (request.Edition, request.AlbumVersion));
-        Assert.Equal(AppPaths.AdminAlbumEditions(AlbumId), new Uri(Services.GetRequiredService<NavigationManager>().Uri).AbsolutePath);
+        Assert.EndsWith($"{AppPaths.AdminAlbumEditions(AlbumId)}?saved={WishedId}", Services.GetRequiredService<NavigationManager>().Uri);
         Assert.Contains("admin.purchase-intent-conversion.converted", _audience.Functions);
     }
 
@@ -771,8 +776,76 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         var owned = Open(AppPaths.AdminEditEditionFromRecord(AlbumId, EditionId), EditionId);
 
         Assert.Equal(AppPaths.Album(AlbumId), owned.Find(".save-bar a").GetAttribute("href"));
-        Assert.Equal([AppPaths.AdminHome, AppPaths.AdminAlbums, AppPaths.AdminAlbumEditions(AlbumId)],
+        Assert.Equal([AppPaths.AdminHome, AppPaths.AdminAlbums, AppPaths.AdminEditAlbum(AlbumId), AppPaths.AdminAlbumEditions(AlbumId)],
             owned.FindAll("nav.breadcrumb a").Select(a => a.GetAttribute("href")));
+    }
+
+    // Back where the form was opened (visuel/saisie-edition/contenu.md, decision of the user, #715): the page of the editions of
+    // the album by default, the list of the editions or that of the ISBN to check when opened from them, each signalling the
+    // edition saved; a cancel signals nothing. The breadcrumb stays that of every edition, wherever the form was opened from.
+    [Fact]
+    public async Task Edition_Saved_LeadsBackToThePageOfItsAlbum_WhichSignalsIt()
+    {
+        var page = OpenOwned();
+        Assert.Equal(AppPaths.AdminAlbumEditions(AlbumId), page.Find(".save-bar a").GetAttribute("href"));
+        _api.Write = (_, _, _) => FakeAdminApi.Json(Owned);
+
+        await page.ChangeAsync("#edition-year", "2008");
+        await page.SubmitAsync("form");
+
+        Assert.EndsWith($"{AppPaths.AdminAlbumEditions(AlbumId)}?saved={EditionId}", Services.GetRequiredService<NavigationManager>().Uri);
+    }
+
+    [Theory]
+    [InlineData(AppPaths.FromEditions, AppPaths.AdminEditions)]
+    [InlineData(AppPaths.FromInvalidIsbns, AppPaths.AdminInvalidIsbns)]
+    public async Task Edition_OpenedFromAList_LeadsBackToIt_WhichSignalsIt(string from, string list)
+    {
+        var page = Open($"{AppPaths.AdminEditEdition(AlbumId, EditionId)}?{AppPaths.FromParameter}={from}", EditionId);
+        Assert.Equal(list, page.Find(".save-bar a").GetAttribute("href"));
+        Assert.Equal([AppPaths.AdminHome, AppPaths.AdminAlbums, AppPaths.AdminEditAlbum(AlbumId), AppPaths.AdminAlbumEditions(AlbumId)],
+            page.FindAll("nav.breadcrumb a").Select(a => a.GetAttribute("href")));
+        _api.Write = (_, _, _) => FakeAdminApi.Json(Owned);
+
+        await page.ChangeAsync("#edition-year", "2008");
+        await page.SubmitAsync("form");
+
+        Assert.EndsWith($"{list}?saved={EditionId}", Services.GetRequiredService<NavigationManager>().Uri);
+    }
+
+    [Fact]
+    public void IntentOnAnEdition_OpenedFromTheListOfTheIsbnToCheck_LeadsBackToIt()
+    {
+        // The list of the ISBN to check presents the editions targeted by an intent as well as the owned ones.
+        var page = Open(AppPaths.AdminEditEditionFromInvalidIsbns(AlbumId, WishedId), WishedId);
+
+        Assert.Equal(AppPaths.AdminInvalidIsbns, page.Find(".save-bar a").GetAttribute("href"));
+    }
+
+    [Fact]
+    public async Task NewEdition_Created_LeadsBackToThePageOfItsAlbum_WhichSignalsIt()
+    {
+        var page = OpenNewOwned();
+        var created = Guid.NewGuid();
+        _api.Write = (_, _, _) => FakeAdminApi.Json(Owned with { Id = created });
+
+        await page.ChangeAsync("#edition-mode", "Purchase");
+        await page.SubmitAsync("form");
+
+        Assert.EndsWith($"{AppPaths.AdminAlbumEditions(AlbumId)}?saved={created}", Services.GetRequiredService<NavigationManager>().Uri);
+    }
+
+    [Fact]
+    public async Task NewIntent_Created_LeadsBackToThePageOfItsAlbum_WhichSignalsTheEditionItTargets()
+    {
+        var page = OpenNewIntent();
+        var targeted = Guid.NewGuid();
+        // The intents of the album before the creation are those of the constructor; the new one is the only one more.
+        _api.Write = (_, _, _) => FakeAdminApi.Json(new PurchaseIntentsForm(AlbumId, [new(IntentId, WishedId), new(Guid.NewGuid(), targeted)], 13));
+
+        await page.SubmitAsync("form");
+
+        Assert.EndsWith($"{AppPaths.AdminAlbumEditions(AlbumId)}?saved={targeted}", Services.GetRequiredService<NavigationManager>().Uri);
     }
 
     [Fact]

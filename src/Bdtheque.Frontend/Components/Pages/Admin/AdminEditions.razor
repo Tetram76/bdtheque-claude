@@ -12,6 +12,7 @@
 @inject RecordSearch Search
 @inject DisplayFormatter Format
 @inject AudienceRecorder Recorder
+@inject ListMemory Memory
 @inject NavigationManager Navigation
 
 @* The list of the editions of the administration (visuel/listes/liste-par-liste.md), after the model of the list of the albums
@@ -89,7 +90,7 @@
                     <div class="edition-row" role="row">
                         <span class="edition-cover" role="cell"><Cover VisualId="row.Cover?.VisualId" /></span>
                         <span class="edition-main" role="cell">
-                            <RowEntry Detail="@AlbumLabel(row.Album)"><LabelText Text="@label" /></RowEntry>
+                            <RowEntry Saved="@(row.Edition.Id == _query.Saved)" Detail="@AlbumLabel(row.Album)"><LabelText Text="@label" /></RowEntry>
                         </span>
                         <span class="edition-meta">
                             <span class="edition-year" role="cell">
@@ -118,7 +119,7 @@
                         </span>
                         <span class="edition-modified" role="cell"><LocalDateTime Value="row.ModifiedAt" DateOnly="true" /></span>
                         <span class="edition-actions" role="cell">
-                            <Button Href="@AppPaths.AdminEditEdition(row.Album.Id, row.Edition.Id)" Icon="IconName.Edit" Label="@L["Edit"]"
+                            <Button Href="@AppPaths.AdminEditEditionFromEditions(row.Album.Id, row.Edition.Id)" Icon="IconName.Edit" Label="@L["Edit"]"
                                     IconOnlyOnSmartphone="true" aria-label="@L["Edit.Label", Citation.Of(label)]" />
                             @* An edition is entered from its album: its page is one click away, as from a row of the albums; on a
                                smartphone, where a third button would cut the ISBN of the label, the first item of the menu instead
@@ -206,6 +207,14 @@
         _query = EditionListQuery.Parse(new Uri(Navigation.Uri).Query);
         try
         {
+            // Back from the saving of one of its editions, the list is placed on it (visuel/listes/principes-communs.md, fiche
+            // enregistrée), unless narrowed.
+            if (await SavedRecordPlacement.PlaceAsync(Api, _query) is { } placed)
+            {
+                Navigation.NavigateTo(placed);
+                return;
+            }
+
             // The number of editions is the one of the menu, read once per request; without it, the list goes on.
             _counts = await RecordCounts.TryGetAsync();
             _settings = await Api.GetAsync<ApplicationSettings>("/catalog/settings");
@@ -233,6 +242,10 @@
             _candidates = await LoadCandidatesAsync(text);
         else if (_dialogEdition is not null && _query.Merge is not null)
             await LoadSuggestionsAsync();
+
+        // The list as it presents itself, which the entry form of an edition opened from it leads back to
+        // (visuel/saisie-edition/contenu.md, #715).
+        Memory.Keep(_query);
 
         if (HttpContext is { } context && HttpMethods.IsGet(context.Request.Method) && _query.Action is { } action)
             await Recorder.RecordActionAsync(action.Function, action.Parameters, context.RequestAborted);

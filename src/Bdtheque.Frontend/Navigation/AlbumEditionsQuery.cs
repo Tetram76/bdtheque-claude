@@ -8,7 +8,9 @@ namespace Bdtheque.Frontend.Navigation;
 /// carries, the page being rendered statically like the lists of the administration (choix-implementation/socle/frontend/listes-de-l-administration.md):
 /// the deletion of an edition, the removal of an intent, or the conversion of an intent on an edition into one on the whole
 /// album, which deletes the edition. Each link of a row leads to the page with its dialog, and the closing of the dialog to the
-/// page alone. A single dialog at a time.
+/// page alone. A single dialog at a time. Back from the saving of an edition or of an intent opened from the page, its address
+/// carries too the edition saved, which the page signals (visuel/editions-album/contenu.md, #715), as a list does
+/// (<see cref="Lists.SavedRecordListQuery.WithSaved"/>), and which no link of the page carries.
 /// </summary>
 /// <param name="DeleteEdition">The edition whose deletion the dialog confirms.</param>
 /// <param name="RemoveIntent">The intent whose removal the dialog confirms.</param>
@@ -18,6 +20,9 @@ public sealed record AlbumEditionsQuery(Guid? DeleteEdition = null, Guid? Remove
     internal const string DeleteEditionName = "delete-edition";
     internal const string RemoveIntentName = "remove-intent";
     internal const string IntentToAlbumName = "intent-to-album";
+
+    /// <summary>The edition, owned or targeted by an intent, just saved, whose entry form led back to the page.</summary>
+    public Guid? Saved { get; init; }
 
     /// <summary>The page with the dialog of the deletion of an edition.</summary>
     public static AlbumEditionsQuery ForEditionDeletion(Guid edition) => new(DeleteEdition: edition);
@@ -35,6 +40,14 @@ public sealed record AlbumEditionsQuery(Guid? DeleteEdition = null, Guid? Remove
     public static AlbumEditionsQuery Parse(string query)
     {
         var values = QueryHelpers.ParseQuery(query);
+        var saved = values.TryGetValue(Lists.SavedRecordListQuery.SavedName, out var savedValue) && Guid.TryParse(savedValue, out var savedId)
+            ? savedId
+            : (Guid?)null;
+        return DialogOf(values) with { Saved = saved };
+    }
+
+    private static AlbumEditionsQuery DialogOf(Dictionary<string, Microsoft.Extensions.Primitives.StringValues> values)
+    {
         if (values.TryGetValue(DeleteEditionName, out var edition) && Guid.TryParse(edition, out var editionId))
             return ForEditionDeletion(editionId);
         if (values.TryGetValue(RemoveIntentName, out var intent) && Guid.TryParse(intent, out var intentId))

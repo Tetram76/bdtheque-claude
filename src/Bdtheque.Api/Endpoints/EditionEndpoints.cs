@@ -54,6 +54,7 @@ internal static class EditionEndpoints
         editions.MapChildDeletion<Album, Edition>(query => query, album => album.Editions, DeletionLinks);
 
         admin.MapGet("/editions", ListForAdministrationAsync);
+        admin.MapGet("/editions/{id:guid}/list-position", GetListPositionAsync);
         admin.MapGet("/editions/merge", GetMergeAsync);
         admin.MapPost("/editions/merge", MergeAsync);
         admin.MapGet("/editions/isbn-check", (string isbn) => new IsbnCheck(IsbnChecksumValidator.IsValid(isbn), IsbnText.Normalize(isbn)));
@@ -335,6 +336,19 @@ internal static class EditionEndpoints
             new Page<EditionAdminListItem>(items, rows.Number, rows.Size, rows.TotalCount),
             await filters.NameAsync(context, cancellationToken));
     }
+
+    /// <summary>
+    /// Where an edition stands in the list of the editions of the administration without search nor filter, the list a saving of
+    /// the edition opened from it leads back to (visuel/listes/principes-communs.md, fiche enregistrée): an edition the list does
+    /// not present, targeted by a purchase intent, is not found there.
+    /// </summary>
+    private static Task<ListPosition> GetListPositionAsync(
+        Guid id, BdthequeDbContext context, CancellationToken cancellationToken, bool underEntry = false, int pageSize = Paging.DefaultSize) =>
+        ListPositions.LocateAsync<Edition>(
+            context, id, underEntry, pageSize,
+            context.Editions.Where(CollectionMembership.IsOwned).Where(e => e.Id == id).Select(CatalogExpressions.EntryOfAlbum((Edition e) => e.Album)),
+            entry => InListOrder(context.Editions.AsNoTracking().Where(CollectionMembership.IsOwned).WhereAlbumEntry(e => e.Album, entry)).Select(e => e.Id),
+            cancellationToken);
 
     /// <summary>
     /// The editions that resemble an edition (fonctionnel/regles-metier/fusion-des-fiches.md): a same ISBN, its ten-digit and

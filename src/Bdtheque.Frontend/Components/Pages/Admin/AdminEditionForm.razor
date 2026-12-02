@@ -354,25 +354,42 @@ else
         _ => false,
     };
 
-    // The list the page comes from, and leads back to, as every breadcrumb of the administration leads back to a list: the
-    // intents for an action asked from their list (visuel/listes/saisie-selon-l-entite.md); the albums otherwise, by the page
-    // of the editions of the album.
+    // The list of the breadcrumb, as every breadcrumb of the administration leads back to a list: the intents for an action
+    // asked from their list (visuel/listes/saisie-selon-l-entite.md); the albums otherwise, under which the album and the page
+    // of its editions come, wherever the form was opened from (visuel/saisie-edition/contenu.md, #616, #715).
     private BreadcrumbItem ListOfThePage => OpenedFromIntents
         ? new(L["PurchaseIntents"], AppPaths.AdminPurchaseIntents)
         : new(L["Albums"], AppPaths.AdminAlbums);
 
-    // Where a record saved, or cancelled, leads (visuel/saisie-album/contenu.md, decision of the user): back where the action
-    // was opened (decision of the user, #612): the list of the intents, where the next one is, the record of the album in the
-    // consultation (#658), or the page of the editions of the album, to which the breadcrumb then leads.
+    // Where a record saved, or cancelled, leads (visuel/saisie-album/contenu.md, decision of the user): back where the form was
+    // opened (decisions of the user, #612, #715): a list, as the user left it, where the next one is (the intents, the editions,
+    // the ISBN to check), the record of the album in the consultation (#658), or, by default, the page of the editions of the
+    // album.
     private string ReturnHref
     {
         get
         {
-            if (OpenedFromIntents)
-                return IntentsHref ?? AppPaths.AdminPurchaseIntents;
+            if (OriginList is { } list)
+                return ListHref ?? list;
             return OpenedFromRecord ? AppPaths.Album(AlbumId) : AppPaths.AdminAlbumEditions(AlbumId);
         }
     }
+
+    // The list the form was opened from, which it leads back to: the intents for an action asked from their list; the editions or
+    // the ISBN to check for an edition, owned or targeted, opened from theirs; none otherwise.
+    private string? OriginList => (OpenedFromIntents, Purpose, From) switch
+    {
+        (true, _, _) => AppPaths.AdminPurchaseIntents,
+        (_, EditionPage.Edition, AppPaths.FromEditions) => AppPaths.AdminEditions,
+        (_, EditionPage.Edition, AppPaths.FromInvalidIsbns) => AppPaths.AdminInvalidIsbns,
+        _ => null,
+    };
+
+    // Where a record saved leads: the page it was opened from, which signals it as the record saved (visuel/listes/principes-communs.md,
+    // fiche enregistrée), but the record of the album in the consultation, which has no row to signal. The record saved is that
+    // of the rows of the page: an intent in the list of the intents, an edition, owned or targeted, anywhere else.
+    private string SavedReturnHref(Guid saved) =>
+        OpenedFromRecord ? ReturnHref : SavedRecordListQuery.WithSaved(ReturnHref, saved);
 
     // Whether the form of an edition, or of the edition an intent targets, was opened from the record of its album in the
     // consultation, which it leads back to, its breadcrumb staying that of every edition (visuel/saisie-edition/contenu.md,
@@ -380,11 +397,16 @@ else
     private bool OpenedFromRecord => Purpose == EditionPage.Edition && AppPaths.IsFromRecord(From);
 
     // An action asked from the list of the intents names the intent it realizes or converts (its album, and the edition it
-    // targets) after that list; any other page, the album, by the page of its editions, then the edition by its full label,
-    // ISBN included (visuel/saisie-edition/contenu.md, #470), or what the page does for a new one.
+    // targets) after that list; any other page, the album, which leads to its entry form, the page of its editions, then the
+    // edition by its full label, ISBN included (visuel/saisie-edition/contenu.md, #470, #616), or what the page does for a new
+    // one: each level leads to what it names.
     private IReadOnlyList<BreadcrumbItem> Breadcrumb => OpenedFromIntents
         ? [new(L["Administration"], AppPaths.AdminHome), ListOfThePage, new(IntentLabel)]
-        : [new(L["Administration"], AppPaths.AdminHome), ListOfThePage, new(AlbumLabel, AppPaths.AdminAlbumEditions(Entry!.AlbumId)), new(EditionLabel)];
+        :
+        [
+            new(L["Administration"], AppPaths.AdminHome), ListOfThePage, new(AlbumLabel, AppPaths.AdminEditAlbum(Entry!.AlbumId)),
+            new(L["AlbumEditions"], AppPaths.AdminAlbumEditions(Entry.AlbumId)), new(EditionLabel),
+        ];
 
     // The intent an action realizes or converts: on the whole album, the album; on an edition, the album and that edition.
     private string IntentLabel => Entry!.Id is null ? AlbumLabel : Labels.PurchaseIntent(Entry.Album, ReadSummary(), AlbumFormat);
@@ -418,16 +440,16 @@ else
     };
 
     /// <summary>
-    /// The list of the intents as the user left it in the visit, with its criteria (#612), read by the prerendering, which alone
-    /// has the request: where an action asked from it leads back.
+    /// The list the form was opened from as the user left it in the visit, with its criteria (#612, #715), read by the
+    /// prerendering, which alone has the request: where the form leads back.
     /// </summary>
     [PersistentState]
-    public string? IntentsHref { get; set; }
+    public string? ListHref { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
-        if (OpenedFromIntents)
-            IntentsHref ??= Memory.BackHref(AppPaths.AdminPurchaseIntents);
+        if (OriginList is { } list)
+            ListHref ??= Memory.BackHref(list);
         if (Entry is null)
         {
             try
@@ -630,26 +652,24 @@ else
         _sentRecords = entry.Added();
         try
         {
+            // The record saved, which the page the form leads back to signals (visuel/listes/principes-communs.md, fiche
+            // enregistrée, #715): none for a purchase confirmed, which leaves no intent in the list.
+            Guid? saved = null;
             if (Purpose is EditionPage.Confirmation)
             {
                 await ConfirmAsync(entry);
             }
             else if (Purpose is EditionPage.Conversion)
             {
-                // The intents of the album before the conversion, which replaces the intent converted by a new one: the intent
-                // saved, which the list of the intents signals (visuel/listes/principes-communs.md, fiche enregistrée).
-                var before = OpenedFromIntents
-                    ? (await Api.GetAsync<PurchaseIntentsForm>($"/admin/albums/{entry.AlbumId}/purchase-intents")).Intents.Select(i => i.Id).ToHashSet()
-                    : null;
+                // The conversion replaces the intent converted by a new one, on the new edition: the intent in the list of the
+                // intents, the edition it targets on the page of the editions of the album.
+                var before = await IntentIdsAsync(entry.AlbumId);
                 var converted = await Api.PostAsync<ConvertPurchaseIntentToEditionRequest, PurchaseIntentsForm>(
                     $"/admin/albums/{entry.AlbumId}/purchase-intents/{IntentId}/to-edition",
                     new ConvertPurchaseIntentToEditionRequest(entry.ToPurchaseIntentContent(), entry.AlbumVersion, entry.VisualEntries()));
                 await Recorder.RecordActionAsync(AudienceFunctions.AdminPurchaseIntentConverted, $"purchase-intent={IntentId}");
-                if (before is not null && converted.Intents.Where(i => !before.Contains(i.Id)).ToList() is [var saved])
-                {
-                    Navigation.NavigateTo(AdminListQuery.WithSaved(ReturnHref, saved.Id));
-                    return;
-                }
+                if (NewIntent(converted, before) is { } intent)
+                    saved = OpenedFromIntents ? intent.Id : intent.EditionId;
             }
             else if (entry.Id is { } id)
             {
@@ -658,22 +678,26 @@ else
                 await (entry.PurchaseIntentId is { } intent
                     ? Recorder.RecordActionAsync(AudienceFunctions.AdminPurchaseIntentSaved, $"purchase-intent={intent}")
                     : Recorder.RecordActionAsync(AudienceFunctions.AdminEditionSaved, $"edition={id}"));
+                saved = id;
             }
             else if (entry.IsPurchaseIntent)
             {
-                await Api.PostAsync<CreatePurchaseIntentRequest, PurchaseIntentsForm>(
+                var before = await IntentIdsAsync(entry.AlbumId);
+                var created = await Api.PostAsync<CreatePurchaseIntentRequest, PurchaseIntentsForm>(
                     $"/admin/albums/{entry.AlbumId}/purchase-intents",
                     new CreatePurchaseIntentRequest(entry.ToPurchaseIntentContent(), entry.AlbumVersion, entry.VisualEntries()));
                 await Recorder.RecordActionAsync(AudienceFunctions.AdminPurchaseIntentCreated, $"album={entry.AlbumId}");
+                saved = NewIntent(created, before)?.EditionId;
             }
             else
             {
                 var created = await Api.PostAsync<CreateEditionRequest, EditionForm>(
                     $"/admin/albums/{entry.AlbumId}/editions", new CreateEditionRequest(entry.ToContent(), entry.AlbumVersion, entry.VisualEntries()));
                 await Recorder.RecordActionAsync(AudienceFunctions.AdminEditionCreated, $"edition={created.Id}");
+                saved = created.Id;
             }
 
-            Navigation.NavigateTo(ReturnHref);
+            Navigation.NavigateTo(saved is { } record ? SavedReturnHref(record) : ReturnHref);
         }
         catch (ApiProblemException exception)
         {
@@ -685,6 +709,14 @@ else
             _saving = false;
         }
     }
+
+    // The intents of the album, before a write that adds one, which the intents it returns then tell apart.
+    private async Task<HashSet<Guid>> IntentIdsAsync(Guid albumId) =>
+        (await Api.GetAsync<PurchaseIntentsForm>($"/admin/albums/{albumId}/purchase-intents")).Intents.Select(i => i.Id).ToHashSet();
+
+    // The intent a write added: the only one of the album it did not have before, if the write added only one.
+    private static PurchaseIntentForm? NewIntent(PurchaseIntentsForm after, HashSet<Guid> before) =>
+        after.Intents.Where(i => !before.Contains(i.Id)).ToList() is [var added] ? added : null;
 
     // The acquisition of the edition the intent targets, its whole form applied; or, for an intent on the whole album, the creation
     // of its first edition, owned, whose acquisition realizes the intent (choix-implementation/api/organisation-de-l-api.md).

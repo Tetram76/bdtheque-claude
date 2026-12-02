@@ -47,8 +47,9 @@ public sealed class AdminEditionFormTests(ApplicationHost application) : Browser
         await page.GetByLabel("Montant").First.FillAsync("10,95");
         await page.GetByRole(AriaRole.Button, new() { Name = "Créer l'édition" }).ClickAsync();
 
-        // A record created leads back to its list: for an edition, the page of the editions of its album.
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbumEditions(album.Id)));
+        // A record created leads back to where it was opened: the page of the editions of its album, which signals it
+        // (visuel/saisie-edition/contenu.md, #715).
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminAlbumEditions(album.Id)));
         var edition = Assert.Single((await GetEditionsPageAsync(album.Id)).Editions).Edition;
         var saved = await GetEditionAsync(album.Id, edition.Id);
         Assert.Equal((collection.Id, 1963, AcquisitionMode.Purchase, 10.95m, "EUR"),
@@ -75,7 +76,7 @@ public sealed class AdminEditionFormTests(ApplicationHost application) : Browser
         await page.GetByLabel("Mode d'acquisition").SelectOptionAsync(new SelectOptionValue { Label = "Achat" });
         await page.GetByRole(AriaRole.Button, new() { Name = "Créer l'édition" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbumEditions(album.Id)));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminAlbumEditions(album.Id)));
         var edition = Assert.Single((await GetEditionsPageAsync(album.Id)).Editions).Edition;
         var saved = await GetEditionAsync(album.Id, edition.Id);
         Assert.Equal($"Éditeur{_marker}", saved.References.Publisher!.Name);
@@ -103,7 +104,7 @@ public sealed class AdminEditionFormTests(ApplicationHost application) : Browser
         await page.GetByLabel("Mode d'acquisition").SelectOptionAsync(new SelectOptionValue { Label = "Achat" });
         await page.GetByRole(AriaRole.Button, new() { Name = "Créer l'édition" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbumEditions(album.Id)));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminAlbumEditions(album.Id)));
         var edition = Assert.Single((await GetEditionsPageAsync(album.Id)).Editions).Edition;
         var saved = await GetEditionAsync(album.Id, edition.Id);
         Assert.Equal(($"Collection{_marker}", saved.References.Publisher!.Id),
@@ -131,7 +132,7 @@ public sealed class AdminEditionFormTests(ApplicationHost application) : Browser
         await Assertions.Expect(page.GetByLabel("Montant").First).ToHaveValueAsync("");
         await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbumEditions(album.Id)));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminAlbumEditions(album.Id)));
         var saved = await GetEditionAsync(album.Id, edition.Id);
         Assert.Equal((AcquisitionMode.Gift, true, null), (saved.Content.AcquisitionMode, saved.Content.IsFree, saved.Content.AcquisitionAmount));
     }
@@ -154,7 +155,7 @@ public sealed class AdminEditionFormTests(ApplicationHost application) : Browser
         await page.GetByLabel("Année d'édition").FillAsync("2013");
         await page.GetByRole(AriaRole.Button, new() { Name = "Créer l'intention d'acquisition" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbumEditions(album.Id)));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminAlbumEditions(album.Id)));
         await Assertions.Expect(page.Locator(".intent-row")).ToContainTextAsync($"Éditeur{_marker} [2013]");
 
         await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur l'intention : « Éditeur{_marker} [2013]" }).ClickAsync();
@@ -164,8 +165,10 @@ public sealed class AdminEditionFormTests(ApplicationHost application) : Browser
         await page.GetByLabel("Année d'édition").FillAsync("2014");
         await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbumEditions(album.Id)));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminAlbumEditions(album.Id)));
         await Assertions.Expect(page.Locator(".intent-row")).ToContainTextAsync($"Éditeur{_marker} [2014]");
+        // The row of the intent saved signalled, as the record saved of a list (visuel/editions-album/contenu.md, #715).
+        await Assertions.Expect(page.Locator(".intent-row").Filter(new() { Has = page.Locator(".saved-mark") })).ToContainTextAsync($"Éditeur{_marker} [2014]");
     }
 
     [Theory, InEachTheme]
@@ -186,7 +189,7 @@ public sealed class AdminEditionFormTests(ApplicationHost application) : Browser
         await page.GetByLabel("Mode d'acquisition").SelectOptionAsync(new SelectOptionValue { Label = "Échange" });
         await page.GetByRole(AriaRole.Button, new() { Name = "Créer l'édition" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbumEditions(album.Id)));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminAlbumEditions(album.Id)));
         var edition = Assert.Single((await GetEditionsPageAsync(album.Id)).Editions).Edition;
         Assert.Equal("978-2-203-00120-7", edition.Isbn);
     }
@@ -312,7 +315,7 @@ public sealed class AdminEditionFormTests(ApplicationHost application) : Browser
         await Assertions.Expect(visuals.Locator(".edition-visuals-count")).ToHaveTextAsync("2 visuels");
         await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbumEditions(album.Id)));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminAlbumEditions(album.Id)));
         Assert.Equal([VisualType.Cover, VisualType.Plate], (await GetVisualsAsync(album.Id, edition.Id)).Visuals.Select(v => v.Type));
     }
 
@@ -335,7 +338,7 @@ public sealed class AdminEditionFormTests(ApplicationHost application) : Browser
         Assert.Equal((200, "image/png"), (response.Status, response.Headers["content-type"]));
         await page.GetByRole(AriaRole.Button, new() { Name = "Créer l'édition" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbumEditions(album.Id)));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminAlbumEditions(album.Id)));
         var created = Assert.Single((await GetEditionsPageAsync(album.Id)).Editions).Edition;
         Assert.Equal([VisualType.Cover], (await GetVisualsAsync(album.Id, created.Id)).Visuals.Select(v => v.Type));
     }

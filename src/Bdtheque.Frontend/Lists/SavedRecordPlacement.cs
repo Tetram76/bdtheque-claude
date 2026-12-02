@@ -11,12 +11,12 @@ namespace Bdtheque.Frontend.Lists;
 public static class SavedRecordPlacement
 {
     /// <summary>
-    /// The address the list back from a saving (<see cref="AdminListQuery.Saved"/>) is to be led to; none when it already
+    /// The address the list back from a saving (<see cref="SavedRecordListQuery.Saved"/>) is to be led to; none when it already
     /// presents the place of the record, when it is narrowed, or when the record no longer exists (deleted meanwhile), the
     /// list being then presented as asked.
     /// </summary>
     /// <exception cref="ApiProblemException">The position could not be read for another reason, as the list itself.</exception>
-    public static async Task<string?> PlaceAsync(ApiClient api, AdminListQuery query, CancellationToken cancellationToken = default)
+    public static async Task<string?> PlaceAsync(ApiClient api, SavedRecordListQuery query, CancellationToken cancellationToken = default)
     {
         if (query is not { Saved: { } saved, IsNarrowed: false })
             return null;

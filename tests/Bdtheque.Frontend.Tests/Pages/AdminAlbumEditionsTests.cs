@@ -80,10 +80,12 @@ public sealed class AdminAlbumEditionsTests : BunitContext, IDisposable
     {
         var page = Open("");
 
+        // Under its album, each level leading to what it names, never the path of the entry form of the album
+        // (visuel/editions-album/contenu.md, #616).
         Assert.Equal(
             [
-                ("Administration", AppPaths.AdminHome), ("Intentions d'acquisition", AppPaths.AdminPurchaseIntents),
-                ("Les Bijoux de la Castafiore (Tintin - T. 21)", null),
+                ("Administration", AppPaths.AdminHome), ("Albums", AppPaths.AdminAlbums),
+                ("Les Bijoux de la Castafiore (Tintin - T. 21)", AppPaths.AdminEditAlbum(AlbumId)), ("Éditions et intentions d'acquisition", null),
             ],
             page.FindAll(".breadcrumb li").Select(item => (Text(item), item.QuerySelector("a")?.GetAttribute("href"))));
         Assert.Equal("Éditions et intentions d'acquisition", Text(page.Find("h1")));
@@ -406,6 +408,27 @@ public sealed class AdminAlbumEditionsTests : BunitContext, IDisposable
         Open($"delete-edition={Original.Edition.Id}", recorded: true);
 
         Assert.Equal(["admin.album-editions.edition-deletion", "admin.album-editions"], _audience.Functions);
+    }
+
+    // Back from the saving of an edition or of an intent opened from the page, its row is signalled as the record saved of a list
+    // (visuel/editions-album/contenu.md, #715), and no link of the page carries it further.
+    [Fact]
+    public void Saved_AnEdition_ItsRowSignalled_AndItAlone()
+    {
+        var page = Open($"saved={Reissue.Edition.Id}");
+
+        var row = Assert.Single(page.FindAll(".saved-mark")).Closest("[role='row']")!;
+        Assert.Contains("edition-row", row.ClassList);
+        Assert.Contains("2007", Text(row));
+        Assert.DoesNotContain(page.FindAll("a[href]"), link => link.GetAttribute("href")!.Contains("saved=", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Saved_TheEditionAnIntentTargets_TheRowOfTheIntentSignalled()
+    {
+        var page = Open($"saved={OnEdition.Edition!.Id}");
+
+        Assert.Contains("intent-row", Assert.Single(page.FindAll(".saved-mark")).Closest("[role='row']")!.ClassList);
     }
 
     private static string ApiPath => $"/admin/albums/{AlbumId}/editions-and-purchase-intents";

@@ -5,7 +5,7 @@ description: 'Minimal API, familles /admin, /catalog et /audience, DTO, modifica
 applies_to:
   - 'src/Bdtheque.Api/Endpoints/**'
   - 'src/Bdtheque.Contracts/**'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T10:20:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T13:52:05Z }
 ---
 
 # Organisation de l'API
@@ -75,7 +75,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T10:20:00Z }
   - **Alternative écartée (résumé écrit par l'API)** : le texte relève de la présentation, dans la culture d'affichage du frontend ([Internationalisation](../socle/transverse/internationalisation.md)), comme les libellés des fiches.
   - **Alternative écartée (caractéristiques choisies par chaque écran)** : chaque écran présenterait un résumé différent de la même édition, ce que l'utilisateur a constaté (#632).
 - **Listes de l'administration** : recherche, navigation et filtres partagés avec la consultation, possession comprise ; l'**état dans la collection** est une expression unique que la projection et le filtre partagent ; la réponse **nomme les fiches de ses filtres**, pour que l'écran les présente sans autre requête.
-  - **Place d'une fiche dans sa liste sans recherche ni filtre** (`/admin/{liste}/{id}/list-position`, [Principes communs](../../visuel/listes/principes-communs.md), fiche enregistrée, #346) : l'entrée de navigation de la fiche, et la page de la liste, sous cette entrée ou entière, dont les lignes la montrent, d'après les identifiants de la liste lus par sa propre requête, dans un même instantané que la fiche ; la liste des univers, sans navigation, dans l'ordre de la hiérarchie en mémoire. Une fiche qui n'existe plus est introuvable. Le frontend n'a ainsi ni l'ordre d'une liste ni le calcul d'une entrée à écrire de nouveau.
+  - **Place d'une fiche dans sa liste sans recherche ni filtre** (`/admin/{liste}/{id}/list-position`, [Principes communs](../../visuel/listes/principes-communs.md), fiche enregistrée, #346) : l'entrée de navigation de la fiche, et la page de la liste, sous cette entrée ou entière, dont les lignes la montrent, d'après les identifiants de la liste lus par sa propre requête, dans un même instantané que la fiche ; la liste des univers, sans navigation, dans l'ordre de la hiérarchie en mémoire ; celle des ISBN à vérifier, dont le chiffre de contrôle est vérifié en mémoire, d'après ses identifiants filtrés en mémoire, toutes erreurs présentées. Une fiche qui n'existe plus, ou que sa liste ne présente pas (une édition visée dans la liste des éditions, un ISBN devenu cohérent dans celle des ISBN à vérifier), est introuvable : la liste est alors présentée telle qu'elle était demandée. Le frontend n'a ainsi ni l'ordre d'une liste ni le calcul d'une entrée à écrire de nouveau.
   - **Nombres d'albums et de séries d'un genre ou d'un univers comptés par les filtres des listes** : ceux que la liste des albums, ou des séries, filtrée sur lui trouve, sous-univers compris, par les mêmes expressions.
   - **Liste des univers dans l'ordre de la hiérarchie, ordonnée et paginée en mémoire** sur le référentiel chargé en entier, frères triés par la base selon sa collation ; seules les lignes de la page sont ensuite comptées, en une requête. Chaque ligne porte ses ancêtres : sa place dans la hiérarchie, et ce qui la nomme quand la page ne montre pas son parent.
     - **Alternative écartée (requête récursive, tri par chemin)** : un SQL hors du modèle pour une table de quelques dizaines de lignes, que l'API charge déjà en entier pour tout changement de parent.

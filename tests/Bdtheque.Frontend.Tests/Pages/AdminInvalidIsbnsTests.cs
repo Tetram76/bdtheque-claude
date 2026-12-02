@@ -129,7 +129,7 @@ public sealed class AdminInvalidIsbnsTests : BunitContext, IDisposable
             (Text(correction), Normalized(correction.GetAttribute("aria-label")!)));
         Assert.Equal(
             [
-                ("Modifier l'édition", AppPaths.AdminEditEdition(Barracuda.Id, id)),
+                ("Modifier l'édition", AppPaths.AdminEditEditionFromInvalidIsbns(Barracuda.Id, id)),
                 ("Accepter l'erreur", null),
                 ("Voir l'album dans la consultation", AppPaths.Album(Barracuda.Id)),
             ],
@@ -165,7 +165,7 @@ public sealed class AdminInvalidIsbnsTests : BunitContext, IDisposable
         var row = Rows(Open(""))[2];
 
         Assert.Empty(row.QuerySelectorAll(".isbn-actions > button[type='submit']"));
-        Assert.Equal([("Modifier l'édition", AppPaths.AdminEditEdition(Passagers.Id, Glenat.Edition.Id))],
+        Assert.Equal([("Modifier l'édition", AppPaths.AdminEditEditionFromInvalidIsbns(Passagers.Id, Glenat.Edition.Id))],
             row.QuerySelectorAll(".isbn-actions > a.button").Select(button => (Text(button), button.GetAttribute("href"))));
         Assert.Equal(["Accepter l'erreur", "Voir l'album dans la consultation"], row.QuerySelectorAll(".actions-menu-panel .menu-item").Select(Text));
     }
@@ -279,6 +279,29 @@ public sealed class AdminInvalidIsbnsTests : BunitContext, IDisposable
         Open("state=All", recorded: true);
 
         Assert.Equal(["admin.invalid-isbns.filter", "admin.invalid-isbns"], _audience.Functions);
+    }
+
+    // Back from the saving of an edition opened from the list (visuel/listes/principes-communs.md, fiche enregistrée, #715): the
+    // errors to correct, presented by default, are a filter, so that the list keeps its criteria and signals the row shown; every
+    // error presented, the list is placed on the edition.
+    [Fact]
+    public void Saved_InTheListOfTheErrorsToCorrect_KeepsItsCriteria_AndSignalsTheRowShown()
+    {
+        var page = Open($"saved={Glenat.Edition.Id}");
+
+        Assert.DoesNotContain(_api.Requested, path => path.Contains("list-position", StringComparison.Ordinal));
+        Assert.Contains("Glénat", Text(Assert.Single(page.FindAll(".saved-mark")).Closest("[role='row']")!));
+    }
+
+    [Fact]
+    public void Saved_EveryErrorPresented_LeadsToThePageOfTheEdition()
+    {
+        _api.Answers[$"/admin/editions/invalid-isbns/{Glenat.Edition.Id}/list-position"] = new ListPosition("P", 2);
+
+        Open($"state=All&saved={Glenat.Edition.Id}");
+
+        Assert.EndsWith($"{AppPaths.AdminInvalidIsbns}?state=All&page=2&saved={Glenat.Edition.Id}", Services.GetRequiredService<NavigationManager>().Uri);
+        Assert.Contains($"/admin/editions/invalid-isbns/{Glenat.Edition.Id}/list-position?underEntry=false&pageSize=50", _api.Requested);
     }
 
     private IRenderedComponent<AdminInvalidIsbns> Open(string criteria, bool recorded = false)

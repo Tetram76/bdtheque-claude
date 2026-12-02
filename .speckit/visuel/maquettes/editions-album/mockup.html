@@ -95,7 +95,9 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
           <span aria-hidden="true" style="margin: 0 6px">›</span>
           <a href="#" style="color: {{t.link}}; font-weight: 700">Albums</a>
           <span aria-hidden="true" style="margin: 0 6px">›</span>
-          <span aria-current="page">{{x.label}}</span>
+          <a href="#" style="color: {{t.link}}; font-weight: 700">{{x.label}}</a>
+          <span aria-hidden="true" style="margin: 0 6px">›</span>
+          <span aria-current="page">Éditions et intentions d'acquisition</span>
         </nav>
         <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 16px">
           <div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
@@ -137,7 +139,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
         <sc-if value="{{hasEditions}}">
           <div role="table" aria-label="Éditions de l'album" style="display: flex; flex-direction: column">
             <sc-for list="{{editions}}" as="e">
-              <div role="row" class="ea-row" style="padding: 8px 0; border-bottom: {{t.rowB}}; font-size: 14px">
+              <div role="row" class="ea-row" style="padding: 8px 0 8px {{e.pad}}; border-bottom: {{t.rowB}}; font-size: 14px; background: {{e.rowBg}}; box-shadow: {{e.rowBar}}">
                 <span role="cell" aria-hidden="true" style="grid-area: cover; width: 36px; height: 48px; border-radius: {{t.thR}}; background: {{e.cover}}"></span>
                 <span role="cell" style="grid-area: main; min-width: 0; display: flex; flex-direction: column">
                   <a href="#" style="font-weight: 700; color: {{t.text}}; overflow-wrap: anywhere">{{e.label}}</a>
@@ -193,7 +195,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
         <sc-if value="{{hasIntents}}">
           <div role="table" aria-label="Intentions d'acquisition sur l'album" style="display: flex; flex-direction: column">
             <sc-for list="{{intents}}" as="i">
-              <div role="row" class="ea-irow" style="padding: 8px 0; border-bottom: {{t.rowB}}; font-size: 14px">
+              <div role="row" class="ea-irow" style="padding: 8px 0 8px {{i.pad}}; border-bottom: {{t.rowB}}; font-size: 14px; background: {{i.rowBg}}; box-shadow: {{i.rowBar}}">
                 <span role="cell" style="grid-area: main; min-width: 0; display: flex; flex-direction: column; gap: 2px">
                   <span style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0"><span style="display: inline-flex; align-items: center; gap: 5px; padding: 1px 9px; border: {{i.tagB}}; border-radius: {{t.btnR}}; background: {{i.tagBg}}; color: {{i.tagFg}}; font-weight: 800; font-size: 12px; white-space: nowrap"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{i.tagIcon}}"></path></svg>{{i.tag}}</span><span style="color: {{i.textFg}}; font-weight: {{i.textW}}; overflow-wrap: anywhere">{{i.text}}</span></span>
                   <sc-if value="{{i.sub}}"><span style="font-size: 12px; color: {{t.muted}}">{{i.sub}}</span></sc-if>
@@ -500,10 +502,15 @@ class View extends Mockup {
       moreBg: openRow === i ? t.nBg : 'transparent', moreFg: openRow === i ? t.nFg : t.secText,
       toggle: () => this.setState({ openRow: openRow === i ? -1 : i })
     });
-    const editions = x.editions.map((e, i) => ({ ...e, cover: 'hsl(' + ((i * 47 + 20) % 360) + ', 42%, 36%)', ...rowMenu(i) }));
+    // The row of the edition or of the intent just saved (« enregistree » setting), back from its entry form: as the record saved
+    // in a list, a light tint of the theme and a bar on its left edge (visuel/listes/principes-communs.md, #715).
+    const savedBg = 'color-mix(in srgb, ' + t.acc + ' 22%, ' + (t.cBg && t.cBg !== 'transparent' ? t.cBg : t.bg) + ')';
+    const saved = (on) => ({ rowBg: on ? savedBg : 'transparent', rowBar: on ? 'inset 5px 0 0 ' + t.text : 'none', pad: on ? '12px' : '0' });
+    const editions = x.editions.map((e, i) => ({ ...e, cover: 'hsl(' + ((i * 47 + 20) % 360) + ', 42%, 36%)', ...rowMenu(i), ...saved(this.props.enregistree === 'edition' && i === 1) }));
     const albumIntent = x.intents.some((i) => i.album);
     const intents = x.intents.map((v, i) => ({
       ...v,
+      ...saved(this.props.enregistree === 'intention' && i === 0),
       meta: 'Posée le ' + v.date + (v.visuals ? ' · ' + v.visuals : ''),
       // What an intent aims at, told apart as in the list of intents: the whole album, filled,
       // any edition will do; one edition, outlined, named beside it.
@@ -572,7 +579,8 @@ Mockup.mount(View, {
   exemple: { label: 'Exemple', editor: 'enum', options: ['sansEdition', 'editions', 'integrale'], default: 'sansEdition' },
   choixIntention: { label: 'Choix de l\'intention ouvert', editor: 'boolean', default: false },
   actions: { label: 'Menu d\'une édition ouvert', editor: 'boolean', default: false },
-  menuOpen: { label: 'Menu ouvert', editor: 'boolean', default: false }
+  menuOpen: { label: 'Menu ouvert', editor: 'boolean', default: false },
+  enregistree: { label: 'Ligne enregistrée signalée', editor: 'enum', options: ['aucune', 'edition', 'intention'], default: 'aucune' }
 });
 </script>
 </body>

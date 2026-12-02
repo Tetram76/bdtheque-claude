@@ -1,6 +1,5 @@
 using System.Data;
 using System.Diagnostics;
-using Bdtheque.Api.Errors;
 using Bdtheque.Contracts.Admin;
 using Bdtheque.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -42,14 +41,19 @@ internal static class ListPositions
         Func<string?, IQueryable<Guid>> list, CancellationToken cancellationToken) =>
         LocateAsync<TRecord>(context, id, underEntry, pageSize, entryOfRecord, entry => Task.FromResult(list(entry)), cancellationToken);
 
-    /// <summary>The position of the record <paramref name="id"/> in a list without navigation, ordered in memory.</summary>
-    /// <exception cref="EntityNotFoundException">The record is not in <paramref name="ordered"/>: it no longer exists.</exception>
+    /// <summary>
+    /// The position of the record <paramref name="id"/> in a list ordered in memory: without navigation, or under the entry
+    /// <paramref name="entry"/> of the record when <paramref name="ordered"/> is the list under it.
+    /// </summary>
+    /// <exception cref="EntityNotFoundException">
+    /// The record is not in <paramref name="ordered"/>: it no longer exists, or the list no longer presents it.
+    /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">A size of page outside the bounds of the lists.</exception>
-    public static ListPosition Locate<TRecord>(IReadOnlyList<Guid> ordered, Guid id, int pageSize)
+    public static ListPosition Locate<TRecord>(IReadOnlyList<Guid> ordered, Guid id, int pageSize, string? entry = null)
     {
         var index = ordered.ToList().IndexOf(id);
         if (index < 0)
             throw new EntityNotFoundException(typeof(TRecord), id);
-        return new ListPosition(null, Paging.PageOf(index, pageSize));
+        return new ListPosition(entry, Paging.PageOf(index, pageSize));
     }
 }

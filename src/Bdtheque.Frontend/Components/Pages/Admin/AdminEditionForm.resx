@@ -18,6 +18,9 @@
   <data name="Albums" xml:space="preserve">
     <value>Albums</value>
   </data>
+  <data name="AlbumEditions" xml:space="preserve">
+    <value>Éditions et intentions d&apos;acquisition</value>
+  </data>
   <data name="Breadcrumb.Unknown" xml:space="preserve">
     <value>Édition</value>
   </data>
