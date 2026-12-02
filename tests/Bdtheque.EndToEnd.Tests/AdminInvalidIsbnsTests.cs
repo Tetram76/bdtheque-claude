@@ -139,7 +139,7 @@ public sealed class AdminInvalidIsbnsTests(ApplicationHost application) : Browse
         await Assertions.Expect(Rows(page).Locator(".isbn-acquisition")).ToHaveTextAsync(["Intention"]);
         await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier l'intention : « Dupuis {_marker}" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminEditEdition(album.Id, edition)));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminEditEditionFromInvalidIsbns(album.Id, edition)));
     }
 
     [Theory]
