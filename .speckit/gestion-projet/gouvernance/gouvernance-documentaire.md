@@ -3,7 +3,7 @@ type: Gouvernance
 title: 'Gouvernance documentaire'
 description: 'Développement piloté par la spécification, primauté du .speckit (sur l''environnement de l''agent comme sur un ticket), rôle de l''agent, qui décide du contenu, renvoi à la mise à jour du .speckit.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T18:00:49Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T14:20:00Z }
 ---
 
 # Gouvernance documentaire
@@ -24,6 +24,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T18:00:49Z }
 
 - **Les dossiers `contraintes-techniques/`, `fonctionnel/` et `visuel/`** (charte graphique, présentation des écrans, maquettes) : l'utilisateur est le **seul décisionnaire** de leur contenu. L'agent n'y modifie, n'y ajoute et n'en retire rien de sa propre initiative : tout changement exige l'accord explicite préalable de l'utilisateur.
 - **[`modele-metier/`](../../modele-metier/index.md)** : l'utilisateur en est le **décisionnaire principal**, puisqu'il choisit les données à utiliser et les règles qui les régissent (entités, attributs, relations, contraintes d'intégrité) : l'agent n'y modifie rien de cet ordre sans son accord explicite. L'agent peut en revanche le **compléter avec des informations plus techniques** (ex. type de stockage d'un attribut, précisions de représentation) sans accord préalable, à condition de ne modifier ni les données ni les règles choisies par l'utilisateur.
+- **La gestion du projet** ([`gestion-projet/`](../index.md)) relève de la compétence de l'utilisateur : ce n'est pas un sujet technique (exigence de l'utilisateur). L'utilisateur a au minimum un droit de regard sur ce que l'agent en modifie ; l'autonomie de l'agent sur les points techniques ([Prise de décision](prise-de-decision.md)) ne la couvre pas.
 - **`choix-implementation/`** : l'agent peut **à tout moment remettre en cause** ce qui y est noté (changer, remplacer ou retirer un choix) sans accord préalable, dès lors que cela respecte `contraintes-techniques/` et `fonctionnel/`, qui prévalent. Il documente alors le nouveau choix (cf. [Prise de décision](prise-de-decision.md) pour l'information de l'utilisateur lorsque l'impact est visible sur le livrable).
 
 ## Mise à jour du .speckit

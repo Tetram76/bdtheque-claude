@@ -2,6 +2,7 @@
 
 ## 2026-12-02
 
+* **Exigence de l'utilisateur**, rendue explicite : la gestion du projet relève de la compétence de l'utilisateur, ce n'est pas un sujet technique ; l'utilisateur a au minimum un droit de regard sur ce que l'agent en modifie ([Gouvernance documentaire](gestion-projet/gouvernance/gouvernance-documentaire.md), [Prise de décision](gestion-projet/gouvernance/prise-de-decision.md)) (#733).
 * **Choix** : relevé des versions exécutable dans une session cloud, versions et commits des actions lus par git, module `scripts/DependencyUpdates.psm1` régi par [Mises à jour des dépendances](gestion-projet/depot/mises-a-jour-des-dependances.md) ; une version dont la date de publication ne peut pas être lue n'est pas retenue, la date d'un tag n'en tenant pas lieu (#733).
 
 ## 2026-12-01
