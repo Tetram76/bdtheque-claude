@@ -10,7 +10,7 @@
     its review, is the agent's work.
 
     Covered: NuGet packages (Directory.Packages.props) and local .NET tools, .NET SDK and runtime
-    images, PostgreSQL image, GitHub Actions of the workflows. Requires dotnet and an authenticated gh.
+    images, PostgreSQL image, GitHub Actions of the workflows. Requires dotnet, git and an authenticated gh.
 #>
 [CmdletBinding()]
 param(
@@ -20,25 +20,12 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSScriptRoot 'DependencyUpdates.psm1') -Force
 $root = Split-Path $PSScriptRoot -Parent
 $now = [DateTimeOffset]::UtcNow
 
-function Get-UpdateKind([version] $current, [version] $latest) {
-    if ($latest.Major -ne $current.Major) { 'major' }
-    elseif ($latest.Minor -ne $current.Minor) { 'minor' }
-    else { 'patch' }
-}
-
-function New-Update([string] $component, [string] $current, [string] $latest, [version] $currentVersion, [version] $latestVersion, $published) {
-    [pscustomobject]@{
-        Component = $component
-        Current   = $current
-        Latest    = $latest
-        Kind      = Get-UpdateKind $currentVersion $latestVersion
-        Published = if ($published) { ([DateTimeOffset] $published).ToString('yyyy-MM-dd') } else { '' }
-        TooRecent = [bool] ($published -and ($now - [DateTimeOffset] $published).TotalDays -lt $MinimumAgeDays)
-    }
-}
+# The moment and the wait every line of the watch is measured against (New-Update).
+$age = @{ Now = $now; MinimumAgeDays = $MinimumAgeDays }
 
 function Get-NuGetPublished([string] $id, [string] $version) {
     # The SemVer 2.0.0 hive: the SemVer 1.0.0 one omits any version that depends on a SemVer 2.0.0
@@ -58,7 +45,7 @@ function Add-Update([string] $component, [string] $current, [version] $currentVe
     $newestMajor = $newer | Where-Object { $_.Version.Major -gt $currentVersion.Major } | Select-Object -Last 1
     foreach ($release in @($sameMajor, $newestMajor) | Where-Object { $_ }) {
         $published = if ($release.Published -is [scriptblock]) { & $release.Published } else { $release.Published }
-        $updates.Add((New-Update $component $current $release.Name $currentVersion $release.Version $published))
+        $updates.Add((New-Update $component $current $release.Name $currentVersion $release.Version $published @age))
     }
 }
 
@@ -93,15 +80,15 @@ $runtime = [regex]::Match($dockerfile, 'dotnet/aspnet:(\d+\.\d+\.\d+)').Groups[1
 $channel = ([version] $runtime).ToString(2)
 $release = Invoke-RestMethod "https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/$channel/releases.json"
 if ([version] $release.'latest-sdk' -gt [version] $sdk) {
-    $updates.Add((New-Update 'Image dotnet/sdk' $sdk $release.'latest-sdk' $sdk $release.'latest-sdk' $release.'latest-release-date'))
+    $updates.Add((New-Update 'Image dotnet/sdk' $sdk $release.'latest-sdk' $sdk $release.'latest-sdk' $release.'latest-release-date' @age))
 }
 if ([version] $release.'latest-release' -gt [version] $runtime) {
-    $updates.Add((New-Update 'Image dotnet/aspnet' $runtime $release.'latest-release' $runtime $release.'latest-release' $release.'latest-release-date'))
+    $updates.Add((New-Update 'Image dotnet/aspnet' $runtime $release.'latest-release' $runtime $release.'latest-release' $release.'latest-release-date' @age))
 }
 (Invoke-RestMethod 'https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/releases-index.json').'releases-index' |
     Where-Object { [version] $_.'channel-version' -gt [version] $channel -and $_.'release-type' -eq 'lts' -and $_.'support-phase' -ne 'preview' } |
     ForEach-Object {
-        $updates.Add((New-Update ".NET $($_.'channel-version') (LTS)" $runtime $_.'latest-release' $runtime $_.'latest-release' $_.'latest-release-date'))
+        $updates.Add((New-Update ".NET $($_.'channel-version') (LTS)" $runtime $_.'latest-release' $runtime $_.'latest-release' $_.'latest-release-date' @age))
     }
 
 # PostgreSQL image: same Alpine flavour, newest patch of the current major and newest major.
@@ -116,19 +103,12 @@ $pgTags |
     Group-Object { $_.Version.Major -eq $pgVersion.Major } |
     ForEach-Object {
         $best = $_.Group | Sort-Object Version, Alpine -Descending | Select-Object -First 1
-        $updates.Add((New-Update 'Image postgres' $pgTag $best.Name $pgVersion $best.Version $best.Updated))
+        $updates.Add((New-Update 'Image postgres' $pgTag $best.Name $pgVersion $best.Version $best.Updated @age))
     }
 $pgAlpine = [version] ($pgTag -replace '^.*-alpine', '')
 $newerAlpine = $pgTags | Where-Object { $_.Version -eq $pgVersion -and $_.Alpine -gt $pgAlpine } | Sort-Object Alpine -Descending | Select-Object -First 1
 if ($newerAlpine) {
-    $updates.Add((New-Update 'Image postgres (Alpine)' $pgTag $newerAlpine.Name $pgAlpine $newerAlpine.Alpine $newerAlpine.Updated))
-}
-
-# The commit a tag designates, through the tag object of an annotated tag.
-function Get-TagCommit([string] $repo, [string] $tag) {
-    $target = (gh api "repos/$repo/git/ref/tags/$tag" | ConvertFrom-Json).object
-    if ($target.type -eq 'tag') { $target = (gh api "repos/$repo/git/tags/$($target.sha)" | ConvertFrom-Json).object }
-    $target.sha
+    $updates.Add((New-Update 'Image postgres (Alpine)' $pgTag $newerAlpine.Name $pgAlpine $newerAlpine.Alpine $newerAlpine.Updated @age))
 }
 
 # GitHub Actions: each action is pinned to the commit of an exact release of its repository, named in a
@@ -139,13 +119,11 @@ Get-ChildItem (Join-Path $root '.github/workflows') -Filter *.yml |
     ForEach-Object { [pscustomobject]@{ Repo = $_.Matches[0].Groups[1].Value; Commit = $_.Matches[0].Groups[2].Value; Version = $_.Matches[0].Groups[3].Value } } |
     Sort-Object Repo, Commit, Version -Unique |
     ForEach-Object {
-        $released = Get-TagCommit $_.Repo "v$($_.Version)"
+        $releases = @(Get-ActionReleases $_.Repo)
+        $released = ($releases | Where-Object Name -EQ "v$($_.Version)").Commit
         if ($released -ne $_.Commit) {
             throw "Action $($_.Repo): commit $($_.Commit) is not the one of v$($_.Version) ($released)."
         }
-        $releases = gh api "repos/$($_.Repo)/releases?per_page=100" | ConvertFrom-Json |
-            Where-Object { -not $_.draft -and -not $_.prerelease -and $_.tag_name -match '^v(\d+\.\d+\.\d+)$' } |
-            ForEach-Object { [pscustomobject]@{ Version = [version] $Matches[1]; Name = $_.tag_name; Published = $_.published_at } }
         Add-Update "Action $($_.Repo)" "v$($_.Version)" $_.Version $releases
     }
 
@@ -175,16 +153,19 @@ else {
 # Daily security audit (security-audit.yml): every known vulnerability of the NuGet packages, of the
 # images and of the actions, kept in its tracking issue whether or not the repository is being worked on.
 # The tracking issue bears both security-audit, which also groups the chantiers of the harness, and harness.
-$audit = gh run list --workflow security-audit.yml --branch main --limit 1 --json conclusion,createdAt,url 2>$null | ConvertFrom-Json
+$audit = gh run list --workflow security-audit.yml --branch main --limit 1 --json conclusion,createdAt,url | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw "Reading the runs of the security audit failed with exit code $LASTEXITCODE." }
 if (-not $audit) {
     Write-Output 'Daily security audit: no run yet'
 }
 else {
     Write-Output "Daily security audit: $($audit[0].conclusion) ($($audit[0].createdAt.ToString('yyyy-MM-dd'))) $($audit[0].url)"
-    $issue = gh issue list --label security-audit --label harness --state all --limit 1 --json number,state,body,url | ConvertFrom-Json
+    # The REST API, not gh issue list: that one goes through GraphQL, which a cloud session's proxy refuses.
+    $issue = gh api 'repos/{owner}/{repo}/issues?labels=security-audit,harness&state=all&per_page=1' | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0) { throw "Reading the tracking issue of the security audit failed with exit code $LASTEXITCODE." }
     if ($issue) {
         $known = [regex]::Match($issue[0].body, '(?s)```text\r?\n(.*?)```').Groups[1].Value.Trim()
-        Write-Output "Known vulnerabilities ($($issue[0].state), $($issue[0].url)):"
+        Write-Output "Known vulnerabilities ($($issue[0].state), $($issue[0].html_url)):"
         Write-Output $(if ($known) { $known } else { 'none' })
     }
 }
