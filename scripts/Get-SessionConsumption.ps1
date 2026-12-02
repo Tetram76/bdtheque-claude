@@ -19,11 +19,16 @@
       it again;
     - the model, the time the records cover, the heaviest results and the longest calls, the files read again without
       having been changed in between, the tokens of the subagents;
-    - for the first report of the session, the instructions loaded at its start that a file holds.
+    - for the first report of the session, the instructions loaded at its start that a file holds;
+    - the cost in dollars of the requests to the model, its subagents included, estimated from the usage the transcript
+      of the session records (scripts/ConsumptionCost.psm1), and its share between the files of the repository the
+      session changed, or, having changed none, read: what the weekly treatment relates to the parts of the application
+      (gestion-projet/gouvernance/traitement-des-releves-de-consommation.md).
 
     A report covers the records that no previous report of the session covered (reported.txt, the names of the record
-    files each submission of scripts/Submit-SessionConsumption.ps1 included). The report is published: the home folder of the user, and the name it holds,
-    is replaced by '~' wherever it appears.
+    files each submission of scripts/Submit-SessionConsumption.ps1 included), and the requests to the model no previous
+    report priced (priced.txt, their identifiers). The report is published: the home folder of the user, and the name it
+    holds, is replaced by '~' wherever it appears.
 
 .EXAMPLE
     ./scripts/Get-SessionConsumption.ps1 -Scratchpad $scratchpad
@@ -38,11 +43,17 @@ param(
     [string] $UserHome = [Environment]::GetFolderPath('UserProfile'),
     # The names of the record files the report covers, as the submission fixed them; by default, every record no
     # previous report covered.
-    [string[]] $RecordFiles
+    [string[]] $RecordFiles,
+    # The transcript of the session; by default, the last one its records give.
+    [string] $Transcript,
+    # A file the identifiers of the requests the report prices are written to, which the submission adds to priced.txt
+    # once the report is dispatched.
+    [string] $PricedList
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSScriptRoot 'ConsumptionCost.psm1') -Force
 # The report is French text: written as UTF-8, whatever the code page of the console.
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 
@@ -57,6 +68,13 @@ $mainPath = if ($LASTEXITCODE -eq 0 -and $commonDir) { Split-Path ([IO.Path]::Ge
 
 function Get-Field($object, [string] $name) {
     if ($object.PSObject.Properties[$name]) { $object.$name }
+}
+
+# The sum of a property of items, 0 for none, exact for amounts of money (Measure-Object sums as doubles).
+function Get-Total($items, [string] $name) {
+    $sum = [decimal] 0
+    foreach ($item in $items) { $sum += [decimal] $item.$name }
+    $sum
 }
 
 function Get-Tokens([long] $bytes) { [long] [Math]::Round($bytes / $BytesPerToken, [MidpointRounding]::AwayFromZero) }
@@ -142,14 +160,23 @@ function Get-CommandCategory([string] $command) {
     'Découvert', ($category ?? 'Autres commandes')
 }
 
+# The tools that read a file, and those that change one: the latter are those whose writing the hook records.
+$ReadingTool = '^(Read|NotebookRead)$'
+$WritingTool = '^(Edit|MultiEdit|Write|NotebookEdit)$'
+
+# A call that changed its file: one of a writing tool that succeeded, a failed one leaving the file as it was.
+function Test-Change($record) {
+    [string] (Get-Field $record 'tool') -match $WritingTool -and $record.event -eq 'PostToolUse'
+}
+
 function Get-Category($record) {
     $tool = [string] (Get-Field $record 'tool')
     $target = [string] (Get-Field $record 'target')
     if (Get-Field $record 'agentId') { return 'Sous-agents', "Appels d'outils des sous-agents" }
     if (@(Get-Images $record).Count) { return 'Découvert', 'Images' }
     switch -Regex ($tool) {
-        '^(Read|NotebookRead)$' { return Get-ReadCategory $target }
-        '^(Edit|Write|NotebookEdit)$' { return 'Écrit', 'Écritures' }
+        $ReadingTool { return Get-ReadCategory $target }
+        $WritingTool { return 'Écrit', 'Écritures' }
         '^(Grep|Glob)$' { return 'Découvert', 'Recherches' }
         '^(Bash|PowerShell)$' { return Get-CommandCategory $target }
         '^(WebFetch|WebSearch)$' { return 'Découvert', 'Web' }
@@ -274,21 +301,26 @@ function Get-CallTokens($record) {
     (Get-Tokens ([long] (Get-Field $record 'bytes'))) + $images
 }
 
-$requestsAfter = 0
+# The requests that followed a call in its own context, by context: that of the session ('') and that of each subagent.
+$requestsAfter = @{}
 $calls = [Collections.Generic.List[object]]::new()
 for ($i = $records.Count - 1; $i -ge 0; $i--) {
     $record = $records[$i]
     # A request or a compaction of a subagent concerns its own context, never that of the session.
-    $ofSession = -not (Get-Field $record 'agentId')
+    # Interpolated, not cast: a field the record lacks gives no value, which [string] keeps as $null, no key.
+    $context = "$(Get-Field $record 'agentId')"
     switch ($record.event) {
-        { $_ -in 'PostToolBatch', 'UserPromptSubmit' } { if ($ofSession) { $requestsAfter++ } }
-        'SessionStart' { if ($ofSession -and (Get-Field $record 'source') -eq 'compact') { $requestsAfter = 0 } }
+        { $_ -in 'PostToolBatch', 'UserPromptSubmit' } { $requestsAfter[$context] = [long] $requestsAfter[$context] + 1 }
+        'SessionStart' { if ((Get-Field $record 'source') -eq 'compact') { $requestsAfter[$context] = 0 } }
         { $_ -in 'PostToolUse', 'PostToolUseFailure' } {
             $group, $category = Get-Category $record
             $tokens = [long] (Get-CallTokens $record)
-            $requests = if ($group -eq 'Sous-agents') { 0 } else { $requestsAfter }
+            $ofContext = [long] $requestsAfter[$context]
+            # The session reads again only what its own context holds; the share of the cost, whatever context held it.
+            $requests = if ($group -eq 'Sous-agents') { 0 } else { $ofContext }
             $calls.Insert(0, [pscustomobject]@{
                     Record = $record; Group = $group; Category = $category; Tokens = $tokens; Requests = $requests
+                    ContextRequests = $ofContext
                 })
         }
     }
@@ -312,6 +344,88 @@ if ($records.Count) {
 if ($failures) { ''; "$failures enregistrement(s) du hook en échec : ce relevé est incomplet." }
 # Without a single batch recorded, the requests are unknown, not absent: the product would read as nothing read again.
 if ($calls.Count -and -not $batchCount) { ''; "Aucune fin de lot d'appels relevée (évènement PostToolBatch) : les requêtes au modèle, et les « tokens × requêtes », ne sont pas mesurées." }
+
+# The cost in dollars of the requests to the model the report covers: those of the transcript, and of its subagents,
+# that no previous report priced. Without a transcript, or without any usage left readable in it, the cost is
+# unavailable, which is said, rather than a cost of nothing.
+''
+'### Coût estimé'
+''
+$Transcript = if ($Transcript) { $Transcript } else {
+    $parsed.Values | Where-Object { Get-Field $_ 'transcript' } | Sort-Object { $_.at } | ForEach-Object transcript | Select-Object -Last 1
+}
+$cost = $null
+$pricedFile = Join-Path $folder 'priced.txt'
+$alreadyPriced = [Collections.Generic.HashSet[string]]::new([string[]] @(if (Test-Path $pricedFile) { Get-Content $pricedFile }))
+$invariant = [Globalization.CultureInfo]::InvariantCulture
+$unavailable = if (-not $Transcript) { 'aucune transcription de la session relevée par le hook' }
+elseif (-not (Test-Path $Transcript -PathType Leaf)) { "transcription introuvable, $(Format-Cell $Transcript)" }
+if (-not $unavailable) {
+    $all = @(Get-TranscriptMessage $Transcript)
+    if (-not $all) { $unavailable = "aucun usage lisible dans la transcription, dont Claude Code a pu changer le format" }
+}
+if ($unavailable) { "Coût estimé indisponible : $unavailable." }
+else {
+    $prices = Get-ModelPrice
+    $messages = @($all | Where-Object { -not $alreadyPriced.Contains($_.Id) })
+    foreach ($message in $messages) { $message | Add-Member -Force Cost (Get-MessageCost $message $prices) }
+    $cost = Get-Total @($messages | Where-Object { $null -ne $_.Cost }) Cost
+    # A request without a known price stays to be priced: the report that follows the addition of its price counts it.
+    if ($PricedList) { [IO.File]::WriteAllLines($PricedList, [string[]] @($messages | Where-Object { $null -ne $_.Cost } | ForEach-Object Id)) }
+    "Coût estimé : $($cost.ToString('0.00', $invariant)) USD, au prix de l'API (l'équivalent, pour un abonnement, de ce que la session a consommé), pour $($messages.Count) requête(s) au modèle depuis $(if ($alreadyPriced.Count) { 'le relevé précédent' } else { 'le début de la session' }), sous-agents compris ; tarifs de ``scripts/consumption-prices.json``, relevés le $($prices.checked)."
+    if ($messages) {
+        ''
+        '| Modèle | Requêtes | Entrée | Écriture du cache (5 min) | Écriture du cache (1 h) | Lecture du cache | Sortie | Recherches web | Coût estimé (USD) |'
+        '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |'
+        $messages | Group-Object Subagent, Model | Sort-Object { $_.Group[0].Subagent }, Name | ForEach-Object {
+            $group = $_.Group
+            function Get-Sum([string] $name) { [long] (Get-Total $group $name) }
+            $priced = @($group | Where-Object { $null -ne $_.Cost })
+            $amount = if ($priced.Count -eq $group.Count) { (Get-Total $priced Cost).ToString('0.00', $invariant) } else { '—' }
+            "| ``$($group[0].Model)``$(if ($group[0].Subagent) { ' (sous-agents)' }) | $($group.Count) | $(Get-Sum Input) | $(Get-Sum Write5m) | $(Get-Sum Write1h) | $(Get-Sum Read) | $(Get-Sum Output) | $(Get-Sum WebSearches) | $amount |"
+        }
+    }
+    $unpriced = @($messages | Where-Object { $null -eq $_.Cost })
+    if ($unpriced) {
+        ''
+        $names = ($unpriced | ForEach-Object Model | Sort-Object -Unique | ForEach-Object { '`' + $_ + '`' }) -join ', '
+        "Coût partiel : $($unpriced.Count) requête(s) d'un modèle sans tarif connu ($names) n'y sont pas comptées ; son tarif est à ajouter à ``scripts/consumption-prices.json``, et le relevé suivant les comptera."
+    }
+}
+
+# The share of the cost of each file of the repository the session changed, or, having changed none, read: what the
+# treatment relates to the parts of the application. A file weighs what its calls kept in the context, the tokens each
+# read or wrote, times the requests to the model that read them, its own included.
+''
+'### Répartition du coût entre fichiers'
+''
+$byFile = [ordered]@{}
+foreach ($call in $calls) {
+    $tool = [string] (Get-Field $call.Record 'tool')
+    # A failed writing call weighs in the context all the same: what the model wrote of it entered it.
+    if ($tool -notmatch $WritingTool -and $tool -notmatch $ReadingTool) { continue }
+    $relative = Get-RelativePath ([string] (Get-Field $call.Record 'target'))
+    if (-not $relative) { continue }
+    if (-not $byFile.Contains($relative)) { $byFile[$relative] = [pscustomobject]@{ Path = $relative; Changed = $false; Weight = [long] 0 } }
+    $entry = $byFile[$relative]
+    if (Test-Change $call.Record) { $entry.Changed = $true }
+    $entry.Weight += ($call.Tokens + (Get-Tokens ([long] (Get-Field $call.Record 'written')))) * ($call.ContextRequests + 1)
+}
+$shared = @($byFile.Values | Where-Object Changed)
+$basis = 'modifiés'
+if (-not $shared) { $shared = @($byFile.Values); $basis = 'lus, aucun n''ayant été modifié' }
+$total = Get-Total $shared Weight
+if ($null -eq $cost) { 'Coût non réparti : le coût estimé est indisponible.' }
+elseif (-not $shared -or -not $total) { 'Coût non réparti : aucun fichier du dépôt lu ni modifié.' }
+else {
+    "Le coût estimé, réparti entre les fichiers du dépôt $basis, au prorata de leur poids dans le contexte : les tokens lus et écrits de chacun de leurs appels, fois les requêtes au modèle qui les ont lus, la sienne comprise."
+    ''
+    '| Fichier | Poids | Coût estimé (USD) |'
+    '| --- | ---: | ---: |'
+    foreach ($entry in $shared | Sort-Object { - $_.Weight }, Path) {
+        "| $(Format-Cell $entry.Path) | $($entry.Weight) | $(($cost * $entry.Weight / $total).ToString('0.00', $invariant)) |"
+    }
+}
 
 if ($first) {
     ''
@@ -413,7 +527,7 @@ foreach ($call in $calls | Where-Object Group -NE 'Sous-agents') {
     $target = [string] (Get-Field $call.Record 'target')
     $key = ([IO.Path]::IsPathRooted($target) ? [IO.Path]::GetFullPath($target) : $target).ToLowerInvariant()
     switch -Regex ([string] (Get-Field $call.Record 'tool')) {
-        '^(Edit|Write|NotebookEdit)$' { $reads.Remove($key) }
+        $WritingTool { if (Test-Change $call.Record) { $reads.Remove($key) } }
         '^Read$' {
             $range = Get-ReadRange $call.Record
             if (-not $reads.Contains($key)) {

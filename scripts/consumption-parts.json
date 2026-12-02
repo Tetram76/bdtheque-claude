@@ -1,0 +1,42 @@
+{
+  "description": "Axes of the cost analysis in dollars (gestion-projet/gouvernance/traitement-des-releves-de-consommation.md): the technical layer and the functional part of a file of the repository, the first rule whose pattern (a case-insensitive regular expression on its path, '/' separated) matches it. Completed by the treatment as the application grows.",
+  "layers": [
+    { "pattern": "^src/Bdtheque\\.Domain/", "name": "Domaine" },
+    { "pattern": "^src/Bdtheque\\.Contracts/", "name": "Contrats" },
+    { "pattern": "^src/Bdtheque\\.Api/", "name": "API" },
+    { "pattern": "^src/Bdtheque\\.Frontend/", "name": "Frontend" },
+    { "pattern": "^src/Bdtheque\\.Infrastructure/", "name": "Base de données" },
+    { "pattern": "^src/", "name": "Autres projets" },
+    { "pattern": "^tests/", "name": "Tests" },
+    { "pattern": "^\\.speckit/", "name": "Spécification" },
+    { "pattern": "^docs/|^README", "name": "Documentation" },
+    { "pattern": "^\\.github/|^scripts/|^\\.claude/|^docker|^\\.env|^[^/]+\\.(props|slnx|json)$", "name": "CI et outillage" },
+    { "pattern": "^poc/", "name": "Prototypes" }
+  ],
+  "defaultLayer": "Autres",
+  "parts": [
+    { "pattern": "merge|fusion", "name": "Fusion des fiches" },
+    { "pattern": "search|recherche", "name": "Recherche" },
+    { "pattern": "/lists?/|list\\.razor|listes?\\b|-des-listes", "name": "Listes" },
+    { "pattern": "dashboard|statistic|statistique|home\\.razor|page-accueil", "name": "Accueil et statistiques" },
+    { "pattern": "audience", "name": "Mesure d'audience" },
+    { "pattern": "changelog|journal-des-modifications", "name": "Journal des modifications" },
+    { "pattern": "purchaseintent|intention", "name": "Intentions d'acquisition" },
+    { "pattern": "isbn", "name": "ISBN" },
+    { "pattern": "visual|visuel|couverture|cover", "name": "Visuels" },
+    { "pattern": "edition", "name": "Éditions" },
+    { "pattern": "album", "name": "Albums" },
+    { "pattern": "series|serie(?!l)", "name": "Séries" },
+    { "pattern": "author|auteur", "name": "Auteurs" },
+    { "pattern": "publisher|editeur", "name": "Éditeurs" },
+    { "pattern": "genre", "name": "Genres" },
+    { "pattern": "univers", "name": "Univers" },
+    { "pattern": "currenc|devise|valoris", "name": "Valorisation et devises" },
+    { "pattern": "setting|parametre", "name": "Paramètres" },
+    { "pattern": "error|erreur", "name": "Présentation des erreurs" },
+    { "pattern": "layout|navigation|presentation|formatting|controls|charte|design|theme", "name": "Présentation et navigation" },
+    { "pattern": "admin|login|logout|acces|access", "name": "Administration et accès" },
+    { "pattern": "^(src|tests)/", "name": "Transverse" }
+  ],
+  "defaultPart": "Hors application"
+}

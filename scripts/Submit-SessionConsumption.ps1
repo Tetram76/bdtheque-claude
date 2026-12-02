@@ -93,7 +93,10 @@ New-Item -ItemType Directory -Force $folder | Out-Null
 $reportedList = Join-Path $folder 'reported.txt'
 $reported = [Collections.Generic.HashSet[string]]::new([string[]] @(if (Test-Path $reportedList) { Get-Content $reportedList }))
 $included = @(Get-ChildItem $folder -Filter *.json | ForEach-Object Name | Where-Object { -not $reported.Contains($_) })
-$summary = & (Join-Path $PSScriptRoot 'Get-SessionConsumption.ps1') -Scratchpad $Scratchpad -Root $Root -UserHome $UserHome -RecordFiles $included
+# The requests to the model the report prices, which no next report prices again once it is dispatched.
+$pricing = Join-Path $folder 'pricing.txt'
+Remove-Item $pricing -ErrorAction SilentlyContinue
+$summary = & (Join-Path $PSScriptRoot 'Get-SessionConsumption.ps1') -Scratchpad $Scratchpad -Root $Root -UserHome $UserHome -RecordFiles $included -PricedList $pricing
 
 # A duration as hours and minutes.
 function Format-Duration([TimeSpan] $span) { "$([int] [Math]::Floor($span.TotalHours)) h $($span.ToString('mm')) min" }
@@ -120,6 +123,11 @@ function Get-PullRequestCost([int] $number) {
     if ($pull.merged_at) { "- Fusionnée $(Format-Duration (([DateTimeOffset] $pull.merged_at) - $opened)) après son ouverture" }
     elseif ($pull.state -eq 'closed') { "- Fermée sans fusion $(Format-Duration (([DateTimeOffset] $pull.closed_at) - $opened)) après son ouverture" }
     else { "- Ouverte depuis $(Format-Duration ([DateTimeOffset]::UtcNow - $opened))" }
+    # What the treatment relates the cost of the pull request to: its complexity, and the phase of the plan its
+    # milestone stands for (gestion-projet/gouvernance/traitement-des-releves-de-consommation.md).
+    "- Titre : $($pull.title)"
+    "- Jalon : $(if ($pull.PSObject.Properties['milestone'] -and $pull.milestone) { $pull.milestone.title } else { 'aucun' })"
+    "- Complexité : $($pull.changed_files) fichier(s) modifié(s), +$($pull.additions) / -$($pull.deletions) ligne(s)"
     "- Commits : $($pull.commits)"
     "- Exécutions du CI : $($runs.Count), dont $(@($runs | Where-Object conclusion -EQ 'failure').Count) en échec"
     "- Revues de Codex avec retours : $($reviews.Count)"
@@ -177,4 +185,8 @@ finally {
 }
 
 if ($included) { [IO.File]::AppendAllLines($reportedList, [string[]] $included) }
+if (Test-Path $pricing) {
+    [IO.File]::AppendAllLines((Join-Path $folder 'priced.txt'), [IO.File]::ReadAllLines($pricing))
+    Remove-Item $pricing
+}
 "Report $id dispatched; a copy is kept in $copy."
