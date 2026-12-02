@@ -37,6 +37,30 @@ repository root. `Invoke-GhBounded.ps1` (next to this file) stands for Bash's
 `timeout`, which PowerShell lacks: a block that bounds its `gh` calls
 dot-sources it first.
 
+## In a cloud session only
+
+The proxy of a cloud session (`$env:CLAUDE_CODE_REMOTE -eq 'true'`) refuses
+GitHub's GraphQL API, and with it `gh pr` (`view`, `checks`, `create`,
+`edit`, `comment`, `ready`), `gh repo view` and `gh api graphql`; `gh auth
+status` there can call the working token invalid. The commands of this skill
+stay as they are on the workstation; each one that a cloud session cannot
+run has, where it appears, its cloud variant, through the REST API (`gh api`)
+or, for what REST lacks (review threads, marking a draft ready), the routes
+the proxy serves under `repos/{owner}/{repo}/pulls/<PR_NUMBER>/ccr/`. The PR
+itself is opened, edited and commented on there as follows:
+
+```powershell
+# cloud session only: open the PR, always as a draft
+gh api 'repos/{owner}/{repo}/pulls' -f 'title=<TITLE>' -f 'head=<BRANCH>' -f 'base=main' `
+  -F 'draft=true' -F 'body=@<BODY_FILE>' --jq '.number, .html_url'
+# edit its description
+gh api -X PATCH 'repos/{owner}/{repo}/pulls/<PR_NUMBER>' -F 'body=@<BODY_FILE>' --jq .html_url
+# mark it ready for review (after the budget check below)
+gh api -X POST 'repos/{owner}/{repo}/pulls/<PR_NUMBER>/ccr/ready_for_review'
+# a top-level comment on the PR (a PR is an issue for this endpoint)
+gh api 'repos/{owner}/{repo}/issues/<PR_NUMBER>/comments' -F 'body=@<BODY_FILE>' --jq '.created_at, .html_url'
+```
+
 ## Codex budget cooldown — check before any trigger
 
 When Codex runs out of budget it posts "You have reached your Codex usage
@@ -192,7 +216,8 @@ active obligatoire »):
 #                   set it to the time you finished handling, otherwise
 #                   the same event ends every new watcher at once.
 # <HEAD_SHA>        the PR's head commit at <LAST_TRIGGER_AT>
-#                   (`gh pr view <PR_NUMBER> --json headRefOid -q .headRefOid`).
+#                   (`gh pr view <PR_NUMBER> --json headRefOid -q .headRefOid`;
+#                   cloud session: `gh api 'repos/{owner}/{repo}/pulls/<PR_NUMBER>' --jq .head.sha`).
 # <HEAD_AT>         when <HEAD_SHA> was first submitted to Codex: its push, the
 #                   PR's opening as non-draft or its marking as ready for
 #                   review. Equal to <LAST_TRIGGER_AT>, except after a
@@ -214,6 +239,25 @@ active obligatoire »):
 # page, and reviews come oldest first): the --jq filter must be per-page safe.
 function count([string] $Endpoint, [string] $Filter) {
   @(Invoke-GhBounded 1.3 'api', '--paginate', "${Endpoint}?per_page=100", '--jq', $Filter).Count
+}
+# "<state> <head> <checks> <pending>" of the PR. Workstation: `gh pr view`'s
+# statusCheckRollup. Cloud session (GraphQL refused): the same through REST,
+# the head's check runs and commit statuses; its calls measured at 0.94 s at
+# most from a cloud session, so 1.4 s.
+$cloud = $env:CLAUDE_CODE_REMOTE -eq 'true'
+function Get-PullRequestState {
+  if (-not $cloud) {
+    return Invoke-GhBounded 1.3 'pr', 'view', '<PR_NUMBER>', '--json', 'state,headRefOid,statusCheckRollup',
+      '-q', '"\(.state) \(.headRefOid) \(.statusCheckRollup|length) \([.statusCheckRollup[]|select(.status!="COMPLETED")]|length)"'
+  }
+  $state, $sha = "$(Invoke-GhBounded 1.4 'api', 'repos/{owner}/{repo}/pulls/<PR_NUMBER>', '--jq',
+    '"\(if .merged then "MERGED" elif .state == "closed" then "CLOSED" else "OPEN" end) \(.head.sha)"')" -split ' '
+  # fewer than 100 check runs per commit (16 on this repo's CI): one page
+  $runs, $runsPending = "$(Invoke-GhBounded 1.4 'api', "repos/{owner}/{repo}/commits/$sha/check-runs?per_page=100", '--jq',
+    '"\(.total_count) \([.check_runs[]|select(.status != "completed")]|length)"')" -split ' '
+  $statuses, $statusesPending = "$(Invoke-GhBounded 1.4 'api', "repos/{owner}/{repo}/commits/$sha/status", '--jq',
+    '"\(.statuses|length) \([.statuses[]|select(.state == "pending")]|length)"')" -split ' '
+  "$state $sha $([int]$runs + [int]$statuses) $([int]$runsPending + [int]$statusesPending)"
 }
 $bot = '.user.login=="chatgpt-codex-connector[bot]"'
 # approving receipt naming the head: its "Reviewed commit" (abbreviated SHA)
@@ -250,8 +294,7 @@ foreach ($i in 1..18) {
     $eyes = Invoke-GhBounded 1.3 'api', '--paginate', 'repos/{owner}/{repo}/issues/<PR_NUMBER>/reactions?per_page=100',
               '--jq', ".[]|select(.content==""eyes"" and $bot and .created_at>=""<HEAD_AT>"")|.created_at" |
             Sort-Object | Select-Object -First 1
-    $sp = Invoke-GhBounded 1.3 'pr', 'view', '<PR_NUMBER>', '--json', 'state,headRefOid,statusCheckRollup',
-            '-q', '"\(.state) \(.headRefOid) \(.statusCheckRollup|length) \([.statusCheckRollup[]|select(.status!="COMPLETED")]|length)"'
+    $sp = Get-PullRequestState
   } catch {
     $fails++; "GitHub query failed ($fails in a row): $_"
     if ($fails -ge 5) { $reason = 'GitHub queries keep failing'; break }
@@ -284,8 +327,16 @@ foreach ($i in 1..18) {
   Start-Sleep -Seconds 60
 }
 "exit: $reason"
-Invoke-GhBounded 1.3 'pr', 'view', '<PR_NUMBER>', '--json', 'statusCheckRollup',
-  '-q', '[.statusCheckRollup[]|"\(.name) \(.status) \(.conclusion)"]'
+if (-not $cloud) {
+  Invoke-GhBounded 1.3 'pr', 'view', '<PR_NUMBER>', '--json', 'statusCheckRollup',
+    '-q', '[.statusCheckRollup[]|"\(.name) \(.status) \(.conclusion)"]'
+} else {
+  # final CI conclusions of the head last seen (the watched one if none was read)
+  $ci = if ($head) { $head } else { '<HEAD_SHA>' }
+  Invoke-GhBounded 1.4 'api', "repos/{owner}/{repo}/commits/$ci/check-runs?per_page=100",
+    '--jq', '.check_runs[]|"\(.name) \(.status) \(.conclusion)"'
+  Invoke-GhBounded 1.4 'api', "repos/{owner}/{repo}/commits/$ci/status", '--jq', '.statuses[]|"\(.context) \(.state)"'
+}
 ```
 
 ### Step 1 — Wait for Codex
@@ -371,6 +422,26 @@ query{
 ```
 
 (`<OWNER>`/`<REPO>` can be read from `gh repo view --json owner,name`.)
+
+**Cloud session** (GraphQL refused): the proxy's route gives each thread its
+state and the ids of its comments, the first one read through REST; it
+replaces the query above and the login filter below, applied here on the
+REST login:
+
+```powershell
+$threads = gh api 'repos/{owner}/{repo}/pulls/<PR_NUMBER>/ccr/review_threads' | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw 'query failed: retry' }
+foreach ($thread in @($threads | Where-Object { -not $_.resolved })) {
+  $first = gh api "repos/{owner}/{repo}/pulls/comments/$($thread.comment_ids[0])" | ConvertFrom-Json
+  if ($LASTEXITCODE -ne 0) { throw 'query failed: retry' }
+  if ($first.user.login -ceq 'chatgpt-codex-connector[bot]') {
+    $first | Select-Object id, path, line, original_line, body, diff_hunk
+  }
+}
+```
+
+There, `<COMMENT_ID>` and `<THREAD_ID>` are both the first comment's `id`:
+the proxy resolves a thread by it (Step 4).
 `reviewThreads` is capped at 100 per page. If `pageInfo.hasNextPage` is
 `true`, re-run the query with `reviewThreads(first:100, after:"<endCursor>")`
 and merge every page's `nodes` before filtering — otherwise threads beyond
@@ -531,7 +602,8 @@ attempt) — only the dedicated top-level PR comment in Step 5, containing
 exactly `@codex review` and nothing else, should ever contain that mention.
 The same holds for the PR description and every other comment, even when the
 mention is quoted, in backticks or used to describe a rule: search each text
-for it (`Select-String`) right before `gh pr create` / `gh pr edit` / `gh pr comment` / `gh api`.
+for it (`Select-String`) right before `gh pr create` / `gh pr edit` / `gh pr comment` / `gh api`
+(in a cloud session, their `gh api` variants: "In a cloud session only").
 In chat with the user, never type it either (policy:
 `.speckit/gestion-projet/gouvernance/budget-ia.md`, « Mention de Codex »).
 
@@ -553,6 +625,12 @@ mutation{
 
 (`<THREAD_ID>` is the thread's `id` — the opaque GraphQL node id from Step 2,
 not the comment's `databaseId`.)
+
+Cloud session (GraphQL refused), with the first comment's `id` from Step 2:
+
+```powershell
+gh api -X POST 'repos/{owner}/{repo}/pulls/<PR_NUMBER>/ccr/comments/<THREAD_ID>/resolve'
+```
 
 ### Step 5 — Loop or request re-review
 

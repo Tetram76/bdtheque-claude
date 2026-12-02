@@ -25,7 +25,10 @@ The `SonarQube Cloud analysis` job of the CI analyzes every push, draft PRs incl
 
 ```powershell
 $base = 'https://sonarcloud.io/api'; $p = 'Tetram76_bdtheque-claude'; $pr = '<PR>'
-$head = gh pr view $pr --json headRefOid -q .headRefOid
+$head = if ($env:CLAUDE_CODE_REMOTE -eq 'true') {
+    # cloud session: its proxy refuses GraphQL, hence gh pr
+    gh api "repos/Tetram76/bdtheque-claude/pulls/$pr" --jq .head.sha
+} else { gh pr view $pr --json headRefOid -q .headRefOid }
 $analysis = (Invoke-RestMethod "$base/project_pull_requests/list?project=$p").pullRequests |
     Where-Object key -eq $pr
 [pscustomobject]@{ IsHead = $analysis.commit.sha -eq $head; Date = $analysis.analysisDate; Gate = $analysis.status.qualityGateStatus }
@@ -66,7 +69,10 @@ deferred and rejected findings stop counting once marked (step 5); a coverage
 shortfall is fixed by the missing tests, or, for a file the .NET tests cannot
 cover, by a coverage exclusion justified in `gestion-projet/depot/analyse-de-la-qualite-du-code.md`. Once findings are
 marked, check that the `SonarCloud Code Analysis` check of the head commit
-shows the gate passed (`gh pr checks <PR>`); if it still shows the earlier
+shows the gate passed (`gh pr checks <PR>`; in a cloud session, whose proxy
+refuses it,
+`gh api "repos/Tetram76/bdtheque-claude/commits/$head/check-runs?check_name=SonarCloud%20Code%20Analysis" --jq '.check_runs[]|"\(.status) \(.conclusion) \(.output.title)"'`);
+if it still shows the earlier
 verdict, re-run the analysis job (`gh run rerun <run-id>`), which publishes a
 fresh one without a new commit.
 
