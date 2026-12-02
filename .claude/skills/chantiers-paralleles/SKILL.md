@@ -311,6 +311,13 @@ chosen before the others; the whole selection was presented at step 2.4.
   It sends them no instruction of its own on how to do their work, not even
   after an incident: never a copy of a rule of the `.speckit/`, nor a list of
   concepts to read.
+- **Responsible, make sure nothing is forgotten** (« Responsable, il veille
+  à ce que rien ne soit oublié » of the concept): for what the orchestrator
+  is responsible for without doing it itself (a session's consumption
+  report, the cleanup of a finished chantier, tickets submitted), as soon as
+  it notes something missing, it asks the session for it **in the same
+  turn**, then checks it is done — never just noting the absence and
+  waiting.
 - **State of GitHub, watched by the orchestrator alone** (« État de GitHub,
   surveillé par l'orchestrateur seul » of the concept): on a difficulty of
   GitHub (`https://www.githubstatus.com/api/v2/summary.json`), the
@@ -378,7 +385,8 @@ chosen before the others; the whole selection was presented at step 2.4.
   gh api 'repos/Tetram76/bdtheque-claude/actions/workflows/consumption-report.yml/runs?per_page=20' --jq '.workflow_runs[] | "\(.created_at) \(.status) \(.conclusion)"'
   ```
 
-  If not, ask the session for it and archive only once it is sent up; a
+  If not, ask the session for it **in the same turn**, never just noting
+  its absence and waiting, and archive only once it is sent up; a
   session that cannot publish it any more is reported to the user, with the
   cause, before archiving. An archived session publishes nothing more.
 
