@@ -143,7 +143,7 @@ public sealed class AdminSeriesFormTests : BunitContext, IDisposable
         Assert.Equal("Chaque album de la série leur est aussi rattaché, en plus des siens.", page.Find(".classification-tags-help").TextContent.Trim());
         Assert.Equal(
             "Valeurs proposées à la création d'une édition d'un album de la série, qui reste modifiable. Elles ne décrivent pas la série et n'apparaissent pas dans la consultation.",
-            page.FindAll(".series-help").Last().TextContent.Trim());
+            page.FindAll(".series-help")[^1].TextContent.Trim());
     }
 
     [Fact]
