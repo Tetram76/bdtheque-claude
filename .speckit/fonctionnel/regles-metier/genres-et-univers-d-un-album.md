@@ -1,15 +1,15 @@
 ---
 type: Règle métier
 title: 'Genres et univers d''un album'
-description: 'Genres et univers affichés d''un album : union avec ceux de sa série.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-04T12:00:00Z }
+description: 'Genres et univers auxquels un album est rattaché : union des siens et de ceux de sa série.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T16:20:00Z }
 ---
 
 # Genres et univers d'un album
 
-Les genres et univers affichés pour un album dépendent de son rattachement à une série. La même règle s'applique aux deux :
+Les genres et univers auxquels un album est rattaché dépendent de sa série. Un album ou une série n'affiche rien : c'est sa fiche qui présente ses genres et univers (décision de l'utilisateur, #736). La même règle s'applique aux deux :
 
-- **Album dans une série** : les valeurs affichées sont l'**union sans doublons** de celles de l'album et de celles de la série.
-- **Album sans série** : seules les valeurs propres à l'album sont affichées.
+- **Album dans une série** : il est rattaché à l'**union sans doublons** de ses propres valeurs et de celles de la série.
+- **Album sans série** : il n'est rattaché qu'à ses propres valeurs.
 
 Les genres et univers sont optionnels sur l'album comme sur la série.
