@@ -70,7 +70,18 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
             new RecordComparer());
         Assert.Contains(new SearchLinkDescription("editions", EntityKind.Edition, true), album.Links);
         Assert.Contains(new SearchLinkDescription("series", EntityKind.Series, false), album.Links);
-        var acquisitionPrice = schema.Entities.Single(e => e.Entity == EntityKind.Edition).Fields.Single(f => f.Key == "acquisitionPrice");
+        var edition = schema.Entities.Single(e => e.Entity == EntityKind.Edition);
+        // Its states, named as wherever the possession of an album is presented (fonctionnel/regles-metier/appartenance-a-la-collection.md).
+        var albumPossession = album.Fields.Single(f => f.Key == "possession");
+        Assert.Equal(
+            new SearchFieldDescription("possession", SearchDataType.Enumeration, false, [Is, IsNot, IsOneOf, IsNoneOf], [Is, IsNot], null,
+                nameof(AlbumCollectionState), Enum.GetNames<AlbumCollectionState>()),
+            albumPossession with { Comparisons = [.. albumPossession.Comparisons], Members = [.. albumPossession.Members!] },
+            new RecordComparer());
+        var editionPossession = edition.Fields.Single(f => f.Key == "possession");
+        Assert.Equal(nameof(EditionCollectionState), editionPossession.Enumeration);
+        Assert.Equal(Enum.GetNames<EditionCollectionState>(), editionPossession.Members);
+        var acquisitionPrice = edition.Fields.Single(f => f.Key == "acquisitionPrice");
         Assert.Equal([IsSet, IsNotSet], acquisitionPrice.Comparisons);
         Assert.Empty(acquisitionPrice.DataComparisons);
     }
@@ -534,9 +545,69 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
         var owned = await CreateAlbumAsync($"Possédé {_marker}");
         await CreateEditionAsync(owned.Id, publisher.Id);
 
-        AssertIds([owned.Id], await AlbumIdsAsync(Text("inCollection", Is, "true")));
+        AssertIds([owned.Id], await AlbumIdsAsync(Text("possession", Is, nameof(AlbumCollectionState.InCollection))));
         AssertIds([untitled.Id], await AlbumIdsAsync(Text("initial", EqualTo, "Z")));
         AssertIds([untitled.Id], await AlbumIdsAsync(Text("sortKey", StartsWith, "zorglub")));
+    }
+
+    /// <summary>
+    /// An album is in one of three states, named as wherever its possession is presented or filtered; an edition is
+    /// owned or targeted by a purchase intent (fonctionnel/regles-metier/appartenance-a-la-collection.md#états-dun-album).
+    /// </summary>
+    [Fact]
+    public async Task Possession_IsTheStateOfAnAlbumAmongThree_AndThatOfAnEditionAmongTwo()
+    {
+        var publisher = await CreatePublisherAsync($"Éditeur {_marker}");
+        var owned = await CreateAlbumAsync($"Possédé {_marker}");
+        await CreateEditionAsync(owned.Id, publisher.Id);
+        // Owned, whatever its intents.
+        await CreateIntentAsync(owned.Id, publisher.Id);
+        var intentOnAlbum = await CreateAlbumAsync($"Intention album {_marker}");
+        await CreateIntentAsync(intentOnAlbum.Id, null);
+        var intentOnEdition = await CreateAlbumAsync($"Intention édition {_marker}");
+        await CreateIntentAsync(intentOnEdition.Id, publisher.Id);
+        var catalogued = await CreateAlbumAsync($"Catalogué {_marker}");
+
+        AssertIds([owned.Id], await AlbumIdsAsync(Text("possession", Is, nameof(AlbumCollectionState.InCollection))));
+        AssertIds([intentOnAlbum.Id, intentOnEdition.Id], await AlbumIdsAsync(Text("possession", Is, nameof(AlbumCollectionState.PurchaseIntent))));
+        AssertIds([catalogued.Id], await AlbumIdsAsync(Text("possession", Is, nameof(AlbumCollectionState.OutsideCollection))));
+        AssertIds(
+            [owned.Id, catalogued.Id],
+            await AlbumIdsAsync(Text("possession", IsNoneOf, nameof(AlbumCollectionState.PurchaseIntent))));
+
+        async Task<IEnumerable<Guid>> AlbumsOfEditionsAsync(EditionCollectionState state) =>
+            (await SearchAsync<EditionListItem>(
+                EntityKind.Edition, And(new SearchLink("publisher", Text("name", Contains, _marker)), Text("possession", Is, state.ToString()))))
+            .Select(e => e.Album.Id);
+        AssertIds([owned.Id], await AlbumsOfEditionsAsync(EditionCollectionState.InCollection));
+        AssertIds([owned.Id, intentOnEdition.Id], await AlbumsOfEditionsAsync(EditionCollectionState.PurchaseIntent));
+    }
+
+    /// <summary>
+    /// Any other entity has no possession of its own: it contains albums in the state chosen
+    /// (fonctionnel/regles-metier/perimetre-de-la-consultation.md), through the link to its albums.
+    /// </summary>
+    [Fact]
+    public async Task Possession_OfTheAlbumsOfASeries_IsQueriedThroughItsAlbums()
+    {
+        var publisher = await CreatePublisherAsync($"Éditeur {_marker}");
+        var mixed = await CreateSeriesAsync($"Mélangée {_marker}");
+        var owned = await CreateAlbumAsync($"Possédé {_marker}", mixed.Id);
+        await CreateEditionAsync(owned.Id, publisher.Id);
+        await CreateAlbumAsync($"Catalogué {_marker}", mixed.Id);
+        var intended = await CreateSeriesAsync($"Visée {_marker}");
+        await CreateIntentAsync((await CreateAlbumAsync($"Intention {_marker}", intended.Id)).Id, null);
+        await CreateSeriesAsync($"Vide {_marker}");
+
+        async Task<IEnumerable<Guid>> SeriesWithAlbumsAsync(AlbumCollectionState state) =>
+            Ids(await SearchAsync<SeriesListItem>(
+                EntityKind.Series,
+                And(
+                    Text("title", Contains, _marker),
+                    new SearchLink("albums", Text("possession", Is, state.ToString()), new SearchQuantifier(SearchQuantifierKind.Any)))));
+        AssertIds([mixed.Id], await SeriesWithAlbumsAsync(AlbumCollectionState.InCollection));
+        AssertIds([intended.Id], await SeriesWithAlbumsAsync(AlbumCollectionState.PurchaseIntent));
+        AssertIds([mixed.Id], await SeriesWithAlbumsAsync(AlbumCollectionState.OutsideCollection));
     }
 
     [Fact]

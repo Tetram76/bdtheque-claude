@@ -283,7 +283,10 @@ internal sealed class BooleanField(string key, LambdaExpression selector, bool i
     public override SearchDataType Type => SearchDataType.Boolean;
 }
 
-/// <summary>A member of an enumeration of the domain, written by the name of its counterpart in the contracts.</summary>
+/// <summary>
+/// A member of an enumeration of the domain, written by the name of its counterpart in the contracts; or of a state
+/// the API deduces, which only the contracts name (<typeparamref name="TDomain"/> is then <typeparamref name="TContract"/>).
+/// </summary>
 internal sealed class EnumerationField<TDomain, TContract>(string key, LambdaExpression selector, bool isOptional)
     : IdentityField(key, selector, isOptional, Parse)
     where TDomain : struct, Enum

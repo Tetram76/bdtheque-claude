@@ -57,6 +57,11 @@ internal sealed class SearchEntityBuilder<T>(EntityKind kind) where T : EntityBa
         where TContract : struct, Enum =>
         With(new EnumerationField<TDomain, TContract>(key, selector, isOptional));
 
+    /// <summary>A state the API deduces, which the contracts name and the domain does not (e.g. the possession of an album).</summary>
+    public SearchEntityBuilder<T> Enumeration<TContract>(string key, Expression<Func<T, TContract?>> selector, bool isOptional = true)
+        where TContract : struct, Enum =>
+        With(new EnumerationField<TContract, TContract>(key, selector, isOptional));
+
     public SearchEntityBuilder<T> Day(string key, Expression<Func<T, DateOnly?>> selector) => With(new DayField(key, selector, isOptional: true));
 
     public SearchEntityBuilder<T> Instant(string key, Expression<Func<T, DateTimeOffset?>> selector) =>

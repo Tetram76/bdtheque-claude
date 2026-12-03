@@ -1,6 +1,7 @@
 using Bdtheque.Api.Endpoints;
 using Bdtheque.Contracts.Search;
 using Bdtheque.Domain.Entities;
+using AlbumCollectionState = Bdtheque.Contracts.Admin.AlbumCollectionState;
 using C = Bdtheque.Contracts.Enums;
 using D = Bdtheque.Domain.Enums;
 using EntityKind = Bdtheque.Contracts.Enums.EntityKind;
@@ -37,7 +38,8 @@ internal static class AdvancedSearchSchema
             .Text("summary", a => a.Summary)
             .Text("personalNotes", a => a.PersonalNotes)
             .Enumeration<D.AlbumRating, C.AlbumRating>("rating", a => a.Rating)
-            .Boolean("inCollection", CatalogExpressions.Expand((Album a) => (bool?)a.Editions.Any(e => e.IsOwned())))
+            // Its state among three, computed as wherever it is presented or filtered (fonctionnel/regles-metier/appartenance-a-la-collection.md).
+            .Enumeration<AlbumCollectionState>("possession", CatalogExpressions.Expand((Album a) => (AlbumCollectionState?)a.CollectionState()), isOptional: false)
             .Number("editionCount", a => a.Editions.Count(), isOptional: false)
             .One("series", EntityKind.Series, a => a.Series)
             .Many("editions", EntityKind.Edition, a => a.Editions)
@@ -102,7 +104,11 @@ internal static class AdvancedSearchSchema
             .Number("spotlightCount", e => e.Spotlights.Count(), isOptional: false)
             .Text("personalReference", e => e.PersonalReference)
             .Text("personalNotes", e => e.PersonalNotes)
-            .Boolean("inCollection", CatalogExpressions.Expand((Edition e) => (bool?)e.IsOwned()))
+            // Owned, or targeted by a purchase intent, named as the states of an album.
+            .Enumeration<EditionCollectionState>(
+                "possession",
+                CatalogExpressions.Expand((Edition e) => (EditionCollectionState?)(e.IsOwned() ? EditionCollectionState.InCollection : EditionCollectionState.PurchaseIntent)),
+                isOptional: false)
             .One("album", EntityKind.Album, e => e.Album)
             .One("publisher", EntityKind.Publisher, e => e.Publisher)
             .One("publisherCollection", EntityKind.PublisherCollection, e => e.PublisherCollection)
