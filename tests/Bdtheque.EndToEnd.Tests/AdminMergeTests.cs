@@ -167,7 +167,7 @@ public sealed partial class AdminMergeTests(MergeApplication application) : Brow
         var confirmation = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Fusionner les deux éditeurs ?" });
         await Assertions.Expect(confirmation).ToContainTextAsync($"Les deux fiches n'en feront plus qu'une : «\u00A0Dupuis {_marker}\u00A0».");
         await Assertions.Expect(confirmation).ToContainTextAsync($"«\u00A0Dupuis {_marker}\u00A0» réunira les 3 collections des deux fiches.");
-        await Assertions.Expect(confirmation).ToContainTextAsync("Les collections homonymes n'en feront plus qu'une chacune : «\u00A0Aire Libre\u00A0» et «\u00A0Repérages\u00A0».");
+        await Assertions.Expect(confirmation).ToContainTextAsync("Les collections homonymes n'en feront plus qu'une chacune : «\u00A0Aire Libre\u00A0» et «\u00A0Expresso\u00A0».");
         await confirmation.GetByRole(AriaRole.Button, new() { Name = "Fusionner définitivement" }).ClickAsync();
 
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminPublishers, first.Id, $"q={_marker}"));
