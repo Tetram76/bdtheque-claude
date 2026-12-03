@@ -53,14 +53,22 @@ $PSNativeCommandUseErrorActionPreference = $true
 if ($PaleCoverSpotlight -and ($Empty -or $KeepData)) {
     throw '-PaleCoverSpotlight loads the validation data: it cannot go with -Empty nor -KeepData.'
 }
+$target = if ($PullRequest) { "pull request #$PullRequest" } else { "'$Ref'" }
+# Said before anything else: a start that says nothing has not run this script at all (#690).
+Write-Host "Starting the validation environment with $target."
 Import-Module (Join-Path $PSScriptRoot 'ValidationEnvironment.psm1') -Force
 $repository = Split-Path $PSScriptRoot -Parent
 $sources = Get-ValidationSources
 
-# Held from the first step to the last: the extraction of the sources, the build of the images and the load of the
-# data of a start are those of a single version.
-$lock = Lock-ValidationEnvironment "the start of $(if ($PullRequest) { "pull request #$PullRequest" } else { "'$Ref'" })"
+$lock = $null
 try {
+    # Held from the first step to the last: the extraction of the sources, the build of the images and the load of the
+    # data of a start are those of a single version.
+    $step = Enter-ValidationStep 'Taking the lock of the environment'
+    $lock = Lock-ValidationEnvironment "the start of $target"
+    $step = Enter-ValidationStep 'Checking the Docker service'
+    Assert-ValidationDocker
+    $step = Enter-ValidationStep "Finding the commit of $target"
     if ($PullRequest) {
         git -C $repository fetch --quiet origin "pull/$PullRequest/head"
         $Ref = 'FETCH_HEAD'
@@ -69,14 +77,16 @@ try {
 
     # A pull request keeps its version from one commit to the next, so that starting it again after a push resets
     # the environment; any other commit is a version of its own.
+    $step = Enter-ValidationStep 'Checking the version that the environment runs'
     $version = if ($PullRequest) { "pull-request:$PullRequest" } else { "commit:$commit" }
     $other = Get-ValidationVersion | Where-Object { $_ -ne $version } | Select-Object -First 1
     if ($null -ne $other) {
-        throw "The validation environment runs $(Format-ValidationVersion $other). Stop it with ./scripts/Stop-Validation.ps1 once its validation is over, then run this command again."
+        throw (New-ValidationRefusal "it runs $(Format-ValidationVersion $other).`nStop it with ./scripts/Stop-Validation.ps1 once its validation is over, then run this command again.")
     }
 
     # The sources of that commit alone, away from the working copy: its uncommitted changes, its branch and its
     # other files play no part in what is validated.
+    $step = Enter-ValidationStep "Extracting the sources of commit $commit and preparing their Compose project"
     if (Test-Path $sources) {
         Remove-Item $sources -Recurse -Force
     }
@@ -99,10 +109,13 @@ try {
     $compose += '--file', (New-ValidationVersionOverride $compose $version (Join-Path $sources 'validation-version.yaml'))
 
     if (-not $KeepData) {
+        $step = Enter-ValidationStep 'Removing the environment that ran before, with its data'
         docker @compose down --volumes --remove-orphans
     }
+    $step = Enter-ValidationStep 'Building the images and starting the services (a few minutes at the first start)'
     docker @compose up --detach --build --wait
     if (-not $KeepData -and -not $Empty) {
+        $step = Enter-ValidationStep 'Loading the validation data'
         $load = @(if ($PaleCoverSpotlight) { '--pale-cover-spotlight' })
         docker @compose run --rm --build validation-data @load
     }
@@ -112,8 +125,14 @@ try {
         Where-Object { $_ -match '^\w+=' } |
         ConvertFrom-StringData
 }
+catch {
+    Write-ValidationFailure 'started' $step $_
+    exit 1
+}
 finally {
-    Unlock-ValidationEnvironment $lock
+    if ($lock) {
+        Unlock-ValidationEnvironment $lock
+    }
 }
 
 Write-Host ''
