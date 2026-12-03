@@ -1,15 +1,15 @@
 ---
 type: Plan d'implémentation
 title: 'Phase 3 — Frontend Blazor'
-description: 'Phase 3, frontend Blazor : partie 1 (v0.1.0) et partie 2, consultation et écrans restants de l''administration (v0.2.0), et leurs chantiers ; objet des parties suivantes (recherche avancée, documentation utilisateur, reste éventuel), première version livrable à leur issue, et leurs notes.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-26T09:45:00Z }
+description: 'Phase 3, frontend Blazor : partie 1 (v0.1.0), partie 2, consultation et écrans restants de l''administration (v0.2.0), et partie 3, recherche avancée (v0.3.0), et leurs chantiers ; objet des parties suivantes (documentation utilisateur, reste éventuel), première version livrable à leur issue, et leurs notes.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T17:30:00Z }
 ---
 
 # Phase 3 — Frontend Blazor
 
 Pages de consultation (public) et d'administration (authentifié), composants partagés, aide contextuelle. Le rendu repose sur un thème de base neutre, qui définit les contrats des thèmes ; aucune alternative des maquettes n'en sert de base ([Thème de base](../visuel/charte-graphique/theme-de-base.md)).
 
-La phase est réalisée en quatre parties, ou cinq si nécessaire, découpées l'une après l'autre ; les parties 1 et 2 le sont à ce stade. À l'issue de la partie 4, ou de la partie 5 si elle a lieu, la **première version de l'application est livrable** (décision de l'utilisateur).
+La phase est réalisée en quatre parties, ou cinq si nécessaire, découpées l'une après l'autre ; les parties 1 à 3 le sont à ce stade. À l'issue de la partie 4, ou de la partie 5 si elle a lieu, la **première version de l'application est livrable** (décision de l'utilisateur).
 
 - **Pages non implémentées** : tant qu'une page n'est pas implémentée, tout lien qui y mène affiche une page « Pas encore implémenté » (#238). Le chantier qui réalise une page remplace par le vrai lien tous les liens qui y mènent.
 - **Validation fonctionnelle** : les chantiers qui réalisent ce que l'utilisateur voit et utilise sont validés par lui avant fusion ([Validation fonctionnelle](../gestion-projet/revue-tickets/validation-fonctionnelle.md)), avec l'environnement de validation (#214), réalisé avant le premier d'entre eux ; chaque ticket précise s'il y est soumis.
@@ -90,11 +90,27 @@ La liste des albums de la consultation (#603) est réalisée la première : elle
 | ~~#646~~ | Fusion de deux albums |
 | ~~#647~~ | Fusion de deux éditions |
 
+## Partie 3 — Recherche avancée
+
+**Version** : `v0.3.0`.
+
+Les écrans de la recherche avancée ([Recherche avancée](../fonctionnel/recherche-avancee/recherche-avancee.md)), dont l'API est réalisée : le formulaire de construction des critères, utilisable sans aucune connaissance de SQL et qui met en évidence le chemin suivi entre entités, y compris vers l'autre donnée d'une comparaison entre deux données ([Recherche avancée : mise en œuvre](../choix-implementation/recherche-avancee/recherche-avancee-mise-en-oeuvre.md)), le rejeu des recherches enregistrées avec la saisie de leurs variables, et la page d'administration des recherches enregistrées (décision de l'utilisateur).
+
+Le critère de la possession d'un album reçoit d'abord ses trois états nommés (#634), avant tout écran qui le présente. L'écran de la recherche avancée est ensuite réalisé en trois chantiers, qui le complètent l'un après l'autre : les critères sur les données de l'entité recherchée, leur combinaison et les résultats (#749), puis les critères sur les entités liées (#750), enfin la comparaison entre deux données (#751). L'enregistrement des recherches et leur page d'administration (#752) suivent, puis leur rejeu dans la consultation (#753). `visuel/` n'ayant aucune maquette de ces écrans, la présentation de chacun est soumise à l'utilisateur au démarrage de son chantier. Chaque chantier qui réalise un écran est soumis à la validation fonctionnelle.
+
+| Ticket | Titre |
+| --- | --- |
+| #634 | Recherche avancée : la possession d'un album est un oui/non, au lieu des trois états nommés Possédé, Intention, Catalogué |
+| #749 | Écran de la recherche avancée : entité recherchée, critères sur ses données, combinaison ET, OU, NON et résultats |
+| #750 | Recherche avancée : critères sur les entités liées, chemin choisi et mis en évidence, quantificateurs |
+| #751 | Recherche avancée : comparaison entre deux données |
+| #752 | Recherches enregistrées : enregistrement avec variables et page de l'administration |
+| #753 | Recherches enregistrées dans la consultation : rejeu avec ses variables et modèle d'une nouvelle recherche |
+
 ## Parties suivantes
 
 L'objet de chaque partie est fixé (décision de l'utilisateur) ; son contenu détaillé et sa version sont établis à son découpage, qui intègre les notes ci-dessous qui la concernent.
 
-- **Partie 3 — Recherche avancée** : les écrans de la recherche avancée (note ci-dessous).
 - **Partie 4 — Documentation utilisateur** :
   - rédaction des pages nécessaires ;
   - liens vers elles dans l'application (aide contextuelle, [Structure de l'application](../fonctionnel/structure-de-l-application.md)) ;
@@ -106,4 +122,3 @@ L'objet de chaque partie est fixé (décision de l'utilisateur) ; son contenu d�
 - **Note — style des contrôles** : dans chaque thème, le texte indicatif (*placeholder*) des champs garde un contraste d'au moins 4,5:1, et l'indicateur de focus clavier contraste à la fois avec le contrôle et avec la surface qui l'entoure, y compris sur un bouton à fond coloré. Les maquettes de l'administration (`visuel/maquettes/administration/`) ne respectent pas ces deux points (texte indicatif atténué par une opacité, contour de focus dans la couleur du texte du contrôle). Le style des contrôles relève des contrats du thème de base (#194, réalisé par #256), que tout thème ajouté respecte.
 - **Note — paramétrage de l'application** : le modèle de domaine et l'API du paramétrage sont réalisés par la partie 1 (#193), dont la page d'accueil de l'administration présente les valeurs ; l'écran qui le modifie est réalisé par la partie 2 (#610).
 - **Note — mesure d'audience de l'interface web** : la partie 1 réalise le relevé, les visites, l'information des visiteurs et leur opposition (#197), et chaque écran ajoute ses fonctions à la liste des fonctions suivies ; l'écran de l'administration qui présente les indicateurs est réalisé par la partie 2 (#611).
-- **Note — recherche avancée** : les écrans de la recherche avancée ([Recherche avancée](../fonctionnel/recherche-avancee/recherche-avancee.md)) sont intégrés à cette phase, dont ils sont l'**objet de la partie 3** (décision de l'utilisateur) : formulaire de construction des critères, utilisable sans aucune connaissance de SQL et qui met en évidence le chemin suivi entre entités, y compris vers l'autre donnée d'une comparaison entre deux données ([Recherche avancée : mise en œuvre](../choix-implementation/recherche-avancee/recherche-avancee-mise-en-oeuvre.md)), rejeu des recherches enregistrées avec la saisie de leurs variables, et page d'administration des recherches enregistrées.
