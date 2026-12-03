@@ -154,7 +154,7 @@
     <value>Choisissez d&apos;abord l&apos;éditeur</value>
   </data>
   <data name="Classification.Help" xml:space="preserve">
-    <value>Chaque album de la série les affiche, en plus des siens.</value>
+    <value>Chaque album de la série leur est aussi rattaché, en plus des siens.</value>
   </data>
   <data name="Genres" xml:space="preserve">
     <value>Genres</value>
