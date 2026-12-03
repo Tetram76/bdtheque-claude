@@ -467,6 +467,24 @@ public sealed class AdminAlbumEditionsTests : BunitContext, IDisposable
         Assert.Equal(["admin.album-editions.edition-move", "admin.album-editions"], _audience.Functions);
     }
 
+    // The address of the page is read as that of a list: a blank search of the album of destination is none, the albums that resemble
+    // the album of the edition proposed again; a search is read without its surrounding blanks.
+    [Fact]
+    public void Move_ASearchOfTheAlbumOfDestination_IsReadAsInAList()
+    {
+        _api.Answers[$"/admin/albums?resembling={AlbumId}&pageSize={Components.Lists.MergeDialog.SuggestionCount}"] =
+            new AlbumAdminList(new Page<AlbumAdminListItem>([LotusRow], 1, 50, 1), NoAlbumFilters);
+        _api.Answers["/admin/albums?q=lotus&pageSize=11"] = new AlbumAdminList(new Page<AlbumAdminListItem>([LotusRow], 1, 50, 1), NoAlbumFilters);
+
+        var blank = Open($"move={Original.Edition.Id}&moveQ=%20%20").Find("dialog");
+        var padded = Open($"move={Original.Edition.Id}&moveQ=%20lotus%20").Find("dialog");
+
+        Assert.Equal("Albums pressentis", Text(blank.QuerySelector(".merge-suggestions")!));
+        Assert.Equal("", blank.QuerySelector("input[type=search]")!.GetAttribute("value") ?? "");
+        Assert.Equal("lotus", padded.QuerySelector("input[type=search]")!.GetAttribute("value"));
+        Assert.Equal(["Le Lotus bleu (Tintin - T. 5)"], padded.QuerySelectorAll(".merge-candidate strong").Select(Text));
+    }
+
     // The confirmation says the move, the edition targeted moving with its intent, then each consequence, the intent on the whole
     // album of destination set apart as a deletion (fonctionnel/regles-metier/deplacement-d-une-edition.md, confirmation).
     [Fact]

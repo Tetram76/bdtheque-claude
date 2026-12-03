@@ -14,9 +14,11 @@ public sealed record EditionMove(Guid Edition, string? Text = null, Guid? To = n
     internal const string TextName = "moveQ";
     internal const string ToName = "moveTo";
 
-    /// <summary>The dialog read from the values of an address, if its edition is one; a blank search is none.</summary>
-    public static EditionMove? Of(Guid? edition, string? text, Guid? to) =>
-        edition is { } id ? new EditionMove(id, string.IsNullOrWhiteSpace(text) ? null : text.Trim(), to) : null;
+    /// <summary>
+    /// The dialog read from the values of an address, if its edition is one; the address reads its values, a blank search being
+    /// none.
+    /// </summary>
+    public static EditionMove? Of(Guid? edition, string? text, Guid? to) => edition is { } id ? new EditionMove(id, text, to) : null;
 
     /// <summary>The parameters of the address of the page with the dialog, in a fixed order.</summary>
     public IReadOnlyList<(string Name, string Value)> Parameters() =>

@@ -59,7 +59,8 @@ public sealed record AlbumEditionsQuery(Guid? DeleteEdition = null, Guid? Remove
             return ForIntentRemoval(intentId);
         if (values.TryGetValue(IntentToAlbumName, out var converted) && Guid.TryParse(converted, out var convertedId))
             return ForIntentToAlbum(convertedId);
-        string? Value(string name) => values.TryGetValue(name, out var value) ? value.ToString() : null;
+        // Read as the address of a list reads its values (ListQuery.Address): a blank value is none, a value is trimmed.
+        string? Value(string name) => values.TryGetValue(name, out var value) && !string.IsNullOrWhiteSpace(value) ? value.ToString().Trim() : null;
         Guid? Id(string name) => Guid.TryParse(Value(name), out var id) ? id : null;
         if (EditionMove.Of(Id(EditionMove.EditionName), Value(EditionMove.TextName), Id(EditionMove.ToName)) is { } move)
             return ForEditionMove(move);
