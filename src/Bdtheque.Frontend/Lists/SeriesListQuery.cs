@@ -1,3 +1,4 @@
+using Bdtheque.Contracts.Admin;
 using Bdtheque.Frontend.Audience;
 using Bdtheque.Frontend.Navigation;
 
@@ -6,7 +7,7 @@ namespace Bdtheque.Frontend.Lists;
 /// <summary>
 /// The criteria of the list of the series of the administration (visuel/listes/liste-par-liste.md), which its address carries
 /// (<see cref="AdminListQuery"/>): its search, on the title of the series, and its cross filters, those of the list of the
-/// consultation.
+/// consultation, the possession of its albums included (<see cref="CatalogSeriesListQuery"/>).
 /// </summary>
 public sealed record SeriesListQuery(
     string? Text = null,
@@ -16,6 +17,7 @@ public sealed record SeriesListQuery(
     Guid? PublisherCollectionId = null,
     Guid? GenreId = null,
     Guid? UniverseId = null,
+    AlbumCollectionState? State = null,
     int Page = 1,
     bool FiltersOpen = false,
     Guid? Delete = null,
@@ -27,6 +29,7 @@ public sealed record SeriesListQuery(
     internal const string PublisherCollectionName = "publisherCollectionId";
     internal const string GenreName = "genreId";
     internal const string UniverseName = "universeId";
+    internal const string StateName = AlbumListQuery.StateName;
 
     private static readonly ListFunctions SeriesFunctions = new(
         "series", AudienceFunctions.AdminSeriesSearch, AudienceFunctions.AdminSeriesFilter, AudienceFunctions.AdminSeriesInitial,
@@ -41,7 +44,7 @@ public sealed record SeriesListQuery(
     protected override IEnumerable<(string Name, object? Value)> Filters =>
     [
         (AuthorName, AuthorId), (PublisherName, PublisherId), (PublisherCollectionName, PublisherCollectionId), (GenreName, GenreId),
-        (UniverseName, UniverseId),
+        (UniverseName, UniverseId), (StateName, State),
     ];
 
     /// <summary>The list without its filters, back on its first page: « Tout effacer ».</summary>
@@ -59,6 +62,7 @@ public sealed record SeriesListQuery(
             address.Id(PublisherCollectionName),
             address.Id(GenreName),
             address.Id(UniverseName),
+            address.Enum<AlbumCollectionState>(StateName),
             address.Page,
             address.FiltersOpen,
             address.Delete,

@@ -366,9 +366,11 @@ public static class AudienceFunctions
     public static readonly AudienceFunction AdminPurchaseIntents = new("admin.purchase-intents", AudienceFunctionKind.Screen);
 
     // The actions of the list, each a request of the list whose parameters are its criteria (Lists/PurchaseIntentListQuery.cs);
-    // without filters, an intent being no record to merge.
+    // without merge, an intent being no record to merge.
 
     public static readonly AudienceFunction AdminPurchaseIntentsSearch = new("admin.purchase-intents.search", AudienceFunctionKind.Action);
+
+    public static readonly AudienceFunction AdminPurchaseIntentsFilter = new("admin.purchase-intents.filter", AudienceFunctionKind.Action);
 
     public static readonly AudienceFunction AdminPurchaseIntentsInitial = new("admin.purchase-intents.initial", AudienceFunctionKind.Action);
 
@@ -768,7 +770,7 @@ public static class AudienceFunctions
         AdminPublishersMerge, AdminPublisherForm, AdminNewPublisherForm, AdminPublisherCreated, AdminPublisherSaved, AdminPublisherChanges,
         AdminEditions, AdminEditionsSearch, AdminEditionsInitial, AdminEditionsFilter, AdminEditionsPage, AdminEditionsDeletion,
         AdminEditionsDeleted, AdminEditionsMerge, AdminInvalidIsbns, AdminInvalidIsbnsSearch, AdminInvalidIsbnsInitial, AdminInvalidIsbnsFilter,
-        AdminInvalidIsbnsPage, AdminInvalidIsbnCorrected, AdminInvalidIsbnAccepted, AdminInvalidIsbnRevoked, AdminPurchaseIntents, AdminPurchaseIntentsSearch, AdminPurchaseIntentsInitial, AdminPurchaseIntentsPage,
+        AdminInvalidIsbnsPage, AdminInvalidIsbnCorrected, AdminInvalidIsbnAccepted, AdminInvalidIsbnRevoked, AdminPurchaseIntents, AdminPurchaseIntentsSearch, AdminPurchaseIntentsFilter, AdminPurchaseIntentsInitial, AdminPurchaseIntentsPage,
         AdminPurchaseIntentsRemoval, AdminPurchaseIntentsRemoved, AdminPurchaseIntentsConversion, AdminPurchaseIntentsConverted, AdminGenres, AdminGenresSearch, AdminGenresInitial, AdminGenresPage, AdminGenresDeletion,
         AdminGenresDeleted, AdminGenresMerge, AdminGenresEdit, AdminGenresNew, AdminGenreSaved, AdminGenreCreated, AdminUniverses,
         AdminUniversesSearch, AdminUniversesPage, AdminUniversesDeletion, AdminUniversesDeleted, AdminUniversesMerge, AdminUniversesEdit,

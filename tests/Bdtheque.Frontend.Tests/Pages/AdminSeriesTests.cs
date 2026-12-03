@@ -180,11 +180,33 @@ public sealed class AdminSeriesTests : BunitContext, IDisposable
         var form = Open($"filters=open&genreId={Genre}").Find("form.list-search");
 
         Assert.Equal("true", form.QuerySelector("button[aria-controls]")!.GetAttribute("aria-expanded"));
-        Assert.Equal(["Auteur", "Éditeur", "Collection", "Genre", "Univers"], form.QuerySelectorAll(".list-filters label").Select(Text));
+        Assert.Equal(["Auteur", "Éditeur", "Collection", "Genre", "Univers", "Possession"], form.QuerySelectorAll(".list-filters label").Select(Text));
         Assert.Equal(
             ["authorId", "publisherId", "publisherCollectionId", "genreId", "universeId"],
             form.QuerySelectorAll(".list-filters input[type='hidden']").Select(input => input.GetAttribute("name")));
         Assert.Equal(Genre.ToString(), form.QuerySelector(".list-filters input[name='genreId']")!.GetAttribute("value"));
+    }
+
+    [Fact]
+    // The possession of the albums of a series, as in the list of the consultation (visuel/listes/liste-par-liste.md, #713).
+    public void Filters_ThePossessionOfTheAlbums_AsInTheListOfTheConsultation()
+    {
+        var select = Open("filters=open&state=PurchaseIntent").Find("form.list-search select[name='state']");
+
+        Assert.Equal(
+            ["Toutes les séries", "Dont des albums possédés", "Dont des albums en intention", "Dont des albums catalogués"],
+            select.QuerySelectorAll("option").Select(Text));
+        Assert.Equal("PurchaseIntent", select.QuerySelector("option[selected]")!.GetAttribute("value"));
+    }
+
+    [Fact]
+    public void Possession_ChosenIsAnActiveFilter_ThatNamesTheAlbums()
+    {
+        var filters = Open("q=barra&state=InCollection").Find(".active-filters");
+
+        Assert.Equal(
+            [("Possession : Dont des albums possédés", $"{AppPaths.AdminSeries}?q=barra")],
+            filters.QuerySelectorAll(".tag").Select(tag => (Text(tag.QuerySelector("span")!), tag.QuerySelector("a")!.GetAttribute("href"))));
     }
 
     [Fact]

@@ -18,8 +18,8 @@ namespace Bdtheque.Frontend.Tests.Pages;
 
 /// <summary>
 /// The list of the purchase intents of the administration (visuel/listes/liste-par-liste.md): its heading without creation, its
-/// rows and what each intent targets, its actions, its removal dialog and its errors, told apart by role, link and text, never
-/// by appearance. What it shares with the list of the albums (search, page beyond the last) is pinned by AdminAlbumsTests.
+/// filters, those of the public list, its rows and what each intent targets, its actions, its removal dialog and its errors,
+/// told apart by role, link and text, never by appearance. What it shares with the list of the albums (search, page beyond the last) is pinned by AdminAlbumsTests.
 /// </summary>
 public sealed class AdminPurchaseIntentsTests : BunitContext, IDisposable
 {
@@ -52,6 +52,10 @@ public sealed class AdminPurchaseIntentsTests : BunitContext, IDisposable
         new EditionSummary(Guid.Parse("01900000-0000-7000-8000-0000000000e3"), Guid.NewGuid(), "Dupuis", null, null, 1974, null),
         new EditionTraits(null, null, null, null, null, null, true), null, true, new DateTimeOffset(2026, 10, 9, 8, 0, 0, TimeSpan.Zero), 43);
 
+    private static readonly Guid Genre = Guid.Parse("01900000-0000-7000-8000-0000000000f1");
+
+    private static readonly AlbumListFilters NoFilters = new(null, null, null, null, null, null);
+
     private readonly CultureInfo _previous = CultureInfo.CurrentCulture;
     private readonly FakeAudienceApi _audience = new();
     private readonly FakeAdminApi _api;
@@ -66,6 +70,9 @@ public sealed class AdminPurchaseIntentsTests : BunitContext, IDisposable
         _api = new FakeAdminApi(_audience);
         _api.AddServices(Services, _request);
         Services.AddSingleton(TimeProvider.System);
+        Services.AddScoped<Components.Controls.RecordSearch>();
+        // The choice of a record of the filters imports its script, which these tests do not exercise.
+        JSInterop.Mode = JSRuntimeMode.Loose;
         Answer([OnAlbum, OnEdition, OnOnlyEdition], totalCount: 18);
     }
 
@@ -107,12 +114,61 @@ public sealed class AdminPurchaseIntentsTests : BunitContext, IDisposable
     }
 
     [Fact]
-    public void Search_OnTheTitleOfTheAlbumOrOfItsSeries_WithoutFilters()
+    public void Search_OnTheTitleOfTheAlbumOrOfItsSeries_WithItsFiltersFolded()
     {
         var form = Open("").Find("form.list-search");
 
         Assert.Equal("Titre de l'album, de sa série ou ISBN…", form.QuerySelector("input[type='search']")!.GetAttribute("placeholder"));
-        Assert.Empty(form.QuerySelectorAll("button[aria-controls]"));
+        Assert.Equal("false", form.QuerySelector("button[aria-controls]")!.GetAttribute("aria-expanded"));
+    }
+
+    [Fact]
+    // The filters of the public list of the intents, those of the list of the albums applied to the album of each intent,
+    // without the possession (visuel/listes/liste-par-liste.md, #713).
+    public void Filters_UnfoldedThoseOfTheAlbums_WithoutThePossession()
+    {
+        AnswerFiltered(NoFilters with { Genre = new GenreListItem(Genre, "Aventure") });
+
+        var form = Open($"filters=open&genreId={Genre}").Find("form.list-search");
+
+        Assert.Equal("true", form.QuerySelector("button[aria-controls]")!.GetAttribute("aria-expanded"));
+        Assert.Equal(["Série", "Auteur", "Éditeur", "Collection", "Genre", "Univers"], form.QuerySelectorAll(".list-filters label").Select(Text));
+        Assert.Equal(
+            ["seriesId", "authorId", "publisherId", "publisherCollectionId", "genreId", "universeId"],
+            form.QuerySelectorAll(".list-filters input[type='hidden']").Select(input => input.GetAttribute("name")));
+        Assert.Equal(Genre.ToString(), form.QuerySelector(".list-filters input[name='genreId']")!.GetAttribute("value"));
+        Assert.Empty(form.QuerySelectorAll("select[name='state']"));
+    }
+
+    [Fact]
+    public void ActiveFilters_TagsThatLeadToTheListWithoutThem()
+    {
+        AnswerFiltered(NoFilters with { Genre = new GenreListItem(Genre, "Aventure") });
+
+        var filters = Open($"q=bla&genreId={Genre}").Find(".active-filters");
+
+        Assert.Equal(
+            [("Genre : Aventure", $"{AppPaths.AdminPurchaseIntents}?q=bla")],
+            filters.QuerySelectorAll(".tag").Select(tag => (Text(tag.QuerySelector("span")!), tag.QuerySelector("a")!.GetAttribute("href"))));
+    }
+
+    [Fact]
+    public void Empty_UnderFilters_SaysItAndOffersToClearThem()
+    {
+        Answer([], totalCount: 0);
+
+        var empty = Open($"entry=B&genreId={Genre}").Find(".empty-list");
+
+        Assert.Equal("Aucune intention d'acquisition ne correspond à ces critères.", Text(empty.QuerySelector("strong")!));
+        Assert.Equal([("Effacer les filtres", $"{AppPaths.AdminPurchaseIntents}?entry=B")], empty.QuerySelectorAll("a").Select(link => (Text(link), link.GetAttribute("href"))));
+    }
+
+    [Fact]
+    public void Audience_TheFilters_ThenTheScreen()
+    {
+        Open($"genreId={Genre}", recorded: true);
+
+        Assert.Equal(["admin.purchase-intents.filter", "admin.purchase-intents"], _audience.Functions);
     }
 
     [Fact]
@@ -197,6 +253,7 @@ public sealed class AdminPurchaseIntentsTests : BunitContext, IDisposable
     [InlineData("", "18 intentions")]
     [InlineData("entry=B", "18 intentions sous la lettre B")]
     [InlineData("q=Bla", "18 intentions sur 18")]
+    [InlineData("genreId=01900000-0000-7000-8000-0000000000f1", "18 intentions sur 18")]
     public void Summary_TheCountOutOfAllTheIntents_AndTheOrder(string criteria, string count)
     {
         var summary = Open(criteria).Find(".list-summary");
@@ -375,7 +432,12 @@ public sealed class AdminPurchaseIntentsTests : BunitContext, IDisposable
     }
 
     private void Answer(IReadOnlyList<PurchaseIntentAdminListItem> items, int totalCount) =>
-        _api.Answers["/admin/purchase-intents"] = new Page<PurchaseIntentAdminListItem>(items, 1, AdminListQuery.PageSize, totalCount);
+        _api.Answers["/admin/purchase-intents"] = new PurchaseIntentAdminList(
+            new Page<PurchaseIntentAdminListItem>(items, 1, AdminListQuery.PageSize, totalCount), NoFilters);
+
+    private void AnswerFiltered(AlbumListFilters filters) =>
+        _api.Answers["/admin/purchase-intents"] = new PurchaseIntentAdminList(
+            new Page<PurchaseIntentAdminListItem>([OnAlbum, OnEdition, OnOnlyEdition], 1, AdminListQuery.PageSize, 18), filters);
 
     private static List<(string Text, string? Href)> Items(IElement row) =>
         [.. row.QuerySelectorAll(".actions-menu-panel .menu-item").Select(item => (Text(item), item.GetAttribute("href")))];

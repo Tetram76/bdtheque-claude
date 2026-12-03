@@ -25,6 +25,19 @@ public sealed class SeriesListQueryTests
     }
 
     [Fact]
+    public void Href_CarriesThePossessionOfTheAlbums_AFilterLikeTheOthers()
+    {
+        // The filter of the possession of the list of the consultation, under the same name (#713).
+        var query = new SeriesListQuery(AuthorId: Author, State: Bdtheque.Contracts.Admin.AlbumCollectionState.InCollection);
+
+        Assert.Equal($"{AppPaths.AdminSeries}?authorId={Author}&state=InCollection", query.Href());
+        Assert.Equal(2, query.ActiveFilterCount);
+        Assert.Equal($"/admin/series?authorId={Author}&state=InCollection&page=1&pageSize=50", query.ApiPath());
+        Assert.Equal(query, SeriesListQuery.Parse(new Uri($"http://frontend{query.Href()}").Query));
+        Assert.Equal(new SeriesListQuery(), SeriesListQuery.Parse("?state=Nope"));
+    }
+
+    [Fact]
     public void ApiPath_AsksThePageOfTheListOfTheSeries()
     {
         var query = new SeriesListQuery(Text: "barra", AuthorId: Author, Delete: Guid.NewGuid());
@@ -45,6 +58,7 @@ public sealed class SeriesListQueryTests
     [Theory]
     [InlineData("q=barra", "admin.series.search", "q=barra")]
     [InlineData("authorId=01900000-0000-7000-8000-000000000001", "admin.series.filter", "authorId=01900000-0000-7000-8000-000000000001")]
+    [InlineData("state=PurchaseIntent", "admin.series.filter", "state=PurchaseIntent")]
     [InlineData("q=barra&entry=B", "admin.series.initial", "q=barra&entry=B")]
     [InlineData("entry=B&page=2", "admin.series.page", "entry=B&page=2")]
     [InlineData("delete=01900000-0000-7000-8000-000000000003", "admin.series.deletion", "series=01900000-0000-7000-8000-000000000003")]

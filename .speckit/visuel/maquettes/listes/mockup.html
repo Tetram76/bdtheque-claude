@@ -446,7 +446,8 @@ const ENTITIES = {
   series: {
     menu: 'Séries', title: 'Séries', total: '412', create: 'Nouvelle série', kind: 'Fiches',
     searchPh: 'Titre de la série…', initials: 'B',
-    filters: ['Auteur', 'Éditeur', 'Collection éditeur', 'Genre', 'Univers'],
+    // The possession of its albums, as in the list of the consultation (visuel/listes/liste-par-liste.md, #713).
+    filters: ['Auteur', 'Éditeur', 'Collection éditeur', 'Genre', 'Univers', { label: 'Possession', value: 'Toutes les séries', icon: ICON.chevron }],
     filtersHelp: 'Auteur, éditeur et collection : ceux de la série ou de l\'un de ses albums. Un univers retient aussi ses sous-univers.',
     count: '31 séries', countDetail: 'sous la lettre B', order: 'Triées par titre',
     page: 'Séries 1 à 31 sur 31', pages: [],
@@ -512,7 +513,11 @@ const ENTITIES = {
   intentions: {
     menu: "Intentions d'acquisition", title: "Intentions d'acquisition", total: '18', create: null, kind: 'Fiches',
     noCreate: 'Une intention se pose depuis la page des éditions et intentions d\'acquisition de son album.',
-    searchPh: 'Titre de l\'album ou de sa série…', initials: 'B', filters: [],
+    searchPh: 'Titre de l\'album ou de sa série…', initials: 'B',
+    // Those of the public list: the filters of the albums, applied to the album of each intent, without the possession
+    // (visuel/listes/liste-par-liste.md, #713).
+    filters: ['Série', 'Auteur', 'Éditeur', 'Collection éditeur', 'Genre', 'Univers'],
+    filtersHelp: 'Série, auteur, éditeur, collection, genre et univers se choisissent en tapant leur nom. Un univers retient aussi les albums de ses sous-univers ; genres et univers sont ceux qu\'affiche l\'album, les siens et ceux de sa série.',
     count: '3 intentions', countDetail: 'sous la lettre B', order: 'Dans l\'ordre des albums',
     page: 'Intentions 1 à 3 sur 3', pages: [],
     thumb: 'cover', mainHead: 'Album visé',

@@ -6,8 +6,8 @@ namespace Bdtheque.Frontend.Lists;
 
 /// <summary>
 /// The criteria of the list of the series of the consultation, which its address carries (<see cref="ListQuery"/>): its search,
-/// on the title of the series, its cross filters, those of the list of the administration (choix-implementation/api/recherche.md),
-/// and the possession of its albums, its own filter, by which it limits itself to the collection
+/// on the title of the series, and its cross filters, those of the list of the administration (choix-implementation/api/recherche.md),
+/// the possession of its albums among them, by which it limits itself to the collection
 /// (fonctionnel/regles-metier/perimetre-de-la-consultation.md).
 /// </summary>
 public sealed record CatalogSeriesListQuery(
@@ -22,14 +22,13 @@ public sealed record CatalogSeriesListQuery(
     int Page = 1,
     bool FiltersOpen = false) : ListQuery(Text, Entry, Page, FiltersOpen)
 {
-    // The names of the filters in the address, those of the API, as in the list of the administration; the possession, as in
-    // the lists of the albums.
+    // The names of the filters in the address, those of the API, as in the list of the administration.
     internal const string AuthorName = SeriesListQuery.AuthorName;
     internal const string PublisherName = SeriesListQuery.PublisherName;
     internal const string PublisherCollectionName = SeriesListQuery.PublisherCollectionName;
     internal const string GenreName = SeriesListQuery.GenreName;
     internal const string UniverseName = SeriesListQuery.UniverseName;
-    internal const string StateName = AlbumListQuery.StateName;
+    internal const string StateName = SeriesListQuery.StateName;
 
     private static readonly ListCriteriaFunctions SeriesFunctions = new(
         AudienceFunctions.SeriesListSearch, AudienceFunctions.SeriesListFilter, AudienceFunctions.SeriesListInitial, AudienceFunctions.SeriesListPage);

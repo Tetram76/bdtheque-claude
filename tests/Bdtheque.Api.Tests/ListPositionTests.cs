@@ -111,7 +111,7 @@ public sealed class ListPositionTests(ApiWebApplicationFactory factory) : IClass
         var intent = Assert.Single(intents.Intents);
 
         await AssertPlacedAsync("purchase-intents", intent.Id, "V", async query =>
-            (await GetAsync<Page<PurchaseIntentAdminListItem>>($"/admin/purchase-intents?{query}")).Items.Select(row => row.Id));
+            (await GetAsync<PurchaseIntentAdminList>($"/admin/purchase-intents?{query}")).Intents.Items.Select(row => row.Id));
     }
 
     [Fact]

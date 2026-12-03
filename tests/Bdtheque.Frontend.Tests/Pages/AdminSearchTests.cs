@@ -248,7 +248,8 @@ public sealed class AdminSearchTests : BunitContext, IDisposable
         _api.Answers["/admin/publishers"] = new Page<PublisherAdminListItem>([], 1, AdminSearch.HitCount, 0);
         _api.Answers["/catalog/publisher-collections"] = new Page<PublisherCollectionListItem>([], 1, AdminSearch.HitCount, 0);
         _api.Answers["/admin/editions"] = new EditionAdminList(new Page<EditionAdminListItem>([], 1, AdminSearch.HitCount, 0), new EditionListFilters(null, null, null, null));
-        _api.Answers["/admin/purchase-intents"] = new Page<PurchaseIntentAdminListItem>([], 1, AdminSearch.HitCount, 0);
+        _api.Answers["/admin/purchase-intents"] = new PurchaseIntentAdminList(
+            new Page<PurchaseIntentAdminListItem>([], 1, AdminSearch.HitCount, 0), new AlbumListFilters(null, null, null, null, null, null));
         _api.Answers["/admin/authors"] = new Page<AuthorAdminListItem>([], 1, AdminSearch.HitCount, 0);
         _api.Answers["/admin/genres"] = new Page<GenreAdminListItem>([], 1, AdminSearch.HitCount, 0);
         _api.Answers["/admin/universes"] = new Page<UniverseAdminListItem>([], 1, AdminSearch.HitCount, 0);
@@ -273,8 +274,10 @@ public sealed class AdminSearchTests : BunitContext, IDisposable
         _api.Answers["/admin/editions"] = new EditionAdminList(
             new Page<EditionAdminListItem>([new(Album, Edition, null, null, AcquisitionMode.Purchase, 2001, Modified, 1)], 1, AdminSearch.HitCount, 1),
             new EditionListFilters(null, null, null, null));
-        _api.Answers["/admin/purchase-intents"] = new Page<PurchaseIntentAdminListItem>(
-            [new(IntentId, Album, AlbumCollectionState.PurchaseIntent, Edition, null, null, false, Modified, 1)], 1, AdminSearch.HitCount, 1);
+        _api.Answers["/admin/purchase-intents"] = new PurchaseIntentAdminList(
+            new Page<PurchaseIntentAdminListItem>(
+                [new(IntentId, Album, AlbumCollectionState.PurchaseIntent, Edition, null, null, false, Modified, 1)], 1, AdminSearch.HitCount, 1),
+            new AlbumListFilters(null, null, null, null, null, null));
         _api.Answers["/admin/authors"] = new Page<AuthorAdminListItem>(
             [new(AuthorId, "Dupont", "Anne", "Astrid", null, 3, [], Modified, 1)], 1, AdminSearch.HitCount, 1);
         _api.Answers["/admin/genres"] = new Page<GenreAdminListItem>([new(GenreId, "Aventure astrale", 0, 0, Modified, 1)], 1, AdminSearch.HitCount, 1);
