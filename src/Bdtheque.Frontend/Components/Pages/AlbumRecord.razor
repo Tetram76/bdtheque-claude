@@ -29,7 +29,7 @@
 }
 else if (_album is { } album)
 {
-    <RecordBreadcrumb Items="BreadcrumbItems" EditHref="@AppPaths.AdminEditAlbumFromRecord(Id)" EditLabel="@L["Edit"]" />
+    <RecordBreadcrumb Items="BreadcrumbItems()"EditHref="@AppPaths.AdminEditAlbumFromRecord(Id)" EditLabel="@L["Edit"]" />
 
     <div class="album-record">
         <div class="album-head">
@@ -178,7 +178,8 @@ else if (_album is { } album)
 
     private string Heading => Name.Name;
 
-    private IReadOnlyList<BreadcrumbItem> BreadcrumbItems =>
+    // A method, not a property: it builds a new list, its series spread into it, at each call.
+    private IReadOnlyList<BreadcrumbItem> BreadcrumbItems() =>
     [
         // The list as the user left it (fonctionnel/structure-de-l-application.md, Retour à une liste).
         new(L["Breadcrumb.Albums"], Memory.BackHref(AppPaths.Albums)),
