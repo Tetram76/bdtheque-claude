@@ -1,0 +1,192 @@
+@using Bdtheque.Contracts.Admin
+@using Bdtheque.Contracts.Catalog
+@using Bdtheque.Contracts.Enums
+@using Bdtheque.Frontend.Components.Merge
+@inject IStringLocalizer<EditionMoveDialog> L
+@inject ApiClient Api
+@inject AlbumCandidates Candidates
+@inject RecordLabels Labels
+@inject Citation Citation
+@inject AudienceRecorder Recorder
+@inject NavigationManager Navigation
+
+@* The move of an edition to another album (fonctionnel/regles-metier/deplacement-d-une-edition.md), from the list of the editions or
+   from the page of the editions and purchase intents of its album, both rendered statically: the album of destination is chosen as
+   the other album of a merge, by the same dialog (MergeDialog), the albums that resemble the album of the edition proposed before
+   any search; its next step, in the page it is opened from, is the confirmation, in the same place. The confirmation says the move,
+   then a line per consequence, the album of departure leaving the collection, then the intent on the whole album of destination
+   withdrawn, set apart as a deletion (MergeRemovals); it sends back the versions of both albums it presented
+   (choix-implementation/persistance/concurrence-d-acces.md). Done, the move leads where the page says (DoneHref). *@
+@if (Move.To is null)
+{
+    <MergeDialog Id="@Id" Title="@L["Title"]" Subject="@Subject" Lead="@L[IsTargeted ? "Lead.Intent" : "Lead.Edition"]" CloseHref="@CloseHref"
+                 Action="@Action" Criteria="@([.. Criteria, .. new EditionMove(Move.Edition).Parameters()])" Text="@Move.Text"
+                 TextName="@EditionMove.TextName" SearchLabel="@L["Search"]" Placeholder="@L["Placeholder"]"
+                 Candidates="_candidates" Suggestions="_suggestions" SuggestionsProblem="_problem" SuggestionsLabel="@L["Suggestions"]"
+                 SearchedBy="@L["SearchedBy"]" None="@L["None", Citation.Of(Move.Text ?? "")]" CandidatesLabel="@L["Candidates"]"
+                 ContinueAction="@Action" ContinueParameters="Criteria" SubjectName="@EditionMove.EditionName" SubjectId="Move.Edition"
+                 ChoiceName="@EditionMove.ToName" MarksSuggested="false" />
+}
+else if (_preview is { } preview)
+{
+    <Dialog Id="@Id" Title="@L["Confirm.Title"]" Subject="@Subject" Tone="DialogTone.Move" CloseHref="@CloseHref">
+        <ChildContent>
+            <p class="edition-move-sentence"><LabelText Text="@Sentence(preview)" /></p>
+            @if (preview.LeavesCollection)
+            {
+                <p class="edition-move-leaving">@L["LeavesCollection", Citation.Of(AlbumLabel(preview.From))]</p>
+            }
+            <MergeRemovals Lines="@(preview.WithdrawsPurchaseIntent ? [L["Withdrawn", Citation.Of(AlbumLabel(preview.To))].Value] : [])" />
+            @if (_problem is not null)
+            {
+                <ErrorMessage Problem="_problem" />
+            }
+        </ChildContent>
+        <Actions>
+            <form method="post" @formname="@FormName" @onsubmit="MoveAsync">
+                <AntiforgeryToken />
+                <input type="hidden" name="@FromVersionName" value="@preview.FromVersion" />
+                <input type="hidden" name="@ToVersionName" value="@preview.ToVersion" />
+                <Button Type="submit" Variant="ButtonVariant.Primary" Icon="IconName.Move"
+                        Label="@L[preview.IsTargeted ? "Confirm.Intent" : "Confirm.Edition"]" />
+            </form>
+        </Actions>
+    </Dialog>
+}
+else if (_problem is not null)
+{
+    <Dialog Id="@Id" Title="@L["Confirm.Title"]" Subject="@Subject" Tone="DialogTone.Refusal" CloseHref="@CloseHref" CloseLabel="@L["Close"]">
+        <ErrorMessage Problem="_problem" />
+    </Dialog>
+}
+
+@code {
+    private const string FormName = "edition-move";
+    private const string FromVersionName = "FromVersion";
+    private const string ToVersionName = "ToVersion";
+
+    /// <summary>How many albums a search of the dialog proposes: enough to choose, few enough to read at a glance.</summary>
+    internal const int CandidateCount = 10;
+
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = null!;
+
+    /// <summary>The dialog its address carries: the edition, the search of the album, then the album chosen.</summary>
+    [Parameter, EditorRequired]
+    public EditionMove Move { get; set; } = null!;
+
+    /// <summary>The album of the edition, which the dialog never proposes, and whose resembling albums it proposes.</summary>
+    [Parameter, EditorRequired]
+    public Guid AlbumId { get; set; }
+
+    /// <summary>Whether the edition is targeted by an intent, moved from the row of its intent: the dialog then speaks of the intent.</summary>
+    [Parameter]
+    public bool IsTargeted { get; set; }
+
+    /// <summary>The label of what is moved, the edition or the intent.</summary>
+    [Parameter, EditorRequired]
+    public string Subject { get; set; } = null!;
+
+    /// <summary>The page the dialog is opened from, which its search and its confirmation lead to.</summary>
+    [Parameter, EditorRequired]
+    public string Action { get; set; } = null!;
+
+    /// <summary>The parameters of the address of the page without the dialog (e.g. the criteria of the list), which the dialog keeps.</summary>
+    [Parameter]
+    public IReadOnlyList<(string Name, string Value)> Criteria { get; set; } = [];
+
+    /// <summary>The page without the dialog, that closing leads to.</summary>
+    [Parameter, EditorRequired]
+    public string CloseHref { get; set; } = null!;
+
+    /// <summary>Where the move done leads, given the album of destination (fonctionnel/regles-metier/deplacement-d-une-edition.md, fin).</summary>
+    [Parameter, EditorRequired]
+    public Func<Guid, string> DoneHref { get; set; } = null!;
+
+    /// <summary>The function the audience measurement follows for the move done, from the page the dialog is opened from.</summary>
+    [Parameter, EditorRequired]
+    public AudienceFunction Moved { get; set; } = null!;
+
+    [Parameter]
+    public AlbumLabelFormat LabelFormat { get; set; }
+
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    /// <summary>The versions of both albums the confirmation presented, which the move sends back.</summary>
+    [SupplyParameterFromForm(FormName = FormName, Name = FromVersionName)]
+    private uint? FromVersion { get; set; }
+
+    [SupplyParameterFromForm(FormName = FormName, Name = ToVersionName)]
+    private uint? ToVersion { get; set; }
+
+    private IReadOnlyList<MergeDialog.MergeCandidate>? _candidates;
+    private IReadOnlyList<MergeDialog.MergeCandidate>? _suggestions;
+    private EditionMovePreview? _preview;
+    private ApiProblem? _problem;
+
+    private static readonly AlbumListQuery Albums = new();
+
+    private string MovePath => $"/admin/editions/{Move.Edition}/move";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Move.Text is { } text && Move.To is null)
+        {
+            // The albums found by the search, the album of the edition excepted, which the list of the API may return; unread, the
+            // page presents the error, as for the search of a merge.
+            var found = await Api.GetAsync<AlbumAdminList>(Albums.MergeCandidatesApiPath(text, CandidateCount));
+            _candidates = [.. found.Albums.Items.Where(row => row.Album.Id != AlbumId).Take(CandidateCount).Select(row => Candidates.Of(row, LabelFormat))];
+            return;
+        }
+
+        try
+        {
+            if (Move.To is { } to)
+            {
+                _preview = await Api.GetAsync<EditionMovePreview>($"{MovePath}?to={to}");
+            }
+            else
+            {
+                // The albums that resemble the album of the edition, the closest first, proposed before any search
+                // (fonctionnel/regles-metier/fusion-des-fiches.md, fiches pressenties): unread, they are said in the dialog, whose
+                // search remains.
+                var found = await Api.GetAsync<AlbumAdminList>(Albums.MergeSuggestionsApiPath(AlbumId, MergeDialog.SuggestionCount));
+                _suggestions = [.. found.Albums.Items.Select(row => Candidates.Of(row, LabelFormat))];
+            }
+        }
+        catch (ApiProblemException exception)
+        {
+            // The confirmation unread is said in place of the dialog, with « Fermer » alone.
+            _problem = exception.Problem;
+        }
+    }
+
+    private async Task MoveAsync()
+    {
+        if (Move.To is not { } to || FromVersion is not { } fromVersion || ToVersion is not { } toVersion)
+            return;
+
+        try
+        {
+            await Api.PostAsync($"{MovePath}", new EditionMoveRequest(fromVersion, to, toVersion));
+        }
+        catch (ApiProblemException exception)
+        {
+            // Refused (an amount left without reference date) or either album modified in the meantime: said in the confirmation,
+            // which presents the move as it is now.
+            _problem = exception.Problem;
+            return;
+        }
+
+        await Recorder.RecordActionAsync(Moved, $"edition={Move.Edition}&album={to}", HttpContext?.RequestAborted ?? default);
+        Navigation.NavigateTo(DoneHref(to));
+    }
+
+    private string AlbumLabel(AlbumSummary album) => Labels.Album(album, LabelFormat);
+
+    // « L'édition « Casterman [1989] » passera de l'album « Le Lotus bleu » à l'album « Tintin – Le Lotus bleu ». »
+    private string Sentence(EditionMovePreview preview) => L[
+        preview.IsTargeted ? "Sentence.Intent" : "Sentence.Edition",
+        Citation.Of(Labels.Edition(preview.Edition)), Citation.Of(AlbumLabel(preview.From)), Citation.Of(AlbumLabel(preview.To))].Value;
+}

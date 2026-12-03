@@ -152,6 +152,7 @@ public sealed class AdminAlbumEditionsTests : BunitContext, IDisposable
         Assert.Equal(
             [
                 ("Voir dans la consultation", AppPaths.Album(AlbumId)),
+                ("Déplacer vers un autre album…", $"{AppPaths.AdminAlbumEditions(AlbumId)}?move={id}"),
                 ("Supprimer l'édition…", $"{AppPaths.AdminAlbumEditions(AlbumId)}?delete-edition={id}"),
             ],
             Items(row));
@@ -203,9 +204,15 @@ public sealed class AdminAlbumEditionsTests : BunitContext, IDisposable
             ("Modifier", "Modifier l'intention : « Casterman (Fac-similé) [2013] »", AppPaths.AdminEditEdition(AlbumId, OnEdition.Edition!.Id)),
             (Text(edit), Normalized(edit.GetAttribute("aria-label")!), edit.GetAttribute("href")));
         Assert.True(edit.HasAttribute("data-icon-only-on-smartphone"));
-        // The album has other editions: the intent does not turn into one on the whole album, and its removal is alone in its menu.
-        Assert.Equal([("Retirer l'intention…", $"{AppPaths.AdminAlbumEditions(AlbumId)}?remove-intent={OnEdition.Id}")], Items(row));
-        Assert.Empty(row.QuerySelectorAll(".menu-separator"));
+        // The album has other editions: the intent does not turn into one on the whole album; it moves to another album with its
+        // edition (fonctionnel/regles-metier/deplacement-d-une-edition.md), its removal set apart.
+        Assert.Equal(
+            [
+                ("Déplacer vers un autre album…", $"{AppPaths.AdminAlbumEditions(AlbumId)}?move={OnEdition.Edition!.Id}"),
+                ("Retirer l'intention…", $"{AppPaths.AdminAlbumEditions(AlbumId)}?remove-intent={OnEdition.Id}"),
+            ],
+            Items(row));
+        Assert.Single(row.QuerySelectorAll(".menu-separator"));
         Assert.Equal(
             "Une intention ne vise l'album entier que tant qu'il n'a aucune édition, possédée ou visée ; ensuite, elle vise une édition précise, saisie sans exemplaire ni valeur.",
             Text(intents.QuerySelector(".album-editions-help")!));
@@ -240,6 +247,7 @@ public sealed class AdminAlbumEditionsTests : BunitContext, IDisposable
         Assert.Equal(
             [
                 ("Viser plutôt l'album…", $"{AppPaths.AdminAlbumEditions(AlbumId)}?intent-to-album={OnEdition.Id}"),
+                ("Déplacer vers un autre album…", $"{AppPaths.AdminAlbumEditions(AlbumId)}?move={OnEdition.Edition!.Id}"),
                 ("Retirer l'intention…", $"{AppPaths.AdminAlbumEditions(AlbumId)}?remove-intent={OnEdition.Id}"),
             ],
             Items(row));
@@ -430,6 +438,94 @@ public sealed class AdminAlbumEditionsTests : BunitContext, IDisposable
 
         Assert.Contains("intent-row", Assert.Single(page.FindAll(".saved-mark")).Closest("[role='row']")!.ClassList);
     }
+
+    // The album of destination is chosen as the other album of a merge, those that resemble the album of the edition proposed before
+    // any search, the first chosen (fonctionnel/regles-metier/deplacement-d-une-edition.md).
+    [Fact]
+    public void Move_OfAnEdition_ProposesTheAlbumsThatResembleItsAlbum_AndContinuesOnThePage()
+    {
+        var path = $"/admin/albums?resembling={AlbumId}&pageSize={Components.Lists.MergeDialog.SuggestionCount}";
+        _api.Answers[path] = new AlbumAdminList(new Page<AlbumAdminListItem>([LotusRow], 1, 50, 1), NoAlbumFilters);
+
+        var dialog = Open($"move={Original.Edition.Id}", recorded: true).Find("dialog");
+
+        Assert.Equal(("Déplacer vers un autre album", "Casterman [1963]", "Vers quel album déplacer cette édition ?"),
+            (Text(dialog.QuerySelector(".dialog-title")!), Text(dialog.QuerySelector(".dialog-subject")!), Text(dialog.QuerySelector(".dialog-body > p")!)));
+        Assert.Equal("Albums pressentis", Text(dialog.QuerySelector(".merge-suggestions")!));
+        Assert.Equal(
+            [("Le Lotus bleu (Tintin - T. 5)", "Hergé · 1936 · 1 édition")],
+            dialog.QuerySelectorAll(".merge-candidate").Select(c => (Text(c.QuerySelector("strong")!), Text(c.QuerySelector("strong + span")!))));
+        // The search keeps the dialog open; « Continuer » leads to its confirmation, on the page, with the album chosen.
+        Assert.Equal("moveQ", dialog.QuerySelector("input[type=search]")!.GetAttribute("name"));
+        var next = dialog.QuerySelector("#edition-move-continue")!;
+        Assert.Equal(AppPaths.AdminAlbumEditions(AlbumId), next.GetAttribute("action"));
+        Assert.Equal(
+            [("move", Original.Edition.Id.ToString())],
+            next.QuerySelectorAll("input[type='hidden']").Select(input => (input.GetAttribute("name"), input.GetAttribute("value"))));
+        var choice = dialog.QuerySelector(".merge-candidate input[type='radio']")!;
+        Assert.Equal(("moveTo", Lotus.Id.ToString(), "edition-move-continue"), (choice.GetAttribute("name"), choice.GetAttribute("value"), choice.GetAttribute("form")));
+        Assert.Equal(["admin.album-editions.edition-move", "admin.album-editions"], _audience.Functions);
+    }
+
+    // The confirmation says the move, the edition targeted moving with its intent, then each consequence, the intent on the whole
+    // album of destination set apart as a deletion (fonctionnel/regles-metier/deplacement-d-une-edition.md, confirmation).
+    [Fact]
+    public void Move_OfAnIntent_IsConfirmed_WithTheIntentOnTheWholeAlbumOfDestinationWithdrawn()
+    {
+        var edition = OnEdition.Edition!;
+        _api.Answers[$"/admin/editions/{edition.Id}/move?to={Lotus.Id}"] = new EditionMovePreview(edition, true, Castafiore, 42, Lotus, 7, true, false);
+
+        var dialog = Open($"move={edition.Id}&moveTo={Lotus.Id}").Find("dialog");
+
+        Assert.Equal(("Déplacer vers cet album ?", "Les Bijoux de la Castafiore (Tintin - T. 21) · Casterman (Fac-similé) [2013]"),
+            (Text(dialog.QuerySelector(".dialog-title")!), Text(dialog.QuerySelector(".dialog-subject")!)));
+        Assert.Equal(
+            "L'intention d'acquisition de l'édition « Casterman (Fac-similé) [2013] » passera, avec son édition, de l'album « Les Bijoux de la Castafiore (Tintin - T. 21) » à l'album « Le Lotus bleu (Tintin - T. 5) ».",
+            Text(dialog.QuerySelector(".edition-move-sentence")!));
+        Assert.Null(dialog.QuerySelector(".edition-move-leaving"));
+        Assert.Equal("Sera supprimé :", Text(dialog.QuerySelector(".merge-removals-title")!));
+        Assert.Equal(
+            ["l'intention d'acquisition de l'album « Le Lotus bleu (Tintin - T. 5) » : l'album aura des éditions"],
+            dialog.QuerySelectorAll(".merge-removals li").Select(Text));
+        var form = dialog.QuerySelector("form[method='post']")!;
+        Assert.Equal(
+            [("FromVersion", "42"), ("ToVersion", "7")],
+            form.QuerySelectorAll("input[type='hidden']").Where(input => input.GetAttribute("name") is "FromVersion" or "ToVersion")
+                .Select(input => (input.GetAttribute("name"), input.GetAttribute("value"))));
+        Assert.Equal("Déplacer l'intention", Text(form.QuerySelector("button[type='submit']")!));
+        Assert.Equal(AppPaths.AdminAlbumEditions(AlbumId), dialog.QuerySelector("[data-dialog-close]")!.GetAttribute("href"));
+    }
+
+    [Fact]
+    public void Move_OfTheLastOwnedEdition_SaysTheAlbumLeavesTheCollection_WithoutDeletion()
+    {
+        _api.Answers[$"/admin/editions/{Original.Edition.Id}/move?to={Lotus.Id}"] =
+            new EditionMovePreview(Original.Edition, false, Castafiore, 42, Lotus, 7, false, true);
+
+        var dialog = Open($"move={Original.Edition.Id}&moveTo={Lotus.Id}").Find("dialog");
+
+        Assert.Equal(
+            "L'édition « Casterman [1963] » passera de l'album « Les Bijoux de la Castafiore (Tintin - T. 21) » à l'album « Le Lotus bleu (Tintin - T. 5) ».",
+            Text(dialog.QuerySelector(".edition-move-sentence")!));
+        Assert.Equal("L'album « Les Bijoux de la Castafiore (Tintin - T. 21) » sortira de la collection.", Text(dialog.QuerySelector(".edition-move-leaving")!));
+        Assert.Null(dialog.QuerySelector(".merge-removals"));
+        Assert.Equal("Déplacer l'édition", Text(dialog.QuerySelector("form[method='post'] button[type='submit']")!));
+    }
+
+    [Fact]
+    public void Move_OfAnEditionThePageDoesNotPresent_OpensNoDialog()
+    {
+        Assert.Empty(Open($"move={Guid.NewGuid()}").FindAll("dialog"));
+    }
+
+    private static readonly AlbumSummary Lotus = new(
+        Guid.Parse("01900000-0000-7000-8000-0000000000a5"), "Le Lotus bleu", Guid.NewGuid(), "Tintin", AlbumType.Regular, false, 5, null, null, true);
+
+    private static readonly AlbumAdminListItem LotusRow = new(
+        Lotus, null, [new AuthorListItem(Guid.NewGuid(), null, null, "Hergé")], 1936, null, 1, 0, AlbumCollectionState.InCollection,
+        new DateTimeOffset(2026, 11, 8, 20, 8, 0, TimeSpan.Zero), 7);
+
+    private static readonly AlbumListFilters NoAlbumFilters = new(null, null, null, null, null, null);
 
     private static string ApiPath => $"/admin/albums/{AlbumId}/editions-and-purchase-intents";
 

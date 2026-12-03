@@ -338,6 +338,15 @@ public static class AudienceFunctions
     public static readonly AudienceFunction AdminEditionsMerge = new("admin.editions.merge", AudienceFunctionKind.Action);
 
     /// <summary>
+    /// The dialog of the move of an edition to another album, opened from its row, with the search of the album, then its
+    /// confirmation.
+    /// </summary>
+    public static readonly AudienceFunction AdminEditionsMove = new("admin.editions.move", AudienceFunctionKind.Action);
+
+    /// <summary>The move of an edition to another album, once confirmed and done.</summary>
+    public static readonly AudienceFunction AdminEditionsMoved = new("admin.editions.moved", AudienceFunctionKind.Action);
+
+    /// <summary>
     /// The list of the editions whose ISBN has an inconsistent check digit (visuel/listes/liste-par-liste.md), from the block
     /// « À vérifier » of the home page of the administration.
     /// </summary>
@@ -479,6 +488,15 @@ public static class AudienceFunctions
     /// <summary>The conversion of an intent on an edition into one on the whole album, once confirmed and done.</summary>
     public static readonly AudienceFunction AdminAlbumEditionsIntentConverted =
         new("admin.album-editions.intent-converted", AudienceFunctionKind.Action);
+
+    /// <summary>
+    /// The dialog of the move of an edition, or of an intent on an edition with it, to another album, opened from its row, with the
+    /// search of the album, then its confirmation.
+    /// </summary>
+    public static readonly AudienceFunction AdminAlbumEditionsEditionMove = new("admin.album-editions.edition-move", AudienceFunctionKind.Action);
+
+    /// <summary>The move of an edition to another album, once confirmed and done.</summary>
+    public static readonly AudienceFunction AdminAlbumEditionsEditionMoved = new("admin.album-editions.edition-moved", AudienceFunctionKind.Action);
 
     /// <summary>A new intent on the whole album, set at once from the choice of the new intents.</summary>
     public static readonly AudienceFunction AdminAlbumEditionsAlbumIntentSet = new("admin.album-editions.album-intent-set", AudienceFunctionKind.Action);
@@ -769,14 +787,14 @@ public static class AudienceFunctions
         AdminAuthorsMerge, AdminAuthorsEdit, AdminAuthorsNew, AdminAuthorSaved, AdminAuthorCreated, AdminPublishers, AdminPublishersSearch, AdminPublishersInitial, AdminPublishersPage, AdminPublishersDeletion, AdminPublishersDeleted,
         AdminPublishersMerge, AdminPublisherForm, AdminNewPublisherForm, AdminPublisherCreated, AdminPublisherSaved, AdminPublisherChanges,
         AdminEditions, AdminEditionsSearch, AdminEditionsInitial, AdminEditionsFilter, AdminEditionsPage, AdminEditionsDeletion,
-        AdminEditionsDeleted, AdminEditionsMerge, AdminInvalidIsbns, AdminInvalidIsbnsSearch, AdminInvalidIsbnsInitial, AdminInvalidIsbnsFilter,
+        AdminEditionsDeleted, AdminEditionsMerge, AdminEditionsMove, AdminEditionsMoved, AdminInvalidIsbns, AdminInvalidIsbnsSearch, AdminInvalidIsbnsInitial, AdminInvalidIsbnsFilter,
         AdminInvalidIsbnsPage, AdminInvalidIsbnCorrected, AdminInvalidIsbnAccepted, AdminInvalidIsbnRevoked, AdminPurchaseIntents, AdminPurchaseIntentsSearch, AdminPurchaseIntentsFilter, AdminPurchaseIntentsInitial, AdminPurchaseIntentsPage,
         AdminPurchaseIntentsRemoval, AdminPurchaseIntentsRemoved, AdminPurchaseIntentsConversion, AdminPurchaseIntentsConverted, AdminGenres, AdminGenresSearch, AdminGenresInitial, AdminGenresPage, AdminGenresDeletion,
         AdminGenresDeleted, AdminGenresMerge, AdminGenresEdit, AdminGenresNew, AdminGenreSaved, AdminGenreCreated, AdminUniverses,
         AdminUniversesSearch, AdminUniversesPage, AdminUniversesDeletion, AdminUniversesDeleted, AdminUniversesMerge, AdminUniversesEdit,
         AdminUniversesNew, AdminUniverseSaved, AdminUniverseCreated, AdminUniverseParentCreated, AdminAlbumEditions, AdminAlbumEditionsEditionDeletion,
         AdminAlbumEditionsEditionDeleted, AdminAlbumEditionsIntentRemoval, AdminAlbumEditionsIntentRemoved, AdminAlbumEditionsIntentConversion,
-        AdminAlbumEditionsIntentConverted,
+        AdminAlbumEditionsIntentConverted, AdminAlbumEditionsEditionMove, AdminAlbumEditionsEditionMoved,
         AdminAlbumEditionsAlbumIntentSet, AdminEditionForm, AdminNewEditionForm, AdminEditionCreated, AdminEditionSaved, AdminEditionChanges,
         AdminEditionPublisherCreated, AdminEditionCollectionCreated, AdminPurchaseIntentForm, AdminNewPurchaseIntentForm,
         AdminPurchaseIntentCreated, AdminPurchaseIntentSaved, AdminPurchaseIntentChanges, AdminPurchaseIntentPublisherCreated,

@@ -90,21 +90,6 @@
   <data name="Column.Actions" xml:space="preserve">
     <value>Actions</value>
   </data>
-  <data name="Editions.None" xml:space="preserve">
-    <value>Aucune édition</value>
-  </data>
-  <data name="Editions.One" xml:space="preserve">
-    <value>1 édition</value>
-  </data>
-  <data name="Editions.Other" xml:space="preserve">
-    <value>{0} éditions</value>
-  </data>
-  <data name="Intents.One" xml:space="preserve">
-    <value>1 intention</value>
-  </data>
-  <data name="Intents.Other" xml:space="preserve">
-    <value>{0} intentions</value>
-  </data>
   <data name="Edit" xml:space="preserve">
     <value>Modifier</value>
   </data>
@@ -113,6 +98,9 @@
   </data>
   <data name="More" xml:space="preserve">
     <value>Autres actions sur {0}</value>
+  </data>
+  <data name="Editions.None" xml:space="preserve">
+    <value>Aucune édition</value>
   </data>
   <data name="Editions.Label" xml:space="preserve">
     <value>Éditions et intentions d&apos;acquisition de {0}</value>

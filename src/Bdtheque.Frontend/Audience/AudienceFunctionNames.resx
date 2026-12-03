@@ -198,6 +198,12 @@
   <data name="admin.editions.merge" xml:space="preserve">
     <value>Liste des éditions · dialogue de fusion ouvert</value>
   </data>
+  <data name="admin.editions.move" xml:space="preserve">
+    <value>Liste des éditions · dialogue de déplacement ouvert</value>
+  </data>
+  <data name="admin.editions.moved" xml:space="preserve">
+    <value>Liste des éditions · déplacement confirmé</value>
+  </data>
   <data name="admin.change-log" xml:space="preserve">
     <value>Journal des modifications</value>
   </data>
@@ -242,6 +248,12 @@
   </data>
   <data name="admin.album-editions.edition-deleted" xml:space="preserve">
     <value>Éditions et intentions d&apos;un album · suppression d&apos;une édition confirmée</value>
+  </data>
+  <data name="admin.album-editions.edition-move" xml:space="preserve">
+    <value>Éditions et intentions d&apos;un album · dialogue de déplacement d&apos;une édition ouvert</value>
+  </data>
+  <data name="admin.album-editions.edition-moved" xml:space="preserve">
+    <value>Éditions et intentions d&apos;un album · déplacement d&apos;une édition confirmé</value>
   </data>
   <data name="admin.album-editions.intent-removal" xml:space="preserve">
     <value>Éditions et intentions d&apos;un album · dialogue de retrait d&apos;une intention ouvert</value>

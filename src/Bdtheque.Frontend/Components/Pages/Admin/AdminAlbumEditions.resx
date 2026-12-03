@@ -201,4 +201,7 @@
   <data name="Conversion.Refusal.Lead" xml:space="preserve">
     <value>L&apos;édition visée est encore désignée par :</value>
   </data>
+  <data name="Menu.Move" xml:space="preserve">
+    <value>Déplacer vers un autre album…</value>
+  </data>
 </root>

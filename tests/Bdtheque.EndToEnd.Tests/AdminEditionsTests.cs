@@ -150,6 +150,35 @@ public sealed class AdminEditionsTests(ApplicationHost application) : BrowserTes
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Aucune édition ne correspond à ces critères.");
     }
 
+    // The move of an edition to another album (fonctionnel/regles-metier/deplacement-d-une-edition.md): the album of destination
+    // found by a search of the dialog, the move confirmed, the list back with its criteria, placed on the edition, now in its new
+    // album, its row signalled.
+    [Theory, InEachTheme]
+    public async Task Move_ToAnAlbumFoundByASearch_LeadsBackToTheList_TheEditionInItsNewAlbum(string theme)
+    {
+        var publisher = await CreatePublisherAsync($"Glénat {_marker}");
+        await CreateEditionAsync(await CreateAlbumAsync($"Les Lunes de Saturne {_marker}"), publisher, null);
+        await CreateAlbumAsync($"Et après {_marker}");
+        var page = await OpenAsync(theme, $"{AppPaths.AdminEditions}?publisherId={publisher.Id}");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « Glénat {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Déplacer vers un autre album…" }).ClickAsync();
+        var dialog = page.GetByRole(AriaRole.Dialog, new() { Name = "Déplacer vers un autre album" });
+        await dialog.GetByRole(AriaRole.Searchbox, new() { Name = "Rechercher l'album de destination" }).FillAsync($"Et après {_marker}");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Rechercher" }).ClickAsync();
+        await Assertions.Expect(dialog.GetByRole(AriaRole.Radio)).ToHaveCountAsync(1);
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Continuer" }).ClickAsync();
+        var confirmation = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Déplacer vers cet album ?" });
+        // Its last owned edition gone, the album of departure leaves the collection, without being deleted.
+        await Assertions.Expect(confirmation).ToContainTextAsync($"Les Lunes de Saturne {_marker}");
+        await Assertions.Expect(confirmation).ToContainTextAsync("sortira de la collection.");
+        await confirmation.GetByRole(AriaRole.Button, new() { Name = "Déplacer l'édition" }).ClickAsync();
+
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminEditions, criteria: $"publisherId={publisher.Id}"));
+        var row = page.Locator("[role='row']").Filter(new() { Has = page.Locator(".saved-mark") });
+        await Assertions.Expect(row).ToContainTextAsync($"Et après {_marker}");
+    }
+
     [Theory]
     [InEachTheme(414)]
     [InEachTheme(768)]

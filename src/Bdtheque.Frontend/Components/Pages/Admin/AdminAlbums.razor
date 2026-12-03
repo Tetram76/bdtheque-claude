@@ -11,6 +11,7 @@
 @inject DisplayFormatter Format
 @inject AudienceRecorder Recorder
 @inject ListMemory Memory
+@inject AlbumCandidates Candidates
 @inject NavigationManager Navigation
 
 @* The list of the albums of the administration (visuel/liste-albums/contenu.md), model of the other lists: rendered statically,
@@ -107,7 +108,7 @@
                             @* Nothing to open but the dash of a zero: « Éditions » leads to the page all the same. *@
                             <span class="album-editions" role="cell" data-zero="@(row.EditionCount + row.PurchaseIntentCount == 0)">
                                 <ListCount Value="row.EditionCount + row.PurchaseIntentCount" None="@L["Editions.None"]">
-                                    <a href="@AppPaths.AdminAlbumEditions(row.Album.Id)" title="@L["Editions.Title"]">@EditionsText(row)</a>
+                                    <a href="@AppPaths.AdminAlbumEditions(row.Album.Id)" title="@L["Editions.Title"]">@Candidates.Editions(row)</a>
                                 </ListCount>
                             </span>
                             <span class="album-state" role="cell"><CollectionStateTag State="row.State" /></span>
@@ -280,7 +281,7 @@
         }
     }
 
-    private MergeDialog.MergeCandidate Candidate(AlbumAdminListItem row) => new(row.Album.Id, Labels.Album(row.Album, _settings!.AlbumLabelFormat), CandidateDetail(row));
+    private MergeDialog.MergeCandidate Candidate(AlbumAdminListItem row) => Candidates.Of(row, _settings!.AlbumLabelFormat);
 
     private async Task DeleteAsync()
     {
@@ -315,24 +316,6 @@
 
     private static string AuthorsText(AlbumAdminListItem row) => RecordSearch.AuthorNames(row.Authors);
 
-    // « 2 éditions · 1 intention »: an intent is never one of the editions (fonctionnel/regles-metier/intention-d-acquisition.md); a
-    // zero says nothing, and is left out beside the other number (« 1 intention »).
-    private string EditionsText(AlbumAdminListItem row) =>
-        ListCounts.Join(Counted("Editions", row.EditionCount), Counted("Intents", row.PurchaseIntentCount)) ?? L["Editions.None"];
-
-    private string? Counted(string name, int count) => count switch
-    {
-        0 => null,
-        1 => L[$"{name}.One"].Value,
-        _ => L[$"{name}.Other", Format.Number(count)].Value,
-    };
-
-    private string CandidateDetail(AlbumAdminListItem candidate) => string.Join(" · ", new[]
-    {
-        AuthorsText(candidate) is { Length: > 0 } authors ? authors : null,
-        candidate.FirstPublicationYear is { } year ? Format.PartialDate(year, candidate.FirstPublicationMonth) : null,
-        EditionsText(candidate),
-    }.Where(part => part is not null));
 
     // The filters chosen, each with the list without it; a record that no longer exists is no filter of the list.
     private IReadOnlyList<ActiveFilters.ActiveFilter> ActiveFilterTags()
