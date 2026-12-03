@@ -14,7 +14,10 @@ Le détail de chaque réglage et de l'exploitation (sauvegarde des données, mis
    - `FRONTEND_PORT`, le port du NAS sur lequel l'application répond ;
    - `VISUELS_HOST_PATH`, le dossier du NAS où sont rangés les visuels ;
    - `API_USER`, facultatif : l'utilisateur sous lequel tourne le conteneur `api`, sous la forme `uid:gid` (étape suivante) ;
-   - `PUBLIC_URL`, seulement si l'application est servie derrière le reverse proxy du NAS : c'est alors l'adresse sous laquelle le navigateur l'atteint, par exemple `https://bdtheque.example.com`.
+   - `PUBLIC_URL`, seulement si l'application est servie derrière le reverse proxy du NAS : c'est alors l'adresse sous laquelle le navigateur l'atteint, par exemple `https://bdtheque.example.com` ;
+   - `ADMIN_TOTP_SECRET`, le second facteur du compte administrateur : obligatoire dès que `PUBLIC_URL` est une adresse `https`, faute de quoi l'application refuse de démarrer, et facultatif sinon. Le [README du projet](https://github.com/Tetram76/bdtheque-claude/blob/v{{VERSION}}/README.md#second-facteur-du-compte-administrateur) explique comment le créer et l'enregistrer dans une application d'authentification.
+
+   Les autres réglages, `POSTGRES_DB`, `POSTGRES_USER` et `ASPNETCORE_ENVIRONMENT`, gardent leur valeur.
 3. Créez le dossier des visuels, que le conteneur `api` doit pouvoir écrire, faute de quoi l'application refuse de démarrer. Sans SSH : créez-le depuis File Station, et renseignez dans `API_USER` un utilisateur du NAS qui peut y écrire, par exemple le vôtre, sans qu'il en soit forcément le propriétaire ; le [README du projet](https://github.com/Tetram76/bdtheque-claude/blob/v{{VERSION}}/README.md#dossier-des-visuels) explique comment trouver son `uid` et son `gid` depuis le Panneau de configuration. Sans `API_USER`, donnez le dossier à l'utilisateur de l'image (UID `1654`), en SSH, depuis le dossier de l'application :
 
    ```bash
