@@ -253,6 +253,40 @@ public sealed class PurchaseIntentRemovalTests
         Assert.Equal([converted], album.PurchaseIntents);
     }
 
+    // The intent and the edition converted are those of this album, the edition neither owned nor targeted: anything else is a
+    // programming error, or a rule of the intents, refused before anything changes.
+    [Fact]
+    public void ConvertPurchaseIntentToEdition_OfAnIntentOfAnotherAlbum_Throws_AndChangesNothing()
+    {
+        var album = new Album("Le Lotus bleu", null);
+        var otherIntent = new Album("Tintin au Tibet", null).AddPurchaseIntent();
+
+        DomainAssert.Throws<ArgumentException>(() => album.ConvertPurchaseIntentToEdition(otherIntent, new Edition(album, Casterman)));
+        Assert.Empty(album.PurchaseIntents);
+    }
+
+    [Fact]
+    public void ConvertPurchaseIntentToEdition_ToAnEditionOfAnotherAlbum_Throws_AndKeepsTheIntent()
+    {
+        var album = new Album("Le Lotus bleu", null);
+        var intent = album.AddPurchaseIntent();
+        var otherEdition = new Edition(new Album("Tintin au Tibet", null), Casterman);
+
+        DomainAssert.Throws<ArgumentException>(() => album.ConvertPurchaseIntentToEdition(intent, otherEdition));
+        Assert.Equal([intent], album.PurchaseIntents);
+    }
+
+    [Fact]
+    public void ConvertPurchaseIntentToAlbum_OfAnIntentOfAnotherAlbum_Throws()
+    {
+        var album = new Album("Le Lotus bleu", null);
+        var other = new Album("Tintin au Tibet", null);
+        var otherIntent = other.AddPurchaseIntent(new Edition(other, Casterman));
+
+        DomainAssert.Throws<ArgumentException>(() => album.ConvertPurchaseIntentToAlbum(otherIntent));
+        Assert.Equal([otherIntent], other.PurchaseIntents);
+    }
+
     [Fact]
     public void ConvertPurchaseIntentToEdition_AnIntentOnAnEdition_Throws()
     {

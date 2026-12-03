@@ -135,6 +135,7 @@ public sealed class AdminEditionsTests : BunitContext, IDisposable
                 ("Éditions et intentions d'acquisition de l'album", AppPaths.AdminAlbumEditions(Lunes.Id)),
                 ("Voir l'album dans la consultation", AppPaths.Album(Lunes.Id)),
                 ("Fusionner avec une autre édition…", $"{AppPaths.AdminEditions}?q=978&merge={id}"),
+                ("Déplacer vers un autre album…", $"{AppPaths.AdminEditions}?q=978&move={id}"),
                 ("Supprimer…", $"{AppPaths.AdminEditions}?q=978&delete={id}"),
             ],
             row.QuerySelectorAll(".actions-menu-panel .menu-item").Select(item => (Text(item), item.GetAttribute("href"))));
@@ -303,6 +304,70 @@ public sealed class AdminEditionsTests : BunitContext, IDisposable
         Assert.Equal("ISBN, album ou série…", dialog.QuerySelector("input[type=search]")!.GetAttribute("placeholder"));
         Assert.Contains(_api.Requested, path => path == "/admin/editions?q=978&pageSize=11&byAlbum=true");
     }
+
+    // The album of destination is found by a search on its title or that of its series, the album of the edition never proposed
+    // (fonctionnel/regles-metier/deplacement-d-une-edition.md); the dialog keeps the criteria of the list, which its confirmation
+    // keeps too.
+    [Fact]
+    public void Move_ASearchOfTheAlbumOfDestination_WithoutTheAlbumOfTheEdition_ContinuesInTheList()
+    {
+        _api.Answers["/admin/albums?q=lunes&pageSize=11"] = new AlbumAdminList(
+            new Page<AlbumAdminListItem>([LunesRow, OtherLunesRow], 1, 11, 2), new AlbumListFilters(null, null, null, null, null, null));
+
+        var dialog = Open($"q=978&move={Glenat.Edition.Id}&moveQ=lunes", recorded: true).Find("dialog");
+
+        Assert.Equal(("Déplacer vers un autre album", "Glénat [2004] - ISBN 978-2-7234-4567-1"),
+            (Text(dialog.QuerySelector(".dialog-title")!), Text(dialog.QuerySelector(".dialog-subject")!)));
+        Assert.Equal(
+            [("Et après ?", "Aucune édition")],
+            dialog.QuerySelectorAll(".merge-candidate").Select(c => (Text(c.QuerySelector("strong")!), Text(c.QuerySelector("strong + span")!))));
+        var search = dialog.QuerySelector("form[role='search']")!;
+        Assert.Equal(AppPaths.AdminEditions, search.GetAttribute("action"));
+        Assert.Equal(
+            [("q", "978"), ("move", Glenat.Edition.Id.ToString())],
+            search.QuerySelectorAll("input[type='hidden']").Select(input => (input.GetAttribute("name"), input.GetAttribute("value"))));
+        var next = dialog.QuerySelector("#edition-move-continue")!;
+        Assert.Equal(
+            [("q", "978"), ("move", Glenat.Edition.Id.ToString())],
+            next.QuerySelectorAll("input[type='hidden']").Select(input => (input.GetAttribute("name"), input.GetAttribute("value"))));
+        Assert.Equal(["admin.editions.move", "admin.editions"], _audience.Functions);
+    }
+
+    [Fact]
+    public void Move_Confirmed_FromTheList_SaysTheMoveAndItsConsequences()
+    {
+        var other = OtherLunesRow.Album;
+        _api.Answers[$"/admin/editions/{Glenat.Edition.Id}/move?to={other.Id}"] = new EditionMovePreview(Glenat.Edition, false, Lunes, 41, other, 9, true, true);
+
+        var dialog = Open($"move={Glenat.Edition.Id}&moveTo={other.Id}").Find("dialog");
+
+        Assert.Equal(
+            "L'édition « Glénat [2004] - ISBN 978-2-7234-4567-1 » passera de l'album « ...Et après (Les Lunes de Saturne - T. 1) » à l'album « Et après ? ».",
+            Text(dialog.QuerySelector(".edition-move-sentence")!));
+        // The album of departure leaving the collection first, then the intent withdrawn, set apart as a deletion.
+        Assert.Equal("L'album « ...Et après (Les Lunes de Saturne - T. 1) » sortira de la collection.", Text(dialog.QuerySelector(".edition-move-leaving")!));
+        Assert.Equal(["l'intention d'acquisition de l'album « Et après ? » : l'album aura des éditions"], dialog.QuerySelectorAll(".merge-removals li").Select(Text));
+        Assert.Equal("Déplacer l'édition", Text(dialog.QuerySelector("form[method='post'] button[type='submit']")!));
+        Assert.Equal(AppPaths.AdminEditions, dialog.QuerySelector("[data-dialog-close]")!.GetAttribute("href"));
+    }
+
+    [Fact]
+    public void Move_WhoseConfirmationCannotBeRead_SaysWhy_AndOnlyCloses()
+    {
+        _api.Failures[$"/admin/editions/{Glenat.Edition.Id}/move"] = HttpStatusCode.NotFound;
+
+        var dialog = Open($"move={Glenat.Edition.Id}&moveTo={Guid.NewGuid()}").Find("dialog");
+
+        Assert.NotNull(dialog.QuerySelector("[data-error-category]"));
+        Assert.Equal(["Fermer"], dialog.QuerySelectorAll(".dialog-actions .button").Select(Text));
+    }
+
+    private static readonly AlbumAdminListItem LunesRow = new(
+        Lunes, Cover, [], null, null, 1, 0, AlbumCollectionState.InCollection, new DateTimeOffset(2026, 1, 12, 8, 0, 0, TimeSpan.Zero), 41);
+
+    private static readonly AlbumAdminListItem OtherLunesRow = new(
+        new AlbumSummary(Guid.Parse("01900000-0000-7000-8000-0000000000a3"), "Et après ?", null, null, AlbumType.Regular, false, null, null, null, false),
+        null, [], null, null, 0, 0, AlbumCollectionState.OutsideCollection, new DateTimeOffset(2026, 1, 12, 8, 0, 0, TimeSpan.Zero), 9);
 
     [Fact]
     public void Error_OfTheApi_IsPresentedInsteadOfTheList()

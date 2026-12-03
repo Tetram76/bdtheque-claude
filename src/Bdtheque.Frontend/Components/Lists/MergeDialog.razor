@@ -5,7 +5,9 @@
    fonctionnel/structure-de-l-application.md): from the record chosen, the other one is found by a search, a form of the
    dialog that leads to the list with it, whose cross leads back to the dialog before any search
    (visuel/liste-albums/controles.md), and « Continuer » leads to the merge itself (visuel/fusion/fusion-de-deux-fiches.md),
-   with the record and the other one. *@
+   with the record and the other one. The move of an edition to another album chooses the album the same way
+   (fonctionnel/regles-metier/deplacement-d-une-edition.md), its next step being the confirmation, in the page it is opened from,
+   whose criteria it keeps (ContinueParameters). *@
 <Dialog Id="@Id" Title="@Title" Subject="@Subject" Tone="DialogTone.Choice" CloseHref="@CloseHref">
     <ChildContent>
         <p>@Lead</p>
@@ -13,7 +15,7 @@
             <QueryFields Parameters="Criteria" />
             <label class="visually-hidden" for="@($"{Id}-text")">@SearchLabel</label>
             <span class="merge-search-field">
-                <input id="@($"{Id}-text")" name="@AdminListQuery.MergeTextName" type="search" value="@Text" placeholder="@Placeholder"
+                <input id="@($"{Id}-text")" name="@TextName" type="search" value="@Text" placeholder="@Placeholder"
                        autocomplete="off" />
                 <SearchClear Href="@ClearHref" />
             </span>
@@ -47,8 +49,9 @@
     </ChildContent>
     <Actions>
         <form id="@ContinueId" method="get" action="@ContinueAction">
+            <QueryFields Parameters="ContinueParameters" />
             <input type="hidden" name="@SubjectName" value="@SubjectId" />
-            @if (Candidates is null && SuggestionsShown)
+            @if (MarksSuggested && Candidates is null && SuggestionsShown)
             {
                 <input type="hidden" name="@MergeAudience.SuggestedParameterName" value="true" />
             }
@@ -140,6 +143,25 @@
     [Parameter, EditorRequired]
     public Guid SubjectId { get; set; }
 
+    /// <summary>The name of the search of the other record in the address of the list; that of a merge by default.</summary>
+    [Parameter]
+    public string TextName { get; set; } = AdminListQuery.MergeTextName;
+
+    /// <summary>The name of the other record chosen in the address of the next step; <c>other</c> by default, as a merge names it.</summary>
+    [Parameter]
+    public string ChoiceName { get; set; } = "other";
+
+    /// <summary>What the next step keeps besides the record and the other one (e.g. the criteria of the list); nothing by default.</summary>
+    [Parameter]
+    public IReadOnlyList<(string Name, string Value)> ContinueParameters { get; set; } = [];
+
+    /// <summary>
+    /// Whether the next step says that the other record is one of those proposed, which the audience measurement of a merge counts
+    /// (MergeAudience); by default.
+    /// </summary>
+    [Parameter]
+    public bool MarksSuggested { get; set; } = true;
+
     /// <summary>How many records resembling the record chosen the dialog proposes at most (decision of the user, #655).</summary>
     public const int SuggestionCount = 5;
 
@@ -159,7 +181,7 @@
             @foreach (var (candidate, index) in candidates.Select((candidate, index) => (candidate, index)))
             {
                 <label class="merge-candidate">
-                    <input type="radio" name="other" value="@candidate.Id" form="@ContinueId" checked="@(index == 0)" />
+                    <input type="radio" name="@ChoiceName" value="@candidate.Id" form="@ContinueId" checked="@(index == 0)" />
                     <span>
                         <strong><LabelText Text="@candidate.Label" /></strong>
                         <span>@candidate.Detail</span>

@@ -38,6 +38,9 @@ public enum IconName
     Copy,
     Check,
     Swap,
+
+    /// <summary>An edition moved to another album: an arrow that leaves a bar (fonctionnel/regles-metier/deplacement-d-une-edition.md).</summary>
+    Move,
     Lock,
     Upload,
 }

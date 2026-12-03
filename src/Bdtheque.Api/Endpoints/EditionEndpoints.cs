@@ -57,6 +57,8 @@ internal static class EditionEndpoints
         admin.MapGet("/editions/{id:guid}/list-position", GetListPositionAsync);
         admin.MapGet("/editions/merge", GetMergeAsync);
         admin.MapPost("/editions/merge", MergeAsync);
+        admin.MapGet("/editions/{id:guid}/move", GetMoveAsync);
+        admin.MapPost("/editions/{id:guid}/move", MoveAsync);
         admin.MapGet("/editions/isbn-check", (string isbn) => new IsbnCheck(IsbnChecksumValidator.IsValid(isbn), IsbnText.Normalize(isbn)));
     }
 
@@ -217,6 +219,61 @@ internal static class EditionEndpoints
         var (firstAlbum, secondAlbum) = await context.LoadAggregatesForWriteAsync<Album>(
             (firstAlbumId, first.Version), (secondAlbumId, second.Version), Shape, cancellationToken);
         return (firstAlbum.Editions.Single(e => e.Id == first.Id), secondAlbum.Editions.Single(e => e.Id == second.Id));
+    }
+
+    /// <summary>
+    /// The move of an edition to the album <paramref name="to"/> (fonctionnel/regles-metier/deplacement-d-une-edition.md), as its
+    /// confirmation presents it: the edition and both albums, with their versions, and its consequences, the intent on the whole
+    /// album of destination withdrawn, the album of the edition leaving the collection.
+    /// </summary>
+    private static async Task<EditionMovePreview> GetMoveAsync(Guid id, Guid to, BdthequeDbContext context, CancellationToken cancellationToken)
+    {
+        // A single snapshot: the edition and both albums as they are at the same instant.
+        await using var snapshot = await context.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken);
+        // Tracked, for the versions of the albums (BdthequeDbContext.VersionOf), loaded with their editions and intents
+        // (AlbumConfiguration): the context lives for this request only.
+        var edition = await context.Editions.Include(e => e.Album).SingleOrDefaultAsync(e => e.Id == id, cancellationToken)
+                      ?? throw new EntityNotFoundException(typeof(Edition), id);
+        var destination = await context.Albums.SingleOrDefaultAsync(a => a.Id == to, cancellationToken)
+                          ?? throw new EntityNotFoundException(typeof(Album), to);
+        if (destination == edition.Album)
+            throw new ArgumentException($"The edition {id} already belongs to the album {to}.", nameof(to));
+
+        var from = edition.Album;
+        var summary = await context.Editions.AsNoTracking()
+            .Where(e => e.Id == id)
+            .Select(CatalogExpressions.Expand((Edition e) => e.ToSummary()))
+            .SingleAsync(cancellationToken);
+        return new EditionMovePreview(
+            summary,
+            from.PurchaseIntents.Any(p => p.EditionId == id),
+            await SummaryAsync(context, from.Id, cancellationToken),
+            context.VersionOf(from),
+            await SummaryAsync(context, to, cancellationToken),
+            context.VersionOf(destination),
+            Album.PurchaseIntentsWithdrawnByMove(destination).Count > 0,
+            edition.AcquisitionMode is not null && !from.Editions.Any(e => e != edition && e.AcquisitionMode is not null));
+    }
+
+    /// <summary>
+    /// Moves an edition to another album (fonctionnel/regles-metier/deplacement-d-une-edition.md), with its identity, its visuals,
+    /// its history and its intent; the intent on the whole album of destination is withdrawn. Both albums are locked at the versions
+    /// the confirmation presented, in the order of their identifiers.
+    /// </summary>
+    private static async Task<NoContent> MoveAsync(Guid id, EditionMoveRequest request, BdthequeDbContext context, CancellationToken cancellationToken)
+    {
+        await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+        // Read without tracking, before the locks (AggregateWriteExtensions); an edition passed to another album since was read in an
+        // album that changed, which its version tells.
+        var fromId = await context.Editions.AsNoTracking().Where(e => e.Id == id).Select(e => (Guid?)e.AlbumId).SingleOrDefaultAsync(cancellationToken)
+                     ?? throw new EntityNotFoundException(typeof(Edition), id);
+        var (from, to) = await context.LoadAggregatesForWriteAsync<Album>(
+            (fromId, request.FromVersion), (request.To, request.ToVersion), cancellationToken: cancellationToken);
+
+        Album.MoveEdition(from.Editions.Single(e => e.Id == id), to);
+        await context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return TypedResults.NoContent();
     }
 
     public static void MapEditionCatalog(this RouteGroupBuilder catalog) => catalog.MapGet("/editions", ListAsync);

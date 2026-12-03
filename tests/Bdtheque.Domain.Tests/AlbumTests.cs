@@ -87,6 +87,17 @@ public sealed class AlbumTests
     }
 
     [Fact]
+    public void ResetSortKey_WithoutTitle_LeavesTheAlbumWithoutSortKey()
+    {
+        // Without a title of its own, the album is filed under the sort key of its series (modele-metier/album.md): it has none.
+        var album = new Album(null, new Series("Tintin"));
+
+        album.ResetSortKey();
+
+        Assert.Equal((null, null, false), (album.SortKey, album.NavigationEntry, album.IsManualSortKey));
+    }
+
+    [Fact]
     public void SetSortKey_WithoutTitle_Throws()
     {
         var series = new Series("Tintin");

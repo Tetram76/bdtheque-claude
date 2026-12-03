@@ -168,4 +168,7 @@
   <data name="Merge.Suggestions" xml:space="preserve">
     <value>Éditions pressenties</value>
   </data>
+  <data name="Menu.Move" xml:space="preserve">
+    <value>Déplacer vers un autre album…</value>
+  </data>
 </root>

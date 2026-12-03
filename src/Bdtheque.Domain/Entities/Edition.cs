@@ -81,8 +81,8 @@ public sealed class Edition : EntityBase
 
     /// <summary>
     /// Passes the edition to <paramref name="album"/>, with its identity, its visuals and its history, as the merge of two albums
-    /// (<see cref="Album.TakeEditionsOf"/>) or of two editions (<see cref="Album.MergeEditions"/>) does, the only ways for an edition
-    /// to change albums.
+    /// (<see cref="Album.TakeEditionsOf"/>), of two editions (<see cref="Album.MergeEditions"/>) or its move
+    /// (<see cref="Album.MoveEdition"/>) does, the only ways for an edition to change albums.
     /// </summary>
     internal void MoveTo(Album album)
     {
@@ -301,7 +301,8 @@ public sealed class Edition : EntityBase
 
     /// <summary>
     /// Checks the acquisition and value as <see cref="EnsureValid(EditionAcquisition, int?)"/> does, the edition belonging to
-    /// <paramref name="album"/> after the write under way (the merge of two editions, <see cref="Album.MergeEditions"/>), whose
+    /// <paramref name="album"/> after the write under way (the merge of two editions, <see cref="Album.MergeEditions"/>, or the move
+    /// of the edition, <see cref="Album.MoveEdition"/>), whose
     /// first publication is the last reference date of an amount.
     /// </summary>
     internal void EnsureValid(EditionAcquisition acquisition, int? publicationYear, Album album) =>
