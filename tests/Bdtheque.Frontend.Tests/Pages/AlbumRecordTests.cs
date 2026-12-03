@@ -224,23 +224,23 @@ public sealed class AlbumRecordTests : BunitContext, IDisposable
     public void SummaryAndPersonalNotes_AreShown_EachOnlyWhenSet_AndTheBlockOnlyWhenOneIs()
     {
         _catalog.Album = Album();
-        var block = BlockOf(Open(), "Ça raconte quoi ?");
-        Assert.Equal("Venezuela, vers 1913.", block.QuerySelector(".album-summary")!.TextContent.Trim());
-        Assert.Equal("Réunit les trois premiers récits.", block.QuerySelector(".album-notes")!.TextContent.Trim());
+        var block = BlockOf(Open(), "De quoi ça parle ?");
+        Assert.Equal("Venezuela, vers 1913.", block.QuerySelector(".record-summary")!.TextContent.Trim());
+        Assert.Equal("Réunit les trois premiers récits.", block.QuerySelector(".record-notes")!.TextContent.Trim());
 
         _catalog.Album = Album() with { Summary = null };
-        block = BlockOf(Open(), "Ça raconte quoi ?");
-        Assert.Null(block.QuerySelector(".album-summary"));
-        Assert.NotNull(block.QuerySelector(".album-notes"));
+        block = BlockOf(Open(), "De quoi ça parle ?");
+        Assert.Null(block.QuerySelector(".record-summary"));
+        Assert.NotNull(block.QuerySelector(".record-notes"));
 
         _catalog.Album = Album() with { PersonalNotes = null };
-        block = BlockOf(Open(), "Ça raconte quoi ?");
-        Assert.Null(block.QuerySelector(".album-notes-title"));
-        Assert.Null(block.QuerySelector(".album-notes"));
+        block = BlockOf(Open(), "De quoi ça parle ?");
+        Assert.Null(block.QuerySelector(".record-notes-title"));
+        Assert.Null(block.QuerySelector(".record-notes"));
 
         _catalog.Album = Album() with { Summary = null, PersonalNotes = null };
         var page = Open();
-        Assert.DoesNotContain(page.FindAll("section.block .block-title"), title => title.TextContent.Trim() == "Ça raconte quoi ?");
+        Assert.DoesNotContain(page.FindAll("section.block .block-title"), title => title.TextContent.Trim() == "De quoi ça parle ?");
         Assert.Empty(page.FindAll(".not-set"));
     }
 

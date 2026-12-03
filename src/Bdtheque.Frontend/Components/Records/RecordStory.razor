@@ -1,0 +1,31 @@
+@inject IStringLocalizer<RecordStory> L
+
+@* The block of the story of a record of the consultation, its summary then its personal notes, written once for the records of
+   an album and a series (visuel/fiche-album/contenu.md, visuel/fiche-serie/contenu.md, #719): the same block, so that its title,
+   its mention and its rule of absence cannot diverge from one record to the other. Each is shown only when set, and the block
+   only when one is (visuel/charte-graphique/convivialite-et-efficacite.md). Their text keeps its line breaks: nothing else in
+   their paragraph. *@
+@if (Summary is not null || Notes is not null)
+{
+    <Block Title="@L["Title"]" Kicker="@L["Kicker"]">
+        @if (Summary is { } summary)
+        {
+            <p class="record-summary">@summary</p>
+        }
+        @if (Notes is { } notes)
+        {
+            <h3 class="record-notes-title">@L["Notes"]</h3>
+            <p class="record-notes">@notes</p>
+        }
+    </Block>
+}
+
+@code {
+    /// <summary>The summary of the album or the series, if set.</summary>
+    [Parameter]
+    public string? Summary { get; set; }
+
+    /// <summary>The personal notes of the album or the series, if set.</summary>
+    [Parameter]
+    public string? Notes { get; set; }
+}

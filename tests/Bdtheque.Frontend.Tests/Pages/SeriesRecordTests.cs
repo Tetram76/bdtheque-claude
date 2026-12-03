@@ -221,18 +221,18 @@ public sealed class SeriesRecordTests : BunitContext, IDisposable
     {
         _catalog.Series = Series();
         var block = BlockOf(Open(), "De quoi ça parle ?");
-        Assert.Equal("Les aventures d'un marin.", block.QuerySelector(".series-summary")!.TextContent.Trim());
-        Assert.Equal("Lue en intégrales.", block.QuerySelector(".series-notes")!.TextContent.Trim());
+        Assert.Equal("Les aventures d'un marin.", block.QuerySelector(".record-summary")!.TextContent.Trim());
+        Assert.Equal("Lue en intégrales.", block.QuerySelector(".record-notes")!.TextContent.Trim());
 
         _catalog.Series = Series() with { Summary = null };
         block = BlockOf(Open(), "De quoi ça parle ?");
-        Assert.Null(block.QuerySelector(".series-summary"));
-        Assert.NotNull(block.QuerySelector(".series-notes"));
+        Assert.Null(block.QuerySelector(".record-summary"));
+        Assert.NotNull(block.QuerySelector(".record-notes"));
 
         _catalog.Series = Series() with { PersonalNotes = null };
         block = BlockOf(Open(), "De quoi ça parle ?");
-        Assert.Null(block.QuerySelector(".series-notes-title"));
-        Assert.Null(block.QuerySelector(".series-notes"));
+        Assert.Null(block.QuerySelector(".record-notes-title"));
+        Assert.Null(block.QuerySelector(".record-notes"));
 
         _catalog.Series = Series() with { Summary = null, PersonalNotes = null };
         Assert.DoesNotContain(Open().FindAll("section.block .block-title"), title => title.TextContent.Trim() == "De quoi ça parle ?");

@@ -1,0 +1,22 @@
+/* Built on the contracts of the theme only (choix-implementation/socle/themes.md): the heading of the notes in the style of
+   the mentions, set apart from a summary above them; the texts at a readable width, the block ending at its own padding. */
+.record-notes-title {
+    margin: 0 0 var(--space-xs);
+    font-family: var(--font-text);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.record-summary + .record-notes-title {
+    margin-block-start: var(--space-m);
+}
+
+.record-summary,
+.record-notes {
+    max-inline-size: 70ch;
+    margin: 0;
+    white-space: pre-line;
+}

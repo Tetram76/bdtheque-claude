@@ -143,28 +143,6 @@
     font-weight: var(--font-weight-strong);
 }
 
-.series-notes-title {
-    margin: 0 0 var(--space-xs);
-    font-family: var(--font-text);
-    font-size: var(--font-size-small);
-    font-weight: var(--font-weight-strong);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-}
-
-/* The notes set apart from a summary above them. */
-.series-summary + .series-notes-title {
-    margin-block-start: var(--space-m);
-}
-
-.series-summary,
-.series-notes {
-    max-inline-size: 70ch;
-    margin: 0;
-    white-space: pre-line;
-}
-
 .series-dates {
     margin: var(--space-xl) 0 0;
     font-size: var(--font-size-small);
