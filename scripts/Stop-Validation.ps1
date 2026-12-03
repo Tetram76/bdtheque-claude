@@ -25,15 +25,15 @@ Import-Module (Join-Path $PSScriptRoot 'ValidationEnvironment.psm1') -Force
 
 $lock = $null
 try {
-    $step = Enter-ValidationStep 'Taking the lock of the environment'
+    Show-ValidationStep ($step = 'Taking the lock of the environment')
     $lock = Lock-ValidationEnvironment 'a stop'
-    $step = Enter-ValidationStep 'Checking the Docker service'
+    Show-ValidationStep ($step = 'Checking the Docker service')
     Assert-ValidationDocker
-    $step = Enter-ValidationStep 'Checking the version that the environment runs'
+    Show-ValidationStep ($step = 'Checking the version that the environment runs')
     $versions = @(Get-ValidationVersion)
 
     # The project is found by its name, its containers, networks and volumes carrying it.
-    $step = Enter-ValidationStep "Removing its containers and networks$(if (-not $KeepData) { ', and its data' })"
+    Show-ValidationStep ($step = "Removing its containers and networks$(if (-not $KeepData) { ', and its data' })")
     $arguments = @('compose', '--project-name', $ProjectName, 'down', '--remove-orphans')
     if (-not $KeepData) {
         $arguments += '--volumes'
@@ -41,7 +41,7 @@ try {
     docker @arguments
 
     # Extracted again at each start.
-    $step = Enter-ValidationStep 'Removing the sources extracted for it'
+    Show-ValidationStep ($step = 'Removing the sources extracted for it')
     $sources = Get-ValidationSources
     if (Test-Path $sources) {
         Remove-Item $sources -Recurse -Force

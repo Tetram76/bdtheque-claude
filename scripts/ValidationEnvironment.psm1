@@ -43,17 +43,11 @@ function New-ValidationRefusal {
     [Management.Automation.ErrorRecord]::new([InvalidOperationException]::new($Message), $RefusalId, 'ResourceUnavailable', $null)
 }
 
-function Enter-ValidationStep {
-    <#
-    .SYNOPSIS
-        Says the step that an operation starts, so that nothing it does goes unsaid.
-    .OUTPUTS
-        The step, for the message of its failure.
-    #>
+function Show-ValidationStep {
+    <# Says the step that an operation starts, so that nothing it does goes unsaid. #>
     param([Parameter(Mandatory)] [string] $Step)
 
     Write-Host "- $Step"
-    $Step
 }
 
 function Assert-ValidationDocker {
