@@ -100,7 +100,7 @@ Le critère de la possession d'un album reçoit d'abord ses trois états nommés
 
 | Ticket | Titre |
 | --- | --- |
-| #634 | Recherche avancée : la possession d'un album est un oui/non, au lieu des trois états nommés Possédé, Intention, Catalogué |
+| ~~#634~~ | Recherche avancée : la possession d'un album est un oui/non, au lieu des trois états nommés Possédé, Intention, Catalogué |
 | #749 | Écran de la recherche avancée : entité recherchée, critères sur ses données, combinaison ET, OU, NON et résultats |
 | #750 | Recherche avancée : critères sur les entités liées, chemin choisi et mis en évidence, quantificateurs |
 | #751 | Recherche avancée : comparaison entre deux données |
