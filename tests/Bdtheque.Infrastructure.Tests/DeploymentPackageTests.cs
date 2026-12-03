@@ -164,6 +164,19 @@ public sealed partial class DeploymentPackageTests : IDisposable
         Assert.DoesNotContain("{{", procedure, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Procedure_NamesEverySettingOfTheEnvironment()
+    {
+        // The procedure is all the package gives to deploy: a setting it leaves out (ADMIN_TOTP_SECRET in 0.2.0, without
+        // which an https deployment does not start) is one whoever deploys never hears of.
+        var entries = await BuildAsync("0.1.0");
+        var settings = Setting().Matches(entries["bdtheque-0.1.0/.env.example"]).Select(match => match.Groups["name"].Value).ToList();
+        var procedure = entries["bdtheque-0.1.0/DEPLOIEMENT.md"];
+
+        Assert.NotEmpty(settings);
+        Assert.All(settings, setting => Assert.Contains($"`{setting}`", procedure, StringComparison.Ordinal));
+    }
+
     [Theory]
     [InlineData("v0.1.0")]
     [InlineData("0.1")]
@@ -215,6 +228,9 @@ public sealed partial class DeploymentPackageTests : IDisposable
 
     [GeneratedRegex(@"https://github\.com/Tetram76/bdtheque-claude[^\s)]*")]
     private static partial Regex RepositoryLink();
+
+    [GeneratedRegex(@"^(?<name>[A-Z][A-Z0-9_]*)=", RegexOptions.Multiline)]
+    private static partial Regex Setting();
 
     private Task<ProcessResult> RunAsync(string version) =>
         Processes.PowerShellAsync(
