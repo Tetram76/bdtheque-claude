@@ -105,6 +105,20 @@ public sealed partial class DockerComposeTests
         Assert.All(joined, network => Assert.Contains(network, DeclaredNetworks(Compose)));
     }
 
+    [Fact]
+    public void NetworksOfThePentest_GiveZapFrontendOnly()
+    {
+        // The pentest audit attacks frontend as Internet reaches it (gestion-projet/depot/test-d-intrusion-hebdomadaire.md):
+        // zap joins the network of frontend alone, which frontend and zap only join, under the same naming rule, and never
+        // one of the networks behind frontend.
+        var pentest = RepositoryFiles.Read(".github/pentest/compose.yaml");
+        var services = ServiceNetworks(pentest);
+
+        Assert.Equal(["frontend"], DeclaredNetworks(pentest));
+        Assert.Equal(["frontend"], services["zap"]);
+        Assert.Equal(["frontend", "zap"], services.Where(service => service.Value.Contains("frontend")).Select(service => service.Key).Order());
+    }
+
     /// <summary>The networks of the top-level <c>networks</c> element.</summary>
     private static List<string> DeclaredNetworks(string compose) =>
         TopLevelElement(compose, "networks") is { } element
