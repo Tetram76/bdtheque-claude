@@ -10,7 +10,8 @@ namespace Bdtheque.Api.Tests;
 
 /// <summary>
 /// The list of the purchase intents of the administration (<c>GET /admin/purchase-intents</c>, visuel/listes/liste-par-liste.md):
-/// what each row presents, its search on the title of the album or of its series, and its order, that of the albums.
+/// what each row presents, its search on the title of the album or of its series, its cross filters, those of the public list,
+/// and its order, that of the albums.
 /// </summary>
 /// <remarks>
 /// The list covers the whole base, shared by the tests of the class: each test narrows it by searching a marker of its own,
@@ -139,6 +140,53 @@ public sealed class PurchaseIntentAdminListTests(ApiWebApplicationFactory factor
     }
 
     [Fact]
+    public async Task Filters_OfTheAlbums_KeepTheIntentsWhoseAlbumAnswersThem_AndAreNamedAsTheListsNameThem()
+    {
+        // The cross filters of the public list, those of the list of the albums applied to the album of each intent, the
+        // possession excepted (visuel/listes/liste-par-liste.md, #713).
+        var series = await CreateSeriesAsync($"Spirou {_marker}");
+        var genre = await PostAsync<GenreForm>("/admin/genres", new CreateGenreRequest($"Humour {_marker}"));
+        var inSeries = await CreateAlbumIntentAsync((await CreateAlbumAsync(null, series.Id, 1)).Id);
+        var withGenre = await CreateAlbumIntentAsync((await PostAsync<AlbumForm>("/admin/albums", new AlbumContent(
+            $"Gaston {_marker}", null, null, AlbumType.Regular, false, null, null, null, null, null, null, null, null, [genre.Id], [], []))).Id);
+
+        var bySeries = await AdminListAsync($"q={_marker}&seriesId={series.Id}");
+        var byGenre = await AdminListAsync($"q={_marker}&genreId={genre.Id}");
+
+        Assert.Equal([inSeries], bySeries.Intents.Items.Select(r => r.Id));
+        Assert.Equal(new SeriesListItem(series.Id, $"Spirou {_marker}"), bySeries.Filters.Series);
+        Assert.Equal([withGenre], byGenre.Intents.Items.Select(r => r.Id));
+        Assert.Equal(genre.Id, byGenre.Filters.Genre!.Id);
+    }
+
+    [Fact]
+    public async Task Filters_KeepTheIntentFoundByTheIsbnOfItsEdition_WhenItsAlbumAnswersThem()
+    {
+        var isbn = $"978{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}";
+        var publisher = await CreatePublisherAsync($"Dupuis {_marker}");
+        var series = await CreateSeriesAsync($"Spirou {_marker}");
+        var album = await CreateAlbumAsync(null, series.Id, 1);
+        await CreateIntendedEditionAsync(album.Id, publisher.Id, 2001, isbn);
+        var intent = await SingleIntentAsync(album.Id);
+
+        Assert.Equal([intent], (await AdminListAsync($"q={isbn}&seriesId={series.Id}")).Intents.Items.Select(r => r.Id));
+        Assert.Empty((await AdminListAsync($"q={isbn}&seriesId={Guid.NewGuid()}")).Intents.Items);
+    }
+
+    [Fact]
+    public async Task Possession_IsNoFilterOfTheList()
+    {
+        var publisher = await CreatePublisherAsync($"Dupuis {_marker}");
+        var owned = await CreateAlbumAsync($"Possédé {_marker}");
+        await CreateOwnedEditionAsync(owned.Id, publisher.Id);
+        await CreateIntendedEditionAsync(owned.Id, publisher.Id);
+        await CreateAlbumIntentAsync((await CreateAlbumAsync($"Visé {_marker}")).Id);
+
+        // An address written by hand with a possession keeps every intent.
+        Assert.Equal(2, (await AdminListAsync($"q={_marker}&state=PurchaseIntent")).Intents.TotalCount);
+    }
+
+    [Fact]
     public async Task Entry_ThatIsNotOneOfTheNavigation_IsATechnicalError()
     {
         var response = await _client.GetAsync("/admin/purchase-intents?entry=AB");
@@ -147,8 +195,9 @@ public sealed class PurchaseIntentAdminListTests(ApiWebApplicationFactory factor
     }
 
     private async Task<IReadOnlyList<PurchaseIntentAdminListItem>> ListAsync(string text, string? entry = null) =>
-        (await GetAsync<Page<PurchaseIntentAdminListItem>>(
-            $"/admin/purchase-intents?q={Uri.EscapeDataString(text)}{(entry is null ? "" : $"&entry={Uri.EscapeDataString(entry)}")}")).Items;
+        (await AdminListAsync($"q={Uri.EscapeDataString(text)}{(entry is null ? "" : $"&entry={Uri.EscapeDataString(entry)}")}")).Intents.Items;
+
+    private Task<PurchaseIntentAdminList> AdminListAsync(string query) => GetAsync<PurchaseIntentAdminList>($"/admin/purchase-intents?{query}");
 
     private async Task<IReadOnlyList<Guid>> IdsAsync(string text, string? entry = null) => [.. (await ListAsync(text, entry)).Select(r => r.Id)];
 

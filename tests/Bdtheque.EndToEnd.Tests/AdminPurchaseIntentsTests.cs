@@ -3,6 +3,7 @@ extern alias frontend;
 using System.Net.Http.Json;
 using Bdtheque.Contracts.Admin;
 using Bdtheque.Contracts.Enums;
+using Bdtheque.EndToEnd.Tests.Controls;
 using frontend::Bdtheque.Frontend.Navigation;
 
 namespace Bdtheque.EndToEnd.Tests;
@@ -61,6 +62,28 @@ public sealed class AdminPurchaseIntentsTests(ApplicationHost application) : Bro
 
         await Assertions.Expect(Labels(page)).ToHaveTextAsync([$"Zorglub {_marker}"]);
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminPurchaseIntents, $"?q={_marker}&entry=Z"));
+    }
+
+    [Theory, InEachTheme]
+    // The filters of the public list, those of the albums applied to the album of each intent (visuel/listes/liste-par-liste.md, #713).
+    public async Task Filter_OfTheAlbums_ChosenByTypingItsName_NarrowsTheList_AndItsTagRemovesIt(string theme)
+    {
+        var series = await PostAsync<SeriesForm>("/admin/series", new SeriesContent(
+            $"Spirou {_marker}", null, null, null, false, false, false, null, null,
+            new SeriesEditionTemplate(null, null, null, null, null, null, null, null, null), [], [], []));
+        await CreateAlbumIntentAsync(await CreateAlbumAsync($"Le Prisonnier du Bouddha {_marker}", series.Id, 14));
+        await CreateAlbumIntentAsync(await CreateAlbumAsync($"Zorglub {_marker}"));
+        var page = await OpenAsync(theme, $"{AppPaths.AdminPurchaseIntents}?q={_marker}");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Filtres" }).ClickAsync();
+        await ControlsPage.WaitUntilInteractiveAsync(page);
+        await page.GetByRole(AriaRole.Combobox, new() { Name = "Série" }).PressSequentiallyAsync($"Spirou {_marker}");
+        await page.GetByRole(AriaRole.Option, new() { Name = $"Spirou {_marker}" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Filtrer" }).ClickAsync();
+
+        await Assertions.Expect(Labels(page)).ToHaveTextAsync([$"Le Prisonnier du Bouddha {_marker} (Spirou {_marker} - T. 14)"]);
+        await page.GetByRole(AriaRole.Link, new() { Name = $"Retirer « Série : Spirou {_marker} »" }).ClickAsync();
+        await Assertions.Expect(Labels(page)).ToHaveCountAsync(2);
     }
 
     [Theory, InEachTheme]

@@ -72,6 +72,25 @@ public sealed class AdminSeriesTests(ApplicationHost application) : BrowserTest<
     }
 
     [Theory, InEachTheme]
+    // The possession of the albums of a series, as in the list of the consultation (visuel/listes/liste-par-liste.md, #713).
+    public async Task Possession_NarrowsTheListToTheSeriesThatContainAnAlbumInTheStateChosen_AndItsTagRemovesIt(string theme)
+    {
+        var owned = await CreateSeriesAsync($"Possédée {_marker}");
+        await CreateOwnedEditionAsync(await PostAsync<AlbumForm>("/admin/albums", new AlbumContent(
+            null, null, owned.Id, AlbumType.Regular, false, 1, null, null, null, null, null, null, null, [], [], [])));
+        await CreateSeriesAsync($"Cataloguée {_marker}");
+        var page = await OpenAsync(theme, $"{AppPaths.AdminSeries}?q={_marker}");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Filtres" }).ClickAsync();
+        await page.GetByRole(AriaRole.Combobox, new() { Name = "Possession" }).SelectOptionAsync("Dont des albums possédés");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Filtrer" }).ClickAsync();
+
+        await Assertions.Expect(Titles(page)).ToHaveTextAsync([$"Possédée {_marker}"]);
+        await page.GetByRole(AriaRole.Link, new() { Name = "Retirer « Possession : Dont des albums possédés »" }).ClickAsync();
+        await Assertions.Expect(Titles(page)).ToHaveTextAsync([$"Cataloguée {_marker}", $"Possédée {_marker}"]);
+    }
+
+    [Theory, InEachTheme]
     public async Task Deletion_ConfirmedInAModalDialog_TakesTheSeriesOutOfTheList(string theme)
     {
         await CreateSeriesAsync($"À supprimer {_marker}");
@@ -157,6 +176,16 @@ public sealed class AdminSeriesTests(ApplicationHost application) : BrowserTest<
     private Task<SeriesForm> CreateSeriesAsync(string title, Guid[]? genreIds = null, bool isComplete = false) =>
         PostAsync<SeriesForm>("/admin/series", new SeriesContent(
             title, null, null, null, isComplete, false, false, null, null, NoTemplate, genreIds ?? [], [], []));
+
+    private async Task CreateOwnedEditionAsync(AlbumForm album)
+    {
+        var publisher = await PostAsync<PublisherForm>("/admin/publishers", new PublisherContent($"Éditeur {_marker}", null, []));
+        await PostAsync<EditionForm>($"/admin/albums/{album.Id}/editions", new CreateEditionRequest(
+            new EditionContent(
+                publisher.Id, null, 2001, null, null, null, null, null, null, null, false, true, null,
+                AcquisitionMode.Purchase, false, null, null, null, false, null, null, null, null),
+            album.Version));
+    }
 
     private async Task<TForm> PostAsync<TForm>(string path, object request)
     {

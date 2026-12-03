@@ -212,8 +212,8 @@ public sealed class ValidationDataLoaderTests(ValidationDataLoaderTests.LoadedAp
     [Fact]
     public async Task PurchaseIntents_TargetWholeAlbumsAndEditions_OfAlbumsInAndOutsideTheCollection()
     {
-        var intents = (await _client.GetFromJsonAsync<Page<Bdtheque.Contracts.Admin.PurchaseIntentAdminListItem>>(
-            "/admin/purchase-intents?pageSize=100"))!.Items;
+        var intents = (await _client.GetFromJsonAsync<Bdtheque.Contracts.Admin.PurchaseIntentAdminList>(
+            "/admin/purchase-intents?pageSize=100"))!.Intents.Items;
 
         // What the list of the intents presents (visuel/listes/liste-par-liste.md): an intent on the whole album, one on an
         // edition of an album of the collection, which has others, and one on the only edition of an album outside it, which

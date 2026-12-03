@@ -6080,10 +6080,58 @@
             }
           },
           {
-            "name": "entry",
+            "name": "Entry",
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "SeriesId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "AuthorId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "PublisherId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "PublisherCollectionId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "GenreId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "UniverseId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           },
           {
@@ -6159,7 +6207,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageOfPurchaseIntentAdminListItem"
+                  "$ref": "#/components/schemas/PurchaseIntentAdminList"
                 }
               }
             }
@@ -19474,6 +19522,22 @@
           }
         },
         "description": "The merge of two publishers: each data kept, of the one or the other, and the name of each pair of homonymous collections."
+      },
+      "PurchaseIntentAdminList": {
+        "required": [
+          "intents",
+          "filters"
+        ],
+        "type": "object",
+        "properties": {
+          "intents": {
+            "$ref": "#/components/schemas/PageOfPurchaseIntentAdminListItem"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/AlbumListFilters"
+          }
+        },
+        "description": "A page of the list of the purchase intents of the administration, and the records it is filtered on, named for the screen:\nthe cross filters of the list of the albums, applied to the album of each intent (visuel/listes/liste-par-liste.md)."
       },
       "PurchaseIntentAdminListItem": {
         "required": [

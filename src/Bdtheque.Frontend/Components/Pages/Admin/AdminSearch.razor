@@ -167,7 +167,7 @@
     private async Task<HitGroup> PurchaseIntentsAsync(string text, AlbumLabelFormat format)
     {
         var query = new PurchaseIntentListQuery(Text: text);
-        var page = await Api.GetAsync<Page<PurchaseIntentAdminListItem>>(query.ApiPath(HitCount));
+        var page = (await Api.GetAsync<PurchaseIntentAdminList>(query.ApiPath(HitCount))).Intents;
         return Group(EntityKind.PurchaseIntent, RecordSet.Acquisitions, page, query.Href(), row => new(
             Labels.PurchaseIntent(row.Album, row.Edition, format), null,
             AppPaths.AdminEdit(RecordType.PurchaseIntent, row.Id, row.Album.Id)));

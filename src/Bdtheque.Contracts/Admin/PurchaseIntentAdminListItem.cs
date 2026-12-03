@@ -3,6 +3,12 @@ using Bdtheque.Contracts.Catalog;
 namespace Bdtheque.Contracts.Admin;
 
 /// <summary>
+/// A page of the list of the purchase intents of the administration, and the records it is filtered on, named for the screen:
+/// the cross filters of the list of the albums, applied to the album of each intent (visuel/listes/liste-par-liste.md).
+/// </summary>
+public sealed record PurchaseIntentAdminList(Page<PurchaseIntentAdminListItem> Intents, AlbumListFilters Filters);
+
+/// <summary>
 /// A purchase intent as a row of the list of the administration presents it (visuel/listes/liste-par-liste.md): the album it
 /// targets, with its membership of the collection, and what it targets, the whole album or one of its editions.
 /// </summary>

@@ -42,6 +42,9 @@
   <data name="Filter.Universe" xml:space="preserve">
     <value>Univers</value>
   </data>
+  <data name="Filter.State" xml:space="preserve">
+    <value>Possession</value>
+  </data>
   <data name="Count.None" xml:space="preserve">
     <value>Aucune série</value>
   </data>

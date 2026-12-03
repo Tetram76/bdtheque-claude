@@ -165,7 +165,55 @@ internal static class PurchaseIntentEndpoints
     /// <exception cref="ArgumentOutOfRangeException">An entry that is not one of the navigation: a technical error.</exception>
     private static async Task<PurchaseIntentCatalogList> ListAsync(
         BdthequeDbContext context, [AsParameters] PurchaseIntentFilters filters, CancellationToken cancellationToken, int page = 1,
-        int pageSize = Paging.DefaultSize)
+        int pageSize = Paging.DefaultSize) =>
+        new(await (await FoundAsync(context, filters, cancellationToken)).ToPageAsync(page, pageSize, ListItem, cancellationToken),
+            await filters.OfAlbums.NameAsync(context, cancellationToken));
+
+    /// <summary>
+    /// The list of the intents of the administration (visuel/listes/liste-par-liste.md): the search, navigation and cross filters
+    /// of the public list, in the same order, which the response names. Each row carries the album and what the intent targets,
+    /// with the summary of the edition targeted, the cover of the album, whether the intent can turn into one on the other target,
+    /// when it was set, and the version of its album, which its removal sends back.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">An entry that is not one of the navigation: a technical error.</exception>
+    private static async Task<PurchaseIntentAdminList> ListForAdministrationAsync(
+        BdthequeDbContext context, [AsParameters] PurchaseIntentFilters filters, CancellationToken cancellationToken, int page = 1,
+        int pageSize = Paging.DefaultSize) =>
+        new(await (await FoundAsync(context, filters, cancellationToken))
+                .ToPageAsync(page, pageSize, CatalogExpressions.Expand((PurchaseIntent p) => new PurchaseIntentAdminListItem(
+                    p.Id,
+                    p.Album.ToSummary(),
+                    p.Album.CollectionState(),
+                    p.Edition == null ? null : p.Edition.ToSummary(),
+                    p.Edition == null ? null : p.Edition.ToTraits(),
+                    CatalogExpressions.ToCover(p.Album.CoverVisualOf()),
+                    // fonctionnel/regles-metier/intention-d-acquisition.md: an intent on an edition turns into one on the album only
+                    // when that edition is the only one of the album; one on the album, which has no edition, always into one on an
+                    // edition.
+                    p.EditionId == null || p.Album.Editions.Count == 1,
+                    p.CreatedAt,
+                    EF.Property<uint>(p.Album, BdthequeDbContext.VersionProperty))), cancellationToken),
+            await filters.OfAlbums.NameAsync(context, cancellationToken));
+
+    /// <summary>Where an intent stands in the list of the intents of the administration without search nor filter.</summary>
+    /// <param name="underEntry">Whether the list is browsed by initial: under the entry of the album of the intent, rather than whole.</param>
+    private static Task<ListPosition> GetListPositionAsync(
+        Guid id, BdthequeDbContext context, CancellationToken cancellationToken, bool underEntry = false, int pageSize = Paging.DefaultSize) =>
+        ListPositions.LocateAsync<PurchaseIntent>(
+            context, id, underEntry, pageSize,
+            context.PurchaseIntents.Where(p => p.Id == id).Select(CatalogExpressions.EntryOfAlbum((PurchaseIntent p) => p.Album)),
+            async entry => (await FoundAsync(context, new PurchaseIntentFilters(null, entry, null, null, null, null, null, null), cancellationToken))
+                .Select(p => p.Id),
+            cancellationToken);
+
+    /// <summary>
+    /// The intents of both lists, in the order of the albums: those whose album the list of the albums would find with the same
+    /// search, entry and cross filters, an album being found by its title or by that of its series, part of its label
+    /// (fonctionnel/presentation/libelle-d-un-album.md); or, the search being an ISBN, those that target an edition that bears it,
+    /// whose album answers the other criteria.
+    /// </summary>
+    private static async Task<IOrderedQueryable<PurchaseIntent>> FoundAsync(
+        BdthequeDbContext context, PurchaseIntentFilters filters, CancellationToken cancellationToken)
     {
         var albums = filters.OfAlbums;
         var found = await albums.ApplyAsync(context.Albums, context, cancellationToken);
@@ -174,65 +222,13 @@ internal static class PurchaseIntentEndpoints
             intents = intents.Where(p => found.Any(a => a.Id == p.AlbumId));
         else
         {
-            // Found by the ISBN of the edition it targets too, its album answering the other criteria.
             var others = await (albums with { Text = null }).ApplyAsync(context.Albums, context, cancellationToken);
             var targeted = TargetedByIsbn(context, albums.Text);
             intents = intents.Where(p => found.Any(a => a.Id == p.AlbumId)
                 || (targeted.Any(id => id == p.EditionId) && others.Any(a => a.Id == p.AlbumId)));
         }
 
-        return new PurchaseIntentCatalogList(
-            await InListOrder(intents).ToPageAsync(page, pageSize, ListItem, cancellationToken),
-            await albums.NameAsync(context, cancellationToken));
-    }
-
-    /// <summary>
-    /// The list of the intents of the administration (visuel/listes/liste-par-liste.md). Each row carries the album and what
-    /// the intent targets, with the summary of the edition targeted, the cover of the album, whether the intent can turn into one on the other target, when it was set,
-    /// and the version of its album, which its removal sends back.
-    /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException">An entry that is not one of the navigation: a technical error.</exception>
-    private static Task<Page<PurchaseIntentAdminListItem>> ListForAdministrationAsync(
-        BdthequeDbContext context, CancellationToken cancellationToken, string? q = null, string? entry = null, int page = 1,
-        int pageSize = Paging.DefaultSize) =>
-        Found(context, q, entry)
-            .ToPageAsync(page, pageSize, CatalogExpressions.Expand((PurchaseIntent p) => new PurchaseIntentAdminListItem(
-                p.Id,
-                p.Album.ToSummary(),
-                p.Album.CollectionState(),
-                p.Edition == null ? null : p.Edition.ToSummary(),
-                p.Edition == null ? null : p.Edition.ToTraits(),
-                CatalogExpressions.ToCover(p.Album.CoverVisualOf()),
-                // fonctionnel/regles-metier/intention-d-acquisition.md: an intent on an edition turns into one on the album only when
-                // that edition is the only one of the album; one on the album, which has no edition, always into one on an edition.
-                p.EditionId == null || p.Album.Editions.Count == 1,
-                p.CreatedAt,
-                EF.Property<uint>(p.Album, BdthequeDbContext.VersionProperty))), cancellationToken);
-
-    /// <summary>Where an intent stands in the list of the intents of the administration without search.</summary>
-    /// <param name="underEntry">Whether the list is browsed by initial: under the entry of the album of the intent, rather than whole.</param>
-    private static Task<ListPosition> GetListPositionAsync(
-        Guid id, BdthequeDbContext context, CancellationToken cancellationToken, bool underEntry = false, int pageSize = Paging.DefaultSize) =>
-        ListPositions.LocateAsync<PurchaseIntent>(
-            context, id, underEntry, pageSize,
-            context.PurchaseIntents.Where(p => p.Id == id).Select(CatalogExpressions.EntryOfAlbum((PurchaseIntent p) => p.Album)),
-            entry => Found(context, q: null, entry).Select(p => p.Id),
-            cancellationToken);
-
-    // The intents of the list of the administration, found by the title of their album or of its series, part of its label
-    // (fonctionnel/presentation/libelle-d-un-album.md), or by the ISBN of the edition they target, filed under the entry of the
-    // navigation by initial of their album, in the order of the albums.
-    private static IOrderedQueryable<PurchaseIntent> Found(BdthequeDbContext context, string? q, string? entry)
-    {
-        var intents = context.PurchaseIntents.AsNoTracking().WhereAlbumEntry(p => p.Album, entry);
-        if (!string.IsNullOrWhiteSpace(q))
-        {
-            var byTitle = context.PurchaseIntents.WhereContains(q, p => p.Album.Title, p => p.Album.Series!.Title).Select(p => p.Id);
-            var targeted = TargetedByIsbn(context, q);
-            intents = intents.Where(p => byTitle.Contains(p.Id) || targeted.Any(id => id == p.EditionId));
-        }
-
-        return InListOrder(intents);
+        return intents.OrderByAlbum(p => p.Album).ThenBy(p => p.Id);
     }
 
     // The editions whose ISBN contains the text searched, separators ignored on both sides, as the editions are found
@@ -240,9 +236,6 @@ internal static class PurchaseIntentEndpoints
     // edition: the intent is found by it, as any element of the base is (fonctionnel/regles-metier/perimetre-de-la-consultation.md).
     private static IQueryable<Guid> TargetedByIsbn(BdthequeDbContext context, string text) =>
         context.Editions.WhereContains(IsbnSearch.Normalize(text), IsbnSearch.Normalized).Select(e => e.Id);
-
-    private static IOrderedQueryable<PurchaseIntent> InListOrder(IQueryable<PurchaseIntent> intents) =>
-        intents.OrderByAlbum(p => p.Album).ThenBy(p => p.Id);
 
     // Entered with the minimum of fields: the traits of the copy keep the values of an edition not
     // owned (fonctionnel/regles-metier/intention-d-acquisition.md#réalisation-dune-intention).

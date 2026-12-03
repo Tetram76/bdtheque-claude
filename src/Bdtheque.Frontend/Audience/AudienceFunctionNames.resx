@@ -294,6 +294,9 @@
   <data name="admin.purchase-intents.search" xml:space="preserve">
     <value>Liste des intentions d&apos;acquisition · recherche</value>
   </data>
+  <data name="admin.purchase-intents.filter" xml:space="preserve">
+    <value>Liste des intentions d&apos;acquisition · filtres</value>
+  </data>
   <data name="admin.purchase-intents.initial" xml:space="preserve">
     <value>Liste des intentions d&apos;acquisition · navigation par initiale</value>
   </data>

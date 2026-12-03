@@ -151,7 +151,7 @@
     [Inject]
     private IStringLocalizer<PossessionFilterField> Possession { get; set; } = null!;
 
-    private RenderFragment FiltersPanel => @<SeriesFilterFields Filters="_list!.Filters" OffersPossession="true" State="_query.State" />;
+    private RenderFragment FiltersPanel => @<SeriesFilterFields Filters="_list!.Filters" State="_query.State" />;
 
     // The filters chosen, kept by the search while their panel is folded.
     private RenderFragment KeptFilters => @<QueryFields Parameters="@((_query with { Text = null, Entry = null, Page = 1 }).Parameters())" />;
