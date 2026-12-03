@@ -204,6 +204,23 @@ public sealed class EditionMergeTests
         var (kept, merged) = (new Edition(album, Dupuis), new Edition(album, Dupuis));
 
         DomainAssert.Throws<ArgumentException>(() => Album.MergeEditions(kept, merged, album, null, kept, [Guid.CreateVersion7()]));
+        // Beside the visuals of either edition, a visual of neither is still refused, and nothing changes.
+        var cover = merged.AppendVisual(VisualType.Cover, "merged-cover", TestPalette.Any);
+        DomainAssert.Throws<ArgumentException>(() => Album.MergeEditions(kept, merged, album, null, kept, [Guid.CreateVersion7()]));
+        Assert.Equal([kept, merged], album.Editions);
+        Assert.Equal([cover], merged.Visuals);
+    }
+
+    [Fact]
+    public void MergeEditions_OfAnAcquisitionOfNeitherEdition_IsAProgrammingError_AndChangesNothing()
+    {
+        var album = new Album("Spirou à New York", null);
+        var (kept, merged, third) = (new Edition(album, Dupuis), new Edition(album, Dupuis), new Edition(album, Dupuis));
+        album.RecordAcquisition(third, AcquisitionMode.Purchase);
+
+        DomainAssert.Throws<ArgumentException>(() => Album.MergeEditions(kept, merged, album, null, third, []));
+        Assert.Equal([kept, merged, third], album.Editions);
+        Assert.Null(kept.AcquisitionMode);
     }
 
     [Fact]

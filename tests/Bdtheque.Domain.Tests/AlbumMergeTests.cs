@@ -14,6 +14,20 @@ public sealed class AlbumMergeTests
     private readonly Author _herge = new("Hergé", null, null);
     private readonly Author _jacobs = new("Jacobs", "Edgar P.", null);
 
+    // A merge of an album with itself is a programming error, refused before anything changes.
+    [Fact]
+    public void Merge_OfTheAlbumWithItself_IsAProgrammingError()
+    {
+        var album = new Album("Le Lotus bleu", null);
+        var owned = new Edition(album, Casterman);
+        album.RecordAcquisition(owned, AcquisitionMode.Purchase);
+
+        DomainAssert.Throws<ArgumentException>(() => album.TakeEditionsOf(album));
+        DomainAssert.Throws<ArgumentException>(() => album.CreditsHeldOf(album));
+        DomainAssert.Throws<ArgumentException>(() => album.MergeContributions(album, []));
+        Assert.Equal([owned], album.Editions);
+    }
+
     [Fact]
     public void TakeEditionsOf_MovesTheEditionsAndTheirIntents_TheirIdentityKept()
     {

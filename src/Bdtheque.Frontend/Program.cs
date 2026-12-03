@@ -52,6 +52,7 @@ builder.Services.AddHttpClient(IsbnRangesRefresher.HttpClientName, client => cli
 builder.Services.AddHostedService<IsbnRangesRefresher>();
 builder.Services.AddSingleton<ValueLabels>();
 builder.Services.AddScoped<EditionTraitTexts>();
+builder.Services.AddScoped<Bdtheque.Frontend.Components.Lists.AlbumCandidates>();
 // Depends on the formatting of the request, in the time zone of its browser.
 builder.Services.AddScoped<ChangeLogTexts>();
 builder.Services.AddSingleton<AudienceFunctionNames>();

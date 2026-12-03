@@ -5749,6 +5749,156 @@
         }
       }
     },
+    "/admin/editions/{id}/move": {
+      "get": {
+        "tags": [
+          "EditionEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditionMovePreview"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "EditionEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditionMoveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/admin/editions/isbn-check": {
       "get": {
         "tags": [
@@ -16533,6 +16683,95 @@
           }
         },
         "description": "The merge of two editions: each data kept, of the one or the other, the publisher and its collection together, of the same\nedition (modele-metier/relations-et-cardinalites.md), and the acquisition whole, its mode, date, amounts and freeness bound by\nthe constraints of integrity of an edition (modele-metier/edition.md); and each visual retained or discarded."
+      },
+      "EditionMovePreview": {
+        "required": [
+          "edition",
+          "isTargeted",
+          "from",
+          "fromVersion",
+          "to",
+          "toVersion",
+          "withdrawsPurchaseIntent",
+          "leavesCollection"
+        ],
+        "type": "object",
+        "properties": {
+          "edition": {
+            "description": "The edition moved.",
+            "$ref": "#/components/schemas/EditionSummary"
+          },
+          "isTargeted": {
+            "type": "boolean",
+            "description": "Whether the edition is targeted by a purchase intent, which moves with it."
+          },
+          "from": {
+            "description": "The album of the edition, which stays as it is.",
+            "$ref": "#/components/schemas/AlbumSummary"
+          },
+          "fromVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The version of From, which the move sends back.",
+            "format": "uint32"
+          },
+          "to": {
+            "description": "The album of destination.",
+            "$ref": "#/components/schemas/AlbumSummary"
+          },
+          "toVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The version of To, which the move sends back.",
+            "format": "uint32"
+          },
+          "withdrawsPurchaseIntent": {
+            "type": "boolean",
+            "description": "Whether the intent on the whole album of destination is withdrawn by the move."
+          },
+          "leavesCollection": {
+            "type": "boolean",
+            "description": "Whether From leaves the collection, the edition being its last owned one."
+          }
+        },
+        "description": "The move of an edition to an album, as its confirmation presents it."
+      },
+      "EditionMoveRequest": {
+        "required": [
+          "fromVersion",
+          "to",
+          "toVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "fromVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "uint32"
+          },
+          "to": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "toVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "uint32"
+          }
+        },
+        "description": "The move of an edition to To, both albums at the versions the confirmation presented."
       },
       "EditionSummary": {
         "required": [

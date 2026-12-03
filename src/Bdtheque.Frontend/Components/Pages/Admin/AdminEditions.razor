@@ -131,6 +131,7 @@
                                           class="edition-album-item" />
                                 <MenuItem Href="@AppPaths.Album(row.Album.Id)" Icon="IconName.Exit" Label="@L["Menu.View"]" />
                                 <MenuItem Href="@((ListOnly with { Merge = row.Edition.Id }).Href())" Icon="IconName.Merge" Label="@L["Menu.Merge"]" />
+                                <MenuItem Href="@((ListOnly with { Move = new EditionMove(row.Edition.Id) }).Href())" Icon="IconName.Move" Label="@L["Menu.Move"]" />
                                 <MenuSeparator />
                                 <MenuItem Href="@((ListOnly with { Delete = row.Edition.Id }).Href())" Icon="IconName.Delete" Label="@L["Menu.Delete"]"
                                           Variant="ButtonVariant.Delete" />
@@ -148,7 +149,15 @@
         @if (_dialogEdition is not null)
         {
             var subject = Labels.Edition(_dialogEdition.Edition);
-            if (_query.Merge is not null)
+            if (_query.Move is { } move)
+            {
+                @* Done, the move leads back to the list, placed on the edition, as the end of a merge
+                   (fonctionnel/regles-metier/deplacement-d-une-edition.md, fin du déplacement). *@
+                <EditionMoveDialog Id="edition-move" Move="move" AlbumId="_dialogEdition.Album.Id" Subject="@subject" Action="@AppPaths.AdminEditions"
+                                   Criteria="@ListOnly.Parameters()" CloseHref="@ListOnly.Href()" DoneHref="@(_ => ListOnly.SavedHref(move.Edition))"
+                                   Moved="AudienceFunctions.AdminEditionsMoved" LabelFormat="_settings!.AlbumLabelFormat" />
+            }
+            else if (_query.Merge is not null)
             {
                 <MergeDialog Id="edition-merge" Title="@L["Merge.Title"]" Subject="@subject" Lead="@L["Merge.Lead"]" CloseHref="@ListOnly.Href()"
                              Action="@AppPaths.AdminEditions" Criteria="@((ListOnly with { Merge = _dialogEdition.Edition.Id }).Parameters())"
@@ -200,7 +209,7 @@
     private ApiProblem? _suggestionsProblem;
 
     // The list with its criteria, without its dialogs: where a link of the list, or the closing of a dialog, leads.
-    private EditionListQuery ListOnly => _query with { Delete = null, Merge = null, MergeText = null };
+    private EditionListQuery ListOnly => _query with { Delete = null, Merge = null, MergeText = null, Move = null };
 
     protected override async Task OnInitializedAsync()
     {
@@ -227,7 +236,7 @@
                 return;
             }
             // A dialog opens on an edition of the page, from its row: an address written by hand on another edition opens none.
-            _dialogEdition = _list.Editions.Items.FirstOrDefault(row => row.Edition.Id == (_query.Delete ?? _query.Merge));
+            _dialogEdition = _list.Editions.Items.FirstOrDefault(row => row.Edition.Id == (_query.Delete ?? _query.Merge ?? _query.Move?.Edition));
         }
         catch (ApiProblemException exception)
         {

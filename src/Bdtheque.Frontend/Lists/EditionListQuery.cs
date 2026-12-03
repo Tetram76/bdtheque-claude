@@ -8,6 +8,7 @@ namespace Bdtheque.Frontend.Lists;
 /// carries (<see cref="AdminListQuery"/>): its search, on the ISBN, the navigation by initial of its albums, and its cross
 /// filters, those of the list of the consultation.
 /// </summary>
+/// <param name="Move">The dialog of the move of an edition to another album, besides those of every list.</param>
 public sealed record EditionListQuery(
     string? Text = null,
     string? Entry = null,
@@ -19,7 +20,8 @@ public sealed record EditionListQuery(
     bool FiltersOpen = false,
     Guid? Delete = null,
     Guid? Merge = null,
-    string? MergeText = null) : AdminListQuery(Text, Entry, Page, FiltersOpen, Delete, Merge, MergeText)
+    string? MergeText = null,
+    EditionMove? Move = null) : AdminListQuery(Text, Entry, Page, FiltersOpen, Delete, Merge, MergeText)
 {
     internal const string SeriesName = "seriesId";
     internal const string AlbumName = "albumId";
@@ -39,6 +41,13 @@ public sealed record EditionListQuery(
     protected override IEnumerable<(string Name, object? Value)> Filters =>
         [(SeriesName, SeriesId), (AlbumName, AlbumId), (PublisherName, PublisherId), (PublisherCollectionName, PublisherCollectionId)];
 
+    // The move of an edition to another album, a dialog of a row besides the deletion and the merge
+    // (fonctionnel/regles-metier/deplacement-d-une-edition.md).
+    protected override IEnumerable<(string Name, string Value)> EntryParameters => Move?.Parameters() ?? [];
+
+    protected override (AudienceFunction Function, string? Parameters)? EntryAction =>
+        Move is { } move ? (AudienceFunctions.AdminEditionsMove, move.AudienceParameters) : null;
+
     /// <summary>The list without its filters, back on its first page: « Tout effacer ».</summary>
     public EditionListQuery WithoutFilters() => new(Text, Entry);
 
@@ -57,6 +66,7 @@ public sealed record EditionListQuery(
             address.FiltersOpen,
             address.Delete,
             address.Merge,
-            address.MergeText) { Saved = address.Saved };
+            address.MergeText,
+            EditionMove.Of(address.Id(EditionMove.EditionName), address.Text(EditionMove.TextName), address.Id(EditionMove.ToName))) { Saved = address.Saved };
     }
 }

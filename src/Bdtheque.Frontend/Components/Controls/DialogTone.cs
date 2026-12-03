@@ -9,6 +9,12 @@ public enum DialogTone
     /// <summary>The confirmation of a merge, definitive as a deletion (visuel/fusion/fusion-de-deux-fiches.md).</summary>
     Merge,
 
+    /// <summary>
+    /// The confirmation of the move of an edition to another album, which another move undoes: not definitive, it does not warn as a
+    /// deletion does (fonctionnel/regles-metier/deplacement-d-une-edition.md).
+    /// </summary>
+    Move,
+
     /// <summary>A refusal, which only closes (e.g. a deletion that a reference blocks).</summary>
     Refusal,
 

@@ -427,6 +427,7 @@ const ICON = {
   view: 'M7 17L17 7 M9 7h8v8',
   merge: 'M6 4v5a5 5 0 0 0 5 5h1a5 5 0 0 1 5 5v1 M18 4v5a5 5 0 0 1-5 5 M3 7l3-3 3 3 M15 7l3-3 3 3',
   trash: 'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6',
+  move: 'M4 5v14M8 12h12M15 7l5 5-5 5',
   check: 'M5 12l5 5L20 7',
   swap: 'M4 8h13l-3-3 M20 16H7l3 3',
   album: 'M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3V4z M4 17a3 3 0 0 1 3-3h11',
@@ -440,6 +441,7 @@ const col = (label, width, opts = {}) => ({ label, width, ...opts });
 const menuOf = (...items) => items;
 const VIEW = (label) => ({ label, icon: ICON.view });
 const MERGE = (label) => ({ label, icon: ICON.merge });
+const MOVE = (label) => ({ label, icon: ICON.move });
 const DELETE = { label: 'Supprimer…', icon: ICON.trash, del: true, sep: true };
 
 const ENTITIES = {
@@ -475,7 +477,7 @@ const ENTITIES = {
     thumb: 'cover', mainHead: 'Édition',
     cols: [col('Année', '64px'), col('Catégorie', '140px', { hideMd: true }), col('Acquisition', '130px'), col('Modifiée', '104px', { hideMd: true })],
     primary: ['Modifier', ICON.edit],
-    rowMenu: menuOf(VIEW('Voir l\'album dans la consultation'), MERGE('Fusionner avec une autre édition…'), DELETE),
+    rowMenu: menuOf(VIEW('Voir l\'album dans la consultation'), MERGE('Fusionner avec une autre édition…'), MOVE('Déplacer vers un autre album…'), DELETE),
     rows: [
       ['Dupuis (Repérages) [2011] - ISBN 978-2-8001-5123-0', 'Le Bal des vampires (Spirou - HS 2)', ['2011', { text: '—', muted: true }, 'Offerte, 2011', '7 juin 2026'], { cover: false }],
       ['Dargaud [2010] - ISBN 978-2-505-00865-2', 'Barracuda - Tome 1', ['2010', 'Édition originale', 'Achat, 2010', '3 sept. 2026'], { cover: true }],

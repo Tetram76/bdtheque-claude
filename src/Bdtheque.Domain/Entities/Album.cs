@@ -50,7 +50,8 @@ public sealed class Album : EntityBase, IAggregateRoot
     public IReadOnlyCollection<PurchaseIntent> PurchaseIntents => _purchaseIntents;
 
     // Read-only from outside: an edition registers itself here on construction, and only moves to
-    // another album by the merge of its own into it (TakeEditionsOf). The album's first publication date is a reference date of their
+    // another album by the merge of its own into it (TakeEditionsOf), by the merge of two editions (MergeEditions) or by its
+    // move (MoveEdition). The album's first publication date is a reference date of their
     // amounts, which SetFirstPublicationDate checks against this collection: the persistence layer
     // always loads it with the album, for the same reason as the intents.
     private readonly List<Edition> _editions = [];
@@ -363,6 +364,46 @@ public sealed class Album : EntityBase, IAggregateRoot
     }
 
     private static PurchaseIntent? IntentOf(Edition edition) => edition.Album._purchaseIntents.Find(p => p.EditionId == edition.Id);
+
+    /// <summary>
+    /// The intents the move of an edition to <paramref name="destination"/> withdraws
+    /// (fonctionnel/regles-metier/deplacement-d-une-edition.md): an album that has an edition, owned or targeted, can no longer be
+    /// targeted as a whole, so that the intent on the whole album of destination goes.
+    /// </summary>
+    public static IReadOnlyList<PurchaseIntent> PurchaseIntentsWithdrawnByMove(Album destination) =>
+        [.. destination._purchaseIntents.Where(p => p.EditionId is null)];
+
+    /// <summary>
+    /// Moves <paramref name="edition"/> to <paramref name="destination"/>, outside any merge
+    /// (fonctionnel/regles-metier/deplacement-d-une-edition.md): it passes with its identity, its acquisition, its visuals and its
+    /// history, and a targeted edition with its intent; the intent on the whole album of destination is withdrawn
+    /// (<see cref="PurchaseIntentsWithdrawnByMove"/>). The album of departure stays as it is, even without edition. Every check
+    /// runs before anything changes.
+    /// </summary>
+    /// <exception cref="ArgumentException">The album of the edition itself.</exception>
+    /// <exception cref="DomainRuleViolationException">
+    /// An amount of the edition dated by the first publication of its album only, which <paramref name="destination"/> has not.
+    /// </exception>
+    public static void MoveEdition(Edition edition, Album destination)
+    {
+        var source = edition.Album;
+        MergeGuard.EnsureDistinct(source, destination);
+        edition.EnsureValid(edition.Acquisition, edition.PublicationYear, destination);
+        var withdrawn = PurchaseIntentsWithdrawnByMove(destination);
+        var intent = IntentOf(edition);
+
+        source._editions.Remove(edition);
+        edition.MoveTo(destination);
+        destination._editions.Add(edition);
+        if (intent is not null)
+        {
+            source._purchaseIntents.Remove(intent);
+            intent.MoveTo(destination);
+            destination._purchaseIntents.Add(intent);
+        }
+
+        destination._purchaseIntents.RemoveAll(withdrawn.Contains);
+    }
 
     /// <summary>
     /// Merges <paramref name="merged"/> into <paramref name="kept"/>, the edition that remains

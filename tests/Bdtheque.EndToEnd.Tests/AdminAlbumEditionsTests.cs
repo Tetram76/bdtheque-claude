@@ -160,6 +160,37 @@ public sealed class AdminAlbumEditionsTests(ApplicationHost application) : Brows
         await Assertions.Expect(page.Locator(".album-editions-none")).ToHaveTextAsync(["Aucune édition dans la collection.", "Aucune intention d'acquisition."]);
     }
 
+    // The edition targeted leaves with its intent, which withdraws the intent on the whole album of destination, said in the
+    // confirmation; done, the move leads to the page of the album of destination, the intent signalled
+    // (fonctionnel/regles-metier/deplacement-d-une-edition.md).
+    [Theory, InEachTheme]
+    public async Task Move_OfAnIntent_ToAnAlbumTargetedAsAWhole_WithdrawsItsIntent_AndLeadsToThePageOfThatAlbum(string theme)
+    {
+        var publisher = await PostAsync<PublisherForm>("/admin/publishers", new PublisherContent($"Dupuis {_marker}", null, []));
+        var album = await CreateAlbumAsync($"Buddy Longway {_marker}");
+        await PostAsync<PurchaseIntentsForm>($"/admin/albums/{album.Id}/purchase-intents", new CreatePurchaseIntentRequest(
+            new PurchaseIntentEditionContent(publisher.Id, null, 1974, null, null, null, null, null, null, null, true), album.Version));
+        var other = await CreateAlbumAsync($"Buddy Longway intégrale {_marker}");
+        await PostAsync<PurchaseIntentsForm>($"/admin/albums/{other.Id}/purchase-intents", new CreatePurchaseIntentRequest(null, other.Version));
+        var page = await OpenAsync(theme, AppPaths.AdminAlbumEditions(album.Id));
+
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur l'intention : « Dupuis {_marker} [1974]" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Déplacer vers un autre album…" }).ClickAsync();
+        var dialog = page.GetByRole(AriaRole.Dialog, new() { Name = "Déplacer vers un autre album" });
+        await dialog.GetByRole(AriaRole.Searchbox, new() { Name = "Rechercher l'album de destination" }).FillAsync($"intégrale {_marker}");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Rechercher" }).ClickAsync();
+        await Assertions.Expect(dialog.GetByRole(AriaRole.Radio)).ToHaveCountAsync(1);
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Continuer" }).ClickAsync();
+        var confirmation = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Déplacer vers cet album ?" });
+        await Assertions.Expect(confirmation).ToContainTextAsync("l'album aura des éditions");
+        await confirmation.GetByRole(AriaRole.Button, new() { Name = "Déplacer l'intention" }).ClickAsync();
+
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminAlbumEditions(other.Id)));
+        var row = page.Locator(".intent-row").Filter(new() { Has = page.Locator(".saved-mark") });
+        await Assertions.Expect(row).ToContainTextAsync($"Dupuis {_marker} [1974]");
+        await Assertions.Expect(page.Locator(".intent-row")).ToHaveCountAsync(1);
+    }
+
     [Theory]
     [InEachTheme(414)]
     [InEachTheme(768)]

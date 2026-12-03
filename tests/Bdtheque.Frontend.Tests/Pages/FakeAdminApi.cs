@@ -95,6 +95,7 @@ internal sealed class FakeAdminApi(FakeAudienceApi audience) : HttpMessageHandle
         services.AddSingleton<IsbnFormatter>().AddSingleton<RecordLabels>().AddSingleton<Citation>();
         services.AddSingleton<ValueLabels>();
         services.AddScoped<EditionTraitTexts>();
+        services.AddScoped<Bdtheque.Frontend.Components.Lists.AlbumCandidates>();
         services.AddSingleton<Bdtheque.Frontend.Audience.AudienceFunctionNames>();
     }
 

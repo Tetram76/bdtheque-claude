@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Déplacer vers un autre album</value>
+  </data>
+  <data name="Lead.Edition" xml:space="preserve">
+    <value>Vers quel album déplacer cette édition ?</value>
+  </data>
+  <data name="Lead.Intent" xml:space="preserve">
+    <value>Vers quel album déplacer cette intention, avec l&apos;édition qu&apos;elle vise ?</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Rechercher l&apos;album de destination</value>
+  </data>
+  <data name="Placeholder" xml:space="preserve">
+    <value>Titre de l&apos;album ou de sa série…</value>
+  </data>
+  <data name="SearchedBy" xml:space="preserve">
+    <value>l&apos;album de destination par son titre ou par celui de sa série</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Aucun autre album ne correspond à {0}.</value>
+  </data>
+  <data name="Candidates" xml:space="preserve">
+    <value>Album de destination</value>
+  </data>
+  <data name="Suggestions" xml:space="preserve">
+    <value>Albums pressentis</value>
+  </data>
+  <data name="Confirm.Title" xml:space="preserve">
+    <value>Déplacer vers cet album ?</value>
+  </data>
+  <data name="Sentence.Edition" xml:space="preserve">
+    <value>L&apos;édition {0} passera de l&apos;album {1} à l&apos;album {2}.</value>
+  </data>
+  <data name="Sentence.Intent" xml:space="preserve">
+    <value>L&apos;intention d&apos;acquisition de l&apos;édition {0} passera, avec son édition, de l&apos;album {1} à l&apos;album {2}.</value>
+  </data>
+  <data name="LeavesCollection" xml:space="preserve">
+    <value>L&apos;album {0} sortira de la collection.</value>
+  </data>
+  <data name="Withdrawn" xml:space="preserve">
+    <value>l&apos;intention d&apos;acquisition de l&apos;album {0} : l&apos;album aura des éditions</value>
+  </data>
+  <data name="Confirm.Edition" xml:space="preserve">
+    <value>Déplacer l&apos;édition</value>
+  </data>
+  <data name="Confirm.Intent" xml:space="preserve">
+    <value>Déplacer l&apos;intention</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+</root>
