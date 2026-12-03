@@ -154,7 +154,6 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
               <div style="{{col}} flex: 1 1 200px">
                 <label for="f-coll" style="{{lbl}}">Collection</label>
                 <span style="position: relative; display: block"><select id="f-coll" style="{{sel}} width: 100%"><sc-for list="{{collections}}" as="o"><option selected="{{o.selected}}">{{o.label}}</option></sc-for></select><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{{chev}}"><path d="M6 9l6 6 6-6"></path></svg></span>
-                <span style="{{help}}">Toutes celles de l'éditeur.</span>
               </div>
             </div>
             <div style="{{row}}">
@@ -704,7 +703,7 @@ class View extends Mockup {
       freeOpacity: free ? '.55' : '1',
       isPurchase,
       freeLock: isPurchase ? '.55' : '1',
-      freeHelp: isPurchase ? 'Une édition achetée n\'est jamais gratuite.' : (free ? 'Sans valeur : les montants sont vidés.' : 'Sans aucune valeur, ni montant ni estimation.'),
+      freeHelp: isPurchase ? 'Une édition achetée n\'est jamais gratuite.' : 'Sans aucune valeur, ni montant ni estimation.',
       visuals, visualCount,
       uploads,
       barBg,

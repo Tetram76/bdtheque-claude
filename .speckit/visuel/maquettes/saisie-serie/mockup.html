@@ -203,7 +203,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
                 </div>
               </sc-for>
             </div>
-            <span style="{{help}}">Les auteurs de la série, recopiés sur un album qu'on y rattache s'il n'en a encore aucun. Un auteur se trouve en tapant son nom ; s'il n'existe pas encore, il se crée sur place.</span>
+            <span style="{{help}}">Recopiés sur un album qu'on rattache à la série s'il n'en a encore aucun.</span>
           </section>
 
           <section aria-labelledby="s-pub" style="{{block}}">
@@ -225,7 +225,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
                 <span style="position: relative; display: block"><select id="f-imprint" disabled="{{noPublisher}}" style="{{sel}} width: 100%; {{imprintStyle}}"><sc-for list="{{imprints}}" as="o"><option selected="{{o.selected}}">{{o.label}}</option></sc-for></select><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 11px; top: 13px; pointer-events: none"><path d="M6 9l6 6 6-6"></path></svg></span>
               </div>
             </div>
-            <span style="{{help}}">Ils décrivent la série et pré-remplissent les nouvelles éditions de ses albums. La collection est l'une de celles de l'éditeur : changer d'éditeur la retire.</span>
+            <span style="{{help}}">Ils décrivent la série et pré-remplissent les nouvelles éditions de ses albums.</span>
           </section>
 
           <section aria-labelledby="s-tags" style="{{block}}">
@@ -242,7 +242,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
                 </div>
               </div>
             </sc-for>
-            <span style="{{help}}">Chaque album de la série les affiche, en plus des siens. Un univers est présenté avec ses ancêtres.</span>
+            <span style="{{help}}">Chaque album de la série les affiche, en plus des siens.</span>
           </section>
 
           <section aria-labelledby="s-texts" style="{{block}}">
@@ -275,7 +275,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
                 </div>
               </sc-for>
             </div>
-            <span style="{{help}}">Valeurs proposées à la création d'une édition d'un album de la série, qui reste modifiable ; « — » : rien n'est proposé. Elles ne décrivent pas la série et n'apparaissent pas dans la consultation.</span>
+            <span style="{{help}}">Valeurs proposées à la création d'une édition d'un album de la série, qui reste modifiable. Elles ne décrivent pas la série et n'apparaissent pas dans la consultation.</span>
           </section>
         </form>
 

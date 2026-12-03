@@ -6,7 +6,7 @@
    and the possession of its albums, by which the list of the consultation limits itself to the collection
    (fonctionnel/regles-metier/perimetre-de-la-consultation.md). The names of its fields are those of the criteria in the address,
    shared by both lists. *@
-<ListFilters Note="@L["Note"]">
+<ListFilters>
     <Field Id="filter-author" Label="@L["Author"]" Context="control">
         <RecordPicker @rendermode="InteractiveServer" Id="@control.Id" Kind="RecordKind.Author" Name="@SeriesListQuery.AuthorName"
                       Value="@Option(Filters.Author, a => new(a.Id, RecordSearch.AuthorName(a.LastName, a.FirstName, a.Pseudonym), null))"

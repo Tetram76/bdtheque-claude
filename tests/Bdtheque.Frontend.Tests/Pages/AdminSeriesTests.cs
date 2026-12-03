@@ -185,6 +185,8 @@ public sealed class AdminSeriesTests : BunitContext, IDisposable
             ["authorId", "publisherId", "publisherCollectionId", "genreId", "universeId"],
             form.QuerySelectorAll(".list-filters input[type='hidden']").Select(input => input.GetAttribute("name")));
         Assert.Equal(Genre.ToString(), form.QuerySelector(".list-filters input[name='genreId']")!.GetAttribute("value"));
+        // No note (visuel/charte-graphique/convivialite-et-efficacite.md, notes).
+        Assert.Null(form.QuerySelector(".list-filters-foot p"));
     }
 
     [Fact]

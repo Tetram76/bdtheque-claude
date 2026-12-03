@@ -39,9 +39,6 @@
   <data name="FirstPublication" xml:space="preserve">
     <value>Première publication :</value>
   </data>
-  <data name="Album.Help" xml:space="preserve">
-    <value>L&apos;album lui-même se modifie sur sa fiche de saisie ; cette page ne réunit que ses éditions et ses intentions d&apos;acquisition.</value>
-  </data>
   <data name="Block.Editions" xml:space="preserve">
     <value>Les éditions</value>
   </data>
@@ -65,9 +62,6 @@
   </data>
   <data name="Editions.Table" xml:space="preserve">
     <value>Éditions de l&apos;album</value>
-  </data>
-  <data name="Editions.Help" xml:space="preserve">
-    <value>Chaque édition, avec ses visuels, se saisit sur sa propre fiche.</value>
   </data>
   <data name="Editions.Help.Intended" xml:space="preserve">
     <value>L&apos;album est visé par une intention d&apos;acquisition : sa première édition s&apos;ajoute en confirmant l&apos;acquisition.</value>

@@ -8,7 +8,7 @@
    the purchase intents take it for the albums of their intents, without the possession, of no interest there
    (fonctionnel/regles-metier/perimetre-de-la-consultation.md, visuel/listes/liste-par-liste.md). The names of its fields are those of the criteria in the
    address, shared by these lists. *@
-<ListFilters Note="@L["Note"]">
+<ListFilters>
     <Field Id="filter-series" Label="@L["Series"]" Context="control">
         <RecordPicker @rendermode="InteractiveServer" Id="@control.Id" Kind="RecordKind.Series" Name="@AlbumListQuery.SeriesName"
                       Value="@Option(Filters.Series, s => new(s.Id, s.Title, null))" Placeholder="@L["Any"]" />

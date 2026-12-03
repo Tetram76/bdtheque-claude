@@ -215,6 +215,9 @@ public sealed class AdminAlbumsTests : BunitContext, IDisposable
             form.QuerySelectorAll("select[name='state'] option").Select(option => (option.GetAttribute("value"), Text(option))));
         Assert.Equal("PurchaseIntent", form.QuerySelector("select[name='state'] option[selected]")!.GetAttribute("value"));
         Assert.Equal("Filtrer", Text(form.QuerySelector(".list-filters-foot button[type='submit']")!));
+        // No note: the loupe of a field says it is chosen by typing, and what a filter keeps is a rule common to the application
+        // (visuel/charte-graphique/convivialite-et-efficacite.md, notes).
+        Assert.Null(form.QuerySelector(".list-filters-foot p"));
     }
 
     [Fact]
@@ -345,7 +348,8 @@ public sealed class AdminAlbumsTests : BunitContext, IDisposable
 
         Assert.Equal("Albums pressentis", Text(dialog.QuerySelector(".merge-suggestions")!));
         Assert.Equal(["Blacksad - INT. [1 à 5]"], dialog.QuerySelectorAll(".merge-candidate strong").Select(Text));
-        Assert.Contains("Ou recherchez l'autre album par son titre ou par celui de sa série.", dialog.QuerySelectorAll(".dialog-note").Select(Text));
+        // The instruction of the search alone: « Continuer » says there is a next step (visuel/charte-graphique/convivialite-et-efficacite.md, notes).
+        Assert.Equal(["Ou recherchez l'autre album par son titre ou par celui de sa série."], dialog.QuerySelectorAll(".dialog-note").Select(Text));
         Assert.Contains(_api.Requested, requested => requested == path);
         Assert.Equal("true", dialog.QuerySelector("#album-merge-continue input[name='suggested']")!.GetAttribute("value"));
     }

@@ -135,6 +135,15 @@ public sealed class AdminSeriesFormTests : BunitContext, IDisposable
         Assert.Equal(["Polar"], page.FindAll(".classification-tags")[0].QuerySelectorAll(".tag .tag-text").Select(tag => tag.TextContent.Trim()));
         Assert.Equal("John Blacksad, détective privé.", page.Find("#series-summary").GetAttribute("value") ?? page.Find("#series-summary").TextContent);
         Assert.Equal("Série créée le 12/01/2026 11:00, modifiée le 08/10/2026 22:08.", page.Find(".entry-form-dates").TextContent.Trim());
+        // Each help says only what the form does not make explicit: neither the choice by typing a name, nor the creation on the
+        // spot, nor the collection of the publisher, nor a universe with its ancestors, nor « — »
+        // (visuel/charte-graphique/convivialite-et-efficacite.md, notes).
+        Assert.Equal("Recopiés sur un album qu'on rattache à la série s'il n'en a encore aucun.", page.Find(".role-credits-help").TextContent.Trim());
+        Assert.Equal("Ils décrivent la série et pré-remplissent les nouvelles éditions de ses albums.", page.Find("#series-publisher-help").TextContent.Trim());
+        Assert.Equal("Chaque album de la série les affiche, en plus des siens.", page.Find(".classification-tags-help").TextContent.Trim());
+        Assert.Equal(
+            "Valeurs proposées à la création d'une édition d'un album de la série, qui reste modifiable. Elles ne décrivent pas la série et n'apparaissent pas dans la consultation.",
+            page.FindAll(".series-help").Last().TextContent.Trim());
     }
 
     [Fact]

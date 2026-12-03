@@ -70,7 +70,9 @@ public sealed class ParentUniverseFieldTests : BunitContext, IDisposable
         var field = Open(parent: UniverseEntry.Option(new UniverseInHierarchy(Pratt, [])));
 
         Assert.Equal("Univers Hugo Pratt", field.Find("input[role=combobox]").GetAttribute("value"));
-        Assert.Equal("Ses séries et albums sont aussi ceux de «\u00A0Univers Hugo Pratt\u00A0».", field.Find(".field-help").TextContent.Trim());
+        // No help: a universe keeps what its sub-universes hold, a rule common to the application
+        // (visuel/charte-graphique/convivialite-et-efficacite.md, notes).
+        Assert.Empty(field.FindAll(".field-help"));
     }
 
     [Fact]
@@ -102,7 +104,7 @@ public sealed class ParentUniverseFieldTests : BunitContext, IDisposable
 
         Assert.Empty(field.FindAll("dialog"));
         Assert.Equal("Mers du Sud", field.Find("input[role=combobox]").GetAttribute("value"));
-        Assert.Equal("Ses séries et albums sont aussi ceux de «\u00A0Mers du Sud\u00A0».", field.Find(".field-help").TextContent.Trim());
+        Assert.Empty(field.FindAll(".field-help"));
         // Created only with the universe of the panel, which cites it by its key.
         Assert.Equal("Mers du Sud", _created?.Name);
         Assert.Equal(_created!.Key, _chosen?.Id);

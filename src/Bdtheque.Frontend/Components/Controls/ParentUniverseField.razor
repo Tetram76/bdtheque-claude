@@ -12,7 +12,7 @@
    spot, and receives each choice. A parent refused (a cycle, a name already taken) is presented in place, with its reason,
    until another one is chosen. Ancestors that cannot be read leave the parent named alone, the failure said under the field at
    its scale until another parent is chosen (choix-implementation/socle/frontend/presentation.md, erreur dans un contrôle). *@
-<Field Id="@Id" Label="@L["Label"]" Error="@_error" Help="@(_error is null ? HelpText : null)" Failure="_failure" FailureText="@L["Failed"]"
+<Field Id="@Id" Label="@L["Label"]" Error="@_error" Failure="_failure" FailureText="@L["Failed"]"
        State="State" Context="control">
     <RecordPicker Id="@control.Id" Kind="RecordKind.Universe" Value="_value" ValueChanged="ChooseAsync" Placeholder="@L["Placeholder"]"
                   OnCreate="text => _creation = text" CreateLabel="@(text => L["Create", Citation.Of(text)].Value)" Pending="Pending"
@@ -78,8 +78,6 @@
             _error = Error;
         }
     }
-
-    private string HelpText => _value is null ? L["Help.None"] : L["Help.Parent", Citation.Of(_value.Label)];
 
     // The parent chosen by its name, then presented with its ancestors once read; one created on the spot has none.
     private async Task ChooseAsync(RecordOption? option)

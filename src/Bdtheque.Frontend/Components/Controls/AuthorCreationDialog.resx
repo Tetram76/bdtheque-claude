@@ -28,7 +28,7 @@
     <value>Pseudonyme</value>
   </data>
   <data name="Pseudonym.Help" xml:space="preserve">
-    <value>Le nom sous lequel il signe, s&apos;il en a un : il passe avant le prénom et le nom.</value>
+    <value>Il passe avant le prénom et le nom.</value>
   </data>
   <data name="Title" xml:space="preserve">
     <value>Nouvel auteur</value>

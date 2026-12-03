@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Contenu'
 description: 'Contenu de la page des éditions et intentions d''acquisition d''un album.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T16:56:59Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T15:30:00Z }
 ---
 
 # Contenu
@@ -14,12 +14,11 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T16:56:59Z }
   - **Alternative écartée (l'album menant à sa fiche de saisie)** : ce n'est pas l'endroit où l'on s'attend à remonter (décision de l'utilisateur à la validation, #616).
 - **Retour d'une saisie** : une édition ou une intention enregistrée depuis cette page y ramène, sa ligne signalée comme la fiche enregistrée d'une liste ([Principes communs](../listes/principes-communs.md), fiche enregistrée), nouvelle comprise ; une saisie annulée y ramène sans rien signaler (décision de l'utilisateur, #715).
 - **Titre** « Éditions et intentions d'acquisition », suivi du libellé de l'album ([Libellé d'un album](../../fonctionnel/presentation/libelle-d-un-album.md)).
-- **L'album**, en bref, pour savoir de quel album il s'agit sans quitter la page : sa vignette de couverture (visuel générique sans couverture), son libellé, ses auteurs, sa date de première publication et sa possession (« Possédé », « Catalogué » ou « Intention », comme dans la liste des albums) ; à droite, l'un sous l'autre, **Voir dans la consultation** puis **Modifier**, qui ouvre la fiche de saisie de l'album (réduits à leur icône sur smartphone) ; l'aide rappelle que l'album lui-même se modifie sur sa fiche de saisie.
+- **L'album**, en bref, pour savoir de quel album il s'agit sans quitter la page : sa vignette de couverture (visuel générique sans couverture), son libellé, ses auteurs, sa date de première publication et sa possession (« Possédé », « Catalogué » ou « Intention », comme dans la liste des albums) ; à droite, l'un sous l'autre, **Voir dans la consultation** puis **Modifier**, qui ouvre la fiche de saisie de l'album (réduits à leur icône sur smartphone).
 - **Les éditions**, celles que possède la collection, une intention d'acquisition n'étant jamais présentée comme une édition ([Intention d'acquisition](../../fonctionnel/regles-metier/intention-d-acquisition.md)) :
   - le décompte (« 2 éditions », « Aucune édition »), et à droite **Nouvelle édition**, mise en relief, qui ouvre la fiche de saisie d'une nouvelle édition de l'album ; pour un album lui-même visé par une intention d'acquisition, qui n'a aucune édition, ce bouton cède la place à l'aide, qui rappelle que sa première édition s'ajoute en confirmant l'acquisition ;
   - chaque **édition**, une ligne, dense comme une table sur grand écran : sa vignette de couverture, son libellé ([Libellé d'une édition](../../fonctionnel/presentation/libelle-d-une-edition.md)) avec, en petit dessous, sa catégorie, sa reliure et son nombre de pages, un détail (mode et année d'acquisition, nombre de visuels), puis ses actions : **Modifier**, qui ouvre sa fiche de saisie, et un menu « ⋯ » : **Voir dans la consultation** et, séparée par un filet, **Supprimer l'édition…** ;
-  - sans édition, « Aucune édition dans la collection » ;
-  - l'aide rappelle que chaque édition, avec ses visuels, se saisit sur sa propre fiche.
+  - sans édition, « Aucune édition dans la collection ».
 - **Les intentions d'acquisition** :
   - le décompte (« 1 intention d'acquisition », « Aucune intention d'acquisition »), et à droite le bouton qui en ajoute une ([Intention d'acquisition](../../fonctionnel/regles-metier/intention-d-acquisition.md)) :
     - pour un album **sans édition ni intention**, **Nouvelle intention d'acquisition**, qui propose deux choix : **Sur l'album…**, toute édition de l'album faisant l'affaire, qui pose l'intention dès le clic, sans dialogue de confirmation, rien n'étant à saisir pour elle, la page se mettant à jour, et **Sur une nouvelle édition…** ; un clic en dehors des choix ouverts les referme ;
@@ -34,5 +33,5 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T16:56:59Z }
     - un clic en dehors d'un menu ouvert le referme ;
   - sans intention, « Aucune intention d'acquisition » ;
   - l'aide rappelle qu'une intention ne vise l'album entier que tant qu'il n'a aucune édition, possédée ou visée.
-- Au bas du bloc de l'album, sous son aide, les dates de création et de modification de l'album, introduites par ce qu'elles concernent (« Album créé le …, modifié le … »), jamais par « Fiche ».
+- Au bas du bloc de l'album, les dates de création et de modification de l'album, introduites par ce qu'elles concernent (« Album créé le …, modifié le … »), jamais par « Fiche ».
 - **Smartphone** : chaque édition tient sur deux lignes, la vignette à gauche : le libellé et les actions (Modifier réduit à son icône), puis le détail ; chaque intention de même, Modifier ou Viser une édition… réduit à son icône, la date passant sous ce qu'elle vise.

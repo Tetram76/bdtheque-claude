@@ -18,6 +18,5 @@
   <data name="Genre" xml:space="preserve"><value>Genre</value></data>
   <data name="Universe" xml:space="preserve"><value>Univers</value></data>
   <data name="Any" xml:space="preserve"><value>Tous</value></data>
-  <data name="Note" xml:space="preserve"><value>Auteur, éditeur, collection, genre et univers se choisissent en tapant leur nom. Auteur, éditeur et collection sont ceux de la série ou de l'un de ses albums ; un univers retient aussi les séries de ses sous-univers.</value></data>
   <data name="State.All" xml:space="preserve"><value>Toutes les séries</value></data>
 </root>

@@ -75,7 +75,6 @@ else if (_page is { } page)
                             aria-label="@L["EditAlbum.Label"]" />
                 </div>
             </div>
-            <p class="album-editions-help">@L["Album.Help"]</p>
             <p class="album-editions-dates">@L["Dates.Created"] <LocalDateTime Value="page.CreatedAt" />@L["Dates.Modified"] <LocalDateTime Value="album.ModifiedAt" />.</p>
         </Block>
 
@@ -121,7 +120,10 @@ else if (_page is { } page)
                     }
                 </div>
             }
-            <p class="album-editions-help">@(IsAlbumTargeted ? L["Editions.Help.Intended"] : L["Editions.Help"])</p>
+            @if (IsAlbumTargeted)
+            {
+                <p class="album-editions-help">@L["Editions.Help.Intended"]</p>
+            }
         </Block>
 
         <Block Title="@L["Block.Intents"]" Kicker="@L["Kicker.Intents"]">

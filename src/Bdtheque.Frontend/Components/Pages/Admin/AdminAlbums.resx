@@ -183,9 +183,6 @@
   <data name="Merge.Candidates" xml:space="preserve">
     <value>Autre album</value>
   </data>
-  <data name="Merge.Note" xml:space="preserve">
-    <value>L'étape suivante présentera les deux albums côte à côte, avec ce que la fusion garde de chacun.</value>
-  </data>
   <data name="Refusal.Hint.SavedSearch.One" xml:space="preserve">
     <value>retirez l'album de ses critères</value>
   </data>

@@ -16,9 +16,14 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: var(--space-s) var(--space-m);
     margin-block-start: var(--space-s);
+}
+
+/* A note, when the list has one, before the button. */
+.list-filters-foot:has(> p) {
+    justify-content: space-between;
 }
 
 .list-filters-foot p {

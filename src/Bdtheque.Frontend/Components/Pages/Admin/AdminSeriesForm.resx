@@ -127,7 +127,7 @@
     <value>Absents de la fiche de la consultation. Seule une série en cours reçoit une estimation de sortie.</value>
   </data>
   <data name="Authors.Help" xml:space="preserve">
-    <value>Les auteurs de la série, recopiés sur un album qu&apos;on y rattache s&apos;il n&apos;en a encore aucun. Un auteur se trouve en tapant son nom ; s&apos;il n&apos;existe pas encore, il se crée sur place.</value>
+    <value>Recopiés sur un album qu&apos;on rattache à la série s&apos;il n&apos;en a encore aucun.</value>
   </data>
   <data name="Publisher" xml:space="preserve">
     <value>Éditeur</value>
@@ -139,7 +139,7 @@
     <value>Aucun éditeur</value>
   </data>
   <data name="Publisher.Help" xml:space="preserve">
-    <value>Ils décrivent la série et pré-remplissent les nouvelles éditions de ses albums. La collection est l&apos;une de celles de l&apos;éditeur : changer d&apos;éditeur la retire.</value>
+    <value>Ils décrivent la série et pré-remplissent les nouvelles éditions de ses albums.</value>
   </data>
   <data name="Collection" xml:space="preserve">
     <value>Collection</value>
@@ -154,7 +154,7 @@
     <value>Choisissez d&apos;abord l&apos;éditeur</value>
   </data>
   <data name="Classification.Help" xml:space="preserve">
-    <value>Chaque album de la série les affiche, en plus des siens. Un univers est présenté avec ses ancêtres.</value>
+    <value>Chaque album de la série les affiche, en plus des siens.</value>
   </data>
   <data name="Genres" xml:space="preserve">
     <value>Genres</value>
@@ -181,7 +181,7 @@
     <value>—</value>
   </data>
   <data name="Template.Help" xml:space="preserve">
-    <value>Valeurs proposées à la création d&apos;une édition d&apos;un album de la série, qui reste modifiable ; « — » : rien n&apos;est proposé. Elles ne décrivent pas la série et n&apos;apparaissent pas dans la consultation.</value>
+    <value>Valeurs proposées à la création d&apos;une édition d&apos;un album de la série, qui reste modifiable. Elles ne décrivent pas la série et n&apos;apparaissent pas dans la consultation.</value>
   </data>
   <data name="Category" xml:space="preserve">
     <value>Catégorie</value>

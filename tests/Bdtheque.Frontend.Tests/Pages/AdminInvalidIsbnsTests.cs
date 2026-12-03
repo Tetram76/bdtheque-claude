@@ -204,6 +204,10 @@ public sealed class AdminInvalidIsbnsTests : BunitContext, IDisposable
             [("", "À corriger"), ("Accepted", "Acceptées"), ("All", "Toutes")],
             form.QuerySelectorAll("select[name='state'] option").Select(option => (option.GetAttribute("value"), Text(option))));
         Assert.Equal("Accepted", form.QuerySelector("select[name='state'] option[selected]")!.GetAttribute("value"));
+        // The note says only what the list holds, which its filters do not (visuel/charte-graphique/convivialite-et-efficacite.md, notes).
+        Assert.Equal(
+            "Toute édition dont l'ISBN a un chiffre de contrôle incohérent figure ici, possédée ou visée par une intention d'acquisition.",
+            Text(form.QuerySelector(".list-filters-foot p")!));
     }
 
     [Theory]
