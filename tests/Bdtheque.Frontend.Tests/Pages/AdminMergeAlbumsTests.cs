@@ -108,7 +108,7 @@ public sealed class AdminMergeAlbumsTests : BunitContext, IDisposable
         // The type and the volumes an omnibus covers, together; the year, or the month and the year, of the first publication.
         Assert.Equal(["Régulier", "Intégrale, tomes 1 à 2"], Values(page, "merge-type"));
         Assert.Equal(["1956", "mars 1987"], Values(page, "merge-publication"));
-        Assert.Equal(["Auto", "Marque jaune (manuelle)"], Values(page, "merge-sort-key"));
+        Assert.Equal(["Auto, calculée à partir du titre", "Marque jaune (manuelle)"], Values(page, "merge-sort-key"));
         // Each album named by its label, its series included, and its editions and intents in the heads of each block, which the
         // style of the view presents in the first block presented only.
         Assert.Equal("«\u00A0La Marque jaune (Blake et Mortimer - T. 6)\u00A0» et «\u00A0La marque jaune (INT. - 6 [1 à 2])\u00A0»", page.Find(".entry-form-subject").TextContent.Trim());
@@ -234,7 +234,7 @@ public sealed class AdminMergeAlbumsTests : BunitContext, IDisposable
         await page.SubmitAsync("form");
         var confirmation = page.Find("dialog");
         Assert.Contains("Les deux fiches n'en feront plus qu'une : «\u00A0La Marque jaune (Blake et Mortimer - T. 6)\u00A0».", confirmation.TextContent);
-        Assert.Contains("«\u00A0La Marque jaune (Blake et Mortimer - T. 6)\u00A0» aura les 2 éditions et l'intention des deux fiches.", confirmation.TextContent);
+        Assert.Contains("«\u00A0La Marque jaune (Blake et Mortimer - T. 6)\u00A0» réunira les 2 éditions et l'intention d'acquisition des deux fiches.", confirmation.TextContent);
         Assert.Equal("Sera supprimé :", page.Find(".merge-removals-title").TextContent.Trim());
         Assert.Equal(
             [
@@ -254,7 +254,7 @@ public sealed class AdminMergeAlbumsTests : BunitContext, IDisposable
         Assert.Equal([new MergeElement(Policier, MergeSide.First)], request.Genres);
         Assert.Equal([new MergeElement(Londres, MergeSide.First)], request.Universes);
         Assert.Equal([new MergeElement(IllustratorCredit, MergeSide.Second), new MergeElement(ColoristCredit, MergeSide.Second)], request.Contributions);
-        Assert.EndsWith(AppPaths.AdminAlbums, Services.GetRequiredService<NavigationManager>().Uri);
+        Assert.EndsWith($"{AppPaths.AdminAlbums}?saved={First}", Services.GetRequiredService<NavigationManager>().Uri);
         Assert.Contains("admin.album-merge.merged", _audience.Functions);
     }
 
@@ -290,6 +290,19 @@ public sealed class AdminMergeAlbumsTests : BunitContext, IDisposable
         Open();
 
         Assert.Equal(["admin.album-merge"], _audience.Functions.Where(f => f.Contains("merge", StringComparison.Ordinal)));
+    }
+
+    // Cancelled, the merge leads back to the list with its criteria, as the user left it in the visit, as at the end of an
+    // edition (decision of the user, #717).
+    [Fact]
+    public void Cancel_LeadsBackToTheListAsLeftInTheVisit()
+    {
+        _request.Context.Request.Headers.Cookie =
+            $"{_request.Context.Request.Headers.Cookie}; Bdtheque.List.admin.albums={Uri.EscapeDataString($"2026-11-03|{AppPaths.AdminAlbums}?q=lotus&page=2")}";
+
+        var page = Open();
+
+        Assert.Equal($"{AppPaths.AdminAlbums}?q=lotus&page=2", page.Find(".save-bar a").GetAttribute("href"));
     }
 
     private IRenderedComponent<AdminMergeAlbums> Open(string more = "")

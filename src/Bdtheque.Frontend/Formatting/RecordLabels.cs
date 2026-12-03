@@ -91,6 +91,12 @@ public sealed class RecordLabels(IStringLocalizer<RecordLabels> texts, IsbnForma
         publisher + AfterThePublisher(collectionName, publicationYear, isbn);
 
     /// <summary>
+    /// A publisher and its collection, as the label of an edition says them (« Dargaud (Aire Libre) »), wherever they are presented
+    /// together (fonctionnel/presentation/libelle-d-une-edition.md, decision of the user, #718).
+    /// </summary>
+    public static string PublisherWithCollection(string publisher, string? collectionName) => publisher + CollectionAfterItsPublisher(collectionName);
+
+    /// <summary>
     /// The label of an edition after the name of its publisher, which a page presents apart to make it a link
     /// (fonctionnel/presentation/libelle-d-une-edition.md): its collection, year and ISBN when known, from their leading
     /// separator; empty when none is.
@@ -181,15 +187,15 @@ public sealed class RecordLabels(IStringLocalizer<RecordLabels> texts, IsbnForma
 
     private string AfterThePublisher(string? collectionName, int? publicationYear, string? isbn)
     {
-        var label = "";
-        if (collectionName is { } collection)
-            label += $" ({collection})";
+        var label = CollectionAfterItsPublisher(collectionName);
         if (publicationYear is { } year)
             label += string.Create(CultureInfo.InvariantCulture, $" [{year}]");
         if (isbn is not null)
             label += $" - {IsbnMention(texts)}{isbns.Format(isbn)}";
         return label;
     }
+
+    private static string CollectionAfterItsPublisher(string? collectionName) => collectionName is null ? "" : $" ({collectionName})";
 
     private string EditionWithItsAlbum(EditionLabel edition, AlbumLabelFormat format) => WithItsAlbum(
         Album(edition.Album, format), Edition(edition.PublisherName, edition.PublisherCollectionName, edition.PublicationYear, edition.Isbn));

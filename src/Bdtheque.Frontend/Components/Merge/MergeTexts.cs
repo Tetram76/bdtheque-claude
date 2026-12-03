@@ -37,6 +37,17 @@ public sealed class MergeTexts(IStringLocalizer<MergeTexts> localizer, Citation 
     public string Count(EntityKind kind, int count) =>
         count == 1 ? localizer[$"Count.One.{kind}"].Value : localizer[$"Count.Other.{kind}", count].Value;
 
+    /// <summary>
+    /// What passes to the record of a type, its total named in full (« 3 intentions d'acquisition »), as the confirmation names it,
+    /// when the head names it short, as the columns of the lists (<see cref="Count"/>); a type whose name has no short form is
+    /// named as the head names it (decision of the user, #718).
+    /// </summary>
+    public string Passed(EntityKind kind, int count)
+    {
+        var passed = count == 1 ? localizer[$"Passed.One.{kind}"] : localizer[$"Passed.Other.{kind}", count];
+        return passed.ResourceNotFound ? Count(kind, count) : passed.Value;
+    }
+
     /// <summary>« 2 données restent à choisir », « Tout est choisi ».</summary>
     public string PendingText(int pending) => pending switch
     {
@@ -69,6 +80,28 @@ public sealed class MergeTexts(IStringLocalizer<MergeTexts> localizer, Citation 
             .ToList();
         return parts.Count == 0 ? null : localizer["Linked", Enumerate(parts)].Value;
     }
+
+    /// <summary>
+    /// « « Dargaud » réunira les 3 séries … des deux fiches. »: what the record that holds what passes to it will be linked to,
+    /// the same verb for every such record (publisher, universe, series, album, edition), a genre and an author saying their own
+    /// relation (decision of the user, #718).
+    /// </summary>
+    /// <param name="kept">The name of the record that remains, cited.</param>
+    /// <param name="linked">What it will be linked to (<see cref="Linked"/>).</param>
+    public string Gathers(string kept, string linked) => localizer["Gathers", kept, linked].Value;
+
+    /// <summary>
+    /// The duplicates the merge makes one with it, said the same for the collections of a publisher and the sub-universes of a
+    /// universe (« Les collections homonymes n'en feront plus qu'une chacune : « Aire Libre ». »), each name cited; none without
+    /// duplicates (decision of the user, #718).
+    /// </summary>
+    /// <param name="kind">Their type: a collection of a publisher or a universe.</param>
+    /// <param name="names">The name of each pair of homonyms, as its block presents it.</param>
+    public string? Homonyms(EntityKind kind, IReadOnlyList<string> names) =>
+        names.Count == 0 ? null : localizer[$"Homonyms.{kind}", Enumerate([.. names.Select(citation.Of)])].Value;
+
+    /// <summary>A sort key following the title, as the entry form says it (decision of the user, #718).</summary>
+    public string AutoSortKey => localizer["AutoSortKey"].Value;
 
     /// <summary>
     /// « Les 3 recherches enregistrées des deux fiches désigneront « Gotlib ». », after what the record will be linked to, the saved

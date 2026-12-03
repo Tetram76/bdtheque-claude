@@ -30,18 +30,6 @@
   <data name="Label" xml:space="preserve">
     <value>Libellé</value>
   </data>
-  <data name="Links.Album.One" xml:space="preserve">
-    <value>1 album</value>
-  </data>
-  <data name="Links.Album.Other" xml:space="preserve">
-    <value>{0} albums</value>
-  </data>
-  <data name="Links.Series.One" xml:space="preserve">
-    <value>1 série</value>
-  </data>
-  <data name="Links.Series.Other" xml:space="preserve">
-    <value>{0} séries</value>
-  </data>
   <data name="Merge" xml:space="preserve">
     <value>Fusionner…</value>
   </data>

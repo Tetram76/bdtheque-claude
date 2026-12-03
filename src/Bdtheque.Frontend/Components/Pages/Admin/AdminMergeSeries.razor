@@ -11,6 +11,7 @@
 @inject ApiClient Api
 @inject AudienceRecorder Recorder
 @inject NavigationManager Navigation
+@inject ListMemory Memory
 
 @* The merge of two series (visuel/fusion/fusion-de-deux-fiches.md), reached from the dialog of the list of the series, which
    gives the series and the other one: each data the series keeps, of the one or the other, in the order of its entry form; each
@@ -33,7 +34,7 @@ else
 {
     <EntryForm @ref="_form" FocusesFirstField="false" Breadcrumb="Breadcrumb" Title="@L["Title"]" Subject="@L["Subject", Citation.Of(Preview.First.Title), Citation.Of(Preview.Second.Title)]"
                State="SaveBarState.Unchanged" StateText="@Merge.PendingText(Pending)" StateShortText="@Merge.PendingShortText(Pending)"
-               SaveDisabled="Pending > 0" Saving="_merging" SaveLabel="@L["Merge"]" CancelHref="@AppPaths.AdminSeries" OnSave="OpenConfirmation"
+               SaveDisabled="Pending > 0" Saving="_merging" SaveLabel="@L["Merge"]" CancelHref="@ReturnHref" OnSave="OpenConfirmation"
                Problem="@MergeProblem">
         <BarOptions><MergeShowAll @bind-All="_all" /></BarOptions>
         <ChildContent>
@@ -51,7 +52,7 @@ else
                     </MergeData>
                 }
             </MergeView>
-            <MergeLinks Links="Preview.Links" FirstName="@Preview.First.Title" SecondName="@Preview.Second.Title" Count="Count" />
+            <MergeLinks Links="Preview.Links" FirstName="@Preview.First.Title" SecondName="@Preview.Second.Title" />
         </ChildContent>
     </EntryForm>
 
@@ -59,7 +60,7 @@ else
     {
         <Dialog Id="merge-confirmation" Title="@L["Confirm.Title"]" Tone="DialogTone.Merge" OnClose="() => _confirming = false">
             <ChildContent>
-                <MergeConfirmation Kept="@KeptTitle" Links="Preview.Links" Linked="@((kept, linked) => L["Confirm.Albums", kept, linked].Value)"
+                <MergeConfirmation Kept="@KeptTitle" Links="Preview.Links"
                                    Removals="Removals" />
             </ChildContent>
             <Actions>
@@ -232,7 +233,7 @@ else
     private static string AuthorName(Bdtheque.Contracts.Catalog.AuthorListItem author) =>
         RecordSearch.AuthorName(author.LastName, author.FirstName, author.Pseudonym);
 
-    private string SortKeyText(SeriesMergeRecord series) => series.ManualSortKey ?? L["Data.SortKey.Auto"].Value;
+    private string SortKeyText(SeriesMergeRecord series) => series.ManualSortKey ?? Merge.AutoSortKey;
 
     private string? Named<TEnum>(TEnum? value) where TEnum : struct, Enum => value is { } named ? Values.Of(named) : null;
 
@@ -247,19 +248,23 @@ else
 
     // The publisher and its collection, together, of the same series (modele-metier/relations-et-cardinalites.md).
     private static string? PublisherText(SeriesMergeRecord series) =>
-        (series.Publisher, series.PublisherCollection) switch
-        {
-            (null, _) => null,
-            ({ } publisher, null) => publisher.Name,
-            ({ } publisher, { } collection) => $"{publisher.Name} · {collection.Name}",
-        };
+        series.Publisher is { } publisher ? RecordLabels.PublisherWithCollection(publisher.Name, series.PublisherCollection?.Name) : null;
 
     // A universe with its ancestors, as the entry form of a series presents it.
     private static string UniverseText(Bdtheque.Contracts.Catalog.UniverseInHierarchy universe) =>
         string.Join(" › ", universe.Ancestors.Select(a => a.Name).Append(universe.Universe.Name));
 
+    /// <summary>The list as the user left it in the visit, read by the prerendering, which alone has the request.</summary>
+    [PersistentState]
+    public string? ListHref { get; set; }
+
+    // Merged or cancelled, the merge leads back to the list with its criteria, as at the end of an edition (decision of the user,
+    // #717): the mechanism of the entry forms (choix-implementation/socle/frontend/fiches-de-saisie.md, fiche enregistrée).
+    private string ReturnHref => ListHref ?? AppPaths.AdminSeries;
+
     protected override async Task OnInitializedAsync()
     {
+        ListHref ??= Memory.BackHref(AppPaths.AdminSeries);
         if (Preview is null)
         {
             if (SeriesId is not { } first || OtherId is not { } second)
@@ -347,8 +352,6 @@ else
     // The albums of the series (« 38 albums »).
     private MergeRecordHead Head(SeriesMergeRecord record, MergeSide side) => Merge.Head(record.Title, MergeTexts.Of(Preview!.Links, side), record.ModifiedAt);
 
-    private string Count(MergeLinkCount link) => L[$"Links.{link.Kind}.{(link.Total == 1 ? "One" : "Other")}", link.Total].Value;
-
     // What the merge will delete, set apart in the confirmation (fonctionnel/regles-metier/fusion-des-fiches.md): each element
     // of a list discarded, by type in the order of the entity types, and by the series that held it.
     private IReadOnlyList<string> Removals =>
@@ -375,9 +378,9 @@ else
         _mergeProblem = null;
         try
         {
-            await Api.PostAsync<SeriesMergeRequest, MergeResult>("/admin/series/merge", Request());
+            var merged = await Api.PostAsync<SeriesMergeRequest, MergeResult>("/admin/series/merge", Request());
             await Recorder.RecordActionAsync(AudienceFunctions.AdminTwoSeriesMerged);
-            Navigation.NavigateTo(AppPaths.AdminSeries);
+            Navigation.NavigateTo(AdminListQuery.WithSaved(ReturnHref, merged.Id));
         }
         catch (ApiProblemException exception)
         {

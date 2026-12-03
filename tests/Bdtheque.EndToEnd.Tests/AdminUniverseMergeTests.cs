@@ -50,7 +50,7 @@ public sealed class AdminUniverseMergeTests(MergeApplication application) : Brow
         await Assertions.Expect(confirmation).ToContainTextAsync("Les sous-univers homonymes n'en feront plus qu'un chacun : «\u00A0Clone Wars\u00A0».");
         await confirmation.GetByRole(AriaRole.Button, new() { Name = "Fusionner définitivement" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminUniverses));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminUniverses, first.Id, $"q={_marker}"));
         using var api = Application.CreateApiClient();
         Assert.Equal(System.Net.HttpStatusCode.NotFound, (await api.GetAsync($"/admin/universes/{second.Id}")).StatusCode);
         // As many data of each sub-universe kept: the first one remains, with the name of the second.

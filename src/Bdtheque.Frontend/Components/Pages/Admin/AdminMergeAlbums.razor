@@ -14,6 +14,7 @@
 @inject ApiClient Api
 @inject AudienceRecorder Recorder
 @inject NavigationManager Navigation
+@inject ListMemory Memory
 
 @* The merge of two albums (visuel/fusion/fusion-de-deux-fiches.md), reached from the dialog of the list of the albums, which gives
    the album and the other one: each data the album keeps, of the one or the other, in the blocks of its entry form; each genre,
@@ -37,7 +38,7 @@ else
 {
     <EntryForm @ref="_form" FocusesFirstField="false" Breadcrumb="Breadcrumb" Title="@L["Title"]" Subject="@L["Subject", Citation.Of(FirstName), Citation.Of(SecondName)]"
                State="SaveBarState.Unchanged" StateText="@Merge.PendingText(Pending)" StateShortText="@Merge.PendingShortText(Pending)"
-               SaveDisabled="Pending > 0" Saving="_merging" SaveLabel="@L["Merge"]" CancelHref="@AppPaths.AdminAlbums" OnSave="OpenConfirmation"
+               SaveDisabled="Pending > 0" Saving="_merging" SaveLabel="@L["Merge"]" CancelHref="@ReturnHref" OnSave="OpenConfirmation"
                Problem="@MergeProblem">
         <BarOptions><MergeShowAll @bind-All="_all" /></BarOptions>
         <ChildContent>
@@ -55,7 +56,7 @@ else
                     </MergeData>
                 }
             </MergeView>
-            <MergeLinks Links="Preview.Links" FirstName="@FirstName" SecondName="@SecondName" Count="Count"
+            <MergeLinks Links="Preview.Links" FirstName="@FirstName" SecondName="@SecondName"
                         Withdrawn="@([.. Preview.WithdrawnPurchaseIntents.Select(side => L["Links.Withdrawn", Citation.Of(NameOf(side))].Value)])" />
         </ChildContent>
     </EntryForm>
@@ -64,7 +65,7 @@ else
     {
         <Dialog Id="merge-confirmation" Title="@L["Confirm.Title"]" Tone="DialogTone.Merge" OnClose="() => _confirming = false">
             <ChildContent>
-                <MergeConfirmation Kept="@KeptLabel" Links="Preview.Links" Linked="@((kept, linked) => L["Confirm.Linked", kept, linked].Value)"
+                <MergeConfirmation Kept="@KeptLabel" Links="Preview.Links"
                                    Removals="Removals" />
             </ChildContent>
             <Actions>
@@ -252,7 +253,7 @@ else
     private static string AuthorName(AuthorListItem author) => RecordSearch.AuthorName(author.LastName, author.FirstName, author.Pseudonym);
 
     // A sort key following the title, or that of the series without a title, is no value of its own: its result says it.
-    private string SortKeyText(AlbumMergeRecord album) => album.ManualSortKey ?? L["Data.SortKey.Auto"].Value;
+    private string SortKeyText(AlbumMergeRecord album) => album.ManualSortKey ?? Merge.AutoSortKey;
 
     // The type and the volumes an omnibus covers, together, of the same album (modele-metier/album.md).
     private string TypeText(AlbumMergeRecord album) => (album.Type, album.StartVolumeNumber, album.EndVolumeNumber) switch
@@ -273,8 +274,17 @@ else
     private static string UniverseText(UniverseInHierarchy universe) =>
         string.Join(" › ", universe.Ancestors.Select(a => a.Name).Append(universe.Universe.Name));
 
+    /// <summary>The list as the user left it in the visit, read by the prerendering, which alone has the request.</summary>
+    [PersistentState]
+    public string? ListHref { get; set; }
+
+    // Merged or cancelled, the merge leads back to the list with its criteria, as at the end of an edition (decision of the user,
+    // #717): the mechanism of the entry forms (choix-implementation/socle/frontend/fiches-de-saisie.md, fiche enregistrée).
+    private string ReturnHref => ListHref ?? AppPaths.AdminAlbums;
+
     protected override async Task OnInitializedAsync()
     {
+        ListHref ??= Memory.BackHref(AppPaths.AdminAlbums);
         if (Preview is null)
         {
             if (AlbumId is not { } first || OtherId is not { } second)
@@ -389,8 +399,6 @@ else
             record.ModifiedAt);
     }
 
-    private string Count(MergeLinkCount link) => L[$"Links.{link.Kind}.{(link.Total == 1 ? "One" : "Other")}", link.Total].Value;
-
     // What the merge will delete, set apart in the confirmation (fonctionnel/regles-metier/fusion-des-fiches.md): the intent on
     // the whole album it withdraws, then each element of a list discarded, by type in the order of the entity types, and by the
     // album that held it.
@@ -426,9 +434,9 @@ else
         _mergeProblem = null;
         try
         {
-            await Api.PostAsync<AlbumMergeRequest, MergeResult>("/admin/albums/merge", Request());
+            var merged = await Api.PostAsync<AlbumMergeRequest, MergeResult>("/admin/albums/merge", Request());
             await Recorder.RecordActionAsync(AudienceFunctions.AdminAlbumMerged);
-            Navigation.NavigateTo(AppPaths.AdminAlbums);
+            Navigation.NavigateTo(AdminListQuery.WithSaved(ReturnHref, merged.Id));
         }
         catch (ApiProblemException exception)
         {

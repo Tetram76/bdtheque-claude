@@ -9,6 +9,7 @@
 @inject ApiClient Api
 @inject AudienceRecorder Recorder
 @inject NavigationManager Navigation
+@inject ListMemory Memory
 
 @* The merge of two authors (visuel/fusion/fusion-de-deux-fiches.md), reached from the dialog of the list of the authors, which
    gives the author and the other one: each data the author keeps, of the one or the other, what the names chosen make of it,
@@ -30,7 +31,7 @@ else
 {
     <EntryForm @ref="_form" FocusesFirstField="false" Breadcrumb="Breadcrumb" Title="@L["Title"]" Subject="@L["Subject", Citation.Of(FirstName), Citation.Of(SecondName)]"
                State="SaveBarState.Unchanged" StateText="@Merge.PendingText(Pending)" StateShortText="@Merge.PendingShortText(Pending)"
-               SaveDisabled="Pending > 0" Saving="_merging" SaveLabel="@L["Merge"]" CancelHref="@AppPaths.AdminAuthors" OnSave="OpenConfirmation"
+               SaveDisabled="Pending > 0" Saving="_merging" SaveLabel="@L["Merge"]" CancelHref="@ReturnHref" OnSave="OpenConfirmation"
                Problem="@MergeProblem">
         <BarOptions><MergeShowAll @bind-All="_all" /></BarOptions>
         <ChildContent>
@@ -103,8 +104,17 @@ else
     // The name the author keeps, that the confirmation names it by, the identity being known once every name is chosen.
     private string KeptName => _identity?.DisplayName ?? FirstName;
 
+    /// <summary>The list as the user left it in the visit, read by the prerendering, which alone has the request.</summary>
+    [PersistentState]
+    public string? ListHref { get; set; }
+
+    // Merged or cancelled, the merge leads back to the list with its criteria, as at the end of an edition (decision of the user,
+    // #717): the mechanism of the entry forms (choix-implementation/socle/frontend/fiches-de-saisie.md, fiche enregistrée).
+    private string ReturnHref => ListHref ?? AppPaths.AdminAuthors;
+
     protected override async Task OnInitializedAsync()
     {
+        ListHref ??= Memory.BackHref(AppPaths.AdminAuthors);
         if (Preview is null)
         {
             if (AuthorId is not { } first || OtherId is not { } second)
@@ -219,12 +229,12 @@ else
         _mergeProblem = null;
         try
         {
-            await Api.PostAsync<AuthorMergeRequest, MergeResult>("/admin/authors/merge", new AuthorMergeRequest(
+            var merged = await Api.PostAsync<AuthorMergeRequest, MergeResult>("/admin/authors/merge", new AuthorMergeRequest(
                 new MergedRecord(Preview!.First.Id, Preview.First.Version), new MergedRecord(Preview.Second.Id, Preview.Second.Version),
                 Choices!.LastName!.Value, Choices.FirstName!.Value, Choices.Pseudonym!.Value, Choices.Nationality!.Value,
                 Choices.Biography!.Value));
             await Recorder.RecordActionAsync(AudienceFunctions.AdminAuthorMerged);
-            Navigation.NavigateTo(AppPaths.AdminAuthors);
+            Navigation.NavigateTo(AdminListQuery.WithSaved(ReturnHref, merged.Id));
         }
         catch (ApiProblemException exception)
         {

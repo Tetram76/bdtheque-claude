@@ -68,7 +68,10 @@ public sealed partial class AdminMergeTests(MergeApplication application) : Brow
         await Assertions.Expect(confirmation).ToContainTextAsync($"La recherche enregistrée des deux fiches désignera «\u00A0SF {_marker}\u00A0».");
         await confirmation.GetByRole(AriaRole.Button, new() { Name = "Fusionner définitivement" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminGenres));
+        // Back to the list with its criteria, placed on the genre that remains, which it signals, as at the end of an edition (decision
+        // of the user, #717).
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminGenres, second.Id, $"q={_marker}"));
+        await Assertions.Expect(page.Locator(".saved-mark")).ToHaveTextAsync("Enregistré");
         using var api = Application.CreateApiClient();
         Assert.Equal($"SF {_marker}", (await api.GetFromJsonAsync<GenreForm>($"/admin/genres/{second.Id}"))!.Label);
         Assert.Equal(System.Net.HttpStatusCode.NotFound, (await api.GetAsync($"/admin/genres/{first.Id}")).StatusCode);
@@ -120,7 +123,7 @@ public sealed partial class AdminMergeTests(MergeApplication application) : Brow
         await Assertions.Expect(confirmation).ToContainTextAsync($"Les deux fiches n'en feront plus qu'une : «\u00A0Gotlib {_marker}\u00A0».");
         await confirmation.GetByRole(AriaRole.Button, new() { Name = "Fusionner définitivement" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAuthors));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminAuthors, first.Id));
         using var api = Application.CreateApiClient();
         // Three data of the first author kept, two of the second: the first one remains.
         var kept = (await api.GetFromJsonAsync<AuthorForm>($"/admin/authors/{first.Id}"))!;
@@ -164,9 +167,10 @@ public sealed partial class AdminMergeTests(MergeApplication application) : Brow
         var confirmation = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Fusionner les deux éditeurs ?" });
         await Assertions.Expect(confirmation).ToContainTextAsync($"Les deux fiches n'en feront plus qu'une : «\u00A0Dupuis {_marker}\u00A0».");
         await Assertions.Expect(confirmation).ToContainTextAsync($"«\u00A0Dupuis {_marker}\u00A0» réunira les 3 collections des deux fiches.");
+        await Assertions.Expect(confirmation).ToContainTextAsync("Les collections homonymes n'en feront plus qu'une chacune : «\u00A0Aire Libre\u00A0» et «\u00A0Expresso\u00A0».");
         await confirmation.GetByRole(AriaRole.Button, new() { Name = "Fusionner définitivement" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminPublishers));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminPublishers, first.Id, $"q={_marker}"));
         using var api = Application.CreateApiClient();
         // The name and the website of the first publisher: it remains, with the collections of both, the homonyms once.
         var kept = (await api.GetFromJsonAsync<PublisherForm>($"/admin/publishers/{first.Id}"))!;
@@ -200,10 +204,10 @@ public sealed partial class AdminMergeTests(MergeApplication application) : Brow
 
         var confirmation = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Fusionner les deux séries ?" });
         await Assertions.Expect(confirmation).ToContainTextAsync($"Les deux fiches n'en feront plus qu'une : «\u00A0Spirou et Fantasio {_marker}\u00A0».");
-        await Assertions.Expect(confirmation).ToContainTextAsync($"«\u00A0Spirou et Fantasio {_marker}\u00A0» regroupera les 2 albums des deux fiches.");
+        await Assertions.Expect(confirmation).ToContainTextAsync($"«\u00A0Spirou et Fantasio {_marker}\u00A0» réunira les 2 albums des deux fiches.");
         await confirmation.GetByRole(AriaRole.Button, new() { Name = "Fusionner définitivement" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminSeries));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminSeries, first.Id, $"q={_marker}"));
         using var api = Application.CreateApiClient();
         // As many data of each series kept, the first one remains.
         var kept = (await api.GetFromJsonAsync<SeriesDetail>($"/catalog/series/{first.Id}"))!;
@@ -274,7 +278,7 @@ public sealed partial class AdminMergeTests(MergeApplication application) : Brow
             [$"l'intention d'acquisition de l'album «\u00A0Le lotus bleu {_marker}\u00A0» : l'album aura des éditions"]);
         await confirmation.GetByRole(AriaRole.Button, new() { Name = "Fusionner définitivement" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbums));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminAlbums, first.Id, $"q={_marker}"));
         // As many data of each album kept, the first one remains, with its edition and without the intent.
         var kept = (await api.GetFromJsonAsync<AlbumDetail>($"/catalog/albums/{first.Id}"))!;
         Assert.Equal(($"Le lotus bleu {_marker}", 1, null), (kept.Album.Title, kept.Editions.Count, kept.PurchaseIntent));
@@ -314,7 +318,7 @@ public sealed partial class AdminMergeTests(MergeApplication application) : Brow
         await Assertions.Expect(confirmation.Locator(".merge-impact .label-isbn").First).ToHaveCSSAsync("white-space", "nowrap");
         await confirmation.GetByRole(AriaRole.Button, new() { Name = "Fusionner définitivement" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminEditions));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminEditions, first.Id, $"q={firstIsbn}"));
         // As many data of each edition kept, the first one remains, with the ISBN of the other and its own acquisition.
         var kept = (await api.GetFromJsonAsync<EditionForm>($"/admin/albums/{album.Id}/editions/{first.Id}"))!;
         Assert.Equal((secondIsbn, AcquisitionMode.Purchase), (kept.Content.Isbn, kept.Content.AcquisitionMode));

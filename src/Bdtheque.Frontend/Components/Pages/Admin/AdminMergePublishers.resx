@@ -18,9 +18,6 @@
   <data name="Breadcrumb" xml:space="preserve">
     <value>Fusion</value>
   </data>
-  <data name="Confirm.Gathers" xml:space="preserve">
-    <value>{0} réunira {1}.</value>
-  </data>
   <data name="Confirm.Title" xml:space="preserve">
     <value>Fusionner les deux éditeurs ?</value>
   </data>
@@ -29,30 +26,6 @@
   </data>
   <data name="Homonyms.Title" xml:space="preserve">
     <value>Collections homonymes</value>
-  </data>
-  <data name="Links.Edition.One" xml:space="preserve">
-    <value>1 édition</value>
-  </data>
-  <data name="Links.Edition.Other" xml:space="preserve">
-    <value>{0} éditions</value>
-  </data>
-  <data name="Links.PublisherCollection.One" xml:space="preserve">
-    <value>1 collection</value>
-  </data>
-  <data name="Links.PublisherCollection.Other" xml:space="preserve">
-    <value>{0} collections</value>
-  </data>
-  <data name="Links.PurchaseIntent.One" xml:space="preserve">
-    <value>1 intention</value>
-  </data>
-  <data name="Links.PurchaseIntent.Other" xml:space="preserve">
-    <value>{0} intentions</value>
-  </data>
-  <data name="Links.Series.One" xml:space="preserve">
-    <value>1 série</value>
-  </data>
-  <data name="Links.Series.Other" xml:space="preserve">
-    <value>{0} séries</value>
   </data>
   <data name="Merge" xml:space="preserve">
     <value>Fusionner…</value>

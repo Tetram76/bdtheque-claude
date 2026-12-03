@@ -191,7 +191,7 @@ public sealed class AdminMergeEditionsTests : BunitContext, IDisposable
         Assert.Equal(
             [new MergeElement(FirstCover, MergeSide.First), new MergeElement(SecondCover, MergeSide.First), new MergeElement(SecondPlate, MergeSide.Second)],
             request.Visuals);
-        Assert.EndsWith(AppPaths.AdminEditions, Services.GetRequiredService<NavigationManager>().Uri);
+        Assert.EndsWith($"{AppPaths.AdminEditions}?saved={First}", Services.GetRequiredService<NavigationManager>().Uri);
         Assert.Contains("admin.edition-merge.merged", _audience.Functions);
     }
 
@@ -232,6 +232,19 @@ public sealed class AdminMergeEditionsTests : BunitContext, IDisposable
 
         Assert.Contains("L'une des deux éditions a été modifiée depuis l'ouverture de la fusion.", page.Markup);
         Assert.Contains(page.FindAll("button"), button => button.TextContent.Trim() == "Recharger la fiche");
+    }
+
+    // Cancelled, the merge leads back to the list with its criteria, as the user left it in the visit, as at the end of an
+    // edition (decision of the user, #717).
+    [Fact]
+    public void Cancel_LeadsBackToTheListAsLeftInTheVisit()
+    {
+        _request.Context.Request.Headers.Cookie =
+            $"{_request.Context.Request.Headers.Cookie}; Bdtheque.List.admin.editions={Uri.EscapeDataString($"2026-11-03|{AppPaths.AdminEditions}?q=lotus&page=2")}";
+
+        var page = Open();
+
+        Assert.Equal($"{AppPaths.AdminEditions}?q=lotus&page=2", page.Find(".save-bar a").GetAttribute("href"));
     }
 
     private IRenderedComponent<AdminMergeEditions> Open()

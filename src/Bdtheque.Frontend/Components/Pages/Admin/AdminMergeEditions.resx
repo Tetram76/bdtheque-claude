@@ -117,20 +117,11 @@
   <data name="Head.Targeted" xml:space="preserve">
     <value>intention d'acquisition</value>
   </data>
-  <data name="Links.PurchaseIntent.One" xml:space="preserve">
-    <value>1 intention d'acquisition</value>
-  </data>
-  <data name="Links.PurchaseIntent.Other" xml:space="preserve">
-    <value>{0} intentions d'acquisition</value>
-  </data>
   <data name="Links.Withdrawn" xml:space="preserve">
     <value>L'intention d'acquisition de l'édition {0} sera retirée : l'édition sera possédée.</value>
   </data>
   <data name="Confirm.Title" xml:space="preserve">
     <value>Fusionner les deux éditions ?</value>
-  </data>
-  <data name="Confirm.Linked" xml:space="preserve">
-    <value>{0} aura {1}.</value>
   </data>
   <data name="Confirm.Withdrawn" xml:space="preserve">
     <value>l'intention d'acquisition de l'édition {0} : l'édition sera possédée</value>
