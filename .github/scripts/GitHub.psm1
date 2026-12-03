@@ -47,6 +47,27 @@ function Invoke-Gh { Invoke-GhAttempts $script:Attempts $args }
 
 function Invoke-GhOnce { Invoke-GhAttempts 1 $args }
 
+# The labels of a tracking issue, created or updated in place.
+function Initialize-HarnessLabels([string] $Label, [string] $Color, [string] $Description) {
+    Invoke-Gh label create $Label --color $Color --description $Description --force | Out-Null
+    # Borne by the tracking issue of every harness, and by them only, whereas the label of a harness also groups its
+    # chantiers: the tracking issue is the one with both.
+    Invoke-Gh label create harness --color 5319E7 --description 'Tracking issue of a harness, never any other ticket' --force | Out-Null
+    # Borne by every ticket created on an agent's own initiative, a tracking issue included.
+    Invoke-Gh label create agent --color BFD4F2 --description "Ticket created on an agent's own initiative, not on a request of the user" --force | Out-Null
+}
+
+# The entries a tracking issue lists, between its markers, without the fence of their block.
+function Get-ListedEntries([string] $Body) {
+    $inside = $false
+    $entries = foreach ($line in $Body -split '\r?\n' | ForEach-Object Trim) {
+        if ($line -eq '<!-- list -->') { $inside = $true }
+        elseif ($line -eq '<!-- end -->') { $inside = $false }
+        elseif ($inside -and $line -and -not $line.StartsWith('```')) { $line }
+    }
+    , @($entries)
+}
+
 function Update-HarnessIssue {
     <#
     .SYNOPSIS
@@ -68,24 +89,10 @@ function Update-HarnessIssue {
         [string[]] $Entries = @()
     )
 
-    Invoke-Gh label create $Label --color $Color --description $LabelDescription --force | Out-Null
-    # Borne by the tracking issue of every harness, and by them only, whereas the label of a harness also groups its
-    # chantiers: the tracking issue is the one with both.
-    Invoke-Gh label create harness --color 5319E7 --description 'Tracking issue of a harness, never any other ticket' --force | Out-Null
-    # Borne by every ticket created on an agent's own initiative, a tracking issue included.
-    Invoke-Gh label create agent --color BFD4F2 --description "Ticket created on an agent's own initiative, not on a request of the user" --force | Out-Null
+    Initialize-HarnessLabels $Label $Color $LabelDescription
 
     $issues = @(Invoke-Gh issue list --label $Label --label harness --state all --limit 1 --json 'number,body,state' | ConvertFrom-Json)
-    $new = @()
-    if ($issues) {
-        $inside = $false
-        $known = foreach ($line in $issues[0].body -split '\r?\n') {
-            if ($line.Trim() -eq '<!-- list -->') { $inside = $true; continue }
-            if ($line.Trim() -eq '<!-- end -->') { $inside = $false; continue }
-            if ($inside -and $line.Trim() -and -not $line.Trim().StartsWith('```')) { $line.Trim() }
-        }
-        $new = @($Entries | Where-Object { $_ -cnotin @($known) })
-    }
+    $new = if ($issues) { @($Entries | Where-Object { $_ -cnotin (Get-ListedEntries $issues[0].body) }) } else { @() }
 
     $body = Join-Path ([IO.Path]::GetTempPath()) "$Label-$([guid]::NewGuid().ToString('N')).md"
     @(
