@@ -61,10 +61,10 @@
     <value>les {0} éditions</value>
   </data>
   <data name="Linked.One.PurchaseIntent" xml:space="preserve">
-    <value>l&apos;intention</value>
+    <value>l&apos;intention d&apos;acquisition</value>
   </data>
   <data name="Linked.Other.PurchaseIntent" xml:space="preserve">
-    <value>les {0} intentions</value>
+    <value>les {0} intentions d'acquisition</value>
   </data>
   <data name="Linked.One.Universe" xml:space="preserve">
     <value>le sous-univers</value>
@@ -149,5 +149,23 @@
   </data>
   <data name="Designating.Other" xml:space="preserve">
     <value>Les {0} recherches enregistrées des deux fiches désigneront {1}.</value>
+  </data>
+  <data name="Passed.One.PurchaseIntent" xml:space="preserve">
+    <value>1 intention d'acquisition</value>
+  </data>
+  <data name="Passed.Other.PurchaseIntent" xml:space="preserve">
+    <value>{0} intentions d'acquisition</value>
+  </data>
+  <data name="Gathers" xml:space="preserve">
+    <value>{0} réunira {1}.</value>
+  </data>
+  <data name="Homonyms.PublisherCollection" xml:space="preserve">
+    <value>Les collections homonymes n'en feront plus qu'une chacune : {0}.</value>
+  </data>
+  <data name="Homonyms.Universe" xml:space="preserve">
+    <value>Les sous-univers homonymes n'en feront plus qu'un chacun : {0}.</value>
+  </data>
+  <data name="AutoSortKey" xml:space="preserve">
+    <value>Auto, calculée à partir du titre</value>
   </data>
 </root>

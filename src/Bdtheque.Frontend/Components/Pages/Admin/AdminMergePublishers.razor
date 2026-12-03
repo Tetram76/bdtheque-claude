@@ -9,6 +9,7 @@
 @inject ApiClient Api
 @inject AudienceRecorder Recorder
 @inject NavigationManager Navigation
+@inject ListMemory Memory
 
 @* The merge of two publishers (visuel/fusion/fusion-de-deux-fiches.md), reached from the dialog of the list of the publishers,
    which gives the publisher and the other one: each data the publisher keeps, of the one or the other, the name of each pair of
@@ -30,7 +31,7 @@ else
 {
     <EntryForm @ref="_form" FocusesFirstField="false" Breadcrumb="Breadcrumb" Title="@L["Title"]" Subject="@L["Subject", Citation.Of(Preview.First.Name), Citation.Of(Preview.Second.Name)]"
                State="SaveBarState.Unchanged" StateText="@Merge.PendingText(Pending)" StateShortText="@Merge.PendingShortText(Pending)"
-               SaveDisabled="Pending > 0" Saving="_merging" SaveLabel="@L["Merge"]" CancelHref="@AppPaths.AdminPublishers" OnSave="OpenConfirmation"
+               SaveDisabled="Pending > 0" Saving="_merging" SaveLabel="@L["Merge"]" CancelHref="@ReturnHref" OnSave="OpenConfirmation"
                Problem="@MergeProblem">
         <BarOptions><MergeShowAll @bind-All="_all" /></BarOptions>
         <ChildContent>
@@ -54,7 +55,7 @@ else
                     </MergeData>
                 }
             </MergeView>
-            <MergeLinks Links="Preview.Links" FirstName="@Preview.First.Name" SecondName="@Preview.Second.Name" Count="Count" />
+            <MergeLinks Links="Preview.Links" FirstName="@Preview.First.Name" SecondName="@Preview.Second.Name" />
         </ChildContent>
     </EntryForm>
 
@@ -62,7 +63,7 @@ else
     {
         <Dialog Id="merge-confirmation" Title="@L["Confirm.Title"]" Tone="DialogTone.Merge" OnClose="() => _confirming = false">
             <ChildContent>
-                <MergeConfirmation Kept="@KeptName" Links="Preview.Links" Linked="@((kept, linked) => L["Confirm.Gathers", kept, linked].Value)" />
+                <MergeConfirmation Kept="@KeptName" Links="Preview.Links" Lines="ConfirmedHomonyms" />
             </ChildContent>
             <Actions>
                 <Button Variant="ButtonVariant.Delete" Label="@Merge.ConfirmLabel" OnClick="MergeAsync" Disabled="_merging" />
@@ -107,8 +108,17 @@ else
     // The name the publisher keeps, that the confirmation names it by.
     private string KeptName => Choices!.Name == MergeSide.Second ? Preview!.Second.Name : Preview!.First.Name;
 
+    /// <summary>The list as the user left it in the visit, read by the prerendering, which alone has the request.</summary>
+    [PersistentState]
+    public string? ListHref { get; set; }
+
+    // Merged or cancelled, the merge leads back to the list with its criteria, as at the end of an edition (decision of the user,
+    // #717): the mechanism of the entry forms (choix-implementation/socle/frontend/fiches-de-saisie.md, fiche enregistrée).
+    private string ReturnHref => ListHref ?? AppPaths.AdminPublishers;
+
     protected override async Task OnInitializedAsync()
     {
+        ListHref ??= Memory.BackHref(AppPaths.AdminPublishers);
         if (Preview is not null)
             return;
         if (PublisherId is not { } first || OtherId is not { } second)
@@ -146,9 +156,12 @@ else
     };
 
     // What is linked to the publisher, as its list says it (« 3 séries · 2 collections · 688 éditions · 3 intentions »).
-    private MergeRecordHead Head(PublisherMergeRecord record, MergeSide side) => Merge.Head(record.Name, MergeTexts.Of(Preview!.Links, side), record.ModifiedAt);
+    // The homonymous collections the merge makes one each, which the confirmation says after what passes to the publisher, as the
+    // merge of two universes says its homonymous sub-universes (decision of the user, #718).
+    private IReadOnlyList<string> ConfirmedHomonyms =>
+        Merge.Homonyms(EntityKind.PublisherCollection, [.. Preview!.Homonyms.Select(h => h.FirstName)]) is { } homonyms ? [homonyms] : [];
 
-    private string Count(MergeLinkCount link) => L[$"Links.{link.Kind}.{(link.Total == 1 ? "One" : "Other")}", link.Total].Value;
+    private MergeRecordHead Head(PublisherMergeRecord record, MergeSide side) => Merge.Head(record.Name, MergeTexts.Of(Preview!.Links, side), record.ModifiedAt);
 
     private void OpenConfirmation()
     {
@@ -164,12 +177,12 @@ else
         _mergeProblem = null;
         try
         {
-            await Api.PostAsync<PublisherMergeRequest, MergeResult>("/admin/publishers/merge", new PublisherMergeRequest(
+            var merged = await Api.PostAsync<PublisherMergeRequest, MergeResult>("/admin/publishers/merge", new PublisherMergeRequest(
                 new MergedRecord(Preview!.First.Id, Preview.First.Version), new MergedRecord(Preview.Second.Id, Preview.Second.Version),
                 Choices!.Name!.Value, Choices.Website!.Value,
                 [.. Preview.Homonyms.Zip(Choices.Collections, (h, c) => new PublisherCollectionMerge(h.First, h.Second, c.Name!.Value))]));
             await Recorder.RecordActionAsync(AudienceFunctions.AdminPublisherMerged);
-            Navigation.NavigateTo(AppPaths.AdminPublishers);
+            Navigation.NavigateTo(AdminListQuery.WithSaved(ReturnHref, merged.Id));
         }
         catch (ApiProblemException exception)
         {

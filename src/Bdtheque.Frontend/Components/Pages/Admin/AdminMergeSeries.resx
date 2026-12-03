@@ -36,9 +36,6 @@
   <data name="Data.SortKey" xml:space="preserve">
     <value>Clé de tri</value>
   </data>
-  <data name="Data.SortKey.Auto" xml:space="preserve">
-    <value>Auto, calculée à partir du titre</value>
-  </data>
   <data name="Data.Status" xml:space="preserve">
     <value>Statut</value>
   </data>
@@ -108,17 +105,8 @@
   <data name="Result.Failed" xml:space="preserve">
     <value>La clé de tri n&apos;a pas pu être calculée.</value>
   </data>
-  <data name="Links.Album.One" xml:space="preserve">
-    <value>1 album</value>
-  </data>
-  <data name="Links.Album.Other" xml:space="preserve">
-    <value>{0} albums</value>
-  </data>
   <data name="Confirm.Title" xml:space="preserve">
     <value>Fusionner les deux séries ?</value>
-  </data>
-  <data name="Confirm.Albums" xml:space="preserve">
-    <value>{0} regroupera {1}.</value>
   </data>
   <data name="Problem.Conflict" xml:space="preserve">
     <value>L&apos;une des deux séries a été modifiée depuis l&apos;ouverture de la fusion. Rechargez-la pour choisir de nouveau.</value>

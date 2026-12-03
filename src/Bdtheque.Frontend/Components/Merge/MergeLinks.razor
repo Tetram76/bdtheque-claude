@@ -49,14 +49,15 @@
     public IReadOnlyList<string> Withdrawn { get; set; } = [];
 
     /// <summary>
-    /// The total of a type of records the page links, as the page says it (« Crédité sur 26 albums », « 55 albums »); the saved
-    /// searches are named by every merge the same.
+    /// The total of a type of records the page links, when the page says it its own way (« Crédité sur 26 albums »); by default,
+    /// as every merge says it (« 55 albums », « 3 intentions d'acquisition », decision of the user, #718). The saved searches are
+    /// named by every merge the same.
     /// </summary>
-    [Parameter, EditorRequired]
-    public Func<MergeLinkCount, string> Count { get; set; } = null!;
+    [Parameter]
+    public Func<MergeLinkCount, string>? Count { get; set; }
 
     private string CountOf(MergeLinkCount link) =>
-        link.Kind == Bdtheque.Contracts.Enums.EntityKind.SavedSearch ? new MergeTexts(MergeLocalizer, Citation).Count(link.Kind, link.Total) : Count(link);
+        Count is null || link.Kind == Bdtheque.Contracts.Enums.EntityKind.SavedSearch ? new MergeTexts(MergeLocalizer, Citation).Passed(link.Kind, link.Total) : Count(link);
 
     // « les 24 de « Gotlib » et celle de « Marcel Gotlib », dont 1 commune aux deux fiches »: a record with nothing of the type is
     // not named, one record is « celui » or « celle », as the type is said; each name cited

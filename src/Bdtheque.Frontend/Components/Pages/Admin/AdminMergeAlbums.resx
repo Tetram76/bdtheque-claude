@@ -39,9 +39,6 @@
   <data name="Data.SortKey" xml:space="preserve">
     <value>Clé de tri</value>
   </data>
-  <data name="Data.SortKey.Auto" xml:space="preserve">
-    <value>Auto</value>
-  </data>
   <data name="Data.Volume" xml:space="preserve">
     <value>Tome</value>
   </data>
@@ -93,26 +90,11 @@
   <data name="Result.Failed" xml:space="preserve">
     <value>La clé de tri n&apos;a pas pu être calculée.</value>
   </data>
-  <data name="Links.Edition.One" xml:space="preserve">
-    <value>1 édition</value>
-  </data>
-  <data name="Links.Edition.Other" xml:space="preserve">
-    <value>{0} éditions</value>
-  </data>
-  <data name="Links.PurchaseIntent.One" xml:space="preserve">
-    <value>1 intention d&apos;acquisition</value>
-  </data>
-  <data name="Links.PurchaseIntent.Other" xml:space="preserve">
-    <value>{0} intentions d&apos;acquisition</value>
-  </data>
   <data name="Links.Withdrawn" xml:space="preserve">
     <value>L&apos;intention d&apos;acquisition de l&apos;album {0} sera retirée : l&apos;album aura des éditions.</value>
   </data>
   <data name="Confirm.Title" xml:space="preserve">
     <value>Fusionner les deux albums ?</value>
-  </data>
-  <data name="Confirm.Linked" xml:space="preserve">
-    <value>{0} aura {1}.</value>
   </data>
   <data name="Confirm.Withdrawn" xml:space="preserve">
     <value>l&apos;intention d&apos;acquisition de l&apos;album {0} : l&apos;album aura des éditions</value>

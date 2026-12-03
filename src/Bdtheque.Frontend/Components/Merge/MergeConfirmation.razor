@@ -12,7 +12,7 @@
     <li><LabelText Text="@Texts.OneRecord(Kept)" /></li>
     @if (Texts.Linked(Links) is { } linked)
     {
-        <li><LabelText Text="@Linked(Citation.Of(Kept), linked)" /></li>
+        <li><LabelText Text="@LinkedText(linked)" /></li>
     }
     @if (Texts.Designating(Links, Kept) is { } designating)
     {
@@ -35,11 +35,12 @@
     public IReadOnlyList<MergeLinkCount> Links { get; set; } = [];
 
     /// <summary>
-    /// What the page says the record will be linked to, from its name, cited, and the records (« « Gotlib » sera crédité sur
-    /// les 2 séries et les 26 albums des deux fiches. »).
+    /// What the page says the record will be linked to, from its name, cited, and the records, when its relation is its own
+    /// (« « Gotlib » sera crédité sur les 2 séries et les 26 albums des deux fiches. »); by default, the record holds them, and
+    /// « réunira » them (<see cref="MergeTexts.Gathers"/>).
     /// </summary>
-    [Parameter, EditorRequired]
-    public Func<string, string, string> Linked { get; set; } = null!;
+    [Parameter]
+    public Func<string, string, string>? Linked { get; set; }
 
     /// <summary>What else the page says the merge will do (the homonymous sub-universes merged with two universes).</summary>
     [Parameter]
@@ -50,4 +51,6 @@
     public IReadOnlyList<string> Removals { get; set; } = [];
 
     private MergeTexts Texts => new(MergeLocalizer, Citation);
+
+    private string LinkedText(string linked) => (Linked ?? Texts.Gathers)(Citation.Of(Kept), linked);
 }

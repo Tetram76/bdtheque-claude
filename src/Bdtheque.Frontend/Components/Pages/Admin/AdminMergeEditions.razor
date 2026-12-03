@@ -16,6 +16,7 @@
 @inject ApiClient Api
 @inject AudienceRecorder Recorder
 @inject NavigationManager Navigation
+@inject ListMemory Memory
 
 @* The merge of two editions (visuel/fusion/fusion-de-deux-fiches.md), reached from the dialog of the list of the editions, which
    gives the edition and the other one: the album the edition belongs to, and each data it keeps, of the one or the other, in the
@@ -40,7 +41,7 @@ else
 {
     <EntryForm @ref="_form" FocusesFirstField="false" Breadcrumb="Breadcrumb" Title="@L["Title"]" Subject="@L["Subject", Citation.Of(FirstName), Citation.Of(SecondName)]"
                State="SaveBarState.Unchanged" StateText="@Merge.PendingText(Pending)" StateShortText="@Merge.PendingShortText(Pending)"
-               SaveDisabled="Pending > 0" Saving="_merging" SaveLabel="@L["Merge"]" CancelHref="@AppPaths.AdminEditions" OnSave="OpenConfirmation"
+               SaveDisabled="Pending > 0" Saving="_merging" SaveLabel="@L["Merge"]" CancelHref="@ReturnHref" OnSave="OpenConfirmation"
                Problem="@MergeProblem">
         <BarOptions><MergeShowAll @bind-All="_all" /></BarOptions>
         <ChildContent>
@@ -59,7 +60,7 @@ else
                     </MergeData>
                 }
             </MergeView>
-            <MergeLinks Links="Outcome.Links" FirstName="@FirstName" SecondName="@SecondName" Count="Count"
+            <MergeLinks Links="Outcome.Links" FirstName="@FirstName" SecondName="@SecondName"
                         Withdrawn="@([.. Withdrawn.Select(side => L["Links.Withdrawn", Citation.Of(NameOf(side))].Value)])" />
         </ChildContent>
     </EntryForm>
@@ -68,7 +69,7 @@ else
     {
         <Dialog Id="merge-confirmation" Title="@L["Confirm.Title"]" Tone="DialogTone.Merge" OnClose="() => _confirming = false">
             <ChildContent>
-                <MergeConfirmation Kept="@KeptLabel" Links="Outcome.Links" Linked="@((kept, linked) => L["Confirm.Linked", kept, linked].Value)"
+                <MergeConfirmation Kept="@KeptLabel" Links="Outcome.Links"
                                    Removals="Removals" />
             </ChildContent>
             <Actions>
@@ -252,7 +253,7 @@ else
 
     // The publisher and its collection, together, of the same edition (modele-metier/relations-et-cardinalites.md).
     private static string PublisherText(EditionMergeRecord edition) =>
-        edition.PublisherCollection is { } collection ? $"{edition.Publisher.Name} ({collection.Name})" : edition.Publisher.Name;
+        RecordLabels.PublisherWithCollection(edition.Publisher.Name, edition.PublisherCollection?.Name);
 
     private string? IsbnText(EditionMergeRecord edition) => edition.Isbn is { } isbn ? Isbns.Format(isbn) : null;
 
@@ -277,8 +278,17 @@ else
 
     private string YesNo(bool value) => value ? L["Data.Yes"].Value : L["Data.No"].Value;
 
+    /// <summary>The list as the user left it in the visit, read by the prerendering, which alone has the request.</summary>
+    [PersistentState]
+    public string? ListHref { get; set; }
+
+    // Merged or cancelled, the merge leads back to the list with its criteria, as at the end of an edition (decision of the user,
+    // #717): the mechanism of the entry forms (choix-implementation/socle/frontend/fiches-de-saisie.md, fiche enregistrée).
+    private string ReturnHref => ListHref ?? AppPaths.AdminEditions;
+
     protected override async Task OnInitializedAsync()
     {
+        ListHref ??= Memory.BackHref(AppPaths.AdminEditions);
         if (Preview is not null)
             return;
         if (EditionId is not { } first || OtherId is not { } second)
@@ -326,8 +336,6 @@ else
     // An edition targeted by an intent says it is the intent.
     private MergeRecordHead Head(EditionMergeRecord record) => new(LabelOf(record), record.IsTargeted ? L["Head.Targeted"].Value : null, record.ModifiedAt);
 
-    private string Count(MergeLinkCount link) => L[$"Links.{link.Kind}.{(link.Total == 1 ? "One" : "Other")}", link.Total].Value;
-
     // What the merge will delete, set apart in the confirmation (fonctionnel/regles-metier/fusion-des-fiches.md): the intents it
     // withdraws, the edition being owned, then each visual discarded, by the edition that held it.
     private IReadOnlyList<string> Removals
@@ -360,9 +368,9 @@ else
         _mergeProblem = null;
         try
         {
-            await Api.PostAsync<EditionMergeRequest, MergeResult>("/admin/editions/merge", Request());
+            var merged = await Api.PostAsync<EditionMergeRequest, MergeResult>("/admin/editions/merge", Request());
             await Recorder.RecordActionAsync(AudienceFunctions.AdminEditionMerged);
-            Navigation.NavigateTo(AppPaths.AdminEditions);
+            Navigation.NavigateTo(AdminListQuery.WithSaved(ReturnHref, merged.Id));
         }
         catch (ApiProblemException exception)
         {

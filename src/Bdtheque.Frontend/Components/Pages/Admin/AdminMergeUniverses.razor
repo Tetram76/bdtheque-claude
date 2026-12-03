@@ -10,6 +10,7 @@
 @inject ApiClient Api
 @inject AudienceRecorder Recorder
 @inject NavigationManager Navigation
+@inject ListMemory Memory
 
 @* The merge of two universes (visuel/fusion/fusion-de-deux-fiches.md), reached from the dialog of the list of the universes,
    which gives the universe and the other one: each data the universe keeps, of the one or the other, its parent among them
@@ -31,7 +32,7 @@ else
 {
     <EntryForm @ref="_form" FocusesFirstField="false" Breadcrumb="Breadcrumb" Title="@L["Title"]" Subject="@L["Subject", Citation.Of(Preview.First.Name), Citation.Of(Preview.Second.Name)]"
                State="SaveBarState.Unchanged" StateText="@Merge.PendingText(Pending)" StateShortText="@Merge.PendingShortText(Pending)"
-               SaveDisabled="Pending > 0" Saving="_merging" SaveLabel="@L["Merge"]" CancelHref="@AppPaths.AdminUniverses" OnSave="OpenConfirmation"
+               SaveDisabled="Pending > 0" Saving="_merging" SaveLabel="@L["Merge"]" CancelHref="@ReturnHref" OnSave="OpenConfirmation"
                Problem="@MergeProblem">
         <BarOptions><MergeShowAll @bind-All="_all" /></BarOptions>
         <ChildContent>
@@ -72,7 +73,7 @@ else
                     </Block>
                 }
             </MergeView>
-            <MergeLinks Links="Preview.Links" FirstName="@Preview.First.Name" SecondName="@Preview.Second.Name" Count="Count" />
+            <MergeLinks Links="Preview.Links" FirstName="@Preview.First.Name" SecondName="@Preview.Second.Name" />
         </ChildContent>
     </EntryForm>
 
@@ -80,7 +81,7 @@ else
     {
         <Dialog Id="merge-confirmation" Title="@L["Confirm.Title"]" Tone="DialogTone.Merge" OnClose="() => _confirming = false">
             <ChildContent>
-                <MergeConfirmation Kept="@KeptName" Links="Preview.Links" Linked="@((kept, linked) => L["Confirm.Gathers", kept, linked].Value)"
+                <MergeConfirmation Kept="@KeptName" Links="Preview.Links"
                                    Lines="ConfirmedPairs" />
             </ChildContent>
             <Actions>
@@ -135,8 +136,17 @@ else
     // The name the universe keeps, that the confirmation names it by.
     private string KeptName => Choices!.Name == MergeSide.Second ? Preview!.Second.Name : Preview!.First.Name;
 
+    /// <summary>The list as the user left it in the visit, read by the prerendering, which alone has the request.</summary>
+    [PersistentState]
+    public string? ListHref { get; set; }
+
+    // Merged or cancelled, the merge leads back to the list with its criteria, as at the end of an edition (decision of the user,
+    // #717): the mechanism of the entry forms (choix-implementation/socle/frontend/fiches-de-saisie.md, fiche enregistrée).
+    private string ReturnHref => ListHref ?? AppPaths.AdminUniverses;
+
     protected override async Task OnInitializedAsync()
     {
+        ListHref ??= Memory.BackHref(AppPaths.AdminUniverses);
         if (Preview is not null)
             return;
         if (UniverseId is not { } first || OtherId is not { } second)
@@ -208,11 +218,8 @@ else
     private MergeRecordHead Head(UniverseMergeRecord record, MergeSide side) => Merge.Head(record.Name, MergeTexts.Of(Preview!.Links, side), record.ModifiedAt);
 
     // The homonymous sub-universes the merge makes one each, which the confirmation says after what passes to the universe.
-    private IReadOnlyList<string> ConfirmedPairs => Preview!.Pairs.Count == 0
-        ? []
-        : [L["Confirm.Pairs", Merge.Enumerate([.. Preview.Pairs.Select(p => Citation.Of(PairPath(p)))])].Value];
-
-    private string Count(MergeLinkCount link) => L[$"Links.{link.Kind}.{(link.Total == 1 ? "One" : "Other")}", link.Total].Value;
+    private IReadOnlyList<string> ConfirmedPairs =>
+        Merge.Homonyms(EntityKind.Universe, [.. Preview!.Pairs.Select(PairPath)]) is { } pairs ? [pairs] : [];
 
     private void OpenConfirmation()
     {
@@ -228,14 +235,14 @@ else
         _mergeProblem = null;
         try
         {
-            await Api.PostAsync<UniverseMergeRequest, MergeResult>("/admin/universes/merge", new UniverseMergeRequest(
+            var merged = await Api.PostAsync<UniverseMergeRequest, MergeResult>("/admin/universes/merge", new UniverseMergeRequest(
                 new MergedRecord(Preview!.First.Id, Preview.First.Version), new MergedRecord(Preview.Second.Id, Preview.Second.Version),
                 Choices!.Name!.Value, Choices.Description!.Value, Choices.Parent!.Value,
                 [.. Preview.Pairs.Zip(Choices.Pairs, (pair, choice) => new UniverseMergePairChoice(
                     new MergedRecord(pair.First.Id, pair.First.Version), new MergedRecord(pair.Second.Id, pair.Second.Version),
                     choice.Name!.Value, choice.Description!.Value))]));
             await Recorder.RecordActionAsync(AudienceFunctions.AdminUniverseMerged);
-            Navigation.NavigateTo(AppPaths.AdminUniverses);
+            Navigation.NavigateTo(AdminListQuery.WithSaved(ReturnHref, merged.Id));
         }
         catch (ApiProblemException exception)
         {

@@ -18,35 +18,11 @@
   <data name="Breadcrumb" xml:space="preserve">
     <value>Fusion</value>
   </data>
-  <data name="Confirm.Gathers" xml:space="preserve">
-    <value>{0} rassemblera {1}.</value>
-  </data>
-  <data name="Confirm.Pairs" xml:space="preserve">
-    <value>Les sous-univers homonymes n&apos;en feront plus qu&apos;un chacun : {0}.</value>
-  </data>
   <data name="Confirm.Title" xml:space="preserve">
     <value>Fusionner les deux univers ?</value>
   </data>
   <data name="Description" xml:space="preserve">
     <value>Description</value>
-  </data>
-  <data name="Links.Album.One" xml:space="preserve">
-    <value>1 album</value>
-  </data>
-  <data name="Links.Album.Other" xml:space="preserve">
-    <value>{0} albums</value>
-  </data>
-  <data name="Links.Series.One" xml:space="preserve">
-    <value>1 série</value>
-  </data>
-  <data name="Links.Series.Other" xml:space="preserve">
-    <value>{0} séries</value>
-  </data>
-  <data name="Links.Universe.One" xml:space="preserve">
-    <value>1 sous-univers</value>
-  </data>
-  <data name="Links.Universe.Other" xml:space="preserve">
-    <value>{0} sous-univers</value>
   </data>
   <data name="Merge" xml:space="preserve">
     <value>Fusionner…</value>

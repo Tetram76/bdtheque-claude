@@ -113,7 +113,7 @@ public sealed class MergeTests : BunitContext
     [Fact]
     public void Confirmation_ListsMoreThanTwoTypes_TheLastOneAfterAnd()
     {
-        Assert.Equal("les 3 séries, les 2 collections, les 4 éditions et l'intention des deux fiches", Texts.Linked(
+        Assert.Equal("les 3 séries, les 2 collections, les 4 éditions et l'intention d'acquisition des deux fiches", Texts.Linked(
         [
             new MergeLinkCount(EntityKind.Series, 3, 1, 2, 0), new MergeLinkCount(EntityKind.PublisherCollection, 2, 1, 2, 1),
             new MergeLinkCount(EntityKind.Edition, 4, 3, 1, 0), new MergeLinkCount(EntityKind.PurchaseIntent, 1, 1, 0, 0),
@@ -289,6 +289,50 @@ public sealed class MergeTests : BunitContext
         Assert.Equal("les 5 séries, les 38 albums et les 5 sous-univers des deux fiches", Texts.Linked(
             [new MergeLinkCount(EntityKind.Series, 5, 4, 2, 1), new MergeLinkCount(EntityKind.Album, 38, 31, 9, 2), new MergeLinkCount(EntityKind.Universe, 5, 3, 4, 2)]));
     }
+
+    // What passes to the record names each type in full, as the confirmation does, when the head of the two records names it short,
+    // as the columns of the lists do (decision of the user, #718).
+    [Fact]
+    public void Links_NameEachTypeInFull_TheHeadShort()
+    {
+        var links = Render<MergeLinks>(parameters => parameters
+            .Add(p => p.Links, [new MergeLinkCount(EntityKind.Series, 3, 2, 1, 0), new MergeLinkCount(EntityKind.PurchaseIntent, 3, 2, 1, 0)])
+            .Add(p => p.FirstName, "Dargaud").Add(p => p.SecondName, "dargaud"));
+
+        Assert.Equal(["3 séries", "3 intentions d'acquisition"], links.FindAll(".merge-links strong").Select(total => total.TextContent));
+        Assert.Equal("3 intentions", Texts.Count(EntityKind.PurchaseIntent, 3));
+        Assert.Equal("1 intention d'acquisition", Texts.Passed(EntityKind.PurchaseIntent, 1));
+    }
+
+    // A record that holds what passes to it « réunira » it, whatever its type; a genre and an author say their own relation
+    // (decision of the user, #718).
+    [Fact]
+    public void Confirmation_OfARecordThatHoldsWhatPassesToIt_SaysItWillGatherIt()
+    {
+        var confirmation = Render<MergeConfirmation>(parameters => parameters
+            .Add(p => p.Kept, "Dargaud")
+            .Add(p => p.Links, [new MergeLinkCount(EntityKind.Series, 3, 2, 1, 0), new MergeLinkCount(EntityKind.PurchaseIntent, 3, 2, 1, 0)]));
+
+        Assert.Contains("« Dargaud » réunira les 3 séries et les 3 intentions d'acquisition des deux fiches.",
+            confirmation.FindAll(".merge-impact li").Select(line => line.TextContent));
+    }
+
+    // The duplicates the merge makes one with it are said the same, collections of a publisher and sub-universes of a universe,
+    // each under the name it keeps (decision of the user, #718).
+    [Fact]
+    public void Homonyms_SayTheDuplicatesMadeOne_UnderTheNameEachKeeps()
+    {
+        Assert.Equal("Les collections homonymes n'en feront plus qu'une chacune : « Aire Libre » et « Repérages ».",
+            Texts.Homonyms(EntityKind.PublisherCollection, ["Aire Libre", "Repérages"]));
+        Assert.Equal("Les sous-univers homonymes n'en feront plus qu'un chacun : « Clone Wars › Les Jedi ».",
+            Texts.Homonyms(EntityKind.Universe, ["Clone Wars › Les Jedi"]));
+        Assert.Null(Texts.Homonyms(EntityKind.PublisherCollection, []));
+    }
+
+    // A sort key following the title is said as the entry form says it (decision of the user, #718).
+    [Fact]
+    public void SortKey_FollowingTheTitle_IsSaidAsTheEntryFormSaysIt() =>
+        Assert.Equal("Auto, calculée à partir du titre", Texts.AutoSortKey);
 
     // Every type a merge links is named by the texts of the merge.
     [Theory]

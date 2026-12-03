@@ -106,6 +106,14 @@ public sealed class RecordLabelsTests
         Assert.Equal(expected, _labels.Edition(
             new EditionSummary(Guid.NewGuid(), Guid.NewGuid(), "Dargaud", collection is null ? null : Guid.NewGuid(), collection, year, isbn)));
 
+    // The publisher and its collection, as the label of an edition says them, wherever they are presented together (decision of
+    // the user, #718).
+    [Theory]
+    [InlineData("Aire Libre", "Dargaud (Aire Libre)")]
+    [InlineData(null, "Dargaud")]
+    public void PublisherWithCollection_AsTheLabelOfAnEditionSaysThem(string? collection, string expected) =>
+        Assert.Equal(expected, RecordLabels.PublisherWithCollection("Dargaud", collection));
+
     [Fact]
     public void Edition_FormatsItsIsbn_ByTheRangesOfTheAgency()
     {

@@ -105,7 +105,7 @@ public sealed class AdminMergeSeriesTests : BunitContext, IDisposable
                 "Résumé", "Notes personnelles", "Catégorie", "État", "Reliure", "Format", "Orientation", "Sens de lecture", "Couleur",
             ],
             page.FindAll(".merge-choice-label").Select(label => label.TextContent.Trim()));
-        Assert.Equal(["Dargaud · Pilote", "Hachette"], Values(page, "merge-publisher"));
+        Assert.Equal(["Dargaud (Pilote)", "Hachette"], Values(page, "merge-publisher"));
         Assert.Equal(["Asterix", "Auto, calculée à partir du titre"], Values(page, "merge-sort-key"));
         Assert.Equal(["Oui", "Non"], Values(page, "merge-complete"));
     }
@@ -178,7 +178,7 @@ public sealed class AdminMergeSeriesTests : BunitContext, IDisposable
         await page.SubmitAsync("form");
         var confirmation = page.Find("dialog");
         Assert.Contains("Les deux fiches n'en feront plus qu'une : «\u00A0Asterix\u00A0».", confirmation.TextContent);
-        Assert.Contains("«\u00A0Asterix\u00A0» regroupera les 40 albums des deux fiches.", confirmation.TextContent);
+        Assert.Contains("«\u00A0Asterix\u00A0» réunira les 40 albums des deux fiches.", confirmation.TextContent);
         // Uderzo, discarded, the confirmation sets apart as deleted.
         Assert.Equal(["1 contribution : «\u00A0Albert Uderzo\u00A0» (Dessin), de «\u00A0Astérix\u00A0»"], page.FindAll(".merge-removals li").Select(line => line.TextContent.Trim()));
         await page.ClickAsync("dialog button[data-variant=delete]");
@@ -191,8 +191,27 @@ public sealed class AdminMergeSeriesTests : BunitContext, IDisposable
         Assert.Equal([new MergeElement(Aventure, MergeSide.First)], request.Genres);
         Assert.Equal([new MergeElement(Gaule, MergeSide.First)], request.Universes);
         Assert.Equal([new MergeElement(UderzoCredit, MergeSide.Second), new MergeElement(MebarkiCredit, MergeSide.Second)], request.Contributions);
-        Assert.EndsWith(AppPaths.AdminSeries, Services.GetRequiredService<NavigationManager>().Uri);
+        Assert.EndsWith($"{AppPaths.AdminSeries}?saved={First}", Services.GetRequiredService<NavigationManager>().Uri);
         Assert.Contains("admin.series-merge.merged", _audience.Functions);
+    }
+
+    // Merged or cancelled, the merge leads back to the list with its criteria, as the user left it in the visit; merged, the list
+    // is placed on the series that remains, which it signals, as at the end of an edition (decision of the user, #717).
+    [Fact]
+    public async Task MergedOrCancelled_LeadsBackToTheListAsLeftInTheVisit_MergedPlacingItOnTheSeriesThatRemains()
+    {
+        _request.Context.Request.Headers.Cookie =
+            $"{_request.Context.Request.Headers.Cookie}; Bdtheque.List.admin.series={Uri.EscapeDataString($"2026-11-03|{AppPaths.AdminSeries}?q=aste&page=2")}";
+        _api.Write = (_, _, _) => FakeAdminApi.Json(new MergeResult(Second));
+        var page = Open();
+
+        Assert.Equal($"{AppPaths.AdminSeries}?q=aste&page=2", page.Find(".save-bar a").GetAttribute("href"));
+        foreach (var row in new[] { "title", "status", "complete", "publisher", "format" })
+            await page.ChangeAsync($"input[name=merge-{row}][value=Second]", true);
+        await page.SubmitAsync("form");
+        await page.ClickAsync("dialog button[data-variant=delete]");
+
+        Assert.EndsWith($"{AppPaths.AdminSeries}?q=aste&page=2&saved={Second}", Services.GetRequiredService<NavigationManager>().Uri);
     }
 
     [Fact]
