@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Contenu'
 description: 'Contenu de la fiche d''une série : pile de couvertures, avancement, auteurs, albums dans l''ordre de la série.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-26T10:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T12:00:00Z }
 ---
 
 # Contenu
@@ -21,7 +21,7 @@ De haut en bas :
   - les **genres** et les **univers**, chaque univers avec la chaîne de ses ancêtres, comme sur la fiche d'un album.
   - Ce qui n'est pas renseigné (statut, nombre de tomes prévus, éditeur, collection, auteurs, genres, univers) n'est pas affiché, ni sa ligne ni son étiquette ([Convivialité et efficacité](../charte-graphique/convivialite-et-efficacite.md)). Une série sans album n'a pas d'avancement, ni texte ni barre : son bloc **Combien d'albums ?** le dit (« Aucun album dans la série pour l'instant. »), seule exception à la règle, une série sans album ayant peu de sens.
   - Les autres valeurs template et les indicateurs d'exclusion n'y figurent pas ([Structure de l'application](../../fonctionnel/structure-de-l-application.md)).
-- **De quoi ça parle ?** : le résumé, puis les notes personnelles de la série, chacun seulement s'il est renseigné (ni « Non renseigné », ni intitulé des notes sans notes) ; une série sans résumé ni notes n'a pas ce bloc.
+- **De quoi ça parle ?** : le résumé, puis les notes personnelles de la série, chacun seulement s'il est renseigné (ni « Non renseigné », ni intitulé des notes sans notes) ; une série sans résumé ni notes n'a pas ce bloc. C'est le même bloc, sous le même titre, que sur la fiche d'un album ([Contenu](../fiche-album/contenu.md)) (décision de l'utilisateur, #719).
 - **Combien d'albums ?** : le décompte (tomes, intégrales, hors-séries), puis les albums **dans l'ordre de la série** ([Ordre des albums dans une série](../../fonctionnel/regles-metier/ordre-des-albums-dans-une-serie.md)), en deux groupes : **Tomes et intégrales**, puis **Hors-séries**. Chaque album est une carte, en grille, qui mène à sa fiche :
   - sa couverture, son tome ([Représentation du tome selon le type d'album](../../fonctionnel/presentation/libelle-d-un-album.md#représentation-du-tome-selon-le-type-dalbum)) et son titre ; un album sans titre propre est nommé par son tome seul (« Tome 3 »), la série étant évidente, sans répéter son tome à part ([Libellé d'un album](../../fonctionnel/presentation/libelle-d-un-album.md#série-reprise-selon-le-contexte)) ;
   - son appréciation, en étoiles, lorsqu'elle est renseignée ;

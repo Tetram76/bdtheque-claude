@@ -2,6 +2,7 @@
 
 ## 2026-12-03
 
+* **Décision de l'utilisateur** (contrôle de cohérence, écart B) : le bloc du résumé et des notes porte le même titre, « De quoi ça parle ? », sur la fiche d'un album et sur celle d'une série ([Contenu](visuel/fiche-album/contenu.md), [Contenu](visuel/fiche-serie/contenu.md)) ; maquette de référence de la fiche d'un album mise à jour. **Choix** : bloc écrit une fois, par un composant commun aux deux fiches ([Frontend : fiches de la consultation](choix-implementation/socle/frontend/fiches-de-la-consultation.md)) (#743).
 * **Décisions de l'utilisateur** (contrôle de cohérence, écart B) : la liste des intentions d'acquisition de l'administration a les filtres de la liste publique des intentions, ceux de la liste des albums appliqués à l'album de chaque intention, sans la possession ; la liste des séries de l'administration a le filtre « Possession », comme celle de la consultation ([Liste par liste](visuel/listes/liste-par-liste.md)) ; maquette de référence des listes mise à jour. **Choix** : intentions des deux listes retenues par la même requête, panneaux de filtres partagés par les listes de même nature ([Organisation de l'API](choix-implementation/api/organisation-de-l-api.md), [Frontend : listes de la consultation](choix-implementation/socle/frontend/listes-de-la-consultation.md)) (#742, ticket #713).
 
 ## 2026-12-02

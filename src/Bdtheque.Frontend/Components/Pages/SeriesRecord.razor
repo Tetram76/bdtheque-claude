@@ -38,7 +38,8 @@ else if (_series is { } series)
                 <h1>@series.Title</h1>
 
                 @* Nothing not set is shown in the consultation (visuel/charte-graphique/convivialite-et-efficacite.md): no status,
-                   planned count, publisher, collection, authors, genres, universes, summary nor notes without them. *@
+                   planned count, publisher, collection, authors, genres nor universes without them; the block of the story says the same
+                   of the summary and the notes (RecordStory). *@
                 <ul class="series-facts" aria-label="@L["Facts"]">
                     @if (series.Status is { } status)
                     {
@@ -89,22 +90,7 @@ else if (_series is { } series)
             </div>
         </div>
 
-        @* The summary and the notes, each only when set, and the block only when one is. Their text keeps its line breaks:
-           nothing else in their paragraph. *@
-        @if (series.Summary is not null || series.PersonalNotes is not null)
-        {
-            <Block Title="@L["Story.Title"]" Kicker="@L["Story.Kicker"]">
-                @if (series.Summary is { } summary)
-                {
-                    <p class="series-summary">@summary</p>
-                }
-                @if (series.PersonalNotes is { } notes)
-                {
-                    <h3 class="series-notes-title">@L["Notes"]</h3>
-                    <p class="series-notes">@notes</p>
-                }
-            </Block>
-        }
+        <RecordStory Summary="@series.Summary" Notes="@series.PersonalNotes" />
 
         <SeriesAlbums Albums="series.Albums" />
     </div>

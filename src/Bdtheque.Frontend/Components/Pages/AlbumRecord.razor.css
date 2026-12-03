@@ -100,27 +100,6 @@
     gap: var(--space-s);
 }
 
-.album-notes-title {
-    margin: 0 0 var(--space-xs);
-    font-family: var(--font-text);
-    font-size: var(--font-size-small);
-    font-weight: var(--font-weight-strong);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-}
-
-/* The notes set apart from a summary above them. */
-.album-summary + .album-notes-title {
-    margin-block-start: var(--space-m);
-}
-
-.album-summary,
-.album-notes {
-    max-inline-size: 70ch;
-    white-space: pre-line;
-}
-
 /* Every edition of the collection, one under the other, apart by a rule: its label, its visuals, then its detail. */
 .editions {
     display: grid;

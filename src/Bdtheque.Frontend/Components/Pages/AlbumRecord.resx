@@ -36,15 +36,6 @@
   <data name="Membership.OutOfCollection" xml:space="preserve">
     <value>Catalogué</value>
   </data>
-  <data name="Story.Title" xml:space="preserve">
-    <value>Ça raconte quoi ?</value>
-  </data>
-  <data name="Story.Kicker" xml:space="preserve">
-    <value>Le récit</value>
-  </data>
-  <data name="Notes" xml:space="preserve">
-    <value>Notes personnelles</value>
-  </data>
   <data name="Editions.Title" xml:space="preserve">
     <value>Dans quelles éditions ?</value>
   </data>
