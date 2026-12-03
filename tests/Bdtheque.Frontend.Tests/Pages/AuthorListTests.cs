@@ -136,6 +136,9 @@ public sealed class AuthorListTests : BunitContext, IDisposable
             select.QuerySelectorAll("option").Select(Text));
         Assert.Equal("PurchaseIntent", select.QuerySelector("option[selected]")!.GetAttribute("value"));
         Assert.Single(page.FindAll(".list-filters select, .list-filters input:not([type=hidden])"));
+        // No note: the albums of an author are those he is credited on, a rule common to the application
+        // (visuel/charte-graphique/convivialite-et-efficacite.md, notes).
+        Assert.Empty(page.FindAll(".list-filters-foot p"));
         Assert.Equal(AppPaths.Authors, page.Find("form.list-search").GetAttribute("action"));
     }
 

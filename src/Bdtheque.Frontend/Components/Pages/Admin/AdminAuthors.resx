@@ -147,9 +147,6 @@
   <data name="Merge.Candidates" xml:space="preserve">
     <value>Autre auteur</value>
   </data>
-  <data name="Merge.Note" xml:space="preserve">
-    <value>L'étape suivante présentera les deux auteurs côte à côte, avec ce que la fusion garde de chacun.</value>
-  </data>
   <data name="Refusal.Hint.Album.One" xml:space="preserve">
     <value>retirez l'auteur de ses contributions, ou fusionnez-le avec un autre auteur</value>
   </data>

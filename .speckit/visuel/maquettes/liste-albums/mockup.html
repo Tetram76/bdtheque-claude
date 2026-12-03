@@ -138,7 +138,6 @@ input::placeholder{color:var(--placeholder);opacity:1}
                 </label>
               </sc-for>
             </div>
-            <p style="margin: 0; font-size: 12px; color: {{t.muted}}">Série, auteur, éditeur, collection, genre et univers se choisissent en tapant leur nom. Un univers retient aussi les albums de ses sous-univers ; genres et univers sont ceux qu'affiche l'album, les siens et ceux de sa série.</p>
           </div>
         </sc-if>
 
@@ -483,7 +482,6 @@ const DIALOGS = {
         { label: 'Barracuda - Esclave', detail: 'Jean Dufaux · Jérémy · 2010 · aucune édition', checked: false }
       ].map((c) => ({ ...c, bd: c.checked ? '2px solid ' + t.acc : t.rowB }))
     },
-    note: 'L’étape suivante présentera les deux albums côte à côte, avec ce que la fusion garde de chacun.',
     cancel: 'Annuler', confirm: 'Continuer', confirmBg: t.acc, confirmFg: t.onAcc, icon: MERGE, iconBg: t.nBg, iconFg: t.nFg
   }),
   refus: (t) => ({

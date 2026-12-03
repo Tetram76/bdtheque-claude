@@ -43,7 +43,7 @@
     <value>Tous</value>
   </data>
   <data name="Filters.Note" xml:space="preserve">
-    <value>Série, album, éditeur et collection se choisissent en tapant leur nom. Seules les éditions de la collection figurent ici : une édition visée figure parmi les intentions d&apos;acquisition.</value>
+    <value>Seules les éditions de la collection figurent ici : une édition visée figure parmi les intentions d&apos;acquisition.</value>
   </data>
   <data name="Count.None" xml:space="preserve">
     <value>Aucune édition</value>
@@ -158,9 +158,6 @@
   </data>
   <data name="Merge.Candidates" xml:space="preserve">
     <value>Autre édition</value>
-  </data>
-  <data name="Merge.Note" xml:space="preserve">
-    <value>L&apos;étape suivante présentera les deux éditions côte à côte, avec ce que la fusion garde de chacune.</value>
   </data>
   <data name="Refusal.Hint.SavedSearch.One" xml:space="preserve">
     <value>retirez l'édition de ses critères</value>

@@ -32,8 +32,8 @@
     margin-block-start: var(--space-s);
 }
 
-.album-editions-help + .album-editions-dates {
-    margin-block-start: var(--space-xs);
+.album-editions-dates {
+    margin-block-start: var(--space-s);
 }
 
 /* The album in brief: its thumbnail, then its label, authors, date and membership of the collection, and the links to its

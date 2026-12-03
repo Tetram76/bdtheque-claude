@@ -167,6 +167,10 @@ public sealed class AdminEditionsTests : BunitContext, IDisposable
         Assert.Equal(Lunes.Id.ToString(), form.QuerySelector(".list-filters input[name='albumId']")!.GetAttribute("value"));
         // The album chosen is named by its label, as in the rows.
         Assert.Equal("...Et après (Les Lunes de Saturne - T. 1)", form.QuerySelector("#filter-album")!.GetAttribute("value"));
+        // The note says only what the list holds, which its filters do not (visuel/charte-graphique/convivialite-et-efficacite.md, notes).
+        Assert.Equal(
+            "Seules les éditions de la collection figurent ici : une édition visée figure parmi les intentions d'acquisition.",
+            Text(form.QuerySelector(".list-filters-foot p")!));
     }
 
     [Fact]

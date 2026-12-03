@@ -253,12 +253,16 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         var page = OpenOwned();
 
         Assert.True(Free(page).HasAttribute("disabled"));
+        Assert.Equal("Une édition achetée n'est jamais gratuite.", page.Find("#edition-free-help").TextContent.Trim());
 
         await page.ChangeAsync("#edition-mode", "Gift");
         await page.ChangeAsync("#edition-free", true);
 
         Assert.All(Amounts, id => Assert.True(string.IsNullOrEmpty(page.Find($"#edition-{id}").GetAttribute("value"))));
         Assert.All(AmountControls, id => Assert.True(page.Find($"#edition-{id}").HasAttribute("disabled")));
+        // Checked or not, the help says what free means, the emptied amounts showing themselves
+        // (visuel/charte-graphique/convivialite-et-efficacite.md, notes).
+        Assert.Equal("Sans aucune valeur, ni montant ni estimation.", page.Find("#edition-free-help").TextContent.Trim());
 
         // A purchase is never free: choosing it unchecks the box, which it disables.
         await page.ChangeAsync("#edition-mode", "Purchase");
@@ -468,8 +472,8 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
             id => page.Find($"#{id}").TextContent.Trim().StartsWith("«\u00A0PASTICHES\u00A0» est déjà pris", StringComparison.Ordinal));
     }
 
-    // Under the field, in the compact form of the single component of the errors, which the field describes itself by; its
-    // help stays what it is (#438).
+    // Under the field, in the compact form of the single component of the errors, which the field describes itself by, never
+    // as a help (#438).
     [Fact]
     public void Collections_ThatCannotBeRead_AreATechnicalErrorUnderTheField()
     {
@@ -482,7 +486,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         Assert.Equal("technical", error.GetAttribute("data-error-category"));
         Assert.True(error.HasAttribute("data-error-compact"));
         Assert.Equal("Les collections de l'éditeur n'ont pas pu être lues : choisissez-le de nouveau.", error.QuerySelector("[data-error-text]")!.TextContent.Trim());
-        Assert.DoesNotContain("n'ont pas pu être lues", page.Find("#edition-collection-help").TextContent);
+        Assert.Empty(page.FindAll("#edition-collection-help"));
         Assert.Contains("edition-collection-failure", page.Find("#edition-collection").GetAttribute("aria-describedby"));
     }
 

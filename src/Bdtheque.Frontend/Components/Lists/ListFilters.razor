@@ -6,7 +6,10 @@
     @ChildContent
 </div>
 <div class="list-filters-foot">
-    <p>@Note</p>
+    @if (Note is not null)
+    {
+        <p>@Note</p>
+    }
     <Button Type="submit" Variant="ButtonVariant.Primary" Label="@L["Apply"]" />
 </div>
 
@@ -15,7 +18,10 @@
     [Parameter, EditorRequired]
     public RenderFragment ChildContent { get; set; } = null!;
 
-    /// <summary>What the filters choose from, and how (e.g. a universe keeps its sub-universes too).</summary>
-    [Parameter, EditorRequired]
-    public string Note { get; set; } = null!;
+    /// <summary>
+    /// What the list holds that its filters do not make explicit (e.g. only the editions of the collection), if anything: a note
+    /// says only that (visuel/charte-graphique/convivialite-et-efficacite.md, notes), and no note leaves no room under the filters.
+    /// </summary>
+    [Parameter]
+    public string? Note { get; set; }
 }

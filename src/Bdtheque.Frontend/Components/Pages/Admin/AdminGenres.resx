@@ -141,9 +141,6 @@
   <data name="Merge.Candidates" xml:space="preserve">
     <value>Autre genre</value>
   </data>
-  <data name="Merge.Note" xml:space="preserve">
-    <value>L'étape suivante présentera les deux genres côte à côte, avec ce que la fusion garde de chacun.</value>
-  </data>
   <data name="Problem.Functional.Conflict" xml:space="preserve">
     <value>Le genre a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé. Rechargez la fiche pour partir de son état actuel ; votre saisie reste dans la ligne jusque-là.</value>
   </data>

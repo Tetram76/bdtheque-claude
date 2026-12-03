@@ -73,7 +73,7 @@ else
                            Fiches de saisie). *@
                         <Field Id="edition-collection" Label="@L["Collection"]" State="CollectionState"
                                Error="@(Errors.For("/publisherCollectionId") ?? (Entry.PublisherCollection is { } collection ? AddedError(collection.Id) : null))"
-                               Failure="CollectionsProblem" FailureText="@L["Collection.Unread"]" Help="@L["Collection.Help"]" Context="control">
+                               Failure="CollectionsProblem" FailureText="@L["Collection.Unread"]" Context="control">
                             <ListPicker Id="@control.Id" Label="@L["Collection"]" Options="CollectionOptions" Value="Entry.PublisherCollection"
                                         ValueChanged="picked => Entry.PublisherCollection = picked" Disabled="@(Entry.Publisher is null)"
                                         NoneLabel="@(Entry.Publisher is null ? L["Collection.NoPublisher"] : L["None"])"
@@ -432,12 +432,7 @@ else
 
     private string AmountLabel => IsPurchase ? L["Price.Purchase"] : L["Price.Other"];
 
-    private string FreeHelp => (IsPurchase, Entry!.IsFree) switch
-    {
-        (true, _) => L["Free.Help.Purchase"],
-        (_, true) => L["Free.Help.Free"],
-        _ => L["Free.Help"],
-    };
+    private string FreeHelp => IsPurchase ? L["Free.Help.Purchase"] : L["Free.Help"];
 
     /// <summary>
     /// The list the form was opened from as the user left it in the visit, with its criteria (#612, #715), read by the

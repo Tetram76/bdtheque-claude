@@ -44,7 +44,6 @@
         {
             @Choices(Candidates, "aria-label", CandidatesLabel)
         }
-        <p class="dialog-note">@Note</p>
     </ChildContent>
     <Actions>
         <form id="@ContinueId" method="get" action="@ContinueAction">
@@ -129,10 +128,6 @@
     /// <summary>The name of the choice of the other record (e.g. « Autre album »).</summary>
     [Parameter, EditorRequired]
     public string CandidatesLabel { get; set; } = null!;
-
-    /// <summary>What the next step will present (e.g. the two albums side by side).</summary>
-    [Parameter, EditorRequired]
-    public string Note { get; set; } = null!;
 
     /// <summary>The next step of the merge.</summary>
     [Parameter, EditorRequired]

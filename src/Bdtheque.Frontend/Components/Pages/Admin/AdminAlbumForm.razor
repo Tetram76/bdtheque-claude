@@ -108,14 +108,14 @@ else
                 {
                     <Notice Icon="IconName.Copy">@L["Authors.Copied", Citation.Of(series)]</Notice>
                 }
-                <RoleCredits Id="album" Records="Entry.Cited" Read="ReadCited" StateOf="DatumState" ErrorOf="AddedError" Help="@L["Authors.Help"]" AuthorCreated="AudienceFunctions.AdminAlbumAuthorCreated"
+                <RoleCredits Id="album" Records="Entry.Cited" Read="ReadCited" StateOf="DatumState" ErrorOf="AddedError" AuthorCreated="AudienceFunctions.AdminAlbumAuthorCreated"
                              OnChange="AuthorsChanged" />
             </div>
         </Block>
 
         <Block Title="@L["Block.Classification"]" Kicker="@L["Kicker.Classification"]">
             <div class="album-fields">
-                <ClassificationTags Id="album" Records="Entry.Cited" Read="ReadCited" GenresState="@DatumState(CitedRecords.GenresKey)" UniversesState="@DatumState(CitedRecords.UniversesKey)" ErrorOf="AddedError" Help="@L["Classification.Help"]" OnChange="StateHasChanged" InheritedLabel="@L["BySeries"]"
+                <ClassificationTags Id="album" Records="Entry.Cited" Read="ReadCited" GenresState="@DatumState(CitedRecords.GenresKey)" UniversesState="@DatumState(CitedRecords.UniversesKey)" ErrorOf="AddedError" OnChange="StateHasChanged" InheritedLabel="@L["BySeries"]"
                                     InheritedGenres="Entry.SeriesGenres" InheritedUniverses="Entry.SeriesUniverses"
                                     GenreCreated="AudienceFunctions.AdminAlbumGenreCreated" UniverseCreated="AudienceFunctions.AdminAlbumUniverseCreated" />
             </div>

@@ -21,9 +21,6 @@
   <data name="Authors.Copied" xml:space="preserve">
     <value>Auteurs repris de la série {0}. Les modifier ici ne change pas ceux de la série.</value>
   </data>
-  <data name="Authors.Help" xml:space="preserve">
-    <value>Un auteur se trouve en tapant son nom ; s&apos;il n&apos;existe pas encore, il se crée sur place.</value>
-  </data>
   <data name="Block.Album" xml:space="preserve">
     <value>L&apos;album</value>
   </data>
@@ -59,9 +56,6 @@
   </data>
   <data name="Changes.SortKey.Auto" xml:space="preserve">
     <value>Auto, calculée à partir du titre</value>
-  </data>
-  <data name="Classification.Help" xml:space="preserve">
-    <value>L&apos;album affiche les siens et ceux de sa série ; ceux de la série se modifient sur sa fiche. Un univers est présenté avec ses ancêtres.</value>
   </data>
   <data name="Create" xml:space="preserve">
     <value>Créer l&apos;album</value>

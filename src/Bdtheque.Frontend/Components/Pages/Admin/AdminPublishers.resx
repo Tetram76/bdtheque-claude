@@ -141,9 +141,6 @@
   <data name="Merge.Candidates" xml:space="preserve">
     <value>Autre éditeur</value>
   </data>
-  <data name="Merge.Note" xml:space="preserve">
-    <value>L'étape suivante présentera les deux éditeurs côte à côte, avec ce que la fusion garde de chacun.</value>
-  </data>
   <data name="Refusal.Hint.Edition.One" xml:space="preserve">
     <value>rattachez-la à un autre éditeur, ou supprimez-la</value>
   </data>

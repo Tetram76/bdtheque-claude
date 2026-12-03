@@ -270,7 +270,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
             <input id="p-parent" type="text" value="{{panel.parent}}" placeholder="Aucun : univers de premier niveau" aria-invalid="{{panel.invalid}}" style="width: 100%; height: 40px; padding: 0 70px 0 12px; box-sizing: border-box; border: {{panel.parentB}}; border-radius: {{t.inR}}; background: {{t.inBg}}; color: {{t.text}}; font: inherit">
             <span style="position: absolute; right: 8px; top: 6px; display: flex; gap: 2px"><button type="button" aria-label="Retirer le parent" style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: {{t.text}}; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span>
           </div>
-          <span style="font-size: 12px; color: {{panel.helpFg}}; font-weight: {{panel.helpW}}">{{panel.help}}</span>
+          <sc-if value="{{panel.help}}"><span style="font-size: 12px; color: {{panel.helpFg}}; font-weight: {{panel.helpW}}">{{panel.help}}</span></sc-if>
         </div>
         <div style="display: flex; flex-direction: column; gap: 4px">
           <label for="p-desc" style="font-weight: 700; font-size: 13px">Description</label>
@@ -448,7 +448,6 @@ const ENTITIES = {
     searchPh: 'Titre de la série…', initials: 'B',
     // The possession of its albums, as in the list of the consultation (visuel/listes/liste-par-liste.md, #713).
     filters: ['Auteur', 'Éditeur', 'Collection éditeur', 'Genre', 'Univers', { label: 'Possession', value: 'Toutes les séries', icon: ICON.chevron }],
-    filtersHelp: 'Auteur, éditeur et collection : ceux de la série ou de l\'un de ses albums. Un univers retient aussi ses sous-univers.',
     count: '31 séries', countDetail: 'sous la lettre B', order: 'Triées par titre',
     page: 'Séries 1 à 31 sur 31', pages: [],
     thumb: 'pile', mainHead: 'Série',
@@ -470,7 +469,7 @@ const ENTITIES = {
     menu: 'Éditions', title: 'Éditions', total: '2 913', create: 'Nouvelle édition', kind: 'Fiches',
     searchPh: 'ISBN, avec ou sans tirets…', initials: 'B',
     filters: ['Album', 'Éditeur', 'Collection éditeur'],
-    filtersHelp: 'Seules les éditions de la collection : une édition visée figure parmi les intentions d\'acquisition. Une édition appartient à un album : « Nouvelle édition » commence par le choix de l\'album, ou par un ISBN.',
+    filtersHelp: 'Seules les éditions de la collection figurent ici : une édition visée figure parmi les intentions d\'acquisition.',
     count: '5 éditions', countDetail: 'sous la lettre B', order: 'Dans l\'ordre des albums, puis par année d\'édition',
     page: 'Éditions 1 à 5 sur 5', pages: [],
     thumb: 'cover', mainHead: 'Édition',
@@ -495,7 +494,7 @@ const ENTITIES = {
     noCreate: '« Corriger » remplace l\'ISBN saisi par l\'ISBN corrigé.',
     searchPh: 'ISBN, avec ou sans tirets…', initials: 'Toutes',
     filters: [{ label: 'État', value: 'À corriger', icon: ICON.chevron }, 'Série', 'Album', 'Éditeur', 'Collection éditeur'],
-    filtersHelp: 'Toute édition dont l\'ISBN a un chiffre de contrôle incohérent, possédée ou visée par une intention d\'acquisition. État : à corriger, acceptées, ou toutes.',
+    filtersHelp: 'Toute édition dont l\'ISBN a un chiffre de contrôle incohérent figure ici, possédée ou visée par une intention d\'acquisition.',
     count: '5 éditions', countDetail: '', order: 'Dans l\'ordre des albums, puis par année d\'édition',
     page: 'Éditions 1 à 5 sur 5', pages: [],
     thumb: 'cover', mainHead: 'Édition',
@@ -517,7 +516,6 @@ const ENTITIES = {
     // Those of the public list: the filters of the albums, applied to the album of each intent, without the possession
     // (visuel/listes/liste-par-liste.md, #713).
     filters: ['Série', 'Auteur', 'Éditeur', 'Collection éditeur', 'Genre', 'Univers'],
-    filtersHelp: 'Série, auteur, éditeur, collection, genre et univers se choisissent en tapant leur nom. Un univers retient aussi les albums de ses sous-univers ; genres et univers sont ceux qu\'affiche l\'album, les siens et ceux de sa série.',
     count: '3 intentions', countDetail: 'sous la lettre B', order: 'Dans l\'ordre des albums',
     page: 'Intentions 1 à 3 sur 3', pages: [],
     thumb: 'cover', mainHead: 'Album visé',
@@ -621,8 +619,8 @@ const withAccepted = (e) => {
 };
 
 const PANELS = {
-  modification: { title: "Modifier l'univers", name: 'Corto Maltese', parent: 'Univers Hugo Pratt', help: 'Ses albums et séries sont aussi ceux de Univers Hugo Pratt.', desc: 'Les voyages du marin de Hugo Pratt, de Venise aux Antilles.', meta: 'Univers créé le 12 janvier 2026, modifié le 12 janvier 2026.', save: 'Enregistrer' },
-  creation: { title: 'Nouvel univers', name: '', parent: '', help: 'Sans parent, l\'univers est de premier niveau.', desc: '', meta: '', save: 'Créer l\'univers' },
+  modification: { title: "Modifier l'univers", name: 'Corto Maltese', parent: 'Univers Hugo Pratt', desc: 'Les voyages du marin de Hugo Pratt, de Venise aux Antilles.', meta: 'Univers créé le 12 janvier 2026, modifié le 12 janvier 2026.', save: 'Enregistrer' },
+  creation: { title: 'Nouvel univers', name: '', parent: '', desc: '', meta: '', save: 'Créer l\'univers' },
   cycle: { title: "Modifier l'univers", name: 'Corto Maltese', parent: 'Univers Hugo Pratt › Corto Maltese › Les Antilles', invalid: true, help: 'Les Antilles est un sous-univers de Corto Maltese : un univers ne peut pas être placé sous l\'un de ses propres sous-univers.', desc: 'Les voyages du marin de Hugo Pratt, de Venise aux Antilles.', meta: 'Univers créé le 12 janvier 2026, modifié le 12 janvier 2026.', save: 'Enregistrer' }
 };
 

@@ -174,7 +174,17 @@ public sealed class EntryControlsTests : BunitContext, IDisposable
 
         Assert.Equal("true", date.Find("#publication-month").GetAttribute("aria-invalid"));
         Assert.Equal("true", date.Find("#publication-year").GetAttribute("aria-invalid"));
-        Assert.Equal("publication-error publication-help", date.Find("fieldset").GetAttribute("aria-describedby"));
+        Assert.Equal("publication-error", date.Find("fieldset").GetAttribute("aria-describedby"));
+    }
+
+    [Fact]
+    public void PartialDateInput_HasNoHelp_ItsMonthListOfferingNone()
+    {
+        var date = Render<PartialDateInput>(parameters => parameters.Add(p => p.Id, "publication").Add(p => p.Legend, "Première publication"));
+
+        // « — » in the list of the months says the month may stay unknown (visuel/charte-graphique/convivialite-et-efficacite.md, notes).
+        Assert.Empty(date.FindAll("fieldset p"));
+        Assert.False(date.Find("fieldset").HasAttribute("aria-describedby"));
     }
 
     [Fact]
@@ -375,6 +385,9 @@ public sealed class EntryControlsTests : BunitContext, IDisposable
         var dialog = Render<AuthorCreationDialog>(parameters => parameters.Add(p => p.Id, "author-creation").Add(p => p.Name, "Moebius"));
 
         Assert.Empty(dialog.FindAll(".field-note"));
+        // The help of the pseudonym says only where it goes, not what a pseudonym is
+        // (visuel/charte-graphique/convivialite-et-efficacite.md, notes).
+        Assert.Equal("Il passe avant le prénom et le nom.", dialog.Find("#author-creation-pseudonym-help").TextContent.Trim());
     }
 
     [Fact]

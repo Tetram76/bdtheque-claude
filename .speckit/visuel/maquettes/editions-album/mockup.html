@@ -125,7 +125,6 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
             </span>
           </div>
         </div>
-        <span style="{{help}}">L'album lui-même se modifie sur sa fiche de saisie ; cette page ne réunit que ses éditions et ses intentions d'acquisition.</span>
       </section>
 
       <section aria-labelledby="s-eds" style="{{block}}">
@@ -163,7 +162,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
           </div>
         </sc-if>
         <sc-if value="{{noEdition}}"><span style="padding: 12px; border: 2px dashed {{t.line}}; border-radius: {{t.tR}}; color: {{t.muted}}; font-size: 13px; text-align: center">Aucune édition dans la collection.</span></sc-if>
-        <span style="{{help}}">{{editionHelp}}</span>
+        <sc-if value="{{editionHelp}}"><span style="{{help}}">{{editionHelp}}</span></sc-if>
       </section>
 
       <section aria-labelledby="s-intents" style="{{block}}">
@@ -545,7 +544,7 @@ class View extends Mockup {
       canAddEdition: !albumIntent,
       editionHelp: albumIntent
         ? 'L\'album est visé par une intention d\'acquisition : sa première édition s\'ajoute en confirmant l\'acquisition.'
-        : 'Chaque édition, avec ses visuels, se saisit sur sa propre fiche.',
+        : '',
       hasIntents: n > 0,
       noIntent: n === 0,
       intentCount: n === 0 ? 'Aucune intention d\'acquisition' : n + (n > 1 ? ' intentions d\'acquisition' : ' intention d\'acquisition'),

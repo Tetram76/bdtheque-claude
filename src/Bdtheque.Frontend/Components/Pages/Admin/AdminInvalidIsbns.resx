@@ -46,7 +46,7 @@
     <value>Tous</value>
   </data>
   <data name="Filters.Note" xml:space="preserve">
-    <value>Série, album, éditeur et collection se choisissent en tapant leur nom. Toute édition dont l&apos;ISBN a un chiffre de contrôle incohérent figure ici, possédée ou visée par une intention d&apos;acquisition.</value>
+    <value>Toute édition dont l&apos;ISBN a un chiffre de contrôle incohérent figure ici, possédée ou visée par une intention d&apos;acquisition.</value>
   </data>
   <data name="State.Option.ToCorrect" xml:space="preserve">
     <value>À corriger</value>

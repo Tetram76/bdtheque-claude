@@ -18,7 +18,6 @@
   <data name="Search.Placeholder" xml:space="preserve"><value>Nom, prénom ou pseudonyme…</value></data>
   <data name="Filter.State" xml:space="preserve"><value>Possession</value></data>
   <data name="State.All" xml:space="preserve"><value>Tous les auteurs</value></data>
-  <data name="Filters.Note" xml:space="preserve"><value>Les albums d'un auteur sont ceux sur lesquels il est crédité.</value></data>
   <data name="Count.None" xml:space="preserve"><value>Aucun auteur</value></data>
   <data name="Count.One" xml:space="preserve"><value>1 auteur</value></data>
   <data name="Count.Other" xml:space="preserve"><value>{0} auteurs</value></data>

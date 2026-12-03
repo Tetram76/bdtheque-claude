@@ -32,17 +32,9 @@
     text-align: center;
 }
 
-.partial-date-error,
-.partial-date-help {
+.partial-date-error {
     margin: 0;
     font-size: var(--font-size-small);
-}
-
-.partial-date-help {
-    color: var(--color-text-muted);
-}
-
-.partial-date-error {
     display: flex;
     align-items: flex-start;
     gap: var(--space-xs);

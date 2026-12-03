@@ -114,9 +114,8 @@ public sealed class AdminAlbumEditionsTests : BunitContext, IDisposable
         Assert.Equal("Hergé", Text(album.QuerySelector(".album-brief-authors")!));
         Assert.Equal("Première publication : avril 1963", Text(album.QuerySelector(".album-brief-date")!));
         Assert.Equal("Possédé", Text(album.QuerySelector(".tag")!));
-        Assert.Equal(
-            "L'album lui-même se modifie sur sa fiche de saisie ; cette page ne réunit que ses éditions et ses intentions d'acquisition.",
-            Text(Block(Open(""), "L'album").QuerySelector(".album-editions-help")!));
+        // No help: « Modifier » and the title of the page say enough (visuel/charte-graphique/convivialite-et-efficacite.md, notes).
+        Assert.Null(Block(Open(""), "L'album").QuerySelector(".album-editions-help"));
     }
 
     [Fact]
@@ -134,7 +133,8 @@ public sealed class AdminAlbumEditionsTests : BunitContext, IDisposable
             ],
             editions.QuerySelectorAll(".edition-row").Select(row => (
                 Text(row.QuerySelector(".row-entry")!), Text(row.QuerySelector(".edition-sub")!), Text(row.QuerySelector(".edition-detail")!))));
-        Assert.Equal("Chaque édition, avec ses visuels, se saisit sur sa propre fiche.", Text(editions.QuerySelector(".album-editions-help")!));
+        // No help: « Modifier » of each row says enough (visuel/charte-graphique/convivialite-et-efficacite.md, notes).
+        Assert.Null(editions.QuerySelector(".album-editions-help"));
     }
 
     [Fact]

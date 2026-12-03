@@ -34,7 +34,10 @@
         </div>
     }
 </div>
-<p class="role-credits-help">@Help</p>
+@if (Help is not null)
+{
+    <p class="role-credits-help">@Help</p>
+}
 
 @if (_creation is { } creation)
 {
@@ -60,9 +63,12 @@
     [Parameter]
     public Func<string, EntryDatumState?>? StateOf { get; set; }
 
-    /// <summary>What the authors of the record are, under the lines of the roles.</summary>
-    [Parameter, EditorRequired]
-    public string Help { get; set; } = null!;
+    /// <summary>
+    /// What the form does with its authors that its lines do not make explicit, under them, if anything
+    /// (visuel/charte-graphique/convivialite-et-efficacite.md, notes).
+    /// </summary>
+    [Parameter]
+    public string? Help { get; set; }
 
     /// <summary>The creation of an author on the spot, followed by the audience measurement under the function of the form.</summary>
     [Parameter, EditorRequired]

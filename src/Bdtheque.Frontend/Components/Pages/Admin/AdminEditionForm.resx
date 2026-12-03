@@ -93,9 +93,6 @@
   <data name="Collection" xml:space="preserve">
     <value>Collection</value>
   </data>
-  <data name="Collection.Help" xml:space="preserve">
-    <value>Toutes celles de l'éditeur.</value>
-  </data>
   <data name="Collection.Create" xml:space="preserve">
     <value>Nouvelle collection…</value>
   </data>
@@ -188,9 +185,6 @@
   </data>
   <data name="Free.Help" xml:space="preserve">
     <value>Sans aucune valeur, ni montant ni estimation.</value>
-  </data>
-  <data name="Free.Help.Free" xml:space="preserve">
-    <value>Sans valeur : les montants sont vidés.</value>
   </data>
   <data name="Free.Help.Purchase" xml:space="preserve">
     <value>Une édition achetée n'est jamais gratuite.</value>

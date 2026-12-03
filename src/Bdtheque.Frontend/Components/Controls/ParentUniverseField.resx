@@ -21,12 +21,6 @@
   <data name="Placeholder" xml:space="preserve">
     <value>Aucun : univers de premier niveau</value>
   </data>
-  <data name="Help.None" xml:space="preserve">
-    <value>Sans parent, l'univers est de premier niveau.</value>
-  </data>
-  <data name="Help.Parent" xml:space="preserve">
-    <value>Ses séries et albums sont aussi ceux de {0}.</value>
-  </data>
   <data name="Failed" xml:space="preserve">
     <value>La lecture des univers parents n&apos;a pas abouti : l&apos;univers est présenté par son nom seul.</value>
   </data>

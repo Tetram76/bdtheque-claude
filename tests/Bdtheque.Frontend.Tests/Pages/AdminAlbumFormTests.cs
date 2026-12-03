@@ -133,6 +133,8 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
             role.QuerySelector(".record-tags")!.TextContent.Trim()));
         Assert.Equal([("Scénario", "Hergé", "HergéAjouter"), ("Dessin", "Hergé", "HergéAjouter"), ("Couleurs", "", "Ajouter")], roles);
         Assert.Equal("Retirer «\u00A0Hergé\u00A0» (Scénario)", page.Find(".role-credits-line .tag-remove").GetAttribute("aria-label"));
+        // No help: « Ajouter » finds or creates an author as everywhere (visuel/charte-graphique/convivialite-et-efficacite.md, notes).
+        Assert.Empty(page.FindAll(".role-credits-help"));
     }
 
     [Fact]
@@ -147,6 +149,8 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         Assert.Equal(["Univers Hergé"], groups[1].QuerySelectorAll(".inherited-tags .tag").Select(tag => tag.TextContent.Trim()));
         // Those of the series are modified on its form: they cannot be removed here.
         Assert.Empty(page.FindAll(".inherited-tags .tag-remove"));
+        // No help: « par la série » says where they come from (visuel/charte-graphique/convivialite-et-efficacite.md, notes).
+        Assert.Empty(page.FindAll(".classification-tags-help"));
     }
 
     [Theory]

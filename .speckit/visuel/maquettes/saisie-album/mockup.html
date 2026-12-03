@@ -196,7 +196,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
           <section aria-labelledby="s-date" style="{{block}}">
             <span style="{{kickStyle}}">{{k.date}}</span>
             <h2 id="s-date" style="{{h2}}"><span aria-hidden="true" style="{{mark}}"></span><span aria-hidden="true" data-tail="" style="{{tail}}"></span>Parution</h2>
-              <fieldset aria-describedby="f-date-help" style="margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <fieldset style="margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 4px">
                 <legend style="{{lbl}} padding: 0 0 4px">Première publication<sc-if value="{{mk.year}}"><span style="{{modified}}">Modifié</span></sc-if></legend>
                 <div style="display: flex; align-items: center; gap: 8px">
                   <label for="f-month" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Mois</label>
@@ -204,7 +204,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
                   <label for="f-year" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Année</label>
                   <input id="f-year" type="text" inputmode="numeric" maxlength="4" value="{{x.year}}" placeholder="aaaa" style="{{num}} width: 76px">
                 </div>
-                <span id="f-date-help" style="{{help}}">Mois facultatif ; jamais le jour.</span><sc-if value="{{redo.year}}"><span style="{{redoLine}} "><span>Votre saisie : <strong>{{redo.year}}</strong></span><span style="display: inline-flex; gap: 12px"><button type="button" style="{{redoBtn}}">Reprendre</button><button type="button" style="{{redoBtn}}">Rejeter</button></span></span></sc-if>
+                <sc-if value="{{redo.year}}"><span style="{{redoLine}} "><span>Votre saisie : <strong>{{redo.year}}</strong></span><span style="display: inline-flex; gap: 12px"><button type="button" style="{{redoBtn}}">Reprendre</button><button type="button" style="{{redoBtn}}">Rejeter</button></span></span></sc-if>
               </fieldset>
           </section>
           </div>
@@ -232,7 +232,6 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
                 </div>
               </sc-for>
             </div>
-            <span style="{{help}}">Un auteur se trouve en tapant son nom ; s'il n'existe pas encore, il se crée sur place.</span>
           </section>
 
           <section aria-labelledby="s-tags" style="{{block}}">
@@ -256,7 +255,6 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
                 </sc-if>
               </div>
             </sc-for>
-            <span style="{{help}}">L'album affiche les siens et ceux de sa série ; ceux de la série se modifient sur sa fiche. Un univers est présenté avec ses ancêtres.</span>
           </section>
 
           <section aria-labelledby="s-texts" style="{{block}}">

@@ -137,7 +137,7 @@
             ? [new(L["Filter.State"].Value, StateLabel(state), (_query with { State = null, Page = 1 }).Href())]
             : [];
 
-    private RenderFragment FiltersPanel => @<ListFilters Note="@L["Filters.Note"]">
+    private RenderFragment FiltersPanel => @<ListFilters>
         <PossessionFilterField Name="@CatalogAuthorListQuery.StateName" State="_query.State" AllLabel="@L["State.All"]" OfAlbums="true" />
     </ListFilters>;
 

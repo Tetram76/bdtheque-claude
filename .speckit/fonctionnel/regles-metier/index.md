@@ -4,7 +4,7 @@
 * [Périmètre de la consultation](perimetre-de-la-consultation.md) - Base documentaire et inventaire : tout est consultable, l'appartenance est signalée, les statistiques ne portent que sur la collection, chaque liste se limite à la collection par son propre filtre de possession, sauf celle des intentions d'acquisition, qui n'en a pas, hors de la liste des albums « dont des albums sont » dans l'état choisi.
 * [Initialisation d'une nouvelle édition depuis la série](initialisation-d-une-nouvelle-edition-depuis-la-serie.md) - Pré-remplissage d'une nouvelle édition par le template de la série, ou les valeurs par défaut.
 * [Initialisation des contributions depuis la série](initialisation-des-contributions-depuis-la-serie.md) - Contributions de la série recopiées sur un album rattaché qui n'en a pas, ou, à sa création, qui n'a que celles de la série choisie précédemment.
-* [Genres et univers d'un album](genres-et-univers-d-un-album.md) - Genres et univers affichés d'un album : union avec ceux de sa série.
+* [Genres et univers d'un album](genres-et-univers-d-un-album.md) - Genres et univers auxquels un album est rattaché : union des siens et de ceux de sa série.
 * [Hiérarchie des univers](hierarchie-des-univers.md) - Un élément rattaché à un univers l'est à ses ancêtres.
 * [Ordre des albums dans une série](ordre-des-albums-dans-une-serie.md) - Hors-séries en dernier, tome puis date de première publication.
 * [Ordre des visuels d'une édition](ordre-des-visuels-d-une-edition.md) - Visuels par type dans un ordre fixe, puis par ordre d'affichage.

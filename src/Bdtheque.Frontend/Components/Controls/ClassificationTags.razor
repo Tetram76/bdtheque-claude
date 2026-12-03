@@ -49,7 +49,10 @@
         </div>
     }
 </div>
-<p class="classification-tags-help">@Help</p>
+@if (Help is not null)
+{
+    <p class="classification-tags-help">@Help</p>
+}
 
 @if (_genreCreation is { } genreLabel)
 {
@@ -90,9 +93,12 @@
     [Parameter]
     public EntryDatumState? UniversesState { get; set; }
 
-    /// <summary>What the genres and universes of the record are, under them.</summary>
-    [Parameter, EditorRequired]
-    public string Help { get; set; } = null!;
+    /// <summary>
+    /// What the form does with its genres and universes that its tags do not make explicit, under them, if anything
+    /// (visuel/charte-graphique/convivialite-et-efficacite.md, notes).
+    /// </summary>
+    [Parameter]
+    public string? Help { get; set; }
 
     /// <summary>The genres the record displays through another, modified on the form of that one: none by default.</summary>
     [Parameter]

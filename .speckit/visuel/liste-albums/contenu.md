@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Contenu'
 description: 'Contenu de la liste des albums : recherche, filtres, navigation, lignes, actions, album enregistré, suppression, fusion et ses fiches pressenties.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T17:05:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T16:20:00Z }
 ---
 
 # Contenu
@@ -14,7 +14,7 @@ De haut en bas :
 - **Titre** « Albums », suivi du nombre total d'albums, et le bouton **Nouvel album**, mis en relief (réduit à son icône sur smartphone).
 - **La liste**, dans un bloc unique :
   - un **champ de recherche** sur le titre de l'album et sur celui de sa série, dont la croix d'effacement ramène la liste sans recherche ([Contrôles](controles.md)), et le bouton **Filtres**, qui porte le nombre de filtres actifs ;
-  - le **panneau des filtres**, replié par défaut : série, auteur, éditeur, collection (celle d'un éditeur, « Collection »), genre et univers, choisis en tapant leur nom, et la possession, choisie dans une liste (« Possession » : « Tous les albums », « Possédé », « Intention », « Catalogué », [États d'un album](../../fonctionnel/regles-metier/appartenance-a-la-collection.md#états-dun-album)) ; un univers retient aussi les albums de ses sous-univers, et genres et univers sont ceux qu'affiche l'album ([Genres et univers d'un album](../../fonctionnel/regles-metier/genres-et-univers-d-un-album.md), [Hiérarchie des univers](../../fonctionnel/regles-metier/hierarchie-des-univers.md)). Dans toute liste qui les propose ensemble, une collection et son éditeur, un album et sa série sont des filtres liés : choisir la collection pose son éditeur, et choisir l'album pose sa série, ou retire la série pour un album sans série ; l'éditeur, ou la série, choisi, seules ses collections, ou ses albums, sont proposés, et en changer retire une collection, ou un album, qui n'en relève pas ;
+  - le **panneau des filtres**, replié par défaut : série, auteur, éditeur, collection (celle d'un éditeur, « Collection »), genre et univers, choisis en tapant leur nom, et la possession, choisie dans une liste (« Possession » : « Tous les albums », « Possédé », « Intention », « Catalogué », [États d'un album](../../fonctionnel/regles-metier/appartenance-a-la-collection.md#états-dun-album)) ; un univers retient aussi les albums de ses sous-univers, et genres et univers sont ceux auxquels l'album est rattaché, les siens et ceux de sa série ([Genres et univers d'un album](../../fonctionnel/regles-metier/genres-et-univers-d-un-album.md), [Hiérarchie des univers](../../fonctionnel/regles-metier/hierarchie-des-univers.md)). Dans toute liste qui les propose ensemble, une collection et son éditeur, un album et sa série sont des filtres liés : choisir la collection pose son éditeur, et choisir l'album pose sa série, ou retire la série pour un album sans série ; l'éditeur, ou la série, choisi, seules ses collections, ou ses albums, sont proposés, et en changer retire une collection, ou un album, qui n'en relève pas ;
   - les **filtres actifs**, en étiquettes retirables une à une, et « Tout effacer » ;
 
   Tout filtre de l'application, dans la consultation comme dans l'administration, a le visuel de ceux des listes de l'administration : bouton **Filtres** qui porte leur nombre, panneau des filtres, filtres actifs en étiquettes « Nom : valeur » retirables une à une, et « Tout effacer » (décision de l'utilisateur, #603).

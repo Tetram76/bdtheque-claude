@@ -23,7 +23,6 @@
     {
         <p class="partial-date-error" id="@ErrorId"><Icon Name="IconName.Alert" />@Error</p>
     }
-    <p class="partial-date-help" id="@HelpId">@L["Help"]</p>
     @if (State is { } state)
     {
         <RedoLine Id="@($"{Id}-redo")" State="state" />
@@ -62,9 +61,7 @@
 
     private string ErrorId => $"{Id}-error";
 
-    private string HelpId => $"{Id}-help";
-
-    private string DescribedBy => Error is null ? HelpId : $"{ErrorId} {HelpId}";
+    private string? DescribedBy => Error is null ? null : ErrorId;
 
     private Task SetYearAsync(int? year) => YearChanged.InvokeAsync(year);
 
