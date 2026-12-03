@@ -6,7 +6,7 @@ applies_to:
   - 'src/Bdtheque.Api/Search/**'
   - 'src/Bdtheque.Contracts/Search/**'
   - 'src/Bdtheque.Api/Endpoints/AdvancedSearchEndpoints.cs'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-27T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T20:00:00Z }
 ---
 
 # Recherche avancée : mise en œuvre
@@ -16,6 +16,8 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-27T12:00:00Z }
   - **Valeurs écrites en texte**, quel que soit leur type : une seule forme, qu'une variable de recherche enregistrée remplace sans connaître son type. La précision d'une date est celle de sa valeur.
 - **Un schéma déclaré une fois par entité** (données, liens) produit à la fois la description exposée aux clients et la traduction des critères, sans liste à tenir alignée. Ses **clés** sont un contrat que stockent les recherches enregistrées : jamais renommées ni réaffectées.
   - Un **lien suit la relation du modèle, jamais une clé technique**, et un lien inverse est l'inverse exact de son lien direct : les fiches atteintes par un chemin différent (ex. albums qui affichent un genre par leur série) le sont par ce chemin, que l'utilisateur choisit ([Liens entre entités](../../fonctionnel/recherche-avancee/liens-entre-entites.md)).
+  - **Possession, état nommé par les contrats** ([États d'un album](../../fonctionnel/regles-metier/appartenance-a-la-collection.md#états-dun-album)) : celle d'un album prend les trois états des listes, calculés par la même expression partagée ([Recherche](../api/recherche.md), expressions partagées), pour qu'un album soit dans le même état partout ; celle d'une édition, deux états, d'une énumération des contrats dont les membres portent les noms de ceux d'un album. Le client nomme ainsi ces états comme toute énumération, sans règle propre à ce critère.
+    - **Alternative écartée (booléen pour une édition, nommé par le libellé du critère)** : le client devrait traduire vrai et faux en Possédé et Intention pour ce seul critère, quand il nomme les valeurs de chaque énumération en un seul lieu ([Frontend : présentation](../socle/frontend/presentation.md)).
   - Les montants ne sont interrogés que sur leur présence, jusqu'à leur conversion en euros (Phase 4, [`suivi-implementation/`](../../suivi-implementation/index.md)).
 - **Traduction en prédicat EF Core, exécuté par la base**, liens compris. Toute comparaison exige d'abord une donnée renseignée, et le NON retient ce que le critère n'établit pas ([Comparaisons](../../fonctionnel/recherche-avancee/comparaisons.md)). Les **valeurs sont des paramètres**, jamais écrites dans le SQL, celles de « est l'un de » un seul paramètre tableau, quel que soit le mode de traduction des collections du contexte : une même forme de critères reste une seule requête en cache.
   - **Texte** : par défaut sur la collation insensible à la casse et aux accents, sinon sur la collation française, l'une ou l'autre explicite, quelle que soit celle de la colonne ([Collation des colonnes texte](../persistance/collation-des-colonnes-texte.md)) ; les variantes typographiques d'un caractère équivalentes, et l'ISBN sans ses séparateurs, comme dans les listes ([Recherche](../api/recherche.md)).
