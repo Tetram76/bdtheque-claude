@@ -1,5 +1,3 @@
-using System.Text.RegularExpressions;
-
 namespace Bdtheque.Infrastructure.Tests;
 
 /// <summary>
@@ -9,7 +7,7 @@ namespace Bdtheque.Infrastructure.Tests;
 /// Neither git nor Docker is reached: the refusal comes first.
 /// </summary>
 [Trait("Category", RepositoryFiles.Category)]
-public sealed partial class ValidationEnvironmentLockTests : IDisposable
+public sealed class ValidationEnvironmentLockTests : IDisposable
 {
     private const string Holder = "the start of pull request #1, started at 18:59:02 from another worktree (process 1)";
 
@@ -31,8 +29,8 @@ public sealed partial class ValidationEnvironmentLockTests : IDisposable
             result = await RunAsync(script);
 
         Assert.False(result.Succeeded, result.Output);
-        // PowerShell wraps the message of an error at the width of its output.
-        Assert.Contains($"The validation environment is busy: {Holder} is in progress.", Whitespace().Replace(result.Output, " "));
+        Assert.Contains($"The validation environment was not {Outcome(script)}: {Holder} is in progress.", result.Output);
+        Assert.Contains("Run this command again once it has ended.", result.Output);
         Assert.Equal("sources of the start in progress", await File.ReadAllTextAsync(sourcesOfTheOther));
     }
 
@@ -46,11 +44,13 @@ public sealed partial class ValidationEnvironmentLockTests : IDisposable
         var second = await RunAsync("Stop-Validation.ps1", environment);
 
         Assert.False(first.Succeeded, first.Output);
-        Assert.DoesNotContain("busy", second.Output);
+        Assert.DoesNotContain("is in progress", second.Output);
         Assert.False(File.Exists(Path.Combine(_temp, "bdtheque-validation.holder")));
     }
 
     public void Dispose() => Directory.Delete(_temp, recursive: true);
+
+    private static string Outcome(string script) => script.StartsWith("Start", StringComparison.Ordinal) ? "started" : "stopped";
 
     // The temporary folder of .NET: TMP (then TEMP) on Windows, TMPDIR on Linux and macOS.
     private Dictionary<string, string> TemporaryFolder => new() { ["TMP"] = _temp, ["TEMP"] = _temp, ["TMPDIR"] = _temp };
@@ -59,7 +59,4 @@ public sealed partial class ValidationEnvironmentLockTests : IDisposable
         Processes.PowerShellAsync(
             Path.Combine(RepositoryFiles.Root, "scripts", script), [], RepositoryFiles.Root, TimeSpan.FromMinutes(1),
             environment ?? TemporaryFolder);
-
-    [GeneratedRegex(@"\s+")]
-    private static partial Regex Whitespace();
 }

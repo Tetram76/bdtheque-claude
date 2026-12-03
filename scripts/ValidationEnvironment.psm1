@@ -10,6 +10,9 @@
     their steps: one would extract its sources, or remove the containers, while the other builds. Each of them
     therefore holds the lock of the environment from its first step to its last, and the containers carry the version
     they run, so that a start never takes over an environment that runs another version.
+
+    Neither of them is ever silent (#690): each says at once what it starts doing, then each of its steps, and, when it
+    does not start or stop anything, why and what to do.
 #>
 
 $ErrorActionPreference = 'Stop'
@@ -25,6 +28,90 @@ $VersionLabel = 'bdtheque.validation.version'
 # which every clone and worktree of the repository shares.
 $lockPath = Join-Path ([IO.Path]::GetTempPath()) "$ProjectName.lock"
 $holderPath = Join-Path ([IO.Path]::GetTempPath()) "$ProjectName.holder"
+
+# The error of a refusal, whose message already says why and what to do, unlike the failure of a step.
+$RefusalId = 'ValidationEnvironmentRefused'
+
+# The longest legitimate answer of the Docker service, plus half: 10 seconds to leave the Resource Saver mode of Docker
+# Desktop (docs.docker.com/desktop/use-desktop/resource-saver).
+$dockerTimeout = [TimeSpan]::FromSeconds(15)
+
+function New-ValidationRefusal {
+    <# The error that refuses an operation, its message saying why and what to do. #>
+    param([Parameter(Mandatory)] [string] $Message)
+
+    [Management.Automation.ErrorRecord]::new([InvalidOperationException]::new($Message), $RefusalId, 'ResourceUnavailable', $null)
+}
+
+function Show-ValidationStep {
+    <# Says the step that an operation starts, so that nothing it does goes unsaid. #>
+    param([Parameter(Mandatory)] [string] $Step)
+
+    Write-Host "- $Step"
+}
+
+function Assert-ValidationDocker {
+    <#
+    .SYNOPSIS
+        Refuses the operation, saying why and what to do, when the Docker service does not answer within its bound.
+    .DESCRIPTION
+        Asked by a process of its own rather than a call of the script, so that a Docker service that hangs is given up
+        on, and killed, at its bound.
+    #>
+    $start = [Diagnostics.ProcessStartInfo]::new('docker')
+    'version', '--format', '{{.Server.Version}}' | ForEach-Object { $start.ArgumentList.Add($_) }
+    $start.RedirectStandardOutput = $true
+    $start.RedirectStandardError = $true
+    try {
+        $process = [Diagnostics.Process]::Start($start)
+    }
+    catch [ComponentModel.Win32Exception] {
+        throw (New-ValidationRefusal "Docker is not found on this machine (no 'docker' command on the path).`nInstall and start Docker Desktop or Rancher Desktop, then run this command again.")
+    }
+    try {
+        # Both read while the process runs, so that neither of its outputs fills up and blocks it.
+        $output = $process.StandardOutput.ReadToEndAsync()
+        $errors = $process.StandardError.ReadToEndAsync()
+        if (-not $process.WaitForExit($dockerTimeout)) {
+            $process.Kill($true)
+            throw (New-ValidationRefusal "the Docker service did not answer within $($dockerTimeout.TotalSeconds) seconds.`nCheck that Docker Desktop or Rancher Desktop is running, then run this command again.")
+        }
+        if ($process.ExitCode -ne 0) {
+            $reason = "$($errors.Result)$($output.Result)".Trim()
+            throw (New-ValidationRefusal "the Docker service does not answer: $reason`nStart Docker Desktop or Rancher Desktop, then run this command again.")
+        }
+    }
+    finally {
+        $process.Dispose()
+    }
+}
+
+function Write-ValidationFailure {
+    <#
+    .SYNOPSIS
+        Says why an operation ended without doing what it was asked, and what to do: a refusal as it is, any other error
+        with the step that failed.
+    .DESCRIPTION
+        Written on the error output as plain lines, rather than thrown: PowerShell would frame the message with its
+        category and the line of the script, which says nothing to the user.
+    #>
+    param(
+        # What the operation did not do, as the user reads it: 'started' or 'stopped'.
+        [Parameter(Mandatory)] [string] $Outcome,
+        [Parameter(Mandatory)] [string] $Step,
+        [Parameter(Mandatory)] [Management.Automation.ErrorRecord] $ErrorRecord
+    )
+
+    $lines = if ($ErrorRecord.FullyQualifiedErrorId -eq $RefusalId) {
+        "The validation environment was not ${Outcome}: $($ErrorRecord.Exception.Message)"
+    }
+    else {
+        "The validation environment was not ${Outcome}: the step `"$Step`" failed."
+        $ErrorRecord.Exception.Message
+        'Once the cause above is fixed, run this command again.'
+    }
+    $lines | ForEach-Object { $Host.UI.WriteErrorLine($_) }
+}
 
 function Get-ValidationSources {
     <# The folder of the sources extracted for the environment. #>
@@ -53,7 +140,7 @@ function Lock-ValidationEnvironment {
         # one refused would then replace while it is being validated.
         $holder = Get-Content $holderPath -Raw -ErrorAction Ignore
         $holder = if ($holder) { $holder.Trim() } else { 'another start or stop of it' }
-        throw "The validation environment is busy: $holder is in progress. Run this command again once it has ended."
+        throw (New-ValidationRefusal "$holder is in progress.`nRun this command again once it has ended.")
     }
 
     Set-Content $holderPath "$Operation, started at $(Get-Date -Format 'HH:mm:ss') from $(Split-Path $PSScriptRoot -Parent) (process $PID)"

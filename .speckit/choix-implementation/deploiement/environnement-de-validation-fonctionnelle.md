@@ -1,7 +1,7 @@
 ---
 type: Choix d'implémentation
 title: 'Environnement de validation fonctionnelle'
-description: 'Version d''une PR lancée sur le poste en une commande, images construites localement, un seul environnement sur le poste (lancement ou arrêt en cours, autre version : refusés), données de validation fictives, édition à la une laissée au tirage ou, sur demande, couverture pâle.'
+description: 'Version d''une PR lancée sur le poste en une commande, images construites localement, un seul environnement sur le poste (lancement ou arrêt en cours, autre version : refusés), lancement et arrêt jamais silencieux, données de validation fictives, édition à la une laissée au tirage ou, sur demande, couverture pâle.'
 applies_to:
   - 'scripts/Start-Validation.ps1'
   - 'scripts/Stop-Validation.ps1'
@@ -12,7 +12,7 @@ applies_to:
   - 'tests/Bdtheque.ValidationData.Tests/**'
   - 'src/Bdtheque.Frontend/Theming/ChosenThemeSelector.cs'
   - 'src/Bdtheque.Frontend/Hosting/**'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-27T16:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T15:00:00Z }
 ---
 
 # Environnement de validation fonctionnelle
@@ -25,6 +25,8 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-27T16:00:00Z }
   - **Alternative écartée (un environnement par worktree, avec son projet, ses ports et ses sources)** : l'utilisateur valide une version à la fois, aux adresses fixes que donne chaque demande de validation, et les sessions d'un lot se partagent déjà le poste ([Chantiers en parallèle](../../gestion-projet/gouvernance/chantiers-en-parallele.md#ressources)) : plusieurs environnements doubleraient mémoire et constructions sans rien apporter.
   - **Alternative écartée (second lancement qui attend la fin du premier)** : au terme de l'attente, il remplacerait l'environnement que l'autre vient de lancer pour qu'il soit validé ; refusé, il le dit, et se relance une fois l'environnement libre.
   - **Alternative écartée (vérification des conteneurs avant le lancement, `docker ps`)** : rien n'est démarré pendant l'extraction des sources et la construction des images, si bien que deux lancements proches voient chacun un poste libre.
+- **Jamais silencieux** (exigence de l'utilisateur, #690) : le lancement et l'arrêt disent toujours ce qu'ils font, d'emblée puis à chaque étape, et, s'ils ne lancent ou n'arrêtent rien, pourquoi et ce qu'il faut faire : l'information peut être incomplète, jamais absente ([Écriture du code](../../gestion-projet/gouvernance/ecriture-du-code.md)). Leur première ligne précède tout le reste, si bien qu'une commande qui n'affiche rien n'a pas exécuté le script. Le service Docker est interrogé en premier, avec un délai borné, la plus longue réponse que documente Docker Desktop augmentée de moitié : un service absent ou figé est dit comme tel, avec ce qu'il faut faire, au lieu d'une commande qui attend sans fin.
+  - **Alternative écartée (échec laissé à la présentation de PowerShell)** : elle encadre le message de la catégorie de l'erreur et d'une ligne du script, et ne dit pas quoi faire quand l'échec vient de git ou de Docker.
 - **Documentation technique du commit validé**, servie à côté de l'application par un service du même projet, sur une adresse du seul poste que la commande affiche ; la documentation de l'API reste celle d'`api` (mise en œuvre : [Documentation technique : mise en œuvre](../documentation-technique.md)).
 - **Environnement ASP.NET Core `Validation`**, qui se comporte comme la production, avec deux ajouts : la documentation de l'API ([Documentation de l'API](../socle/transverse/documentation-de-l-api.md)), et le **thème choisi par l'adresse**, qui devient celui de la visite, pour juger chaque thème sans attendre qu'il soit tiré ([Design et charte graphique](../../fonctionnel/design-et-charte-graphique.md)).
   - **Alternative écartée (environnement `Development`)** : il change d'autres comportements (page d'exception du développeur, liaison des requêtes, validation des services), que l'utilisateur validerait à tort pour ceux de la production.

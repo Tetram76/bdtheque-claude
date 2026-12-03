@@ -157,7 +157,7 @@ Depuis la racine du dépôt, avec le numéro de la Pull Request :
 pwsh ./scripts/Start-Validation.ps1 -PullRequest 245
 ```
 
-Le premier lancement construit les images, en quelques minutes ; les suivants ne reconstruisent que ce que la Pull Request a changé. Une fois les conteneurs démarrés et les données chargées, le script affiche :
+Le premier lancement construit les images, en quelques minutes ; les suivants ne reconstruisent que ce que la Pull Request a changé. Le script annonce d'abord ce qu'il lance, puis chaque étape au moment où il l'entreprend : une commande qui n'affiche rien du tout n'a pas exécuté le script. S'il ne lance rien, il dit pourquoi et ce qu'il faut faire, par exemple démarrer Docker Desktop ou Rancher Desktop quand le service Docker ne répond pas en 15 secondes, ou relancer la commande une fois corrigée la cause qu'affiche l'outil en échec. Une fois les conteneurs démarrés et les données chargées, le script affiche :
 
 - l'application : `http://localhost:8180` ;
 - la documentation de l'API (Scalar), pour information : `http://localhost:8181/scalar/v1`. Pour y essayer un appel, lui ajouter l'en-tête `X-Internal-Api-Key` avec la valeur de `INTERNAL_API_KEY` de `validation.env` ;
@@ -193,7 +193,7 @@ Chaque lancement repart d'une base vide (sauf `-KeepData`) : relancer la command
 pwsh ./scripts/Stop-Validation.ps1
 ```
 
-Le script affiche la version qu'il a arrêtée, qui peut avoir été lancée depuis un autre clone ou worktree.
+Le script affiche la version qu'il a arrêtée, qui peut avoir été lancée depuis un autre clone ou worktree, ou dit qu'il n'y avait rien à arrêter.
 
 Les images construites restent sur le poste, pour accélérer la validation suivante ; `docker image rm bdtheque-validation-api bdtheque-validation-frontend bdtheque-validation-data bdtheque-validation-docs` les supprime.
 

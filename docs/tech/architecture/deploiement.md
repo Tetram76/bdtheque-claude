@@ -78,7 +78,9 @@ Le fichier Compose ne déclare de bilan de santé que pour `db`. Ceux d'`api` et
 
 Avant de fusionner une Pull Request qui change ce que voit l'utilisateur, celui-ci la valide en la faisant tourner sur son propre poste. Une seule commande, [`Start-Validation.ps1`](../../../scripts/Start-Validation.ps1), lance la version complète de la Pull Request (ou de n'importe quel commit), avec des données fictives et la documentation technique du même commit. Elle n'exige que `git` et un service Docker démarré ; ni le SDK .NET ni aucun fichier à modifier ne sont nécessaires. Les raisons de ce dispositif sont dans [Environnement de validation fonctionnelle](../../../.speckit/choix-implementation/deploiement/environnement-de-validation-fonctionnelle.md), et la marche à suivre dans le [`README.dev.md`](../../../README.dev.md).
 
-Le script procède dans l'ordre suivant. Il prend d'abord le verrou de l'environnement, qu'il garde jusqu'à sa dernière étape ; si un autre lancement ou un arrêt le tient, il s'arrête aussitôt en le disant. Il récupère ensuite le commit de tête de la Pull Request, puis refuse de continuer si l'environnement exécute déjà une autre version. Il en extrait alors les sources par `git archive` dans un dossier temporaire : les modifications non commitées de la copie de travail ne jouent donc aucun rôle dans ce qui est validé. Il supprime ensuite l'environnement précédent avec ses données, sauf si l'option `-KeepData` demande de les garder, si bien que chaque validation repart d'une base vide. Il construit alors les images et démarre les services, en attendant qu'ils soient en bonne santé. Il charge enfin les données de validation, sauf avec les options `-Empty` ou `-KeepData`.
+Le script procède dans l'ordre suivant. Il prend d'abord le verrou de l'environnement, qu'il garde jusqu'à sa dernière étape ; si un autre lancement ou un arrêt le tient, il s'arrête aussitôt en le disant. Il interroge ensuite le service Docker, par un processus qu'il abandonne et tue au bout de 15 secondes, si bien qu'un service absent, arrêté ou figé arrête le lancement avec un message qui dit de démarrer Docker Desktop ou Rancher Desktop, au lieu de le laisser attendre sans fin. Il récupère ensuite le commit de tête de la Pull Request, puis refuse de continuer si l'environnement exécute déjà une autre version. Il en extrait alors les sources par `git archive` dans un dossier temporaire : les modifications non commitées de la copie de travail ne jouent donc aucun rôle dans ce qui est validé. Il supprime ensuite l'environnement précédent avec ses données, sauf si l'option `-KeepData` demande de les garder, si bien que chaque validation repart d'une base vide. Il construit alors les images et démarre les services, en attendant qu'ils soient en bonne santé. Il charge enfin les données de validation, sauf avec les options `-Empty` ou `-KeepData`.
+
+Le script n'est jamais silencieux. Sa toute première ligne, écrite avant le chargement du module, annonce ce qu'il lance : un lancement qui n'affiche même pas cette ligne n'a donc pas exécuté le script. Il nomme ensuite chaque étape au moment où il l'entreprend. Lorsqu'il ne lance rien, il le dit sur la sortie d'erreur et se termine avec le code 1 : un refus (verrou tenu, service Docker sans réponse, autre version en cours) donne sa raison et ce qu'il faut faire, tandis que l'échec d'une étape, par exemple un numéro de Pull Request inconnu ou une construction qui échoue, nomme l'étape, reprend le message de l'outil et invite à relancer la commande une fois la cause corrigée. Le module [`ValidationEnvironment.psm1`](../../../scripts/ValidationEnvironment.psm1) écrit ces messages lui-même plutôt que de laisser PowerShell présenter l'erreur, qui l'encadrerait de sa catégorie et d'une ligne du script sans rien dire de plus à l'utilisateur.
 
 Le schéma suivant, tracé à la main d'après le script, répond à la question : par quelles étapes passe la commande de validation, quand refuse-t-elle de démarrer, et quelles étapes ses options sautent-elles ?
 
@@ -86,6 +88,8 @@ Le schéma suivant, tracé à la main d'après le script, répond à la question
 flowchart TB
     lock["Prise du verrou<br/>de l'environnement"]
     busy(["Refus : autre lancement<br/>ou arrêt en cours"])
+    docker["Interrogation du service<br/>Docker, 15 secondes au plus"]
+    silent(["Refus : service Docker<br/>absent ou sans réponse"])
     fetch["Récupération du commit<br/>de tête de la Pull Request"]
     other(["Refus : autre version<br/>en cours d'exécution"])
     extract["Extraction des sources<br/>par git archive"]
@@ -95,7 +99,9 @@ flowchart TB
     done(["Adresses affichées,<br/>verrou rendu"])
 
     lock -- "déjà tenu" --> busy
-    lock -- "obtenu" --> fetch
+    lock -- "obtenu" --> docker
+    docker -- "pas de réponse" --> silent
+    docker -- "réponse" --> fetch
     fetch -- "autre version démarrée" --> other
     fetch -- "environnement arrêté<br/>ou même version" --> extract
     extract -- "sans -KeepData" --> down --> up
@@ -132,7 +138,7 @@ Tous les ports ne sont ouverts que sur l'adresse locale du poste, `127.0.0.1`, e
 
 Le service `docs` sert la documentation technique du commit validé. Son image, construite par [`docker/validation-docs/Dockerfile`](../../../docker/validation-docs/Dockerfile), part du dossier `docs/tech/` de ce commit, dont l'empreinte est inscrite au pied de chaque page. Son fonctionnement est détaillé dans [Consulter, construire, vérifier et maintenir](../documentation/consulter-et-maintenir.md).
 
-Pour arrêter l'environnement, [`Stop-Validation.ps1`](../../../scripts/Stop-Validation.ps1) supprime les conteneurs, les réseaux, les données (sauf avec `-KeepData`) et les sources extraites, puis affiche la version qu'il a arrêtée. Il garde les images construites, si bien que la validation suivante ne reconstruit que ce que sa Pull Request a changé.
+Pour arrêter l'environnement, [`Stop-Validation.ps1`](../../../scripts/Stop-Validation.ps1) supprime les conteneurs, les réseaux, les données (sauf avec `-KeepData`) et les sources extraites, puis affiche la version qu'il a arrêtée, ou dit qu'il n'y avait rien à arrêter lorsque l'environnement ne tournait pas. Il prend le même verrou, interroge le service Docker de la même façon et nomme ses étapes comme le lancement. Il garde les images construites, si bien que la validation suivante ne reconstruit que ce que sa Pull Request a changé.
 
 ### Un seul environnement par poste
 

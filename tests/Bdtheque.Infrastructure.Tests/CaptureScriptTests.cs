@@ -55,17 +55,4 @@ public sealed class CaptureScriptTests : IDisposable
             Path.Combine(_root, "scripts", "Test-Captures.ps1"), ["-Update"], _root, TimeSpan.FromMinutes(1),
             new Dictionary<string, string> { ["PATH"] = path });
     }
-
-    /// <summary>
-    /// A fact that needs a shell script to stand for docker, which Process.Start finds on the path only outside Windows,
-    /// where it looks for an executable file. The CI runs it on Linux.
-    /// </summary>
-    private sealed class UnixFactAttribute : FactAttribute
-    {
-        public UnixFactAttribute()
-        {
-            if (OperatingSystem.IsWindows())
-                Skip = "A shell script stands for docker: Unix only.";
-        }
-    }
 }
