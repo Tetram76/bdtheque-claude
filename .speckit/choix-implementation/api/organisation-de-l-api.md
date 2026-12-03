@@ -5,7 +5,7 @@ description: 'Minimal API, familles /admin, /catalog et /audience, DTO, modifica
 applies_to:
   - 'src/Bdtheque.Api/Endpoints/**'
   - 'src/Bdtheque.Contracts/**'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T11:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T21:30:00Z }
 ---
 
 # Organisation de l'API
@@ -36,6 +36,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T11:30:00Z }
 - **Reprise des auteurs de la série calculée par le domaine, à la demande du formulaire** ([Initialisation des contributions depuis la série](../../fonctionnel/regles-metier/initialisation-des-contributions-depuis-la-serie.md)) : `POST /admin/series/{id}/album-contributions` reçoit les contributions de l'album, s'il est en création, et la série choisie précédemment, et dit si la série les remplace, avec, nommées, celles qu'elle lui donne ; `POST /admin/series/new/album-contributions` répond de même pour une série ajoutée sur place, que l'API ne connaît pas encore, sans auteurs. L'enregistrement de l'album ne recopie rien.
   - **Alternative écartée (reprise à l'enregistrement)** : l'utilisateur ne verrait les auteurs recopiés qu'après avoir enregistré, et des auteurs retirés ensuite reviendraient au prochain rattachement.
 - **Éditions et intentions d'acquisition adressées par leur album**, sous sa version : ce sont des enfants de son agrégat ([Intention d'acquisition : agrégat porté par l'album](../domaine/intention-d-acquisition-agregat-porte-par-l-album.md)).
+  - **Déplacement d'une édition adressé par l'édition**, comme la fusion de deux éditions, avec l'album de destination et les versions des deux albums ([Déplacement d'une édition : mise en œuvre](../ecritures/deplacement-d-une-edition-mise-en-oeuvre.md)) : il écrit les deux agrégats.
   - **Une création d'édition est toujours une édition possédée** ; seule une intention crée une édition non possédée ([Appartenance à la collection](../../fonctionnel/regles-metier/appartenance-a-la-collection.md)).
   - **La lecture d'une édition pour sa saisie porte son album et l'intention qui la vise**, et celle d'une nouvelle édition ou intention, le modèle de la série de l'album : le formulaire dit, sans autre requête, de quel album il s'agit, si l'édition est visée, et quels champs la série a pré-remplis ([Initialisation d'une nouvelle édition depuis la série](../../fonctionnel/regles-metier/initialisation-d-une-nouvelle-edition-depuis-la-serie.md)). Une écriture renvoie l'édition relue telle que sa saisie la lit.
   - **La confirmation d'acquisition reçoit le formulaire entier de l'édition** : les caractéristiques de l'exemplaire, absentes de la saisie d'une intention, se saisissent à l'acquisition ([Réalisation d'une intention](../../fonctionnel/regles-metier/intention-d-acquisition.md#réalisation-dune-intention)).

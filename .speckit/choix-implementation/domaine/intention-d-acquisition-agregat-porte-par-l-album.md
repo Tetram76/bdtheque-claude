@@ -7,7 +7,7 @@ applies_to:
   - 'src/Bdtheque.Domain/Entities/PurchaseIntent.cs'
   - 'src/Bdtheque.Infrastructure/Configurations/PurchaseIntentConfiguration.cs'
   - 'src/Bdtheque.Api/Endpoints/PurchaseIntentEndpoints.cs'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-26T10:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T21:30:00Z }
 ---
 
 # Intention d'acquisition : agrégat porté par l'album
@@ -23,4 +23,5 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-26T10:30:00Z }
   - **Alternative écartée (correction automatique à la reprise)** : supprimer l'intention perdrait un souhait de l'utilisateur, et la porter sur une nouvelle édition en inventerait les caractéristiques.
 - **Fusion de deux albums** ([Fusion de deux fiches](../../fonctionnel/regles-metier/fusion-des-fiches.md)) : l'album qui reste prend les éditions de l'autre et leurs intentions, puis applique à ses intentions sur l'album entier la règle de l'album visé en entier, que la même opération désigne pour l'écran avant la fusion : retirées dès qu'il a une édition, gardées une fois sinon.
 - **Fusion de deux éditions** ([Fusion de deux fiches](../../fonctionnel/regles-metier/fusion-des-fiches.md)) : opérée par les albums des deux éditions (`Album.MergeEditions`), qui voient leurs intentions ; l'édition qui reste possédée perd les intentions des deux éditions, celle qui reste non possédée en garde une, la sienne, ou celle de l'autre édition, qui la vise alors, et passe avec elle à l'album retenu, que son autre édition empêche d'être visé en entier.
+- **Déplacement d'une édition** ([Déplacement d'une édition](../../fonctionnel/regles-metier/deplacement-d-une-edition.md)) : opéré par ses deux albums (`Album.MoveEdition`) ; l'édition visée part avec son intention, et l'album de destination perd son intention sur l'album entier, qu'il ne peut plus avoir, comme à la fusion de deux albums.
 - **Alternative écartée (exclusion garantie aussi en base : contrainte d'exclusion, table de verrou, clé étrangère composite)** : arbitrage général de [Cohérence entre tables](../persistance/coherence-entre-tables.md). Les écritures concurrentes sur les intentions d'un album sont de toute façon sérialisées par la version de l'album ([Concurrence d'accès](../persistance/concurrence-d-acces.md)) : de deux transactions parties de la même version, la seconde échoue entièrement.
