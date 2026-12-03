@@ -6,6 +6,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Bdtheque.Testing\Bdtheque.Testing.csproj" />
+    <!-- The functions the audience measurement follows, which the coverage of the pentest audit reads from their source. -->
+    <ProjectReference Include="..\..\src\Bdtheque.Frontend\Bdtheque.Frontend.csproj" />
   </ItemGroup>
 
   <ItemGroup>

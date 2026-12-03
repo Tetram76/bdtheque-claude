@@ -60,6 +60,7 @@ flowchart LR
     Bdtheque_EndToEnd_Tests --> Bdtheque_Testing
     Bdtheque_Frontend_Tests --> Bdtheque_Domain
     Bdtheque_Frontend_Tests --> Bdtheque_Frontend
+    Bdtheque_Infrastructure_Tests --> Bdtheque_Frontend
     Bdtheque_Infrastructure_Tests --> Bdtheque_Testing
     Bdtheque_Testing --> Bdtheque_Api
     Bdtheque_Testing --> Bdtheque_Infrastructure
@@ -82,6 +83,6 @@ flowchart LR
 | `Bdtheque.Domain.Tests` | `tests` | `Bdtheque.Domain` |
 | `Bdtheque.EndToEnd.Tests` | `tests` | `Bdtheque.Frontend`, `Bdtheque.Testing` |
 | `Bdtheque.Frontend.Tests` | `tests` | `Bdtheque.Domain`, `Bdtheque.Frontend` |
-| `Bdtheque.Infrastructure.Tests` | `tests` | `Bdtheque.Testing` |
+| `Bdtheque.Infrastructure.Tests` | `tests` | `Bdtheque.Frontend`, `Bdtheque.Testing` |
 | `Bdtheque.Testing` | `tests` | `Bdtheque.Api`, `Bdtheque.Infrastructure` |
 | `Bdtheque.ValidationData.Tests` | `tests` | `Bdtheque.Testing`, `Bdtheque.ValidationData` |

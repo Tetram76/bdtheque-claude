@@ -64,6 +64,7 @@ Chaque étiquette que pose le projet porte sur GitHub une description qui résum
 | `ergonomy-audit` | `Functional consistency harness: tracking issue and tickets opened from it` |
 | `documentation-audit` | `Documentation harness: tracking issue and tickets opened from it` |
 | `consumption-audit` | `Session consumption harness: tracking issue and tickets opened from it` |
+| `pentest-audit` | `Penetration testing harness: tracking issue and tickets opened from it` |
 
 - **Workflow qui crée une étiquette** : il lui donne la même description. `gh label create --force` réécrit la description d'une étiquette existante à chaque exécution : une autre description, sur GitHub, serait rétablie par le contrôle suivant.
 - Une étiquette ajoutée ou dont la règle change met à jour ce tableau et sa description sur GitHub dans le même mouvement. Les étiquettes par défaut de GitHub, que ce concept ne régit pas, gardent la description que GitHub leur donne.
@@ -75,6 +76,7 @@ Chaque harnais tient **un** ticket de suivi, ouvert tant qu'il a quelque chose �
 | Harnais | Ce que suit son ticket | Étiquette du harnais |
 | --- | --- | --- |
 | Sécurité et mises à jour ([Mises à jour des dépendances](../depot/mises-a-jour-des-dependances.md)) | vulnérabilités connues | `security-audit` |
+| Intrusion ([Test d'intrusion hebdomadaire](../depot/test-d-intrusion-hebdomadaire.md)) | failles relevées par le test d'intrusion de `main` | `pentest-audit` |
 | Fonctionnel ([Contrôle de cohérence fonctionnelle](controle-de-coherence-fonctionnelle.md)) | état du contrôle de cohérence fonctionnelle | `ergonomy-audit` |
 | Qualité ([Contrôle qualité hebdomadaire](../depot/controle-qualite-hebdomadaire.md)) | dette qualité du code de `main` | `quality-audit` |
 | Documentation ([Contrôle documentaire hebdomadaire](../gouvernance/controle-documentaire-hebdomadaire.md)) | coût de lecture du `.speckit/` et d'`AGENTS.md` | `documentation-audit` |

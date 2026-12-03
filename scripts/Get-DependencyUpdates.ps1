@@ -10,7 +10,7 @@
     its review, is the agent's work.
 
     Covered: NuGet packages (Directory.Packages.props) and local .NET tools, .NET SDK and runtime
-    images, PostgreSQL image, GitHub Actions of the workflows. Requires dotnet, git and an authenticated gh.
+    images, PostgreSQL image, ZAP image of the pentest audit, GitHub Actions of the workflows. Requires dotnet, git and an authenticated gh.
 #>
 [CmdletBinding()]
 param(
@@ -110,6 +110,11 @@ $newerAlpine = $pgTags | Where-Object { $_.Version -eq $pgVersion -and $_.Alpine
 if ($newerAlpine) {
     $updates.Add((New-Update 'Image postgres (Alpine)' $pgTag $newerAlpine.Name $pgAlpine $newerAlpine.Alpine $newerAlpine.Updated @age))
 }
+
+# ZAP image of the pentest audit (.github/pentest/compose.yaml): tagged X.Y.Z on GHCR as each vX.Y.Z release of its
+# repository, whose publication date is that of the image.
+$zapTag = [regex]::Match((Get-Content (Join-Path $root '.github/pentest/compose.yaml') -Raw), 'image:\s*ghcr\.io/zaproxy/zaproxy:(\d+\.\d+\.\d+)').Groups[1].Value
+Add-Update 'Image zaproxy' $zapTag $zapTag (Get-ActionReleases 'zaproxy/zaproxy')
 
 # GitHub Actions: each action is pinned to the commit of an exact release of its repository, named in a
 # comment. A commit that is no longer the one of its release stops the watch: the comment would lie. An action of

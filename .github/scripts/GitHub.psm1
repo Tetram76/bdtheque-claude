@@ -4,8 +4,10 @@
     The calls to GitHub of the scripts of the harnesses, through gh.
 
 .DESCRIPTION
-    Shared by the quality debt along the way (QualityDebt.psm1, gestion-projet/depot/dette-qualite-au-fil-de-l-eau.md) and
-    the documentation audit (Update-DocumentationAudit.ps1, gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md).
+    Shared by the quality debt along the way (QualityDebt.psm1, gestion-projet/depot/dette-qualite-au-fil-de-l-eau.md),
+    the documentation audit (Update-DocumentationAudit.ps1, gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md)
+    and the pentest audit (Update-PentestAudit.ps1, gestion-projet/depot/test-d-intrusion-hebdomadaire.md), the last two
+    through Update-HarnessIssue, which keeps a tracking issue with a single list of entries.
 
     A call that fails throws: a listing made without the issue or the pull request would read as "nothing to do", the
     very failure a harness exists to prevent. GitHub refuses a call now and then (504 Gateway Timeout), which a second
@@ -45,4 +47,81 @@ function Invoke-Gh { Invoke-GhAttempts $script:Attempts $args }
 
 function Invoke-GhOnce { Invoke-GhAttempts 1 $args }
 
-Export-ModuleMember -Function Invoke-Gh, Invoke-GhOnce
+function Update-HarnessIssue {
+    <#
+    .SYNOPSIS
+        Writes the entries of a harness in its tracking issue, and returns those absent from the previous list.
+
+    .DESCRIPTION
+        The tracking issue of a harness with a single list of entries (gestion-projet/revue-tickets/issues.md): found by
+        the label of the harness and harness, never by its title, which the user may change. Its body is a state, not a
+        history: the description, the date of the last run, the entries between their markers. Rewriting it whole drops
+        the date of the last treatment, which makes the next one due. The issue is open while an entry is listed. The
+        first run, without issue, sets the reference: nothing is new.
+    #>
+    param(
+        [Parameter(Mandatory)] [string] $Label,
+        [Parameter(Mandatory)] [string] $Color,
+        [Parameter(Mandatory)] [string] $LabelDescription,
+        [Parameter(Mandatory)] [string] $Title,
+        [Parameter(Mandatory)] [string] $Description,
+        [string[]] $Entries = @()
+    )
+
+    Invoke-Gh label create $Label --color $Color --description $LabelDescription --force | Out-Null
+    # Borne by the tracking issue of every harness, and by them only, whereas the label of a harness also groups its
+    # chantiers: the tracking issue is the one with both.
+    Invoke-Gh label create harness --color 5319E7 --description 'Tracking issue of a harness, never any other ticket' --force | Out-Null
+    # Borne by every ticket created on an agent's own initiative, a tracking issue included.
+    Invoke-Gh label create agent --color BFD4F2 --description "Ticket created on an agent's own initiative, not on a request of the user" --force | Out-Null
+
+    $issues = @(Invoke-Gh issue list --label $Label --label harness --state all --limit 1 --json 'number,body,state' | ConvertFrom-Json)
+    $new = @()
+    if ($issues) {
+        $inside = $false
+        $known = foreach ($line in $issues[0].body -split '\r?\n') {
+            if ($line.Trim() -eq '<!-- list -->') { $inside = $true; continue }
+            if ($line.Trim() -eq '<!-- end -->') { $inside = $false; continue }
+            if ($inside -and $line.Trim() -and -not $line.Trim().StartsWith('```')) { $line.Trim() }
+        }
+        $new = @($Entries | Where-Object { $_ -cnotin @($known) })
+    }
+
+    $body = Join-Path ([IO.Path]::GetTempPath()) "$Label-$([guid]::NewGuid().ToString('N')).md"
+    @(
+        $Description
+        ''
+        "Dernier contrôle : $([DateTime]::UtcNow.ToString('yyyy-MM-dd'))"
+        ''
+        '<!-- list -->'
+        '```text'
+        $Entries
+        '```'
+        '<!-- end -->'
+    ) | ForEach-Object { "$_`n" } | Join-String | Set-Content -LiteralPath $body -NoNewline -Encoding utf8NoBOM
+    try {
+        if ($issues) {
+            $number = $issues[0].number
+            $open = $issues[0].state -eq 'OPEN'
+            Invoke-Gh issue edit $number --body-file $body | Out-Null
+        }
+        else {
+            $open = $true
+            # Only the initial title: the user may change it. The type of a tracking issue is Task, set at its creation
+            # through the REST API, which gh issue create cannot.
+            $number = Invoke-GhOnce api 'repos/{owner}/{repo}/issues' -f "title=$Title" -F "body=@$body" `
+                -f type=Task -f "labels[]=$Label" -f 'labels[]=harness' -f 'labels[]=agent' --jq .number
+        }
+    }
+    finally {
+        Remove-Item -LiteralPath $body
+    }
+
+    # Open while an entry is listed: gh refuses to reopen an open issue, or to close a closed one.
+    if ($Entries -and -not $open) { Invoke-Gh issue reopen $number | Out-Null }
+    elseif (-not $Entries -and $open) { Invoke-Gh issue close $number | Out-Null }
+
+    , $new
+}
+
+Export-ModuleMember -Function Invoke-Gh, Invoke-GhOnce, Update-HarnessIssue

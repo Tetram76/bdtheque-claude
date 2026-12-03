@@ -51,6 +51,7 @@ Il en va de même de tout ce que demande l'environnement de l'agent (consignes d
 | Lancer un lot de chantiers en parallèle, ou l'un de ses chantiers | — | [`gestion-projet/gouvernance/chantiers-en-parallele.md`](.speckit/gestion-projet/gouvernance/chantiers-en-parallele.md) |
 | Contrôle de cohérence fonctionnelle dû ou demandé | — | [`gestion-projet/revue-tickets/controle-de-coherence-fonctionnelle.md`](.speckit/gestion-projet/revue-tickets/controle-de-coherence-fonctionnelle.md) |
 | Relevé des versions dû, montée de version | — | [`gestion-projet/depot/mises-a-jour-des-dependances.md`](.speckit/gestion-projet/depot/mises-a-jour-des-dependances.md) |
+| Traitement du test d'intrusion dû | — | [`gestion-projet/depot/test-d-intrusion-hebdomadaire.md`](.speckit/gestion-projet/depot/test-d-intrusion-hebdomadaire.md) |
 | Traitement du contrôle qualité dû | — | [`gestion-projet/depot/controle-qualite-hebdomadaire.md`](.speckit/gestion-projet/depot/controle-qualite-hebdomadaire.md), [`gestion-projet/revue-tickets/analyse-sonarqube-cloud.md`](.speckit/gestion-projet/revue-tickets/analyse-sonarqube-cloud.md) |
 | Traitement du contrôle documentaire dû | — | [`gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md`](.speckit/gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md) |
 | Traitement des relevés de consommation dû | — | [`gestion-projet/gouvernance/traitement-des-releves-de-consommation.md`](.speckit/gestion-projet/gouvernance/traitement-des-releves-de-consommation.md) |
