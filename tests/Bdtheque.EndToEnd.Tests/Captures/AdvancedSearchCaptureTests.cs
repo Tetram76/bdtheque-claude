@@ -1,0 +1,64 @@
+extern alias frontend;
+
+using Bdtheque.Contracts.Enums;
+using Bdtheque.Contracts.Search;
+using frontend::Bdtheque.Frontend.Search;
+
+namespace Bdtheque.EndToEnd.Tests.Captures;
+
+/// <summary>
+/// The advanced search of the consultation (visuel/recherche-avancee/), captured in each offered theme on the application of the
+/// records (<see cref="RecordsApplication"/>), whose records are fixed: the blank screen; albums published before 1965 and none of
+/// them rated, a group within the conditions, presented as the rows of their list; the universes, an entity without a list of
+/// the consultation, one per line; and a value left empty, refused under the criteria.
+/// </summary>
+[Collection(RecordsApplication.Name)]
+public sealed class AdvancedSearchCaptureTests(RecordsApplication application) : BrowserTest<RecordsApplication>(application)
+{
+    private static readonly Dictionary<string, AdvancedSearchAddress> States = new()
+    {
+        ["blank"] = new(),
+        ["results"] = new(EntityKind.Album, new SearchGroup(SearchOperator.And,
+        [
+            new SearchCriterion("firstPublicationDate", SearchComparison.LessThan, ["1965"]),
+            new SearchNot(new SearchGroup(SearchOperator.Or, [new SearchCriterion("rating", SearchComparison.IsSet)])),
+        ])),
+        ["records"] = new(EntityKind.Universe, new SearchGroup(SearchOperator.And, [])),
+        ["days"] = new(EntityKind.Album, new SearchGroup(SearchOperator.And, [new SearchCriterion("createdAt", SearchComparison.NotBetween, ["2026-01-15", "2026-12-04"])])),
+        ["nested"] = new(EntityKind.Album, new SearchGroup(SearchOperator.And,
+        [
+            new SearchCriterion("title", SearchComparison.Contains, ["Kirk"]),
+            new SearchGroup(SearchOperator.Or,
+            [
+                new SearchGroup(SearchOperator.And, [new SearchCriterion("rating", SearchComparison.IsNotSet), new SearchCriterion("volumeNumber", SearchComparison.LessThan, ["4"])]),
+                new SearchCriterion("firstPublicationDate", SearchComparison.LessThan, ["1956"]),
+            ]),
+        ])),
+        ["error"] = new(EntityKind.Album, new SearchGroup(SearchOperator.And, [new SearchCriterion("title", SearchComparison.Contains, [""])])),
+    };
+
+    public static TheoryData<string, string, string> Captures
+    {
+        get
+        {
+            var captures = new TheoryData<string, string, string>();
+            foreach (var theme in TestThemes.Covered)
+            foreach (var state in States.Keys)
+            foreach (var viewport in ScreenCaptureTests.Viewports.Keys)
+                captures.Add(theme.Key, state, viewport);
+            return captures;
+        }
+    }
+
+    [LinuxTheory, EachTheme]
+    [MemberData(nameof(Captures))]
+    public async Task Screen_LooksLikeItsReference(string theme, string state, string viewport)
+    {
+        var page = await NewCapturePageAsync(theme, ScreenCaptureTests.Viewports[viewport]);
+        await PageReadiness.GotoAsync(page, States[state].Href());
+        // The criteria, an interactive island, once its circuit has rendered them.
+        await page.Locator("form.criteria[data-interactive]").WaitForAsync();
+
+        CaptureStore.Verify(theme, $"advanced-search-{state}.{viewport}", await ScreenCaptureTests.CaptureAsync(page));
+    }
+}
