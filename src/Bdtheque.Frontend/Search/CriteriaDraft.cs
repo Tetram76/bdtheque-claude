@@ -343,11 +343,12 @@ public sealed class CriteriaLink : CriteriaNode
     /// </summary>
     public override SearchCondition ToCondition()
     {
-        var quantifier = Quantifier is { } kind
-            ? kind == SearchQuantifierKind.Count
-                ? new SearchQuantifier(kind, CountComparison, [.. CountValues.Select(WholeNumber.Written)])
-                : new SearchQuantifier(kind)
-            : null;
+        SearchQuantifier? quantifier = Quantifier switch
+        {
+            null => null,
+            SearchQuantifierKind.Count => new SearchQuantifier(SearchQuantifierKind.Count, CountComparison, [.. CountValues.Select(WholeNumber.Written)]),
+            { } kind => new SearchQuantifier(kind),
+        };
         return Test switch
         {
             LinkTest.IsSet => new SearchLink(Link.Key),
