@@ -557,7 +557,15 @@ public static class CriteriaFields
     public static IEnumerable<SearchFieldDescription> Of(SearchEntityDescription entity, bool designates) =>
         entity.Fields
             .Where(f => f.Type != SearchDataType.Record || (designates && CriteriaRecords.AreDesignated(entity.Entity)))
-            .OrderBy(f => f.Type == SearchDataType.Record ? 0 : Common.Contains(f.Key) ? 2 : 1);
+            .OrderBy(Rank);
+
+    // The record itself first, the data every entity has last.
+    private static int Rank(SearchFieldDescription field) => field switch
+    {
+        { Type: SearchDataType.Record } => 0,
+        _ when Common.Contains(field.Key) => 2,
+        _ => 1,
+    };
 }
 
 /// <summary>A whole number as the contract writes a value.</summary>
