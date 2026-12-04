@@ -90,8 +90,9 @@ public sealed class CaptureDeterminismTests(ApplicationHost application) : Brows
     }
 
     // A dialog of the page's own, opened as the script of the application opens its dialogs (modal-dialog.js).
-    private static Task OpenAModalDialogAsync(IPage page) =>
-        page.EvaluateAsync("() => { const dialog = document.createElement('dialog'); document.body.append(dialog); dialog.showModal(); }");
+    private static async Task OpenAModalDialogAsync(IPage page) =>
+        // The value the script returns, of no use.
+        await page.EvaluateAsync("() => { const dialog = document.createElement('dialog'); document.body.append(dialog); dialog.showModal(); }");
 
     /// <summary>
     /// A capture depends on the page, never on where the interactions of the test left the pointer: a click leaves it on
