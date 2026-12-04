@@ -169,8 +169,8 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Single(criteria.FindAll(".criteria-rule"));
     }
 
-    // The removal of a group, in its head after its sentence, a button that says what it does rather than a cross among those of
-    // the conditions; a group removed leaves a line in its place that restores it there, with all it holds, without confirmation.
+    // The removal of a group, a link at the end of its head rather than a cross among those of the conditions; a group removed
+    // leaves a line in its place that restores it there, with all it holds, without confirmation.
     [Fact]
     public async Task ARemovedGroup_LeavesInItsPlaceALine_ThatRestoresItThere()
     {
@@ -181,7 +181,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
             new SearchCriterion("rating", IsNotSet),
         ]));
         var head = criteria.Find(".criteria-group[data-nested] > .criteria-group-head");
-        Assert.Equal("Retirer le groupe", Text(head.Children.Last()));
+        Assert.Equal("Retirer le groupe", Text(head.Children[^1]));
 
         await RemoveGroupAsync(criteria);
 
