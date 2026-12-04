@@ -371,48 +371,55 @@ public sealed class CriteriaLink : CriteriaNode
             return null;
 
         var node = new CriteriaLink(link, CriteriaGroup.Describe(schema, link.Target), schema);
-        if (condition.Quantifier is { } quantifier)
-        {
-            node.Quantifier = quantifier.Kind;
-            if (quantifier.Kind == SearchQuantifierKind.Count)
-            {
-                if (quantifier.Comparison is not { } comparison || !CountComparisons.Contains(comparison))
-                    return null;
-                node.CountValues.Clear();
-                node.CountValues.AddRange(quantifier.Values ?? []);
-                node.ChangeCountComparison(comparison);
-            }
-        }
+        return node.Quantifies(condition.Quantifier) && node.Tests(condition.Condition) ? node : null;
+    }
 
-        var tests = Tests(link);
-        switch (condition.Condition)
+    // How many linked records the condition counts, as the screen builds it; false for a number compared in a way it does not.
+    private bool Quantifies(SearchQuantifier? quantifier)
+    {
+        if (quantifier is null)
+            return true;
+
+        Quantifier = quantifier.Kind;
+        if (quantifier.Kind != SearchQuantifierKind.Count)
+            return true;
+        if (quantifier.Comparison is not { } comparison || !CountComparisons.Contains(comparison))
+            return false;
+
+        CountValues.Clear();
+        CountValues.AddRange(quantifier.Values ?? []);
+        ChangeCountComparison(comparison);
+        return true;
+    }
+
+    // What the condition tests of the linked records, as the screen builds it; false for a block whose conditions it all leaves out.
+    private bool Tests(SearchCondition? condition)
+    {
+        var tests = Tests(Link);
+        switch (condition)
         {
             // Whatever linked record: « est renseigné » for a single record that may not be; a block without condition otherwise.
             case null when tests.Contains(LinkTest.IsSet):
-                node.Test = LinkTest.IsSet;
-                break;
+                Test = LinkTest.IsSet;
+                return true;
             case null:
-                node.Test = LinkTest.All;
-                break;
+                Test = LinkTest.All;
+                return true;
             case SearchCriterion criterion when tests.Contains(LinkTest.IsOneOf) && CriteriaRecords.From(criterion) is { } designated:
-                node.Test = designated.Comparison == SearchComparison.IsOneOf ? LinkTest.IsOneOf : LinkTest.IsNoneOf;
-                node.Records.AddRange(designated.Records.Select(Guid.Parse));
-                break;
+                Test = designated.Comparison == SearchComparison.IsOneOf ? LinkTest.IsOneOf : LinkTest.IsNoneOf;
+                Records.AddRange(designated.Records.Select(Guid.Parse));
+                return true;
             default:
-                node.Block = CriteriaGroup.Block(condition.Condition, schema, node.Target);
-                // Conditions all left out: the link left out with them, rather than satisfied by whatever linked record.
-                if (node.Block.Children.Count == 0)
-                    return null;
-                node.Test = node.Block.Mode switch
+                Block = CriteriaGroup.Block(condition, Schema, Target);
+                Test = Block.Mode switch
                 {
                     GroupMode.All => LinkTest.All,
                     GroupMode.Any => LinkTest.Any,
                     _ => LinkTest.None,
                 };
-                break;
+                // Conditions all left out: the link left out with them, rather than satisfied by whatever linked record.
+                return Block.Children.Count > 0;
         }
-
-        return node;
     }
 
     /// <summary>« n'est pas renseigné », the NOT of <paramref name="condition"/>; <c>null</c> for a link the screen does not test so.</summary>
