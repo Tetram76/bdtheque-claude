@@ -155,12 +155,12 @@ else if (_schema is not null)
     private RenderFragment Group(CriteriaGroup group, CriteriaGroup? parent, int depth) =>
         @<div class="criteria-group" data-nested="@(parent is not null)" data-tinted="@(depth % 2 == 1)" role="group" aria-labelledby="@($"criteria-group-{group.Key}")" @key="group.Key">
             @GroupHead(group, parent)
-            @foreach (var child in group.Children)
+            @for (var index = 0; index < group.Children.Count; index++)
             {
-                @RemovedBefore(group, child)
-                @Child(child, group, depth)
+                @RemovedAt(group, index)
+                @Child(group.Children[index], group, depth)
             }
-            @RemovedBefore(group, null)
+            @RemovedAt(group, group.Children.Count)
             <div class="criteria-group-add">
                 <button type="button" class="criteria-add" aria-label="@L["AddCondition.Label"]" @onclick="() => AddRule(group)">
                     <Icon Name="IconName.Add" /><span>@L["AddCondition"]</span>
@@ -199,12 +199,10 @@ else if (_schema is not null)
         _ => throw new UnreachableException(),
     };
 
-    // The line of the last removal, in the place of what was removed from this group: before the child that followed it, or
-    // after the last child (null).
-    private RenderFragment? RemovedBefore(CriteriaGroup group, CriteriaNode? next) =>
-        _removed is { } removed && removed.Group == group && removed.Index == (next is null ? group.Children.Count : group.Children.IndexOf(next))
-            ? Removed(removed)
-            : null;
+    // The line of the last removal, at the position of what was removed from this group: before the child now at that position,
+    // or after the last child.
+    private RenderFragment? RemovedAt(CriteriaGroup group, int index) =>
+        _removed is { } removed && removed.Group == group && removed.Index == index ? Removed(removed) : null;
 
     private RenderFragment Removed(Removal removed) =>
         @<div class="criteria-removed" role="status" @key="@($"removed-{removed.Node.Key}")">
