@@ -27,7 +27,7 @@ internal static class SearchSchemas
     public static readonly SearchFieldDescription EditionCount =
         new("editionCount", SearchDataType.Number, false, [EqualTo, NotEqualTo, LessThan, LessThanOrEqualTo, GreaterThan, GreaterThanOrEqualTo, Between], []);
 
-    public static readonly SearchFieldDescription SpecialIssue = new("specialIssue", SearchDataType.Boolean, true, [Is, IsNot, IsOneOf, IsNoneOf, IsSet, IsNotSet], []);
+    public static readonly SearchFieldDescription SpecialIssue = new("specialIssue", SearchDataType.Boolean, true, [Is, IsNot, IsSet, IsNotSet], []);
 
     public static readonly SearchFieldDescription CreatedAt = new(
         "createdAt", SearchDataType.Date, false, [EqualTo, NotEqualTo, LessThan, LessThanOrEqualTo, GreaterThan, GreaterThanOrEqualTo, Between], [],

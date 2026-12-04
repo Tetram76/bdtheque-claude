@@ -13,7 +13,8 @@ Chaque critère compare une donnée à une valeur, ou à une autre donnée du m�
 | --- | --- |
 | Texte | contient, ne contient pas, est égal à, est différent de, commence par |
 | Nombre, date, montant | égal, différent, inférieur, inférieur ou égal, supérieur, supérieur ou égal, compris entre |
-| Énuméré, booléen, fiche liée | est, n'est pas, est l'un de, n'est aucun de |
+| Énuméré, fiche liée | est, n'est pas, est l'un de, n'est aucun de |
+| Booléen | est, n'est pas : n'ayant que deux valeurs, « est l'un de » ou « n'est aucun de » ne diraient que s'il est renseigné |
 | Toute donnée optionnelle | est renseignée, n'est pas renseignée |
 
 - Une comparaison n'est satisfaite que si les **données connues l'établissent**. Une donnée absente ne satisfait donc aucune comparaison, positive ou négative, hormis « n'est pas renseignée » : « état n'est pas Excellent » ne retient pas une édition dont l'état est absent. Le **NON** d'un critère (cf. [Combinaison des critères](combinaison-des-criteres.md)) retient au contraire tout ce que le critère n'établit pas : « NON (état est Excellent) » retient cette édition. Une comparaison négative et le NON de la comparaison positive ne sont donc pas équivalents : l'une exige que la donnée soit établie différente, l'autre seulement qu'elle ne soit pas établie égale.

@@ -23,7 +23,7 @@ De haut en bas :
     - un **texte** dans un champ, suivi de la case **« Respecter majuscules et accents »**, propre à chaque condition ;
     - un **nombre** entier ;
     - une **date** à la précision choisie, **« à l'année »**, **« au mois »** ou **« au jour »**, jusqu'à celle où la donnée est connue (une année d'édition, à l'année seulement, sans choix) : l'année dans un champ, le mois dans une liste, le jour dans un sélecteur de date ;
-    - un **état** ou un **oui/non** choisi dans une liste ; pour « est l'une de » et « n'est aucune de », les valeurs choisies en **étiquettes**, chacune retirée par sa croix, et une liste **« Ajouter »** des autres ;
+    - un **état** ou un **oui/non** choisi dans une liste ; pour « est l'une de » et « n'est aucune de », que n'a pas un oui/non, les valeurs choisies en **étiquettes**, chacune retirée par sa croix, et une liste **« Ajouter »** des autres ;
     - deux valeurs reliées par **« et »** pour « est comprise entre » ; aucune pour « est renseignée » et « n'est pas renseignée ».
   - **Groupe imbriqué** : « [Au moins une] des conditions suivantes », dans un encadré teinté, bordé à gauche d'un filet de la couleur d'accent, retiré par sa croix au bout de sa première ligne. Un groupe ajouté sous « toutes » commence par « au moins une », la raison d'être d'un groupe imbriqué, et par une condition à remplir.
   - Sous chaque groupe, **« + Condition »** et **« + Groupe »**.

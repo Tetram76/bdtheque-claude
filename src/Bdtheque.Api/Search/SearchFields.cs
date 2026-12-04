@@ -281,6 +281,9 @@ internal sealed class BooleanField(string key, LambdaExpression selector, bool i
     : IdentityField(key, selector, isOptional, value => bool.Parse(value))
 {
     public override SearchDataType Type => SearchDataType.Boolean;
+
+    // Two values only: "is one of" or "is none of" them would only say whether it is set (fonctionnel/recherche-avancee/comparaisons.md).
+    protected override IReadOnlyList<SearchComparison> TypeComparisons => [Is, IsNot];
 }
 
 /// <summary>

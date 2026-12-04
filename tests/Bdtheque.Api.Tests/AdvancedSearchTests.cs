@@ -58,6 +58,9 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
                 Assert.Equal(field.IsOptional, field.Comparisons.Contains(IsNotSet));
                 Assert.Equal(field.Type == SearchDataType.Enumeration, field.Members is { Count: > 0 });
                 Assert.Equal(field.Type == SearchDataType.Date, field.DatePrecision is not null);
+                // A boolean has two values: "is one of" or "is none of" them would only say whether it is set.
+                if (field.Type == SearchDataType.Boolean)
+                    Assert.Equal(field.IsOptional ? [Is, IsNot, IsSet, IsNotSet] : [Is, IsNot], field.Comparisons);
             }
         }
 
