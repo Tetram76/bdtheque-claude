@@ -10,6 +10,9 @@ namespace Bdtheque.Frontend.Tests.Search;
 /// </summary>
 public sealed class CriteriaDraftTests
 {
+    // The two bounds of « est compris entre », kept as far as the comparison chosen after it takes values.
+    private static readonly string[] Bounds = ["1", "3"];
+
     [Theory]
     [InlineData(GroupMode.All, "And", false)]
     [InlineData(GroupMode.Any, "Or", false)]
@@ -95,7 +98,7 @@ public sealed class CriteriaDraftTests
 
         rule.ChangeComparison(comparison);
 
-        Assert.Equal(new[] { "1", "3" }.Take(count), rule.Values);
+        Assert.Equal(Bounds.Take(count), rule.Values);
     }
 
     [Fact]
