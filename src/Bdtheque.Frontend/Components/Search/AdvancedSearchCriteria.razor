@@ -254,9 +254,12 @@ else if (_schema is not null)
     private RenderFragment Group(CriteriaGroup group, CriteriaGroup? parent, int depth, Scope scope) =>
         Nest(group, group.Key, parent is not null, depth, scope, GroupHead(group, parent));
 
-    // A group of conditions on the data of the entity of scope, after its head: its conditions, then « + Condition » and « + Groupe ».
+    // A group of conditions on the data of the entity of scope, after its head (labelled by its key): its conditions, then
+    // « + Condition » and « + Groupe ». The element is keyed by the group itself, never by the link whose block it is: the line
+    // of the link, keyed by it, is another element, which the renderer would otherwise reuse for the block, losing its attributes (constaté : the block chosen on the screen had
+    // neither its class nor its scoped styles, so neither its frame nor the spacing of its lines).
     private RenderFragment Nest(CriteriaGroup group, int key, bool nested, int depth, Scope scope, RenderFragment head) =>
-        @<div class="criteria-group" data-nested="@nested" data-tinted="@(depth % 2 == 1)" role="group" aria-labelledby="@($"criteria-group-{key}")" @key="key">
+        @<div class="criteria-group" data-nested="@nested" data-tinted="@(depth % 2 == 1)" role="group" aria-labelledby="@($"criteria-group-{key}")" @key="group.Key">
             @head
             @for (var index = 0; index < group.Children.Count; index++)
             {

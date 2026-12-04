@@ -89,6 +89,11 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
         await Criteria(page).GetByLabel("Comparaison de « Univers parent »", new() { Exact = true }).SelectOptionAsync(nameof(frontend::Bdtheque.Frontend.Search.LinkTest.All));
 
         await Assertions.Expect(Criteria(page).Locator(".criteria-path")).ToHaveTextAsync("Chemin : Univers › Univers parent");
+        // The block chosen on the screen is framed as a nested group, as the block presented again from the address: the line of
+        // its link is never reused for it, without the class and the styles of a group.
+        var block = Criteria(page).Locator(".criteria-path").Locator("xpath=..");
+        await Assertions.Expect(block).ToHaveClassAsync(new Regex(@"\bcriteria-group\b"));
+        await Assertions.Expect(block).Not.ToHaveCSSAsync("border-inline-start-style", "none");
         await Criteria(page).GetByLabel("Valeur de « Nom »", new() { Exact = true }).Nth(1).FillAsync($"Parent {_marker}");
         await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true }).ClickAsync();
 
