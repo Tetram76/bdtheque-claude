@@ -148,9 +148,20 @@
     inline-size: auto;
 }
 
-.criteria-count-line > .criteria-remove,
-.criteria-conditions-head > .criteria-remove {
+.criteria-count-line > .criteria-remove {
     margin-inline-start: auto;
+}
+
+/* The cross of « Qui remplissent » at the end of its first line, never alone on a line of its own when its words wrap. */
+.criteria-conditions-head {
+    position: relative;
+    padding-inline-end: calc(var(--control-height) + var(--space-s));
+}
+
+.criteria-conditions-head > .criteria-remove {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
 }
 
 /* The path from the entity searched to the linked record, its steps in the colour of a link. */
