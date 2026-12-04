@@ -448,34 +448,7 @@ else if (_schema is not null)
         return @<text>
             @if (link.Quantifier is { } quantifier)
             {
-                <label class="visually-hidden" for="@($"{id}-quantifier")">@L["Quantifier", name]</label>
-                <select id="@($"{id}-quantifier")" class="criteria-quantifier" @bind:get="quantifier" @bind:set="kind => link.ChangeQuantifier(kind)">
-                    @foreach (var kind in Quantifiers)
-                    {
-                        <option value="@kind" selected="@(kind == quantifier)">@Texts.Of(entity, link.Link, kind)</option>
-                    }
-                </select>
-                @if (quantifier == SearchQuantifierKind.Count)
-                {
-                    <label class="visually-hidden" for="@($"{id}-count-comparison")">@L["Count.Comparison", name]</label>
-                    <select id="@($"{id}-count-comparison")" class="criteria-count-comparison" @bind:get="link.CountComparison" @bind:set="comparison => link.ChangeCountComparison(comparison)">
-                        @foreach (var comparison in CriteriaLink.CountComparisons)
-                        {
-                            <option value="@comparison" selected="@(comparison == link.CountComparison)">@Texts.Count(comparison)</option>
-                        }
-                    </select>
-                    @for (var index = 0; index < link.CountValues.Count; index++)
-                    {
-                        var position = index;
-                        @if (position > 0)
-                        {
-                            <span class="criteria-and">@L["And"]</span>
-                        }
-                        <label class="visually-hidden" for="@($"{id}-count-{position}")">@L[position == 0 ? "Count" : "Count.Second", name]</label>
-                        <input id="@($"{id}-count-{position}")" type="number" step="1" min="0" inputmode="numeric" class="criteria-number criteria-count"
-                               @bind:get="link.CountValues[position]" @bind:set="value => link.CountValues[position] = value ?? string.Empty" @bind:event="oninput" />
-                    }
-                }
+                @Quantified(link, quantifier, entity, id, name)
             }
             <label class="visually-hidden" for="@($"{id}-comparison")">@L["Comparison", name]</label>
             <select id="@($"{id}-comparison")" class="criteria-comparison" @bind:get="link.Test" @bind:set="test => link.ChangeTest(test)">
@@ -486,6 +459,45 @@ else if (_schema is not null)
             </select>
         </text>;
     }
+
+    // How many of the records of a link must satisfy the condition; for « un nombre », how it is compared and to what.
+    private RenderFragment Quantified(CriteriaLink link, SearchQuantifierKind quantifier, EntityKind entity, string id, string name) =>
+        @<text>
+            <label class="visually-hidden" for="@($"{id}-quantifier")">@L["Quantifier", name]</label>
+            <select id="@($"{id}-quantifier")" class="criteria-quantifier" @bind:get="quantifier" @bind:set="kind => link.ChangeQuantifier(kind)">
+                @foreach (var kind in Quantifiers)
+                {
+                    <option value="@kind" selected="@(kind == quantifier)">@Texts.Of(entity, link.Link, kind)</option>
+                }
+            </select>
+            @if (quantifier == SearchQuantifierKind.Count)
+            {
+                @CountCompared(link, id, name)
+            }
+        </text>;
+
+    // « un nombre » of the records of a link: how it is compared, then the number, or the two bounds joined by « et ».
+    private RenderFragment CountCompared(CriteriaLink link, string id, string name) =>
+        @<text>
+            <label class="visually-hidden" for="@($"{id}-count-comparison")">@L["Count.Comparison", name]</label>
+            <select id="@($"{id}-count-comparison")" class="criteria-count-comparison" @bind:get="link.CountComparison" @bind:set="comparison => link.ChangeCountComparison(comparison)">
+                @foreach (var comparison in CriteriaLink.CountComparisons)
+                {
+                    <option value="@comparison" selected="@(comparison == link.CountComparison)">@Texts.Count(comparison)</option>
+                }
+            </select>
+            @for (var index = 0; index < link.CountValues.Count; index++)
+            {
+                var position = index;
+                @if (position > 0)
+                {
+                    <span class="criteria-and">@L["And"]</span>
+                }
+                <label class="visually-hidden" for="@($"{id}-count-{position}")">@L[position == 0 ? "Count" : "Count.Second", name]</label>
+                <input id="@($"{id}-count-{position}")" type="number" step="1" min="0" inputmode="numeric" class="criteria-number criteria-count"
+                       @bind:get="link.CountValues[position]" @bind:set="value => link.CountValues[position] = value ?? string.Empty" @bind:event="oninput" />
+            }
+        </text>;
 
     // The records designated, each a tag removed by its cross, then « + Ajouter », which opens the choice of a record by its name.
     private RenderFragment Designated(string id, EntityKind entity, IReadOnlyList<Guid> records, Action<Guid> add, Action<Guid> remove) =>
