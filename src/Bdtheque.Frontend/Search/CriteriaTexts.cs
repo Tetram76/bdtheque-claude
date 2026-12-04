@@ -116,9 +116,7 @@ public sealed class CriteriaTexts(IStringLocalizer<CriteriaTexts> texts, ValueLa
     // « est l'un de », « n'est aucun de », « est » and « n'est pas » for a single record; in the plural, « sont parmi »…
     private string Designating(SearchComparison comparison, bool feminine, bool plural, int records)
     {
-        var written = records == 1
-            ? comparison == SearchComparison.IsOneOf ? SearchComparison.Is : SearchComparison.IsNot
-            : comparison;
+        var written = CriteriaRecords.Written(comparison, records);
         return plural ? texts[$"Comparison.Plural.{written}"] : Agreed($"Comparison.{written}", feminine);
     }
 }

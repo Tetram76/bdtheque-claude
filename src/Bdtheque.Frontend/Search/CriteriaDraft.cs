@@ -453,14 +453,20 @@ public static class CriteriaRecords
     public static bool AreDesignated(EntityKind entity) => Designated.Contains(entity);
 
     /// <summary>The criterion on the record itself, written « est » or « n'est pas » for a single record.</summary>
-    public static SearchCriterion Criterion(SearchComparison comparison, IReadOnlyList<string> records)
+    public static SearchCriterion Criterion(SearchComparison comparison, IReadOnlyList<string> records) =>
+        new(CriteriaFields.Record, Written(comparison, records.Count), records.Count == 0 ? null : records);
+
+    /// <summary>
+    /// « est l'un de » or « n'est aucun de » as written for a number of records, by the criterion as by the screen: « est » or
+    /// « n'est pas » for a single one.
+    /// </summary>
+    public static SearchComparison Written(SearchComparison comparison, int records) => (comparison, records) switch
     {
-        var among = comparison == SearchComparison.IsOneOf;
-        var written = records.Count == 1
-            ? among ? SearchComparison.Is : SearchComparison.IsNot
-            : among ? SearchComparison.IsOneOf : SearchComparison.IsNoneOf;
-        return new SearchCriterion(CriteriaFields.Record, written, records.Count == 0 ? null : records);
-    }
+        (SearchComparison.IsOneOf, 1) => SearchComparison.Is,
+        (_, 1) => SearchComparison.IsNot,
+        (SearchComparison.IsOneOf, _) => SearchComparison.IsOneOf,
+        _ => SearchComparison.IsNoneOf,
+    };
 
     /// <summary>
     /// The records a criterion on the record itself designates, with « est l'un de » or « n'est aucun de »; <c>null</c> for any
