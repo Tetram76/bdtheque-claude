@@ -67,7 +67,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal(["Données de l'album", "Fiches liées"], parts.Select(part => part.GetAttribute("label")));
         Assert.Equal(
             [
-                "Album (la fiche elle-même)", "Titre", "Date de première publication", "Appréciation", "Possession", "Nombre d'éditions",
+                "Album (la fiche elle-même)", "Titre", "Date de première publication", "Appréciation", "Possession", "Tome",
                 "Hors-série", "Date de création",
             ],
             parts[0].QuerySelectorAll("option").Select(Text));
@@ -143,68 +143,10 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Empty(criteria.Find(".criteria-values").Children);
     }
 
+    // A link to several records, a block (fonctionnel/recherche-avancee/liens-entre-entites.md): its path, its name as text, its
+    // numbers, then the conditions its records fulfil, whose data are those of the linked record, with its own linked records.
     [Fact]
-    public void ALinkToSeveralRecords_ItsQuantifier_ThenWhatItTests_ThenTheRecordsDesignated()
-    {
-        Designations((EntityKind.Genre, GenreOne, new NameLabel("Aventure")), (EntityKind.Genre, GenreTwo, new NameLabel("Piraterie")));
-
-        var criteria = Open(new SearchLink(
-            "genres", new SearchCriterion("record", IsOneOf, [GenreOne.ToString(), GenreTwo.ToString()]), new SearchQuantifier(SearchQuantifierKind.Any)));
-
-        Assert.Equal(["au moins un", "aucun", "tous", "un nombre"], criteria.FindAll(".criteria-quantifier option").Select(Text));
-        Assert.Equal("Combien de « Genres »", criteria.Find($"label[for='{criteria.Find(".criteria-quantifier").Id}']").TextContent);
-        Assert.Equal("est l'un de", SelectedText(criteria.Find(".criteria-comparison")));
-        Assert.Equal(["Aventure", "Piraterie"], criteria.FindAll(".criteria-values .tag-text").Select(Text));
-        Assert.Equal("Ajouter un genre", criteria.Find(".criteria-values .record-tags-add").GetAttribute("aria-label"));
-    }
-
-    // After « tous » and « un nombre », the comparison is in the plural; « un nombre » is followed by how it is compared, its
-    // controls, too many for the column of the condition, marked to take a line each.
-    [Fact]
-    public async Task TheComparisonOfALink_AgreesWithItsQuantifier()
-    {
-        var criteria = Open(new SearchLink("genres", new SearchCriterion("record", IsOneOf, []), new SearchQuantifier(SearchQuantifierKind.Any)));
-        Assert.False(criteria.Find(".criteria-link-test").HasAttribute("data-counted"));
-
-        await criteria.ChangeAsync(".criteria-quantifier", nameof(SearchQuantifierKind.Count));
-
-        Assert.True(criteria.Find(".criteria-link-test").HasAttribute("data-counted"));
-
-        Assert.Equal(
-            ["égal à", "différent de", "inférieur à", "inférieur ou égal à", "supérieur à", "supérieur ou égal à", "compris entre", "non compris entre"],
-            criteria.FindAll(".criteria-count-comparison option").Select(Text));
-        Assert.Equal("supérieur ou égal à", SelectedText(criteria.Find(".criteria-count-comparison")));
-        Assert.Single(criteria.FindAll(".criteria-count"));
-        Assert.Equal("sont parmi", SelectedText(criteria.Find(".criteria-comparison")));
-
-        await criteria.ChangeAsync(".criteria-count-comparison", nameof(Between));
-
-        Assert.Equal(2, criteria.FindAll(".criteria-count").Count);
-    }
-
-    // fonctionnel/recherche-avancee/liens-entre-entites.md: a number that says « au moins un » or « aucun » is not admitted, the
-    // field refusing it (decision of the user): its least value follows the comparison, a smaller one puts it in error.
-    [Fact]
-    public async Task TheFieldOfTheNumber_RefusesANumberSayingAQuantifier()
-    {
-        var criteria = Open(new SearchLink("genres", new SearchCriterion("record", IsOneOf, []), new SearchQuantifier(SearchQuantifierKind.Any)));
-        await criteria.ChangeAsync(".criteria-quantifier", nameof(SearchQuantifierKind.Count));
-
-        Assert.Equal("2", criteria.Find(".criteria-count").GetAttribute("min"));
-        await criteria.InputAsync(".criteria-count", "1");
-        Assert.Equal("true", criteria.Find(".criteria-count").GetAttribute("aria-invalid"));
-        await criteria.InputAsync(".criteria-count", "2");
-        Assert.False(criteria.Find(".criteria-count").HasAttribute("aria-invalid"));
-
-        await criteria.ChangeAsync(".criteria-count-comparison", nameof(Between));
-
-        Assert.Equal(["0", "1"], criteria.FindAll(".criteria-count").Select(c => c.GetAttribute("min")));
-    }
-
-    // The block of a linked record: its path from the entity searched, its head, then its conditions on the data of the linked
-    // record, among which its own linked records, but never the record itself, which its link designates already.
-    [Fact]
-    public void ABlock_ItsPath_ItsHead_ThenItsConditions()
+    public void ALinkToSeveralRecords_ABlock_ItsNameItsNumbersThenItsConditions()
     {
         var criteria = Open(new SearchLink(
             "editions",
@@ -214,18 +156,104 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         var block = criteria.Find(".criteria-group[data-nested]");
         Assert.Equal("Chemin : Album › Éditions", Text(block.QuerySelector(".criteria-path")!));
         var head = block.QuerySelector(".criteria-group-head")!;
-        Assert.Equal("Éditions", SelectedText(head.QuerySelector(".criteria-field")!));
-        Assert.Equal("un nombre", SelectedText(head.QuerySelector(".criteria-quantifier")!));
-        Assert.Equal("supérieur ou égal à", SelectedText(head.QuerySelector(".criteria-count-comparison")!));
-        Assert.Equal("3", head.QuerySelector(".criteria-count")!.GetAttribute("value"));
-        Assert.Equal("remplissent toutes les conditions", SelectedText(head.QuerySelector(".criteria-comparison")!));
+        Assert.Equal("Éditions", Text(head.QuerySelector(".criteria-link-name")!));
+        Assert.Null(head.QuerySelector("select"));
         Assert.Equal("Retirer la condition « Éditions »", head.QuerySelector(".criteria-remove")!.GetAttribute("aria-label"));
+
+        var count = Assert.Single(block.QuerySelectorAll(".criteria-count-line"));
+        Assert.Equal("Nombre", Text(count.QuerySelector(".criteria-count-lead")!));
+        Assert.Equal("supérieur ou égal à", SelectedText(count.QuerySelector(".criteria-count-comparison")!));
+        Assert.Equal("3", count.QuerySelector(".criteria-count")!.GetAttribute("value"));
+        Assert.Equal("Qui remplissent toutes les conditions suivantes", HeadText(block.QuerySelector(".criteria-conditions-head")!));
 
         var rule = Assert.Single(block.QuerySelectorAll(".criteria-rule"));
         var parts = rule.QuerySelectorAll(".criteria-field optgroup");
         Assert.Equal(["Données de l'édition", "Fiches liées"], parts.Select(part => part.GetAttribute("label")));
         Assert.Equal(["Année d'édition", "Prix d'acquisition"], parts[0].QuerySelectorAll("option").Select(Text));
         Assert.Equal(["Album"], parts[1].QuerySelectorAll("option").Select(Text));
+        Assert.Equal(["Nombre"], block.QuerySelectorAll(".criteria-link-part > .criteria-group-add .criteria-add").Select(Text));
+    }
+
+    // The records of a link to several are designated in its conditions, by « la fiche elle-même ».
+    [Fact]
+    public void TheRecordsOfALinkToSeveral_AreDesignatedInItsConditions()
+    {
+        Designations((EntityKind.Genre, GenreOne, new NameLabel("Aventure")), (EntityKind.Genre, GenreTwo, new NameLabel("Piraterie")));
+
+        var criteria = Open(new SearchLink(
+            "genres",
+            new SearchGroup(SearchOperator.And, [new SearchCriterion("record", IsOneOf, [GenreOne.ToString(), GenreTwo.ToString()])]),
+            new SearchQuantifier(SearchQuantifierKind.Any)));
+
+        Assert.Empty(criteria.FindAll(".criteria-count-line"));
+        Assert.Equal("Genre (la fiche elle-même)", SelectedText(criteria.Find(".criteria-link-part .criteria-field")));
+        Assert.Equal(["Aventure", "Piraterie"], criteria.FindAll(".criteria-values .tag-text").Select(Text));
+        Assert.Equal("Ajouter un genre", criteria.Find(".criteria-values .record-tags-add").GetAttribute("aria-label"));
+    }
+
+    // Nothing added that the user did not choose (decision of the user, #750): « + Nombre » and « + Conditions » add them, the
+    // latter once only.
+    [Fact]
+    public async Task ChoosingALinkToSeveralRecords_AddsNeitherNumberNorCondition()
+    {
+        var criteria = Open();
+
+        await criteria.ChangeAsync(".criteria-field", "link:editions");
+
+        Assert.Empty(criteria.FindAll(".criteria-group[data-nested] .criteria-rule"));
+        Assert.Empty(criteria.FindAll(".criteria-count-line"));
+        Assert.Equal(["Nombre", "Conditions"], criteria.FindAll(".criteria-link-part > .criteria-group-add .criteria-add").Select(Text));
+
+        await criteria.ClickAsync("button[aria-label='Ajouter des conditions sur « Éditions »']");
+
+        Assert.Equal("Année d'édition", SelectedText(criteria.Find(".criteria-link-part .criteria-rule .criteria-field")));
+        Assert.Equal(["Nombre"], criteria.FindAll(".criteria-link-part > .criteria-group-add .criteria-add").Select(Text));
+    }
+
+    // A number is compared as any number, « égal à » first; the next ones read « ou Nombre ».
+    [Fact]
+    public async Task TheNumbersOfALink_ComparedAsNumbers_TheNextOnesReadOr()
+    {
+        var criteria = Open(new SearchLink("editions", null, new SearchQuantifier(SearchQuantifierKind.Any)));
+
+        await criteria.ClickAsync("button[aria-label='Ajouter un nombre de « Éditions »']");
+
+        Assert.Equal(
+            ["égal à", "différent de", "inférieur à", "inférieur ou égal à", "supérieur à", "supérieur ou égal à", "compris entre", "non compris entre"],
+            criteria.FindAll(".criteria-count-comparison option").Select(Text));
+        Assert.Equal("égal à", SelectedText(criteria.Find(".criteria-count-comparison")));
+
+        await criteria.ClickAsync("button[aria-label='Ajouter un nombre de « Éditions »']");
+        await criteria.ChangeAsync(() => criteria.FindAll(".criteria-count-comparison")[1], nameof(Between));
+
+        Assert.Equal(["Nombre", "ou Nombre"], criteria.FindAll(".criteria-count-lead").Select(Text));
+        Assert.Equal(3, criteria.FindAll(".criteria-count").Count);
+
+        await criteria.ClickAsync(() => criteria.FindAll("button[aria-label='Retirer le nombre de « Éditions »']")[0]);
+
+        Assert.Equal(["Nombre"], criteria.FindAll(".criteria-count-lead").Select(Text));
+    }
+
+    // fonctionnel/recherche-avancee/liens-entre-entites.md: a number that says « au moins un » is not admitted, the field refusing
+    // it (decision of the user): its least value follows the comparison, a smaller one puts it in error; « égal à 0 » is admitted.
+    [Fact]
+    public async Task TheFieldOfTheNumber_RefusesANumberSayingAtLeastOne()
+    {
+        var criteria = Open(new SearchLink("editions", null, new SearchQuantifier(SearchQuantifierKind.Any)));
+        await criteria.ClickAsync("button[aria-label='Ajouter un nombre de « Éditions »']");
+        Assert.Equal("0", criteria.Find(".criteria-count").GetAttribute("min"));
+
+        await criteria.ChangeAsync(".criteria-count-comparison", nameof(GreaterThanOrEqualTo));
+
+        Assert.Equal("2", criteria.Find(".criteria-count").GetAttribute("min"));
+        await criteria.InputAsync(".criteria-count", "1");
+        Assert.Equal("true", criteria.Find(".criteria-count").GetAttribute("aria-invalid"));
+        await criteria.InputAsync(".criteria-count", "2");
+        Assert.False(criteria.Find(".criteria-count").HasAttribute("aria-invalid"));
+
+        await criteria.ChangeAsync(".criteria-count-comparison", nameof(NotBetween));
+
+        Assert.Equal(["0", "1"], criteria.FindAll(".criteria-count").Select(c => c.GetAttribute("min")));
     }
 
     // Each link chosen in a block nests the next block in it, its path one step longer, tinted every other level.
@@ -235,26 +263,25 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         var criteria = Open(new SearchLink(
             "editions",
             new SearchLink("album", new SearchGroup(SearchOperator.Or, [new SearchCriterion("title", IsSet)])),
-            new SearchQuantifier(SearchQuantifierKind.All)));
+            new SearchQuantifier(SearchQuantifierKind.Any)));
 
         Assert.Equal(
             ["Chemin : Album › Éditions", "Chemin : Album › Éditions › Album"],
             criteria.FindAll(".criteria-path").Select(Text));
         Assert.Equal([true, false], criteria.FindAll(".criteria-group[data-nested]").Select(group => group.HasAttribute("data-tinted")));
-        Assert.Equal("remplit au moins une condition", SelectedText(criteria.FindAll(".criteria-group-head .criteria-comparison")[1]));
+        Assert.Equal("remplit au moins une condition", SelectedText(criteria.Find(".criteria-link-head .criteria-comparison")));
     }
 
     [Fact]
     public async Task ChoosingALinkedRecord_MakesTheConditionOneOnIt_AndBack()
     {
         var criteria = Open();
-
-        await criteria.ChangeAsync(".criteria-field", "link:editions");
+        await criteria.ChangeAsync(".criteria-field", "link:series");
+        await criteria.ChangeAsync(".criteria-comparison", nameof(LinkTest.Any));
 
         var head = criteria.Find(".criteria-group[data-nested] > .criteria-group-head");
-        Assert.Equal("au moins une", SelectedText(head.QuerySelector(".criteria-quantifier")!));
-        Assert.Equal("remplit toutes les conditions", SelectedText(head.QuerySelector(".criteria-comparison")!));
-        Assert.Equal("Année d'édition", SelectedText(criteria.Find(".criteria-group[data-nested] .criteria-rule .criteria-field")));
+        Assert.Equal("remplit au moins une condition", SelectedText(head.QuerySelector(".criteria-comparison")!));
+        Assert.Equal("Titre", SelectedText(criteria.Find(".criteria-group[data-nested] .criteria-rule .criteria-field")));
 
         await criteria.ChangeAsync(".criteria-group[data-nested] > .criteria-group-head .criteria-field", "title");
 
@@ -295,25 +322,48 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal(["criteria-rule", "criteria-group"], RootChildren(criteria));
     }
 
+    // The conditions on the records of a link to several, removed by their cross, leave the line of a group removed.
+    [Fact]
+    public async Task TheRemovedConditionsOfALink_LeaveTheLineOfAGroup_ThatRestoresThem()
+    {
+        var criteria = Open(new SearchLink(
+            "editions", new SearchGroup(SearchOperator.And, [new SearchCriterion("publicationYear", IsSet)]), new SearchQuantifier(SearchQuantifierKind.Any)));
+
+        await criteria.ClickAsync("button[aria-label='Retirer les conditions sur « Éditions »']");
+
+        Assert.Empty(criteria.FindAll(".criteria-conditions-head"));
+        Assert.Equal("Groupe retiré (1 condition) Rétablir", Text(criteria.Find(".criteria-link-part .criteria-removed")));
+
+        await criteria.ClickAsync(".criteria-removed button");
+
+        Assert.Equal("Année d'édition", SelectedText(criteria.Find(".criteria-link-part .criteria-rule .criteria-field")));
+    }
+
+    // Several numbers, any of which will do: a link « un nombre » for each, joined by OR, each with the conditions.
     [Fact]
     public async Task TheSearch_LeadsToTheAddressOfTheConditionsOnTheLinkedRecords()
     {
         var criteria = Open();
         await criteria.ChangeAsync(".criteria-field", "link:editions");
-        await criteria.ChangeAsync(".criteria-quantifier", nameof(SearchQuantifierKind.Count));
+        await criteria.ClickAsync("button[aria-label='Ajouter un nombre de « Éditions »']");
         await criteria.InputAsync(".criteria-count", "2");
-        await criteria.ChangeAsync(".criteria-group[data-nested] .criteria-rule .criteria-comparison", nameof(IsSet));
+        await criteria.ClickAsync("button[aria-label='Ajouter un nombre de « Éditions »']");
+        await criteria.InputAsync(() => criteria.FindAll(".criteria-count")[1], "4");
+        await criteria.ClickAsync("button[aria-label='Ajouter des conditions sur « Éditions »']");
+        await criteria.ChangeAsync(".criteria-link-part .criteria-rule .criteria-comparison", nameof(IsSet));
 
         await criteria.SubmitAsync("form");
 
         var address = AdvancedSearchAddress.Parse(new Uri(Services.GetRequiredService<NavigationManager>().Uri).Query);
+        var conditions = new SearchGroup(SearchOperator.And, [new SearchCriterion("publicationYear", IsSet)]);
         Assert.Equal(
             new SearchGroup(SearchOperator.And,
             [
-                new SearchLink(
-                    "editions",
-                    new SearchGroup(SearchOperator.And, [new SearchCriterion("publicationYear", IsSet)]),
-                    new SearchQuantifier(SearchQuantifierKind.Count, GreaterThanOrEqualTo, ["2"])),
+                new SearchGroup(SearchOperator.Or,
+                [
+                    new SearchLink("editions", conditions, new SearchQuantifier(SearchQuantifierKind.Count, EqualTo, ["2"])),
+                    new SearchLink("editions", conditions, new SearchQuantifier(SearchQuantifierKind.Count, EqualTo, ["4"])),
+                ]),
             ]),
             address.Criteria,
             ConditionComparer.Instance);
@@ -423,7 +473,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
     {
         var criteria = Open(new SearchCriterion("title", Contains, ["pirate"]));
 
-        await criteria.ChangeAsync(".criteria-field", "editionCount");
+        await criteria.ChangeAsync(".criteria-field", "volumeNumber");
 
         Assert.Equal("est égal à", SelectedText(criteria.Find(".criteria-comparison")));
         Assert.Equal("number", criteria.Find(".criteria-values input").GetAttribute("type"));
@@ -603,7 +653,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
             [EntityKind.Album] =
             [
                 "title", "sortKey", "manualSortKey", "initial", "type", "specialIssue", "volumeNumber", "startVolumeNumber", "endVolumeNumber",
-                "firstPublicationDate", "summary", "personalNotes", "rating", "possession", "editionCount",
+                "firstPublicationDate", "summary", "personalNotes", "rating", "possession", "volumeNumber",
             ],
             [EntityKind.Series] =
             [

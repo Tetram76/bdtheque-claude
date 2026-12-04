@@ -87,9 +87,6 @@
   <data name="Feminine.Album.possession" xml:space="preserve">
     <value>f</value>
   </data>
-  <data name="Field.Album.editionCount" xml:space="preserve">
-    <value>Nombre d&apos;éditions</value>
-  </data>
   <data name="Field.Series.title" xml:space="preserve">
     <value>Titre</value>
   </data>
@@ -459,18 +456,6 @@
   <data name="Comparison.IsNotSet.Feminine" xml:space="preserve">
     <value>n&apos;est pas renseignée</value>
   </data>
-  <data name="Comparison.Plural.Is" xml:space="preserve">
-    <value>sont</value>
-  </data>
-  <data name="Comparison.Plural.IsNot" xml:space="preserve">
-    <value>ne sont pas</value>
-  </data>
-  <data name="Comparison.Plural.IsOneOf" xml:space="preserve">
-    <value>sont parmi</value>
-  </data>
-  <data name="Comparison.Plural.IsNoneOf" xml:space="preserve">
-    <value>ne sont pas parmi</value>
-  </data>
   <data name="Entity.Album" xml:space="preserve">
     <value>Album</value>
   </data>
@@ -693,27 +678,6 @@
   <data name="Feminine.Link.Contribution.series" xml:space="preserve">
     <value>f</value>
   </data>
-  <data name="Quantifier.Any" xml:space="preserve">
-    <value>au moins un</value>
-  </data>
-  <data name="Quantifier.Any.Feminine" xml:space="preserve">
-    <value>au moins une</value>
-  </data>
-  <data name="Quantifier.None" xml:space="preserve">
-    <value>aucun</value>
-  </data>
-  <data name="Quantifier.None.Feminine" xml:space="preserve">
-    <value>aucune</value>
-  </data>
-  <data name="Quantifier.All" xml:space="preserve">
-    <value>tous</value>
-  </data>
-  <data name="Quantifier.All.Feminine" xml:space="preserve">
-    <value>toutes</value>
-  </data>
-  <data name="Quantifier.Count" xml:space="preserve">
-    <value>un nombre</value>
-  </data>
   <data name="Count.EqualTo" xml:space="preserve">
     <value>égal à</value>
   </data>
@@ -741,19 +705,10 @@
   <data name="Test.All" xml:space="preserve">
     <value>remplit toutes les conditions</value>
   </data>
-  <data name="Test.All.Plural" xml:space="preserve">
-    <value>remplissent toutes les conditions</value>
-  </data>
   <data name="Test.Any" xml:space="preserve">
     <value>remplit au moins une condition</value>
   </data>
-  <data name="Test.Any.Plural" xml:space="preserve">
-    <value>remplissent au moins une condition</value>
-  </data>
   <data name="Test.None" xml:space="preserve">
     <value>ne remplit aucune condition</value>
-  </data>
-  <data name="Test.None.Plural" xml:space="preserve">
-    <value>ne remplissent aucune condition</value>
   </data>
 </root>

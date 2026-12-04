@@ -114,11 +114,6 @@ internal static class SearchTranslator
         return quantifier.Kind switch
         {
             SearchQuantifierKind.Any => Call(nameof(Enumerable.Any), related, target.ClrType, condition),
-            SearchQuantifierKind.None => Expression.Not(Call(nameof(Enumerable.Any), related, target.ClrType, condition)),
-            // All of them, and at least one: never without any related record (fonctionnel/recherche-avancee/liens-entre-entites.md).
-            SearchQuantifierKind.All => Expression.AndAlso(
-                Call(nameof(Enumerable.Any), related, target.ClrType, null),
-                condition is null ? Expression.Constant(true) : Call(nameof(Enumerable.All), related, target.ClrType, condition)),
             SearchQuantifierKind.Count => CompareCount(Call(nameof(Enumerable.Count), related, target.ClrType, condition), quantifier),
             _ => throw new ArgumentOutOfRangeException(nameof(link), quantifier.Kind, "Not a quantifier."),
         };
@@ -130,23 +125,22 @@ internal static class SearchTranslator
             ? c
             : throw new ArgumentException($"A number of related records is compared as a number, not by {quantifier.Comparison}.", nameof(quantifier));
         var values = SearchValues.Of(comparison, quantifier.Values);
-        if (SaysAQuantifier(comparison, values))
+        if (SaysAtLeastOne(comparison, values))
             throw new DomainRuleViolationException(
-                DomainRules.AdvancedSearchCountSaysAQuantifier, $"A number {comparison} {string.Join(", ", values)} says at least one or none.");
+                DomainRules.AdvancedSearchCountSaysAtLeastOne, $"A number {comparison} {string.Join(", ", values)} says at least one.");
         return NumberField.CompareNumber(count, comparison, values);
     }
 
-    // Whether a number compared so says « au moins un » (any number but none) or « aucun » (none only), which those quantifiers
-    // say (fonctionnel/recherche-avancee/liens-entre-entites.md): the very comparison the search translates, evaluated on zero,
-    // then on each number up to past the greatest value, beyond which no comparison of numbers changes any more.
-    private static bool SaysAQuantifier(SearchComparison comparison, IReadOnlyList<string> values)
+    // Whether a number compared so says « au moins un », any number but none, which the link without a number says
+    // (fonctionnel/recherche-avancee/liens-entre-entites.md): the very comparison the search translates, evaluated on zero, then
+    // on each number up to past the greatest value, beyond which no comparison of numbers changes any more.
+    private static bool SaysAtLeastOne(SearchComparison comparison, IReadOnlyList<string> values)
     {
         var number = Expression.Parameter(typeof(int), "number");
         var holds = Expression.Lambda<Func<int, bool>>(SearchValues.Inlined(NumberField.CompareNumber(number, comparison, values)), number)
             .Compile(preferInterpretation: true);
         var greatest = Math.Max(values.Max(SearchValues.ParseNumber), 0);
-        var some = Enumerable.Range(1, greatest + 1).Select(holds).Distinct().ToList();
-        return some.Count == 1 && some[0] != holds(0);
+        return !holds(0) && Enumerable.Range(1, greatest + 1).All(holds);
     }
 
     // Any, All or Count of the related records: those of Queryable on a query (the related records reached

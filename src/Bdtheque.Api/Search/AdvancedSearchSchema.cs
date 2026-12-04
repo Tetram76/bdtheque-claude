@@ -40,7 +40,6 @@ internal static class AdvancedSearchSchema
             .Enumeration<D.AlbumRating, C.AlbumRating>("rating", a => a.Rating)
             // Its state among three, computed as wherever it is presented or filtered (fonctionnel/regles-metier/appartenance-a-la-collection.md).
             .Enumeration<AlbumCollectionState>("possession", CatalogExpressions.Expand((Album a) => (AlbumCollectionState?)a.CollectionState()), isOptional: false)
-            .Number("editionCount", a => a.Editions.Count(), isOptional: false)
             .One("series", EntityKind.Series, a => a.Series, isOptional: true)
             .Many("editions", EntityKind.Edition, a => a.Editions)
             .Many("contributions", EntityKind.Contribution, a => a.Contributions)

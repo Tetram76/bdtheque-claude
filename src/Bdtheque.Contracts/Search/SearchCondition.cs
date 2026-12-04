@@ -104,20 +104,17 @@ public enum SearchOperator
     Or,
 }
 
-/// <summary>How many related records must satisfy the condition of a link (fonctionnel/recherche-avancee/liens-entre-entites.md).</summary>
+/// <summary>
+/// How many related records must satisfy the condition of a link (fonctionnel/recherche-avancee/liens-entre-entites.md): « none »
+/// is a number equal to 0, « all » none that does not satisfy it, so that each is said one way only.
+/// </summary>
 [JsonConverter(typeof(JsonStringEnumConverter<SearchQuantifierKind>))]
 public enum SearchQuantifierKind
 {
     /// <summary>At least one.</summary>
     Any,
 
-    /// <summary>None, which holds without any related record.</summary>
-    None,
-
-    /// <summary>All of them, and at least one: never without any related record.</summary>
-    All,
-
-    /// <summary>A number of them, compared as any number.</summary>
+    /// <summary>A number of them, compared as any number, but never one that says « at least one ».</summary>
     Count,
 }
 

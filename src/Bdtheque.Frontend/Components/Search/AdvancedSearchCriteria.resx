@@ -162,8 +162,35 @@
   <data name="Path" xml:space="preserve">
     <value>Chemin :</value>
   </data>
-  <data name="Quantifier" xml:space="preserve">
-    <value>Combien de « {0} »</value>
+  <data name="Count.Lead" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="Count.Or" xml:space="preserve">
+    <value>ou Nombre</value>
+  </data>
+  <data name="AddCount" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="AddCount.Label" xml:space="preserve">
+    <value>Ajouter un nombre de « {0} »</value>
+  </data>
+  <data name="RemoveCount" xml:space="preserve">
+    <value>Retirer le nombre de « {0} »</value>
+  </data>
+  <data name="Conditions.Lead" xml:space="preserve">
+    <value>Qui remplissent</value>
+  </data>
+  <data name="Conditions.Mode" xml:space="preserve">
+    <value>Combinaison des conditions sur « {0} »</value>
+  </data>
+  <data name="AddConditions" xml:space="preserve">
+    <value>Conditions</value>
+  </data>
+  <data name="AddConditions.Label" xml:space="preserve">
+    <value>Ajouter des conditions sur « {0} »</value>
+  </data>
+  <data name="RemoveConditions" xml:space="preserve">
+    <value>Retirer les conditions sur « {0} »</value>
   </data>
   <data name="Count.Comparison" xml:space="preserve">
     <value>Comparaison du nombre de « {0} »</value>

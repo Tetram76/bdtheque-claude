@@ -36,34 +36,25 @@ public sealed class CriteriaTexts(IStringLocalizer<CriteriaTexts> texts, ValueLa
     /// <summary>A link, named as the linked records (« Série », « Éditions », « Genres propres à l'album »), its key if it has none.</summary>
     public string Of(EntityKind entity, SearchLinkDescription link) => texts[LinkKey(entity, link)] is { ResourceNotFound: false } name ? name : link.Key;
 
-    /// <summary>How many records of a link must satisfy its condition, agreed with their name (« au moins une » édition).</summary>
-    public string Of(EntityKind entity, SearchLinkDescription link, SearchQuantifierKind quantifier) =>
-        Agreed($"Quantifier.{quantifier}", IsFeminine(LinkKey(entity, link)));
-
     /// <summary>
-    /// What a condition on a link tests, agreed with the name of the link, and with its quantifier: in the plural after « tous »
-    /// and « un nombre » (« remplissent toutes les conditions »); for records designated, « est » and « n'est pas » for a
-    /// single one.
+    /// What a condition on a link to a single record tests, agreed with the name of the link; for records designated, « est » and
+    /// « n'est pas » for a single one.
     /// </summary>
-    public string Of(EntityKind entity, SearchLinkDescription link, SearchQuantifierKind? quantifier, LinkTest test, int records)
+    public string Of(EntityKind entity, SearchLinkDescription link, LinkTest test, int records) => test switch
     {
-        var plural = quantifier is SearchQuantifierKind.All or SearchQuantifierKind.Count;
-        return test switch
-        {
-            LinkTest.All or LinkTest.Any or LinkTest.None => texts[plural ? $"Test.{test}.Plural" : $"Test.{test}"],
-            LinkTest.IsOneOf => Designating(SearchComparison.IsOneOf, IsFeminine(LinkKey(entity, link)), plural, records),
-            LinkTest.IsNoneOf => Designating(SearchComparison.IsNoneOf, IsFeminine(LinkKey(entity, link)), plural, records),
-            LinkTest.IsSet => Agreed($"Comparison.{SearchComparison.IsSet}", IsFeminine(LinkKey(entity, link))),
-            _ => Agreed($"Comparison.{SearchComparison.IsNotSet}", IsFeminine(LinkKey(entity, link))),
-        };
-    }
+        LinkTest.All or LinkTest.Any or LinkTest.None => texts[$"Test.{test}"],
+        LinkTest.IsOneOf => Designating(SearchComparison.IsOneOf, IsFeminine(LinkKey(entity, link)), records),
+        LinkTest.IsNoneOf => Designating(SearchComparison.IsNoneOf, IsFeminine(LinkKey(entity, link)), records),
+        LinkTest.IsSet => Agreed($"Comparison.{SearchComparison.IsSet}", IsFeminine(LinkKey(entity, link))),
+        _ => Agreed($"Comparison.{SearchComparison.IsNotSet}", IsFeminine(LinkKey(entity, link))),
+    };
 
     /// <summary>
     /// A comparison of the record itself, « est l'une de » or « n'est aucune de », agreed with its entity, « est » and « n'est
     /// pas » for a single record.
     /// </summary>
     public string Of(EntityKind entity, SearchComparison comparison, int records) =>
-        Designating(comparison, IsFeminine($"Entity.{entity}"), plural: false, records);
+        Designating(comparison, IsFeminine($"Entity.{entity}"), records);
 
     /// <summary>
     /// A comparison as it reads after the name of its data, agreed with it: in the terms of its type when they differ (a date is
@@ -85,7 +76,7 @@ public sealed class CriteriaTexts(IStringLocalizer<CriteriaTexts> texts, ValueLa
     /// <summary>An entity, in the singular, as a step of the path of a linked record names it (« Album »).</summary>
     public string Entity(EntityKind entity) => texts[$"Entity.{entity}"];
 
-    /// <summary>How a number of linked records is compared, after « un nombre » (« supérieur ou égal à »).</summary>
+    /// <summary>How a number of linked records is compared, after « Nombre » (« supérieur ou égal à »).</summary>
     public string Count(SearchComparison comparison) => texts[$"Count.{comparison}"];
 
     /// <summary>A member of an enumeration, or a boolean, as the consultation names it; its name if it has no label.</summary>
@@ -115,10 +106,7 @@ public sealed class CriteriaTexts(IStringLocalizer<CriteriaTexts> texts, ValueLa
     private string Agreed(string key, bool feminine) =>
         feminine && texts[$"{key}.Feminine"] is { ResourceNotFound: false } text ? text : texts[key];
 
-    // « est l'un de », « n'est aucun de », « est » and « n'est pas » for a single record; in the plural, « sont parmi »…
-    private string Designating(SearchComparison comparison, bool feminine, bool plural, int records)
-    {
-        var written = CriteriaRecords.Written(comparison, records);
-        return plural ? texts[$"Comparison.Plural.{written}"] : Agreed($"Comparison.{written}", feminine);
-    }
+    // « est l'un de », « n'est aucun de », « est » and « n'est pas » for a single record.
+    private string Designating(SearchComparison comparison, bool feminine, int records) =>
+        Agreed($"Comparison.{CriteriaRecords.Written(comparison, records)}", feminine);
 }

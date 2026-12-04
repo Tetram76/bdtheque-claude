@@ -163,11 +163,11 @@ public static class DomainRules
     public const string AdvancedSearchValueMissing = "AdvancedSearch.ValueMissing";
 
     /// <summary>
-    /// A number of related records compared so that it says « au moins un » or « aucun » (e.g. « supérieur ou égal à 1 »,
-    /// « égal à 0 »), which those quantifiers say, a same thing being said one way only
-    /// (fonctionnel/recherche-avancee/liens-entre-entites.md): the user chooses the quantifier.
+    /// A number of related records compared so that it says « au moins un » (e.g. « supérieur ou égal à 1 », « différent de 0 »),
+    /// which the link without a number says, a same thing being said one way only
+    /// (fonctionnel/recherche-avancee/liens-entre-entites.md): the user gives no number.
     /// </summary>
-    public const string AdvancedSearchCountSaysAQuantifier = "AdvancedSearch.CountSaysAQuantifier";
+    public const string AdvancedSearchCountSaysAtLeastOne = "AdvancedSearch.CountSaysAtLeastOne";
 
     public const string SavedSearchNameRequired = "SavedSearch.NameRequired";
 

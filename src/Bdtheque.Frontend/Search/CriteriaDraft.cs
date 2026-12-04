@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using Bdtheque.Contracts.Enums;
 using Bdtheque.Contracts.Search;
 
@@ -51,28 +52,29 @@ public sealed class CriteriaGroup : CriteriaNode
 
     /// <summary>
     /// The criteria of <paramref name="condition"/> on <paramref name="entity"/>, as the screen builds them: a group at the root, every
-    /// combination a group of its mode. What the screen does not build — a criterion on a data the schema does not describe, or with
-    /// a comparison it does not allow, a link it does not describe or without the quantifier of its cardinality, a comparison
-    /// between two data — is left out, so that the criteria presented are those searched.
+    /// combination a group of its mode, but the numbers of a link joined by OR, a single condition on it. What the screen does not
+    /// build — a criterion on a data the schema does not describe, or with a comparison it does not allow, a link it does not
+    /// describe or without the quantifier of its cardinality, a comparison between two data — is left out, so that the criteria
+    /// presented are those searched.
     /// </summary>
     public static CriteriaGroup From(SearchCondition? condition, SearchSchema schema, EntityKind entity) =>
         From(condition, new Context(schema, Describe(schema, entity), Designates: true));
 
     private static CriteriaGroup From(SearchCondition? condition, Context context) =>
-        condition switch
-        {
-            null => new CriteriaGroup(),
-            SearchGroup or SearchNot { Condition: not SearchLink } => (CriteriaGroup)NodeOf(condition, context)!,
-            _ => With(GroupMode.All, NodeOf(condition, context)),
-        };
+        condition is null
+            ? new CriteriaGroup()
+            : NodeOf(condition, context) as CriteriaGroup ?? With(GroupMode.All, NodeOf(condition, context));
 
-    // The block of a linked record: its conditions on the data of that record, which its link designates already.
-    internal static CriteriaGroup Block(SearchCondition? condition, SearchSchema schema, SearchEntityDescription target) =>
-        From(condition, new Context(schema, target, Designates: false));
+    // The conditions on the data of a linked record: the record itself designated there for a link to several records, never for a
+    // link to a single one, which designates it already.
+    internal static CriteriaGroup Block(SearchCondition? condition, SearchSchema schema, SearchEntityDescription target, bool designates) =>
+        From(condition, new Context(schema, target, designates));
 
     private static CriteriaNode? NodeOf(SearchCondition condition, Context context) =>
         condition switch
         {
+            // The numbers of a link to several records, joined by OR: a single condition on that link.
+            SearchGroup group when CriteriaLink.Counted(group, context.Schema, context.Entity) is { } counted => counted,
             SearchGroup group => With(group.Operator == SearchOperator.And ? GroupMode.All : GroupMode.Any, [.. group.Conditions.Select(c => NodeOf(c, context))]),
             // The NOT of an OR is « none »; that of a link, « n'est pas renseigné »; of anything else, « none » of that single condition.
             SearchNot { Condition: SearchGroup { Operator: SearchOperator.Or } group } => With(GroupMode.None, [.. group.Conditions.Select(c => NodeOf(c, context))]),
@@ -222,9 +224,9 @@ public sealed class CriteriaRule : CriteriaNode
 }
 
 /// <summary>
-/// What a condition on a linked record tests (visuel/recherche-avancee/recherche-avancee.md): that it is one of some records, or
-/// none of them; that it is set or not, for a link to a single record that may not be; or that it fulfils all, at least one or none
-/// of conditions on its data, gathered in a block.
+/// What a condition on a link to a single record tests (visuel/recherche-avancee/recherche-avancee.md): that it is one of some
+/// records, or none of them; that it is set or not, for a link that may not be; or that it fulfils all, at least one or none of
+/// conditions on its data, gathered in a block.
 /// </summary>
 public enum LinkTest
 {
@@ -238,9 +240,15 @@ public enum LinkTest
 }
 
 /// <summary>
-/// A condition on a record linked to the entity of its group (fonctionnel/recherche-avancee/liens-entre-entites.md): the link, for
-/// a link to several records the quantifier of those that must satisfy it, then what it tests of them; its block holds conditions
-/// on their data, among which conditions on their own linked records, each step of the path chosen in its block.
+/// A condition on the records linked to the entity of its group (fonctionnel/recherche-avancee/liens-entre-entites.md), whose
+/// conditions on their data may follow their own links in turn, each step of the path chosen in its block.
+/// <list type="bullet">
+/// <item>To a single record: what it tests of it (<see cref="Test"/>), its records designated or the block of its conditions.</item>
+/// <item>
+/// To several records: their numbers (<see cref="Counts"/>), any of which will do, and the conditions they fulfil
+/// (<see cref="Conditions"/>), both optional; without a number, at least one of them fulfils the conditions.
+/// </item>
+/// </list>
 /// </summary>
 public sealed class CriteriaLink : CriteriaNode
 {
@@ -249,95 +257,61 @@ public sealed class CriteriaLink : CriteriaNode
         Link = link;
         Target = target;
         Schema = schema;
-        Quantifier = link.IsMultiple ? SearchQuantifierKind.Any : null;
     }
 
     public SearchLinkDescription Link { get; }
 
-    /// <summary>The entity of the linked records, whose data the conditions of the block compare.</summary>
+    /// <summary>The entity of the linked records, whose data the conditions compare.</summary>
     public SearchEntityDescription Target { get; }
 
-    /// <summary>The schema, for the links of the linked records, which a condition of the block follows in turn.</summary>
+    /// <summary>The schema, for the links of the linked records, which a condition follows in turn.</summary>
     public SearchSchema Schema { get; }
 
-    /// <summary>For a link to several records: « au moins un », « aucun », « tous » or « un nombre » of them; none for a single record.</summary>
-    public SearchQuantifierKind? Quantifier { get; private set; }
+    public bool IsMultiple => Link.IsMultiple;
 
-    /// <summary>For « un nombre »: how it is compared, as any number.</summary>
-    public SearchComparison CountComparison { get; private set; } = SearchComparison.GreaterThanOrEqualTo;
-
-    /// <summary>For « un nombre »: the number, or the two bounds, it is compared to.</summary>
-    public List<string> CountValues { get; } = [""];
-
+    /// <summary>For a link to a single record: what the condition tests of it.</summary>
     public LinkTest Test { get; private set; }
 
     /// <summary>For « est l'un de » and « n'est aucun de »: the identifiers of the records designated.</summary>
     public List<Guid> Records { get; } = [];
 
-    /// <summary>The conditions on the data of the linked record, combined by the mode of the test.</summary>
+    /// <summary>For a link to a single record: the conditions on its data, combined by the mode of the test.</summary>
     public CriteriaGroup Block { get; private set; } = new();
 
-    public bool IsBlock => Test is LinkTest.All or LinkTest.Any or LinkTest.None;
+    public bool IsBlock => !IsMultiple && Test is LinkTest.All or LinkTest.Any or LinkTest.None;
 
-    /// <summary>How a number of linked records is compared, as any number.</summary>
-    public static readonly IReadOnlyList<SearchComparison> CountComparisons =
-    [
-        SearchComparison.EqualTo, SearchComparison.NotEqualTo, SearchComparison.LessThan, SearchComparison.LessThanOrEqualTo,
-        SearchComparison.GreaterThan, SearchComparison.GreaterThanOrEqualTo, SearchComparison.Between, SearchComparison.NotBetween,
-    ];
+    /// <summary>For a link to several records: the numbers of those that fulfil the conditions, any of which will do; none for « au moins un ».</summary>
+    public List<LinkCount> Counts { get; } = [];
+
+    /// <summary>For a link to several records: the conditions its records fulfil, on their data; <c>null</c> without any.</summary>
+    public CriteriaGroup? Conditions { get; private set; }
 
     /// <summary>
-    /// What a condition on <paramref name="link"/> may test: its records designated, for a record chosen by its name; whether it is
-    /// set, for a link to a single record that may not be; and conditions on its data.
+    /// What a condition on a link to a single record may test: its records designated, for a record chosen by its name; whether
+    /// it is set, for a link that may not be; and conditions on its data.
     /// </summary>
     public static IReadOnlyList<LinkTest> Tests(SearchLinkDescription link) =>
     [
         .. CriteriaRecords.AreDesignated(link.Target) ? [LinkTest.IsOneOf, LinkTest.IsNoneOf] : Array.Empty<LinkTest>(),
-        .. !link.IsMultiple && link.IsOptional ? [LinkTest.IsSet, LinkTest.IsNotSet] : Array.Empty<LinkTest>(),
+        .. link.IsOptional ? [LinkTest.IsSet, LinkTest.IsNotSet] : Array.Empty<LinkTest>(),
         LinkTest.All,
         LinkTest.Any,
         LinkTest.None,
     ];
 
-    /// <summary>A new condition on <paramref name="link"/>: « au moins un » of its records, and its first test.</summary>
+    /// <summary>
+    /// A new condition on <paramref name="link"/>: to a single record, its first test; to several, neither number nor condition,
+    /// nothing being added that the user did not choose (decision of the user, #750).
+    /// </summary>
     public static CriteriaLink On(SearchLinkDescription link, SearchSchema schema)
     {
         var node = new CriteriaLink(link, CriteriaGroup.Describe(schema, link.Target), schema);
-        node.ChangeTest(Tests(link)[0]);
+        if (!link.IsMultiple)
+            node.ChangeTest(Tests(link)[0]);
         return node;
     }
 
-    public void ChangeQuantifier(SearchQuantifierKind quantifier) => Quantifier = Link.IsMultiple ? quantifier : null;
-
-    /// <summary>
-    /// The least number the field at <paramref name="position"/> admits: a smaller one would say « au moins un » or « aucun », which
-    /// those quantifiers say (fonctionnel/recherche-avancee/liens-entre-entites.md), e.g. « supérieur ou égal à 1 », « égal à 0 ». Of
-    /// « compris entre » and « non compris entre », only the second bound: 0 and 0 say « aucun » and « au moins un ».
-    /// </summary>
-    public int CountMinimum(int position) => (CountComparison, position) switch
-    {
-        (SearchComparison.GreaterThanOrEqualTo or SearchComparison.LessThan, _) => 2,
-        (SearchComparison.Between or SearchComparison.NotBetween, 0) => 0,
-        _ => 1,
-    };
-
-    /// <summary>Whether the number at <paramref name="position"/> is below <see cref="CountMinimum"/>, which the field shows in error.</summary>
-    public bool IsCountTooSmall(int position) =>
-        WholeNumber.Written(CountValues[position]) is { Length: > 0 } written
-        && int.Parse(written, CultureInfo.InvariantCulture) < CountMinimum(position);
-
-    /// <summary>Another comparison of the number, its values kept as far as it takes them.</summary>
-    public void ChangeCountComparison(SearchComparison comparison)
-    {
-        CountComparison = comparison;
-        var count = CriteriaRule.ValueCount(comparison).Minimum;
-        if (CountValues.Count > count)
-            CountValues.RemoveRange(count, CountValues.Count - count);
-        while (CountValues.Count < count)
-            CountValues.Add("");
-    }
-
-    /// <summary>Another test; a block begins with a condition to fill, on the first data of the linked record.</summary>
+    /// <summary>Another test of a link to a single record; a block begins with a condition to fill, on the first data of the linked record.</summary>
     public void ChangeTest(LinkTest test)
     {
         Test = test;
@@ -354,33 +328,59 @@ public sealed class CriteriaLink : CriteriaNode
             Block.Children.Add(CriteriaRule.On(CriteriaFields.Of(Target, designates: false).First()));
     }
 
+    /// <summary>A number more, « égal à » nothing yet.</summary>
+    public void AddCount() => Counts.Add(new LinkCount());
+
     /// <summary>
-    /// The link followed, a block without condition being satisfied by whatever linked record (« Éditions aucune remplit toutes les
-    /// conditions », an album without edition).
+    /// Conditions on the records of a link to several, all of them to fulfil, beginning with one on the first data of the linked
+    /// record, which the user chose to add.
+    /// </summary>
+    public void AddConditions()
+    {
+        Conditions = new CriteriaGroup();
+        Conditions.Children.Add(CriteriaRule.On(CriteriaFields.Of(Target, designates: false).First()));
+    }
+
+    /// <summary>Removes the conditions on the records of a link to several, which <see cref="RestoreConditions"/> restores.</summary>
+    public CriteriaGroup? RemoveConditions()
+    {
+        var removed = Conditions;
+        Conditions = null;
+        return removed;
+    }
+
+    public void RestoreConditions(CriteriaGroup conditions) => Conditions = conditions;
+
+    /// <summary>
+    /// The link followed. To a single record, as its test says. To several, the link « au moins un » without a number, otherwise
+    /// one link « un nombre » per number, joined by OR, each with the conditions, or none without them.
     /// </summary>
     public override SearchCondition ToCondition()
     {
-        SearchQuantifier? quantifier = Quantifier switch
+        if (IsMultiple)
         {
-            null => null,
-            SearchQuantifierKind.Count => new SearchQuantifier(SearchQuantifierKind.Count, CountComparison, [.. CountValues.Select(WholeNumber.Written)]),
-            { } kind => new SearchQuantifier(kind),
-        };
+            var condition = Conditions is { Children.Count: > 0 } conditions ? conditions.ToCondition() : null;
+            if (Counts.Count == 0)
+                return new SearchLink(Link.Key, condition, new SearchQuantifier(SearchQuantifierKind.Any));
+            var links = Counts.Select(count => (SearchCondition)new SearchLink(Link.Key, condition, count.ToQuantifier())).ToList();
+            return links.Count == 1 ? links[0] : new SearchGroup(SearchOperator.Or, links);
+        }
+
         return Test switch
         {
             LinkTest.IsSet => new SearchLink(Link.Key),
             LinkTest.IsNotSet => new SearchNot(new SearchLink(Link.Key)),
             LinkTest.IsOneOf or LinkTest.IsNoneOf => new SearchLink(
                 Link.Key,
-                CriteriaRecords.Criterion(Test == LinkTest.IsOneOf ? SearchComparison.IsOneOf : SearchComparison.IsNoneOf, [.. Records.Select(r => r.ToString())]),
-                quantifier),
-            _ => new SearchLink(Link.Key, Block.Children.Count == 0 ? null : Block.ToCondition(), quantifier),
+                CriteriaRecords.Criterion(Test == LinkTest.IsOneOf ? SearchComparison.IsOneOf : SearchComparison.IsNoneOf, [.. Records.Select(r => r.ToString())])),
+            // A block without condition, satisfied by whatever linked record.
+            _ => new SearchLink(Link.Key, Block.Children.Count == 0 ? null : Block.ToCondition()),
         };
     }
 
     /// <summary>
     /// The condition on <paramref name="condition"/>'s link as the screen builds it; <c>null</c> for a link <paramref name="entity"/>
-    /// does not have, or without the quantifier of its cardinality.
+    /// does not have, with a quantifier it does not set, or whose conditions it all leaves out.
     /// </summary>
     internal static CriteriaLink? From(SearchLink condition, SearchSchema schema, SearchEntityDescription entity)
     {
@@ -388,34 +388,69 @@ public sealed class CriteriaLink : CriteriaNode
             return null;
 
         var node = new CriteriaLink(link, CriteriaGroup.Describe(schema, link.Target), schema);
-        return node.Quantifies(condition.Quantifier) && node.Tests(condition.Condition) ? node : null;
+        if (!link.IsMultiple)
+            return node.Tests(condition.Condition) ? node : null;
+
+        switch (condition.Quantifier!)
+        {
+            case { Kind: SearchQuantifierKind.Any }:
+                break;
+            case { Kind: SearchQuantifierKind.Count } quantifier when LinkCount.From(quantifier) is { } count:
+                node.Counts.Add(count);
+                break;
+            default:
+                return null;
+        }
+
+        return node.Fulfils(condition.Condition) ? node : null;
     }
 
-    // How many linked records the condition counts, as the screen builds it; false for a number compared in a way it does not.
-    private bool Quantifies(SearchQuantifier? quantifier)
+    /// <summary>
+    /// The links « un nombre » joined by <paramref name="group"/>, all on the same link with the same conditions, as a single
+    /// condition with their numbers, as the screen builds them; <c>null</c> for any other group.
+    /// </summary>
+    internal static CriteriaLink? Counted(SearchGroup group, SearchSchema schema, SearchEntityDescription entity)
     {
-        if (quantifier is null)
-            return true;
+        if (group is not { Operator: SearchOperator.Or, Conditions.Count: > 1 }
+            || group.Conditions.Any(c => c is not SearchLink { Quantifier.Kind: SearchQuantifierKind.Count }))
+            return null;
 
-        Quantifier = quantifier.Kind;
-        if (quantifier.Kind != SearchQuantifierKind.Count)
-            return true;
-        if (quantifier.Comparison is not { } comparison || !CountComparisons.Contains(comparison))
-            return false;
+        var links = group.Conditions.Cast<SearchLink>().ToList();
+        var first = links[0];
+        if (links.Any(l => l.Link != first.Link || !SameCondition(l.Condition, first.Condition)) || From(first, schema, entity) is not { } node)
+            return null;
 
-        CountValues.Clear();
-        CountValues.AddRange(quantifier.Values ?? []);
-        ChangeCountComparison(comparison);
-        return true;
+        foreach (var link in links.Skip(1))
+        {
+            if (LinkCount.From(link.Quantifier!) is not { } count)
+                return null;
+            node.Counts.Add(count);
+        }
+
+        return node;
     }
 
-    // What the condition tests of the linked records, as the screen builds it; false for a block whose conditions it all leaves out.
+    private static bool SameCondition(SearchCondition? one, SearchCondition? other) =>
+        JsonSerializer.Serialize(one, JsonSerializerOptions.Web) == JsonSerializer.Serialize(other, JsonSerializerOptions.Web);
+
+    // The conditions on the records of a link to several, as the screen builds them, the records themselves designated there;
+    // false for conditions it all leaves out.
+    private bool Fulfils(SearchCondition? condition)
+    {
+        if (condition is null)
+            return true;
+
+        Conditions = CriteriaGroup.Block(condition, Schema, Target, designates: true);
+        return Conditions.Children.Count > 0;
+    }
+
+    // What the condition tests of a linked single record, as the screen builds it; false for a block whose conditions it all leaves out.
     private bool Tests(SearchCondition? condition)
     {
         var tests = Tests(Link);
         switch (condition)
         {
-            // Whatever linked record: « est renseigné » for a single record that may not be; a block without condition otherwise.
+            // Whatever linked record: « est renseigné » for a record that may not be; a block without condition otherwise.
             case null when tests.Contains(LinkTest.IsSet):
                 Test = LinkTest.IsSet;
                 return true;
@@ -427,7 +462,7 @@ public sealed class CriteriaLink : CriteriaNode
                 Records.AddRange(designated.Records.Select(Guid.Parse));
                 return true;
             default:
-                Block = CriteriaGroup.Block(condition, Schema, Target);
+                Block = CriteriaGroup.Block(condition, Schema, Target, designates: false);
                 Test = Block.Mode switch
                 {
                     GroupMode.All => LinkTest.All,
@@ -453,7 +488,74 @@ public sealed class CriteriaLink : CriteriaNode
 }
 
 /// <summary>
-/// Records designated by their identifiers, « la fiche elle-même » of the entity searched or the records of a link: only those chosen by
+/// A number of the records of a link to several that fulfil its conditions (fonctionnel/recherche-avancee/liens-entre-entites.md),
+/// compared as any number, but never so that it says « au moins un », which the link without a number says.
+/// </summary>
+public sealed class LinkCount
+{
+    private static int _lastKey;
+
+    /// <summary>Tells the number apart on the screen, whatever is added or removed around it.</summary>
+    public int Key { get; } = Interlocked.Increment(ref _lastKey);
+
+    public SearchComparison Comparison { get; private set; } = SearchComparison.EqualTo;
+
+    /// <summary>The number, or the two bounds, it is compared to.</summary>
+    public List<string> Values { get; } = [""];
+
+    /// <summary>How a number of linked records is compared, as any number.</summary>
+    public static readonly IReadOnlyList<SearchComparison> Comparisons =
+    [
+        SearchComparison.EqualTo, SearchComparison.NotEqualTo, SearchComparison.LessThan, SearchComparison.LessThanOrEqualTo,
+        SearchComparison.GreaterThan, SearchComparison.GreaterThanOrEqualTo, SearchComparison.Between, SearchComparison.NotBetween,
+    ];
+
+    /// <summary>
+    /// The least number the field at <paramref name="position"/> admits: a smaller one would say « au moins un », which the link
+    /// without a number says: « supérieur ou égal à 1 », « supérieur à 0 », « différent de 0 », « non compris entre 0 et 0 ».
+    /// </summary>
+    public int Minimum(int position) => (Comparison, position) switch
+    {
+        (SearchComparison.GreaterThanOrEqualTo, _) => 2,
+        (SearchComparison.GreaterThan or SearchComparison.NotEqualTo, _) => 1,
+        (SearchComparison.NotBetween, 1) => 1,
+        _ => 0,
+    };
+
+    /// <summary>Whether the number at <paramref name="position"/> is below <see cref="Minimum"/>, which the field shows in error.</summary>
+    public bool IsTooSmall(int position) =>
+        WholeNumber.Written(Values[position]) is { Length: > 0 } written
+        && int.Parse(written, CultureInfo.InvariantCulture) < Minimum(position);
+
+    /// <summary>Another comparison, its values kept as far as it takes them.</summary>
+    public void ChangeComparison(SearchComparison comparison)
+    {
+        Comparison = comparison;
+        var count = CriteriaRule.ValueCount(comparison).Minimum;
+        if (Values.Count > count)
+            Values.RemoveRange(count, Values.Count - count);
+        while (Values.Count < count)
+            Values.Add("");
+    }
+
+    public SearchQuantifier ToQuantifier() => new(SearchQuantifierKind.Count, Comparison, [.. Values.Select(WholeNumber.Written)]);
+
+    /// <summary>The number of <paramref name="quantifier"/>; <c>null</c> for one compared in a way the screen does not.</summary>
+    internal static LinkCount? From(SearchQuantifier quantifier)
+    {
+        if (quantifier is not { Kind: SearchQuantifierKind.Count, Comparison: { } comparison } || !Comparisons.Contains(comparison))
+            return null;
+
+        var count = new LinkCount();
+        count.Values.Clear();
+        count.Values.AddRange(quantifier.Values ?? []);
+        count.ChangeComparison(comparison);
+        return count;
+    }
+}
+
+/// <summary>
+/// Records designated by their identifiers, « la fiche elle-même » or the record of a link to a single one: only those chosen by
 /// their name (visuel/recherche-avancee/recherche-avancee.md), never an edition, a visual, a contribution or a purchase intent.
 /// </summary>
 public static class CriteriaRecords
@@ -543,13 +645,16 @@ public static class CriteriaDesignations
             case CriteriaLink link:
                 link.Records.RemoveAll(id => !known(id));
                 Keep(link.Block, known);
+                if (link.Conditions is { } conditions)
+                    Keep(conditions, known);
                 break;
         }
     }
 
-    // What the records of a link designated, or the conditions of its block, designate.
+    // What the records of a link designated, or the conditions of its block, or on its records, designate.
     private static SearchCondition? Within(CriteriaLink link) => link.Test switch
     {
+        _ when link.IsMultiple => link.Conditions is { } conditions ? Of(conditions) : null,
         LinkTest.IsOneOf or LinkTest.IsNoneOf when link.Records.Count > 0 =>
             CriteriaRecords.Criterion(SearchComparison.IsOneOf, [.. link.Records.Select(r => r.ToString())]),
         _ when link.IsBlock => Of(link.Block),
@@ -568,8 +673,8 @@ public static class CriteriaFields
 
     /// <summary>
     /// Those of the schema, those every entity has last; first, the record itself, where it is <paramref name="designates"/>d: for
-    /// the entity searched only, a linked record being designated by its link (visuel/recherche-avancee/recherche-avancee.md), and
-    /// for a record chosen by its name.
+    /// the entity searched and the records of a link to several, a record at the end of a link to a single one being designated by
+    /// its link (visuel/recherche-avancee/recherche-avancee.md), and for a record chosen by its name.
     /// </summary>
     public static IEnumerable<SearchFieldDescription> Of(SearchEntityDescription entity, bool designates) =>
         entity.Fields

@@ -70,17 +70,18 @@ public sealed partial class AdvancedSearchTests(ApplicationHost application) : B
         await Assertions.Expect(Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true })).ToBeVisibleAsync();
     }
 
-    // A number of linked records that says « au moins une » or « aucune » is refused by its field (fonctionnel/recherche-avancee/
+    // A number of linked records that says « au moins une » is refused by its field (fonctionnel/recherche-avancee/
     // liens-entre-entites.md): in error, it keeps the search from leaving, which a number the comparison admits lets leave.
     [Theory, InEachTheme]
-    public async Task ANumberSayingAQuantifier_IsRefusedByItsField(string theme)
+    public async Task ANumberSayingAtLeastOne_IsRefusedByItsField(string theme)
     {
         var page = await NewPageAsync(theme);
         await PageReadiness.GotoAsync(page, AppPaths.AdvancedSearch);
         await WaitUntilInteractiveAsync(page);
 
         await Criteria(page).GetByLabel("Donnée", new() { Exact = true }).SelectOptionAsync("Éditions");
-        await Criteria(page).GetByLabel("Combien de « Éditions »", new() { Exact = true }).SelectOptionAsync("Count");
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Ajouter un nombre de « Éditions »", Exact = true }).ClickAsync();
+        await Criteria(page).GetByLabel("Comparaison du nombre de « Éditions »", new() { Exact = true }).SelectOptionAsync("GreaterThanOrEqualTo");
         var number = Criteria(page).GetByLabel("Nombre de « Éditions »", new() { Exact = true });
         await number.FillAsync("1");
         await Assertions.Expect(number).ToHaveAttributeAsync("aria-invalid", "true");
