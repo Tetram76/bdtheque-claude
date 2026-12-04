@@ -504,11 +504,13 @@ public static class CriteriaDesignations
             ? new SearchGroup(SearchOperator.And, conditions)
             : null,
         CriteriaRule { Field.Type: SearchDataType.Record, Values.Count: > 0 } rule => rule.ToCondition(),
-        CriteriaLink link => Within(link) is { } condition
-            ? new SearchLink(link.Link.Key, condition, link.Link.IsMultiple ? new SearchQuantifier(SearchQuantifierKind.Any) : null)
-            : null,
+        CriteriaLink link => Within(link) is { } condition ? Following(link, condition) : null,
         _ => null,
     };
+
+    // The link to what designates records, « au moins un » of them for a link to several: each labelled.
+    private static SearchLink Following(CriteriaLink link, SearchCondition condition) =>
+        new(link.Link.Key, condition, link.Link.IsMultiple ? new SearchQuantifier(SearchQuantifierKind.Any) : null);
 
     /// <summary>Removes from <paramref name="node"/> the records designated that are not <paramref name="known"/>: those that no longer exist.</summary>
     public static void Keep(CriteriaNode node, Func<Guid, bool> known)
