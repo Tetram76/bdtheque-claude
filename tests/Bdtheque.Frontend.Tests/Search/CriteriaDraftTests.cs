@@ -239,8 +239,10 @@ public sealed class CriteriaDraftTests
         new SearchLink("editions", null, new SearchQuantifier(SearchQuantifierKind.None)),
     ];
 
+    // The conditions, records of the contracts, are not serializable by xUnit: the rows are enumerated when the test runs, not at
+    // its discovery.
     [Theory]
-    [MemberData(nameof(Links))]
+    [MemberData(nameof(Links), DisableDiscoveryEnumeration = true)]
     public void TheConditionsOnALinkedRecord_AreBuiltBackAsTheScreenBuildsThem(SearchCondition link)
     {
         var criteria = new SearchGroup(SearchOperator.And, [link]);
