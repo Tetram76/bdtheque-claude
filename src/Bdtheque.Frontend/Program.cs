@@ -51,6 +51,7 @@ builder.Services.AddOptions<IsbnRangesOptions>().Bind(builder.Configuration.GetS
 builder.Services.AddHttpClient(IsbnRangesRefresher.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(30));
 builder.Services.AddHostedService<IsbnRangesRefresher>();
 builder.Services.AddSingleton<ValueLabels>();
+builder.Services.AddSingleton<Bdtheque.Frontend.Search.CriteriaTexts>();
 builder.Services.AddScoped<EditionTraitTexts>();
 builder.Services.AddScoped<Bdtheque.Frontend.Components.Lists.AlbumCandidates>();
 // Depends on the formatting of the request, in the time zone of its browser.

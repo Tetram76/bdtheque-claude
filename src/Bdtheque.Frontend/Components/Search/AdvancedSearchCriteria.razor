@@ -1,0 +1,296 @@
+@using Bdtheque.Contracts.Enums
+@using Bdtheque.Contracts.Search
+@using Bdtheque.Frontend.Search
+@inject IStringLocalizer<AdvancedSearchCriteria> L
+@inject CriteriaTexts Texts
+@inject ValueLabels Labels
+@inject NavigationManager Navigation
+
+@* The criteria of the advanced search (visuel/recherche-avancee/), in the terms of the business, never in those of a query
+   language (fonctionnel/recherche-avancee/recherche-avancee.md): the entity searched, then a group of conditions, each a data,
+   its comparison and its values, or a group nested in it, combined by « toutes », « au moins une » or « aucune ». Interactive:
+   each choice changes what follows it (the comparisons of a data, the values of a comparison). The search leads to the address
+   of its criteria (Search/AdvancedSearchAddress.cs), whose page renders the results statically: the criteria built here are
+   only ever those of the address the user sees. *@
+<form class="criteria" @onsubmit="Search">
+    <div class="criteria-entity">
+        <label for="criteria-entity">@L["Entity.Lead"]</label>
+        <select id="criteria-entity" @bind:get="_entity" @bind:set="ChangeEntity">
+            @foreach (var entity in AdvancedSearchAddress.Entities.Where(e => Schema.Entities.Any(d => d.Entity == e)))
+            {
+                <option value="@entity" selected="@(entity == _entity)">@Lowered(Labels.Of(entity))</option>
+            }
+        </select>
+    </div>
+
+    @Group(_root, null)
+
+    <div class="criteria-actions">
+        <Button Type="submit" Variant="ButtonVariant.Primary" Icon="IconName.Search" Label="@L["Search"]" />
+        <a class="criteria-clear" href="@(new AdvancedSearchAddress(_entity).Href())">@L["ClearAll"]</a>
+    </div>
+</form>
+
+@code {
+    /// <summary>What the advanced search queries, of every entity.</summary>
+    [Parameter, EditorRequired]
+    public SearchSchema Schema { get; set; } = null!;
+
+    /// <summary>The entity of the address.</summary>
+    [Parameter]
+    public EntityKind Entity { get; set; } = EntityKind.Album;
+
+    /// <summary>The criteria of the address; none before any search.</summary>
+    [Parameter]
+    public SearchCondition? Criteria { get; set; }
+
+    private EntityKind _entity;
+    private CriteriaGroup _root = new();
+
+    private SearchEntityDescription Description => Schema.Entities.Single(e => e.Entity == _entity);
+
+    // The data of the entity, those every entity has after its own.
+    private IEnumerable<SearchFieldDescription> Fields => CriteriaFields.Of(Description).OrderBy(f => f.Key is "createdAt" or "modifiedAt");
+
+    // The criteria of the address, as the screen builds them; before any search, a first condition to fill.
+    protected override void OnParametersSet()
+    {
+        _entity = Entity;
+        _root = CriteriaGroup.From(Criteria, Description);
+        if (Criteria is null)
+            _root.Children.Add(CriteriaRule.On(Fields.First()));
+    }
+
+    // The criteria of one entity mean nothing for another: a new search begins.
+    private void ChangeEntity(EntityKind entity)
+    {
+        _entity = entity;
+        _root = new CriteriaGroup();
+        _root.Children.Add(CriteriaRule.On(Fields.First()));
+    }
+
+    private void Search() => Navigation.NavigateTo(new AdvancedSearchAddress(_entity, _root.ToCondition()).Href());
+
+    private void AddRule(CriteriaGroup group) => group.Children.Add(CriteriaRule.On(Fields.First()));
+
+    // A group nested starts with a condition, « au moins une » being why one nests a group under « toutes ».
+    private void AddGroup(CriteriaGroup group)
+    {
+        var nested = new CriteriaGroup { Mode = group.Mode == GroupMode.Any ? GroupMode.All : GroupMode.Any };
+        nested.Children.Add(CriteriaRule.On(Fields.First()));
+        group.Children.Add(nested);
+    }
+
+    private static void Remove(CriteriaGroup group, CriteriaNode node) => group.Children.Remove(node);
+
+    private RenderFragment Group(CriteriaGroup group, CriteriaGroup? parent) =>
+        @<div class="criteria-group" data-nested="@(parent is not null)" role="group" aria-labelledby="@($"criteria-group-{group.Key}")" @key="group.Key">
+            <div class="criteria-group-head" id="@($"criteria-group-{group.Key}")">
+                @if (parent is null)
+                {
+                    <span>@L["Group.Lead", Labels.Of(_entity)]</span>
+                }
+                <label class="visually-hidden" for="@($"criteria-group-{group.Key}-mode")">@L["Group.Mode"]</label>
+                <select id="@($"criteria-group-{group.Key}-mode")" @bind:get="group.Mode" @bind:set="mode => group.Mode = mode">
+                    @foreach (var mode in Enum.GetValues<GroupMode>())
+                    {
+                        <option value="@mode" selected="@(mode == group.Mode)">@ModeText(mode, parent is not null)</option>
+                    }
+                </select>
+                <span>@L[group.Mode == GroupMode.All ? "Group.Rest.All" : "Group.Rest.Other"]</span>
+                @if (parent is not null)
+                {
+                    <button type="button" class="criteria-remove" aria-label="@L["RemoveGroup"]" title="@L["RemoveGroup"]" @onclick="() => Remove(parent, group)">
+                        <Icon Name="IconName.Close" />
+                    </button>
+                }
+            </div>
+            @foreach (var child in group.Children)
+            {
+                @if (child is CriteriaGroup nested)
+                {
+                    @Group(nested, group)
+                }
+                else if (child is CriteriaRule rule)
+                {
+                    @Rule(rule, group)
+                }
+            }
+            <div class="criteria-group-add">
+                <button type="button" class="criteria-add" aria-label="@L["AddCondition.Label"]" @onclick="() => AddRule(group)">
+                    <Icon Name="IconName.Add" /><span>@L["AddCondition"]</span>
+                </button>
+                <button type="button" class="criteria-add" aria-label="@L["AddGroup.Label"]" @onclick="() => AddGroup(group)">
+                    <Icon Name="IconName.Add" /><span>@L["AddGroup"]</span>
+                </button>
+            </div>
+        </div>;
+
+    private RenderFragment Rule(CriteriaRule rule, CriteriaGroup group)
+    {
+        var id = $"criterion-{rule.Key}";
+        var name = Texts.Of(_entity, rule.Field);
+        return @<div class="criteria-rule" @key="rule.Key">
+            <label class="visually-hidden" for="@($"{id}-field")">@L["Field"]</label>
+            <select id="@($"{id}-field")" class="criteria-field" @bind:get="rule.Field.Key" @bind:set="key => rule.ChangeField(Fields.Single(f => f.Key == key))">
+                @foreach (var field in Fields)
+                {
+                    <option value="@field.Key" selected="@(field.Key == rule.Field.Key)">@Texts.Of(_entity, field)</option>
+                }
+            </select>
+            <label class="visually-hidden" for="@($"{id}-comparison")">@L["Comparison", name]</label>
+            <select id="@($"{id}-comparison")" class="criteria-comparison" @bind:get="rule.Comparison" @bind:set="comparison => rule.ChangeComparison(comparison)">
+                @foreach (var comparison in rule.Field.Comparisons)
+                {
+                    <option value="@comparison" selected="@(comparison == rule.Comparison)">@Texts.Of(_entity, rule.Field, comparison)</option>
+                }
+            </select>
+            <div class="criteria-values">@Values(rule, id, name)</div>
+            <button type="button" class="criteria-remove" aria-label="@L["RemoveCondition", name]" title="@L["RemoveCondition", name]" @onclick="() => Remove(group, rule)">
+                <Icon Name="IconName.Close" />
+            </button>
+        </div>;
+    }
+
+    // The values of the comparison, each entered as the type of its data asks: a text, a whole number, a date at the precision
+    // chosen, a member chosen in a list, or several as tags.
+    private RenderFragment? Values(CriteriaRule rule, string id, string name)
+    {
+        if (CriteriaRule.ValueCount(rule.Comparison).Maximum == 0)
+            return null;
+
+        return rule.Field.Type switch
+        {
+            SearchDataType.Text => @<text>
+                <label class="visually-hidden" for="@($"{id}-value-0")">@L["Value", name]</label>
+                <input id="@($"{id}-value-0")" type="text" class="criteria-text" @bind:get="rule.Values[0]" @bind:set="value => rule.Values[0] = value ?? string.Empty" @bind:event="oninput" />
+                <label class="criteria-check"><input type="checkbox" @bind="rule.MatchCaseAndAccents" />@L["MatchCaseAndAccents"]</label>
+            </text>,
+            SearchDataType.Date => DateValues(rule, id, name),
+            SearchDataType.Enumeration or SearchDataType.Boolean => Members(rule, id, name),
+            _ => Between(rule, index => @<text>
+                <label class="visually-hidden" for="@($"{id}-value-{index}")">@L[index == 0 ? "Value" : "Value.Second", name]</label>
+                <input id="@($"{id}-value-{index}")" type="number" step="1" inputmode="numeric" class="criteria-number"
+                       @bind:get="rule.Values[index]" @bind:set="value => rule.Values[index] = value ?? string.Empty" @bind:event="oninput" />
+            </text>),
+        };
+    }
+
+    // One value, or two joined by « et » for « est compris entre ».
+    private RenderFragment Between(CriteriaRule rule, Func<int, RenderFragment> value) => @<text>
+        @for (var index = 0; index < rule.Values.Count; index++)
+        {
+            @if (index > 0)
+            {
+                <span class="criteria-and">@L["And"]</span>
+            }
+            @value(index)
+        }
+    </text>;
+
+    // The precision of a date, up to that it is known to (a year of edition only to the year), then each value at it.
+    private RenderFragment DateValues(CriteriaRule rule, string id, string name)
+    {
+        var precisions = Enum.GetValues<SearchDatePrecision>().Where(p => p <= (rule.Field.DatePrecision ?? SearchDatePrecision.Day)).ToList();
+        return @<text>
+            @if (precisions.Count > 1)
+            {
+                <label class="visually-hidden" for="@($"{id}-precision")">@L["Precision", name]</label>
+                <select id="@($"{id}-precision")" class="criteria-precision" @bind:get="rule.Precision" @bind:set="precision => rule.ChangePrecision(precision)">
+                    @foreach (var precision in precisions)
+                    {
+                        <option value="@precision" selected="@(precision == rule.Precision)">@L[$"Precision.{precision}"]</option>
+                    }
+                </select>
+            }
+            @Between(rule, index => DateInput(rule, $"{id}-value-{index}", index, L[index == 0 ? "Value" : "Value.Second", name]))
+        </text>;
+    }
+
+    private RenderFragment DateInput(CriteriaRule rule, string id, int index, string label)
+    {
+        var (year, month, _) = DateValue.Parts(rule.Values[index]);
+        return rule.Precision switch
+        {
+            SearchDatePrecision.Day => @<text>
+                <label class="visually-hidden" for="@id">@label</label>
+                <input id="@id" type="date" class="criteria-day" value="@rule.Values[index]" @onchange="args => rule.Values[index] = args.Value as string ?? string.Empty" />
+            </text>,
+            SearchDatePrecision.Month => @<span class="criteria-month">
+                <label class="visually-hidden" for="@($"{id}-month")">@L["Month", label]</label>
+                <select id="@($"{id}-month")" @bind:get="month" @bind:set="value => rule.Values[index] = DateValue.Of(year, value ?? string.Empty)">
+                    <option value="" selected="@(month.Length == 0)">@L["Month.Choose"]</option>
+                    @for (var number = 1; number <= 12; number++)
+                    {
+                        var value = number.ToString("00", CultureInfo.InvariantCulture);
+                        <option value="@value" selected="@(month == value)">@CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(number)</option>
+                    }
+                </select>
+                @Year(id, label, year, value => rule.Values[index] = DateValue.Of(value ?? string.Empty, month))
+            </span>,
+            _ => Year(id, label, year, value => rule.Values[index] = value ?? string.Empty),
+        };
+    }
+
+    private RenderFragment Year(string id, string label, string year, Action<string?> set) => @<text>
+        <label class="visually-hidden" for="@($"{id}-year")">@L["Year", label]</label>
+        <input id="@($"{id}-year")" type="text" inputmode="numeric" maxlength="4" class="criteria-year" placeholder="@L["Year.Placeholder"]"
+               @bind:get="year" @bind:set="set" @bind:event="oninput" />
+    </text>;
+
+    // A member chosen in a list for « est » and « n'est pas »; for « est l'un de » and « n'est aucun de », the members chosen as
+    // tags, each removable, and the list of the others to add one.
+    private RenderFragment Members(CriteriaRule rule, string id, string name)
+    {
+        var members = CriteriaTexts.Members(rule.Field);
+        if (CriteriaRule.ValueCount(rule.Comparison).Maximum == 1)
+        {
+            return @<text>
+                <label class="visually-hidden" for="@($"{id}-value-0")">@L["Value", name]</label>
+                <select id="@($"{id}-value-0")" class="criteria-member" @bind:get="rule.Values[0]" @bind:set="value => rule.Values[0] = value ?? string.Empty">
+                    <option value="" selected="@(rule.Values[0].Length == 0)">@L["Member.Choose"]</option>
+                    @foreach (var member in members)
+                    {
+                        <option value="@member" selected="@(member == rule.Values[0])">@Texts.Member(rule.Field, member)</option>
+                    }
+                </select>
+            </text>;
+        }
+
+        var others = members.Where(m => !rule.Values.Contains(m)).ToList();
+        return @<text>
+            @foreach (var value in rule.Values)
+            {
+                var label = Texts.Member(rule.Field, value);
+                <Tag Text="@label" OnRemove="() => rule.Values.Remove(value)" />
+            }
+            @if (others.Count > 0)
+            {
+                <label class="visually-hidden" for="@($"{id}-add")">@L["AddValue", name]</label>
+                <select id="@($"{id}-add")" class="criteria-member" @bind:get="string.Empty" @bind:set="value => AddMember(rule, value ?? string.Empty)">
+                    <option value="" selected>@L["AddValue.Text"]</option>
+                    @foreach (var member in others)
+                    {
+                        <option value="@member">@Texts.Member(rule.Field, member)</option>
+                    }
+                </select>
+            }
+        </text>;
+    }
+
+    private static void AddMember(CriteriaRule rule, string member)
+    {
+        if (member.Length > 0 && !rule.Values.Contains(member))
+            rule.Values.Add(member);
+    }
+
+    // « Toutes », « au moins une », « aucune »: capitalized at the head of a nested group, which they begin.
+    private string ModeText(GroupMode mode, bool nested)
+    {
+        var text = L[$"Group.Mode.{mode}"].Value;
+        return nested ? CultureInfo.CurrentCulture.TextInfo.ToUpper(text[0]) + text[1..] : text;
+    }
+
+    // « albums », after « Rechercher des ».
+    private static string Lowered(string text) => CultureInfo.CurrentCulture.TextInfo.ToLower(text[0]) + text[1..];
+}

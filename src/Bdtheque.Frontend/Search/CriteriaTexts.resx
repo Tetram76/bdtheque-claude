@@ -1,0 +1,456 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Field.createdAt" xml:space="preserve">
+    <value>Date de création</value>
+  </data>
+  <data name="Feminine.createdAt" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.modifiedAt" xml:space="preserve">
+    <value>Date de dernière modification</value>
+  </data>
+  <data name="Feminine.modifiedAt" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Album.title" xml:space="preserve">
+    <value>Titre</value>
+  </data>
+  <data name="Field.Album.sortKey" xml:space="preserve">
+    <value>Clé de tri</value>
+  </data>
+  <data name="Feminine.Album.sortKey" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Album.manualSortKey" xml:space="preserve">
+    <value>Clé de tri saisie</value>
+  </data>
+  <data name="Feminine.Album.manualSortKey" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Album.initial" xml:space="preserve">
+    <value>Initiale</value>
+  </data>
+  <data name="Feminine.Album.initial" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Album.type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Field.Album.specialIssue" xml:space="preserve">
+    <value>Hors-série</value>
+  </data>
+  <data name="Field.Album.volumeNumber" xml:space="preserve">
+    <value>Tome</value>
+  </data>
+  <data name="Field.Album.startVolumeNumber" xml:space="preserve">
+    <value>Premier tome couvert</value>
+  </data>
+  <data name="Field.Album.endVolumeNumber" xml:space="preserve">
+    <value>Dernier tome couvert</value>
+  </data>
+  <data name="Field.Album.firstPublicationDate" xml:space="preserve">
+    <value>Date de première publication</value>
+  </data>
+  <data name="Feminine.Album.firstPublicationDate" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Album.summary" xml:space="preserve">
+    <value>Résumé</value>
+  </data>
+  <data name="Field.Album.personalNotes" xml:space="preserve">
+    <value>Notes personnelles</value>
+  </data>
+  <data name="Feminine.Album.personalNotes" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Album.rating" xml:space="preserve">
+    <value>Appréciation</value>
+  </data>
+  <data name="Feminine.Album.rating" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Album.possession" xml:space="preserve">
+    <value>Possession</value>
+  </data>
+  <data name="Feminine.Album.possession" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Album.editionCount" xml:space="preserve">
+    <value>Nombre d&apos;éditions</value>
+  </data>
+  <data name="Field.Series.title" xml:space="preserve">
+    <value>Titre</value>
+  </data>
+  <data name="Field.Series.sortKey" xml:space="preserve">
+    <value>Clé de tri</value>
+  </data>
+  <data name="Feminine.Series.sortKey" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Series.manualSortKey" xml:space="preserve">
+    <value>Clé de tri saisie</value>
+  </data>
+  <data name="Feminine.Series.manualSortKey" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Series.initial" xml:space="preserve">
+    <value>Initiale</value>
+  </data>
+  <data name="Feminine.Series.initial" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Series.status" xml:space="preserve">
+    <value>Statut</value>
+  </data>
+  <data name="Field.Series.theoreticalVolumeCount" xml:space="preserve">
+    <value>Tomes numérotés prévus</value>
+  </data>
+  <data name="Field.Series.complete" xml:space="preserve">
+    <value>Complète dans la collection</value>
+  </data>
+  <data name="Feminine.Series.complete" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Series.excludeFromMissingVolumes" xml:space="preserve">
+    <value>Exclue des albums manquants</value>
+  </data>
+  <data name="Feminine.Series.excludeFromMissingVolumes" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Series.excludeFromReleaseEstimates" xml:space="preserve">
+    <value>Exclue des estimations de sortie</value>
+  </data>
+  <data name="Feminine.Series.excludeFromReleaseEstimates" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Series.summary" xml:space="preserve">
+    <value>Résumé</value>
+  </data>
+  <data name="Field.Series.personalNotes" xml:space="preserve">
+    <value>Notes personnelles</value>
+  </data>
+  <data name="Feminine.Series.personalNotes" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Series.templateBinding" xml:space="preserve">
+    <value>Reliure par défaut des éditions</value>
+  </data>
+  <data name="Feminine.Series.templateBinding" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Series.templateOrientation" xml:space="preserve">
+    <value>Orientation par défaut des éditions</value>
+  </data>
+  <data name="Feminine.Series.templateOrientation" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Series.templateReadingDirection" xml:space="preserve">
+    <value>Sens de lecture par défaut des éditions</value>
+  </data>
+  <data name="Field.Series.templateFormat" xml:space="preserve">
+    <value>Format par défaut des éditions</value>
+  </data>
+  <data name="Field.Series.templateCategory" xml:space="preserve">
+    <value>Catégorie d&apos;édition par défaut</value>
+  </data>
+  <data name="Feminine.Series.templateCategory" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Series.templateCondition" xml:space="preserve">
+    <value>État par défaut des éditions</value>
+  </data>
+  <data name="Field.Series.templateColor" xml:space="preserve">
+    <value>Couleur par défaut des éditions</value>
+  </data>
+  <data name="Feminine.Series.templateColor" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Edition.publicationYear" xml:space="preserve">
+    <value>Année d&apos;édition</value>
+  </data>
+  <data name="Feminine.Edition.publicationYear" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Edition.isbn" xml:space="preserve">
+    <value>ISBN</value>
+  </data>
+  <data name="Field.Edition.binding" xml:space="preserve">
+    <value>Reliure</value>
+  </data>
+  <data name="Feminine.Edition.binding" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Edition.orientation" xml:space="preserve">
+    <value>Orientation</value>
+  </data>
+  <data name="Feminine.Edition.orientation" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Edition.readingDirection" xml:space="preserve">
+    <value>Sens de lecture</value>
+  </data>
+  <data name="Field.Edition.format" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="Field.Edition.pageCount" xml:space="preserve">
+    <value>Nombre de pages</value>
+  </data>
+  <data name="Field.Edition.category" xml:space="preserve">
+    <value>Catégorie</value>
+  </data>
+  <data name="Feminine.Edition.category" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Edition.dedicated" xml:space="preserve">
+    <value>Dédicacée</value>
+  </data>
+  <data name="Feminine.Edition.dedicated" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Edition.color" xml:space="preserve">
+    <value>En couleur</value>
+  </data>
+  <data name="Field.Edition.condition" xml:space="preserve">
+    <value>État</value>
+  </data>
+  <data name="Field.Edition.acquisitionMode" xml:space="preserve">
+    <value>Mode d&apos;acquisition</value>
+  </data>
+  <data name="Field.Edition.secondHand" xml:space="preserve">
+    <value>D&apos;occasion</value>
+  </data>
+  <data name="Field.Edition.acquisitionDate" xml:space="preserve">
+    <value>Date d&apos;acquisition</value>
+  </data>
+  <data name="Feminine.Edition.acquisitionDate" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Edition.acquisitionPrice" xml:space="preserve">
+    <value>Prix d&apos;acquisition</value>
+  </data>
+  <data name="Field.Edition.free" xml:space="preserve">
+    <value>Gratuite</value>
+  </data>
+  <data name="Feminine.Edition.free" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Edition.initialValue" xml:space="preserve">
+    <value>Valeur initiale</value>
+  </data>
+  <data name="Feminine.Edition.initialValue" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Edition.enteredCollectionAt" xml:space="preserve">
+    <value>Date d&apos;entrée dans la collection</value>
+  </data>
+  <data name="Feminine.Edition.enteredCollectionAt" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Edition.spotlightCount" xml:space="preserve">
+    <value>Nombre de mises à la une</value>
+  </data>
+  <data name="Field.Edition.personalReference" xml:space="preserve">
+    <value>Numérotation personnelle</value>
+  </data>
+  <data name="Feminine.Edition.personalReference" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Edition.personalNotes" xml:space="preserve">
+    <value>Notes personnelles</value>
+  </data>
+  <data name="Feminine.Edition.personalNotes" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Edition.possession" xml:space="preserve">
+    <value>Possession</value>
+  </data>
+  <data name="Feminine.Edition.possession" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Author.lastName" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="Field.Author.firstName" xml:space="preserve">
+    <value>Prénom</value>
+  </data>
+  <data name="Field.Author.pseudonym" xml:space="preserve">
+    <value>Pseudonyme</value>
+  </data>
+  <data name="Field.Author.biography" xml:space="preserve">
+    <value>Biographie</value>
+  </data>
+  <data name="Feminine.Author.biography" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Author.nationality" xml:space="preserve">
+    <value>Nationalité</value>
+  </data>
+  <data name="Feminine.Author.nationality" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Author.sortKey" xml:space="preserve">
+    <value>Clé de tri</value>
+  </data>
+  <data name="Feminine.Author.sortKey" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Author.initial" xml:space="preserve">
+    <value>Initiale</value>
+  </data>
+  <data name="Feminine.Author.initial" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Publisher.name" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="Field.Publisher.website" xml:space="preserve">
+    <value>Site web</value>
+  </data>
+  <data name="Field.PublisherCollection.name" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="Field.Genre.label" xml:space="preserve">
+    <value>Libellé</value>
+  </data>
+  <data name="Field.Universe.name" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="Field.Universe.description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Feminine.Universe.description" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.EditionVisual.type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Field.EditionVisual.displayOrder" xml:space="preserve">
+    <value>Ordre d&apos;affichage</value>
+  </data>
+  <data name="Field.PurchaseIntent.targetsEdition" xml:space="preserve">
+    <value>Porte sur une édition</value>
+  </data>
+  <data name="Feminine.PurchaseIntent.targetsEdition" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Field.Contribution.role" xml:space="preserve">
+    <value>Rôle</value>
+  </data>
+  <data name="Comparison.Contains" xml:space="preserve">
+    <value>contient</value>
+  </data>
+  <data name="Comparison.DoesNotContain" xml:space="preserve">
+    <value>ne contient pas</value>
+  </data>
+  <data name="Comparison.StartsWith" xml:space="preserve">
+    <value>commence par</value>
+  </data>
+  <data name="Comparison.EqualTo" xml:space="preserve">
+    <value>est égal à</value>
+  </data>
+  <data name="Comparison.EqualTo.Feminine" xml:space="preserve">
+    <value>est égale à</value>
+  </data>
+  <data name="Comparison.NotEqualTo" xml:space="preserve">
+    <value>est différent de</value>
+  </data>
+  <data name="Comparison.NotEqualTo.Feminine" xml:space="preserve">
+    <value>est différente de</value>
+  </data>
+  <data name="Comparison.LessThan" xml:space="preserve">
+    <value>est inférieur à</value>
+  </data>
+  <data name="Comparison.LessThan.Feminine" xml:space="preserve">
+    <value>est inférieure à</value>
+  </data>
+  <data name="Comparison.LessThanOrEqualTo" xml:space="preserve">
+    <value>est inférieur ou égal à</value>
+  </data>
+  <data name="Comparison.LessThanOrEqualTo.Feminine" xml:space="preserve">
+    <value>est inférieure ou égale à</value>
+  </data>
+  <data name="Comparison.GreaterThan" xml:space="preserve">
+    <value>est supérieur à</value>
+  </data>
+  <data name="Comparison.GreaterThan.Feminine" xml:space="preserve">
+    <value>est supérieure à</value>
+  </data>
+  <data name="Comparison.GreaterThanOrEqualTo" xml:space="preserve">
+    <value>est supérieur ou égal à</value>
+  </data>
+  <data name="Comparison.GreaterThanOrEqualTo.Feminine" xml:space="preserve">
+    <value>est supérieure ou égale à</value>
+  </data>
+  <data name="Comparison.Between" xml:space="preserve">
+    <value>est compris entre</value>
+  </data>
+  <data name="Comparison.Between.Feminine" xml:space="preserve">
+    <value>est comprise entre</value>
+  </data>
+  <data name="Comparison.Date.LessThan" xml:space="preserve">
+    <value>est antérieur à</value>
+  </data>
+  <data name="Comparison.Date.LessThan.Feminine" xml:space="preserve">
+    <value>est antérieure à</value>
+  </data>
+  <data name="Comparison.Date.LessThanOrEqualTo" xml:space="preserve">
+    <value>est antérieur ou égal à</value>
+  </data>
+  <data name="Comparison.Date.LessThanOrEqualTo.Feminine" xml:space="preserve">
+    <value>est antérieure ou égale à</value>
+  </data>
+  <data name="Comparison.Date.GreaterThan" xml:space="preserve">
+    <value>est postérieur à</value>
+  </data>
+  <data name="Comparison.Date.GreaterThan.Feminine" xml:space="preserve">
+    <value>est postérieure à</value>
+  </data>
+  <data name="Comparison.Date.GreaterThanOrEqualTo" xml:space="preserve">
+    <value>est postérieur ou égal à</value>
+  </data>
+  <data name="Comparison.Date.GreaterThanOrEqualTo.Feminine" xml:space="preserve">
+    <value>est postérieure ou égale à</value>
+  </data>
+  <data name="Comparison.Is" xml:space="preserve">
+    <value>est</value>
+  </data>
+  <data name="Comparison.IsNot" xml:space="preserve">
+    <value>n&apos;est pas</value>
+  </data>
+  <data name="Comparison.IsOneOf" xml:space="preserve">
+    <value>est l&apos;un de</value>
+  </data>
+  <data name="Comparison.IsOneOf.Feminine" xml:space="preserve">
+    <value>est l&apos;une de</value>
+  </data>
+  <data name="Comparison.IsNoneOf" xml:space="preserve">
+    <value>n&apos;est aucun de</value>
+  </data>
+  <data name="Comparison.IsNoneOf.Feminine" xml:space="preserve">
+    <value>n&apos;est aucune de</value>
+  </data>
+  <data name="Comparison.IsSet" xml:space="preserve">
+    <value>est renseigné</value>
+  </data>
+  <data name="Comparison.IsSet.Feminine" xml:space="preserve">
+    <value>est renseignée</value>
+  </data>
+  <data name="Comparison.IsNotSet" xml:space="preserve">
+    <value>n&apos;est pas renseigné</value>
+  </data>
+  <data name="Comparison.IsNotSet.Feminine" xml:space="preserve">
+    <value>n&apos;est pas renseignée</value>
+  </data>
+</root>

@@ -58,29 +58,30 @@ internal static class AdvancedSearchEndpoints
 
     private static readonly IReadOnlyDictionary<EntityKind, EntitySearch> Searches = new EntitySearch[]
     {
-        new EntitySearch<Album, AlbumSummary>("albums", EntityKind.Album, albums => albums.OrderByAlbum(a => a), AlbumEndpoints.ListItem),
-        new EntitySearch<Series, SeriesListItem>(
-            "series", EntityKind.Series, series => series.OrderByEntry(s => s.NavigationEntry).ThenBy(s => s.SortKey).ThenBy(s => s.Id), s => new SeriesListItem(s.Id, s.Title)),
+        // The albums, series and authors as the rows of their lists of the consultation, which present them.
+        new EntitySearch<Album, AlbumCatalogListItem>("albums", EntityKind.Album, albums => albums.OrderByAlbum(a => a),
+            (_, albums, page, pageSize, cancellationToken) => AlbumEndpoints.CatalogPageAsync(albums, page, pageSize, cancellationToken)),
+        new EntitySearch<Series, SeriesCatalogListItem>("series", EntityKind.Series, SeriesEndpoints.InListOrder,
+            (context, series, page, pageSize, cancellationToken) => SeriesEndpoints.CatalogPageAsync(context, series, page, pageSize, cancellationToken)),
         new EntitySearch<Edition, EditionListItem>("editions", EntityKind.Edition,
-            editions => editions.OrderByAlbum(e => e.Album).ThenBy(e => e.PublicationYear).ThenBy(e => e.Id), EditionEndpoints.ListItem),
-        new EntitySearch<Author, AuthorListItem>("authors", EntityKind.Author,
-            authors => authors.OrderByEntry(a => a.NavigationEntry).ThenBy(a => a.SortKey).ThenBy(a => a.Id), a => new AuthorListItem(a.Id, a.LastName, a.FirstName, a.Pseudonym)),
+            editions => editions.OrderByAlbum(e => e.Album).ThenBy(e => e.PublicationYear).ThenBy(e => e.Id), Rows(EditionEndpoints.ListItem)),
+        new EntitySearch<Author, AuthorCatalogListItem>("authors", EntityKind.Author, AuthorEndpoints.InListOrder, AuthorEndpoints.CatalogPageAsync),
         new EntitySearch<Publisher, PublisherListItem>("publishers", EntityKind.Publisher,
-            publishers => publishers.OrderByEntry(p => p.NavigationEntry).ThenBy(p => p.Name).ThenBy(p => p.Id), p => new PublisherListItem(p.Id, p.Name, p.Website)),
+            publishers => publishers.OrderByEntry(p => p.NavigationEntry).ThenBy(p => p.Name).ThenBy(p => p.Id), Rows((Publisher p) => new PublisherListItem(p.Id, p.Name, p.Website))),
         new EntitySearch<PublisherCollection, PublisherCollectionListItem>("publisher-collections", EntityKind.PublisherCollection,
             collections => collections.OrderBy(c => c.Name).ThenBy(c => c.Publisher.Name).ThenBy(c => c.Id),
-            c => new PublisherCollectionListItem(c.Id, c.Name, c.PublisherId, c.Publisher.Name)),
+            Rows((PublisherCollection c) => new PublisherCollectionListItem(c.Id, c.Name, c.PublisherId, c.Publisher.Name))),
         new EntitySearch<Genre, GenreListItem>(
-            "genres", EntityKind.Genre, genres => genres.OrderByEntry(g => g.NavigationEntry).ThenBy(g => g.Label).ThenBy(g => g.Id), g => new GenreListItem(g.Id, g.Label)),
+            "genres", EntityKind.Genre, genres => genres.OrderByEntry(g => g.NavigationEntry).ThenBy(g => g.Label).ThenBy(g => g.Id), Rows((Genre g) => new GenreListItem(g.Id, g.Label))),
         new EntitySearch<Universe, UniverseListItem>(
-            "universes", EntityKind.Universe, universes => universes.OrderBy(u => u.Name).ThenBy(u => u.Id), UniverseEndpoints.ListItem),
+            "universes", EntityKind.Universe, universes => universes.OrderBy(u => u.Name).ThenBy(u => u.Id), Rows(UniverseEndpoints.ListItem)),
         // The visuals of each edition in their order (fonctionnel/regles-metier/ordre-des-visuels-d-une-edition.md).
         new EntitySearch<EditionVisual, EditionVisualListItem>("edition-visuals", EntityKind.EditionVisual,
             visuals => visuals.OrderByAlbum(v => v.Edition.Album).ThenBy(v => v.Edition.PublicationYear).ThenBy(v => v.EditionId)
                 .ThenBy(v => v.Type).ThenBy(v => v.DisplayOrder).ThenBy(v => v.Id),
-            VisualListItem),
+            Rows(VisualListItem)),
         new EntitySearch<PurchaseIntent, PurchaseIntentListItem>("purchase-intents", EntityKind.PurchaseIntent,
-            intents => intents.OrderByAlbum(p => p.Album).ThenBy(p => p.Id), PurchaseIntentEndpoints.ListItem),
+            intents => intents.OrderByAlbum(p => p.Album).ThenBy(p => p.Id), Rows(PurchaseIntentEndpoints.ListItem)),
         // In the order of the albums, the series standing in for the album of a contribution of their own.
         new EntitySearch<Contribution, ContributionListItem>("contributions", EntityKind.Contribution,
             contributions => contributions
@@ -91,8 +92,16 @@ internal static class AdvancedSearchEndpoints
                 .ThenBy(c => c.Role)
                 .ThenBy(c => c.Author.SortKey)
                 .ThenBy(c => c.Id),
-            ContributionListItem),
+            Rows(ContributionListItem)),
     }.ToDictionary(s => s.Entity);
+
+    // A page of records, each projected by the query into the entry of its list.
+    private static PageReader<T, TItem> Rows<T, TItem>(Expression<Func<T, TItem>> item) =>
+        (_, records, page, pageSize, cancellationToken) => records.ToPageAsync(page, pageSize, item, cancellationToken);
+
+    /// <summary>Reads a page of the records found, in their order, as the entries of their list.</summary>
+    private delegate Task<Page<TItem>> PageReader<T, TItem>(
+        BdthequeDbContext context, IOrderedQueryable<T> records, int page, int pageSize, CancellationToken cancellationToken);
 
     private abstract record EntitySearch(string Route, EntityKind Entity)
     {
@@ -104,7 +113,7 @@ internal static class AdvancedSearchEndpoints
 
     /// <summary>The search of one entity: its route, the order of its results, and the entry of its list each one is presented as.</summary>
     private sealed record EntitySearch<T, TItem>(
-        string Route, EntityKind Entity, Func<IQueryable<T>, IOrderedQueryable<T>> Order, Expression<Func<T, TItem>> Item)
+        string Route, EntityKind Entity, Func<IQueryable<T>, IOrderedQueryable<T>> Order, PageReader<T, TItem> Read)
         : EntitySearch(Route, Entity)
         where T : class
     {
@@ -134,7 +143,7 @@ internal static class AdvancedSearchEndpoints
             var universeLevels = followsUniverses ? (await UniverseTree.LoadAsync(context, cancellationToken)).MaxAncestorCount : 0;
             var condition = SearchTranslator.Translate<T>(definition, criteria, new SearchScope(context, universeLevels, timeZone));
 
-            return await Order(context.Set<T>().AsNoTracking().Where(condition)).ToPageAsync(page, pageSize, Item, cancellationToken);
+            return await Read(context, Order(context.Set<T>().AsNoTracking().Where(condition)), page, pageSize, cancellationToken);
         }
     }
 }

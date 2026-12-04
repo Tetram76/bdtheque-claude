@@ -450,7 +450,7 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
             new SearchLink("albums", Editions(SearchQuantifierKind.Any, new SearchLink("publisher", Text("name", StartsWith, "Dargaud"))),
                 new SearchQuantifier(SearchQuantifierKind.All)));
 
-        AssertIds([allAtDargaud.Id], Ids(await SearchAsync<SeriesListItem>(EntityKind.Series, criteria)));
+        AssertIds([allAtDargaud.Id], Ids(await SearchAsync<SeriesCatalogListItem>(EntityKind.Series, criteria)));
     }
 
     [Fact]
@@ -600,7 +600,7 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
         await CreateSeriesAsync($"Vide {_marker}");
 
         async Task<IEnumerable<Guid>> SeriesWithAlbumsAsync(AlbumCollectionState state) =>
-            Ids(await SearchAsync<SeriesListItem>(
+            Ids(await SearchAsync<SeriesCatalogListItem>(
                 EntityKind.Series,
                 And(
                     Text("title", Contains, _marker),
@@ -671,9 +671,21 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
             [new PublisherListItem(publisher.Id, $"Éditeur {_marker}", "https://editeur.example")],
             await SearchAsync<PublisherListItem>(EntityKind.Publisher, Text("name", Contains, _marker)));
 
+        // The albums, series and authors as the rows of their lists of the consultation.
+        var authorItem = new AuthorListItem(author.Id, null, null, $"Auteur {_marker}");
+        var albumRow = Assert.Single(await SearchAsync<AlbumCatalogListItem>(EntityKind.Album, Text("record", Is, album.Id.ToString())));
+        Assert.Equal(albumSummary, albumRow.Album);
+        Assert.Equal([authorItem], albumRow.Authors);
+        Assert.Equal(visual.Id, albumRow.Cover?.VisualId);
+        Assert.Equal(AlbumCollectionState.InCollection, albumRow.State);
+        var seriesRow = Assert.Single(await SearchAsync<SeriesCatalogListItem>(EntityKind.Series, Text("record", Is, series.Id.ToString())));
+        Assert.Equal((series.Id, $"Série {_marker}", 1, 1), (seriesRow.Id, seriesRow.Title, seriesRow.Overview.AlbumCount, seriesRow.AlbumsInCollectionCount));
+        var authorRow = Assert.Single(await SearchAsync<AuthorCatalogListItem>(EntityKind.Author, Text("record", Is, author.Id.ToString())));
+        Assert.Equal((author.Id, 1, 1), (authorRow.Id, authorRow.CreditedAlbumCount, authorRow.CreditedAlbumsInCollectionCount));
+        Assert.Equal([ContributionRole.Scenarist], authorRow.Roles);
+
         var contributions = await SearchAsync<ContributionListItem>(
             EntityKind.Contribution, new SearchLink("author", Text("record", Is, author.Id.ToString())));
-        var authorItem = new AuthorListItem(author.Id, null, null, $"Auteur {_marker}");
         Assert.Equal(2, contributions.Count);
         Assert.Contains(contributions, c => c.Series == new SeriesListItem(series.Id, $"Série {_marker}") && c.Album is null && c.Author == authorItem);
         Assert.Contains(contributions, c => c.Album == albumSummary && c.Series is null && c.Role == ContributionRole.Scenarist);
@@ -751,7 +763,7 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
     private async Task<IEnumerable<Guid>> AlbumIdsAsync(SearchCondition criteria)
     {
         var mine = new SearchGroup(SearchOperator.Or, [Text("title", Contains, _marker), new SearchLink("series", Text("title", Contains, _marker))]);
-        return Ids(await SearchAsync<AlbumSummary>(EntityKind.Album, And(mine, criteria)));
+        return (await SearchAsync<AlbumCatalogListItem>(EntityKind.Album, And(mine, criteria))).Select(a => a.Album.Id);
     }
 
     private async Task<IEnumerable<Guid>> EditionIdsAsync(SearchCondition criteria, string? timeZone = null) =>

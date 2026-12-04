@@ -253,11 +253,21 @@ internal static class AlbumEndpoints
         int pageSize = Paging.DefaultSize)
     {
         var albums = await filters.ApplyAsync(context.Albums.AsNoTracking(), context, cancellationToken);
-        var row = filters.PresentsOwnedEditionsOnly ? CatalogListItemOfOwnedEditions : CatalogListItem;
-        var rows = await albums.OrderByAlbum(a => a).ToPageAsync(page, pageSize, row, cancellationToken);
         return new AlbumCatalogList(
-            new Page<AlbumCatalogListItem>([.. rows.Items.Select(r => r with { Authors = EachOnce(r.Authors) })], rows.Number, rows.Size, rows.TotalCount),
+            await CatalogPageAsync(albums.OrderByAlbum(a => a), page, pageSize, cancellationToken, filters.PresentsOwnedEditionsOnly),
             await filters.NameAsync(context, cancellationToken));
+    }
+
+    /// <summary>
+    /// A page of <paramref name="albums"/>, in their order, as the rows of the list of the consultation, which its advanced search
+    /// presents too (fonctionnel/recherche-avancee/entites-recherchees.md).
+    /// </summary>
+    /// <param name="ownedEditionsOnly">Whether the cover of each album is chosen among its owned editions only.</param>
+    internal static async Task<Page<AlbumCatalogListItem>> CatalogPageAsync(
+        IOrderedQueryable<Album> albums, int page, int pageSize, CancellationToken cancellationToken, bool ownedEditionsOnly = false)
+    {
+        var rows = await albums.ToPageAsync(page, pageSize, ownedEditionsOnly ? CatalogListItemOfOwnedEditions : CatalogListItem, cancellationToken);
+        return new Page<AlbumCatalogListItem>([.. rows.Items.Select(r => r with { Authors = EachOnce(r.Authors) })], rows.Number, rows.Size, rows.TotalCount);
     }
 
     // An album as a row of the list of the consultation, with its cover among all its editions, or among its owned ones only.

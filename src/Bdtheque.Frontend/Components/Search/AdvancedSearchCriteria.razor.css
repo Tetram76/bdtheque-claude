@@ -1,0 +1,162 @@
+/* Built on the contracts of the theme only (choix-implementation/socle/themes.md), so that each theme declines it
+   (visuel/recherche-avancee/declinaison-par-theme.md): the entity searched, the groups, each condition on a line — its data,
+   its comparison, its values, its cross —, a nested group set off by a rule on its side; on a smartphone, each condition
+   stacked, one line per control. */
+.criteria {
+    display: grid;
+    gap: var(--space-l);
+}
+
+.criteria-entity,
+.criteria-group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+    font-weight: var(--font-weight-strong);
+}
+
+.criteria select,
+.criteria input:not([type="checkbox"]) {
+    min-block-size: var(--control-height);
+    font-weight: normal;
+}
+
+.criteria-group {
+    display: grid;
+    gap: var(--space-s);
+}
+
+.criteria-group[data-nested] {
+    padding: var(--space-s) var(--space-m);
+    border-inline-start: 0.1875rem solid var(--color-accent);
+    border-radius: 0 var(--radius-nest) var(--radius-nest) 0;
+    background: var(--color-nest);
+}
+
+/* The cross of a nested group at the end of its head. */
+.criteria-group-head .criteria-remove {
+    margin-inline-start: auto;
+}
+
+.criteria-rule {
+    display: grid;
+    grid-template-columns: minmax(0, 16rem) minmax(0, 13rem) minmax(0, 1fr) auto;
+    gap: var(--space-s);
+    align-items: center;
+}
+
+.criteria-values {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+    min-inline-size: 0;
+}
+
+.criteria-text {
+    flex: 1 1 12rem;
+    min-inline-size: 0;
+}
+
+.criteria-number {
+    inline-size: 8rem;
+}
+
+.criteria-year {
+    inline-size: 5.5rem;
+}
+
+.criteria-month {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+}
+
+.criteria-and {
+    color: var(--color-text-muted);
+}
+
+.criteria-check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+.criteria-remove,
+.criteria-add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-block-size: var(--control-height);
+    border: var(--border-width-control) solid var(--color-control-border);
+    background: var(--color-control-background);
+    color: var(--color-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.criteria-remove {
+    inline-size: var(--control-height);
+    padding: 0;
+    border-radius: var(--radius-control);
+}
+
+.criteria-add {
+    padding-inline: var(--space-m);
+    border-radius: var(--radius-pill);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-strong);
+}
+
+.criteria-group-add {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+}
+
+.criteria-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-m);
+    padding-block-start: var(--space-m);
+    border-block-start: 1px solid var(--color-rule);
+}
+
+.criteria-clear {
+    color: var(--color-accent-text);
+    font-weight: var(--font-weight-strong);
+}
+
+@media (max-width: 47.99rem) {
+    /* The data and its cross on the first line, then the comparison, then the values, each on its own line. */
+    .criteria-rule {
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding-block: var(--space-s);
+        border-block-start: 1px solid var(--color-rule);
+    }
+
+    .criteria-field {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .criteria-rule > .criteria-remove {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .criteria-comparison,
+    .criteria-values {
+        grid-column: 1 / -1;
+    }
+
+    .criteria-field,
+    .criteria-comparison {
+        inline-size: 100%;
+    }
+}

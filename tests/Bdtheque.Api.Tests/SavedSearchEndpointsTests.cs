@@ -237,11 +237,11 @@ public sealed class SavedSearchEndpointsTests(ApiWebApplicationFactory factory) 
         var asterix = await CreateAlbumAsync($"Astérix {_marker}");
         var search = await CreateAsync(Name(), AlbumsTitled("Tintin"), [new SearchVariableContent("Titre", TitleLocation)]);
 
-        var byDefault = await ReplayAsync<AlbumSummary>(search.Id, null);
-        var given = await ReplayAsync<AlbumSummary>(search.Id, new Dictionary<string, string> { ["Titre"] = "asterix" });
+        var byDefault = await ReplayAsync<AlbumCatalogListItem>(search.Id, null);
+        var given = await ReplayAsync<AlbumCatalogListItem>(search.Id, new Dictionary<string, string> { ["Titre"] = "asterix" });
 
-        Assert.Equal([tintin.Id], byDefault.Select(a => a.Id));
-        Assert.Equal([asterix.Id], given.Select(a => a.Id));
+        Assert.Equal([tintin.Id], byDefault.Select(a => a.Album.Id));
+        Assert.Equal([asterix.Id], given.Select(a => a.Album.Id));
     }
 
     [Fact]
@@ -258,7 +258,7 @@ public sealed class SavedSearchEndpointsTests(ApiWebApplicationFactory factory) 
         ]);
         var search = await CreateAsync(Name(), criteria, [new SearchVariableContent("Repère", "/conditions/0/values/0")]);
 
-        Assert.Equal([withoutArticle.Id], (await ReplayAsync<AlbumSummary>(search.Id, null)).Select(a => a.Id));
+        Assert.Equal([withoutArticle.Id], (await ReplayAsync<AlbumCatalogListItem>(search.Id, null)).Select(a => a.Album.Id));
     }
 
     [Fact]
@@ -269,9 +269,9 @@ public sealed class SavedSearchEndpointsTests(ApiWebApplicationFactory factory) 
             $"Série {_marker}", null, null, null, false, false, false, null, null,
             new SeriesEditionTemplate(null, null, null, null, null, null, null, null, null), [], [], []));
 
-        var results = await ReplayAsync<SeriesListItem>(search.Id, null);
+        var results = await ReplayAsync<SeriesCatalogListItem>(search.Id, null);
 
-        Assert.Equal([new SeriesListItem(series.Id, $"Série {_marker}")], results);
+        Assert.Equal([(series.Id, $"Série {_marker}")], results.Select(s => (s.Id, s.Title)));
     }
 
 [Fact]
@@ -291,8 +291,8 @@ public sealed class SavedSearchEndpointsTests(ApiWebApplicationFactory factory) 
         var search = await CreateAsync(Name(), new SearchGroup(SearchOperator.And,
             [new SearchCriterion("title", Contains, [_marker]), new SearchCriterion("createdAt", EqualTo, ["2026-01-01"])]));
 
-        Assert.Equal([album.Id], (await ReplayAsync<AlbumSummary>(search.Id, null, "Europe/Paris")).Select(a => a.Id));
-        Assert.Empty(await ReplayAsync<AlbumSummary>(search.Id, null));
+        Assert.Equal([album.Id], (await ReplayAsync<AlbumCatalogListItem>(search.Id, null, "Europe/Paris")).Select(a => a.Album.Id));
+        Assert.Empty(await ReplayAsync<AlbumCatalogListItem>(search.Id, null));
     }
 
     [Fact]
