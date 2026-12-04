@@ -150,6 +150,14 @@ Le `frontend` ne sert que du HTTP : le chiffrement (HTTPS, certificats) est assu
 
 Le `frontend` ne redirige jamais vers HTTPS et n'envoie pas d'en-tête HSTS : une éventuelle politique HSTS se règle sur le reverse proxy.
 
+Le `frontend` pose en revanche lui-même sa politique de sécurité du contenu (`Content-Security-Policy`) sur chacune de ses réponses, avec un nonce propre à chaque requête : le reverse proxy ne doit ni en ajouter une autre, que le navigateur appliquerait en plus et qui refuserait les scripts de la page, ni retirer la sienne. Une fois le reverse proxy configuré, la vérification se fait depuis n'importe quel poste, en lisant les en-têtes d'une page reçue à travers lui :
+
+```bash
+curl -s -D - -o /dev/null https://bdtheque.example.com/ | grep -i content-security-policy
+```
+
+Une seule ligne doit s'afficher, qui se termine par `frame-ancestors 'none'`.
+
 ### Second facteur du compte administrateur
 
 Exposée sur Internet, derrière le reverse proxy, l'application demande à la connexion, en plus de l'identifiant et du mot de passe, le code à six chiffres d'une application d'authentification (Google Authenticator, Aegis, 1Password…). Quand `PUBLIC_URL` est une adresse `https`, `ADMIN_TOTP_SECRET` est donc obligatoire : sans lui, le `frontend` refuse de démarrer et le signale dans son journal. En interne, il reste facultatif.

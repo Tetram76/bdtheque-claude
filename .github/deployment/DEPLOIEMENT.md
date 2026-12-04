@@ -33,3 +33,11 @@ Le détail de chaque réglage et de l'exploitation (sauvegarde des données, mis
 5. Vérifiez que l'application répond sur `http://<NAS>:<FRONTEND_PORT>/health`.
 
 Le chiffrement HTTPS est assuré par le reverse proxy du NAS, qui relaie les requêtes en HTTP vers `FRONTEND_PORT` : l'application elle-même ne sert que du HTTP.
+
+L'application pose en revanche elle-même sa politique de sécurité du contenu, sur chacune de ses réponses : le reverse proxy ne doit ni en ajouter une autre, qui refuserait les scripts de la page, ni retirer la sienne. Une fois le reverse proxy configuré, vérifiez qu'une page reçue à travers lui n'en porte qu'une, celle de l'application, en remplaçant l'adresse par la vôtre :
+
+```bash
+curl -s -D - -o /dev/null https://bdtheque.example.com/ | grep -i content-security-policy
+```
+
+Une seule ligne doit s'afficher, qui se termine par `frame-ancestors 'none'`.

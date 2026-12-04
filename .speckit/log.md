@@ -2,7 +2,7 @@
 
 ## 2026-12-04
 
-* **Traitement du test d'intrusion** (#759) : les failles de la politique de sécurité du contenu et de l'en-tête `X-Content-Type-Options`, relevées sur les pages de l'administration, sont corrigées à leur cause, le frontend ne posant aucun en-tête de sécurité. **Choix** : politique restreinte à ce que sert l'application, posée par le frontend sur chacune de ses réponses, scripts et styles en ligne autorisés par un nonce propre à la requête, politique par défaut du rendu interactif de Blazor écartée ; `nosniff` sur chaque réponse ; refus de la politique vérifiés par les tests de bout en bout ([Frontend : en-têtes de sécurité](choix-implementation/socle/frontend/en-tetes-de-securite.md)). La faille « Big Redirect Detected » est écartée comme faux positif dans le plan de l'attaque, avec sa raison.
+* **Traitement du test d'intrusion** (#759) : les failles de la politique de sécurité du contenu et de l'en-tête `X-Content-Type-Options`, relevées sur les pages de l'administration, sont corrigées à leur cause, le frontend ne posant aucun en-tête de sécurité. **Choix** : politique restreinte à ce que sert l'application, posée par le frontend sur chacune de ses réponses, scripts et styles en ligne autorisés par un nonce propre à la requête, politique par défaut du rendu interactif de Blazor écartée ; `nosniff` sur chaque réponse ; refus de la politique vérifiés par les tests de bout en bout ; politique relayée telle quelle par le reverse proxy, ce que la procédure d'installation fait vérifier une fois le proxy configuré ([Frontend : en-têtes de sécurité](choix-implementation/socle/frontend/en-tetes-de-securite.md)). La faille « Big Redirect Detected » est écartée comme faux positif dans le plan de l'attaque, avec sa raison.
 
 ## 2026-12-03
 
