@@ -208,9 +208,20 @@ else if (_schema is not null)
 
     private RenderFragment Removed(Removal removed) =>
         @<div class="criteria-removed" role="status" @key="@($"removed-{removed.Node.Key}")">
-            <span>@(removed.Node is CriteriaGroup group ? L["Removed.Group", L[Conditions(group) == 1 ? "Removed.Conditions.One" : "Removed.Conditions.Other", Conditions(group)]].Value : L["Removed.Condition"].Value)</span>
+            <span>@RemovedText(removed.Node)</span>
             <button type="button" class="criteria-link criteria-restore" @ref="_restore" @onclick="Restore">@L["Restore"]</button>
         </div>;
+
+    // « Condition retirée », or « Groupe retiré (3 conditions) », counting what the group held at every level.
+    private string RemovedText(CriteriaNode node)
+    {
+        if (node is not CriteriaGroup group)
+            return L["Removed.Condition"];
+
+        var count = Conditions(group);
+        var conditions = L[count == 1 ? "Removed.Conditions.One" : "Removed.Conditions.Other", count];
+        return L["Removed.Group", conditions];
+    }
 
     // The conditions a group holds, at every level.
     private static int Conditions(CriteriaGroup group) =>
