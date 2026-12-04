@@ -79,15 +79,7 @@ public sealed class ScreenCaptureTests(ApplicationHost application) : BrowserTes
         // what it hovers then depended on when the browser updated it (#383).
         await page.Mouse.MoveAsync(-1, -1);
 
-        if (await page.EvaluateAsync<bool>(HasABarStuckToTheBottom))
-        {
-            var height = await page.EvaluateAsync<int>("() => document.documentElement.scrollHeight");
-            if (height != page.ViewportSize!.Height)
-            {
-                await page.SetViewportSizeAsync(page.ViewportSize.Width, height);
-                await PageReadiness.WaitAsync(page);
-            }
-        }
+        await FitWindowToPageAsync(page);
 
         await page.EvaluateAsync("() => document.fonts.ready");
         return await page.ScreenshotAsync(new PageScreenshotOptions
@@ -96,5 +88,30 @@ public sealed class ScreenCaptureTests(ApplicationHost application) : BrowserTes
             Animations = ScreenshotAnimations.Disabled,
             Caret = ScreenshotCaret.Hide,
         });
+    }
+
+    /// <summary>
+    /// Makes the window as high as the page when the page has a bar stuck to the bottom of the screen, the way it is
+    /// captured (<see cref="CaptureAsync"/>). A test that opens a modal dialog over such a page calls it before opening the
+    /// dialog: the window is never changed under an open modal dialog (choix-implementation/socle/themes.md, captures de
+    /// référence). The text of the bar, at a fraction of a pixel, was drawn a pixel higher or lower in some captures of the
+    /// CI whose window was enlarged under the dialog of a confirmation (#762); the window is refused to change then, rather
+    /// than left to give that capture again.
+    /// </summary>
+    internal static async Task FitWindowToPageAsync(IPage page)
+    {
+        if (!await page.EvaluateAsync<bool>(HasABarStuckToTheBottom))
+            return;
+
+        var height = await page.EvaluateAsync<int>("() => document.documentElement.scrollHeight");
+        if (height == page.ViewportSize!.Height)
+            return;
+
+        if (await page.EvaluateAsync<bool>("() => document.querySelector('dialog:modal') !== null"))
+            throw new InvalidOperationException(
+                $"The window of a page with a bar stuck to the bottom of the screen ({page.ViewportSize.Height} px high, the page {height} px) is changed under an open modal dialog: call {nameof(FitWindowToPageAsync)} before opening the dialog.");
+
+        await page.SetViewportSizeAsync(page.ViewportSize.Width, height);
+        await PageReadiness.WaitAsync(page);
     }
 }

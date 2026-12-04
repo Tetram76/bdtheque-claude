@@ -77,7 +77,6 @@ public sealed partial class AdminMergeCaptureTests(MergeApplication application)
                 foreach (var data in new[] { "Éditeur et collection", "Acquisition" })
                     await page.GetByRole(AriaRole.Radiogroup, new() { Name = data }).Locator("input[value=First]").CheckAsync();
                 await page.GetByRole(AriaRole.Radiogroup, new() { Name = "Visuel", Exact = true }).Nth(1).Locator("input[value=First]").CheckAsync();
-                await Assertions.Expect(page.Locator(".save-bar-state-long")).ToHaveTextAsync("Tout est choisi");
             }
             else if (state == "authors-confirmation")
             {
@@ -98,15 +97,20 @@ public sealed partial class AdminMergeCaptureTests(MergeApplication application)
                 // Every name chosen, by the value of its radio: the names differ only by their case or their accents.
                 foreach (var group in await page.GetByRole(AriaRole.Radiogroup, new() { Name = "Nom", Exact = true }).AllAsync())
                     await group.Locator("input[value=First]").CheckAsync();
-                await Assertions.Expect(page.Locator(".save-bar-state-long")).ToHaveTextAsync("Tout est choisi");
             }
 
+            // Every data chosen, the bar saying so once the circuit has handled the last choice: its state, a line longer on
+            // a smartphone, sets the height of the page. Then the window as high as the page before the dialog opens, never
+            // under it (#762).
+            await Assertions.Expect(page.Locator(".save-bar-state-long")).ToHaveTextAsync("Tout est choisi");
+            await ScreenCaptureTests.FitWindowToPageAsync(page);
             await page.GetByRole(AriaRole.Button, new() { Name = "Fusionner…" }).ClickAsync();
             await Assertions.Expect(page.GetByRole(AriaRole.Alertdialog)).ToBeVisibleAsync();
         }
         else if (state == "editions-visual")
         {
-            // The viewer, opened on the cover of the second edition.
+            // The viewer, opened on the cover of the second edition, in a window already as high as the page (#762).
+            await ScreenCaptureTests.FitWindowToPageAsync(page);
             await page.GetByRole(AriaRole.Radiogroup, new() { Name = "Visuel", Exact = true }).Nth(1)
                 .GetByRole(AriaRole.Button, new() { Name = "Voir en grand : Couverture" }).ClickAsync();
             await Assertions.Expect(page.Locator("dialog.visual-dialog .visual-dialog-image img")).ToHaveJSPropertyAsync("complete", true);
