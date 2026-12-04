@@ -219,8 +219,8 @@ public sealed class CriteriaDraftTests
     public void ALinkToARecordAlwaysSet_IsNeverTestedForBeingSet() =>
         Assert.DoesNotContain(LinkTest.IsSet, CriteriaLink.Tests(SearchSchemas.Editions.Links.Single()));
 
-    public static TheoryData<SearchCondition> Links => new()
-    {
+    public static TheoryData<SearchCondition> Links =>
+    [
         new SearchLink("genres", new SearchCriterion("record", IsOneOf, [Guid.Empty.ToString(), Guid.AllBitsSet.ToString()]), new SearchQuantifier(SearchQuantifierKind.Any)),
         new SearchLink("genres", new SearchCriterion("record", IsNot, [Guid.Empty.ToString()]), new SearchQuantifier(SearchQuantifierKind.All)),
         new SearchLink("series", new SearchCriterion("record", Is, [Guid.Empty.ToString()])),
@@ -237,7 +237,7 @@ public sealed class CriteriaDraftTests
             new SearchQuantifier(SearchQuantifierKind.Count, Between, ["1", "3"])),
         // A block without condition: whatever linked record.
         new SearchLink("editions", null, new SearchQuantifier(SearchQuantifierKind.None)),
-    };
+    ];
 
     [Theory]
     [MemberData(nameof(Links))]
