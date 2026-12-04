@@ -64,7 +64,11 @@ public sealed class RecordPickerTests : BunitContext
         Assert.Equal("false", input.GetAttribute("aria-expanded"));
         Assert.Equal("Tintin", input.GetAttribute("value"));
         Assert.Equal("Aucune série : album isolé", input.GetAttribute("placeholder"));
-        Assert.True(picker.Find($"#{input.GetAttribute("aria-controls")}").HasAttribute("hidden"));
+        var list = picker.Find($"#{input.GetAttribute("aria-controls")}");
+        Assert.True(list.HasAttribute("hidden"));
+        // Its list, anchored to it, as wide as what it shows whatever the width of the field.
+        Assert.Equal($"anchor-name: {OptionList.AnchorOf(list.Id!)}", picker.Find(".record-picker").GetAttribute("style"));
+        Assert.Equal($"position-anchor: {OptionList.AnchorOf(list.Id!)}", list.GetAttribute("style"));
         // In a static form, the record chosen is sent by its identifier.
         Assert.Equal(Tintin.ToString(), picker.Find("input[type=hidden][name=seriesId]").GetAttribute("value"));
         Assert.Equal("Retirer «\u00A0Tintin\u00A0»", picker.Find("button.record-picker-clear").GetAttribute("aria-label"));

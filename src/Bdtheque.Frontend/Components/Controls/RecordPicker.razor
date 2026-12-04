@@ -13,7 +13,7 @@
    identifier (Name). The text typed is never a value: leaving the field without choosing gives back the record chosen.
    It may offer to create the record typed when none suits (e.g. an author, created on the spot from an album being
    entered), which the caller does. *@
-<div class="record-picker">
+<div class="record-picker" style="anchor-name: @OptionList.AnchorOf(ListId)">
     <input @ref="_input" id="@Id" type="text" role="combobox" autocomplete="off" aria-autocomplete="list"
            aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@ListId" aria-activedescendant="@ActiveOptionId"
            placeholder="@Placeholder" @bind="_text" @bind:event="oninput" @bind:after="SearchAsync" @onkeydown="OnKeyDownAsync" @onblur="Leave"

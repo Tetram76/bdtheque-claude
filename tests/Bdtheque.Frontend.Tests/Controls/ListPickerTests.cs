@@ -32,6 +32,9 @@ public sealed class ListPickerTests : BunitContext
         Assert.Equal("listbox", list.GetAttribute("role"));
         Assert.Equal("Collection", list.GetAttribute("aria-label"));
         Assert.Equal("true", button.GetAttribute("aria-invalid"));
+        // Its list, anchored to it, as wide as what it shows whatever the width of the button.
+        Assert.Equal($"anchor-name: {OptionList.AnchorOf(list.Id!)}", picker.Find(".list-picker").GetAttribute("style"));
+        Assert.Equal($"position-anchor: {OptionList.AnchorOf(list.Id!)}", list.GetAttribute("style"));
     }
 
     [Fact]

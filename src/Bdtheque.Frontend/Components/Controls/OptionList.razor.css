@@ -1,14 +1,21 @@
 /* Built on the contracts of the theme only (choix-implementation/socle/themes.md). The options are written by the combobox
-   that holds the list, hence reached through ::deep. Its combobox is positioned, the list placed under it. */
+   that holds the list, hence reached through ::deep. Anchored to its combobox (the anchor named in its style), under it, aligned
+   with its start, or with its end and above it when the screen lacks room: as wide as what it shows, never narrower than its
+   field, nor wider than the screen, whatever the width of the field, which a narrow column of a form may reduce. */
 .option-list {
     --focus-gap: var(--color-surface-raised);
-    position: absolute;
-    inset-block-start: calc(100% + var(--space-xs));
-    inset-inline: 0;
+    position: fixed;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+    inset: auto;
+    margin-block: var(--space-xs);
+    inline-size: max-content;
+    min-inline-size: anchor-size(inline);
+    max-inline-size: min(32rem, calc(100vw - 2 * var(--page-gutter)));
     z-index: 20;
     max-block-size: 18rem;
     overflow-y: auto;
-    margin: 0;
+    margin-inline: 0;
     padding: var(--space-xs);
     list-style: none;
     border: var(--border-floating);
