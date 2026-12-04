@@ -309,6 +309,23 @@ public sealed class CriteriaLink : CriteriaNode
 
     public void ChangeQuantifier(SearchQuantifierKind quantifier) => Quantifier = Link.IsMultiple ? quantifier : null;
 
+    /// <summary>
+    /// The least number the field at <paramref name="position"/> admits: a smaller one would say « au moins un » or « aucun », which
+    /// those quantifiers say (fonctionnel/recherche-avancee/liens-entre-entites.md), e.g. « supérieur ou égal à 1 », « égal à 0 ». Of
+    /// « compris entre » and « non compris entre », only the second bound: 0 and 0 say « aucun » and « au moins un ».
+    /// </summary>
+    public int CountMinimum(int position) => (CountComparison, position) switch
+    {
+        (SearchComparison.GreaterThanOrEqualTo or SearchComparison.LessThan, _) => 2,
+        (SearchComparison.Between or SearchComparison.NotBetween, 0) => 0,
+        _ => 1,
+    };
+
+    /// <summary>Whether the number at <paramref name="position"/> is below <see cref="CountMinimum"/>, which the field shows in error.</summary>
+    public bool IsCountTooSmall(int position) =>
+        WholeNumber.Written(CountValues[position]) is { Length: > 0 } written
+        && int.Parse(written, CultureInfo.InvariantCulture) < CountMinimum(position);
+
     /// <summary>Another comparison of the number, its values kept as far as it takes them.</summary>
     public void ChangeCountComparison(SearchComparison comparison)
     {

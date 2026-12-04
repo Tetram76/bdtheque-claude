@@ -182,6 +182,25 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal(2, criteria.FindAll(".criteria-count").Count);
     }
 
+    // fonctionnel/recherche-avancee/liens-entre-entites.md: a number that says « au moins un » or « aucun » is not admitted, the
+    // field refusing it (decision of the user): its least value follows the comparison, a smaller one puts it in error.
+    [Fact]
+    public async Task TheFieldOfTheNumber_RefusesANumberSayingAQuantifier()
+    {
+        var criteria = Open(new SearchLink("genres", new SearchCriterion("record", IsOneOf, []), new SearchQuantifier(SearchQuantifierKind.Any)));
+        await criteria.ChangeAsync(".criteria-quantifier", nameof(SearchQuantifierKind.Count));
+
+        Assert.Equal("2", criteria.Find(".criteria-count").GetAttribute("min"));
+        await criteria.InputAsync(".criteria-count", "1");
+        Assert.Equal("true", criteria.Find(".criteria-count").GetAttribute("aria-invalid"));
+        await criteria.InputAsync(".criteria-count", "2");
+        Assert.False(criteria.Find(".criteria-count").HasAttribute("aria-invalid"));
+
+        await criteria.ChangeAsync(".criteria-count-comparison", nameof(Between));
+
+        Assert.Equal(["0", "1"], criteria.FindAll(".criteria-count").Select(c => c.GetAttribute("min")));
+    }
+
     // The block of a linked record: its path from the entity searched, its head, then its conditions on the data of the linked
     // record, among which its own linked records, but never the record itself, which its link designates already.
     [Fact]

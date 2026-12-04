@@ -494,7 +494,9 @@ else if (_schema is not null)
                     <span class="criteria-and">@L["And"]</span>
                 }
                 <label class="visually-hidden" for="@($"{id}-count-{position}")">@L[position == 0 ? "Count" : "Count.Second", name]</label>
-                <input id="@($"{id}-count-{position}")" type="number" step="1" min="0" inputmode="numeric" class="criteria-number criteria-count"
+                @* The least number the comparison admits: below, the field is in error and the browser keeps the search from leaving. *@
+                <input id="@($"{id}-count-{position}")" type="number" step="1" min="@link.CountMinimum(position)" inputmode="numeric"
+                       class="criteria-number criteria-count" aria-invalid="@(link.IsCountTooSmall(position) ? "true" : null)"
                        @bind:get="link.CountValues[position]" @bind:set="value => link.CountValues[position] = value ?? string.Empty" @bind:event="oninput" />
             }
         </text>;

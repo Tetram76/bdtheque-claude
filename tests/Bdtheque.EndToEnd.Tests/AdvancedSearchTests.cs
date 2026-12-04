@@ -70,6 +70,32 @@ public sealed partial class AdvancedSearchTests(ApplicationHost application) : B
         await Assertions.Expect(Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true })).ToBeVisibleAsync();
     }
 
+    // A number of linked records that says « au moins une » or « aucune » is refused by its field (fonctionnel/recherche-avancee/
+    // liens-entre-entites.md): in error, it keeps the search from leaving, which a number the comparison admits lets leave.
+    [Theory, InEachTheme]
+    public async Task ANumberSayingAQuantifier_IsRefusedByItsField(string theme)
+    {
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.AdvancedSearch);
+        await WaitUntilInteractiveAsync(page);
+
+        await Criteria(page).GetByLabel("Donnée", new() { Exact = true }).SelectOptionAsync("Éditions");
+        await Criteria(page).GetByLabel("Combien de « Éditions »", new() { Exact = true }).SelectOptionAsync("Count");
+        var number = Criteria(page).GetByLabel("Nombre de « Éditions »", new() { Exact = true });
+        await number.FillAsync("1");
+        await Assertions.Expect(number).ToHaveAttributeAsync("aria-invalid", "true");
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true }).ClickAsync();
+
+        Assert.True(await number.EvaluateAsync<bool>("field => field.validity.rangeUnderflow"));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdvancedSearch));
+
+        await number.FillAsync("2");
+        await Assertions.Expect(number).Not.ToHaveAttributeAsync("aria-invalid", "true");
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true }).ClickAsync();
+
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex($"{Regex.Escape(AppPaths.AdvancedSearch)}\\?entity=albums&criteria="));
+    }
+
     // A linked record chosen among the data turns the condition into the head of a block, whose path leads from the entity searched
     // and whose conditions compare the data of the linked record: here, the universes whose parent bears a name.
     [Theory, InEachTheme]

@@ -6,7 +6,7 @@ applies_to:
   - 'src/Bdtheque.Frontend/Search/**'
   - 'src/Bdtheque.Frontend/Components/Search/**'
   - 'src/Bdtheque.Frontend/Components/Pages/AdvancedSearch.razor'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T16:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T23:30:00Z }
 ---
 
 # Écran de la recherche avancée : mise en œuvre
@@ -22,6 +22,8 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T16:30:00Z }
   - fiches désignées : le lien porte un critère sur la fiche elle-même (`record`), écrit « est » ou « n'est pas » pour une seule fiche, « est l'un de » ou « n'est aucun de » sinon ;
   - « est renseigné » : le lien sans condition, « n'est pas renseigné » son NON, pour un lien vers une seule fiche facultatif (`IsOptional` du schéma) ;
   - bloc : le lien porte le groupe de ses conditions, dont le mode est celui du test ; un bloc sans condition, le lien seul, satisfait par toute fiche liée.
+  - **Nombre de fiches liées borné par sa comparaison** : le champ du nombre a pour plus petite valeur (`min`) celle que la comparaison admet (`CriteriaLink.CountMinimum`), et se marque en erreur (`aria-invalid`) sous elle ; la validation du navigateur, que le formulaire des critères garde, empêche alors l'envoi et dit sur le champ la valeur attendue. Le refus de l'API reste pour une adresse que l'écran n'a pas construite.
+    - **Alternative écartée (refus par l'API seule)** : l'utilisateur ne découvrirait son erreur qu'au moment de chercher, quand le champ peut l'empêcher à la saisie (décision de l'utilisateur, [Convivialité et efficacité](../../visuel/charte-graphique/convivialite-et-efficacite.md)).
   - **Choisir un lien dans la liste des données** remplace la condition par une condition sur ce lien, et l'inverse ; la liste remplacée rend le focus à la nouvelle. Un bloc commence par une condition sur la première donnée de la fiche liée ; une condition ajoutée, sur la première donnée de l'entité de son groupe, jamais la fiche elle-même, qui se choisit.
   - **Portée d'un groupe** : l'entité dont ses conditions comparent les données, et le chemin qui y mène depuis l'entité recherchée, qu'affiche son bloc ; la fiche elle-même n'est proposée qu'au niveau de l'entité recherchée, une fiche liée se désignant sur la ligne de son lien.
   - **Textes accordés** au nom du lien (genre) et à son quantificateur (pluriel après « tous » et « un nombre »), le nom de chaque lien dans les textes de l'écran, à la clé du schéma (`Link.{entité}.{clé}`).

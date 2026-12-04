@@ -1,3 +1,4 @@
+using System.Globalization;
 using Bdtheque.Contracts.Search;
 using Bdtheque.Frontend.Search;
 using static Bdtheque.Contracts.Search.SearchComparison;
@@ -293,6 +294,33 @@ public sealed class CriteriaDraftTests
         Assert.Equal(
             ConditionComparer.Json(new SearchLink("x", null, new SearchQuantifier(SearchQuantifierKind.Count, Between, ["2", ""]))),
             ConditionComparer.Json(new SearchLink("x", null, Assert.IsType<SearchLink>(editions.ToCondition()).Quantifier)));
+    }
+
+    // The least number of each comparison: one less says « au moins un » or « aucun » (fonctionnel/recherche-avancee/liens-entre-entites.md).
+    [Theory]
+    [InlineData(EqualTo, 0, 1)]
+    [InlineData(NotEqualTo, 0, 1)]
+    [InlineData(LessThan, 0, 2)]
+    [InlineData(LessThanOrEqualTo, 0, 1)]
+    [InlineData(GreaterThan, 0, 1)]
+    [InlineData(GreaterThanOrEqualTo, 0, 2)]
+    [InlineData(Between, 0, 0)]
+    [InlineData(Between, 1, 1)]
+    [InlineData(NotBetween, 0, 0)]
+    [InlineData(NotBetween, 1, 1)]
+    public void ANumberOfLinkedRecords_AdmitsNoNumberSayingAQuantifier(SearchComparison comparison, int position, int minimum)
+    {
+        var editions = CriteriaLink.On(Link("editions"), SearchSchemas.Schema);
+        editions.ChangeQuantifier(SearchQuantifierKind.Count);
+        editions.ChangeCountComparison(comparison);
+
+        Assert.Equal(minimum, editions.CountMinimum(position));
+        editions.CountValues[position] = (minimum - 1).ToString(CultureInfo.InvariantCulture);
+        Assert.True(editions.IsCountTooSmall(position));
+        editions.CountValues[position] = minimum.ToString(CultureInfo.InvariantCulture);
+        Assert.False(editions.IsCountTooSmall(position));
+        editions.CountValues[position] = "";
+        Assert.False(editions.IsCountTooSmall(position));
     }
 
     private static SearchLinkDescription Link(string key) => SearchSchemas.Albums.Links.Single(l => l.Key == key);
