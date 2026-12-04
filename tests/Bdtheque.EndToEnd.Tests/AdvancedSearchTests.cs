@@ -70,6 +70,37 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
         await Assertions.Expect(Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true })).ToBeVisibleAsync();
     }
 
+    // A linked record chosen among the data turns the condition into the head of a block, whose path leads from the entity searched
+    // and whose conditions compare the data of the linked record: here, the universes whose parent bears a name.
+    [Theory, InEachTheme]
+    public async Task TheRecordsWhoseLinkedRecordFillsTheConditionsOfItsBlock_AreFound(string theme)
+    {
+        var parent = await PostUniverseAsync($"Parent {_marker}", null);
+        var child = await PostUniverseAsync($"Enfant {_marker}", parent.Id);
+        await PostUniverseAsync($"Seul {_marker}", null);
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.AdvancedSearch);
+        await WaitUntilInteractiveAsync(page);
+
+        await Criteria(page).GetByLabel("Rechercher des", new() { Exact = true }).SelectOptionAsync("Universe");
+        await Criteria(page).GetByLabel("Valeur de « Nom »", new() { Exact = true }).FillAsync(_marker);
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Ajouter une condition", Exact = true }).ClickAsync();
+        await Criteria(page).GetByLabel("Donnée", new() { Exact = true }).Nth(1).SelectOptionAsync("Univers parent");
+        await Criteria(page).GetByLabel("Comparaison de « Univers parent »", new() { Exact = true }).SelectOptionAsync(nameof(frontend::Bdtheque.Frontend.Search.LinkTest.All));
+
+        await Assertions.Expect(Criteria(page).Locator(".criteria-path")).ToHaveTextAsync("Chemin : Univers › Univers parent");
+        await Criteria(page).GetByLabel("Valeur de « Nom »", new() { Exact = true }).Nth(1).FillAsync($"Parent {_marker}");
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true }).ClickAsync();
+
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex($"{Regex.Escape(AppPaths.AdvancedSearch)}\\?entity=universes&criteria="));
+        var results = page.Locator(".advanced-search-results").GetByRole(AriaRole.Link, new() { NameRegex = new Regex(Regex.Escape(_marker)) });
+        await Assertions.Expect(results).ToHaveCountAsync(1);
+        // The block presented again, as searched.
+        await Assertions.Expect(Criteria(page).GetByLabel("Valeur de « Nom »", new() { Exact = true }).Nth(1)).ToHaveValueAsync($"Parent {_marker}");
+        await results.ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.UniverseRecord(child.Id)));
+    }
+
     // A group removed without confirmation leaves in its place a line, given the focus, that restores it with what it holds.
     [Theory, InEachTheme]
     public async Task ARemovedGroup_IsRestoredByTheLineLeftInItsPlace(string theme)
@@ -102,5 +133,13 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
         using var response = await api.PostAsJsonAsync("/admin/genres", new CreateGenreRequest(label));
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<GenreForm>())!;
+    }
+
+    private async Task<UniverseForm> PostUniverseAsync(string name, Guid? parent)
+    {
+        using var api = Application.CreateApiClient();
+        using var response = await api.PostAsJsonAsync("/admin/universes", new CreateUniverseRequest(name, null, parent));
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<UniverseForm>())!;
     }
 }
