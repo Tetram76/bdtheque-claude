@@ -776,6 +776,8 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
     [InlineData(GreaterThan, new[] { "0" })]
     [InlineData(NotEqualTo, new[] { "0" })]
     [InlineData(NotBetween, new[] { "0", "0" })]
+    // Up to the greatest number of records there can be: recognized without counting up to it.
+    [InlineData(Between, new[] { "1", "2147483647" })]
     public async Task Count_SayingAtLeastOne_IsABusinessError(SearchComparison comparison, string[] values)
     {
         var response = await PostSearchAsync(
@@ -796,6 +798,10 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
     [InlineData(Between, new[] { "1", "3" })]
     [InlineData(Between, new[] { "0", "1" })]
     [InlineData(NotBetween, new[] { "1", "2" })]
+    // A great number is told from « au moins une » at once, without counting up to it nor overflowing.
+    [InlineData(Between, new[] { "1", "2000000000" })]
+    [InlineData(GreaterThanOrEqualTo, new[] { "2147483647" })]
+    [InlineData(NotBetween, new[] { "2", "2147483647" })]
     public async Task Count_SayingMoreThanAtLeastOne_IsSearched(SearchComparison comparison, string[] values)
     {
         var response = await PostSearchAsync(
