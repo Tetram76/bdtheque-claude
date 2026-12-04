@@ -1,15 +1,16 @@
 ---
 type: Gouvernance
 title: 'Prise de décision'
-description: 'Ce que l''agent décide seul (technique, actes de gestion) et ce qui revient à l''utilisateur (fonctionnel, métier) ; traitement d''une question de l''utilisateur.'
+description: 'Ce que l''agent décide seul (technique, actes de gestion) et ce qui revient à l''utilisateur (fonctionnel, métier) ; l''expérience de l''utilisateur, qui se sert de l''application ou l''installe, avant les optimisations du code ; traitement d''une question de l''utilisateur.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-26T15:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T23:00:00Z }
 ---
 
 # Prise de décision
 
 - La décision d'agir seul ou de solliciter l'utilisateur dépend de la nature du point traité :
   - **Point technique** (architecture, implémentation, outillage, choix de bibliothèque, performance, sécurité, etc.) : l'agent décide **seul**, dans le cadre de son autonomie gouvernée ([Gouvernance documentaire](gouvernance-documentaire.md), rôle de l'agent) ; cette autonomie **exclut de lui poser une question technique** au seul motif d'un doute, de plusieurs options ou d'un `.speckit` incomplet : l'agent décide et documente son choix dans `choix-implementation/`, sans demander confirmation.
+    - **L'expérience de l'utilisateur prime sur les optimisations du code ou de l'architecture** (exigence de l'utilisateur, #750) : l'utilisateur s'entend aussi bien de celui qui se sert de l'application que de celui qui l'installe ou l'héberge. Un choix technique qui rendrait l'un ou l'autre moins à l'aise (un écran moins commode, une installation ou un hébergement plus laborieux) pour un code plus simple, plus uniforme ou plus performant est écarté. Un choix technique se juge d'abord à ce qu'il leur fait vivre.
   - **Point fonctionnel ou métier** (règle métier, comportement attendu, contenu applicatif — y compris le contenu de `fonctionnel/`/[`modele-metier/`](../../modele-metier/index.md)) :
     - Si le `.speckit` existant **permet déjà de trancher** (application d'une exigence déjà documentée, sans changement de règle) : l'agent décide en autonomie, en s'appuyant explicitement sur le passage du `.speckit` qui tranche.
     - Si le point constitue un **véritable changement d'exigence**, ou reste **ambigu** au regard du `.speckit` existant : décision **explicite de l'utilisateur**. L'agent effectue la contre-vérification (pertinence, faits vérifiés) mais **ne tranche pas seul** — il soumet le point à l'utilisateur, **un point à la fois**, et applique la décision reçue avant de passer au point suivant.
