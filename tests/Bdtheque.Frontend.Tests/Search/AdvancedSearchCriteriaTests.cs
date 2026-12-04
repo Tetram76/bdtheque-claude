@@ -74,7 +74,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal(
             [
                 "est égale à", "est différente de", "est antérieure à", "est antérieure ou égale à", "est postérieure à",
-                "est postérieure ou égale à", "est comprise entre", "est renseignée", "n'est pas renseignée",
+                "est postérieure ou égale à", "est comprise entre", "n'est pas comprise entre", "est renseignée", "n'est pas renseignée",
             ],
             comparisons);
     }

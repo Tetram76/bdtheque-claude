@@ -264,7 +264,24 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
         AssertIds([march2020.Id], await AlbumIdsAsync(Text("firstPublicationDate", GreaterThan, "2020-02")));
         AssertIds([march2020.Id, year2020.Id], await AlbumIdsAsync(Text("firstPublicationDate", GreaterThanOrEqualTo, "2020-01-01")));
         AssertIds([march2020.Id, december2019.Id], await AlbumIdsAsync(Text("firstPublicationDate", Between, "2019-12", "2020-03")));
+        // 2020 alone is neither established within February to December 2020, nor outside.
+        AssertIds([march2020.Id], await AlbumIdsAsync(Text("firstPublicationDate", Between, "2020-02", "2020-12")));
+        AssertIds([december2019.Id], await AlbumIdsAsync(Text("firstPublicationDate", NotBetween, "2020-02", "2020-12")));
         AssertIds([unknown.Id], await AlbumIdsAsync(Text("firstPublicationDate", IsNotSet)));
+    }
+
+    [Fact]
+    public async Task Number_NotBetween_KeepsWhatIsSetOutsideBothBounds()
+    {
+        var series = await CreateSeriesAsync($"Série {_marker}");
+        var first = await CreateAlbumAsync($"Tome 1 {_marker}", series.Id, volumeNumber: 1);
+        var third = await CreateAlbumAsync($"Tome 3 {_marker}", series.Id, volumeNumber: 3);
+        var fifth = await CreateAlbumAsync($"Tome 5 {_marker}", series.Id, volumeNumber: 5);
+        await CreateAlbumAsync($"Hors tomaison {_marker}", series.Id);
+
+        AssertIds([third.Id], await AlbumIdsAsync(Text("volumeNumber", Between, "2", "4")));
+        AssertIds([first.Id, fifth.Id], await AlbumIdsAsync(Text("volumeNumber", NotBetween, "2", "4")));
+        AssertIds([first.Id, third.Id, fifth.Id], await AlbumIdsAsync(Text("volumeNumber", NotBetween, "6", "9")));
     }
 
     [Fact]
@@ -741,7 +758,7 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
         return comparison switch
         {
             IsSet or IsNotSet => null,
-            Between => field.Type == SearchDataType.Date ? ["2019", "2020-03-15"] : [value, value],
+            Between or NotBetween => field.Type == SearchDataType.Date ? ["2019", "2020-03-15"] : [value, value],
             IsOneOf or IsNoneOf => [value, value],
             _ => [value],
         };

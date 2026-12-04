@@ -142,7 +142,7 @@ public sealed class CriteriaRule : CriteriaNode
     public static (int Minimum, int Maximum) ValueCount(SearchComparison comparison) => comparison switch
     {
         SearchComparison.IsSet or SearchComparison.IsNotSet => (0, 0),
-        SearchComparison.Between => (2, 2),
+        SearchComparison.Between or SearchComparison.NotBetween => (2, 2),
         SearchComparison.IsOneOf or SearchComparison.IsNoneOf => (0, int.MaxValue),
         _ => (1, 1),
     };

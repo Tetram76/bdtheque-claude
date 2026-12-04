@@ -200,7 +200,7 @@ else if (_schema is not null)
         };
     }
 
-    // One value, or two joined by « et » for « est compris entre ».
+    // One value, or two joined by « et » for « est compris entre » and « n'est pas compris entre ».
     private RenderFragment Between(CriteriaRule rule, Func<int, RenderFragment> value) => @<text>
         @for (var index = 0; index < rule.Values.Count; index++)
         {

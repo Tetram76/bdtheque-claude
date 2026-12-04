@@ -13,7 +13,7 @@ internal static class SearchSchemas
         new("title", SearchDataType.Text, true, [Contains, DoesNotContain, StartsWith, EqualTo, NotEqualTo, IsSet, IsNotSet], []);
 
     public static readonly SearchFieldDescription FirstPublication = new(
-        "firstPublicationDate", SearchDataType.Date, true, [EqualTo, NotEqualTo, LessThan, LessThanOrEqualTo, GreaterThan, GreaterThanOrEqualTo, Between, IsSet, IsNotSet],
+        "firstPublicationDate", SearchDataType.Date, true, [EqualTo, NotEqualTo, LessThan, LessThanOrEqualTo, GreaterThan, GreaterThanOrEqualTo, Between, NotBetween, IsSet, IsNotSet],
         [], DatePrecision: SearchDatePrecision.Month);
 
     public static readonly SearchFieldDescription Rating = new(
@@ -25,12 +25,12 @@ internal static class SearchSchemas
         Enumeration: "AlbumCollectionState", Members: ["InCollection", "PurchaseIntent", "OutsideCollection"]);
 
     public static readonly SearchFieldDescription EditionCount =
-        new("editionCount", SearchDataType.Number, false, [EqualTo, NotEqualTo, LessThan, LessThanOrEqualTo, GreaterThan, GreaterThanOrEqualTo, Between], []);
+        new("editionCount", SearchDataType.Number, false, [EqualTo, NotEqualTo, LessThan, LessThanOrEqualTo, GreaterThan, GreaterThanOrEqualTo, Between, NotBetween], []);
 
     public static readonly SearchFieldDescription SpecialIssue = new("specialIssue", SearchDataType.Boolean, true, [Is, IsNot, IsSet, IsNotSet], []);
 
     public static readonly SearchFieldDescription CreatedAt = new(
-        "createdAt", SearchDataType.Date, false, [EqualTo, NotEqualTo, LessThan, LessThanOrEqualTo, GreaterThan, GreaterThanOrEqualTo, Between], [],
+        "createdAt", SearchDataType.Date, false, [EqualTo, NotEqualTo, LessThan, LessThanOrEqualTo, GreaterThan, GreaterThanOrEqualTo, Between, NotBetween], [],
         DatePrecision: SearchDatePrecision.Day);
 
     public static readonly SearchEntityDescription Albums = new(

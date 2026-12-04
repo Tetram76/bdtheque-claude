@@ -399,6 +399,12 @@
   <data name="Comparison.Between.Feminine" xml:space="preserve">
     <value>est comprise entre</value>
   </data>
+  <data name="Comparison.NotBetween" xml:space="preserve">
+    <value>n&apos;est pas compris entre</value>
+  </data>
+  <data name="Comparison.NotBetween.Feminine" xml:space="preserve">
+    <value>n&apos;est pas comprise entre</value>
+  </data>
   <data name="Comparison.Date.LessThan" xml:space="preserve">
     <value>est antérieur à</value>
   </data>

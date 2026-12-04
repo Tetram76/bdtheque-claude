@@ -88,6 +88,7 @@ public sealed class CriteriaDraftTests
     [InlineData(IsSet, 0)]
     [InlineData(Contains, 1)]
     [InlineData(Between, 2)]
+    [InlineData(NotBetween, 2)]
     public void AComparison_TakesItsValues_KeptAsFarAsItTakesThem(SearchComparison comparison, int count)
     {
         var rule = Rule(SearchSchemas.EditionCount, Between, "1", "3");

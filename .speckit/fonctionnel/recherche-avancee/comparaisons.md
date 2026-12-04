@@ -12,7 +12,7 @@ Chaque critère compare une donnée à une valeur, ou à une autre donnée du m�
 | Type de donnée | Comparaisons |
 | --- | --- |
 | Texte | contient, ne contient pas, est égal à, est différent de, commence par |
-| Nombre, date, montant | égal, différent, inférieur, inférieur ou égal, supérieur, supérieur ou égal, compris entre |
+| Nombre, date, montant | égal, différent, inférieur, inférieur ou égal, supérieur, supérieur ou égal, compris entre, non compris entre |
 | Énuméré, fiche liée | est, n'est pas, est l'un de, n'est aucun de |
 | Booléen | est, n'est pas : n'ayant que deux valeurs, « est l'un de » ou « n'est aucun de » ne diraient que s'il est renseigné |
 | Toute donnée optionnelle | est renseignée, n'est pas renseignée |

@@ -20595,6 +20595,7 @@
           "GreaterThan",
           "GreaterThanOrEqualTo",
           "Between",
+          "NotBetween",
           "Is",
           "IsNot",
           "IsOneOf",
@@ -20658,7 +20659,7 @@
             "$ref": "#/components/schemas/SearchComparison"
           },
           "values": {
-            "description": "None for SearchComparison.IsSet and SearchComparison.IsNotSet, two for\nSearchComparison.Between, at least one for SearchComparison.IsOneOf and\nSearchComparison.IsNoneOf, one otherwise. Each is written according to the type of the\ndata: a text as is; a number in decimal digits; a date as `yyyy`, `yyyy-MM` or\n`yyyy-MM-dd`, its precision being that of the comparison; a boolean as `true` or\n`false`; a member of an enumeration by its name; a record by its identifier."
+            "description": "None for SearchComparison.IsSet and SearchComparison.IsNotSet, two for\nSearchComparison.Between and SearchComparison.NotBetween, at least one for SearchComparison.IsOneOf and\nSearchComparison.IsNoneOf, one otherwise. Each is written according to the type of the\ndata: a text as is; a number in decimal digits; a date as `yyyy`, `yyyy-MM` or\n`yyyy-MM-dd`, its precision being that of the comparison; a boolean as `true` or\n`false`; a member of an enumeration by its name; a record by its identifier."
           },
           "matchCaseAndAccents": {
             "type": "boolean",

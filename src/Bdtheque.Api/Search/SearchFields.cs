@@ -215,11 +215,11 @@ internal sealed class TextField(string key, LambdaExpression selector, bool isOp
 internal sealed class NumberField(string key, LambdaExpression selector, bool isOptional) : SearchField(key, selector, isOptional)
 {
     public static readonly IReadOnlyList<SearchComparison> NumberComparisons =
-        [EqualTo, NotEqualTo, LessThan, LessThanOrEqualTo, GreaterThan, GreaterThanOrEqualTo, Between];
+        [EqualTo, NotEqualTo, LessThan, LessThanOrEqualTo, GreaterThan, GreaterThanOrEqualTo, Between, NotBetween];
 
     public override SearchDataType Type => SearchDataType.Number;
 
-    /// <summary>The comparisons of a number or a date to another data: those of a number but "between", which takes two values.</summary>
+    /// <summary>The comparisons of a number or a date to another data: those of a number but "between" and "not between", which take two values.</summary>
     public static readonly IReadOnlyList<SearchComparison> OrderComparisons =
         [EqualTo, NotEqualTo, LessThan, LessThanOrEqualTo, GreaterThan, GreaterThanOrEqualTo];
 
@@ -247,6 +247,7 @@ internal sealed class NumberField(string key, LambdaExpression selector, bool is
             GreaterThan => Expression.GreaterThan(number, ValueAt(0)),
             GreaterThanOrEqualTo => Expression.GreaterThanOrEqual(number, ValueAt(0)),
             Between => Expression.AndAlso(Expression.GreaterThanOrEqual(number, ValueAt(0)), Expression.LessThanOrEqual(number, ValueAt(1))),
+            NotBetween => Expression.OrElse(Expression.LessThan(number, ValueAt(0)), Expression.GreaterThan(number, ValueAt(1))),
             _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, "Not a comparison of numbers."),
         };
     }
@@ -339,7 +340,7 @@ internal sealed class AmountField(string key, LambdaExpression selector) : Searc
 /// A date, known to a precision of its own and compared at that of the value (fonctionnel/recherche-avancee/comparaisons.md):
 /// both are periods — a year, a month, a day —, and a comparison holds only if it holds for every day of the
 /// period of the data. Equal: within the period of the value; different: outside it; before or after: before
-/// or after the whole of it.
+/// or after the whole of it; between: from the first to the last; not between: before the first or after the last.
 /// </summary>
 internal abstract class DateField(string key, LambdaExpression selector, bool isOptional, SearchDatePrecision precision)
     : SearchField(key, selector, isOptional)
@@ -365,6 +366,7 @@ internal abstract class DateField(string key, LambdaExpression selector, bool is
             GreaterThan => Expression.GreaterThan(first, EndOf(0)),
             GreaterThanOrEqualTo => Expression.GreaterThanOrEqual(first, StartOf(0)),
             Between => Expression.AndAlso(Expression.GreaterThanOrEqual(first, StartOf(0)), Expression.LessThanOrEqual(last, EndOf(1))),
+            NotBetween => Expression.OrElse(Expression.LessThan(last, StartOf(0)), Expression.GreaterThan(first, EndOf(1))),
             _ => throw new ArgumentOutOfRangeException(nameof(criterion)),
         };
     }
