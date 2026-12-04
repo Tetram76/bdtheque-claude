@@ -70,6 +70,25 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
         await Assertions.Expect(Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true })).ToBeVisibleAsync();
     }
 
+    // A group removed without confirmation leaves in its place a line, given the focus, that restores it with what it holds.
+    [Theory, InEachTheme]
+    public async Task ARemovedGroup_IsRestoredByTheLineLeftInItsPlace(string theme)
+    {
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.AdvancedSearch);
+        await WaitUntilInteractiveAsync(page);
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Ajouter un groupe de conditions", Exact = true }).ClickAsync();
+        await Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true }).Nth(1).FillAsync(_marker);
+
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Retirer le groupe", Exact = true }).ClickAsync();
+
+        var restore = Criteria(page).GetByRole(AriaRole.Status).GetByRole(AriaRole.Button, new() { Name = "Rétablir", Exact = true });
+        await Assertions.Expect(Criteria(page).GetByRole(AriaRole.Status)).ToHaveTextAsync("Groupe retiré (1 condition) Rétablir");
+        await Assertions.Expect(restore).ToBeFocusedAsync();
+        await restore.ClickAsync();
+        await Assertions.Expect(Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true }).Nth(1)).ToHaveValueAsync(_marker);
+        await Assertions.Expect(Criteria(page).GetByRole(AriaRole.Status)).ToHaveCountAsync(0);
+    }
     private static ILocator Criteria(IPage page) => page.Locator("form.criteria");
 
     // Until its circuit renders it, the prerendered form of the criteria answers neither choices nor clicks.

@@ -96,7 +96,7 @@ La liste des albums de la consultation (#603) est réalisée la première : elle
 
 Les écrans de la recherche avancée ([Recherche avancée](../fonctionnel/recherche-avancee/recherche-avancee.md)), dont l'API est réalisée : le formulaire de construction des critères, utilisable sans aucune connaissance de SQL et qui met en évidence le chemin suivi entre entités, y compris vers l'autre donnée d'une comparaison entre deux données ([Recherche avancée : mise en œuvre](../choix-implementation/recherche-avancee/recherche-avancee-mise-en-oeuvre.md)), le rejeu des recherches enregistrées avec la saisie de leurs variables, et la page d'administration des recherches enregistrées (décision de l'utilisateur).
 
-Le critère de la possession d'un album reçoit d'abord ses trois états nommés (#634), avant tout écran qui le présente. L'écran de la recherche avancée est ensuite réalisé en trois chantiers, qui le complètent l'un après l'autre : les critères sur les données de l'entité recherchée, leur combinaison et les résultats (#749), puis les critères sur les entités liées (#750), enfin la comparaison entre deux données (#751). L'enregistrement des recherches et leur page d'administration (#752) suivent, puis leur rejeu dans la consultation (#753). `visuel/` n'ayant aucune maquette de ces écrans, la présentation de chacun est soumise à l'utilisateur au démarrage de son chantier. Chaque chantier qui réalise un écran est soumis à la validation fonctionnelle.
+Le critère de la possession d'un album reçoit d'abord ses trois états nommés (#634), avant tout écran qui le présente. L'écran de la recherche avancée est ensuite réalisé en trois chantiers, qui le complètent l'un après l'autre : les critères sur les données de l'entité recherchée, leur combinaison et les résultats (#749), puis les critères sur les entités liées (#750), enfin la comparaison entre deux données (#751). L'enregistrement des recherches et leur page d'administration (#752) suivent, puis leur rejeu dans la consultation (#753). L'explication en clair de ce que retiennent les critères (#763), demandée par l'utilisateur à la validation de #749, vient après eux, pour couvrir les liens, la comparaison entre deux données et les variables d'une recherche enregistrée. `visuel/` n'ayant aucune maquette de ces écrans, la présentation de chacun est soumise à l'utilisateur au démarrage de son chantier. Chaque chantier qui réalise un écran est soumis à la validation fonctionnelle.
 
 | Ticket | Titre |
 | --- | --- |
@@ -106,6 +106,7 @@ Le critère de la possession d'un album reçoit d'abord ses trois états nommés
 | #751 | Recherche avancée : comparaison entre deux données |
 | #752 | Recherches enregistrées : enregistrement avec variables et page de l'administration |
 | #753 | Recherches enregistrées dans la consultation : rejeu avec ses variables et modèle d'une nouvelle recherche |
+| #763 | Recherche avancée : explication en clair de ce que retiennent les critères |
 
 ## Parties suivantes
 

@@ -26,6 +26,8 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
         _api.AddServices(Services, new TestRequest());
         _api.Answers["/catalog/search/schema"] = SearchSchemas.Schema;
+        // The focus given to the line of a removal.
+        JSInterop.Mode = JSRuntimeMode.Loose;
         Renderer.SetRendererInfo(new RendererInfo("Server", isInteractive: true));
     }
 
@@ -161,12 +163,93 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         await criteria.ClickAsync(".criteria > .criteria-group > .criteria-group-add button[aria-label='Ajouter une condition']");
         Assert.Equal(3, criteria.FindAll(".criteria-rule").Count);
 
-        await criteria.ClickAsync("button[aria-label='Retirer le groupe de conditions']");
+        await RemoveGroupAsync(criteria);
         Assert.Empty(criteria.FindAll(".criteria-group[data-nested]"));
         await criteria.ClickAsync("button[aria-label='Retirer la condition « Titre »']");
         Assert.Single(criteria.FindAll(".criteria-rule"));
     }
 
+    // The removal of a group, in its head after its sentence, a button that says what it does rather than a cross among those of
+    // the conditions; a group removed leaves a line in its place that restores it there, with all it holds, without confirmation.
+    [Fact]
+    public async Task ARemovedGroup_LeavesInItsPlaceALine_ThatRestoresItThere()
+    {
+        var criteria = Open(new SearchGroup(SearchOperator.And,
+        [
+            new SearchCriterion("title", Contains, ["pirate"]),
+            new SearchGroup(SearchOperator.Or, [new SearchCriterion("title", Contains, ["corsaire"]), new SearchCriterion("rating", IsSet)]),
+            new SearchCriterion("rating", IsNotSet),
+        ]));
+        var head = criteria.Find(".criteria-group[data-nested] > .criteria-group-head");
+        Assert.Equal("Retirer le groupe", Text(head.Children.Last()));
+
+        await RemoveGroupAsync(criteria);
+
+        Assert.Empty(criteria.FindAll(".criteria-group[data-nested]"));
+        var removed = criteria.Find(".criteria > .criteria-group > .criteria-removed");
+        Assert.Equal("status", removed.GetAttribute("role"));
+        Assert.Equal("Groupe retiré (2 conditions) Rétablir", Text(removed));
+        Assert.Equal(["criteria-rule", "criteria-removed", "criteria-rule"], RootChildren(criteria));
+
+        await criteria.ClickAsync(".criteria-removed button");
+
+        Assert.Empty(criteria.FindAll(".criteria-removed"));
+        Assert.Equal(["criteria-rule", "criteria-group", "criteria-rule"], RootChildren(criteria));
+        Assert.Equal(2, criteria.FindAll(".criteria-group[data-nested] .criteria-rule").Count);
+    }
+
+    [Fact]
+    public async Task ARemovedCondition_LeavesInItsPlaceALine_ThatRestoresIt()
+    {
+        var criteria = Open(new SearchGroup(SearchOperator.And, [new SearchCriterion("title", Contains, ["pirate"]), new SearchCriterion("rating", IsSet)]));
+
+        await criteria.ClickAsync("button[aria-label='Retirer la condition « Titre »']");
+
+        Assert.Equal("Condition retirée Rétablir", Text(criteria.Find(".criteria-removed")));
+        Assert.Equal(["criteria-removed", "criteria-rule"], RootChildren(criteria));
+
+        await criteria.ClickAsync(".criteria-removed button");
+
+        Assert.Equal("pirate", criteria.Find(".criteria-text").GetAttribute("value"));
+        Assert.Equal(["criteria-rule", "criteria-rule"], RootChildren(criteria));
+    }
+
+    // Only the last removal is restored: the line goes at the next removal, at any other change of the criteria.
+    [Fact]
+    public async Task OnlyTheLastRemoval_IsRestored_UntilTheCriteriaChange()
+    {
+        var criteria = Open(new SearchGroup(SearchOperator.And,
+            [new SearchCriterion("title", Contains, ["pirate"]), new SearchCriterion("rating", IsSet), new SearchCriterion("rating", IsNotSet)]));
+
+        await criteria.ClickAsync("button[aria-label='Retirer la condition « Titre »']");
+        await criteria.ClickAsync("button[aria-label='Retirer la condition « Appréciation »']");
+
+        Assert.Single(criteria.FindAll(".criteria-removed"));
+        Assert.Equal(["criteria-removed", "criteria-rule"], RootChildren(criteria));
+
+        await criteria.ChangeAsync(".criteria-group-head select", nameof(GroupMode.Any));
+
+        Assert.Empty(criteria.FindAll(".criteria-removed"));
+    }
+
+    // A nested group tinted every other level, the others on the surface of the block: a condition after a nested group reads
+    // on the ground of its own group.
+    [Fact]
+    public void NestedGroups_AreTintedEveryOtherLevel()
+    {
+        var criteria = Open(new SearchGroup(SearchOperator.And,
+        [
+            new SearchGroup(SearchOperator.Or,
+            [
+                new SearchGroup(SearchOperator.And, [new SearchGroup(SearchOperator.Or, [new SearchCriterion("rating", IsSet)])]),
+                new SearchCriterion("title", IsSet),
+            ]),
+        ]));
+
+        Assert.Equal(
+            [true, false, true],
+            criteria.FindAll(".criteria-group[data-nested]").Select(group => group.HasAttribute("data-tinted")));
+    }
     [Fact]
     public async Task TheSearch_LeadsToTheAddressOfTheCriteriaBuilt()
     {
@@ -275,6 +358,12 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
             .Add(c => c.Entity, entity)
             .Add(c => c.Criteria, criteria));
 
+    private static Task RemoveGroupAsync(IRenderedComponent<AdvancedSearchCriteria> criteria) =>
+        criteria.ClickAsync(() => criteria.FindAll(".criteria-group-head button").First(button => Text(button) == "Retirer le groupe"));
+
+    // What the root group holds after its head, by kind: a condition, a nested group, the line of a removal.
+    private static string[] RootChildren(IRenderedComponent<AdvancedSearchCriteria> criteria) =>
+        [.. criteria.Find(".criteria > .criteria-group").Children.Skip(1).SkipLast(1).Select(child => child.ClassList[0]!)];
     // The head of a group as it reads: its texts and the mode chosen, its hidden label left out.
     private static string HeadText(IElement head) =>
         string.Join(' ', head.Children.Where(e => e.LocalName is "span" or "select").Select(e => e.LocalName == "select" ? SelectedText(e) : Text(e)));

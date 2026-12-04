@@ -2,7 +2,9 @@
    (visuel/recherche-avancee/declinaison-par-theme.md): the entity searched, the groups, each condition on a line — its data,
    its comparison, its values, its cross —, a nested group set off by a rule on its side; on a smartphone, each condition
    stacked, one line per control. */
+/* The surface of the block, which a nested group that is not tinted takes again. */
 .criteria {
+    --criteria-surface: var(--focus-gap, var(--color-surface));
     display: grid;
     gap: var(--space-l);
 }
@@ -35,18 +37,48 @@
     gap: var(--space-s);
 }
 
+/* A nested group tinted every other level, the others on the surface of the block: a condition after a nested group reads on
+   the ground of its own group. */
 .criteria-group[data-nested] {
+    --focus-gap: var(--criteria-surface);
     padding: var(--space-s) var(--space-m);
     border-inline-start: 0.1875rem solid var(--color-accent);
     border-radius: 0 var(--radius-nest) var(--radius-nest) 0;
+    background: var(--criteria-surface);
+}
+
+.criteria-group[data-tinted] {
+    --focus-gap: var(--color-nest);
     background: var(--color-nest);
 }
 
-/* The head of a nested group: its combination, its text, which wraps when the line is narrow, then its cross, at the end of
-   the line whatever its width. */
-.criteria-group[data-nested] > .criteria-group-head {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+/* Its removal right after its sentence, a button that says what it does, apart from the crosses of the conditions. */
+.criteria-remove-group {
+    margin-inline-start: var(--space-s);
+    font-weight: var(--font-weight-strong);
+}
+
+/* The line a removal leaves in its place, which restores it. */
+.criteria-removed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+    min-block-size: var(--control-height);
+    color: var(--color-text-muted);
+    font-style: italic;
+}
+
+.criteria-restore {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent-text);
+    font: inherit;
+    font-style: normal;
+    font-weight: var(--font-weight-strong);
+    text-decoration: underline;
+    cursor: pointer;
 }
 
 .criteria-rule {
@@ -101,6 +133,7 @@
 }
 
 .criteria-remove,
+.criteria-remove-group,
 .criteria-add {
     display: inline-flex;
     align-items: center;
@@ -115,6 +148,7 @@
 }
 
 .criteria-remove ::deep .icon,
+.criteria-remove-group ::deep .icon,
 .criteria-add ::deep .icon {
     flex: none;
     inline-size: 1em;
@@ -127,6 +161,7 @@
     border-radius: var(--radius-control);
 }
 
+.criteria-remove-group,
 .criteria-add {
     padding-inline: var(--space-m);
     border-radius: var(--radius-pill);

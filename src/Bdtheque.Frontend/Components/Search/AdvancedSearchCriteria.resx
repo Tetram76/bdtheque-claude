@@ -49,7 +49,7 @@
     <value>Ajouter un groupe de conditions</value>
   </data>
   <data name="RemoveGroup" xml:space="preserve">
-    <value>Retirer le groupe de conditions</value>
+    <value>Retirer le groupe</value>
   </data>
   <data name="RemoveCondition" xml:space="preserve">
     <value>Retirer la condition « {0} »</value>
@@ -110,5 +110,20 @@
   </data>
   <data name="ClearAll" xml:space="preserve">
     <value>Tout effacer</value>
+  </data>
+  <data name="Removed.Group" xml:space="preserve">
+    <value>Groupe retiré ({0})</value>
+  </data>
+  <data name="Removed.Conditions.One" xml:space="preserve">
+    <value>{0} condition</value>
+  </data>
+  <data name="Removed.Conditions.Other" xml:space="preserve">
+    <value>{0} conditions</value>
+  </data>
+  <data name="Removed.Condition" xml:space="preserve">
+    <value>Condition retirée</value>
+  </data>
+  <data name="Restore" xml:space="preserve">
+    <value>Rétablir</value>
   </data>
 </root>

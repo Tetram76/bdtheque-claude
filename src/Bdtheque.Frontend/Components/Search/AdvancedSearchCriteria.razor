@@ -6,6 +6,7 @@
 @inject ValueLabels Labels
 @inject NavigationManager Navigation
 @inject ApiClient Api
+@implements IHandleEvent
 
 @* The criteria of the advanced search (visuel/recherche-avancee/), in the terms of the business, never in those of a query
    language (fonctionnel/recherche-avancee/recherche-avancee.md): the entity searched, then a group of conditions, each a data,
@@ -30,7 +31,7 @@ else if (_schema is not null)
         </select>
     </div>
 
-    @Group(_root, null)
+    @Group(_root, null, 0)
 
     <div class="criteria-actions">
         <Button Type="submit" Variant="ButtonVariant.Primary" Icon="IconName.Search" Label="@L["Search"]" />
@@ -55,6 +56,14 @@ else if (_schema is not null)
     private ApiProblem? _problem;
     private EntityKind _entity;
     private CriteriaGroup _root = new();
+
+    // The last condition or group removed, which a line in its place restores there, until the criteria change otherwise; the
+    // focus goes to that line, the button removed being gone.
+    private Removal? _removed;
+    private ElementReference _restore;
+    private bool _focusRestore;
+
+    private sealed record Removal(CriteriaGroup Group, int Index, CriteriaNode Node);
 
     private SearchSchema Schema => _schema!;
 
@@ -105,10 +114,45 @@ else if (_schema is not null)
         group.Children.Add(nested);
     }
 
-    private static void Remove(CriteriaGroup group, CriteriaNode node) => group.Children.Remove(node);
+    // Removed without confirmation (visuel/recherche-avancee/recherche-avancee.md): a line in its place restores it.
+    private void Remove(CriteriaGroup group, CriteriaNode node)
+    {
+        _removed = new Removal(group, group.Children.IndexOf(node), node);
+        group.Children.Remove(node);
+        _focusRestore = true;
+    }
 
-    private RenderFragment Group(CriteriaGroup group, CriteriaGroup? parent) =>
-        @<div class="criteria-group" data-nested="@(parent is not null)" role="group" aria-labelledby="@($"criteria-group-{group.Key}")" @key="group.Key">
+    private void Restore()
+    {
+        if (_removed is { } removed)
+            removed.Group.Children.Insert(removed.Index, removed.Node);
+        _removed = null;
+    }
+
+    // Every event of the criteria but a removal or a restoring changes them otherwise (a choice, a value typed, a condition added):
+    // the last removal is no longer restored. Here, rather than in each handler, so that none forgets it.
+    async Task IHandleEvent.HandleEventAsync(EventCallbackWorkItem callback, object? arg)
+    {
+        var removed = _removed;
+        await callback.InvokeAsync(arg);
+        if (ReferenceEquals(_removed, removed))
+            _removed = null;
+        StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusRestore && _removed is not null)
+        {
+            _focusRestore = false;
+            await _restore.FocusAsync();
+        }
+    }
+
+    // A nested group is tinted every other level, the others on the surface of the block, so that a condition after a nested group
+    // reads on the ground of its own group.
+    private RenderFragment Group(CriteriaGroup group, CriteriaGroup? parent, int depth) =>
+        @<div class="criteria-group" data-nested="@(parent is not null)" data-tinted="@(depth % 2 == 1)" role="group" aria-labelledby="@($"criteria-group-{group.Key}")" @key="group.Key">
             <div class="criteria-group-head" id="@($"criteria-group-{group.Key}")">
                 @if (parent is null)
                 {
@@ -124,20 +168,27 @@ else if (_schema is not null)
                 <span>@L[group.Mode == GroupMode.All ? "Group.Rest.All" : "Group.Rest.Other"]</span>
                 @if (parent is not null)
                 {
-                    <button type="button" class="criteria-remove" aria-label="@L["RemoveGroup"]" title="@L["RemoveGroup"]" @onclick="() => Remove(parent, group)">
-                        <Icon Name="IconName.Close" />
+                    <button type="button" class="criteria-remove-group" @onclick="() => Remove(parent, group)">
+                        <Icon Name="IconName.Close" /><span>@L["RemoveGroup"]</span>
                     </button>
                 }
             </div>
-            @foreach (var child in group.Children)
+            @for (var index = 0; index <= group.Children.Count; index++)
             {
-                @if (child is CriteriaGroup nested)
+                @if (_removed is { } removed && removed.Group == group && removed.Index == index)
                 {
-                    @Group(nested, group)
+                    @Removed(removed)
                 }
-                else if (child is CriteriaRule rule)
+                @if (index < group.Children.Count)
                 {
-                    @Rule(rule, group)
+                    @if (group.Children[index] is CriteriaGroup nested)
+                    {
+                        @Group(nested, group, depth + 1)
+                    }
+                    else if (group.Children[index] is CriteriaRule rule)
+                    {
+                        @Rule(rule, group)
+                    }
                 }
             }
             <div class="criteria-group-add">
@@ -149,6 +200,21 @@ else if (_schema is not null)
                 </button>
             </div>
         </div>;
+
+    private RenderFragment Removed(Removal removed)
+    {
+        var text = removed.Node is CriteriaGroup group
+            ? L["Removed.Group", L[Conditions(group) == 1 ? "Removed.Conditions.One" : "Removed.Conditions.Other", Conditions(group)]].Value
+            : L["Removed.Condition"].Value;
+        return @<div class="criteria-removed" role="status" @key="@($"removed-{removed.Node.Key}")">
+            <span>@text</span>
+            <button type="button" class="criteria-restore" @ref="_restore" @onclick="Restore">@L["Restore"]</button>
+        </div>;
+    }
+
+    // The conditions a group holds, at every level.
+    private static int Conditions(CriteriaGroup group) =>
+        group.Children.Sum(child => child is CriteriaGroup nested ? Conditions(nested) : 1);
 
     private RenderFragment Rule(CriteriaRule rule, CriteriaGroup group)
     {
