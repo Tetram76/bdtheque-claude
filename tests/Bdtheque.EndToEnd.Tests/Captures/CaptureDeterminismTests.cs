@@ -56,6 +56,45 @@ public sealed class CaptureDeterminismTests(ApplicationHost application) : Brows
     }
 
     /// <summary>
+    /// A modal dialog opened over a page with a bar stuck to the bottom of the screen, the window enlarged afterwards: the
+    /// text of the bar, at a fraction of a pixel, was drawn a pixel higher or lower in some captures of the CI (#762), the
+    /// captures that do not change the window under a dialog never differing. The capture refuses to change the window
+    /// under an open modal dialog: such a page is made as high as itself before its dialog opens.
+    /// </summary>
+    [Theory, InEachTheme]
+    public async Task ADialogOpenedBeforeTheWindowIsAsHighAsThePage_IsRefusedByTheCapture(string theme)
+    {
+        var page = await NewCapturePageAsync(theme, ScreenCaptureTests.Viewports["smartphone"]);
+        await PageReadiness.GotoAsync(page, ControlsPage.Path);
+        await OpenAModalDialogAsync(page);
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => ScreenCaptureTests.CaptureAsync(page));
+
+        Assert.Contains(nameof(ScreenCaptureTests.FitWindowToPageAsync), error.Message, StringComparison.Ordinal);
+        Assert.Equal(ScreenCaptureTests.Viewports["smartphone"].Height, page.ViewportSize!.Height);
+    }
+
+    /// <summary>The same page made as high as itself before the dialog opens: the capture leaves the window as it is.</summary>
+    [Theory, InEachTheme]
+    public async Task ADialogOpenedOnceTheWindowIsAsHighAsThePage_IsCapturedWithoutChangingTheWindow(string theme)
+    {
+        var page = await NewCapturePageAsync(theme, ScreenCaptureTests.Viewports["smartphone"]);
+        await PageReadiness.GotoAsync(page, ControlsPage.Path);
+        await ScreenCaptureTests.FitWindowToPageAsync(page);
+        var height = page.ViewportSize!.Height;
+        await OpenAModalDialogAsync(page);
+
+        await ScreenCaptureTests.CaptureAsync(page);
+
+        Assert.Equal(height, page.ViewportSize!.Height);
+    }
+
+    // A dialog of the page's own, opened as the script of the application opens its dialogs (modal-dialog.js).
+    private static async Task OpenAModalDialogAsync(IPage page) =>
+        // The value the script returns, of no use.
+        await page.EvaluateAsync("() => { const dialog = document.createElement('dialog'); document.body.append(dialog); dialog.showModal(); }");
+
+    /// <summary>
     /// A capture depends on the page, never on where the interactions of the test left the pointer: a click leaves it on
     /// the element clicked, which the page then moves (an error shown above it, the window enlarged by the capture), and
     /// whether the browser had already updated what lies under the pointer depended on when the capture was taken (#383).
