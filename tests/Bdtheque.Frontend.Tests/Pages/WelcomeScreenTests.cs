@@ -1,6 +1,7 @@
 using Bdtheque.Frontend.Audience;
 using Bdtheque.Frontend.Components;
 using Bdtheque.Frontend.Formatting;
+using Bdtheque.Frontend.Security;
 using Bdtheque.Frontend.Visits;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -23,6 +24,18 @@ public sealed class WelcomeScreenTests : BunitContext
         Services.AddScoped<AudienceOpposition>();
         _request.Context.Request.Path = "/albums";
         _request.Context.Request.QueryString = new("?entry=B");
+        SecurityHeaders.Apply(_request.Context);
+    }
+
+    [Fact]
+    public void Screen_StylesAndScript_CarryTheNonceOfTheRequest()
+    {
+        // In the response, they run under the content security policy, which allows inline ones by this nonce alone.
+        var screen = Render();
+
+        var nonce = SecurityHeaders.NonceOf(_request.Context);
+        Assert.Equal(nonce, screen.Find("style").GetAttribute("nonce"));
+        Assert.Equal(nonce, screen.Find("script").GetAttribute("nonce"));
     }
 
     [Fact]

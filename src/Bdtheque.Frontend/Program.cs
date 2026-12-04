@@ -179,6 +179,10 @@ if (app.Services.GetRequiredService<IOptions<PublicAddressOptions>>().Value.Pars
     });
 }
 
+// Every response, static assets, error pages and redirects included, with the policy of the request as the public address
+// gives it (choix-implementation/socle/frontend/en-tetes-de-securite.md).
+app.UseSecurityHeaders();
+
 if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Error");
 
@@ -199,7 +203,8 @@ app.MapHealthChecks("/health");
 app.MapStaticAssets();
 app.MapVisualMediaRelay();
 app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode()
+    // The frame-ancestors directive Blazor adds by itself is in the one policy of every response (SecurityHeaders).
+    .AddInteractiveServerRenderMode(options => options.ContentSecurityFrameAncestorsPolicy = null)
     .AddAdditionalAssemblies([.. app.Services.GetRequiredService<PageAssemblies>().Additional]);
 
 app.Run();

@@ -3,6 +3,7 @@
 @inject AudienceOpposition AudienceOpposition
 @inject PageDayColors DayColors
 @inject BrowserWelcome Welcome
+@using Bdtheque.Frontend.Security
 @using Bdtheque.Frontend.Visits
 
 @* The first request of a browser that has not given its time zone yet gets the welcome screen, whose script gives it and
@@ -33,7 +34,8 @@ else
         <link rel="stylesheet" href="@Assets["themes/base.css"]" />
         <link rel="stylesheet" href="@Assets[Theme.Stylesheet]" />
         <link rel="stylesheet" href="@Assets["Bdtheque.Frontend.styles.css"]" />
-        <ImportMap />
+        @* The one inline script of a page, allowed by the content security policy of the request. *@
+        <ImportMap nonce="@SecurityHeaders.NonceOf(HttpContext)" />
         <HeadOutlet />
     </head>
 
@@ -64,5 +66,9 @@ else
 }
 
 @code {
+    // The root of the page, always rendered statically for a request.
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = null!;
+
     private Theme Theme => ThemeSelector.Current;
 }

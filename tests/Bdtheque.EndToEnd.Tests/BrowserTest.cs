@@ -14,11 +14,17 @@ namespace Bdtheque.EndToEnd.Tests;
 /// a test left to the theme the application draws would pass or fail depending on the draw
 /// (gestion-projet/gouvernance/qualite-du-code.md).
 /// </para>
+/// <para>
+/// Every page it drives runs under the content security policy of the application
+/// (choix-implementation/socle/frontend/en-tetes-de-securite.md): a script, a style or a connection the policy refuses fails
+/// the test, whatever it checks, as the browser would silently leave its page without them.
+/// </para>
 /// </summary>
 public abstract class BrowserTest<TApplication>(TApplication application) : IAsyncLifetime
     where TApplication : ApplicationHost
 {
     private readonly List<IBrowserContext> _contexts = [];
+    private readonly List<string> _refusedByThePolicy = [];
 
     protected TApplication Application { get; } = application;
 
@@ -50,6 +56,13 @@ public abstract class BrowserTest<TApplication>(TApplication application) : IAsy
 #pragma warning restore RS0030
         _contexts.Add(context);
         PageReadiness.Track(context);
+        // What the policy refuses, the browser reports as an error of the console of the page.
+        context.Console += (_, message) =>
+        {
+            if (message.Type == "error" && message.Text.Contains("Content Security Policy", StringComparison.Ordinal))
+                lock (_refusedByThePolicy)
+                    _refusedByThePolicy.Add($"{message.Location}: {message.Text}");
+        };
         return context;
     }
 
@@ -94,5 +107,7 @@ public abstract class BrowserTest<TApplication>(TApplication application) : IAsy
     {
         foreach (var context in _contexts)
             await context.CloseAsync();
+        lock (_refusedByThePolicy)
+            Assert.Empty(_refusedByThePolicy);
     }
 }
