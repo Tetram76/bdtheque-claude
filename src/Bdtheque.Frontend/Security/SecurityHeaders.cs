@@ -68,9 +68,11 @@ public static partial class SecurityHeaders
         // The host as the browser asked for it, or as the public address declares it: quoted only if it is a plain host,
         // which could neither end the directive nor add a source.
         var host = request.Host.ToUriComponent();
-        return PlainHost().IsMatch(host)
-            ? $"connect-src 'self' {(request.IsHttps ? "wss" : "ws")}://{host}"
-            : "connect-src 'self'";
+        if (!PlainHost().IsMatch(host))
+            return "connect-src 'self'";
+
+        var scheme = request.IsHttps ? "wss" : "ws";
+        return $"connect-src 'self' {scheme}://{host}";
     }
 
     // A name or an IPv4 address, or an IPv6 address in brackets, and a port.
