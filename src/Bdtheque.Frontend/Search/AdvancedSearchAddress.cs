@@ -75,8 +75,12 @@ public sealed record AdvancedSearchAddress(EntityKind Entity = EntityKind.Album,
     /// The action the request of this address records for the audience measurement (fonctionnel/mesure-audience.md), with its
     /// entity as its parameter, never its criteria, which may hold what the user typed; none before any search.
     /// </summary>
-    public (AudienceFunction Function, string Parameters)? Action =>
-        Criteria is null ? null : (Page > 1 ? AudienceFunctions.AdvancedSearchPage : AudienceFunctions.AdvancedSearchQuery, $"{EntityName}={Routes[Entity]}");
+    public (AudienceFunction Function, string Parameters)? Action => (Criteria, Page) switch
+    {
+        (null, _) => null,
+        (_, > 1) => (AudienceFunctions.AdvancedSearchPage, $"{EntityName}={Routes[Entity]}"),
+        _ => (AudienceFunctions.AdvancedSearchQuery, $"{EntityName}={Routes[Entity]}"),
+    };
 
     /// <summary>
     /// The search its address carries (its query, with or without its <c>?</c>): an entity, criteria or a page it cannot read,
