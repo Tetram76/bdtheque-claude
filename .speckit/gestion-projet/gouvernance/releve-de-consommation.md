@@ -23,6 +23,7 @@ Ce harnais est distinct du [Contrôle documentaire hebdomadaire](controle-docume
 
 - **Toute session** (exigence de l'utilisateur) : chantier ou non, orchestrateur et sessions des harnais d'un lot compris ([Chantiers en parallèle](chantiers-en-parallele.md)), sur le poste comme dans le cloud.
 - **À la fin de son chantier**, une fois la clôture et le ménage faits, ou à son abandon ; pour une session sans chantier, à la fin de sa tâche. Une session qui enchaîne plusieurs tâches publie un relevé par tâche : chacun couvre ce qui suit le précédent.
+- **L'orchestrateur d'un lot**, à la fin de chacune des tâches qu'il orchestre (décision de l'utilisateur) : chaque fois qu'un chantier ou une session de harnais du lot se termine, il publie son relevé, ou le complète, et non seulement à la fin de ses propres tâches, pour que ce qu'il a consommé pour chacune soit relevé avec elle.
 - **Proportionné** : le relevé d'une session courte est court. Il est un constat, pas une analyse : l'analyse est celle du traitement, sur plusieurs relevés.
 
 ## Contenu
