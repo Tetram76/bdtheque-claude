@@ -6,7 +6,7 @@ applies_to:
   - 'scripts/Get-ConsumptionReports.ps1'
   - 'scripts/ConsumptionJudgement.psm1'
   - 'scripts/consumption-parts.json'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T21:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T12:30:00Z }
 ---
 
 # Traitement des relevés de consommation
@@ -22,7 +22,7 @@ Les relevés que publient les sessions ([Relevé de consommation d'une session](
 Sur l'ensemble des relevés, dans cet ordre :
 
 1. **Sources d'erreur, en tête** : une source citée par plusieurs relevés comme ayant induit en erreur est corrigée en priorité, parce qu'une erreur coûte plus qu'une lecture inutile (travail repris, push et revue de plus). Une erreur propre à l'agent que plusieurs sessions répètent désigne un cadre à renforcer.
-2. **Lecture imposée sans utilité**, d'une session à l'autre : concept du socle qui ne sert jamais, carte trop longue, instructions ou skill qui ne servent pas, contexte qu'un hook injecte en vain.
+2. **Lecture imposée sans utilité**, d'une session à l'autre : concept du socle qui ne sert jamais, carte trop longue, instructions ou skill qui ne servent pas, contexte qu'un hook injecte en vain. Ce constat, quand il porte sur la forme du `.speckit/` ou d'`AGENTS.md`, est aussi celui sur lequel s'appuie le traitement du [Contrôle documentaire hebdomadaire](controle-documentaire-hebdomadaire.md#traitement-des-entrées) : il est corrigé par l'un ou l'autre, jamais deux fois.
 3. **Découvertes répétées** : une information que plusieurs sessions ont dû chercher, à consigner là où elle aurait dû se trouver (documentation technique, `.speckit/`, skill, script).
 4. **Coûts récurrents** : relectures, résultats lourds (ex. une commande trop verbeuse), sous-agents.
 
