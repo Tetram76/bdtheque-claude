@@ -1,3 +1,4 @@
+@using Bdtheque.Contracts.Catalog
 @using Bdtheque.Contracts.Enums
 @using Bdtheque.Contracts.Search
 @using Bdtheque.Frontend.Search
@@ -5,16 +6,20 @@
 @inject IStringLocalizer<AdvancedSearchCriteria> L
 @inject CriteriaTexts Texts
 @inject ValueLabels Labels
+@inject RecordLabels Records
 @inject NavigationManager Navigation
 @inject ApiClient Api
 @implements IHandleEvent
 
 @* The criteria of the advanced search (visuel/recherche-avancee/), in the terms of the business, never in those of a query
    language (fonctionnel/recherche-avancee/recherche-avancee.md): the entity searched, then a group of conditions, each a data,
-   its comparison and its values, or a group nested in it, combined by « toutes », « au moins une » or « aucune ». Interactive:
-   each choice changes what follows it (the comparisons of a data, the values of a comparison). The search leads to the address
-   of its criteria (Search/AdvancedSearchAddress.cs), whose page renders the results statically: the criteria built here are
-   only ever those of the address the user sees. *@
+   its comparison and its values, a condition on a linked record, or a group nested in it, combined by « toutes », « au moins
+   une » or « aucune ». A condition on a link to a single record tests its records designated, whether it is set, or conditions
+   on its data, gathered in a block; one on a link to several records is a block of their numbers and of the conditions they
+   fulfil; each block headed by its path from the entity searched (fonctionnel/recherche-avancee/liens-entre-entites.md).
+   Interactive: each choice changes what follows it (the comparisons of a data, the values of a comparison, the block of a
+   link). The search leads to the address of its criteria (Search/AdvancedSearchAddress.cs), whose page renders the results
+   statically: the criteria built here are only ever those of the address the user sees. *@
 @if (_problem is not null)
 {
     <ErrorMessage Problem="_problem" />
@@ -32,7 +37,7 @@ else if (_schema is not null)
         </select>
     </div>
 
-    @Group(_root, null, 0)
+    @Group(_root, null, 0, Root)
 
     <div class="criteria-actions">
         <Button Type="submit" Variant="ButtonVariant.Primary" Icon="IconName.Search" Label="@L["Search"]" />
@@ -58,20 +63,44 @@ else if (_schema is not null)
     private EntityKind _entity;
     private CriteriaGroup _root = new();
 
+    // The labels of the records designated, by their identifiers, which are all the criteria carry: those of the address, in the
+    // format of the settings, then those chosen.
+    private readonly Dictionary<Guid, string> _labels = [];
+
     // The last condition or group removed, which a line in its place restores there, until the criteria change otherwise; the
     // focus goes to that line, the button removed being gone.
     private Removal? _removed;
     private ElementReference _restore;
     private bool _focusRestore;
 
-    private sealed record Removal(CriteriaGroup Group, int Index, CriteriaNode Node);
+    // The list of the data of each condition; that of a condition replaced by another (a data become a linked record) takes the
+    // focus the list replaced had.
+    private readonly Dictionary<int, ElementReference> _fields = [];
+    private int? _focusField;
+
+    // Removed from a group at an index, or, the conditions on the records of a link to several, from that link.
+    private sealed record Removal(CriteriaGroup? Group, int Index, CriteriaNode Node, CriteriaLink? Link = null);
+
+    /// <summary>
+    /// What the conditions of a group are on: an entity; whether the record itself is designated there, at the level of the entity
+    /// searched and in the conditions on the records of a link to several, a record at the end of a link to a single one being
+    /// designated on the line of its link; and the path that leads to it from the entity searched, one step per link.
+    /// </summary>
+    private sealed record Scope(SearchEntityDescription Entity, bool Designates, IReadOnlyList<string> Path)
+    {
+        public IEnumerable<SearchFieldDescription> Fields => CriteriaFields.Of(Entity, Designates);
+
+        // The data a condition added starts on: the first of the entity, the record itself being chosen rather than imposed.
+        public SearchFieldDescription First => Fields.First(f => f.Type != SearchDataType.Record);
+    }
 
     private SearchSchema Schema => _schema!;
 
-    private SearchEntityDescription Description => Schema.Entities.Single(e => e.Entity == _entity);
+    private Scope Root => new(Schema.Entities.Single(e => e.Entity == _entity), true, [Texts.Entity(_entity)]);
 
-    // The data of the entity, those every entity has after its own.
-    private IEnumerable<SearchFieldDescription> Fields => CriteriaFields.Of(Description).OrderBy(f => f.Key is "createdAt" or "modifiedAt");
+    // The block of a linked record: the data of that record, the path one step longer.
+    private Scope Into(Scope scope, CriteriaLink link) =>
+        new(link.Target, link.IsMultiple, [.. scope.Path, Texts.Of(scope.Entity.Entity, link.Link)]);
 
     // The criteria of the address, as the screen builds them; before any search, a first condition to fill.
     protected override async Task OnParametersSetAsync()
@@ -90,9 +119,34 @@ else if (_schema is not null)
         }
 
         _entity = Entity;
-        _root = CriteriaGroup.From(Criteria, Description);
+        _root = CriteriaGroup.From(Criteria, Schema, _entity);
         if (Criteria is null)
-            _root.Children.Add(CriteriaRule.On(Fields.First()));
+            _root.Children.Add(CriteriaRule.On(Root.First));
+        await LabelAsync();
+    }
+
+    // The labels of the records the criteria designate, asked with the conditions that designate them only; a record that no longer
+    // exists is no longer designated, as the search finds nothing it would designate.
+    private async Task LabelAsync()
+    {
+        if (CriteriaDesignations.Of(_root) is not { } designating)
+            return;
+
+        try
+        {
+            var format = (await Api.GetAsync<ApplicationSettings>("/catalog/settings")).AlbumLabelFormat;
+            var designations = await Api.PostAsync<SearchDesignationsRequest, List<SearchDesignation>>(
+                "/catalog/search/designations", new SearchDesignationsRequest(_entity, designating));
+            foreach (var designation in designations)
+                _labels[designation.Id] = Records.Record(designation.Label, format);
+        }
+        catch (ApiProblemException exception)
+        {
+            _problem = exception.Problem;
+            return;
+        }
+
+        CriteriaDesignations.Keep(_root, _labels.ContainsKey);
     }
 
     // The criteria of one entity mean nothing for another: a new search begins.
@@ -100,19 +154,57 @@ else if (_schema is not null)
     {
         _entity = entity;
         _root = new CriteriaGroup();
-        _root.Children.Add(CriteriaRule.On(Fields.First()));
+        _root.Children.Add(CriteriaRule.On(Root.First));
     }
 
     private void Search() => Navigation.NavigateTo(new AdvancedSearchAddress(_entity, _root.ToCondition()).Href());
 
-    private void AddRule(CriteriaGroup group) => group.Children.Add(CriteriaRule.On(Fields.First()));
+    private static void AddRule(CriteriaGroup group, Scope scope) => group.Children.Add(CriteriaRule.On(scope.First));
 
     // A group nested starts with a condition, « au moins une » being why one nests a group under « toutes ».
-    private void AddGroup(CriteriaGroup group)
+    private static void AddGroup(CriteriaGroup group, Scope scope)
     {
         var nested = new CriteriaGroup { Mode = group.Mode == GroupMode.Any ? GroupMode.All : GroupMode.Any };
-        nested.Children.Add(CriteriaRule.On(Fields.First()));
+        nested.Children.Add(CriteriaRule.On(scope.First));
         group.Children.Add(nested);
+    }
+
+    // Another data or another linked record: a criterion keeps its line for another data; a data become a linked record, or the
+    // reverse, or another link, is a condition of another kind, in its place.
+    private void ChangeData(CriteriaGroup group, CriteriaNode node, Scope scope, string key)
+    {
+        CriteriaNode replacement;
+        if (scope.Entity.Links.FirstOrDefault(l => LinkValue(l) == key) is { } link)
+        {
+            if (node is CriteriaLink current && current.Link.Key == link.Key)
+                return;
+            replacement = CriteriaLink.On(link, Schema);
+        }
+        else if (node is CriteriaRule rule)
+        {
+            rule.ChangeField(scope.Fields.Single(f => f.Key == key));
+            return;
+        }
+        else
+        {
+            replacement = CriteriaRule.On(scope.Fields.Single(f => f.Key == key));
+        }
+
+        group.Children[group.Children.IndexOf(node)] = replacement;
+        _fields.Remove(node.Key);
+        _focusField = replacement.Key;
+    }
+
+    // A record chosen, presented by its label, as the address presents it: an album in the format of the settings, its series
+    // beside it; a collection with its publisher.
+    private void Designate(RecordOption option, EntityKind entity, IReadOnlyList<Guid> records, Action<Guid> add)
+    {
+        _labels[option.Id] = entity == EntityKind.PublisherCollection && option.Detail is { } publisher
+            // The format of an album is not that of a collection, labelled the same way whatever it is.
+            ? Records.Record(new Contracts.Admin.PublisherCollectionLabel(option.Label, publisher), AlbumLabelFormat.TitleSeriesVolume)
+            : option.Label;
+        if (!records.Contains(option.Id))
+            add(option.Id);
     }
 
     // Removed without confirmation (visuel/recherche-avancee/recherche-avancee.md): a line in its place restores it.
@@ -123,10 +215,28 @@ else if (_schema is not null)
         _focusRestore = true;
     }
 
+    // The conditions on the records of a link to several, removed as a group, which a line in their place restores.
+    private void RemoveConditions(CriteriaLink link)
+    {
+        if (link.RemoveConditions() is { } conditions)
+        {
+            _removed = new Removal(null, 0, conditions, link);
+            _focusRestore = true;
+        }
+    }
+
     private void Restore()
     {
-        if (_removed is { } removed)
-            removed.Group.Children.Insert(removed.Index, removed.Node);
+        switch (_removed)
+        {
+            case { Link: { } link, Node: CriteriaGroup conditions }:
+                link.RestoreConditions(conditions);
+                break;
+            case { Group: { } group } removed:
+                group.Children.Insert(removed.Index, removed.Node);
+                break;
+        }
+
         _removed = null;
     }
 
@@ -148,24 +258,37 @@ else if (_schema is not null)
             _focusRestore = false;
             await _restore.FocusAsync();
         }
+
+        if (_focusField is { } key && _fields.TryGetValue(key, out var field))
+        {
+            _focusField = null;
+            await field.FocusAsync();
+        }
     }
 
-    // A nested group is tinted every other level, the others on the surface of the block, so that a condition after a nested group
-    // reads on the ground of its own group.
-    private RenderFragment Group(CriteriaGroup group, CriteriaGroup? parent, int depth) =>
-        @<div class="criteria-group" data-nested="@(parent is not null)" data-tinted="@(depth % 2 == 1)" role="group" aria-labelledby="@($"criteria-group-{group.Key}")" @key="group.Key">
-            @GroupHead(group, parent)
+    // A nested group, and the block of a linked record, are tinted every other level, the others on the surface of the block, so
+    // that a condition after a nested group reads on the ground of its own group.
+    private RenderFragment Group(CriteriaGroup group, CriteriaGroup? parent, int depth, Scope scope) =>
+        Nest(group, group.Key, parent is not null, depth, scope, GroupHead(group, parent));
+
+    // A group of conditions on the data of the entity of scope, after its head (labelled by its key): its conditions, then
+    // « + Condition » and « + Groupe ». The element is keyed by the group itself, never by the link whose block it is: the line
+    // of the link, keyed by it, is another element, which the renderer would otherwise reuse for the block, losing its attributes (constaté : the block chosen on the screen had
+    // neither its class nor its scoped styles, so neither its frame nor the spacing of its lines).
+    private RenderFragment Nest(CriteriaGroup group, int key, bool nested, int depth, Scope scope, RenderFragment head) =>
+        @<div class="criteria-group" data-nested="@nested" data-tinted="@(depth % 2 == 1)" role="group" aria-labelledby="@($"criteria-group-{key}")" @key="group.Key">
+            @head
             @for (var index = 0; index < group.Children.Count; index++)
             {
                 @RemovedAt(group, index)
-                @Child(group.Children[index], group, depth)
+                @Child(group.Children[index], group, depth, scope)
             }
             @RemovedAt(group, group.Children.Count)
             <div class="criteria-group-add">
-                <button type="button" class="criteria-add" aria-label="@L["AddCondition.Label"]" @onclick="() => AddRule(group)">
+                <button type="button" class="criteria-add" aria-label="@L["AddCondition.Label"]" @onclick="() => AddRule(group, scope)">
                     <Icon Name="IconName.Add" /><span>@L["AddCondition"]</span>
                 </button>
-                <button type="button" class="criteria-add" aria-label="@L["AddGroup.Label"]" @onclick="() => AddGroup(group)">
+                <button type="button" class="criteria-add" aria-label="@L["AddGroup.Label"]" @onclick="() => AddGroup(group, scope)">
                     <Icon Name="IconName.Add" /><span>@L["AddGroup"]</span>
                 </button>
             </div>
@@ -192,10 +315,13 @@ else if (_schema is not null)
             }
         </div>;
 
-    private RenderFragment Child(CriteriaNode child, CriteriaGroup group, int depth) => child switch
+    private RenderFragment Child(CriteriaNode child, CriteriaGroup group, int depth, Scope scope) => child switch
     {
-        CriteriaGroup nested => Group(nested, group, depth + 1),
-        CriteriaRule rule => Rule(rule, group),
+        CriteriaGroup nested => Group(nested, group, depth + 1, scope),
+        CriteriaRule rule => Rule(rule, group, scope),
+        CriteriaLink { IsMultiple: true } link => Linked(link, group, depth + 1, scope),
+        CriteriaLink { IsBlock: true } link => Nest(link.Block, link.Key, true, depth + 1, Into(scope, link), BlockHead(link, group, scope)),
+        CriteriaLink link => LinkRule(link, group, scope),
         _ => throw new UnreachableException(),
     };
 
@@ -204,56 +330,271 @@ else if (_schema is not null)
     private RenderFragment? RemovedAt(CriteriaGroup group, int index) =>
         _removed is { } removed && removed.Group == group && removed.Index == index ? Removed(removed) : null;
 
+    // That of the conditions on the records of a link to several, in their place.
+    private RenderFragment? RemovedFrom(CriteriaLink link) =>
+        _removed is { } removed && removed.Link == link ? Removed(removed) : null;
+
     private RenderFragment Removed(Removal removed) =>
         @<div class="criteria-removed" role="status" @key="@($"removed-{removed.Node.Key}")">
             <span>@RemovedText(removed.Node)</span>
             <button type="button" class="criteria-link criteria-restore" @ref="_restore" @onclick="Restore">@L["Restore"]</button>
         </div>;
 
-    // « Condition retirée », or « Groupe retiré (3 conditions) », counting what the group held at every level.
+    // « Condition retirée », or « Groupe retiré (3 conditions) » for a group or the block of a linked record, counting what it held
+    // at every level.
     private string RemovedText(CriteriaNode node)
     {
-        if (node is not CriteriaGroup group)
+        if (node is not (CriteriaGroup or CriteriaLink { IsBlock: true } or CriteriaLink { IsMultiple: true }))
             return L["Removed.Condition"];
 
-        var count = Conditions(group);
+        var count = Conditions(node);
         var conditions = L[count == 1 ? "Removed.Conditions.One" : "Removed.Conditions.Other", count];
         return L["Removed.Group", conditions];
     }
 
-    // The conditions a group holds, at every level.
-    private static int Conditions(CriteriaGroup group) =>
-        group.Children.Sum(child => child is CriteriaGroup nested ? Conditions(nested) : 1);
+    // The conditions a node holds, at every level: the head of a block is one, as the condition on its link.
+    private static int Conditions(CriteriaNode node) => node switch
+    {
+        CriteriaGroup group => group.Children.Sum(Conditions),
+        CriteriaLink { IsBlock: true } link => 1 + Conditions(link.Block),
+        CriteriaLink { Conditions: { } conditions } => 1 + Conditions(conditions),
+        _ => 1,
+    };
 
-    private RenderFragment Rule(CriteriaRule rule, CriteriaGroup group)
+    // The list of the data of a condition, in two parts: the data of the entity, the record itself first where it is designated,
+    // those every entity has last; then its linked records, each named as the records it leads to.
+    private RenderFragment Data(CriteriaNode node, CriteriaGroup group, Scope scope, string id, string selected) => @<text>
+        <label class="visually-hidden" for="@($"{id}-field")">@L["Field"]</label>
+        <select id="@($"{id}-field")" class="criteria-field" @ref="_fields[node.Key]" @bind:get="selected" @bind:set="key => ChangeData(group, node, scope, key ?? selected)">
+            <optgroup label="@L[$"Fields.{scope.Entity.Entity}"]">
+                @foreach (var field in scope.Fields)
+                {
+                    <option value="@field.Key" selected="@(field.Key == selected)">@Texts.Of(scope.Entity.Entity, field)</option>
+                }
+            </optgroup>
+            @if (scope.Entity.Links.Count > 0)
+            {
+                <optgroup label="@L["Links"]">
+                    @foreach (var link in scope.Entity.Links)
+                    {
+                        <option value="@LinkValue(link)" selected="@(LinkValue(link) == selected)">@Texts.Of(scope.Entity.Entity, link)</option>
+                    }
+                </optgroup>
+            }
+        </select>
+    </text>;
+
+    // A link in the list of the data, apart from the data of the same key.
+    private static string LinkValue(SearchLinkDescription link) => $"link:{link.Key}";
+
+    private RenderFragment Rule(CriteriaRule rule, CriteriaGroup group, Scope scope)
     {
         var id = $"criterion-{rule.Key}";
-        var name = Texts.Of(_entity, rule.Field);
+        var entity = scope.Entity.Entity;
+        var name = Texts.Of(entity, rule.Field);
         return @<div class="criteria-rule" @key="rule.Key">
-            <label class="visually-hidden" for="@($"{id}-field")">@L["Field"]</label>
-            <select id="@($"{id}-field")" class="criteria-field" @bind:get="rule.Field.Key" @bind:set="key => rule.ChangeField(Fields.Single(f => f.Key == key))">
-                @foreach (var field in Fields)
-                {
-                    <option value="@field.Key" selected="@(field.Key == rule.Field.Key)">@Texts.Of(_entity, field)</option>
-                }
-            </select>
+            @Data(rule, group, scope, id, rule.Field.Key)
             <label class="visually-hidden" for="@($"{id}-comparison")">@L["Comparison", name]</label>
             <select id="@($"{id}-comparison")" class="criteria-comparison" @bind:get="rule.Comparison" @bind:set="comparison => rule.ChangeComparison(comparison)">
-                @foreach (var comparison in rule.Field.Comparisons)
+                @foreach (var comparison in rule.Comparisons)
                 {
-                    <option value="@comparison" selected="@(comparison == rule.Comparison)">@Texts.Of(_entity, rule.Field, comparison)</option>
+                    <option value="@comparison" selected="@(comparison == rule.Comparison)">@ComparisonText(entity, rule, comparison)</option>
                 }
             </select>
-            <div class="criteria-values">@Values(rule, id, name)</div>
-            <button type="button" class="criteria-remove" aria-label="@L["RemoveCondition", name]" title="@L["RemoveCondition", name]" @onclick="() => Remove(group, rule)">
+            <div class="criteria-values">@Values(rule, entity, id, name)</div>
+            @RemoveButton(group, rule, name)
+        </div>;
+    }
+
+    // That of the record itself agreed with its entity, « est » rather than « est l'un de » for a single record.
+    private string ComparisonText(EntityKind entity, CriteriaRule rule, SearchComparison comparison) =>
+        rule.Field.Type == SearchDataType.Record ? Texts.Of(entity, comparison, rule.Values.Count) : Texts.Of(entity, rule.Field, comparison);
+
+    private RenderFragment RemoveButton(CriteriaGroup group, CriteriaNode node, string name) =>
+        @<button type="button" class="criteria-remove" aria-label="@L["RemoveCondition", name]" title="@L["RemoveCondition", name]" @onclick="() => Remove(group, node)">
+            <Icon Name="IconName.Close" />
+        </button>;
+
+    // A condition on a linked record that tests its records designated, or whether it is set: on a line, as any condition.
+    private RenderFragment LinkRule(CriteriaLink link, CriteriaGroup group, Scope scope)
+    {
+        var id = $"criterion-{link.Key}";
+        var name = Texts.Of(scope.Entity.Entity, link.Link);
+        return @<div class="criteria-rule" @key="link.Key">
+            @Data(link, group, scope, id, LinkValue(link.Link))
+            <span class="criteria-link-test">@Tested(link, scope, id, name)</span>
+            <div class="criteria-values">
+                @if (link.Test is LinkTest.IsOneOf or LinkTest.IsNoneOf)
+                {
+                    @Designated(id, link.Target.Entity, link.Records, link.Records.Add, record => link.Records.Remove(record))
+                }
+            </div>
+            @RemoveButton(group, link, name)
+        </div>;
+    }
+
+    // The path that leads to a linked record from the entity searched, at the head of its block.
+    private RenderFragment PathOf(Scope scope) =>
+        @<p class="criteria-path">
+            <span>@L["Path"]</span>
+            @foreach (var (step, index) in scope.Path.Select((step, index) => (step, index)))
+            {
+                @(" ")
+                @if (index > 0)
+                {
+                    <span aria-hidden="true">›</span>
+                    @(" ")
+                }
+                <span class="criteria-path-step">@step</span>
+            }
+        </p>;
+
+    // The head of the block of a link to a single record: its path, then the condition on its link, removed by its cross with the
+    // whole block.
+    private RenderFragment BlockHead(CriteriaLink link, CriteriaGroup group, Scope scope)
+    {
+        var id = $"criterion-{link.Key}";
+        var name = Texts.Of(scope.Entity.Entity, link.Link);
+        return @<text>
+            @PathOf(Into(scope, link))
+            <div class="criteria-group-head criteria-link-head" id="@($"criteria-group-{link.Key}")">
+                <span class="criteria-link-controls">
+                    @Data(link, group, scope, id, LinkValue(link.Link))
+                    @Tested(link, scope, id, name)
+                </span>
+                @RemoveButton(group, link, name)
+            </div>
+        </text>;
+    }
+
+    // What a condition on a link to a single record tests, agreed with the name of the link.
+    private RenderFragment Tested(CriteriaLink link, Scope scope, string id, string name)
+    {
+        var entity = scope.Entity.Entity;
+        return @<text>
+            <label class="visually-hidden" for="@($"{id}-comparison")">@L["Comparison", name]</label>
+            <select id="@($"{id}-comparison")" class="criteria-comparison" @bind:get="link.Test" @bind:set="test => link.ChangeTest(test)">
+                @foreach (var test in CriteriaLink.Tests(link.Link))
+                {
+                    <option value="@test" selected="@(test == link.Test)">@Texts.Of(entity, link.Link, test, link.Records.Count)</option>
+                }
+            </select>
+        </text>;
+    }
+
+    // A condition on a link to several records, a block (fonctionnel/recherche-avancee/liens-entre-entites.md): its path, the name
+    // of the link and its cross, then, set in, its numbers, « ou » between them, the conditions its records fulfil, and the buttons
+    // that add them, « + Conditions » once only. Its name is text: a link does not turn into another one.
+    private RenderFragment Linked(CriteriaLink link, CriteriaGroup group, int depth, Scope scope)
+    {
+        var id = $"criterion-{link.Key}";
+        var name = Texts.Of(scope.Entity.Entity, link.Link);
+        var into = Into(scope, link);
+        return @<div class="criteria-group" data-nested="true" data-tinted="@(depth % 2 == 1)" role="group" aria-labelledby="@($"criteria-group-{link.Key}")" @key="link.Key">
+            @PathOf(into)
+            <div class="criteria-group-head criteria-link-head" id="@($"criteria-group-{link.Key}")">
+                <span class="criteria-link-name">@name</span>
+                @RemoveButton(group, link, name)
+            </div>
+            <div class="criteria-link-part">
+                @for (var index = 0; index < link.Counts.Count; index++)
+                {
+                    @CountLine(link, link.Counts[index], index, id, name)
+                }
+                @if (link.Conditions is { } conditions)
+                {
+                    @Nest(conditions, conditions.Key, false, depth, into, ConditionsHead(link, conditions, name))
+                }
+                @RemovedFrom(link)
+                <div class="criteria-group-add">
+                    <button type="button" class="criteria-add" aria-label="@L["AddCount.Label", name]" @ref="_fields[link.Key]" @onclick="link.AddCount">
+                        <Icon Name="IconName.Add" /><span>@L["AddCount"]</span>
+                    </button>
+                    @if (link.Conditions is null)
+                    {
+                        <button type="button" class="criteria-add" aria-label="@L["AddConditions.Label", name]" @onclick="link.AddConditions">
+                            <Icon Name="IconName.Add" /><span>@L["AddConditions"]</span>
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>;
+    }
+
+    // « Nombre », « ou Nombre » after the first: how the number of the records is compared, then the number, or the two bounds
+    // joined by « et », then its cross.
+    private RenderFragment CountLine(CriteriaLink link, LinkCount count, int index, string id, string name)
+    {
+        var countId = $"{id}-count-{count.Key}";
+        return @<div class="criteria-count-line" @key="count.Key">
+            <span class="criteria-count-lead">@(index > 0 ? L["Count.Or"] : L["Count.Lead"])</span>
+            <label class="visually-hidden" for="@($"{countId}-comparison")">@L["Count.Comparison", name]</label>
+            <select id="@($"{countId}-comparison")" class="criteria-count-comparison" @bind:get="count.Comparison" @bind:set="comparison => count.ChangeComparison(comparison)">
+                @foreach (var comparison in LinkCount.Comparisons)
+                {
+                    <option value="@comparison" selected="@(comparison == count.Comparison)">@Texts.Count(comparison)</option>
+                }
+            </select>
+            @for (var value = 0; value < count.Values.Count; value++)
+            {
+                var position = value;
+                @if (position > 0)
+                {
+                    <span class="criteria-and">@L["And"]</span>
+                }
+                <label class="visually-hidden" for="@($"{countId}-{position}")">@L[position == 0 ? "Count" : "Count.Second", name]</label>
+                @* The least number the comparison admits: below, the field is in error and the browser keeps the search from leaving. *@
+                <input id="@($"{countId}-{position}")" type="number" step="1" min="@count.Minimum(position)" inputmode="numeric"
+                       class="criteria-number criteria-count" aria-invalid="@(count.IsTooSmall(position) ? "true" : null)"
+                       @bind:get="count.Values[position]" @bind:set="text => count.Values[position] = text ?? string.Empty" @bind:event="oninput" />
+            }
+            <button type="button" class="criteria-remove" aria-label="@L["RemoveCount", name]" title="@L["RemoveCount", name]" @onclick="() => link.Counts.Remove(count)">
                 <Icon Name="IconName.Close" />
             </button>
         </div>;
     }
 
+    // « Qui remplissent [toutes] les conditions suivantes », then its cross, which removes them all, restorable as a group.
+    private RenderFragment ConditionsHead(CriteriaLink link, CriteriaGroup conditions, string name) =>
+        @<div class="criteria-group-head criteria-conditions-head" id="@($"criteria-group-{conditions.Key}")">
+            <span>@L["Conditions.Lead"]</span>
+            <label class="visually-hidden" for="@($"criteria-group-{conditions.Key}-mode")">@L["Conditions.Mode", name]</label>
+            <select id="@($"criteria-group-{conditions.Key}-mode")" @bind:get="conditions.Mode" @bind:set="mode => conditions.Mode = mode">
+                @foreach (var mode in Enum.GetValues<GroupMode>())
+                {
+                    <option value="@mode" selected="@(mode == conditions.Mode)">@ModeText(mode, false)</option>
+                }
+            </select>
+            <span>@L[conditions.Mode == GroupMode.All ? "Group.Rest.All" : "Group.Rest.Other"]</span>
+            <button type="button" class="criteria-remove" aria-label="@L["RemoveConditions", name]" title="@L["RemoveConditions", name]" @onclick="() => RemoveConditions(link)">
+                <Icon Name="IconName.Close" />
+            </button>
+        </div>;
+
+    // The records designated, each a tag removed by its cross, then « + Ajouter », which opens the choice of a record by its name.
+    private RenderFragment Designated(string id, EntityKind entity, IReadOnlyList<Guid> records, Action<Guid> add, Action<Guid> remove) =>
+        @<RecordTags Id="@($"{id}-records")" Kind="KindOf(entity)" Items="@([.. records.Select(r => new RecordOption(r, LabelOf(r), null))])"
+                     AddText="@L["AddValue.Text"]" AddLabel="@L[$"AddRecord.{entity}"]"
+                     OnAdd="option => Designate(option, entity, records, add)" OnRemove="option => remove(option.Id)" />;
+
+    private string LabelOf(Guid record) => _labels.GetValueOrDefault(record) ?? record.ToString();
+
+    // The kind of record the choice searches, for an entity whose records are designated.
+    private static RecordKind KindOf(EntityKind entity) => entity switch
+    {
+        EntityKind.Album => RecordKind.Album,
+        EntityKind.Series => RecordKind.Series,
+        EntityKind.Author => RecordKind.Author,
+        EntityKind.Publisher => RecordKind.Publisher,
+        EntityKind.PublisherCollection => RecordKind.PublisherCollection,
+        EntityKind.Genre => RecordKind.Genre,
+        EntityKind.Universe => RecordKind.Universe,
+        _ => throw new UnreachableException(),
+    };
+
     // The values of the comparison, each entered as the type of its data asks: a text, a whole number, a date at the precision
-    // chosen, a member chosen in a list, or several as tags.
-    private RenderFragment? Values(CriteriaRule rule, string id, string name)
+    // chosen, a member chosen in a list, several as tags, or records designated.
+    private RenderFragment? Values(CriteriaRule rule, EntityKind entity, string id, string name)
     {
         if (CriteriaRule.ValueCount(rule.Comparison).Maximum == 0)
             return null;
@@ -267,6 +608,9 @@ else if (_schema is not null)
             </text>,
             SearchDataType.Date => DateValues(rule, id, name),
             SearchDataType.Enumeration or SearchDataType.Boolean => Members(rule, id, name),
+            SearchDataType.Record => Designated(
+                id, entity, [.. rule.Values.Select(Guid.Parse)],
+                record => rule.Values.Add(record.ToString()), record => rule.Values.Remove(record.ToString())),
             _ => Between(rule, index => @<text>
                 <label class="visually-hidden" for="@($"{id}-value-{index}")">@L[index == 0 ? "Value" : "Value.Second", name]</label>
                 <input id="@($"{id}-value-{index}")" type="number" step="1" inputmode="numeric" class="criteria-number"

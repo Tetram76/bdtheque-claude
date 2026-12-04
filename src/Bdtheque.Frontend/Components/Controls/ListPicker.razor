@@ -8,7 +8,7 @@
    its name (visuel/saisie-album/contenu.md, création sur place): its options are reduced to their text, and a select styled by
    the page is not available in every browser supported. Both share their list (OptionList) and their creation (CreationOption).
    The button looks as a select (themes/base.css). Interactive. *@
-<div class="list-picker">
+<div class="list-picker" style="anchor-name: @OptionList.AnchorOf(ListId)">
     <button @ref="_button" type="button" id="@Id" class="list-picker-button" role="combobox" aria-haspopup="listbox"
             aria-expanded="@(_open ? "true" : "false")" aria-controls="@ListId" aria-activedescendant="@ActiveOptionId"
             disabled="@Disabled" @onclick="Toggle" @onkeydown="OnKeyDownAsync" @onblur="Close" @attributes="AdditionalAttributes">

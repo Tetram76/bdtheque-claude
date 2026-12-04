@@ -162,6 +162,13 @@ public static class DomainRules
     /// </summary>
     public const string AdvancedSearchValueMissing = "AdvancedSearch.ValueMissing";
 
+    /// <summary>
+    /// A number of related records compared so that it says « au moins un » (e.g. « supérieur ou égal à 1 », « différent de 0 »),
+    /// which the link without a number says, a same thing being said one way only
+    /// (fonctionnel/recherche-avancee/liens-entre-entites.md): the user gives no number.
+    /// </summary>
+    public const string AdvancedSearchCountSaysAtLeastOne = "AdvancedSearch.CountSaysAtLeastOne";
+
     public const string SavedSearchNameRequired = "SavedSearch.NameRequired";
 
     /// <summary>

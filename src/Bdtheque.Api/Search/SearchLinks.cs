@@ -21,11 +21,13 @@ internal sealed record SearchScope(BdthequeDbContext Context, int UniverseAncest
 /// The related records of a record, built in the scope of the search: the record itself for a link to one
 /// record through a navigation, or a sequence otherwise (of at most one record for a link to one record).
 /// </param>
+/// <param name="IsOptional">For a link to one record: whether a record may have none (e.g. an album without series).</param>
 /// <param name="FollowsUniverseHierarchy">Whether <paramref name="Related"/> needs the depth of the hierarchy of the universes.</param>
 internal sealed record SearchLinkDefinition(
-    string Key, EntityKind Target, bool IsMultiple, Func<SearchScope, LambdaExpression> Related, bool FollowsUniverseHierarchy = false)
+    string Key, EntityKind Target, bool IsMultiple, Func<SearchScope, LambdaExpression> Related, bool IsOptional = false,
+    bool FollowsUniverseHierarchy = false)
 {
-    public SearchLinkDescription Describe() => new(Key, Target, IsMultiple);
+    public SearchLinkDescription Describe() => new(Key, Target, IsMultiple, IsOptional);
 }
 
 /// <summary>

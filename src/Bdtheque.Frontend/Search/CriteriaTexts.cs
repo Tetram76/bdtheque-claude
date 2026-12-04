@@ -20,8 +20,41 @@ public sealed class CriteriaTexts(IStringLocalizer<CriteriaTexts> texts, ValueLa
     /// <summary>Whether a data has a name: what the tests check of every data of the schema.</summary>
     public bool HasName(EntityKind entity, string field) => !Field(entity, field).ResourceNotFound;
 
-    /// <summary>The name of a data of an entity (e.g. « Date de première publication »), its key if it has none.</summary>
-    public string Of(EntityKind entity, SearchFieldDescription field) => Field(entity, field.Key) is { ResourceNotFound: false } name ? name : field.Key;
+    /// <summary>Whether a link has a name: what the tests check of every link of the schema.</summary>
+    public bool HasName(EntityKind entity, SearchLinkDescription link) => !texts[LinkKey(entity, link)].ResourceNotFound;
+
+    /// <summary>
+    /// The name of a data of an entity (e.g. « Date de première publication »), its key if it has none; the record itself, named
+    /// after its entity (« Album (la fiche elle-même) »).
+    /// </summary>
+    public string Of(EntityKind entity, SearchFieldDescription field) => field switch
+    {
+        { Type: SearchDataType.Record } => texts["Record", Entity(entity)],
+        _ => Field(entity, field.Key) is { ResourceNotFound: false } name ? name : field.Key,
+    };
+
+    /// <summary>A link, named as the linked records (« Série », « Éditions », « Genres propres à l'album »), its key if it has none.</summary>
+    public string Of(EntityKind entity, SearchLinkDescription link) => texts[LinkKey(entity, link)] is { ResourceNotFound: false } name ? name : link.Key;
+
+    /// <summary>
+    /// What a condition on a link to a single record tests, agreed with the name of the link; for records designated, « est » and
+    /// « n'est pas » for a single one.
+    /// </summary>
+    public string Of(EntityKind entity, SearchLinkDescription link, LinkTest test, int records) => test switch
+    {
+        LinkTest.All or LinkTest.Any or LinkTest.None => texts[$"Test.{test}"],
+        LinkTest.IsOneOf => Designating(SearchComparison.IsOneOf, IsFeminine(LinkKey(entity, link)), records),
+        LinkTest.IsNoneOf => Designating(SearchComparison.IsNoneOf, IsFeminine(LinkKey(entity, link)), records),
+        LinkTest.IsSet => Agreed($"Comparison.{SearchComparison.IsSet}", IsFeminine(LinkKey(entity, link))),
+        _ => Agreed($"Comparison.{SearchComparison.IsNotSet}", IsFeminine(LinkKey(entity, link))),
+    };
+
+    /// <summary>
+    /// A comparison of the record itself, « est l'une de » or « n'est aucune de », agreed with its entity, « est » and « n'est
+    /// pas » for a single record.
+    /// </summary>
+    public string Of(EntityKind entity, SearchComparison comparison, int records) =>
+        Designating(comparison, IsFeminine($"Entity.{entity}"), records);
 
     /// <summary>
     /// A comparison as it reads after the name of its data, agreed with it: in the terms of its type when they differ (a date is
@@ -29,7 +62,7 @@ public sealed class CriteriaTexts(IStringLocalizer<CriteriaTexts> texts, ValueLa
     /// </summary>
     public string Of(EntityKind entity, SearchFieldDescription field, SearchComparison comparison)
     {
-        var feminine = !texts[$"Feminine.{FieldKey(entity, field.Key)}"].ResourceNotFound;
+        var feminine = IsFeminine(FieldKey(entity, field.Key));
         string[] keys =
         [
             .. feminine ? [$"Comparison.{field.Type}.{comparison}.Feminine"] : Array.Empty<string>(),
@@ -39,6 +72,12 @@ public sealed class CriteriaTexts(IStringLocalizer<CriteriaTexts> texts, ValueLa
         ];
         return keys.Select(key => texts[key]).First(text => !text.ResourceNotFound);
     }
+
+    /// <summary>An entity, in the singular, as a step of the path of a linked record names it (« Album »).</summary>
+    public string Entity(EntityKind entity) => texts[$"Entity.{entity}"];
+
+    /// <summary>How a number of linked records is compared, after « Nombre » (« supérieur ou égal à »).</summary>
+    public string Count(SearchComparison comparison) => texts[$"Count.{comparison}"];
 
     /// <summary>A member of an enumeration, or a boolean, as the consultation names it; its name if it has no label.</summary>
     public string Member(SearchFieldDescription field, string member) => field switch
@@ -57,4 +96,17 @@ public sealed class CriteriaTexts(IStringLocalizer<CriteriaTexts> texts, ValueLa
     private static string FieldKey(EntityKind entity, string field) => CommonFields.Contains(field) ? field : $"{entity}.{field}";
 
     private LocalizedString Field(EntityKind entity, string field) => texts[$"Field.{FieldKey(entity, field)}"];
+
+    private static string LinkKey(EntityKind entity, SearchLinkDescription link) => $"Link.{entity}.{link.Key}";
+
+    // A name is feminine when it is marked so (« Feminine.{its key} »).
+    private bool IsFeminine(string key) => !texts[$"Feminine.{key}"].ResourceNotFound;
+
+    // The text of a key, feminine where the name it follows is and the text has a feminine.
+    private string Agreed(string key, bool feminine) =>
+        feminine && texts[$"{key}.Feminine"] is { ResourceNotFound: false } text ? text : texts[key];
+
+    // « est l'un de », « n'est aucun de », « est » and « n'est pas » for a single record.
+    private string Designating(SearchComparison comparison, bool feminine, int records) =>
+        Agreed($"Comparison.{CriteriaRecords.Written(comparison, records)}", feminine);
 }

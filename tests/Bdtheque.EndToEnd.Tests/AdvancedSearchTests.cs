@@ -14,7 +14,7 @@ namespace Bdtheque.EndToEnd.Tests;
 /// leads it; a value missing is said under the criteria.
 /// </summary>
 [Collection(ApplicationCollection.Name)]
-public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTest<ApplicationHost>(application)
+public sealed partial class AdvancedSearchTests(ApplicationHost application) : BrowserTest<ApplicationHost>(application)
 {
     private readonly string _marker = Guid.NewGuid().ToString("N")[..8];
 
@@ -70,6 +70,69 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
         await Assertions.Expect(Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true })).ToBeVisibleAsync();
     }
 
+    // A number of linked records that says « au moins une » is refused by its field (fonctionnel/recherche-avancee/
+    // liens-entre-entites.md): in error, it keeps the search from leaving, which a number the comparison admits lets leave.
+    [Theory, InEachTheme]
+    public async Task ANumberSayingAtLeastOne_IsRefusedByItsField(string theme)
+    {
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.AdvancedSearch);
+        await WaitUntilInteractiveAsync(page);
+
+        await Criteria(page).GetByLabel("Donnée", new() { Exact = true }).SelectOptionAsync("Éditions");
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Ajouter un nombre de « Éditions »", Exact = true }).ClickAsync();
+        await Criteria(page).GetByLabel("Comparaison du nombre de « Éditions »", new() { Exact = true }).SelectOptionAsync("GreaterThanOrEqualTo");
+        var number = Criteria(page).GetByLabel("Nombre de « Éditions »", new() { Exact = true });
+        await number.FillAsync("1");
+        await Assertions.Expect(number).ToHaveAttributeAsync("aria-invalid", "true");
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true }).ClickAsync();
+
+        Assert.True(await number.EvaluateAsync<bool>("field => field.validity.rangeUnderflow"));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdvancedSearch));
+
+        await number.FillAsync("2");
+        await Assertions.Expect(number).Not.ToHaveAttributeAsync("aria-invalid", "true");
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true }).ClickAsync();
+
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex($"{Regex.Escape(AppPaths.AdvancedSearch)}\\?entity=albums&criteria="));
+    }
+
+    // A linked record chosen among the data turns the condition into the head of a block, whose path leads from the entity searched
+    // and whose conditions compare the data of the linked record: here, the universes whose parent bears a name.
+    [Theory, InEachTheme]
+    public async Task TheRecordsWhoseLinkedRecordFillsTheConditionsOfItsBlock_AreFound(string theme)
+    {
+        var parent = await PostUniverseAsync($"Parent {_marker}", null);
+        var child = await PostUniverseAsync($"Enfant {_marker}", parent.Id);
+        await PostUniverseAsync($"Seul {_marker}", null);
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.AdvancedSearch);
+        await WaitUntilInteractiveAsync(page);
+
+        await Criteria(page).GetByLabel("Rechercher des", new() { Exact = true }).SelectOptionAsync("Universe");
+        await Criteria(page).GetByLabel("Valeur de « Nom »", new() { Exact = true }).FillAsync(_marker);
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Ajouter une condition", Exact = true }).ClickAsync();
+        await Criteria(page).GetByLabel("Donnée", new() { Exact = true }).Nth(1).SelectOptionAsync("Univers parent");
+        await Criteria(page).GetByLabel("Comparaison de « Univers parent »", new() { Exact = true }).SelectOptionAsync(nameof(frontend::Bdtheque.Frontend.Search.LinkTest.All));
+
+        await Assertions.Expect(Criteria(page).Locator(".criteria-path")).ToHaveTextAsync("Chemin : Univers › Univers parent");
+        // The block chosen on the screen is framed as a nested group, as the block presented again from the address: the line of
+        // its link is never reused for it, without the class and the styles of a group.
+        var block = Criteria(page).Locator(".criteria-path").Locator("xpath=..");
+        await Assertions.Expect(block).ToHaveClassAsync(GroupClass());
+        await Assertions.Expect(block).Not.ToHaveCSSAsync("border-inline-start-style", "none");
+        await Criteria(page).GetByLabel("Valeur de « Nom »", new() { Exact = true }).Nth(1).FillAsync($"Parent {_marker}");
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true }).ClickAsync();
+
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex($"{Regex.Escape(AppPaths.AdvancedSearch)}\\?entity=universes&criteria="));
+        var results = page.Locator(".advanced-search-results").GetByRole(AriaRole.Link, new() { NameRegex = new Regex(Regex.Escape(_marker)) });
+        await Assertions.Expect(results).ToHaveCountAsync(1);
+        // The block presented again, as searched.
+        await Assertions.Expect(Criteria(page).GetByLabel("Valeur de « Nom »", new() { Exact = true }).Nth(1)).ToHaveValueAsync($"Parent {_marker}");
+        await results.ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.UniverseRecord(child.Id)));
+    }
+
     // A group removed without confirmation leaves in its place a line, given the focus, that restores it with what it holds.
     [Theory, InEachTheme]
     public async Task ARemovedGroup_IsRestoredByTheLineLeftInItsPlace(string theme)
@@ -91,6 +154,10 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
     }
     private static ILocator Criteria(IPage page) => page.Locator("form.criteria");
 
+    // The class of a group of conditions, among the classes of an element.
+    [GeneratedRegex(@"\bcriteria-group\b")]
+    private static partial Regex GroupClass();
+
     // Until its circuit renders it, the prerendered form of the criteria answers neither choices nor clicks.
     private static async Task WaitUntilInteractiveAsync(IPage page) =>
         // The handle of the value the wait returns, of no use.
@@ -102,5 +169,13 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
         using var response = await api.PostAsJsonAsync("/admin/genres", new CreateGenreRequest(label));
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<GenreForm>())!;
+    }
+
+    private async Task<UniverseForm> PostUniverseAsync(string name, Guid? parent)
+    {
+        using var api = Application.CreateApiClient();
+        using var response = await api.PostAsJsonAsync("/admin/universes", new CreateUniverseRequest(name, null, parent));
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<UniverseForm>())!;
     }
 }

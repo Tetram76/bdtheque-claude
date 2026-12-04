@@ -10,11 +10,15 @@ namespace Bdtheque.EndToEnd.Tests.Captures;
 /// The advanced search of the consultation (visuel/recherche-avancee/), captured in each offered theme on the application of the
 /// records (<see cref="RecordsApplication"/>), whose records are fixed: the blank screen; albums published before 1965 and none of
 /// them rated, a group within the conditions, presented as the rows of their list; the universes, an entity without a list of
-/// the consultation, one per line; and a value left empty, refused under the criteria.
+/// the consultation, one per line; the albums with none or at least two editions of more than 40 pages, a link to several
+/// records; and a value left empty, refused under the criteria.
 /// </summary>
 [Collection(RecordsApplication.Name)]
 public sealed class AdvancedSearchCaptureTests(RecordsApplication application) : BrowserTest<RecordsApplication>(application)
 {
+    private static readonly SearchCondition LongEditions =
+        new SearchGroup(SearchOperator.And, [new SearchCriterion("pageCount", SearchComparison.GreaterThan, ["40"])]);
+
     private static readonly Dictionary<string, AdvancedSearchAddress> States = new()
     {
         ["blank"] = new(),
@@ -32,6 +36,15 @@ public sealed class AdvancedSearchCaptureTests(RecordsApplication application) :
             [
                 new SearchGroup(SearchOperator.And, [new SearchCriterion("rating", SearchComparison.IsNotSet), new SearchCriterion("volumeNumber", SearchComparison.LessThan, ["4"])]),
                 new SearchCriterion("firstPublicationDate", SearchComparison.LessThan, ["1956"]),
+            ]),
+        ])),
+        // A link to several records: its name, two numbers of which one will do, then the conditions on its records.
+        ["links"] = new(EntityKind.Album, new SearchGroup(SearchOperator.And,
+        [
+            new SearchGroup(SearchOperator.Or,
+            [
+                new SearchLink("editions", LongEditions, new SearchQuantifier(SearchQuantifierKind.Count, SearchComparison.EqualTo, ["0"])),
+                new SearchLink("editions", LongEditions, new SearchQuantifier(SearchQuantifierKind.Count, SearchComparison.GreaterThanOrEqualTo, ["2"])),
             ]),
         ])),
         ["error"] = new(EntityKind.Album, new SearchGroup(SearchOperator.And, [new SearchCriterion("title", SearchComparison.Contains, [""])])),

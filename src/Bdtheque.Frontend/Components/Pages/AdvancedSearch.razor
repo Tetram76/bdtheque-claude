@@ -92,7 +92,7 @@
             return;
 
         // The criteria as the screen builds and presents them, what it does not build left out (Search/CriteriaDraft.cs).
-        var criteria = CriteriaGroup.From(_address.Criteria, _schema.Entities.Single(e => e.Entity == _address.Entity)).ToCondition();
+        var criteria = CriteriaGroup.From(_address.Criteria, _schema, _address.Entity).ToCondition();
         try
         {
             _results = await ResultsAsync(criteria);

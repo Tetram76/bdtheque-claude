@@ -2,8 +2,10 @@
    (RecordPicker), or the options of the choice in a list (ListPicker), ended alike by the creation of a record on the spot
    (CreationOption). Written once, so that the creation looks the same in both, whatever the control it ends
    (visuel/saisie-album/contenu.md, création sur place; decision of the user, #414). Its options are the caller's, each an
-   option-list-option, which its styles reach. *@
-<ul id="@Id" class="option-list" role="listbox" aria-label="@Label" hidden="@Hidden">
+   option-list-option, which its styles reach. It is as wide as what it shows, whatever the width of its field: anchored to the
+   combobox, whose element names the anchor (AnchorOf), it floats over the page rather than within it
+   (choix-implementation/socle/frontend/controles.md). *@
+<ul id="@Id" class="option-list" role="listbox" aria-label="@Label" hidden="@Hidden" style="position-anchor: @AnchorOf(Id)">
     @ChildContent
 </ul>
 
@@ -20,4 +22,12 @@
 
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// The name of the anchor of the list whose identifier is given, which the element of its combobox takes
+    /// (<c>anchor-name</c>): a dashed identifier of CSS, each character of the identifier that it does not allow written by its
+    /// code, so that two identifiers never give the same name.
+    /// </summary>
+    public static string AnchorOf(string id) =>
+        $"--{string.Concat(id.Select(c => char.IsAsciiLetterOrDigit(c) || c == '-' ? c.ToString() : $"_{(int)c:x}_"))}";
 }

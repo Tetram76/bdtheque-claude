@@ -8,7 +8,7 @@ applies_to:
   - 'src/Bdtheque.Frontend/wwwroot/modal-dialog.js'
   - 'src/Bdtheque.Frontend/wwwroot/popover-menus.js'
   - 'src/Bdtheque.Frontend/wwwroot/search-clear.js'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T12:02:29Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T21:00:00Z }
 ---
 
 # Frontend : contrôles
@@ -28,6 +28,8 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T12:02:29Z }
     - **Alternative écartée (paramétrage lu une fois par circuit)** : une requête de moins par recherche, mais un circuit dure aussi longtemps que la page reste ouverte, et garderait l'ancien format.
   - **Alternative écartée (chaque frappe annule la recherche précédente)** : pendant l'attente de l'annulation, le circuit traitait la frappe suivante, dont la réponse tardive remplaçait les suggestions du texte affiché (constaté : 7 saisies sur 180 ; aucune avec le numéro). Annuler n'épargne qu'une requête déjà partie, que la pause rend rare.
   - **Alternative écartée (aucune pause)** : une requête par lettre, pour des réponses presque toutes ignorées.
+  - **Liste des suggestions à la largeur de ce qu'elle affiche, quelle que soit celle de son champ** (décision de l'utilisateur, #750) : jamais plus étroite que le champ, ni plus large que l'écran. Elle est ancrée au champ par le positionnement par ancre de CSS, comme les menus : sous lui, alignée sur son début, ou sur sa fin et au-dessus quand l'écran manque de place. Le choix dans une liste que dessine l'application, qui partage cette liste, en fait autant.
+    - **Alternative écartée (liste placée sous son champ, de sa largeur)** : dans une colonne étroite, celle des valeurs d'une condition de la recherche avancée, chaque fiche proposée s'écrivait sur quatre ou cinq lignes (constaté, #750).
 - **Croix d'effacement des zones de recherche écrite une fois** ([Contrôles](../../../visuel/liste-albums/controles.md), #542) : un composant, placé juste après le champ, que partagent la recherche de l'en-tête, celle d'une liste, celle de l'autre fiche d'une fusion et celle d'une édition par son ISBN.
   - Dans une liste et dans la fusion, c'est un lien vers la liste sans recherche, la même adresse que « Effacer la recherche », écrite une fois par la requête commune des listes : la mesure d'audience la relève comme ce lien, par l'action du critère qui reste (entrée, filtre) ou par aucune, sans fonction propre ([Relevé par le frontend](../../mesure-audience/releve-par-le-frontend.md)).
   - Dans l'en-tête et la recherche par ISBN, sans liste derrière eux et dont le champ ne reçoit jamais de valeur, c'est un bouton qui réinitialise son formulaire ; un script rend le focus au champ, la croix qui le tenait disparaissant avec le texte. Sans script, le champ est vidé de même.

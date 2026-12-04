@@ -198,6 +198,9 @@
   <data name="AdvancedSearch.ValueMissing" xml:space="preserve">
     <value>Un critère de la recherche n&apos;a pas de valeur.</value>
   </data>
+  <data name="AdvancedSearch.CountSaysAtLeastOne" xml:space="preserve">
+    <value>Un nombre de fiches liées qui revient à « au moins une » se dit en ne donnant pas de nombre.</value>
+  </data>
   <data name="SavedSearch.NameRequired" xml:space="preserve">
     <value>Le nom de la recherche est obligatoire.</value>
   </data>

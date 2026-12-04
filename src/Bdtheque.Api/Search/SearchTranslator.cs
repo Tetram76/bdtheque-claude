@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using Bdtheque.Contracts.Search;
+using Bdtheque.Domain.Common;
 using Microsoft.EntityFrameworkCore.Query;
 
 namespace Bdtheque.Api.Search;
@@ -113,11 +114,6 @@ internal static class SearchTranslator
         return quantifier.Kind switch
         {
             SearchQuantifierKind.Any => Call(nameof(Enumerable.Any), related, target.ClrType, condition),
-            SearchQuantifierKind.None => Expression.Not(Call(nameof(Enumerable.Any), related, target.ClrType, condition)),
-            // All of them, and at least one: never without any related record (fonctionnel/recherche-avancee/liens-entre-entites.md).
-            SearchQuantifierKind.All => Expression.AndAlso(
-                Call(nameof(Enumerable.Any), related, target.ClrType, null),
-                condition is null ? Expression.Constant(true) : Call(nameof(Enumerable.All), related, target.ClrType, condition)),
             SearchQuantifierKind.Count => CompareCount(Call(nameof(Enumerable.Count), related, target.ClrType, condition), quantifier),
             _ => throw new ArgumentOutOfRangeException(nameof(link), quantifier.Kind, "Not a quantifier."),
         };
@@ -128,7 +124,27 @@ internal static class SearchTranslator
         var comparison = quantifier.Comparison is { } c && NumberField.NumberComparisons.Contains(c)
             ? c
             : throw new ArgumentException($"A number of related records is compared as a number, not by {quantifier.Comparison}.", nameof(quantifier));
-        return NumberField.CompareNumber(count, comparison, SearchValues.Of(comparison, quantifier.Values));
+        var values = SearchValues.Of(comparison, quantifier.Values);
+        if (SaysAtLeastOne(comparison, values))
+            throw new DomainRuleViolationException(
+                DomainRules.AdvancedSearchCountSaysAtLeastOne, $"A number {comparison} {string.Join(", ", values)} says at least one.");
+        return NumberField.CompareNumber(count, comparison, values);
+    }
+
+    // Whether a number compared so says « au moins un », any number but none, which the link without a number says
+    // (fonctionnel/recherche-avancee/liens-entre-entites.md): the very comparison the search translates, false on zero and true on
+    // every number of records there can be. A comparison of numbers changes only at its values: it is evaluated on 1, on each
+    // value and the numbers on either side of it, and past the greatest, the numbers between two of them being compared alike.
+    // Their count follows that of the values, never their size, which no field bounds.
+    private static bool SaysAtLeastOne(SearchComparison comparison, IReadOnlyList<string> values)
+    {
+        var number = Expression.Parameter(typeof(int), "number");
+        var holds = Expression.Lambda<Func<int, bool>>(SearchValues.Inlined(NumberField.CompareNumber(number, comparison, values)), number)
+            .Compile(preferInterpretation: true);
+        var turns = values.Select(SearchValues.ParseNumber).SelectMany(v => new[] { (long)v - 1, v, (long)v + 1 });
+        return !holds(0) && turns.Append(1)
+            .Where(n => n is >= 1 and <= int.MaxValue)
+            .All(n => holds((int)n));
     }
 
     // Any, All or Count of the related records: those of Queryable on a query (the related records reached

@@ -1,7 +1,7 @@
 # Modèle Métier
 
 * [Domaine](domaine.md) - Le domaine : une collection de bandes dessinées.
-* [Glossaire des entités](glossaire-des-entites.md) - Définition de chaque entité du domaine ; point d'entrée du modèle.
+* [Glossaire des entités](glossaire-des-entites.md) - Définition de chaque entité du domaine ; point d'entrée du modèle ; une entité n'affiche jamais ses informations.
 * [Relations et cardinalités](relations-et-cardinalites.md) - Relations et cardinalités de chaque entité, contraintes des intentions d'acquisition, du suivi de l'outil et des visites.
 * [Schéma des relations](schema-des-relations.md) - Diagramme des relations, collection utilisateur, contrainte des contributions.
 
