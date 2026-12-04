@@ -1,13 +1,13 @@
 ---
 type: Gouvernance
 title: 'Contrôle documentaire hebdomadaire'
-description: 'Contrôle hebdomadaire du coût de lecture du .speckit et d''AGENTS.md (taille de la lecture imposée et de chaque fichier, budgets, descriptions), rien de bloquant, ticket de suivi, traitement par restructuration de la forme, borné à une Pull Request par semaine ; à lire quand le traitement est dû ou pour modifier le contrôle.'
+description: 'Contrôle hebdomadaire du coût de lecture du .speckit et d''AGENTS.md (taille de la lecture imposée et de chaque fichier, budgets, descriptions), rien de bloquant, ticket de suivi, traitement jugé sur l''usage que mesurent les relevés de consommation, par restructuration de la forme, borné à une Pull Request par semaine ; à lire quand le traitement est dû ou pour modifier le contrôle.'
 applies_to:
   - '.github/workflows/documentation-audit.yml'
   - '.github/scripts/Measure-Speckit.ps1'
   - '.github/scripts/Update-DocumentationAudit.ps1'
   - '.github/scripts/GitHub.psm1'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T18:00:49Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T12:30:00Z }
 ---
 
 # Contrôle documentaire hebdomadaire
@@ -30,6 +30,8 @@ Chaque semaine, et à la demande, sur `main`, la taille en octets de chaque fich
 
 La mesure n'est pas au token près, mais elle doit rester suffisamment fiable (exigence de l'utilisateur) : la taille en octets en tient lieu, parce que les tokens la suivent d'assez près, ce qu'une mesure du rapport entre les deux a établi sur le bundle (§ Outillage). Les budgets sont des valeurs de départ, fixées sur le bundle mesuré : la lecture imposée le dépasse d'environ un quart (près de 193 000 octets) ; les concepts de plus de 20 000 octets réunissent plusieurs sujets, que leurs sections séparent (de quatre à six sections pour `outillage.md`, `themes.md`, `organisation-de-l-api.md`, `documentation-technique.md` et `chantiers-en-parallele.md`) ; un concept du socle compte en moyenne environ 4 200 octets, que son budget laisse doubler. Ils peuvent être adaptés selon ce qu'apprend le contrôle, toujours en conformité avec son objectif ([Qualité du code](qualite-du-code.md), harnais adaptables). Les mesures elles-mêmes (lecture imposée par partie, fichiers les plus coûteux) sont dans le résumé de l'exécution, et non dans le ticket, qui ne porte que les points à corriger.
 
+**Un budget est un seuil d'alerte, et non une mesure du gaspillage** (décision de l'utilisateur) : ce qui compte est ce que les sessions font de leur lecture, et non ce qui leur est imposé. Un fichier qui dépasse son budget mais sert aux sessions qui le lisent ne leur coûte rien d'inutile. Le dépassement désigne où regarder ; l'usage, que mesurent les relevés de consommation ([Relevé de consommation d'une session](releve-de-consommation.md)), dit s'il y a quelque chose à corriger.
+
 ## Rien ne bloque
 
 - Le contrôle n'est **pas un check requis**. Il n'échoue que pour notifier l'utilisateur qui a créé le workflow : une fois pour une entrée nouvelle, absente de la liste précédente. La première exécution pose la référence, sans rien de nouveau.
@@ -43,6 +45,11 @@ Le contrôle tient ses entrées dans le ticket de suivi du harnais documentation
 
 Au moment que fixe [Harnais à la reprise du travail](harnais-a-la-reprise-du-travail.md), chaque entrée est traitée comme un retour de revue ([Revue de code](../revue-tickets/revue-de-code.md)) : contre-vérification, cause de fond, puis correction, report tracé ou rejet justifié. Comme pour le contrôle qualité, une entrée est soit **à corriger**, soit **non pertinente** ([Contrôle qualité hebdomadaire](../depot/controle-qualite-hebdomadaire.md#traitement-des-entrées)).
 
+- **Usage mesuré d'abord** (décision de l'utilisateur) : avant de juger une entrée, le traitement réunit les relevés de consommation encore disponibles (`Get-ConsumptionReports.ps1`, [Traitement des relevés de consommation](traitement-des-releves-de-consommation.md#réunion-des-relevés)) et relève, pour chaque fichier de l'entrée, ce que les sessions en ont dit dans leurs sections « Utile » et « Inutile ».
+  - Un fichier que des sessions ont jugé inutile, la lecture imposée par le socle ou la carte (`[socle]`, `[carte]`), est corrigé en priorité là où il ne sert pas : sortie du socle, renvoi à la table des moments, carte restructurée.
+  - Un fichier dont tout le contenu sert aux sessions qui le lisent n'est pas réduit pour son seul dépassement : il n'est découpé que si un chantier peut alors n'en lire qu'une partie ; sinon, l'entrée est non pertinente, et rejetée avec cette raison.
+  - Un fichier dont aucun relevé ne parle est jugé sur sa taille, seul indice disponible, ce que dit la Pull Request du traitement.
+- **Lecture imposée (`startup`)** : elle se juge à la part que les sessions ont déclarée inutile, et non à son seul volume. Réduire ce qui sert ne ferait que reporter sa lecture sur la session, qui irait le chercher elle-même, pour un coût au moins égal.
 - **Correction de la forme** : la cause d'un coût est presque toujours la forme du bundle, que l'agent restructure sans validation préalable ([Maintenance du .speckit](maintenance-du-speckit.md)). C'est le cas d'un concept qui traite plusieurs sujets, découpé, d'une carte trop longue, restructurée selon les règles de la carte, d'un concept au socle qui ne vaut qu'à un moment du travail, désigné par la table des moments d'`AGENTS.md`, d'une description raccourcie à ce qui dit quand le concept s'applique, d'une redite remplacée par un renvoi. Rien de ce dont l'utilisateur est seul décisionnaire n'est modifié, ajouté ni retiré ([Qui décide du contenu](gouvernance-documentaire.md#qui-décide-du-contenu)) : un concept de `fonctionnel/`, `visuel/` ou `contraintes-techniques/` peut être découpé ou déplacé, mais son texte n'est réduit que sur la décision de l'utilisateur.
 - **Volume borné** : un traitement par exécution du contrôle au plus, en une seule Pull Request de l'agent, qui suit le cycle de toute Pull Request ; ce qu'il ne couvre pas reste au traitement suivant.
 - **Report** : seulement pour une entrée que la Pull Request du traitement ne peut vraiment pas corriger (décision de l'utilisateur, dépendance), par un ticket étiqueté `documentation-audit` dès sa création ([Issues](../revue-tickets/issues.md#tickets-de-suivi-des-harnais), tickets ouverts par un harnais).
