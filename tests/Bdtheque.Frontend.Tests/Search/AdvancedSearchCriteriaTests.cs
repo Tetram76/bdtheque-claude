@@ -158,13 +158,17 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal("Ajouter un genre", criteria.Find(".criteria-values .record-tags-add").GetAttribute("aria-label"));
     }
 
-    // After « tous » and « un nombre », the comparison is in the plural; « un nombre » is followed by how it is compared.
+    // After « tous » and « un nombre », the comparison is in the plural; « un nombre » is followed by how it is compared, its
+    // controls, too many for the column of the condition, marked to take a line each.
     [Fact]
     public async Task TheComparisonOfALink_AgreesWithItsQuantifier()
     {
         var criteria = Open(new SearchLink("genres", new SearchCriterion("record", IsOneOf, []), new SearchQuantifier(SearchQuantifierKind.Any)));
+        Assert.False(criteria.Find(".criteria-link-test").HasAttribute("data-counted"));
 
         await criteria.ChangeAsync(".criteria-quantifier", nameof(SearchQuantifierKind.Count));
+
+        Assert.True(criteria.Find(".criteria-link-test").HasAttribute("data-counted"));
 
         Assert.Equal(
             ["égal à", "différent de", "inférieur à", "inférieur ou égal à", "supérieur à", "supérieur ou égal à", "compris entre", "non compris entre"],

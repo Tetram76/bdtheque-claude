@@ -107,6 +107,12 @@
     min-inline-size: 0;
 }
 
+/* Counted, the records of a link have too many controls for the column: how many, how the number compares and the test each take
+   a line of their own, the numbers keeping their width. */
+.criteria-link-test[data-counted] > select {
+    flex-basis: 100%;
+}
+
 /* The head of the block of a linked record: the condition on its link, words of a sentence as the head of a group, then its cross. */
 .criteria-link-head {
     display: grid;
@@ -119,6 +125,7 @@
 }
 
 .criteria-count {
+    flex: none;
     inline-size: 5rem;
 }
 

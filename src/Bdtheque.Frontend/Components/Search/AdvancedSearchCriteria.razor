@@ -396,7 +396,7 @@ else if (_schema is not null)
         var name = Texts.Of(scope.Entity.Entity, link.Link);
         return @<div class="criteria-rule" data-quantified="@(link.Quantifier is not null)" @key="link.Key">
             @Data(link, group, scope, id, LinkValue(link.Link))
-            <span class="criteria-link-test">@Tested(link, scope, id, name)</span>
+            <span class="criteria-link-test" data-counted="@Counted(link)">@Tested(link, scope, id, name)</span>
             <div class="criteria-values">
                 @if (link.Test is LinkTest.IsOneOf or LinkTest.IsNoneOf)
                 {
@@ -489,6 +489,10 @@ else if (_schema is not null)
         @<RecordTags Id="@($"{id}-records")" Kind="KindOf(entity)" Items="@([.. records.Select(r => new RecordOption(r, LabelOf(r), null))])"
                      AddText="@L["AddValue.Text"]" AddLabel="@L[$"AddRecord.{entity}"]"
                      OnAdd="option => Designate(option, entity, records, add)" OnRemove="option => remove(option.Id)" />;
+
+    // A link whose records are counted: in the column of a condition, its controls, too many for one line, each take a line of
+    // their own.
+    private static bool Counted(CriteriaLink link) => link.Quantifier == SearchQuantifierKind.Count;
 
     private string LabelOf(Guid record) => _labels.GetValueOrDefault(record) ?? record.ToString();
 
