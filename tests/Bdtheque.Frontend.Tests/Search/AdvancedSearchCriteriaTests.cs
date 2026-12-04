@@ -53,7 +53,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
     {
         var options = Open().FindAll("#criteria-entity option").Select(Text);
 
-        Assert.Equal(["albums", "éditions", "genres"], options);
+        Assert.Equal(["séries", "albums", "éditions", "genres"], options);
     }
 
     [Fact]

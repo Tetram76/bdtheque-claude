@@ -34,16 +34,22 @@ internal static class SearchSchemas
         DatePrecision: SearchDatePrecision.Day);
 
     public static readonly SearchEntityDescription Albums = new(
-        EntityKind.Album, [Record, CreatedAt, Title, FirstPublication, Rating, Possession, EditionCount, SpecialIssue], [new("series", EntityKind.Series, false)]);
+        EntityKind.Album, [Record, CreatedAt, Title, FirstPublication, Rating, Possession, EditionCount, SpecialIssue],
+        [new("series", EntityKind.Series, false, IsOptional: true), new("editions", EntityKind.Edition, true), new("genres", EntityKind.Genre, true)]);
+
+    public static readonly SearchEntityDescription Series = new(
+        EntityKind.Series, [Record with { Record = EntityKind.Series }, new("title", SearchDataType.Text, false, [Contains, EqualTo], [])], []);
 
     public static readonly SearchFieldDescription PublicationYear = new(
         "publicationYear", SearchDataType.Date, true, [EqualTo, LessThan, Between, IsSet, IsNotSet], [], DatePrecision: SearchDatePrecision.Year);
 
     public static readonly SearchFieldDescription AcquisitionPrice = new("acquisitionPrice", SearchDataType.Amount, true, [IsSet, IsNotSet], []);
 
-    public static readonly SearchEntityDescription Editions = new(EntityKind.Edition, [PublicationYear, AcquisitionPrice], []);
+    public static readonly SearchEntityDescription Editions = new(
+        EntityKind.Edition, [Record with { Record = EntityKind.Edition }, PublicationYear, AcquisitionPrice], [new("album", EntityKind.Album, false)]);
 
-    public static readonly SearchEntityDescription Genres = new(EntityKind.Genre, [new("label", SearchDataType.Text, false, [Contains, EqualTo], [])], []);
+    public static readonly SearchEntityDescription Genres = new(
+        EntityKind.Genre, [Record with { Record = EntityKind.Genre }, new("label", SearchDataType.Text, false, [Contains, EqualTo], [])], []);
 
-    public static readonly SearchSchema Schema = new([Albums, Editions, Genres]);
+    public static readonly SearchSchema Schema = new([Albums, Series, Editions, Genres]);
 }

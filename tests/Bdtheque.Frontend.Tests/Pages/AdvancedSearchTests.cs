@@ -92,8 +92,8 @@ public sealed class AdvancedSearchTests : BunitContext, IDisposable
     [Fact]
     public void TheCriteriaSearched_AreThoseTheScreenPresents()
     {
-        // A link, which the screen does not build yet (#750), is left out of the search as of the criteria presented.
-        Open(new AdvancedSearchAddress(EntityKind.Album, new SearchGroup(SearchOperator.And, [new SearchLink("series"), new SearchCriterion("title", IsSet)])));
+        // A comparison between two data, which the screen does not build yet (#751), is left out of the search as of the criteria presented.
+        Open(new AdvancedSearchAddress(EntityKind.Album, new SearchGroup(SearchOperator.And, [new SearchDataComparison("title", SearchComparison.EqualTo, new SearchOperand("summary")), new SearchCriterion("title", IsSet)])));
 
         var criteria = Assert.Single(_api.Written).Body.GetProperty("criteria").Deserialize<SearchCondition>(JsonSerializerOptions.Web);
         Assert.Equal(new SearchGroup(SearchOperator.And, [new SearchCriterion("title", IsSet)]), criteria, ConditionComparer.Instance);

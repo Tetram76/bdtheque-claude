@@ -71,7 +71,7 @@ else if (_schema is not null)
     private SearchEntityDescription Description => Schema.Entities.Single(e => e.Entity == _entity);
 
     // The data of the entity, those every entity has after its own.
-    private IEnumerable<SearchFieldDescription> Fields => CriteriaFields.Of(Description).OrderBy(f => f.Key is "createdAt" or "modifiedAt");
+    private IEnumerable<SearchFieldDescription> Fields => CriteriaFields.Of(Description, designates: false);
 
     // The criteria of the address, as the screen builds them; before any search, a first condition to fill.
     protected override async Task OnParametersSetAsync()
@@ -90,7 +90,7 @@ else if (_schema is not null)
         }
 
         _entity = Entity;
-        _root = CriteriaGroup.From(Criteria, Description);
+        _root = CriteriaGroup.From(Criteria, Schema, _entity);
         if (Criteria is null)
             _root.Children.Add(CriteriaRule.On(Fields.First()));
     }
@@ -196,6 +196,8 @@ else if (_schema is not null)
     {
         CriteriaGroup nested => Group(nested, group, depth + 1),
         CriteriaRule rule => Rule(rule, group),
+        // The conditions on a linked record are not presented yet (#750, in progress).
+        CriteriaLink => @<text></text>,
         _ => throw new UnreachableException(),
     };
 

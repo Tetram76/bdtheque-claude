@@ -40,7 +40,7 @@ public sealed class CriteriaDraftTests
             new SearchCriterion("rating", IsOneOf, ["VeryGood", "Excellent"]),
         ]);
 
-        var group = CriteriaGroup.From(criteria, SearchSchemas.Albums);
+        var group = From(criteria);
 
         Assert.Equal(criteria, group.ToCondition(), ConditionComparer.Instance);
         var none = Assert.IsType<CriteriaGroup>(group.Children[1]);
@@ -54,16 +54,19 @@ public sealed class CriteriaDraftTests
         SearchCondition criteria = new SearchGroup(SearchOperator.Or,
         [
             new SearchCriterion("title", Contains, ["pirate"]),
-            // A link (#750), a comparison between two data (#751), the record itself, a data the schema does not describe, a
-            // comparison its type does not allow.
-            new SearchLink("series"),
+            // A comparison between two data (#751), a link the schema does not describe, a link to several records without its
+            // quantifier, one to a single record with one, the record itself within a linked record, which its link designates,
+            // a data the schema does not describe, a comparison its type does not allow.
             new SearchDataComparison("title", EqualTo, new SearchOperand("summary")),
-            new SearchCriterion("record", Is, [Guid.Empty.ToString()]),
+            new SearchLink("nowhere"),
+            new SearchLink("editions"),
+            new SearchLink("series", null, new SearchQuantifier(SearchQuantifierKind.Any)),
+            new SearchLink("editions", new SearchCriterion("record", Is, [Guid.Empty.ToString()]), new SearchQuantifier(SearchQuantifierKind.Any)),
             new SearchCriterion("nowhere", Contains, ["x"]),
             new SearchCriterion("editionCount", Contains, ["2"]),
         ]);
 
-        var condition = CriteriaGroup.From(criteria, SearchSchemas.Albums).ToCondition();
+        var condition = From(criteria).ToCondition();
 
         Assert.Equal(new SearchGroup(SearchOperator.Or, [new SearchCriterion("title", Contains, ["pirate"])]), condition, ConditionComparer.Instance);
     }
@@ -71,8 +74,8 @@ public sealed class CriteriaDraftTests
     [Fact]
     public void ASingleCriterion_IsAGroupOfAllAtTheRoot_AndNoCriteriaAnEmptyOne()
     {
-        var single = CriteriaGroup.From(new SearchCriterion("title", IsSet), SearchSchemas.Albums);
-        var none = CriteriaGroup.From(null, SearchSchemas.Albums);
+        var single = From(new SearchCriterion("title", IsSet));
+        var none = From(null);
 
         Assert.Equal((GroupMode.All, 1), (single.Mode, single.Children.Count));
         Assert.Equal((GroupMode.All, 0), (none.Mode, none.Children.Count));
@@ -81,7 +84,7 @@ public sealed class CriteriaDraftTests
     [Fact]
     public void TheNotOfASingleCondition_IsNoneOfIt()
     {
-        var group = CriteriaGroup.From(new SearchNot(new SearchCriterion("title", IsSet)), SearchSchemas.Albums);
+        var group = From(new SearchNot(new SearchCriterion("title", IsSet)));
 
         Assert.Equal(GroupMode.None, group.Mode);
         Assert.Equal(new SearchNot(new SearchGroup(SearchOperator.Or, [new SearchCriterion("title", IsSet)])), group.ToCondition(), ConditionComparer.Instance);
@@ -169,16 +172,130 @@ public sealed class CriteriaDraftTests
     [Fact]
     public void TheCriteriaOfADate_AreBuiltBackAtThePrecisionOfTheirValues()
     {
-        var group = CriteriaGroup.From(new SearchCriterion("firstPublicationDate", LessThan, ["2016-04"]), SearchSchemas.Albums);
+        var group = From(new SearchCriterion("firstPublicationDate", LessThan, ["2016-04"]));
 
         Assert.Equal(SearchDatePrecision.Month, Assert.IsType<CriteriaRule>(Assert.Single(group.Children)).Precision);
     }
 
+    // « Album (la fiche elle-même) », first, for the entity searched only: within a linked record, its link designates it
+    // (visuel/recherche-avancee/recherche-avancee.md); the data every entity has, last.
     [Fact]
-    public void TheRecordItself_IsNoDataOfTheCriteria()
+    public void TheRecordItself_IsTheFirstData_OfTheEntitySearchedOnly()
     {
-        Assert.DoesNotContain(CriteriaFields.Of(SearchSchemas.Albums), field => field.Type == SearchDataType.Record);
+        Assert.Equal(
+            ["record", "title", "firstPublicationDate", "rating", "possession", "editionCount", "specialIssue", "createdAt"],
+            CriteriaFields.Of(SearchSchemas.Albums, designates: true).Select(f => f.Key));
+        Assert.DoesNotContain(CriteriaFields.Of(SearchSchemas.Albums, designates: false), field => field.Type == SearchDataType.Record);
     }
+
+    // Designated by « est l'un de » or « n'est aucun de », written « est » or « n'est pas » for a single one.
+    [Theory]
+    [InlineData(IsOneOf, 2, IsOneOf)]
+    [InlineData(IsOneOf, 1, Is)]
+    [InlineData(IsNoneOf, 2, IsNoneOf)]
+    [InlineData(IsNoneOf, 1, IsNot)]
+    public void TheRecordItself_IsDesignated_AsOneOfOrNoneOfSomeRecords(SearchComparison comparison, int count, SearchComparison written)
+    {
+        string[] records = [.. Enumerable.Range(1, count).Select(n => new Guid(n, 0, 0, new byte[8]).ToString())];
+        var criteria = new SearchCriterion("record", written, records);
+
+        var rule = Assert.IsType<CriteriaRule>(Assert.Single(From(criteria).Children));
+
+        Assert.Equal(comparison, rule.Comparison);
+        Assert.Equal([IsOneOf, IsNoneOf], rule.Comparisons);
+        Assert.Equal(new SearchGroup(SearchOperator.And, [criteria]), From(criteria).ToCondition(), ConditionComparer.Instance);
+    }
+
+    // What a condition on a linked record tests: its records designated, for a record chosen by its name; whether it is set, for a
+    // link to a single record that may not be; and conditions on its data, in a block of « toutes », « au moins une » or « aucune ».
+    [Theory]
+    [InlineData("genres", new[] { LinkTest.IsOneOf, LinkTest.IsNoneOf, LinkTest.All, LinkTest.Any, LinkTest.None })]
+    [InlineData("series", new[] { LinkTest.IsOneOf, LinkTest.IsNoneOf, LinkTest.IsSet, LinkTest.IsNotSet, LinkTest.All, LinkTest.Any, LinkTest.None })]
+    [InlineData("editions", new[] { LinkTest.All, LinkTest.Any, LinkTest.None })]
+    public void ALink_ItsTests_ThoseItsTargetAndCardinalityAllow(string key, LinkTest[] tests) =>
+        Assert.Equal(tests, CriteriaLink.Tests(SearchSchemas.Albums.Links.Single(l => l.Key == key)));
+
+    [Fact]
+    public void ALinkToARecordAlwaysSet_IsNeverTestedForBeingSet() =>
+        Assert.DoesNotContain(LinkTest.IsSet, CriteriaLink.Tests(SearchSchemas.Editions.Links.Single()));
+
+    public static TheoryData<SearchCondition> Links => new()
+    {
+        new SearchLink("genres", new SearchCriterion("record", IsOneOf, [Guid.Empty.ToString(), Guid.AllBitsSet.ToString()]), new SearchQuantifier(SearchQuantifierKind.Any)),
+        new SearchLink("genres", new SearchCriterion("record", IsNot, [Guid.Empty.ToString()]), new SearchQuantifier(SearchQuantifierKind.All)),
+        new SearchLink("series", new SearchCriterion("record", Is, [Guid.Empty.ToString()])),
+        new SearchLink("series"),
+        new SearchNot(new SearchLink("series")),
+        new SearchLink("series", new SearchGroup(SearchOperator.Or, [new SearchCriterion("title", Contains, ["brume"])])),
+        new SearchLink(
+            "editions",
+            new SearchGroup(SearchOperator.And,
+                [new SearchCriterion("publicationYear", LessThan, ["2000"]), new SearchLink("album", new SearchGroup(SearchOperator.And, [new SearchCriterion("title", IsSet)]))]),
+            new SearchQuantifier(SearchQuantifierKind.Count, GreaterThanOrEqualTo, ["2"])),
+        new SearchLink(
+            "editions", new SearchNot(new SearchGroup(SearchOperator.Or, [new SearchCriterion("acquisitionPrice", IsSet)])),
+            new SearchQuantifier(SearchQuantifierKind.Count, Between, ["1", "3"])),
+        // A block without condition: whatever linked record.
+        new SearchLink("editions", null, new SearchQuantifier(SearchQuantifierKind.None)),
+    };
+
+    [Theory]
+    [MemberData(nameof(Links))]
+    public void TheConditionsOnALinkedRecord_AreBuiltBackAsTheScreenBuildsThem(SearchCondition link)
+    {
+        var criteria = new SearchGroup(SearchOperator.And, [link]);
+
+        Assert.Equal(criteria, From(criteria).ToCondition(), ConditionComparer.Instance);
+        Assert.IsType<CriteriaLink>(Assert.Single(From(criteria).Children));
+    }
+
+    [Fact]
+    public void ABlock_IsTheGroupOfItsTest_OnTheDataOfTheLinkedRecord()
+    {
+        var link = Assert.IsType<CriteriaLink>(Assert.Single(From(new SearchLink(
+            "editions", new SearchGroup(SearchOperator.Or, [new SearchCriterion("publicationYear", LessThan, ["2000"])]),
+            new SearchQuantifier(SearchQuantifierKind.All))).Children));
+
+        Assert.Equal((LinkTest.Any, GroupMode.Any, (SearchQuantifierKind?)SearchQuantifierKind.All), (link.Test, link.Block.Mode, link.Quantifier));
+        Assert.Equal("publicationYear", Assert.IsType<CriteriaRule>(Assert.Single(link.Block.Children)).Field.Key);
+    }
+
+    [Fact]
+    public void ANewConditionOnALink_DesignatesItsRecords_OrStartsItsBlockWithAConditionToFill()
+    {
+        var genres = CriteriaLink.On(Link("genres"), SearchSchemas.Schema);
+        var editions = CriteriaLink.On(Link("editions"), SearchSchemas.Schema);
+
+        Assert.Equal((LinkTest.IsOneOf, (SearchQuantifierKind?)SearchQuantifierKind.Any), (genres.Test, genres.Quantifier));
+        Assert.Equal(LinkTest.All, editions.Test);
+        Assert.Equal("publicationYear", Assert.IsType<CriteriaRule>(Assert.Single(editions.Block.Children)).Field.Key);
+
+        genres.ChangeTest(LinkTest.None);
+
+        Assert.Equal(GroupMode.None, genres.Block.Mode);
+        Assert.Equal("label", Assert.IsType<CriteriaRule>(Assert.Single(genres.Block.Children)).Field.Key);
+    }
+
+    // « un nombre » is compared as any number, « supérieur ou égal à » first, its values kept as far as the comparison takes them.
+    [Fact]
+    public void ANumberOfLinkedRecords_IsComparedAsANumber()
+    {
+        var editions = CriteriaLink.On(Link("editions"), SearchSchemas.Schema);
+        editions.ChangeQuantifier(SearchQuantifierKind.Count);
+        Assert.Equal(GreaterThanOrEqualTo, editions.CountComparison);
+
+        editions.ChangeCountComparison(Between);
+        editions.CountValues[0] = "2";
+        editions.CountValues[1] = "x";
+
+        Assert.Equal(
+            ConditionComparer.Json(new SearchLink("x", null, new SearchQuantifier(SearchQuantifierKind.Count, Between, ["2", ""]))),
+            ConditionComparer.Json(new SearchLink("x", null, Assert.IsType<SearchLink>(editions.ToCondition()).Quantifier)));
+    }
+
+    private static SearchLinkDescription Link(string key) => SearchSchemas.Albums.Links.Single(l => l.Key == key);
+
+    private static CriteriaGroup From(SearchCondition? criteria) => CriteriaGroup.From(criteria, SearchSchemas.Schema, SearchSchemas.Albums.Entity);
 
     private static CriteriaRule Rule(SearchFieldDescription field, SearchComparison comparison, params string[] values)
     {
