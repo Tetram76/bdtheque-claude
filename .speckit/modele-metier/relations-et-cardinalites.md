@@ -14,8 +14,8 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-18T14:00:00Z }
 | Album → Édition | 0..n | Un album peut n'avoir aucune édition (non encore publié). À titre d'information, et non de contrainte, sur l'usage de cette application et non sur la réalité éditoriale, où un album peut connaître de nombreuses éditions : la collection n'enregistre en pratique qu'une édition d'un album ; deux sont rares, trois un cas presque extrême. Un écran peut donc présenter toutes les éditions d'un album à la fois (ex. la fiche d'un album, [`visuel/fiche-album/`](../visuel/fiche-album/index.md)). |
 | Album → Série | 0..1 | Un album peut n'appartenir à aucune série (album standalone). L'attribut `Hors-série` est indépendant : un album peut être hors-série tout en appartenant à une série. |
 | Album → Contribution | 0..n | Un album peut avoir plusieurs contributions. Chaque contribution a un rôle et un artiste obligatoire. |
-| Album → Genre | 0..n | Genres propres à l'album. Si l'album appartient à une série, les genres affichés sont l'union des genres de l'album et de ceux de la série. |
-| Album → Univers | 0..n | Univers propres à l'album. Si l'album appartient à une série, les univers affichés sont l'union des univers de l'album et de ceux de la série. |
+| Album → Genre | 0..n | Genres propres à l'album. Si l'album appartient à une série, il est rattaché à l'union de ses genres et de ceux de la série ([Genres et univers d'un album](../fonctionnel/regles-metier/genres-et-univers-d-un-album.md)). |
+| Album → Univers | 0..n | Univers propres à l'album. Si l'album appartient à une série, il est rattaché à l'union de ses univers et de ceux de la série ([Genres et univers d'un album](../fonctionnel/regles-metier/genres-et-univers-d-un-album.md)). |
 
 ## Édition — relations
 

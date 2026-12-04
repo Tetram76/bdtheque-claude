@@ -7,7 +7,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T20:00:00Z }
 
 # Données interrogées
 
-- Toute donnée du modèle métier peut servir de critère, qu'elle soit **publique** (ex. titre, année de parution, genre), **de gestion** (ex. intention d'acquisition, date de création, date de dernière modification) ou **déduite** (ex. nombre d'éditions, clé de tri, initiale, appartenance à la collection, genres et univers affichés d'un album).
+- Toute donnée du modèle métier peut servir de critère, qu'elle soit **publique** (ex. titre, année de parution, genre), **de gestion** (ex. intention d'acquisition, date de création, date de dernière modification) ou **déduite** (ex. nombre d'éditions, clé de tri, initiale, appartenance à la collection, genres et univers auxquels un album est rattaché, avec ceux de sa série).
 - L'**appartenance à la collection** d'un album s'interroge par ses trois états nommés, Possédé, Intention et Catalogué, et celle d'une édition par ses deux états, Possédé et Intention ([États d'un album](../regles-metier/appartenance-a-la-collection.md#états-dun-album)).
 - Les données techniques, sans signification pour l'utilisateur, en sont exclues : données d'optimisation, s'il en existe, et référence du fichier d'un visuel d'édition ([Visuel d'édition](../../modele-metier/visuel-d-edition.md)).
 - La recherche ne propose pas, dans un premier temps, de **regroupement** défini par l'utilisateur (somme, moyenne, minimum, maximum) ; les données déduites que l'application calcule elle-même (ex. nombre d'éditions) restent interrogeables, de même que le **nombre d'entités liées** qui remplissent des critères (cf. [Liens entre entités](liens-entre-entites.md)).

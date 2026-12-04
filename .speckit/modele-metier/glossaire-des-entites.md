@@ -1,7 +1,7 @@
 ---
 type: Modèle métier
 title: 'Glossaire des entités'
-description: 'Définition de chaque entité du domaine ; point d''entrée du modèle.'
+description: 'Définition de chaque entité du domaine ; point d''entrée du modèle ; une entité n''affiche jamais ses informations.'
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-18T14:00:00Z }
 ---
 
@@ -31,5 +31,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-18T14:00:00Z }
 | **Utilisation d'une fonction** | Trace de l'affichage d'un écran ou du déclenchement d'une action de l'interface web, au sein d'une visite. |
 | **Compteur d'audience mensuel** | Indicateurs d'une fonction pour un mois, sans visite ni parcours, conservés au-delà de la suppression du détail des visites. |
 | **Journal des modifications** | Trace de chaque écriture sur une fiche : création, modification, suppression ou reprise d'une ancienne donnée. |
+
+**Une entité n'affiche rien** (exigence de l'utilisateur) : un album, une série ou toute autre entité **a** ses informations, ou **est rattaché** à d'autres fiches ; c'est un écran, sa fiche par exemple, qui les présente. Une information d'une entité n'est donc **jamais** dite « affichée » par elle (ex. jamais « les genres affichés d'un album »), sans exception : ni dans le `.speckit/`, ni dans un texte ou un libellé de l'application, ni dans une maquette, ni dans le nom d'une donnée, d'un lien ou d'un membre du code.
 
 ---
