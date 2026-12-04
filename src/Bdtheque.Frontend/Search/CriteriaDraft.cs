@@ -222,7 +222,7 @@ public static class DateValue
     {
         var (year, month, day) = Parts(value);
         var known = Written(year, SearchDatePrecision.Year).Length > 0;
-        string OrFirst(string part) => part.Length == 0 ? "01" : part;
+        static string OrFirst(string part) => part.Length == 0 ? "01" : part;
         return precision switch
         {
             SearchDatePrecision.Year => year,
