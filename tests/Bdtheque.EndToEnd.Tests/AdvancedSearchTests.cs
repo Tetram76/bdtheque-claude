@@ -1,0 +1,87 @@
+extern alias frontend;
+
+using System.Net.Http.Json;
+using System.Text.RegularExpressions;
+using Bdtheque.Contracts.Admin;
+using frontend::Bdtheque.Frontend.Navigation;
+
+namespace Bdtheque.EndToEnd.Tests;
+
+/// <summary>
+/// The advanced search of the consultation (fonctionnel/recherche-avancee/recherche-avancee.md, visuel/recherche-avancee/), on the
+/// application shared by the tests, each test naming its records with a marker of its own: its criteria built in the terms of
+/// the business, combined by « toutes » and « aucune », then the records that satisfy them, each leading where the consultation
+/// leads it; a value missing is said under the criteria.
+/// </summary>
+[Collection(ApplicationCollection.Name)]
+public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTest<ApplicationHost>(application)
+{
+    private readonly string _marker = Guid.NewGuid().ToString("N")[..8];
+
+    [Theory, InEachTheme]
+    public async Task TheMenu_LeadsToTheScreen_WhoseCriteriaAnswer(string theme)
+    {
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.Albums);
+
+        await page.GetByRole(AriaRole.Navigation, new() { Name = "Menu de la consultation" })
+            .GetByRole(AriaRole.Link, new() { Name = "Recherche avancée" }).ClickAsync();
+
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdvancedSearch));
+        await WaitUntilInteractiveAsync(page);
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Ajouter une condition", Exact = true }).ClickAsync();
+        await Assertions.Expect(Criteria(page).GetByLabel("Donnée", new() { Exact = true })).ToHaveCountAsync(2);
+    }
+
+    [Theory, InEachTheme]
+    public async Task TheRecordsThatSatisfyAllTheConditions_AndNoneOfANestedGroup_LeadWhereTheConsultationLeadsThem(string theme)
+    {
+        await PostGenreAsync($"Genre A {_marker}");
+        var kept = await PostGenreAsync($"Genre B {_marker}");
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.AdvancedSearch);
+        await WaitUntilInteractiveAsync(page);
+
+        await Criteria(page).GetByLabel("Rechercher des", new() { Exact = true }).SelectOptionAsync("Genre");
+        await Criteria(page).GetByLabel("Valeur de « Libellé »", new() { Exact = true }).FillAsync(_marker);
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Ajouter un groupe de conditions", Exact = true }).ClickAsync();
+        await Criteria(page).GetByLabel("Combinaison des conditions", new() { Exact = true }).Nth(1).SelectOptionAsync("None");
+        await Criteria(page).GetByLabel("Valeur de « Libellé »", new() { Exact = true }).Nth(1).FillAsync($"A {_marker}");
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true }).ClickAsync();
+
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex($"{Regex.Escape(AppPaths.AdvancedSearch)}\\?entity=genres&criteria="));
+        await Assertions.Expect(page.Locator(".advanced-search-count")).ToHaveTextAsync("1 genre");
+        // The criteria presented again, as searched.
+        await Assertions.Expect(Criteria(page).GetByLabel("Valeur de « Libellé »", new() { Exact = true }).Nth(1)).ToHaveValueAsync($"A {_marker}");
+        await page.Locator(".advanced-search-results").GetByRole(AriaRole.Link, new() { Name = $"Genre B {_marker}" }).ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AlbumsOfGenre(kept.Id)));
+    }
+
+    [Theory, InEachTheme]
+    public async Task AValueMissing_IsSaidUnderTheCriteria(string theme)
+    {
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.AdvancedSearch);
+        await WaitUntilInteractiveAsync(page);
+
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true }).ClickAsync();
+
+        await Assertions.Expect(page.Locator(".advanced-search-results")).ToContainTextAsync("Un critère de la recherche n'a pas de valeur.");
+        await Assertions.Expect(Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true })).ToBeVisibleAsync();
+    }
+
+    private static ILocator Criteria(IPage page) => page.Locator("form.criteria");
+
+    // Until its circuit renders it, the prerendered form of the criteria answers neither choices nor clicks.
+    private static async Task WaitUntilInteractiveAsync(IPage page) =>
+        // The handle of the value the wait returns, of no use.
+        await (await page.WaitForFunctionAsync("() => document.querySelector('form.criteria[data-interactive]') !== null")).DisposeAsync();
+
+    private async Task<GenreForm> PostGenreAsync(string label)
+    {
+        using var api = Application.CreateApiClient();
+        using var response = await api.PostAsJsonAsync("/admin/genres", new CreateGenreRequest(label));
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<GenreForm>())!;
+    }
+}
