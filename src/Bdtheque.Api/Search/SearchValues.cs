@@ -69,6 +69,20 @@ internal static partial class SearchValues
     public static Expression Parameter(object? value, Type type) =>
         Expression.Call(EfParameter.MakeGenericMethod(type), Expression.Constant(value, type));
 
+    /// <summary>
+    /// <paramref name="condition"/> with its values written in it rather than sent as parameters, which only the database
+    /// reads: the condition evaluated in memory (<see cref="EF.Parameter{T}(T)"/> throws there).
+    /// </summary>
+    public static Expression Inlined(Expression condition) => ParameterInliner.Instance.Visit(condition);
+
+    private sealed class ParameterInliner : ExpressionVisitor
+    {
+        public static readonly ParameterInliner Instance = new();
+
+        protected override Expression VisitMethodCall(MethodCallExpression node) =>
+            node.Method.IsGenericMethod && node.Method.GetGenericMethodDefinition() == EfParameter ? node.Arguments[0] : base.VisitMethodCall(node);
+    }
+
     [GeneratedRegex(@"^(?<year>\d{4})(-(?<month>\d{2})(-(?<day>\d{2}))?)?$", RegexOptions.CultureInvariant)]
     private static partial Regex DatePattern();
 }

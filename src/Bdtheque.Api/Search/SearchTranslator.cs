@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using Bdtheque.Contracts.Search;
+using Bdtheque.Domain.Common;
 using Microsoft.EntityFrameworkCore.Query;
 
 namespace Bdtheque.Api.Search;
@@ -128,7 +129,24 @@ internal static class SearchTranslator
         var comparison = quantifier.Comparison is { } c && NumberField.NumberComparisons.Contains(c)
             ? c
             : throw new ArgumentException($"A number of related records is compared as a number, not by {quantifier.Comparison}.", nameof(quantifier));
-        return NumberField.CompareNumber(count, comparison, SearchValues.Of(comparison, quantifier.Values));
+        var values = SearchValues.Of(comparison, quantifier.Values);
+        if (SaysAQuantifier(comparison, values))
+            throw new DomainRuleViolationException(
+                DomainRules.AdvancedSearchCountSaysAQuantifier, $"A number {comparison} {string.Join(", ", values)} says at least one or none.");
+        return NumberField.CompareNumber(count, comparison, values);
+    }
+
+    // Whether a number compared so says « au moins un » (any number but none) or « aucun » (none only), which those quantifiers
+    // say (fonctionnel/recherche-avancee/liens-entre-entites.md): the very comparison the search translates, evaluated on zero,
+    // then on each number up to past the greatest value, beyond which no comparison of numbers changes any more.
+    private static bool SaysAQuantifier(SearchComparison comparison, IReadOnlyList<string> values)
+    {
+        var number = Expression.Parameter(typeof(int), "number");
+        var holds = Expression.Lambda<Func<int, bool>>(SearchValues.Inlined(NumberField.CompareNumber(number, comparison, values)), number)
+            .Compile(preferInterpretation: true);
+        var greatest = Math.Max(values.Max(SearchValues.ParseNumber), 0);
+        var some = Enumerable.Range(1, greatest + 1).Select(holds).Distinct().ToList();
+        return some.Count == 1 && some[0] != holds(0);
     }
 
     // Any, All or Count of the related records: those of Queryable on a query (the related records reached

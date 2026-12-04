@@ -767,6 +767,40 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
         await ProblemAssert.IsBusinessProblemAsync(response, DomainRules.AdvancedSearchValueMissing);
     }
 
+    // fonctionnel/recherche-avancee/liens-entre-entites.md: « au moins une » and « aucune » say it, one way only.
+    [Theory]
+    [InlineData(GreaterThanOrEqualTo, new[] { "1" })]
+    [InlineData(GreaterThan, new[] { "0" })]
+    [InlineData(NotEqualTo, new[] { "0" })]
+    [InlineData(NotBetween, new[] { "0", "0" })]
+    [InlineData(EqualTo, new[] { "0" })]
+    [InlineData(LessThan, new[] { "1" })]
+    [InlineData(LessThanOrEqualTo, new[] { "0" })]
+    [InlineData(Between, new[] { "0", "0" })]
+    public async Task Count_SayingAtLeastOneOrNone_IsABusinessError(SearchComparison comparison, string[] values)
+    {
+        var response = await PostSearchAsync(
+            EntityKind.Album, new SearchLink("editions", null, new SearchQuantifier(SearchQuantifierKind.Count, comparison, values)));
+
+        await ProblemAssert.IsBusinessProblemAsync(response, DomainRules.AdvancedSearchCountSaysAQuantifier);
+    }
+
+    [Theory]
+    [InlineData(GreaterThanOrEqualTo, new[] { "2" })]
+    [InlineData(GreaterThan, new[] { "1" })]
+    [InlineData(EqualTo, new[] { "1" })]
+    [InlineData(LessThan, new[] { "2" })]
+    [InlineData(Between, new[] { "1", "3" })]
+    [InlineData(Between, new[] { "0", "1" })]
+    [InlineData(NotBetween, new[] { "1", "2" })]
+    public async Task Count_SayingMoreThanAQuantifier_IsSearched(SearchComparison comparison, string[] values)
+    {
+        var response = await PostSearchAsync(
+            EntityKind.Album, new SearchLink("editions", null, new SearchQuantifier(SearchQuantifierKind.Count, comparison, values)));
+
+        response.EnsureSuccessStatusCode();
+    }
+
     [Theory]
     [InlineData("""{"kind":"criterion","field":"unknown","comparison":"IsSet"}""")]
     [InlineData("""{"kind":"criterion","field":"title","comparison":"GreaterThan","values":["a"]}""")]

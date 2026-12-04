@@ -6,7 +6,7 @@ applies_to:
   - 'src/Bdtheque.Api/Search/**'
   - 'src/Bdtheque.Contracts/Search/**'
   - 'src/Bdtheque.Api/Endpoints/AdvancedSearchEndpoints.cs'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T16:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T22:00:00Z }
 ---
 
 # Recherche avancée : mise en œuvre
@@ -28,4 +28,4 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T16:30:00Z }
 - **Comparaison entre deux données** ([Comparaisons](../../fonctionnel/recherche-avancee/comparaisons.md)) : un nœud de plus, circonscrit au schéma et à la traduction. L'autre donnée, de même type, est portée par la fiche ou atteinte par des **liens vers une seule fiche** ; sous un lien multiple, c'est son quantificateur qui compte les fiches liées. Les dates s'y comparent à la précision que choisit le critère, une date moins précise couvrant toutes les périodes qu'elle contient. Le nœud ne porte aucune valeur : les variables ne le concernent pas, et il ne désigne aucune fiche.
 - **Exécution par `POST`**, les critères, un arbre, étant le corps de la requête ; les résultats sont les entrées des listes de la consultation de leur entité, dans leur ordre.
 - **Libellés des fiches désignées** (`POST /catalog/search/designations`) : les critères ne portent que les identifiants des fiches qu'ils désignent ; un client qui les présente demande leurs libellés, avec ce dont chacun se construit, comme le journal des modifications les présente. Seules les fiches qui se désignent par leur nom sont libellées ; une fiche qui n'existe plus n'est pas renvoyée.
-- **Erreurs** : une valeur laissée vide est une erreur métier, que l'utilisateur corrige ; des critères que le schéma ne décrit pas sont une erreur technique, le client les construisant d'après le schéma.
+- **Erreurs** : une valeur laissée vide est une erreur métier, que l'utilisateur corrige ; de même un nombre de fiches liées qui revient à « au moins un » ou à « aucun », reconnu en évaluant la comparaison même que traduit la recherche sur zéro, puis sur chaque nombre jusqu'au-delà de la plus grande valeur, au-delà de laquelle elle ne change plus ; des critères que le schéma ne décrit pas sont une erreur technique, le client les construisant d'après le schéma.
