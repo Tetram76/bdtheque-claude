@@ -36,7 +36,8 @@ public sealed record SearchFieldDescription(
 
 /// <summary>A link of the model from an entity to related records (fonctionnel/recherche-avancee/liens-entre-entites.md).</summary>
 /// <param name="IsMultiple">Whether it leads to several records, its condition then being quantified.</param>
-public sealed record SearchLinkDescription(string Key, EntityKind Target, bool IsMultiple);
+/// <param name="IsOptional">For a link to one record: whether a record may have none, which "is set" and "is not set" then ask.</param>
+public sealed record SearchLinkDescription(string Key, EntityKind Target, bool IsMultiple, bool IsOptional = false);
 
 /// <summary>Type of a data, which determines its comparisons and how its values are written.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<SearchDataType>))]

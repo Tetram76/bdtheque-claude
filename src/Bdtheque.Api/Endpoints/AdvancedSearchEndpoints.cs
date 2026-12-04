@@ -27,6 +27,7 @@ internal static class AdvancedSearchEndpoints
     {
         var search = catalog.MapGroup("/search");
         search.MapGet("/schema", () => AdvancedSearchSchema.Description);
+        search.MapPost("/designations", SearchDesignationLabels.OfAsync);
         foreach (var entity in Searches.Values)
             entity.Map(search);
     }

@@ -72,8 +72,10 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
             rating with { Comparisons = [.. rating.Comparisons], Members = [.. rating.Members!] },
             new RecordComparer());
         Assert.Contains(new SearchLinkDescription("editions", EntityKind.Edition, true), album.Links);
-        Assert.Contains(new SearchLinkDescription("series", EntityKind.Series, false), album.Links);
+        Assert.Contains(new SearchLinkDescription("series", EntityKind.Series, false, IsOptional: true), album.Links);
         var edition = schema.Entities.Single(e => e.Entity == EntityKind.Edition);
+        // An edition always has its album: whether it is set says nothing (fonctionnel/recherche-avancee/liens-entre-entites.md).
+        Assert.Contains(new SearchLinkDescription("album", EntityKind.Album, false, IsOptional: false), edition.Links);
         // Its states, named as wherever the possession of an album is presented (fonctionnel/regles-metier/appartenance-a-la-collection.md).
         var albumPossession = album.Fields.Single(f => f.Key == "possession");
         Assert.Equal(
@@ -510,13 +512,13 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
         var own = await CreateAlbumAsync($"Album {_marker}", universeIds: [child.Id]);
 
         var inParent = Text("record", Is, parent.Id.ToString());
-        AssertIds([own.Id], await AlbumIdsAsync(Universes("universes", inParent)));
-        AssertIds([own.Id, inSeries.Id], await AlbumIdsAsync(Universes("displayedUniverses", inParent)));
-        AssertIds([own.Id], await AlbumIdsAsync(Universes("universes", Text("name", StartsWith, "Parent"))));
+        AssertIds([own.Id], await AlbumIdsAsync(Universes("ownUniverses", inParent)));
+        AssertIds([own.Id, inSeries.Id], await AlbumIdsAsync(Universes("universes", inParent)));
+        AssertIds([own.Id], await AlbumIdsAsync(Universes("ownUniverses", Text("name", StartsWith, "Parent"))));
         AssertIds(
             [inSeries.Id],
-            await AlbumIdsAsync(new SearchLink("displayedGenres", Text("record", Is, genre.Id.ToString()), new SearchQuantifier(SearchQuantifierKind.Any))));
-        Assert.Empty(await AlbumIdsAsync(new SearchLink("genres", null, new SearchQuantifier(SearchQuantifierKind.Any))));
+            await AlbumIdsAsync(new SearchLink("genres", Text("record", Is, genre.Id.ToString()), new SearchQuantifier(SearchQuantifierKind.Any))));
+        Assert.Empty(await AlbumIdsAsync(new SearchLink("ownGenres", null, new SearchQuantifier(SearchQuantifierKind.Any))));
 
         var universes = await SearchAsync<UniverseListItem>(
             EntityKind.Universe,
@@ -532,6 +534,52 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
         Assert.Empty(await SearchAsync<GenreListItem>(EntityKind.Genre, And(Text("record", Is, genre.Id.ToString()), new SearchLink("albums", null, anyAlbum))));
         Assert.Single(await SearchAsync<GenreListItem>(
             EntityKind.Genre, And(Text("record", Is, genre.Id.ToString()), new SearchLink("series", new SearchLink("albums", null, anyAlbum), anyAlbum))));
+    }
+
+    /// <summary>
+    /// The records criteria designate, at every level, are labelled in their order, each once, for the screen to present them by
+    /// name (visuel/recherche-avancee/recherche-avancee.md); one that no longer exists, or that is never chosen by its name, is left out.
+    /// </summary>
+    [Fact]
+    public async Task Designations_LabelTheRecordsTheCriteriaDesignate()
+    {
+        var series = await CreateSeriesAsync($"Série {_marker}");
+        var album = await CreateAlbumAsync($"Album {_marker}", series.Id, volumeNumber: 2);
+        var author = await CreateAuthorAsync($"Auteur {_marker}");
+        var publisher = await CreatePublisherAsync($"Éditeur {_marker}");
+        var edition = await CreateEditionAsync(album.Id, publisher.Id);
+        var missing = Guid.NewGuid();
+        var any = new SearchQuantifier(SearchQuantifierKind.Any);
+
+        var criteria = And(
+            Text("record", IsOneOf, album.Id.ToString(), missing.ToString()),
+            new SearchLink("series", Text("record", Is, series.Id.ToString())),
+            new SearchLink("contributions", new SearchLink("author", Text("record", Is, author.Id.ToString())), any),
+            new SearchLink("editions", And(
+                Text("record", Is, edition.Id.ToString()),
+                new SearchLink("publisher", Text("record", IsNot, publisher.Id.ToString()))), any),
+            new SearchLink("series", Text("record", Is, series.Id.ToString())));
+
+        var response = await _client.PostAsJsonAsync("/catalog/search/designations", new SearchDesignationsRequest(EntityKind.Album, criteria));
+        response.EnsureSuccessStatusCode();
+
+        Assert.Equal(
+            [
+                new SearchDesignation(EntityKind.Album, album.Id, new AlbumLabel($"Album {_marker}", $"Série {_marker}", AlbumType.Regular, false, 2, null, null)),
+                new SearchDesignation(EntityKind.Series, series.Id, new NameLabel($"Série {_marker}")),
+                new SearchDesignation(EntityKind.Author, author.Id, new AuthorLabel(null, null, $"Auteur {_marker}")),
+                new SearchDesignation(EntityKind.Publisher, publisher.Id, new NameLabel($"Éditeur {_marker}")),
+            ],
+            (await response.Content.ReadFromJsonAsync<SearchDesignation[]>())!);
+    }
+
+    [Fact]
+    public async Task Designations_OfCriteriaTheSchemaDoesNotDescribe_AreATechnicalError()
+    {
+        var response = await _client.PostAsJsonAsync(
+            "/catalog/search/designations", new SearchDesignationsRequest(EntityKind.Album, new SearchLink("nowhere", null, null)));
+
+        await ProblemAssert.IsProblemAsync(response, HttpStatusCode.InternalServerError, ProblemTypes.Technical);
     }
 
     [Fact]

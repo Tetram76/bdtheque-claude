@@ -74,17 +74,18 @@ internal sealed class SearchEntityBuilder<T>(EntityKind kind) where T : EntityBa
     public SearchEntityBuilder<T> Amount(string key, Expression<Func<T, decimal?>> selector) => With(new AmountField(key, selector));
 
     /// <summary>A link to one record, through a navigation.</summary>
-    public SearchEntityBuilder<T> One<TTarget>(string key, EntityKind target, Expression<Func<T, TTarget?>> related) where TTarget : class =>
-        With(new SearchLinkDefinition(key, target, IsMultiple: false, _ => related));
+    /// <param name="isOptional">Whether a record may have none, which the model says (modele-metier/relations-et-cardinalites.md).</param>
+    public SearchEntityBuilder<T> One<TTarget>(string key, EntityKind target, Expression<Func<T, TTarget?>> related, bool isOptional) where TTarget : class =>
+        With(new SearchLinkDefinition(key, target, IsMultiple: false, _ => related, isOptional));
 
     /// <summary>A link to at most one record, without navigation to it.</summary>
     public SearchEntityBuilder<T> ZeroOrOne<TTarget>(string key, EntityKind target, Expression<Func<T, IEnumerable<TTarget>>> related) =>
-        With(new SearchLinkDefinition(key, target, IsMultiple: false, _ => related));
+        With(new SearchLinkDefinition(key, target, IsMultiple: false, _ => related, IsOptional: true));
 
     /// <summary>A link to at most one record, queried in the scope of the search (without navigation to it).</summary>
     public SearchEntityBuilder<T> QueriedZeroOrOne<TTarget>(
         string key, EntityKind target, Func<SearchScope, Expression<Func<T, IEnumerable<TTarget>>>> related) =>
-        With(new SearchLinkDefinition(key, target, IsMultiple: false, related));
+        With(new SearchLinkDefinition(key, target, IsMultiple: false, related, IsOptional: true));
 
     /// <summary>A link to several records, through a navigation.</summary>
     public SearchEntityBuilder<T> Many<TTarget>(string key, EntityKind target, Expression<Func<T, IEnumerable<TTarget>>> related) =>
@@ -96,7 +97,8 @@ internal sealed class SearchEntityBuilder<T>(EntityKind kind) where T : EntityBa
 
     /// <summary>A link to several records through associations with genres or universes (<see cref="SearchAttachments"/>).</summary>
     public SearchEntityBuilder<T> Attached(string key, EntityKind target, Func<SearchScope, LambdaExpression> related) =>
-        With(new SearchLinkDefinition(key, target, IsMultiple: true, related, FollowsUniverseHierarchy: target == EntityKind.Universe || kind == EntityKind.Universe));
+        With(new SearchLinkDefinition(
+            key, target, IsMultiple: true, related, FollowsUniverseHierarchy: target == EntityKind.Universe || kind == EntityKind.Universe));
 
     public SearchEntityDefinition Build() => new(kind, typeof(T), _fields, _links);
 

@@ -41,13 +41,15 @@ internal static class AdvancedSearchSchema
             // Its state among three, computed as wherever it is presented or filtered (fonctionnel/regles-metier/appartenance-a-la-collection.md).
             .Enumeration<AlbumCollectionState>("possession", CatalogExpressions.Expand((Album a) => (AlbumCollectionState?)a.CollectionState()), isOptional: false)
             .Number("editionCount", a => a.Editions.Count(), isOptional: false)
-            .One("series", EntityKind.Series, a => a.Series)
+            .One("series", EntityKind.Series, a => a.Series, isOptional: true)
             .Many("editions", EntityKind.Edition, a => a.Editions)
             .Many("contributions", EntityKind.Contribution, a => a.Contributions)
-            .Many("genres", EntityKind.Genre, a => a.Genres)
-            .Attached("displayedGenres", EntityKind.Genre, SearchAttachments.GenresOf<Album>(a => a.Genres, a => a.Series!.Genres))
-            .Attached("universes", EntityKind.Universe, SearchAttachments.UniversesOf<Album>(a => a.Universes))
-            .Attached("displayedUniverses", EntityKind.Universe, SearchAttachments.UniversesOf<Album>(a => a.Universes, a => a.Series!.Universes))
+            // Those it is attached to, its own and those of its series (fonctionnel/regles-metier/genres-et-univers-d-un-album.md),
+            // then its own only.
+            .Attached("genres", EntityKind.Genre, SearchAttachments.GenresOf<Album>(a => a.Genres, a => a.Series!.Genres))
+            .Many("ownGenres", EntityKind.Genre, a => a.Genres)
+            .Attached("universes", EntityKind.Universe, SearchAttachments.UniversesOf<Album>(a => a.Universes, a => a.Series!.Universes))
+            .Attached("ownUniverses", EntityKind.Universe, SearchAttachments.UniversesOf<Album>(a => a.Universes))
             // The intent on the album itself: those on its editions carry its identifier too, but target them
             // (modele-metier/relations-et-cardinalites.md#intention-dachat--relations), and are
             // reached through them.
@@ -75,8 +77,8 @@ internal static class AdvancedSearchSchema
             .Boolean("templateColor", s => s.TemplateIsColor, isOptional: true)
             .Queried<Album>("albums", EntityKind.Album, scope => s => scope.Context.Albums.Where(a => a.SeriesId == s.Id))
             .Many("contributions", EntityKind.Contribution, s => s.TemplateContributions)
-            .One("publisher", EntityKind.Publisher, s => s.TemplatePublisher)
-            .One("publisherCollection", EntityKind.PublisherCollection, s => s.TemplatePublisherCollection)
+            .One("publisher", EntityKind.Publisher, s => s.TemplatePublisher, isOptional: true)
+            .One("publisherCollection", EntityKind.PublisherCollection, s => s.TemplatePublisherCollection, isOptional: true)
             .Many("genres", EntityKind.Genre, s => s.Genres)
             .Attached("universes", EntityKind.Universe, SearchAttachments.UniversesOf<Series>(s => s.Universes))
             .Build(),
@@ -109,9 +111,9 @@ internal static class AdvancedSearchSchema
                 "possession",
                 CatalogExpressions.Expand((Edition e) => (EditionCollectionState?)(e.IsOwned() ? EditionCollectionState.InCollection : EditionCollectionState.PurchaseIntent)),
                 isOptional: false)
-            .One("album", EntityKind.Album, e => e.Album)
-            .One("publisher", EntityKind.Publisher, e => e.Publisher)
-            .One("publisherCollection", EntityKind.PublisherCollection, e => e.PublisherCollection)
+            .One("album", EntityKind.Album, e => e.Album, isOptional: false)
+            .One("publisher", EntityKind.Publisher, e => e.Publisher, isOptional: false)
+            .One("publisherCollection", EntityKind.PublisherCollection, e => e.PublisherCollection, isOptional: true)
             .Many("visuals", EntityKind.EditionVisual, e => e.Visuals)
             // The intents of an album carry its identifier, those on its editions included.
             .ZeroOrOne("purchaseIntent", EntityKind.PurchaseIntent, e => e.Album.PurchaseIntents.Where(p => p.EditionId == e.Id))
@@ -138,15 +140,15 @@ internal static class AdvancedSearchSchema
 
         new SearchEntityBuilder<PublisherCollection>(EntityKind.PublisherCollection)
             .Text("name", c => c.Name, isOptional: false)
-            .One("publisher", EntityKind.Publisher, c => c.Publisher)
+            .One("publisher", EntityKind.Publisher, c => c.Publisher, isOptional: false)
             .Queried<Edition>("editions", EntityKind.Edition, scope => c => scope.Context.Editions.Where(e => e.PublisherCollectionId == c.Id))
             .Queried<Series>("series", EntityKind.Series, scope => c => scope.Context.Series.Where(s => s.TemplatePublisherCollectionId == c.Id))
             .Build(),
 
         new SearchEntityBuilder<Genre>(EntityKind.Genre)
             .Text("label", g => g.Label, isOptional: false)
-            // The reverse of the association of an album, as its link `genres`: an album showing the genre of its
-            // series is reached through the series (`series`, then `albums`), a path of its own.
+            // The reverse of the own association of an album (its link `ownGenres`): an album attached to the genre
+            // through its series is reached through the series (`series`, then `albums`), a path of its own.
             .Attached("albums", EntityKind.Album, SearchAttachments.RecordsOfGenre<Album>(a => a.Genres))
             .Attached("series", EntityKind.Series, SearchAttachments.RecordsOfGenre<Series>(s => s.Genres))
             .Build(),
@@ -154,10 +156,10 @@ internal static class AdvancedSearchSchema
         new SearchEntityBuilder<Universe>(EntityKind.Universe)
             .Text("name", u => u.Name, isOptional: false)
             .Text("description", u => u.Description)
-            .One("parent", EntityKind.Universe, u => u.Parent)
+            .One("parent", EntityKind.Universe, u => u.Parent, isOptional: true)
             .Many("children", EntityKind.Universe, u => u.Children)
             // Attached to the universe or one of its descendants (fonctionnel/regles-metier/hierarchie-des-univers.md): the reverse
-            // of the link `universes` of an album, those of its series being reached through the series.
+            // of the link `ownUniverses` of an album, those of its series being reached through the series.
             .Attached("albums", EntityKind.Album, SearchAttachments.RecordsOfUniverse<Album>(a => a.Universes))
             .Attached("series", EntityKind.Series, SearchAttachments.RecordsOfUniverse<Series>(s => s.Universes))
             .Build(),
@@ -166,21 +168,21 @@ internal static class AdvancedSearchSchema
             .Enumeration<D.VisualType, C.VisualType>("type", v => v.Type, isOptional: false)
             .Number("displayOrder", v => v.DisplayOrder, isOptional: false)
             // Not the reference of its media, a technical datum (fonctionnel/recherche-avancee/donnees-interrogees.md).
-            .One("edition", EntityKind.Edition, v => v.Edition)
+            .One("edition", EntityKind.Edition, v => v.Edition, isOptional: false)
             .Build(),
 
         new SearchEntityBuilder<PurchaseIntent>(EntityKind.PurchaseIntent)
             .Boolean("targetsEdition", p => p.EditionId != null)
             // The album targeted, only by an intent on the album itself: that of an edition is reached through it.
             .QueriedZeroOrOne<Album>("album", EntityKind.Album, scope => p => scope.Context.Albums.Where(a => a.Id == p.AlbumId && p.EditionId == null))
-            .One("edition", EntityKind.Edition, p => p.Edition)
+            .One("edition", EntityKind.Edition, p => p.Edition, isOptional: true)
             .Build(),
 
         new SearchEntityBuilder<Contribution>(EntityKind.Contribution)
             .Enumeration<D.ContributionRole, C.ContributionRole>("role", c => c.Role, isOptional: false)
-            .One("author", EntityKind.Author, c => c.Author)
-            .One("album", EntityKind.Album, c => c.Album)
-            .One("series", EntityKind.Series, c => c.Series)
+            .One("author", EntityKind.Author, c => c.Author, isOptional: false)
+            .One("album", EntityKind.Album, c => c.Album, isOptional: true)
+            .One("series", EntityKind.Series, c => c.Series, isOptional: true)
             .Build(),
     }.ToDictionary(e => e.Kind);
 
