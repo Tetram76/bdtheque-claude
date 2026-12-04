@@ -14,7 +14,7 @@ namespace Bdtheque.EndToEnd.Tests;
 /// leads it; a value missing is said under the criteria.
 /// </summary>
 [Collection(ApplicationCollection.Name)]
-public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTest<ApplicationHost>(application)
+public sealed partial class AdvancedSearchTests(ApplicationHost application) : BrowserTest<ApplicationHost>(application)
 {
     private readonly string _marker = Guid.NewGuid().ToString("N")[..8];
 
@@ -92,7 +92,7 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
         // The block chosen on the screen is framed as a nested group, as the block presented again from the address: the line of
         // its link is never reused for it, without the class and the styles of a group.
         var block = Criteria(page).Locator(".criteria-path").Locator("xpath=..");
-        await Assertions.Expect(block).ToHaveClassAsync(new Regex(@"\bcriteria-group\b"));
+        await Assertions.Expect(block).ToHaveClassAsync(GroupClass());
         await Assertions.Expect(block).Not.ToHaveCSSAsync("border-inline-start-style", "none");
         await Criteria(page).GetByLabel("Valeur de « Nom »", new() { Exact = true }).Nth(1).FillAsync($"Parent {_marker}");
         await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true }).ClickAsync();
@@ -126,6 +126,10 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
         await Assertions.Expect(Criteria(page).GetByRole(AriaRole.Status)).ToHaveCountAsync(0);
     }
     private static ILocator Criteria(IPage page) => page.Locator("form.criteria");
+
+    // The class of a group of conditions, among the classes of an element.
+    [GeneratedRegex(@"\bcriteria-group\b")]
+    private static partial Regex GroupClass();
 
     // Until its circuit renders it, the prerendered form of the criteria answers neither choices nor clicks.
     private static async Task WaitUntilInteractiveAsync(IPage page) =>
