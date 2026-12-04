@@ -120,7 +120,7 @@ public static class AudienceFunctions
     /// </summary>
     public static readonly AudienceFunction AdvancedSearch = new("advanced-search", AudienceFunctionKind.Screen);
 
-    /// <summary>A search launched, with the entity searched and its criteria.</summary>
+    /// <summary>A search launched, with the entity searched, never its criteria, which may hold what the user typed.</summary>
     public static readonly AudienceFunction AdvancedSearchQuery = new("advanced-search.query", AudienceFunctionKind.Action);
 
     /// <summary>Another page of the results of a search, its criteria kept.</summary>
