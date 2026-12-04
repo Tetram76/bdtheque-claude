@@ -10954,6 +10954,60 @@
         }
       }
     },
+    "/catalog/search/designations": {
+      "post": {
+        "tags": [
+          "SearchDesignationLabels"
+        ],
+        "summary": "The records request designates, in their order, each once; a record that no longer exists is left out,\nas the search finds nothing it would designate.",
+        "description": "Only the records the screen designates are labelled, those chosen by their name: an edition, a visual, a purchase intent\nor a contribution never is.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchDesignationsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SearchDesignation"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/catalog/search/albums": {
       "post": {
         "tags": [
@@ -20814,6 +20868,43 @@
           null
         ]
       },
+      "SearchDesignation": {
+        "required": [
+          "kind",
+          "id",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/EntityKind"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "$ref": "#/components/schemas/RecordLabel"
+          }
+        },
+        "description": "A record criteria designate by its identifier (e.g. « Série est l'une de … »), with what its label is built from, for a client\nto present it by name: the criteria themselves carry only identifiers."
+      },
+      "SearchDesignationsRequest": {
+        "required": [
+          "entity",
+          "criteria"
+        ],
+        "type": "object",
+        "properties": {
+          "entity": {
+            "$ref": "#/components/schemas/EntityKind"
+          },
+          "criteria": {
+            "$ref": "#/components/schemas/SearchCondition"
+          }
+        },
+        "description": "The criteria of an advanced search of Entity, whose designated records a client names."
+      },
       "SearchEntityDescription": {
         "required": [
           "entity",
@@ -20932,6 +21023,11 @@
           "isMultiple": {
             "type": "boolean",
             "description": "Whether it leads to several records, its condition then being quantified."
+          },
+          "isOptional": {
+            "type": "boolean",
+            "description": "For a link to one record: whether a record may have none, which \"is set\" and \"is not set\" then ask.",
+            "default": false
           }
         },
         "description": "A link of the model from an entity to related records (fonctionnel/recherche-avancee/liens-entre-entites.md)."
@@ -23004,6 +23100,9 @@
     },
     {
       "name": "DashboardEndpoints"
+    },
+    {
+      "name": "SearchDesignationLabels"
     },
     {
       "name": "EntitySearch`2"
