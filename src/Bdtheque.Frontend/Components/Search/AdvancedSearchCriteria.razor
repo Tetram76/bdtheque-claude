@@ -168,9 +168,7 @@ else if (_schema is not null)
                 <span>@L[group.Mode == GroupMode.All ? "Group.Rest.All" : "Group.Rest.Other"]</span>
                 @if (parent is not null)
                 {
-                    <button type="button" class="criteria-remove-group" @onclick="() => Remove(parent, group)">
-                        <Icon Name="IconName.Close" /><span>@L["RemoveGroup"]</span>
-                    </button>
+                    <button type="button" class="criteria-link criteria-remove-group" @onclick="() => Remove(parent, group)">@L["RemoveGroup"]</button>
                 }
             </div>
             @for (var index = 0; index <= group.Children.Count; index++)
@@ -208,7 +206,7 @@ else if (_schema is not null)
             : L["Removed.Condition"].Value;
         return @<div class="criteria-removed" role="status" @key="@($"removed-{removed.Node.Key}")">
             <span>@text</span>
-            <button type="button" class="criteria-restore" @ref="_restore" @onclick="Restore">@L["Restore"]</button>
+            <button type="button" class="criteria-link criteria-restore" @ref="_restore" @onclick="Restore">@L["Restore"]</button>
         </div>;
     }
 

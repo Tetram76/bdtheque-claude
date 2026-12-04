@@ -52,10 +52,22 @@
     background: var(--color-nest);
 }
 
-/* Its removal right after its sentence, a button that says what it does, apart from the crosses of the conditions. */
-.criteria-remove-group {
-    margin-inline-start: var(--space-s);
+/* The removal of a group and the restoring of a removal are links, which do not read as one more control of the criteria. */
+.criteria-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent-text);
+    font: inherit;
+    font-style: normal;
     font-weight: var(--font-weight-strong);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* The removal of a group at the end of its head, apart from the crosses of the conditions. */
+.criteria-remove-group {
+    margin-inline-start: auto;
 }
 
 /* The line a removal leaves in its place, which restores it. */
@@ -67,18 +79,6 @@
     min-block-size: var(--control-height);
     color: var(--color-text-muted);
     font-style: italic;
-}
-
-.criteria-restore {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--color-accent-text);
-    font: inherit;
-    font-style: normal;
-    font-weight: var(--font-weight-strong);
-    text-decoration: underline;
-    cursor: pointer;
 }
 
 .criteria-rule {
@@ -133,7 +133,6 @@
 }
 
 .criteria-remove,
-.criteria-remove-group,
 .criteria-add {
     display: inline-flex;
     align-items: center;
@@ -148,7 +147,6 @@
 }
 
 .criteria-remove ::deep .icon,
-.criteria-remove-group ::deep .icon,
 .criteria-add ::deep .icon {
     flex: none;
     inline-size: 1em;
@@ -161,7 +159,6 @@
     border-radius: var(--radius-control);
 }
 
-.criteria-remove-group,
 .criteria-add {
     padding-inline: var(--space-m);
     border-radius: var(--radius-pill);
