@@ -176,11 +176,14 @@ public sealed class CriteriaRule : CriteriaNode
     /// The criterion, each value written as the contract writes it: a value that is not one of its type (a number with decimals,
     /// a date not whole) is sent empty, which the search reports as a value missing, a business error the user corrects.
     /// </summary>
-    public override SearchCondition ToCondition() =>
-        Field.Type == SearchDataType.Record
-            ? CriteriaRecords.Criterion(Comparison, Values)
-            : new SearchCriterion(
-                Field.Key, Comparison, Values.Count == 0 ? null : [.. Values.Select(Written)], Field.Type == SearchDataType.Text && MatchCaseAndAccents);
+    public override SearchCondition ToCondition()
+    {
+        if (Field.Type == SearchDataType.Record)
+            return CriteriaRecords.Criterion(Comparison, Values);
+
+        IReadOnlyList<string>? values = Values.Count == 0 ? null : [.. Values.Select(Written)];
+        return new SearchCriterion(Field.Key, Comparison, values, Field.Type == SearchDataType.Text && MatchCaseAndAccents);
+    }
 
     private string Written(string value) => Field.Type switch
     {
