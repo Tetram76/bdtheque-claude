@@ -46,15 +46,16 @@ sequenceDiagram
 La requête traverse d'abord la chaîne des *middlewares*, les traitements qu'ASP.NET Core applique à chaque requête dans l'ordre où [`Program.cs` du frontend](../../../src/Bdtheque.Frontend/Program.cs) les déclare :
 
 1. L'adresse publique du reverse proxy remplace celle de la connexion, avant tout autre traitement, pour que tout ce qui suit voie l'adresse que voit le navigateur.
-2. Hors développement, une page d'erreur prend en charge les exceptions non gérées.
-3. La culture d'affichage est fixée par `UseRequestLocalization`.
-4. Une réponse « introuvable » est réexécutée vers la page `/not-found`.
-5. L'authentification et l'autorisation identifient l'administrateur et protègent les pages qui lui sont réservées.
-6. La protection contre la falsification des requêtes (*antiforgery*) vérifie les formulaires envoyés en `POST`.
-7. Les couleurs du jour sont lues avant le rendu par [`PageDayColors`](../../../src/Bdtheque.Frontend/Theming/PageDayColors.cs).
-8. Viennent ensuite la sonde `/health`, les fichiers statiques, le relais des médias des visuels, et enfin le rendu des composants Razor.
+2. Les en-têtes de sécurité sont préparés par [`SecurityHeaders`](../../../src/Bdtheque.Frontend/Security/SecurityHeaders.cs), qui tire le nonce de la requête et pose, au moment où la réponse part, quelle qu'elle soit, la politique de sécurité du contenu et l'en-tête `X-Content-Type-Options: nosniff`. La politique n'autorise que ce que sert l'application, et un script ou un style écrit dans la page seulement s'il porte le nonce de la requête, que donne `SecurityHeaders.NonceOf`. La politique que le rendu interactif de Blazor pose par défaut est désactivée, pour qu'une réponse n'en porte qu'une.
+3. Hors développement, une page d'erreur prend en charge les exceptions non gérées.
+4. La culture d'affichage est fixée par `UseRequestLocalization`.
+5. Une réponse « introuvable » est réexécutée vers la page `/not-found`.
+6. L'authentification et l'autorisation identifient l'administrateur et protègent les pages qui lui sont réservées.
+7. La protection contre la falsification des requêtes (*antiforgery*) vérifie les formulaires envoyés en `POST`.
+8. Les couleurs du jour sont lues avant le rendu par [`PageDayColors`](../../../src/Bdtheque.Frontend/Theming/PageDayColors.cs).
+9. Viennent ensuite la sonde `/health`, les fichiers statiques, le relais des médias des visuels, et enfin le rendu des composants Razor.
 
-La racine de toute page est [`App.razor`](../../../src/Bdtheque.Frontend/Components/App.razor). Lors de la première requête d'un navigateur, elle rend l'écran d'accueil au lieu de la page demandée ; ce cas est décrit avec la visite dans [Frontend : visite, thème, culture et mesure d'audience](frontend-visite-theme-et-culture.md). Sinon, elle rend le document. Sur l'élément `<html>`, elle pose le fuseau horaire transmis par le navigateur (`data-time-zone`), le thème de la visite (`data-theme`), l'opposition à la mesure d'audience (`data-audience`), les couleurs du jour (dans l'attribut `style`) et, quand le thème dépend de la date, l'attribut `data-local`. Elle charge la feuille de style commune de l'application, celle des contrats du thème de base, celle du thème de la visite, qu'a toujours un thème proposé, et les styles isolés des composants, puis les scripts communs, ceux de tous les thèmes proposés, et enfin `blazor.web.js`, le script de Blazor.
+La racine de toute page est [`App.razor`](../../../src/Bdtheque.Frontend/Components/App.razor). Lors de la première requête d'un navigateur, elle rend l'écran d'accueil au lieu de la page demandée ; ce cas est décrit avec la visite dans [Frontend : visite, thème, culture et mesure d'audience](frontend-visite-theme-et-culture.md). Sinon, elle rend le document. Sur l'élément `<html>`, elle pose le fuseau horaire transmis par le navigateur (`data-time-zone`), le thème de la visite (`data-theme`), l'opposition à la mesure d'audience (`data-audience`), les couleurs du jour (dans l'attribut `style`) et, quand le thème dépend de la date, l'attribut `data-local`. Elle charge la feuille de style commune de l'application, celle des contrats du thème de base, celle du thème de la visite, qu'a toujours un thème proposé, et les styles isolés des composants, la carte des modules de Blazor, seul script écrit dans la page, qui porte le nonce de la requête, puis les scripts communs, ceux de tous les thèmes proposés, et enfin `blazor.web.js`, le script de Blazor.
 
 [`Routes.razor`](../../../src/Bdtheque.Frontend/Components/Routes.razor) choisit le composant de la page d'après l'adresse. Les pages du dossier `Components/Pages/Admin/` sont toutes réservées à l'administrateur. Les chemins des pages ne sont jamais écrits en dur : ils viennent tous d'[`AppPaths`](../../../src/Bdtheque.Frontend/Navigation/AppPaths.cs).
 
