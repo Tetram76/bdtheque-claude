@@ -8,14 +8,15 @@
     position-area: block-end span-inline-end;
     position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
     inset: auto;
+    /* The margin of the page on the side it extends to: shifted back into the screen when it lacks room, it keeps it there. */
     margin-block: var(--space-xs);
+    margin-inline: 0 var(--page-gutter);
     inline-size: max-content;
     min-inline-size: anchor-size(inline);
     max-inline-size: min(32rem, calc(100vw - 2 * var(--page-gutter)));
     z-index: 20;
     max-block-size: 18rem;
     overflow-y: auto;
-    margin-inline: 0;
     padding: var(--space-xs);
     list-style: none;
     border: var(--border-floating);
