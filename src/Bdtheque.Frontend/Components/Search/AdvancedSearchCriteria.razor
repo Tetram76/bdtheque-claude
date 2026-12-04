@@ -131,10 +131,10 @@ else if (_schema is not null)
 
     // Every event of the criteria but a removal or a restoring changes them otherwise (a choice, a value typed, a condition added):
     // the last removal is no longer restored. Here, rather than in each handler, so that none forgets it.
-    async Task IHandleEvent.HandleEventAsync(EventCallbackWorkItem callback, object? arg)
+    async Task IHandleEvent.HandleEventAsync(EventCallbackWorkItem item, object? arg)
     {
         var removed = _removed;
-        await callback.InvokeAsync(arg);
+        await item.InvokeAsync(arg);
         if (ReferenceEquals(_removed, removed))
             _removed = null;
         StateHasChanged();
