@@ -43,7 +43,7 @@ public sealed class CriteriaTexts(IStringLocalizer<CriteriaTexts> texts, ValueLa
     /// <summary>A member of an enumeration, or a boolean, as the consultation names it; its name if it has no label.</summary>
     public string Member(SearchFieldDescription field, string member) => field switch
     {
-        { Type: SearchDataType.Boolean } => values.Of(member == bool.TrueString.ToLowerInvariant()),
+        { Type: SearchDataType.Boolean } => values.Of(string.Equals(member, bool.TrueString, StringComparison.OrdinalIgnoreCase)),
         // The states of possession, named as their tags (Lists/CollectionStateTag).
         { Enumeration: nameof(Contracts.Admin.AlbumCollectionState) or nameof(EditionCollectionState) } => states[member],
         _ => values.Of(field.Enumeration!, member),
