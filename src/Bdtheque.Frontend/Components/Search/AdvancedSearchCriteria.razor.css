@@ -51,7 +51,7 @@
 
 .criteria-rule {
     display: grid;
-    grid-template-columns: minmax(0, 16rem) minmax(0, 13rem) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 16rem) minmax(0, 15rem) minmax(0, 1fr) auto;
     gap: var(--space-s);
     align-items: center;
 }
@@ -75,6 +75,11 @@
 
 .criteria-year {
     inline-size: 5.5rem;
+}
+
+/* A day, the width of its date and of the button of its calendar, not that of the line the theme gives a field. */
+.criteria-day {
+    inline-size: 10.5rem;
 }
 
 .criteria-month {
