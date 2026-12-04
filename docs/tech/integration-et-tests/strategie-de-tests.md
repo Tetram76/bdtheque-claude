@@ -100,6 +100,10 @@ En production, l'application tire au hasard le thème de chaque visite. Un test 
 - La transmission du thème à l'application. Chaque contexte du navigateur est ouvert par `BrowserTest.NewContextAsync(theme)`, qui ajoute à chaque requête l'en-tête `X-Test-Theme`. [`RequestThemeSelector`](../../../tests/Bdtheque.EndToEnd.Tests/RequestThemeSelector.cs), que seul l'hôte des tests enregistre, lit cet en-tête et en tire le thème de la page. Ce mécanisme n'existe donc pas dans l'application de production.
 - Le contrôle. [`TestThemesTests`](../../../tests/Bdtheque.EndToEnd.Tests/TestThemesTests.cs) échoue pour une théorie qui prend un paramètre `theme` sans porter l'un des deux attributs, et pour une matrice du CI qui ne serait pas celle des thèmes proposés.
 
+## Politique de sécurité du contenu
+
+Chaque page qu'un test de bout en bout pilote reçoit la politique de sécurité du contenu de l'application, comme en production. Un script, un style ou une connexion que la politique refuse, le navigateur l'écarte sans rien casser de visible, et le signale seulement dans sa console. [`BrowserTest`](../../../tests/Bdtheque.EndToEnd.Tests/BrowserTest.cs) relève ces signalements dans tous les contextes qu'il ouvre, et fait échouer le test qui en a reçu un, quoi qu'il vérifie. Un test qui doit modifier la présentation d'une page le fait donc par le style des éléments, depuis un script de Playwright, et non en ajoutant à la page un élément `<style>` sans le nonce de la requête.
+
 ## Les API interdites par le compilateur
 
 Certaines méthodes des outils de test fonctionnent mais conduisent à des tests instables ou laissent le thème au hasard. Plutôt que de compter sur la vigilance de chacun, trois projets référencent l'analyseur des API interdites (`Microsoft.CodeAnalysis.BannedApiAnalyzers`) : chaque projet tient une liste de symboles interdits, avec la raison de chaque interdiction, et un appel à l'un d'eux ne compile pas.

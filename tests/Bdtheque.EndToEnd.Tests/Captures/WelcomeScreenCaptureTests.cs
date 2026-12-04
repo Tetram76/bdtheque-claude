@@ -30,7 +30,7 @@ public sealed partial class WelcomeScreenCaptureTests(ApplicationHost applicatio
         {
             var response = await route.FetchAsync();
             var screen = WhatGivesWayToThePage().Replace(await response.TextAsync(), "")
-                .Replace("</head>", FontOfTheCapture + "</head>", StringComparison.Ordinal);
+                .Replace("</style>", FontOfTheCapture + "</style>", StringComparison.Ordinal);
             await route.FulfillAsync(new RouteFulfillOptions { Response = response, Body = screen });
         });
 
@@ -46,15 +46,14 @@ public sealed partial class WelcomeScreenCaptureTests(ApplicationHost applicatio
     // The screen writes in the font of the system, which it does not download (visuel/ecran-accueil/): its text, by design,
     // is drawn differently from a machine to another, whose fonts differ (observed: the runner of the CI and the container
     // of Playwright, a shift of the whole screen). The capture writes it in a font served by the application, the one of the
-    // base theme, so that it fixes everything else of the screen: the drawing, its place, the layout of its lines.
+    // base theme, so that it fixes everything else of the screen: the drawing, its place, the layout of its lines. Added to
+    // the styles of the screen, which the content security policy of the response allows by their nonce alone.
     private const string FontOfTheCapture = """
-        <style>
             @font-face { font-family: "Capture"; font-weight: 100 900; src: url("/fonts/inter/inter-latin-wght-normal.woff2") format("woff2"); }
             body { font-family: "Capture"; }
-        </style>
         """;
 
     // The script of the screen, and its way to the page for a browser without scripts.
-    [GeneratedRegex("<script>.*?</script>|<noscript>.*?</noscript>", RegexOptions.Singleline)]
+    [GeneratedRegex("<script[^>]*>.*?</script>|<noscript>.*?</noscript>", RegexOptions.Singleline)]
     private static partial Regex WhatGivesWayToThePage();
 }

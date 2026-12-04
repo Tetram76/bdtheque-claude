@@ -1,6 +1,7 @@
 @inject IStringLocalizer<WelcomeScreen> L
 @inject IStringLocalizer<LayoutText> LayoutL
 @inject AudienceOpposition AudienceOpposition
+@using Bdtheque.Frontend.Security
 @using Bdtheque.Frontend.Visits
 
 @* The welcome screen of the first request of a browser (Visits/BrowserWelcome.cs; visuel/ecran-accueil/), in place of the
@@ -18,7 +19,7 @@
     <title>@LayoutL["AppName"]</title>
     <noscript><meta http-equiv="refresh" content="0; url=@_skipAddress" /></noscript>
     @* The colours of the base theme (themes/base.css), not loaded here; the font of the system. *@
-    <style>
+    <style nonce="@_nonce">
         :root { color-scheme: light; }
         * { box-sizing: border-box; }
         html, body { margin: 0; height: 100%; }
@@ -175,7 +176,7 @@
        them (browser-time-zone.js, touch-screen.js), then, the animation over, the page itself. A
        browser that did not keep the cookie (refused, or no time zone to give) goes to the page marked as such, rather than
        to the screen again. *@
-    <script>
+    <script nonce="@_nonce">
         (() => {
             const root = document.documentElement.dataset;
             // A year, below the 13 months a cookie may live (fonctionnel/mesure-audience.md).
@@ -206,11 +207,15 @@
 
     private string? _skipAddress;
 
+    // Its inline styles and script, allowed by the content security policy of the request (Security/SecurityHeaders.cs).
+    private string? _nonce;
+
     protected override void OnInitialized()
     {
         if (HttpContext is null)
             throw new InvalidOperationException("The welcome screen answers a request, rendered statically.");
         _skipAddress = BrowserWelcome.SkipAddress(HttpContext.Request);
+        _nonce = SecurityHeaders.NonceOf(HttpContext);
         // Never kept: once the browser has written its cookies, the same address must bring the page, not this screen again.
         HttpContext.Response.Headers.CacheControl = "no-store";
     }

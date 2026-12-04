@@ -49,10 +49,13 @@ public sealed partial class HeaderTests(ApplicationHost application) : BrowserTe
         var row = page.Locator("app-scroll-row.consultation-menu");
         await Assertions.Expect(row).ToHaveAttributeAsync("data-more-end", "");
 
-        var narrow = await page.AddStyleTagAsync(new() { Content = "app-scroll-row.consultation-menu .scroll-row-items > * { font-size: 2px; }" });
+        // Through the style of each entry, which the content security policy of the page leaves to scripts, where it refuses
+        // a style element without the nonce of the page.
+        var entries = row.Locator(".scroll-row-items > *");
+        await entries.EvaluateAllAsync<int>("entries => entries.map(entry => entry.style.fontSize = '2px').length");
         await Assertions.Expect(row).Not.ToHaveAttributeAsync("data-more-end", "", new() { Timeout = 2000 });
 
-        await narrow.EvaluateAsync("style => style.remove()");
+        await entries.EvaluateAllAsync<int>("entries => entries.map(entry => entry.style.fontSize = '').length");
         await Assertions.Expect(row).ToHaveAttributeAsync("data-more-end", "", new() { Timeout = 2000 });
     }
 

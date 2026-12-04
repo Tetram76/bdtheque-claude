@@ -1,6 +1,7 @@
 # Frontend
 
 * [Frontend : rendu et styles](rendu-et-styles.md) - Blazor rendu côté serveur, statique par défaut, JavaScript réservé à ce que seul le navigateur sait faire, CSS sans framework, ancrage du défilement désactivé ; à lire pour tout écran.
+* [Frontend : en-têtes de sécurité](en-tetes-de-securite.md) - Politique de sécurité du contenu et interdiction de deviner le type, posées par le frontend sur chacune de ses réponses, scripts et styles en ligne autorisés par un nonce propre à la requête ; à lire pour tout script, style ou ressource d'une page, ou toute connexion qu'elle ouvre.
 * [Frontend : structure](structure.md) - Pages de l'administration réservées par leur dossier, chemins des pages déclarés une fois, focus à l'arrivée sur une page, client unique de l'API ; à lire pour ajouter une page, un lien ou un appel à l'API.
 * [Frontend : contrôles](controles.md) - Apparence des contrôles, mention « (obligatoire) », choix d'une fiche en tapant son nom, croix d'effacement des recherches, menus en popover, dialogues modaux, barre d'enregistrement ; à lire pour tout contrôle d'un écran.
 * [Frontend : fiches de saisie](fiches-de-saisie.md) - Fiche de saisie interactive, aucune règle de saisie dans le frontend, champ d'une erreur métier, collection d'un éditeur, retour à la liste, page d'une édition, ISBN, montant et devise, données modifiées, modifiée entre-temps, visuels, création sur place ; à lire pour toute fiche de saisie, panneau ou fusion.
