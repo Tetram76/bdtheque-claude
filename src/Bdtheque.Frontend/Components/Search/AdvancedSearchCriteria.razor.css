@@ -88,6 +88,56 @@
     align-items: center;
 }
 
+/* A link to several records: how many of them, then what it tests, side by side in the column of the comparison. */
+.criteria-rule[data-quantified] {
+    grid-template-columns: minmax(0, 16rem) minmax(0, 20rem) minmax(0, 1fr) auto;
+}
+
+.criteria-link-test,
+.criteria-link-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+    min-inline-size: 0;
+}
+
+.criteria-link-test > select {
+    flex: 1 1 0;
+    min-inline-size: 0;
+}
+
+/* The head of the block of a linked record: the condition on its link, words of a sentence as the head of a group, then its cross. */
+.criteria-link-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.criteria-link-controls select {
+    inline-size: auto;
+    max-inline-size: 100%;
+}
+
+.criteria-count {
+    inline-size: 5rem;
+}
+
+/* The path from the entity searched to the linked record, its steps in the colour of a link. */
+.criteria-path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-xs);
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+.criteria-path-step {
+    color: var(--color-accent-text);
+    font-weight: var(--font-weight-strong);
+}
+
 .criteria-values {
     display: flex;
     flex-wrap: wrap;
@@ -204,13 +254,27 @@
         grid-row: 1;
     }
 
+    .criteria-rule[data-quantified] {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
     .criteria-comparison,
+    .criteria-link-test,
     .criteria-values {
         grid-column: 1 / -1;
     }
 
     .criteria-field,
-    .criteria-comparison {
+    .criteria-rule > .criteria-comparison {
         inline-size: 100%;
+    }
+
+    /* The head of a block likewise: the data and its cross, then the quantifier, the number and the comparison. */
+    .criteria-link-controls > .criteria-field {
+        flex: 1 1 100%;
+    }
+
+    .criteria-link-head > .criteria-remove {
+        align-self: start;
     }
 }

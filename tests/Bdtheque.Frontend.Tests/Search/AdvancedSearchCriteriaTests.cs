@@ -1,5 +1,7 @@
 using System.Globalization;
+using System.Text.Json;
 using AngleSharp.Dom;
+using Bdtheque.Contracts.Admin;
 using Bdtheque.Contracts.Enums;
 using Bdtheque.Contracts.Search;
 using Bdtheque.Frontend.Components.Search;
@@ -56,14 +58,268 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal(["séries", "albums", "éditions", "genres"], options);
     }
 
+    // In two parts: the data of the entity, the record itself first, those every entity has last; then its linked records.
     [Fact]
-    public void TheData_ThoseOfTheEntity_ButTheRecordItself_ThoseEveryEntityHasLast()
+    public void TheData_ThoseOfTheEntity_TheRecordItselfFirst_ThenItsLinkedRecords()
     {
-        var options = Open().FindAll(".criteria-field option").Select(Text);
+        var parts = Open().FindAll(".criteria-field optgroup");
+
+        Assert.Equal(["Données de l'album", "Fiches liées"], parts.Select(part => part.GetAttribute("label")));
+        Assert.Equal(
+            [
+                "Album (la fiche elle-même)", "Titre", "Date de première publication", "Appréciation", "Possession", "Nombre d'éditions",
+                "Hors-série", "Date de création",
+            ],
+            parts[0].QuerySelectorAll("option").Select(Text));
+        Assert.Equal(["Série", "Éditions", "Genres"], parts[1].QuerySelectorAll("option").Select(Text));
+    }
+
+    [Fact]
+    public void TheRecordItself_ItsRecordsDesignated_AsTags()
+    {
+        Designations((EntityKind.Album, AlbumOne, Album("Le Phare")), (EntityKind.Album, AlbumTwo, Album("La Grève")));
+
+        var criteria = Open(new SearchCriterion("record", IsOneOf, [AlbumOne.ToString(), AlbumTwo.ToString()]));
+
+        Assert.Equal("Album (la fiche elle-même)", SelectedText(criteria.Find(".criteria-field")));
+        Assert.Equal(["est l'un de", "n'est aucun de"], criteria.FindAll(".criteria-comparison option").Select(Text));
+        Assert.Equal(["Le Phare", "La Grève"], criteria.FindAll(".criteria-values .tag-text").Select(Text));
+        Assert.Equal("Ajouter un album", criteria.Find(".criteria-values .record-tags-add").GetAttribute("aria-label"));
+    }
+
+    // The labels are asked with the conditions that designate records only, whatever else the criteria hold.
+    [Fact]
+    public void TheLabelsOfTheRecordsDesignated_AreAskedWithTheConditionsThatDesignateThem()
+    {
+        Designations((EntityKind.Series, SeriesOne, new NameLabel("Les Veilleurs d'Ombrelune")));
+
+        Open(new SearchGroup(SearchOperator.And,
+            [new SearchCriterion("title", Contains, [""]), new SearchLink("series", new SearchCriterion("record", Is, [SeriesOne.ToString()]))]));
+
+        var (_, _, body) = Assert.Single(_api.Written, write => write.Path == "/catalog/search/designations");
+        var request = body.Deserialize<SearchDesignationsRequest>(Json)!;
+        Assert.Equal(EntityKind.Album, request.Entity);
+        Assert.Equal(
+            new SearchGroup(SearchOperator.And, [new SearchLink("series", new SearchCriterion("record", Is, [SeriesOne.ToString()]))]),
+            request.Criteria,
+            ConditionComparer.Instance);
+    }
+
+    [Fact]
+    public void WithoutRecordDesignated_NoLabelIsAsked()
+    {
+        Open(new SearchCriterion("title", Contains, ["pirate"]));
+
+        Assert.DoesNotContain(_api.Written, write => write.Path == "/catalog/search/designations");
+    }
+
+    // A record that no longer exists is no longer designated, as the search finds nothing it would designate.
+    [Fact]
+    public void ARecordThatNoLongerExists_IsLeftOut()
+    {
+        Designations((EntityKind.Series, SeriesOne, new NameLabel("Capitaine Brume")));
+
+        var criteria = Open(new SearchLink("series", new SearchCriterion("record", IsOneOf, [SeriesOne.ToString(), SeriesTwo.ToString()])));
+
+        Assert.Equal(["Capitaine Brume"], criteria.FindAll(".criteria-values .tag-text").Select(Text));
+        Assert.Equal("est", SelectedText(criteria.Find(".criteria-comparison")));
+    }
+
+    // A link to a single record that may be missing: its records designated, whether it is set, or conditions on its data.
+    [Fact]
+    public void ALinkToASingleRecord_WhatItTests_AgreedWithItsName()
+    {
+        var criteria = Open(new SearchNot(new SearchLink("series")));
+
+        Assert.Equal("Série", SelectedText(criteria.Find(".criteria-field")));
+        Assert.Empty(criteria.FindAll(".criteria-quantifier"));
+        Assert.Equal(
+            [
+                "est l'une de", "n'est aucune de", "est renseignée", "n'est pas renseignée", "remplit toutes les conditions",
+                "remplit au moins une condition", "ne remplit aucune condition",
+            ],
+            criteria.FindAll(".criteria-comparison option").Select(Text));
+        Assert.Equal("n'est pas renseignée", SelectedText(criteria.Find(".criteria-comparison")));
+        Assert.Empty(criteria.Find(".criteria-values").Children);
+    }
+
+    [Fact]
+    public void ALinkToSeveralRecords_ItsQuantifier_ThenWhatItTests_ThenTheRecordsDesignated()
+    {
+        Designations((EntityKind.Genre, GenreOne, new NameLabel("Aventure")), (EntityKind.Genre, GenreTwo, new NameLabel("Piraterie")));
+
+        var criteria = Open(new SearchLink(
+            "genres", new SearchCriterion("record", IsOneOf, [GenreOne.ToString(), GenreTwo.ToString()]), new SearchQuantifier(SearchQuantifierKind.Any)));
+
+        Assert.Equal(["au moins un", "aucun", "tous", "un nombre"], criteria.FindAll(".criteria-quantifier option").Select(Text));
+        Assert.Equal("Combien de « Genres »", criteria.Find($"label[for='{criteria.Find(".criteria-quantifier").Id}']").TextContent);
+        Assert.Equal("est l'un de", SelectedText(criteria.Find(".criteria-comparison")));
+        Assert.Equal(["Aventure", "Piraterie"], criteria.FindAll(".criteria-values .tag-text").Select(Text));
+        Assert.Equal("Ajouter un genre", criteria.Find(".criteria-values .record-tags-add").GetAttribute("aria-label"));
+    }
+
+    // After « tous » and « un nombre », the comparison is in the plural; « un nombre » is followed by how it is compared.
+    [Fact]
+    public async Task TheComparisonOfALink_AgreesWithItsQuantifier()
+    {
+        var criteria = Open(new SearchLink("genres", new SearchCriterion("record", IsOneOf, []), new SearchQuantifier(SearchQuantifierKind.Any)));
+
+        await criteria.ChangeAsync(".criteria-quantifier", nameof(SearchQuantifierKind.Count));
 
         Assert.Equal(
-            ["Titre", "Date de première publication", "Appréciation", "Possession", "Nombre d'éditions", "Hors-série", "Date de création"],
-            options);
+            ["égal à", "différent de", "inférieur à", "inférieur ou égal à", "supérieur à", "supérieur ou égal à", "compris entre", "non compris entre"],
+            criteria.FindAll(".criteria-count-comparison option").Select(Text));
+        Assert.Equal("supérieur ou égal à", SelectedText(criteria.Find(".criteria-count-comparison")));
+        Assert.Single(criteria.FindAll(".criteria-count"));
+        Assert.Equal("sont parmi", SelectedText(criteria.Find(".criteria-comparison")));
+
+        await criteria.ChangeAsync(".criteria-count-comparison", nameof(Between));
+
+        Assert.Equal(2, criteria.FindAll(".criteria-count").Count);
+    }
+
+    // The block of a linked record: its path from the entity searched, its head, then its conditions on the data of the linked
+    // record, among which its own linked records, but never the record itself, which its link designates already.
+    [Fact]
+    public void ABlock_ItsPath_ItsHead_ThenItsConditions()
+    {
+        var criteria = Open(new SearchLink(
+            "editions",
+            new SearchGroup(SearchOperator.And, [new SearchCriterion("publicationYear", EqualTo, ["2000"])]),
+            new SearchQuantifier(SearchQuantifierKind.Count, GreaterThanOrEqualTo, ["3"])));
+
+        var block = criteria.Find(".criteria-group[data-nested]");
+        Assert.Equal("Chemin : Album › Éditions", Text(block.QuerySelector(".criteria-path")!));
+        var head = block.QuerySelector(".criteria-group-head")!;
+        Assert.Equal("Éditions", SelectedText(head.QuerySelector(".criteria-field")!));
+        Assert.Equal("un nombre", SelectedText(head.QuerySelector(".criteria-quantifier")!));
+        Assert.Equal("supérieur ou égal à", SelectedText(head.QuerySelector(".criteria-count-comparison")!));
+        Assert.Equal("3", head.QuerySelector(".criteria-count")!.GetAttribute("value"));
+        Assert.Equal("remplissent toutes les conditions", SelectedText(head.QuerySelector(".criteria-comparison")!));
+        Assert.Equal("Retirer la condition « Éditions »", head.QuerySelector(".criteria-remove")!.GetAttribute("aria-label"));
+
+        var rule = Assert.Single(block.QuerySelectorAll(".criteria-rule"));
+        var parts = rule.QuerySelectorAll(".criteria-field optgroup");
+        Assert.Equal(["Données de l'édition", "Fiches liées"], parts.Select(part => part.GetAttribute("label")));
+        Assert.Equal(["Année d'édition", "Prix d'acquisition"], parts[0].QuerySelectorAll("option").Select(Text));
+        Assert.Equal(["Album"], parts[1].QuerySelectorAll("option").Select(Text));
+    }
+
+    // Each link chosen in a block nests the next block in it, its path one step longer, tinted every other level.
+    [Fact]
+    public void ABlockInABlock_ItsPathOneStepLonger()
+    {
+        var criteria = Open(new SearchLink(
+            "editions",
+            new SearchLink("album", new SearchGroup(SearchOperator.Or, [new SearchCriterion("title", IsSet)])),
+            new SearchQuantifier(SearchQuantifierKind.All)));
+
+        Assert.Equal(
+            ["Chemin : Album › Éditions", "Chemin : Album › Éditions › Album"],
+            criteria.FindAll(".criteria-path").Select(Text));
+        Assert.Equal([true, false], criteria.FindAll(".criteria-group[data-nested]").Select(group => group.HasAttribute("data-tinted")));
+        Assert.Equal("remplit au moins une condition", SelectedText(criteria.FindAll(".criteria-group-head .criteria-comparison")[1]));
+    }
+
+    [Fact]
+    public async Task ChoosingALinkedRecord_MakesTheConditionOneOnIt_AndBack()
+    {
+        var criteria = Open();
+
+        await criteria.ChangeAsync(".criteria-field", "link:editions");
+
+        var head = criteria.Find(".criteria-group[data-nested] > .criteria-group-head");
+        Assert.Equal("au moins une", SelectedText(head.QuerySelector(".criteria-quantifier")!));
+        Assert.Equal("remplit toutes les conditions", SelectedText(head.QuerySelector(".criteria-comparison")!));
+        Assert.Equal("Année d'édition", SelectedText(criteria.Find(".criteria-group[data-nested] .criteria-rule .criteria-field")));
+
+        await criteria.ChangeAsync(".criteria-group[data-nested] > .criteria-group-head .criteria-field", "title");
+
+        Assert.Empty(criteria.FindAll(".criteria-group[data-nested]"));
+        Assert.Equal("Titre", SelectedText(criteria.Find(".criteria-rule .criteria-field")));
+    }
+
+    [Fact]
+    public async Task AnotherTest_OfALink_PutsItsBlockOrItsRecords()
+    {
+        var criteria = Open();
+        await criteria.ChangeAsync(".criteria-field", "link:series");
+        Assert.Equal("est l'une de", SelectedText(criteria.Find(".criteria-comparison")));
+        Assert.Equal("Ajouter une série", criteria.Find(".criteria-values .record-tags-add").GetAttribute("aria-label"));
+
+        await criteria.ChangeAsync(".criteria-comparison", nameof(LinkTest.Any));
+
+        Assert.Equal("Chemin : Album › Série", Text(criteria.Find(".criteria-group[data-nested] .criteria-path")));
+        Assert.Equal("Titre", SelectedText(criteria.Find(".criteria-group[data-nested] .criteria-rule .criteria-field")));
+    }
+
+    // A block removed leaves the line of a group removed, its head counted among its conditions.
+    [Fact]
+    public async Task ARemovedBlock_LeavesTheLineOfAGroup_ThatRestoresIt()
+    {
+        var criteria = Open(new SearchGroup(SearchOperator.And,
+        [
+            new SearchCriterion("title", IsSet),
+            new SearchLink("editions", new SearchGroup(SearchOperator.And, [new SearchCriterion("publicationYear", IsSet)]), new SearchQuantifier(SearchQuantifierKind.Any)),
+        ]));
+
+        await criteria.ClickAsync("button[aria-label='Retirer la condition « Éditions »']");
+
+        Assert.Equal("Groupe retiré (2 conditions) Rétablir", Text(criteria.Find(".criteria-removed")));
+
+        await criteria.ClickAsync(".criteria-removed button");
+
+        Assert.Equal(["criteria-rule", "criteria-group"], RootChildren(criteria));
+    }
+
+    [Fact]
+    public async Task TheSearch_LeadsToTheAddressOfTheConditionsOnTheLinkedRecords()
+    {
+        var criteria = Open();
+        await criteria.ChangeAsync(".criteria-field", "link:editions");
+        await criteria.ChangeAsync(".criteria-quantifier", nameof(SearchQuantifierKind.Count));
+        await criteria.InputAsync(".criteria-count", "2");
+        await criteria.ChangeAsync(".criteria-group[data-nested] .criteria-rule .criteria-comparison", nameof(IsSet));
+
+        await criteria.SubmitAsync("form");
+
+        var address = AdvancedSearchAddress.Parse(new Uri(Services.GetRequiredService<NavigationManager>().Uri).Query);
+        Assert.Equal(
+            new SearchGroup(SearchOperator.And,
+            [
+                new SearchLink(
+                    "editions",
+                    new SearchGroup(SearchOperator.And, [new SearchCriterion("publicationYear", IsSet)]),
+                    new SearchQuantifier(SearchQuantifierKind.Count, GreaterThanOrEqualTo, ["2"])),
+            ]),
+            address.Criteria,
+            ConditionComparer.Instance);
+    }
+
+    [Fact]
+    public void EveryLinkOfTheSchemaOfTheApi_HasAName()
+    {
+        // The keys of the API (Bdtheque.Api/Search/AdvancedSearchSchema.cs), which saved searches store: a key is never renamed.
+        var texts = Services.GetRequiredService<CriteriaTexts>();
+        var links = new Dictionary<EntityKind, string[]>
+        {
+            [EntityKind.Album] = ["series", "editions", "contributions", "genres", "ownGenres", "universes", "ownUniverses", "purchaseIntent"],
+            [EntityKind.Series] = ["albums", "contributions", "publisher", "publisherCollection", "genres", "universes"],
+            [EntityKind.Edition] = ["album", "publisher", "publisherCollection", "visuals", "purchaseIntent"],
+            [EntityKind.Author] = ["contributions"],
+            [EntityKind.Publisher] = ["collections", "editions", "series"],
+            [EntityKind.PublisherCollection] = ["publisher", "editions", "series"],
+            [EntityKind.Genre] = ["albums", "series"],
+            [EntityKind.Universe] = ["parent", "children", "albums", "series"],
+            [EntityKind.EditionVisual] = ["edition"],
+            [EntityKind.PurchaseIntent] = ["album", "edition"],
+            [EntityKind.Contribution] = ["author", "album", "series"],
+        };
+
+        Assert.All(
+            links.SelectMany(entity => entity.Value.Select(link => (entity.Key, link))),
+            link => Assert.True(texts.HasName(link.Key, new SearchLinkDescription(link.link, EntityKind.Album, false)), $"{link.Key}.{link.link}"));
+        Assert.All(Enum.GetValues<EntityKind>().Where(links.ContainsKey), entity => Assert.NotEqual($"Entity.{entity}", texts.Entity(entity)));
     }
 
     [Fact]
@@ -352,6 +608,23 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
             fields.SelectMany(entity => entity.Value.Concat(common).Select(field => (entity.Key, field))),
             data => Assert.True(texts.HasName(data.Key, data.field), $"{data.Key}.{data.field}"));
     }
+
+    private static readonly Guid AlbumOne = Guid.Parse("0b9a4c1e-0000-4000-8000-000000000001");
+    private static readonly Guid AlbumTwo = Guid.Parse("0b9a4c1e-0000-4000-8000-000000000002");
+    private static readonly Guid SeriesOne = Guid.Parse("0b9a4c1e-0000-4000-8000-000000000011");
+    private static readonly Guid SeriesTwo = Guid.Parse("0b9a4c1e-0000-4000-8000-000000000012");
+    private static readonly Guid GenreOne = Guid.Parse("0b9a4c1e-0000-4000-8000-000000000021");
+    private static readonly Guid GenreTwo = Guid.Parse("0b9a4c1e-0000-4000-8000-000000000022");
+
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    private static AlbumLabel Album(string title) => new(title, null, AlbumType.Regular, false, null, null, null);
+
+    // The records the API labels, those that still exist among those the criteria designate.
+    private void Designations(params (EntityKind Kind, Guid Id, RecordLabel Label)[] records) =>
+        _api.Write = (method, path, _) => method == HttpMethod.Post && path == "/catalog/search/designations"
+            ? Pages.FakeAdminApi.Json(records.Select(r => new SearchDesignation(r.Kind, r.Id, r.Label)).ToList())
+            : new HttpResponseMessage(System.Net.HttpStatusCode.NotFound);
 
     private IRenderedComponent<AdvancedSearchCriteria> Open(SearchCondition? criteria = null, EntityKind entity = EntityKind.Album) =>
         Render<AdvancedSearchCriteria>(parameters => parameters

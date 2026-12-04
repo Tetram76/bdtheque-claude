@@ -123,6 +123,78 @@
   <data name="Removed.Condition" xml:space="preserve">
     <value>Condition retirée</value>
   </data>
+  <data name="Fields.Album" xml:space="preserve">
+    <value>Données de l&apos;album</value>
+  </data>
+  <data name="Fields.Series" xml:space="preserve">
+    <value>Données de la série</value>
+  </data>
+  <data name="Fields.Edition" xml:space="preserve">
+    <value>Données de l&apos;édition</value>
+  </data>
+  <data name="Fields.Author" xml:space="preserve">
+    <value>Données de l&apos;auteur</value>
+  </data>
+  <data name="Fields.Publisher" xml:space="preserve">
+    <value>Données de l&apos;éditeur</value>
+  </data>
+  <data name="Fields.PublisherCollection" xml:space="preserve">
+    <value>Données de la collection éditeur</value>
+  </data>
+  <data name="Fields.Genre" xml:space="preserve">
+    <value>Données du genre</value>
+  </data>
+  <data name="Fields.Universe" xml:space="preserve">
+    <value>Données de l&apos;univers</value>
+  </data>
+  <data name="Fields.EditionVisual" xml:space="preserve">
+    <value>Données du visuel</value>
+  </data>
+  <data name="Fields.PurchaseIntent" xml:space="preserve">
+    <value>Données de l&apos;intention d&apos;acquisition</value>
+  </data>
+  <data name="Fields.Contribution" xml:space="preserve">
+    <value>Données de la contribution</value>
+  </data>
+  <data name="Links" xml:space="preserve">
+    <value>Fiches liées</value>
+  </data>
+  <data name="Path" xml:space="preserve">
+    <value>Chemin :</value>
+  </data>
+  <data name="Quantifier" xml:space="preserve">
+    <value>Combien de « {0} »</value>
+  </data>
+  <data name="Count.Comparison" xml:space="preserve">
+    <value>Comparaison du nombre de « {0} »</value>
+  </data>
+  <data name="Count" xml:space="preserve">
+    <value>Nombre de « {0} »</value>
+  </data>
+  <data name="Count.Second" xml:space="preserve">
+    <value>Second nombre de « {0} »</value>
+  </data>
+  <data name="AddRecord.Album" xml:space="preserve">
+    <value>Ajouter un album</value>
+  </data>
+  <data name="AddRecord.Series" xml:space="preserve">
+    <value>Ajouter une série</value>
+  </data>
+  <data name="AddRecord.Author" xml:space="preserve">
+    <value>Ajouter un auteur</value>
+  </data>
+  <data name="AddRecord.Publisher" xml:space="preserve">
+    <value>Ajouter un éditeur</value>
+  </data>
+  <data name="AddRecord.PublisherCollection" xml:space="preserve">
+    <value>Ajouter une collection éditeur</value>
+  </data>
+  <data name="AddRecord.Genre" xml:space="preserve">
+    <value>Ajouter un genre</value>
+  </data>
+  <data name="AddRecord.Universe" xml:space="preserve">
+    <value>Ajouter un univers</value>
+  </data>
   <data name="Restore" xml:space="preserve">
     <value>Rétablir</value>
   </data>

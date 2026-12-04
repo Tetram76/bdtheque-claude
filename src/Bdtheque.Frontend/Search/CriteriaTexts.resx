@@ -459,4 +459,301 @@
   <data name="Comparison.IsNotSet.Feminine" xml:space="preserve">
     <value>n&apos;est pas renseignée</value>
   </data>
+  <data name="Comparison.Plural.Is" xml:space="preserve">
+    <value>sont</value>
+  </data>
+  <data name="Comparison.Plural.IsNot" xml:space="preserve">
+    <value>ne sont pas</value>
+  </data>
+  <data name="Comparison.Plural.IsOneOf" xml:space="preserve">
+    <value>sont parmi</value>
+  </data>
+  <data name="Comparison.Plural.IsNoneOf" xml:space="preserve">
+    <value>ne sont pas parmi</value>
+  </data>
+  <data name="Entity.Album" xml:space="preserve">
+    <value>Album</value>
+  </data>
+  <data name="Entity.Series" xml:space="preserve">
+    <value>Série</value>
+  </data>
+  <data name="Feminine.Entity.Series" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Entity.Edition" xml:space="preserve">
+    <value>Édition</value>
+  </data>
+  <data name="Feminine.Entity.Edition" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Entity.Author" xml:space="preserve">
+    <value>Auteur</value>
+  </data>
+  <data name="Entity.Publisher" xml:space="preserve">
+    <value>Éditeur</value>
+  </data>
+  <data name="Entity.PublisherCollection" xml:space="preserve">
+    <value>Collection éditeur</value>
+  </data>
+  <data name="Feminine.Entity.PublisherCollection" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Entity.Genre" xml:space="preserve">
+    <value>Genre</value>
+  </data>
+  <data name="Entity.Universe" xml:space="preserve">
+    <value>Univers</value>
+  </data>
+  <data name="Entity.EditionVisual" xml:space="preserve">
+    <value>Visuel</value>
+  </data>
+  <data name="Entity.PurchaseIntent" xml:space="preserve">
+    <value>Intention d&apos;acquisition</value>
+  </data>
+  <data name="Feminine.Entity.PurchaseIntent" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Entity.Contribution" xml:space="preserve">
+    <value>Contribution</value>
+  </data>
+  <data name="Feminine.Entity.Contribution" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Record" xml:space="preserve">
+    <value>{0} (la fiche elle-même)</value>
+  </data>
+  <data name="Link.Album.series" xml:space="preserve">
+    <value>Série</value>
+  </data>
+  <data name="Feminine.Link.Album.series" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Link.Album.editions" xml:space="preserve">
+    <value>Éditions</value>
+  </data>
+  <data name="Feminine.Link.Album.editions" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Link.Album.contributions" xml:space="preserve">
+    <value>Contributions</value>
+  </data>
+  <data name="Feminine.Link.Album.contributions" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Link.Album.genres" xml:space="preserve">
+    <value>Genres</value>
+  </data>
+  <data name="Link.Album.ownGenres" xml:space="preserve">
+    <value>Genres propres à l&apos;album</value>
+  </data>
+  <data name="Link.Album.universes" xml:space="preserve">
+    <value>Univers</value>
+  </data>
+  <data name="Link.Album.ownUniverses" xml:space="preserve">
+    <value>Univers propres à l&apos;album</value>
+  </data>
+  <data name="Link.Album.purchaseIntent" xml:space="preserve">
+    <value>Intention d&apos;acquisition</value>
+  </data>
+  <data name="Feminine.Link.Album.purchaseIntent" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Link.Series.albums" xml:space="preserve">
+    <value>Albums</value>
+  </data>
+  <data name="Link.Series.contributions" xml:space="preserve">
+    <value>Contributions</value>
+  </data>
+  <data name="Feminine.Link.Series.contributions" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Link.Series.publisher" xml:space="preserve">
+    <value>Éditeur</value>
+  </data>
+  <data name="Link.Series.publisherCollection" xml:space="preserve">
+    <value>Collection</value>
+  </data>
+  <data name="Feminine.Link.Series.publisherCollection" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Link.Series.genres" xml:space="preserve">
+    <value>Genres</value>
+  </data>
+  <data name="Link.Series.universes" xml:space="preserve">
+    <value>Univers</value>
+  </data>
+  <data name="Link.Edition.album" xml:space="preserve">
+    <value>Album</value>
+  </data>
+  <data name="Link.Edition.publisher" xml:space="preserve">
+    <value>Éditeur</value>
+  </data>
+  <data name="Link.Edition.publisherCollection" xml:space="preserve">
+    <value>Collection</value>
+  </data>
+  <data name="Feminine.Link.Edition.publisherCollection" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Link.Edition.visuals" xml:space="preserve">
+    <value>Visuels</value>
+  </data>
+  <data name="Link.Edition.purchaseIntent" xml:space="preserve">
+    <value>Intention d&apos;acquisition</value>
+  </data>
+  <data name="Feminine.Link.Edition.purchaseIntent" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Link.Author.contributions" xml:space="preserve">
+    <value>Contributions</value>
+  </data>
+  <data name="Feminine.Link.Author.contributions" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Link.Publisher.collections" xml:space="preserve">
+    <value>Collections</value>
+  </data>
+  <data name="Feminine.Link.Publisher.collections" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Link.Publisher.editions" xml:space="preserve">
+    <value>Éditions</value>
+  </data>
+  <data name="Feminine.Link.Publisher.editions" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Link.Publisher.series" xml:space="preserve">
+    <value>Séries</value>
+  </data>
+  <data name="Feminine.Link.Publisher.series" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Link.PublisherCollection.publisher" xml:space="preserve">
+    <value>Éditeur</value>
+  </data>
+  <data name="Link.PublisherCollection.editions" xml:space="preserve">
+    <value>Éditions</value>
+  </data>
+  <data name="Feminine.Link.PublisherCollection.editions" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Link.PublisherCollection.series" xml:space="preserve">
+    <value>Séries</value>
+  </data>
+  <data name="Feminine.Link.PublisherCollection.series" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Link.Genre.albums" xml:space="preserve">
+    <value>Albums</value>
+  </data>
+  <data name="Link.Genre.series" xml:space="preserve">
+    <value>Séries</value>
+  </data>
+  <data name="Feminine.Link.Genre.series" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Link.Universe.parent" xml:space="preserve">
+    <value>Univers parent</value>
+  </data>
+  <data name="Link.Universe.children" xml:space="preserve">
+    <value>Sous-univers</value>
+  </data>
+  <data name="Link.Universe.albums" xml:space="preserve">
+    <value>Albums</value>
+  </data>
+  <data name="Link.Universe.series" xml:space="preserve">
+    <value>Séries</value>
+  </data>
+  <data name="Feminine.Link.Universe.series" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Link.EditionVisual.edition" xml:space="preserve">
+    <value>Édition</value>
+  </data>
+  <data name="Feminine.Link.EditionVisual.edition" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Link.PurchaseIntent.album" xml:space="preserve">
+    <value>Album</value>
+  </data>
+  <data name="Link.PurchaseIntent.edition" xml:space="preserve">
+    <value>Édition</value>
+  </data>
+  <data name="Feminine.Link.PurchaseIntent.edition" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Link.Contribution.author" xml:space="preserve">
+    <value>Auteur</value>
+  </data>
+  <data name="Link.Contribution.album" xml:space="preserve">
+    <value>Album</value>
+  </data>
+  <data name="Link.Contribution.series" xml:space="preserve">
+    <value>Série</value>
+  </data>
+  <data name="Feminine.Link.Contribution.series" xml:space="preserve">
+    <value>f</value>
+  </data>
+  <data name="Quantifier.Any" xml:space="preserve">
+    <value>au moins un</value>
+  </data>
+  <data name="Quantifier.Any.Feminine" xml:space="preserve">
+    <value>au moins une</value>
+  </data>
+  <data name="Quantifier.None" xml:space="preserve">
+    <value>aucun</value>
+  </data>
+  <data name="Quantifier.None.Feminine" xml:space="preserve">
+    <value>aucune</value>
+  </data>
+  <data name="Quantifier.All" xml:space="preserve">
+    <value>tous</value>
+  </data>
+  <data name="Quantifier.All.Feminine" xml:space="preserve">
+    <value>toutes</value>
+  </data>
+  <data name="Quantifier.Count" xml:space="preserve">
+    <value>un nombre</value>
+  </data>
+  <data name="Count.EqualTo" xml:space="preserve">
+    <value>égal à</value>
+  </data>
+  <data name="Count.NotEqualTo" xml:space="preserve">
+    <value>différent de</value>
+  </data>
+  <data name="Count.LessThan" xml:space="preserve">
+    <value>inférieur à</value>
+  </data>
+  <data name="Count.LessThanOrEqualTo" xml:space="preserve">
+    <value>inférieur ou égal à</value>
+  </data>
+  <data name="Count.GreaterThan" xml:space="preserve">
+    <value>supérieur à</value>
+  </data>
+  <data name="Count.GreaterThanOrEqualTo" xml:space="preserve">
+    <value>supérieur ou égal à</value>
+  </data>
+  <data name="Count.Between" xml:space="preserve">
+    <value>compris entre</value>
+  </data>
+  <data name="Count.NotBetween" xml:space="preserve">
+    <value>non compris entre</value>
+  </data>
+  <data name="Test.All" xml:space="preserve">
+    <value>remplit toutes les conditions</value>
+  </data>
+  <data name="Test.All.Plural" xml:space="preserve">
+    <value>remplissent toutes les conditions</value>
+  </data>
+  <data name="Test.Any" xml:space="preserve">
+    <value>remplit au moins une condition</value>
+  </data>
+  <data name="Test.Any.Plural" xml:space="preserve">
+    <value>remplissent au moins une condition</value>
+  </data>
+  <data name="Test.None" xml:space="preserve">
+    <value>ne remplit aucune condition</value>
+  </data>
+  <data name="Test.None.Plural" xml:space="preserve">
+    <value>ne remplissent aucune condition</value>
+  </data>
 </root>

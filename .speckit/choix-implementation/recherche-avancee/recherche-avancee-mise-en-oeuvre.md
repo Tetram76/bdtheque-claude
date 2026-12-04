@@ -1,12 +1,12 @@
 ---
 type: Choix d'implémentation
 title: 'Recherche avancée : mise en œuvre'
-description: 'Arbre des critères, schéma, traduction en prédicat EF Core, comparaison entre deux données, exécution et erreurs.'
+description: 'Arbre des critères, schéma, traduction en prédicat EF Core, comparaison entre deux données, exécution, libellés des fiches désignées et erreurs.'
 applies_to:
   - 'src/Bdtheque.Api/Search/**'
   - 'src/Bdtheque.Contracts/Search/**'
   - 'src/Bdtheque.Api/Endpoints/AdvancedSearchEndpoints.cs'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T21:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T16:30:00Z }
 ---
 
 # Recherche avancée : mise en œuvre
@@ -15,7 +15,8 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T21:00:00Z }
   - **Alternative écartée (critère portant un chemin de liens)** : chaque lien multiple du chemin doit avoir son quantificateur, et un groupe doit pouvoir s'appliquer à une même entité liée ; un lien porteur d'une condition exprime les deux sans structure de plus.
   - **Valeurs écrites en texte**, quel que soit leur type : une seule forme, qu'une variable de recherche enregistrée remplace sans connaître son type. La précision d'une date est celle de sa valeur.
 - **Un schéma déclaré une fois par entité** (données, liens) produit à la fois la description exposée aux clients et la traduction des critères, sans liste à tenir alignée. Ses **clés** sont un contrat que stockent les recherches enregistrées : dès la première mise en production, consignée dans [`journal-evenements.md`](../../journal-evenements.md), jamais renommées ni réaffectées. Avant elle, aucune rétrocompatibilité n'est recherchée : une clé se renomme ou se retire librement (décision de l'utilisateur).
-  - Un **lien suit la relation du modèle, jamais une clé technique**, et un lien inverse est l'inverse exact de son lien direct : les fiches atteintes par un chemin différent (ex. albums qui affichent un genre par leur série) le sont par ce chemin, que l'utilisateur choisit ([Liens entre entités](../../fonctionnel/recherche-avancee/liens-entre-entites.md)).
+  - Un **lien suit la relation du modèle, jamais une clé technique**, et un lien inverse est l'inverse exact de son lien direct : les fiches atteintes par un chemin différent le sont par ce chemin, que l'utilisateur choisit ([Liens entre entités](../../fonctionnel/recherche-avancee/liens-entre-entites.md)). Les genres et les univers d'un album sont ceux auxquels il est rattaché, les siens et ceux de sa série (`genres`, `universes`), ou les siens seuls (`ownGenres`, `ownUniverses`) ([Genres et univers d'un album](../../fonctionnel/regles-metier/genres-et-univers-d-un-album.md)) ; les albums d'un genre sont ceux qui lui sont rattachés par eux-mêmes, ceux de ses séries étant atteints par les séries.
+  - **Cardinalité décrite** : un lien dit s'il mène à plusieurs fiches, qu'un quantificateur compte, et, vers une seule fiche, si elle peut manquer (`IsOptional`), ce qui seul donne sens à « est renseigné » sur ce lien.
   - **Possession, état nommé par les contrats** ([États d'un album](../../fonctionnel/regles-metier/appartenance-a-la-collection.md#états-dun-album)) : celle d'un album prend les trois états des listes, calculés par la même expression partagée ([Recherche](../api/recherche.md), expressions partagées), pour qu'un album soit dans le même état partout ; celle d'une édition, deux états, d'une énumération des contrats dont les membres portent les noms de ceux d'un album. Le client nomme ainsi ces états comme toute énumération, sans règle propre à ce critère.
     - **Alternative écartée (booléen pour une édition, nommé par le libellé du critère)** : le client devrait traduire vrai et faux en Possédé et Intention pour ce seul critère, quand il nomme les valeurs de chaque énumération en un seul lieu ([Frontend : présentation](../socle/frontend/presentation.md)).
   - Les montants ne sont interrogés que sur leur présence, jusqu'à leur conversion en euros (Phase 4, [`suivi-implementation/`](../../suivi-implementation/index.md)).
@@ -26,4 +27,5 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T21:00:00Z }
     - **Alternative écartée (vue récursive en base)** : du SQL hors du modèle EF, à ajouter à la main à chaque régénération de la migration unique ([Migrations EF Core](../persistance/migrations-ef-core.md)), pour une hiérarchie de quelques niveaux.
 - **Comparaison entre deux données** ([Comparaisons](../../fonctionnel/recherche-avancee/comparaisons.md)) : un nœud de plus, circonscrit au schéma et à la traduction. L'autre donnée, de même type, est portée par la fiche ou atteinte par des **liens vers une seule fiche** ; sous un lien multiple, c'est son quantificateur qui compte les fiches liées. Les dates s'y comparent à la précision que choisit le critère, une date moins précise couvrant toutes les périodes qu'elle contient. Le nœud ne porte aucune valeur : les variables ne le concernent pas, et il ne désigne aucune fiche.
 - **Exécution par `POST`**, les critères, un arbre, étant le corps de la requête ; les résultats sont les entrées des listes de la consultation de leur entité, dans leur ordre.
+- **Libellés des fiches désignées** (`POST /catalog/search/designations`) : les critères ne portent que les identifiants des fiches qu'ils désignent ; un client qui les présente demande leurs libellés, avec ce dont chacun se construit, comme le journal des modifications les présente. Seules les fiches qui se désignent par leur nom sont libellées ; une fiche qui n'existe plus n'est pas renvoyée.
 - **Erreurs** : une valeur laissée vide est une erreur métier, que l'utilisateur corrige ; des critères que le schéma ne décrit pas sont une erreur technique, le client les construisant d'après le schéma.

@@ -470,6 +470,57 @@ public static class CriteriaRecords
     }
 }
 
+/// <summary>
+/// The records criteria being built designate, which the screen presents by their labels, the criteria carrying only their
+/// identifiers.
+/// </summary>
+public static class CriteriaDesignations
+{
+    /// <summary>
+    /// The conditions of <paramref name="node"/> that designate records, each at the place of the links leading to it: what the
+    /// labels of those records are asked with, whatever else the criteria hold, a value still missing included; <c>null</c> when
+    /// none does.
+    /// </summary>
+    public static SearchCondition? Of(CriteriaNode node) => node switch
+    {
+        CriteriaGroup group => group.Children.Select(Of).OfType<SearchCondition>().ToList() is { Count: > 0 } conditions
+            ? new SearchGroup(SearchOperator.And, conditions)
+            : null,
+        CriteriaRule { Field.Type: SearchDataType.Record, Values.Count: > 0 } rule => rule.ToCondition(),
+        CriteriaLink link => Within(link) is { } condition
+            ? new SearchLink(link.Link.Key, condition, link.Link.IsMultiple ? new SearchQuantifier(SearchQuantifierKind.Any) : null)
+            : null,
+        _ => null,
+    };
+
+    /// <summary>Removes from <paramref name="node"/> the records designated that are not <paramref name="known"/>: those that no longer exist.</summary>
+    public static void Keep(CriteriaNode node, Func<Guid, bool> known)
+    {
+        switch (node)
+        {
+            case CriteriaGroup group:
+                group.Children.ForEach(child => Keep(child, known));
+                break;
+            case CriteriaRule { Field.Type: SearchDataType.Record } rule:
+                rule.Values.RemoveAll(value => !Guid.TryParse(value, out var id) || !known(id));
+                break;
+            case CriteriaLink link:
+                link.Records.RemoveAll(id => !known(id));
+                Keep(link.Block, known);
+                break;
+        }
+    }
+
+    // What the records of a link designated, or the conditions of its block, designate.
+    private static SearchCondition? Within(CriteriaLink link) => link.Test switch
+    {
+        LinkTest.IsOneOf or LinkTest.IsNoneOf when link.Records.Count > 0 =>
+            CriteriaRecords.Criterion(SearchComparison.IsOneOf, [.. link.Records.Select(r => r.ToString())]),
+        _ when link.IsBlock => Of(link.Block),
+        _ => null,
+    };
+}
+
 /// <summary>The data of an entity a criterion of the screen compares.</summary>
 public static class CriteriaFields
 {
