@@ -182,12 +182,7 @@
 
     // The rows of a type without a list of the consultation: its entry, with what tells it apart under it.
     private static RenderFragment Hits<T>(IReadOnlyList<T> items, Func<T, RenderFragment> entry) =>
-        @<ul class="search-hits">
-            @foreach (var item in items)
-            {
-                <li class="search-hit">@entry(item)</li>
-            }
-        </ul>;
+        @<RecordHits TItem="T" Items="items" Entry="item => entry(item)" />;
 
     // « 28 albums », « 1 collection »: the names of the entity types, that the impact of a deletion counts with too.
     private string Counted(EntityKind kind, int count) =>

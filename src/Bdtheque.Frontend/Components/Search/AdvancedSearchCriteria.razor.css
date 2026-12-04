@@ -1,0 +1,216 @@
+/* Built on the contracts of the theme only (choix-implementation/socle/themes.md), so that each theme declines it
+   (visuel/recherche-avancee/declinaison-par-theme.md): the entity searched, the groups, each condition on a line — its data,
+   its comparison, its values, its cross —, a nested group set off by a rule on its side; on a smartphone, each condition
+   stacked, one line per control. */
+/* The surface of the block, which a nested group that is not tinted takes again. */
+.criteria {
+    --criteria-surface: var(--focus-gap, var(--color-surface));
+    display: grid;
+    gap: var(--space-l);
+}
+
+.criteria-entity,
+.criteria-group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+    font-weight: var(--font-weight-strong);
+}
+
+.criteria select,
+.criteria input:not([type="checkbox"]) {
+    min-block-size: var(--control-height);
+    font-weight: normal;
+}
+
+/* The entity and the combination are words of the sentence they begin: their lists take the width of their choice, not
+   that of the line the theme gives a field. */
+.criteria-entity select,
+.criteria-group-head select,
+.criteria-values select {
+    inline-size: auto;
+}
+
+.criteria-group {
+    display: grid;
+    gap: var(--space-s);
+}
+
+/* A nested group tinted every other level, the others on the surface of the block: a condition after a nested group reads on
+   the ground of its own group. */
+.criteria-group[data-nested] {
+    --focus-gap: var(--criteria-surface);
+    padding: var(--space-s) var(--space-m);
+    border-inline-start: 0.1875rem solid var(--color-accent);
+    border-radius: 0 var(--radius-nest) var(--radius-nest) 0;
+    background: var(--criteria-surface);
+}
+
+.criteria-group[data-tinted] {
+    --focus-gap: var(--color-nest);
+    background: var(--color-nest);
+}
+
+/* The removal of a group and the restoring of a removal are links, which do not read as one more control of the criteria. */
+.criteria-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent-text);
+    font: inherit;
+    font-style: normal;
+    font-weight: var(--font-weight-strong);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* The removal of a group at the end of its head, apart from the crosses of the conditions. */
+.criteria-remove-group {
+    margin-inline-start: auto;
+}
+
+/* The line a removal leaves in its place, which restores it. */
+.criteria-removed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+    min-block-size: var(--control-height);
+    color: var(--color-text-muted);
+    font-style: italic;
+}
+
+.criteria-rule {
+    display: grid;
+    grid-template-columns: minmax(0, 16rem) minmax(0, 15rem) minmax(0, 1fr) auto;
+    gap: var(--space-s);
+    align-items: center;
+}
+
+.criteria-values {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+    min-inline-size: 0;
+}
+
+.criteria-text {
+    flex: 1 1 12rem;
+    min-inline-size: 0;
+}
+
+.criteria-number {
+    inline-size: 8rem;
+}
+
+.criteria-year {
+    inline-size: 5.5rem;
+}
+
+/* A day, the width of its date and of the button of its calendar, not that of the line the theme gives a field. */
+.criteria-day {
+    inline-size: 10.5rem;
+}
+
+.criteria-month {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+}
+
+.criteria-and {
+    color: var(--color-text-muted);
+}
+
+.criteria-check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+.criteria-remove,
+.criteria-add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-block-size: var(--control-height);
+    border: var(--border-width-control) solid var(--color-control-border);
+    background: var(--color-control-background);
+    color: var(--color-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.criteria-remove ::deep .icon,
+.criteria-add ::deep .icon {
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
+}
+
+.criteria-remove {
+    inline-size: var(--control-height);
+    padding: 0;
+    border-radius: var(--radius-control);
+}
+
+.criteria-add {
+    padding-inline: var(--space-m);
+    border-radius: var(--radius-pill);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-strong);
+}
+
+.criteria-group-add {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+}
+
+.criteria-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-m);
+    padding-block-start: var(--space-m);
+    border-block-start: 1px solid var(--color-rule);
+}
+
+.criteria-clear {
+    color: var(--color-accent-text);
+    font-weight: var(--font-weight-strong);
+}
+
+@media (max-width: 47.99rem) {
+    /* The data and its cross on the first line, then the comparison, then the values, each on its own line. */
+    .criteria-rule {
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding-block: var(--space-s);
+        border-block-start: 1px solid var(--color-rule);
+    }
+
+    .criteria-field {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .criteria-rule > .criteria-remove {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .criteria-comparison,
+    .criteria-values {
+        grid-column: 1 / -1;
+    }
+
+    .criteria-field,
+    .criteria-comparison {
+        inline-size: 100%;
+    }
+}

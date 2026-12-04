@@ -1,6 +1,9 @@
 /* Built on the contracts of the theme only (choix-implementation/socle/themes.md). */
+/* The menu takes the room of the line up to the width of its entries, which it shows whole on a desktop screen; the search
+   gets the rest, from 12rem to 24rem, as on the mockups (visuel/charte-graphique/maquettes.md). Below, the menu scrolls. */
 .consultation-header ::deep .consultation-menu {
     flex: 999 1 10rem;
+    max-inline-size: max-content;
 }
 
 .consultation-header ul {
@@ -47,7 +50,7 @@
 
 .header-tools {
     display: flex;
-    flex: 1 1 24rem;
+    flex: 1 1 12rem;
     align-items: center;
     justify-content: flex-end;
     gap: var(--space-s);

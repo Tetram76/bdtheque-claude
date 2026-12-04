@@ -63,6 +63,15 @@
   <data name="search.query" xml:space="preserve">
     <value>Recherche · recherche lancée</value>
   </data>
+  <data name="advanced-search" xml:space="preserve">
+    <value>Recherche avancée</value>
+  </data>
+  <data name="advanced-search.query" xml:space="preserve">
+    <value>Recherche avancée · recherche lancée</value>
+  </data>
+  <data name="advanced-search.page" xml:space="preserve">
+    <value>Recherche avancée · changement de page</value>
+  </data>
   <data name="admin.search" xml:space="preserve">
     <value>Recherche d&apos;une fiche à modifier</value>
   </data>

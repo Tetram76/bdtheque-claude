@@ -177,7 +177,17 @@ internal static class AuthorEndpoints
         BdthequeDbContext context, CancellationToken cancellationToken, string? q = null, string? entry = null,
         AlbumCollectionState? state = null, int page = 1, int pageSize = Paging.DefaultSize)
     {
-        var rows = await RowsAsync(context, Search(context, q, entry, state), page, pageSize, cancellationToken);
+        return await CatalogPageAsync(context, Search(context, q, entry, state), page, pageSize, cancellationToken);
+    }
+
+    /// <summary>
+    /// A page of <paramref name="authors"/>, in their order, as the rows of the list of the consultation, which its advanced search
+    /// presents too (fonctionnel/recherche-avancee/entites-recherchees.md).
+    /// </summary>
+    internal static async Task<Page<AuthorCatalogListItem>> CatalogPageAsync(
+        BdthequeDbContext context, IOrderedQueryable<Author> authors, int page, int pageSize, CancellationToken cancellationToken)
+    {
+        var rows = await RowsAsync(context, authors, page, pageSize, cancellationToken);
         return new Page<AuthorCatalogListItem>(
             [.. rows.Items.Select(r => new AuthorCatalogListItem(
                 r.Id, r.LastName, r.FirstName, r.Pseudonym, r.Nationality, r.CreditedAlbumCount, r.CreditedAlbumsInCollectionCount, r.Roles))],
@@ -278,8 +288,12 @@ internal static class AuthorEndpoints
         if (state is { } wanted)
             authors = authors.Where(CatalogExpressions.Expand((Author a) =>
                 context.Albums.Any(album => album.Contributions.Any(c => c.AuthorId == a.Id) && album.CollectionState() == wanted)));
-        return authors.OrderByEntry(a => a.NavigationEntry).ThenBy(a => a.SortKey).ThenBy(a => a.Id);
+        return InListOrder(authors);
     }
+
+    /// <summary>The order of the lists of the authors, by entry of the navigation, then by sort key.</summary>
+    internal static IOrderedQueryable<Author> InListOrder(IQueryable<Author> authors) =>
+        authors.OrderByEntry(a => a.NavigationEntry).ThenBy(a => a.SortKey).ThenBy(a => a.Id);
 
     private static async Task<AuthorForm> GetAsync(Guid id, BdthequeDbContext context, CancellationToken cancellationToken) =>
         await context.Authors

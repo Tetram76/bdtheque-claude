@@ -11030,7 +11030,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageOfAlbumSummary"
+                  "$ref": "#/components/schemas/PageOfAlbumCatalogListItem"
                 }
               }
             }
@@ -11114,7 +11114,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageOfSeriesListItem"
+                  "$ref": "#/components/schemas/PageOfSeriesCatalogListItem"
                 }
               }
             }
@@ -11282,7 +11282,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageOfAuthorListItem"
+                  "$ref": "#/components/schemas/PageOfAuthorCatalogListItem"
                 }
               }
             }
@@ -18157,51 +18157,6 @@
         },
         "description": "One page of a list of the consultation, paginated by offset\n(choix-implementation/api/organisation-de-l-api.md)."
       },
-      "PageOfAlbumSummary": {
-        "required": [
-          "items",
-          "number",
-          "size",
-          "totalCount"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AlbumSummary"
-            }
-          },
-          "number": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "description": "Number of the page, from 1.",
-            "format": "int32"
-          },
-          "size": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "description": "Maximum number of items per page.",
-            "format": "int32"
-          },
-          "totalCount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "description": "Number of items of the whole list.",
-            "format": "int32"
-          }
-        },
-        "description": "One page of a list of the consultation, paginated by offset\n(choix-implementation/api/organisation-de-l-api.md)."
-      },
       "PageOfAudienceVisitItem": {
         "required": [
           "items",
@@ -18305,51 +18260,6 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AuthorCatalogListItem"
-            }
-          },
-          "number": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "description": "Number of the page, from 1.",
-            "format": "int32"
-          },
-          "size": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "description": "Maximum number of items per page.",
-            "format": "int32"
-          },
-          "totalCount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "description": "Number of items of the whole list.",
-            "format": "int32"
-          }
-        },
-        "description": "One page of a list of the consultation, paginated by offset\n(choix-implementation/api/organisation-de-l-api.md)."
-      },
-      "PageOfAuthorListItem": {
-        "required": [
-          "items",
-          "number",
-          "size",
-          "totalCount"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AuthorListItem"
             }
           },
           "number": {
@@ -19070,51 +18980,6 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SeriesCatalogListItem"
-            }
-          },
-          "number": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "description": "Number of the page, from 1.",
-            "format": "int32"
-          },
-          "size": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "description": "Maximum number of items per page.",
-            "format": "int32"
-          },
-          "totalCount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "description": "Number of items of the whole list.",
-            "format": "int32"
-          }
-        },
-        "description": "One page of a list of the consultation, paginated by offset\n(choix-implementation/api/organisation-de-l-api.md)."
-      },
-      "PageOfSeriesListItem": {
-        "required": [
-          "items",
-          "number",
-          "size",
-          "totalCount"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SeriesListItem"
             }
           },
           "number": {
@@ -20730,6 +20595,7 @@
           "GreaterThan",
           "GreaterThanOrEqualTo",
           "Between",
+          "NotBetween",
           "Is",
           "IsNot",
           "IsOneOf",
@@ -20793,7 +20659,7 @@
             "$ref": "#/components/schemas/SearchComparison"
           },
           "values": {
-            "description": "None for SearchComparison.IsSet and SearchComparison.IsNotSet, two for\nSearchComparison.Between, at least one for SearchComparison.IsOneOf and\nSearchComparison.IsNoneOf, one otherwise. Each is written according to the type of the\ndata: a text as is; a number in decimal digits; a date as `yyyy`, `yyyy-MM` or\n`yyyy-MM-dd`, its precision being that of the comparison; a boolean as `true` or\n`false`; a member of an enumeration by its name; a record by its identifier."
+            "description": "None for SearchComparison.IsSet and SearchComparison.IsNotSet, two for\nSearchComparison.Between and SearchComparison.NotBetween, at least one for SearchComparison.IsOneOf and\nSearchComparison.IsNoneOf, one otherwise. Each is written according to the type of the\ndata: a text as is; a number in decimal digits; a date as `yyyy`, `yyyy-MM` or\n`yyyy-MM-dd`, its precision being that of the comparison; a boolean as `true` or\n`false`; a member of an enumeration by its name; a record by its identifier."
           },
           "matchCaseAndAccents": {
             "type": "boolean",

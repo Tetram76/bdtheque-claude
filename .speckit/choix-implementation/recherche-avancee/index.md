@@ -1,4 +1,5 @@
 # Recherche avancée
 
 * [Recherche avancée : mise en œuvre](recherche-avancee-mise-en-oeuvre.md) - Arbre des critères, schéma, traduction en prédicat EF Core, comparaison entre deux données, exécution et erreurs.
+* [Écran de la recherche avancée : mise en œuvre](ecran-de-la-recherche-avancee-mise-en-oeuvre.md) - Critères construits par un îlot interactif qui lit lui-même le schéma, adresse portant l'entité et les critères, résultats rendus statiquement, groupes, valeurs écrites à l'envoi, fiche elle-même exclue.
 * [Recherches enregistrées : mise en œuvre](recherches-enregistrees-mise-en-oeuvre.md) - Critères stockés en texte, variables par pointeur JSON, fiches désignées protégées par clé étrangère, administration et rejeu.

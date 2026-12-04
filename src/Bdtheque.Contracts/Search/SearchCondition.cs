@@ -53,7 +53,7 @@ public sealed record SearchQuantifier(
 /// <param name="Field">Key of the data, among those the schema describes for the entity (<see cref="SearchFieldDescription"/>).</param>
 /// <param name="Values">
 /// None for <see cref="SearchComparison.IsSet"/> and <see cref="SearchComparison.IsNotSet"/>, two for
-/// <see cref="SearchComparison.Between"/>, at least one for <see cref="SearchComparison.IsOneOf"/> and
+/// <see cref="SearchComparison.Between"/> and <see cref="SearchComparison.NotBetween"/>, at least one for <see cref="SearchComparison.IsOneOf"/> and
 /// <see cref="SearchComparison.IsNoneOf"/>, one otherwise. Each is written according to the type of the
 /// data: a text as is; a number in decimal digits; a date as <c>yyyy</c>, <c>yyyy-MM</c> or
 /// <c>yyyy-MM-dd</c>, its precision being that of the comparison; a boolean as <c>true</c> or
@@ -140,6 +140,7 @@ public enum SearchComparison
     GreaterThan,
     GreaterThanOrEqualTo,
     Between,
+    NotBetween,
 
     // Enumeration, boolean, record.
     Is,

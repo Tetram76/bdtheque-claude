@@ -47,10 +47,10 @@ public sealed class LayoutTests : BunitContext, IDisposable
         var layout = Render<PublicLayout>(parameters => parameters.Add(p => p.Body, Body));
 
         var menu = layout.Find("app-scroll-row nav[aria-label='Menu de la consultation']");
-        Assert.Equal(["Accueil", "Albums", "Séries", "Auteurs", "Intentions d'acquisition"],
+        Assert.Equal(["Accueil", "Albums", "Séries", "Auteurs", "Intentions d'acquisition", "Recherche avancée"],
             menu.QuerySelectorAll("a").Select(link => link.TextContent.Trim()));
         Assert.Equal(
-            [AppPaths.Home, AppPaths.Albums, AppPaths.Series, AppPaths.Authors, AppPaths.PurchaseIntents],
+            [AppPaths.Home, AppPaths.Albums, AppPaths.Series, AppPaths.Authors, AppPaths.PurchaseIntents, AppPaths.AdvancedSearch],
             menu.QuerySelectorAll("a").Select(link => link.GetAttribute("href")));
     }
 

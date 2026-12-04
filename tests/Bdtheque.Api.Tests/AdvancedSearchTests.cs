@@ -58,6 +58,9 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
                 Assert.Equal(field.IsOptional, field.Comparisons.Contains(IsNotSet));
                 Assert.Equal(field.Type == SearchDataType.Enumeration, field.Members is { Count: > 0 });
                 Assert.Equal(field.Type == SearchDataType.Date, field.DatePrecision is not null);
+                // A boolean has two values: "is one of" or "is none of" them would only say whether it is set.
+                if (field.Type == SearchDataType.Boolean)
+                    Assert.Equal(field.IsOptional ? [Is, IsNot, IsSet, IsNotSet] : [Is, IsNot], field.Comparisons);
             }
         }
 
@@ -261,7 +264,24 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
         AssertIds([march2020.Id], await AlbumIdsAsync(Text("firstPublicationDate", GreaterThan, "2020-02")));
         AssertIds([march2020.Id, year2020.Id], await AlbumIdsAsync(Text("firstPublicationDate", GreaterThanOrEqualTo, "2020-01-01")));
         AssertIds([march2020.Id, december2019.Id], await AlbumIdsAsync(Text("firstPublicationDate", Between, "2019-12", "2020-03")));
+        // 2020 alone is neither established within February to December 2020, nor outside.
+        AssertIds([march2020.Id], await AlbumIdsAsync(Text("firstPublicationDate", Between, "2020-02", "2020-12")));
+        AssertIds([december2019.Id], await AlbumIdsAsync(Text("firstPublicationDate", NotBetween, "2020-02", "2020-12")));
         AssertIds([unknown.Id], await AlbumIdsAsync(Text("firstPublicationDate", IsNotSet)));
+    }
+
+    [Fact]
+    public async Task Number_NotBetween_KeepsWhatIsSetOutsideBothBounds()
+    {
+        var series = await CreateSeriesAsync($"Série {_marker}");
+        var first = await CreateAlbumAsync($"Tome 1 {_marker}", series.Id, volumeNumber: 1);
+        var third = await CreateAlbumAsync($"Tome 3 {_marker}", series.Id, volumeNumber: 3);
+        var fifth = await CreateAlbumAsync($"Tome 5 {_marker}", series.Id, volumeNumber: 5);
+        await CreateAlbumAsync($"Hors tomaison {_marker}", series.Id);
+
+        AssertIds([third.Id], await AlbumIdsAsync(Text("volumeNumber", Between, "2", "4")));
+        AssertIds([first.Id, fifth.Id], await AlbumIdsAsync(Text("volumeNumber", NotBetween, "2", "4")));
+        AssertIds([first.Id, third.Id, fifth.Id], await AlbumIdsAsync(Text("volumeNumber", NotBetween, "6", "9")));
     }
 
     [Fact]
@@ -450,7 +470,7 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
             new SearchLink("albums", Editions(SearchQuantifierKind.Any, new SearchLink("publisher", Text("name", StartsWith, "Dargaud"))),
                 new SearchQuantifier(SearchQuantifierKind.All)));
 
-        AssertIds([allAtDargaud.Id], Ids(await SearchAsync<SeriesListItem>(EntityKind.Series, criteria)));
+        AssertIds([allAtDargaud.Id], Ids(await SearchAsync<SeriesCatalogListItem>(EntityKind.Series, criteria)));
     }
 
     [Fact]
@@ -600,7 +620,7 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
         await CreateSeriesAsync($"Vide {_marker}");
 
         async Task<IEnumerable<Guid>> SeriesWithAlbumsAsync(AlbumCollectionState state) =>
-            Ids(await SearchAsync<SeriesListItem>(
+            Ids(await SearchAsync<SeriesCatalogListItem>(
                 EntityKind.Series,
                 And(
                     Text("title", Contains, _marker),
@@ -671,9 +691,21 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
             [new PublisherListItem(publisher.Id, $"Éditeur {_marker}", "https://editeur.example")],
             await SearchAsync<PublisherListItem>(EntityKind.Publisher, Text("name", Contains, _marker)));
 
+        // The albums, series and authors as the rows of their lists of the consultation.
+        var authorItem = new AuthorListItem(author.Id, null, null, $"Auteur {_marker}");
+        var albumRow = Assert.Single(await SearchAsync<AlbumCatalogListItem>(EntityKind.Album, Text("record", Is, album.Id.ToString())));
+        Assert.Equal(albumSummary, albumRow.Album);
+        Assert.Equal([authorItem], albumRow.Authors);
+        Assert.Equal(visual.Id, albumRow.Cover?.VisualId);
+        Assert.Equal(AlbumCollectionState.InCollection, albumRow.State);
+        var seriesRow = Assert.Single(await SearchAsync<SeriesCatalogListItem>(EntityKind.Series, Text("record", Is, series.Id.ToString())));
+        Assert.Equal((series.Id, $"Série {_marker}", 1, 1), (seriesRow.Id, seriesRow.Title, seriesRow.Overview.AlbumCount, seriesRow.AlbumsInCollectionCount));
+        var authorRow = Assert.Single(await SearchAsync<AuthorCatalogListItem>(EntityKind.Author, Text("record", Is, author.Id.ToString())));
+        Assert.Equal((author.Id, 1, 1), (authorRow.Id, authorRow.CreditedAlbumCount, authorRow.CreditedAlbumsInCollectionCount));
+        Assert.Equal([ContributionRole.Scenarist], authorRow.Roles);
+
         var contributions = await SearchAsync<ContributionListItem>(
             EntityKind.Contribution, new SearchLink("author", Text("record", Is, author.Id.ToString())));
-        var authorItem = new AuthorListItem(author.Id, null, null, $"Auteur {_marker}");
         Assert.Equal(2, contributions.Count);
         Assert.Contains(contributions, c => c.Series == new SeriesListItem(series.Id, $"Série {_marker}") && c.Album is null && c.Author == authorItem);
         Assert.Contains(contributions, c => c.Album == albumSummary && c.Series is null && c.Role == ContributionRole.Scenarist);
@@ -726,7 +758,7 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
         return comparison switch
         {
             IsSet or IsNotSet => null,
-            Between => field.Type == SearchDataType.Date ? ["2019", "2020-03-15"] : [value, value],
+            Between or NotBetween => field.Type == SearchDataType.Date ? ["2019", "2020-03-15"] : [value, value],
             IsOneOf or IsNoneOf => [value, value],
             _ => [value],
         };
@@ -751,7 +783,7 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
     private async Task<IEnumerable<Guid>> AlbumIdsAsync(SearchCondition criteria)
     {
         var mine = new SearchGroup(SearchOperator.Or, [Text("title", Contains, _marker), new SearchLink("series", Text("title", Contains, _marker))]);
-        return Ids(await SearchAsync<AlbumSummary>(EntityKind.Album, And(mine, criteria)));
+        return (await SearchAsync<AlbumCatalogListItem>(EntityKind.Album, And(mine, criteria))).Select(a => a.Album.Id);
     }
 
     private async Task<IEnumerable<Guid>> EditionIdsAsync(SearchCondition criteria, string? timeZone = null) =>

@@ -36,6 +36,9 @@
   <data name="Menu.PurchaseIntents" xml:space="preserve">
     <value>Intentions d&apos;acquisition</value>
   </data>
+  <data name="Menu.AdvancedSearch" xml:space="preserve">
+    <value>Recherche avancée</value>
+  </data>
   <data name="Search" xml:space="preserve">
     <value>Rechercher</value>
   </data>

@@ -115,6 +115,18 @@ public static class AudienceFunctions
     public static readonly AudienceFunction SearchQuery = new("search.query", AudienceFunctionKind.Action);
 
     /// <summary>
+    /// The advanced search of the consultation (fonctionnel/recherche-avancee/recherche-avancee.md): the screen of its criteria
+    /// and of its results.
+    /// </summary>
+    public static readonly AudienceFunction AdvancedSearch = new("advanced-search", AudienceFunctionKind.Screen);
+
+    /// <summary>A search launched, with the entity searched, never its criteria, which may hold what the user typed.</summary>
+    public static readonly AudienceFunction AdvancedSearchQuery = new("advanced-search.query", AudienceFunctionKind.Action);
+
+    /// <summary>Another page of the results of a search, its criteria kept.</summary>
+    public static readonly AudienceFunction AdvancedSearchPage = new("advanced-search.page", AudienceFunctionKind.Action);
+
+    /// <summary>
     /// The search of a record to modify, from the header of the administration (visuel/administration/en-tete-et-menu.md): the
     /// page of its results.
     /// </summary>
@@ -777,7 +789,7 @@ public static class AudienceFunctions
         SeriesRecord, SeriesList, SeriesListSearch, SeriesListFilter, SeriesListInitial, SeriesListPage, AuthorRecord, UniverseRecord,
         Authors, AuthorsSearch, AuthorsFilter, AuthorsInitial, AuthorsPage,
         PurchaseIntents, PurchaseIntentsSearch, PurchaseIntentsFilter, PurchaseIntentsInitial, PurchaseIntentsPage,
-        Search, SearchQuery, AdminSearch, AdminSearchQuery, AdminLogin, AdminSignedIn, AdminSignedOut, AudienceInformation, AudienceOppositionWithdrawn, AdminAlbums,
+        Search, SearchQuery, AdvancedSearch, AdvancedSearchQuery, AdvancedSearchPage, AdminSearch, AdminSearchQuery, AdminLogin, AdminSignedIn, AdminSignedOut, AudienceInformation, AudienceOppositionWithdrawn, AdminAlbums,
         AdminAlbumsSearch, AdminAlbumsFilter, AdminAlbumsInitial, AdminAlbumsPage, AdminAlbumsDeletion, AdminAlbumsDeleted, AdminAlbumsMerge,
         AdminAlbum, AdminNewAlbum, AdminAlbumCreated, AdminAlbumSaved, AdminAlbumAuthorCreated, AdminAlbumGenreCreated, AdminAlbumUniverseCreated, AdminAlbumSeriesCreated,
         AdminAlbumChanges,

@@ -47,6 +47,9 @@ internal sealed class FakeAdminApi(FakeAudienceApi audience) : HttpMessageHandle
     /// <summary>The writes sent, with their body.</summary>
     public List<(HttpMethod Method, string Path, JsonElement Body)> Written { get; } = [];
 
+    /// <summary>The addresses of the writes sent, with their query (e.g. the page of a search sent by a POST).</summary>
+    public List<string> WrittenAddresses { get; } = [];
+
     /// <summary>A response with the given contract, as the API answers.</summary>
     public static HttpResponseMessage Json(object content, HttpStatusCode status = HttpStatusCode.OK) =>
         new(status) { Content = JsonContent.Create(content, content.GetType()) };
@@ -94,6 +97,7 @@ internal sealed class FakeAdminApi(FakeAudienceApi audience) : HttpMessageHandle
         services.AddScoped<DisplayFormatter>();
         services.AddSingleton<IsbnFormatter>().AddSingleton<RecordLabels>().AddSingleton<Citation>();
         services.AddSingleton<ValueLabels>();
+        services.AddSingleton<Bdtheque.Frontend.Search.CriteriaTexts>();
         services.AddScoped<EditionTraitTexts>();
         services.AddScoped<Bdtheque.Frontend.Components.Lists.AlbumCandidates>();
         services.AddSingleton<Bdtheque.Frontend.Audience.AudienceFunctionNames>();
@@ -142,6 +146,7 @@ internal sealed class FakeAdminApi(FakeAudienceApi audience) : HttpMessageHandle
         {
             var body = await BodyOfAsync(request, cancellationToken);
             Written.Add((request.Method, path, body));
+            WrittenAddresses.Add(request.RequestUri.PathAndQuery);
             if (Hold is not null)
                 await Hold(path, body);
             return Write?.Invoke(request.Method, path, body) ?? new HttpResponseMessage(HttpStatusCode.NotFound);

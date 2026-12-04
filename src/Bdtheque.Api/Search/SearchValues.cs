@@ -24,7 +24,7 @@ internal static partial class SearchValues
         var (minimum, maximum) = comparison switch
         {
             IsSet or IsNotSet => (0, 0),
-            Between => (2, 2),
+            Between or NotBetween => (2, 2),
             IsOneOf or IsNoneOf => (1, int.MaxValue),
             _ => (1, 1),
         };

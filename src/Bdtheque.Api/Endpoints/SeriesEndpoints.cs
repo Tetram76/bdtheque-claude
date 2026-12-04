@@ -300,10 +300,21 @@ internal static class SeriesEndpoints
         int pageSize = Paging.DefaultSize)
     {
         var series = await filters.ApplyAsync(context.Series.AsNoTracking(), context, cancellationToken);
+        return new SeriesCatalogList(
+            await CatalogPageAsync(context, InListOrder(series), page, pageSize, cancellationToken, filters.PresentsOwnedEditionsOnly),
+            await filters.NameAsync(context, cancellationToken));
+    }
+
+    /// <summary>
+    /// A page of <paramref name="series"/>, in their order, as the rows of the list of the consultation, which its advanced search
+    /// presents too (fonctionnel/recherche-avancee/entites-recherchees.md).
+    /// </summary>
+    /// <param name="ownedEditionsOnly">Whether the covers of each series are chosen among its owned editions only.</param>
+    internal static async Task<Page<SeriesCatalogListItem>> CatalogPageAsync(
+        BdthequeDbContext context, IOrderedQueryable<Series> series, int page, int pageSize, CancellationToken cancellationToken,
+        bool ownedEditionsOnly = false)
+    {
         var rows = await series
-            .OrderByEntry(s => s.NavigationEntry)
-            .ThenBy(s => s.SortKey)
-            .ThenBy(s => s.Id)
             .ToPageAsync(page, pageSize, CatalogExpressions.Expand((Series s) => new
             {
                 s.Id,
@@ -312,18 +323,15 @@ internal static class SeriesEndpoints
                 AlbumsInCollectionCount = context.Albums.Count(a => a.SeriesId == s.Id && a.Editions.Any(e => e.IsOwned())),
                 s.IsComplete,
             }), cancellationToken);
-        var overviews = await CatalogWorks.OverviewsAsync(
-            context, [.. rows.Items.Select(r => r.Id)], cancellationToken, ownedEditionsOnly: filters.PresentsOwnedEditionsOnly);
+        var overviews = await CatalogWorks.OverviewsAsync(context, [.. rows.Items.Select(r => r.Id)], cancellationToken, ownedEditionsOnly: ownedEditionsOnly);
 
-        return new SeriesCatalogList(
-            new Page<SeriesCatalogListItem>(
-                [
-                    .. rows.Items.Select(r => new SeriesCatalogListItem(
-                        r.Id, r.Title, EnumMapping.Map<ContractEnums.SeriesStatus>(r.Status), overviews[r.Id], r.AlbumsInCollectionCount,
-                        r.IsComplete)),
-                ],
-                rows.Number, rows.Size, rows.TotalCount),
-            await filters.NameAsync(context, cancellationToken));
+        return new Page<SeriesCatalogListItem>(
+            [
+                .. rows.Items.Select(r => new SeriesCatalogListItem(
+                    r.Id, r.Title, EnumMapping.Map<ContractEnums.SeriesStatus>(r.Status), overviews[r.Id], r.AlbumsInCollectionCount,
+                    r.IsComplete)),
+            ],
+            rows.Number, rows.Size, rows.TotalCount);
     }
 
     /// <summary>Where a series stands in the list of the series of the administration without search nor filter.</summary>
@@ -337,8 +345,8 @@ internal static class SeriesEndpoints
                 .ApplyAsync(context.Series.AsNoTracking(), context, cancellationToken)).Select(s => s.Id),
             cancellationToken);
 
-    // The order of the list of the series of the administration, by entry of the navigation, then by sort key.
-    private static IOrderedQueryable<Series> InListOrder(IQueryable<Series> series) =>
+    /// <summary>The order of the lists of the series, by entry of the navigation, then by sort key.</summary>
+    internal static IOrderedQueryable<Series> InListOrder(IQueryable<Series> series) =>
         series.OrderByEntry(s => s.NavigationEntry).ThenBy(s => s.SortKey).ThenBy(s => s.Id);
 
     /// <summary>

@@ -52,7 +52,11 @@ public static class AppPaths
     /// <summary>The public list of the purchase intents, each leading to the record of its album (fonctionnel/structure-de-l-application.md).</summary>
     public const string PurchaseIntents = "/acquisition-intents";
 
-    public const string AdvancedSearch = NotYetImplemented;
+    /// <summary>
+    /// The advanced search of the consultation (fonctionnel/recherche-avancee/recherche-avancee.md), its entity, its criteria and
+    /// its page carried by its address (Search/AdvancedSearchAddress.cs).
+    /// </summary>
+    public const string AdvancedSearch = "/advanced-search";
 
     /// <summary>The path of the list of the albums, under which the record of an album is: where the entry « Albums » of the menu is current.</summary>
     public const string AlbumsSection = "/albums";
