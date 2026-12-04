@@ -51,6 +51,8 @@ public sealed class AdvancedSearchTests : BunitContext, IDisposable
         _api.AddServices(Services, _request);
         Services.AddSingleton(TimeProvider.System);
         JSInterop.Mode = JSRuntimeMode.Loose;
+        // The page static, its criteria an island of its own, rendered by its circuit.
+        Renderer.SetRendererInfo(new RendererInfo("Static", isInteractive: false));
         _api.Answers["/catalog/search/schema"] = SearchSchemas.Schema;
         _api.Answers["/catalog/settings"] = new ApplicationSettings(AlbumLabelFormat.TitleSeriesVolume, DisplayCulture.FrenchFrance);
         _api.Write = (method, path, _) => path.StartsWith("/catalog/search/", StringComparison.Ordinal)

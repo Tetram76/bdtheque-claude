@@ -22,6 +22,13 @@
     font-weight: normal;
 }
 
+/* The entity and the combination are words of the sentence they begin: their lists take the width of their choice, not
+   that of the line the theme gives a field. */
+.criteria-entity select,
+.criteria-group-head select {
+    inline-size: auto;
+}
+
 .criteria-group {
     display: grid;
     gap: var(--space-s);
@@ -97,6 +104,13 @@
     color: var(--color-text);
     font: inherit;
     cursor: pointer;
+}
+
+.criteria-remove ::deep .icon,
+.criteria-add ::deep .icon {
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
 }
 
 .criteria-remove {

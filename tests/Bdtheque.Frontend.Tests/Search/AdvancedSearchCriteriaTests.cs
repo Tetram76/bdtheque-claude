@@ -19,14 +19,14 @@ namespace Bdtheque.Frontend.Tests.Search;
 public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
 {
     private readonly CultureInfo _previous = CultureInfo.CurrentCulture;
+    private readonly Pages.FakeAdminApi _api = new(new Audience.FakeAudienceApi());
 
     public AdvancedSearchCriteriaTests()
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
-        Services.AddLocalization();
-        Services.AddSingleton<ValueLabels>();
-        Services.AddSingleton<CriteriaTexts>();
-        Services.AddSingleton<Citation>();
+        _api.AddServices(Services, new TestRequest());
+        _api.Answers["/catalog/search/schema"] = SearchSchemas.Schema;
+        Renderer.SetRendererInfo(new RendererInfo("Server", isInteractive: true));
     }
 
     void IDisposable.Dispose()
@@ -207,6 +207,30 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
     }
 
     [Fact]
+    public void AnErrorOfTheSchema_IsPresentedInsteadOfTheCriteria()
+    {
+        _api.Failures["/catalog/search/schema"] = System.Net.HttpStatusCode.InternalServerError;
+
+        var criteria = Open();
+
+        Assert.Equal("technical", criteria.Find("[data-error-category]").GetAttribute("data-error-category"));
+        Assert.Empty(criteria.FindAll("form.criteria"));
+    }
+
+    // The parameters of an interactive component travel in the message that starts its circuit, whose size the hub bounds: the
+    // schema, read by the component itself, is none of them.
+    [Fact]
+    public void ItsParameters_AreTheEntityAndTheCriteriaOfTheAddressOnly()
+    {
+        var parameters = typeof(AdvancedSearchCriteria).GetProperties()
+            .Where(property => property.IsDefined(typeof(ParameterAttribute), inherit: true))
+            .Select(property => property.Name)
+            .Order();
+
+        Assert.Equal([nameof(AdvancedSearchCriteria.Criteria), nameof(AdvancedSearchCriteria.Entity)], parameters);
+    }
+
+    [Fact]
     public void EveryDataOfTheSchemaOfTheApi_HasAName()
     {
         // The keys of the API (Bdtheque.Api/Search/AdvancedSearchSchema.cs), which saved searches store: a key is never renamed.
@@ -248,7 +272,6 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
 
     private IRenderedComponent<AdvancedSearchCriteria> Open(SearchCondition? criteria = null, EntityKind entity = EntityKind.Album) =>
         Render<AdvancedSearchCriteria>(parameters => parameters
-            .Add(c => c.Schema, SearchSchemas.Schema)
             .Add(c => c.Entity, entity)
             .Add(c => c.Criteria, criteria));
 

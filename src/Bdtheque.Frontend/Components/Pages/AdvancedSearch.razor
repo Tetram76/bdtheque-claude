@@ -32,7 +32,7 @@
     else if (_schema is not null)
     {
         <Block Title="@L["Criteria"]" class="advanced-search-criteria">
-            <AdvancedSearchCriteria @rendermode="InteractiveServer" Schema="_schema" Entity="_address.Entity" Criteria="_address.Criteria" />
+            <AdvancedSearchCriteria @rendermode="InteractiveServer" Entity="_address.Entity" Criteria="_address.Criteria" />
         </Block>
 
         @if (_address.IsSearched)

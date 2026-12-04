@@ -5,6 +5,7 @@
 @inject CriteriaTexts Texts
 @inject ValueLabels Labels
 @inject NavigationManager Navigation
+@inject ApiClient Api
 
 @* The criteria of the advanced search (visuel/recherche-avancee/), in the terms of the business, never in those of a query
    language (fonctionnel/recherche-avancee/recherche-avancee.md): the entity searched, then a group of conditions, each a data,
@@ -12,7 +13,13 @@
    each choice changes what follows it (the comparisons of a data, the values of a comparison). The search leads to the address
    of its criteria (Search/AdvancedSearchAddress.cs), whose page renders the results statically: the criteria built here are
    only ever those of the address the user sees. *@
-<form class="criteria" @onsubmit="Search">
+@if (_problem is not null)
+{
+    <ErrorMessage Problem="_problem" />
+}
+else if (_schema is not null)
+{
+<form class="criteria" @onsubmit="Search" data-interactive="@(RendererInfo.IsInteractive ? "true" : null)">
     <div class="criteria-entity">
         <label for="criteria-entity">@L["Entity.Lead"]</label>
         <select id="criteria-entity" @bind:get="_entity" @bind:set="ChangeEntity">
@@ -30,12 +37,9 @@
         <a class="criteria-clear" href="@(new AdvancedSearchAddress(_entity).Href())">@L["ClearAll"]</a>
     </div>
 </form>
+}
 
 @code {
-    /// <summary>What the advanced search queries, of every entity.</summary>
-    [Parameter, EditorRequired]
-    public SearchSchema Schema { get; set; } = null!;
-
     /// <summary>The entity of the address.</summary>
     [Parameter]
     public EntityKind Entity { get; set; } = EntityKind.Album;
@@ -44,8 +48,15 @@
     [Parameter]
     public SearchCondition? Criteria { get; set; }
 
+    // What the advanced search queries, of every entity: read by the component itself, in its circuit, rather than received from
+    // its page, as the parameters of an interactive component travel in the message that starts its circuit, whose size the hub
+    // bounds.
+    private SearchSchema? _schema;
+    private ApiProblem? _problem;
     private EntityKind _entity;
     private CriteriaGroup _root = new();
+
+    private SearchSchema Schema => _schema!;
 
     private SearchEntityDescription Description => Schema.Entities.Single(e => e.Entity == _entity);
 
@@ -53,8 +64,21 @@
     private IEnumerable<SearchFieldDescription> Fields => CriteriaFields.Of(Description).OrderBy(f => f.Key is "createdAt" or "modifiedAt");
 
     // The criteria of the address, as the screen builds them; before any search, a first condition to fill.
-    protected override void OnParametersSet()
+    protected override async Task OnParametersSetAsync()
     {
+        if (_schema is null)
+        {
+            try
+            {
+                _schema = await Api.GetAsync<SearchSchema>("/catalog/search/schema");
+            }
+            catch (ApiProblemException exception)
+            {
+                _problem = exception.Problem;
+                return;
+            }
+        }
+
         _entity = Entity;
         _root = CriteriaGroup.From(Criteria, Description);
         if (Criteria is null)
