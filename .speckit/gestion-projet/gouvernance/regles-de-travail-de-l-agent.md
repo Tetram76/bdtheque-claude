@@ -1,9 +1,9 @@
 ---
 type: Gouvernance
 title: 'Règles de travail de l''agent'
-description: 'Contre-vérification par des sources externes, toute affirmation vérifiée et sourcée, ressources et durée bornée de toute commande, nom d''une fonction PowerShell, échanges avec l''utilisateur toujours en français, titre de la conversation.'
+description: 'Contre-vérification par des sources externes, toute affirmation vérifiée et sourcée, ressources et durée bornée de toute commande, passation de main après un cadrage, nom d''une fonction PowerShell, échanges avec l''utilisateur toujours en français, titre de la conversation.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T16:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T19:00:00Z }
 ---
 
 # Règles de travail de l'agent
