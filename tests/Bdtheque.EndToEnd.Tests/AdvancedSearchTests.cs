@@ -186,16 +186,15 @@ public sealed partial class AdvancedSearchTests(ApplicationHost application) : B
     }
 
     // fonctionnel/recherche-avancee/recherches-enregistrees.md: the administrator marks a condition variable, saves the search in
-    // the panel « Enregistrer la recherche… » opens, finds it in the list of the administration, and opens it again on the screen,
-    // its criteria and its variable condition as saved.
+    // the panel « Enregistrer la recherche… » opens, finds it in the list of the administration, and opens it again on the screen
+    // of the administration, its criteria and its variable condition as saved, which « Annuler » leaves for the list.
     [Theory, InEachTheme]
     public async Task TheAdministrator_SavesTheSearchWithItsVariableCondition_AndOpensItAgainFromTheList(string theme)
     {
         var page = await NewPageAsync(theme);
-        // The advanced search is a page of the consultation, which asks for no login: the administrator signs in on the list.
         await ApplicationHost.SignInAsync(page, AppPaths.AdminSavedSearches);
         await page.GetByRole(AriaRole.Link, new() { Name = "Nouvelle recherche enregistrée", Exact = true }).First.ClickAsync();
-        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdvancedSearch));
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminNewSavedSearch));
         await WaitUntilInteractiveAsync(page);
         await Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true }).FillAsync(_marker);
         var variable = Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Rendre variable la condition « Titre »", Exact = true });
@@ -215,10 +214,14 @@ public sealed partial class AdvancedSearchTests(ApplicationHost application) : B
         await Assertions.Expect(row).ToContainTextAsync("Le titre demandé au lancement.");
         await row.GetByRole(AriaRole.Link, new() { Name = $"Modifier « Titres {_marker} »" }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(new Regex($"{Regex.Escape(AppPaths.AdvancedSearch)}\\?saved="));
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex($"{Regex.Escape(AppPaths.AdminSavedSearches)}/[0-9a-f-]{{36}}$"));
         await WaitUntilInteractiveAsync(page);
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Modifier la recherche enregistrée");
         await Assertions.Expect(Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Rendre variable la condition « Titre »", Exact = true }))
             .ToHaveAttributeAsync("aria-pressed", "true");
+
+        await Criteria(page).GetByRole(AriaRole.Link, new() { Name = "Annuler", Exact = true }).ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex($"{Regex.Escape(AppPaths.AdminSavedSearches)}(\\?|$)"));
     }
 
     // « Optimiser » is offered to every user: the criteria rewritten by the API take the place of those presented.

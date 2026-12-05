@@ -79,12 +79,12 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
     }
 
     [Fact]
-    public void Heading_TheTitleTheNumberOfSavedSearches_AndANewOneOnTheAdvancedSearch()
+    public void Heading_TheTitleTheNumberOfSavedSearches_AndANewOneOnItsScreen()
     {
         var page = OpenList("");
 
         Assert.Equal(("Recherches enregistrées", "5"), (page.Find("h1").FirstChild!.TextContent.Trim(), Text(page.Find(".list-heading-count"))));
-        Assert.Equal(("Nouvelle recherche enregistrée", AppPaths.AdvancedSearch),
+        Assert.Equal(("Nouvelle recherche enregistrée", AppPaths.AdminNewSavedSearch),
             (Text(page.Find(".list-heading a.button")), page.Find(".list-heading a.button").GetAttribute("href")));
         Assert.Equal(("2 recherches", "Triées par nom"), (Text(page.Find(".list-summary").Children[0]), Text(page.Find(".list-summary").Children[1])));
     }
@@ -108,12 +108,12 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
     }
 
     [Fact]
-    public void Rows_AreModifiedOnTheAdvancedSearch_AndDeletedFromTheList()
+    public void Rows_AreModifiedOnTheirScreen_AndDeletedFromTheList()
     {
         var row = OpenList("q=a").FindAll(".saved-search-row:not(.saved-search-row-head)")[0];
 
         var edit = row.QuerySelector(".saved-search-actions a.button")!;
-        Assert.Equal(($"{AppPaths.AdvancedSearch}?saved={Pirates.Id}", "Modifier « Albums de pirates »"), (edit.GetAttribute("href"), edit.GetAttribute("aria-label")));
+        Assert.Equal((AppPaths.AdminEditSavedSearch(Pirates.Id), "Modifier « Albums de pirates »"), (edit.GetAttribute("href"), edit.GetAttribute("aria-label")));
         Assert.Equal(
             [("Supprimer…", $"{AppPaths.AdminSavedSearches}?q=a&delete={Pirates.Id}")],
             row.QuerySelectorAll(".actions-menu-panel .menu-item").Select(item => (Text(item), item.GetAttribute("href"))));
@@ -141,7 +141,7 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
 
         var link = OpenList("").Find(".empty-list a.button[data-variant='primary']");
 
-        Assert.Equal(("Nouvelle recherche enregistrée", AppPaths.AdvancedSearch), (Text(link), link.GetAttribute("href")));
+        Assert.Equal(("Nouvelle recherche enregistrée", AppPaths.AdminNewSavedSearch), (Text(link), link.GetAttribute("href")));
     }
 
     [Fact]
@@ -152,27 +152,56 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         Assert.Equal(["admin.saved-searches.search", "admin.saved-searches"], _audience.Functions);
     }
 
-    // Opened to be modified, the screen presents the criteria of the saved search, its variable conditions marked, and saves it.
+    // Opened from the list to be modified, the screen of the administration presents the criteria of the saved search, its
+    // variable conditions marked, under its breadcrumb and its title, and saves it.
     [Fact]
     public void ASavedSearchOpened_PresentsItsCriteriaAndItsVariableConditions()
     {
-        var page = OpenSearch(new AdvancedSearchAddress(Saved: Pirates.Id));
+        var page = OpenSaved(AppPaths.AdminEditSavedSearch(Pirates.Id));
 
+        Assert.Equal("Modifier la recherche enregistrée", Text(page.Find("h1")));
+        Assert.Equal(
+            [("Administration", AppPaths.AdminHome), ("Recherches enregistrées", AppPaths.AdminSavedSearches), ("Modifier la recherche enregistrée", null)],
+            page.FindAll(".advanced-search-page > nav li").Select(item => (Text(item), item.QuerySelector("a")?.GetAttribute("href"))));
         var rules = page.FindAll(".criteria-rule");
         Assert.Equal(2, rules.Count);
         Assert.Equal(["false", "true"], rules.Select(rule => rule.QuerySelector("button.criteria-variable")!.GetAttribute("aria-pressed")));
         Assert.Empty(page.FindAll(".advanced-search-results"));
-        Assert.Equal($"{AppPaths.AdvancedSearch}?entity=albums&saved={Pirates.Id}", page.Find(".criteria-clear").GetAttribute("href"));
+        // « Tout effacer », to the blank screen of the same saved search, never to its criteria stored.
+        Assert.Equal($"{AppPaths.AdminEditSavedSearch(Pirates.Id)}?entity=albums", page.Find(".criteria-clear").GetAttribute("href"));
+        // « Annuler » leads back to the list, nothing saved: the list itself, none having been left in this visit.
+        Assert.Equal(
+            [("Rechercher", null), ("Optimiser", null), ("Enregistrer la recherche…", null), ("Annuler", AppPaths.AdminSavedSearches)],
+            page.FindAll(".criteria-actions .button").Select(button => (Text(button), button.GetAttribute("href"))));
     }
 
-    // To a visitor, a saved search is no search of the screen: only the administration modifies it.
+    // A new search, which no list opened, has nothing to cancel: the screen is the advanced search itself.
     [Fact]
-    public void ASavedSearchOpenedByAVisitor_IsNotPresented()
+    public void ANewSearch_HasNoCancel()
     {
-        _authorization.SetNotAuthorized();
+        var page = OpenSearch(new AdvancedSearchAddress(EntityKind.Album, Criteria));
 
-        var page = OpenSearch(new AdvancedSearchAddress(Saved: Pirates.Id));
+        Assert.DoesNotContain("Annuler", page.FindAll(".criteria-actions .button").Select(Text));
+    }
 
+    // The blank screen of a saved search, which « Tout effacer » leads to, has its own entity: never the criteria stored.
+    [Fact]
+    public void TheBlankScreenOfASavedSearch_IsNotItsCriteria()
+    {
+        var page = OpenSaved($"{AppPaths.AdminEditSavedSearch(Pirates.Id)}?entity=albums");
+
+        Assert.Equal("Modifier la recherche enregistrée", Text(page.Find("h1")));
+        Assert.Single(page.FindAll(".criteria-rule"));
+        Assert.DoesNotContain(_api.Requested, requested => requested == $"/admin/saved-searches/{Pirates.Id}");
+    }
+
+    // The consultation opens no saved search: only the screen of the administration modifies one.
+    [Fact]
+    public void TheConsultation_OpensNoSavedSearch()
+    {
+        var page = Opened<AdvancedSearch>($"{AppPaths.AdvancedSearch}?saved={Pirates.Id}", _ => { });
+
+        Assert.Equal("Recherche avancée", Text(page.Find("h1")));
         Assert.Single(page.FindAll(".criteria-rule"));
         Assert.DoesNotContain(_api.Requested, requested => requested.StartsWith("/admin/saved-searches", StringComparison.Ordinal));
     }
@@ -220,7 +249,7 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
             ("PUT", _) => FakeAdminApi.Json(_api.Answers[$"/admin/saved-searches/{Pirates.Id}"]),
             _ => Catalog(path),
         };
-        var page = OpenSearch(new AdvancedSearchAddress(EntityKind.Album, Criteria, Saved: Pirates.Id, Saving: true));
+        var page = OpenSearch(new AdvancedSearchAddress(EntityKind.Album, Criteria, Saved: Pirates.Id, Saving: true, Administration: true));
         var panel = page.Find("dialog.side-panel");
         Assert.Equal(("Modifier la recherche enregistrée", "Albums de pirates"),
             (Text(panel.QuerySelector("h2")!), panel.QuerySelector("#saved-search-name")!.GetAttribute("value")));
@@ -273,11 +302,24 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         });
     }
 
-    private IRenderedComponent<AdvancedSearch> OpenSearch(AdvancedSearchAddress address)
+    // The screen of the address: that of the consultation, or that of the administration.
+    private IRenderedComponent<IComponent> OpenSearch(AdvancedSearchAddress address) =>
+        address.Administration ? OpenSaved(address.Href()) : Opened<AdvancedSearch>(address.Href(), _ => { });
+
+    // The screen of the administration at its address, the saved search modified given by its path.
+    private IRenderedComponent<AdminSavedSearch> OpenSaved(string address)
+    {
+        var path = new Uri(new Uri("http://frontend"), address).AbsolutePath;
+        var id = path == AppPaths.AdminNewSavedSearch ? (Guid?)null : Guid.Parse(path[(AppPaths.AdminSavedSearches.Length + 1)..]);
+        return Opened<AdminSavedSearch>(address, parameters => parameters.Add(p => p.Id, id));
+    }
+
+    private IRenderedComponent<TPage> Opened<TPage>(string address, Action<ComponentParameterCollectionBuilder<TPage>> parameters)
+        where TPage : IComponent
     {
         _api.Answers["/catalog/settings"] = new ApplicationSettings(AlbumLabelFormat.TitleSeriesVolume, DisplayCulture.FrenchFrance);
-        Services.GetRequiredService<NavigationManager>().NavigateTo(address.Href());
-        return Render<AdvancedSearch>();
+        Services.GetRequiredService<NavigationManager>().NavigateTo(address);
+        return Render(parameters);
     }
 
     // The search of the screen, which finds nothing, and the records its criteria designate, none.

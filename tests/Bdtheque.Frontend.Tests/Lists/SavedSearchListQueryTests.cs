@@ -20,10 +20,10 @@ public sealed class SavedSearchListQueryTests
     }
 
     [Fact]
-    public void Paths_OfTheChangeAndOfTheCreation_LeadToTheAdvancedSearch()
+    public void Paths_OfTheChangeAndOfTheCreation_LeadToTheScreenOfTheAdministration()
     {
-        Assert.Equal(AppPaths.AdvancedSearch, AppPaths.AdminNewSavedSearch);
-        Assert.Equal($"{AppPaths.AdvancedSearch}?saved={Search}", AppPaths.AdminEditSavedSearch(Search));
+        Assert.Equal("/admin/saved-searches/new", AppPaths.AdminNewSavedSearch);
+        Assert.Equal($"/admin/saved-searches/{Search}", AppPaths.AdminEditSavedSearch(Search));
         Assert.Equal(AppPaths.AdminEditSavedSearch(Search), AppPaths.AdminEdit(Contracts.Enums.RecordType.SavedSearch, Search, null));
     }
 

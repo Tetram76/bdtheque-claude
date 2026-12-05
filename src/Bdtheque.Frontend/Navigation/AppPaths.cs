@@ -345,13 +345,17 @@ public static class AppPaths
     public const string AdminSavedSearches = "/admin/saved-searches";
 
     /// <summary>
-    /// The modification of a saved search: the advanced search with its criteria and its variable conditions, which
-    /// « Enregistrer la recherche… » saves again (visuel/listes/liste-par-liste.md, Recherches enregistrées).
+    /// The modification of a saved search: the screen of the advanced search, in the administration, with its criteria and its
+    /// variable conditions, which « Enregistrer la recherche… » saves again (visuel/listes/liste-par-liste.md, Recherches
+    /// enregistrées).
     /// </summary>
-    public static string AdminEditSavedSearch(Guid id) => $"{AdvancedSearch}?saved={id}";
+    public static string AdminEditSavedSearch(Guid id) => $"{AdminSavedSearches}/{id}";
 
-    /// <summary>A new saved search: the advanced search, blank (visuel/listes/liste-par-liste.md, Recherches enregistrées).</summary>
-    public const string AdminNewSavedSearch = AdvancedSearch;
+    /// <summary>
+    /// A new saved search: the screen of the advanced search, in the administration, blank (visuel/listes/liste-par-liste.md,
+    /// Recherches enregistrées).
+    /// </summary>
+    public const string AdminNewSavedSearch = AdminSavedSearches + "/new";
 
     /// <summary>
     /// The entry form of the setting of the application (modele-metier/parametrage-de-l-application.md), a single record

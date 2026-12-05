@@ -6,6 +6,7 @@ using Bdtheque.Contracts.Admin;
 using Bdtheque.Contracts.Enums;
 using Bdtheque.Contracts.Search;
 using Bdtheque.Frontend.Components.Search;
+using Bdtheque.Frontend.Navigation;
 using Bdtheque.Frontend.Search;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
@@ -141,7 +142,8 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
 
         var address = Address();
         Assert.Equal(["/conditions/1/condition/conditions/0"], address.Variables);
-        Assert.Equal(SavedId, address.Saved);
+        // The saved search by the path of the screen of the administration.
+        Assert.Equal(AppPaths.AdminEditSavedSearch(SavedId), new Uri(Services.GetRequiredService<NavigationManager>().Uri).AbsolutePath);
         Assert.False(address.Saving);
     }
 
@@ -197,7 +199,8 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
             .Add(c => c.Entity, EntityKind.Album)
             .Add(c => c.Criteria, criteria)
             .Add(c => c.Variables, variables)
-            .Add(c => c.Saved, saved));
+            .Add(c => c.Saved, saved)
+            .Add(c => c.Administration, saved is not null));
     }
 
     // RFC 6901, without escaped tokens, which the keys of the contract never need.

@@ -1,0 +1,13 @@
+@attribute [Route(AppPaths.AdminNewSavedSearch)]
+@attribute [Route(AppPaths.AdminSavedSearches + "/{Id:guid}")]
+
+@* A saved search created or modified in the administration (visuel/listes/liste-par-liste.md, Recherches enregistrées): the
+   screen of the advanced search (Search/AdvancedSearchScreen.razor), under the heading of the administration, its criteria
+   and variable conditions saved by « Enregistrer la recherche… », « Annuler » leading back to the list. *@
+<AdvancedSearchScreen Administration="true" Saved="Id" />
+
+@code {
+    /// <summary>The saved search modified; none for a new one.</summary>
+    [Parameter]
+    public Guid? Id { get; set; }
+}

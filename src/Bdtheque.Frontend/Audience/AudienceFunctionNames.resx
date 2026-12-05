@@ -708,6 +708,9 @@
   <data name="admin.saved-search.saved" xml:space="preserve">
     <value>Recherche avancée · recherche enregistrée modifiée</value>
   </data>
+  <data name="admin.saved-search" xml:space="preserve">
+    <value>Saisie d'une recherche enregistrée</value>
+  </data>
   <data name="admin.saved-searches" xml:space="preserve">
     <value>Liste des recherches enregistrées</value>
   </data>

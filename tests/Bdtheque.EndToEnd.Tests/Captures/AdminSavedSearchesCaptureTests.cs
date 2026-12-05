@@ -4,14 +4,13 @@ using System.Net.Http.Json;
 using Bdtheque.Contracts.Admin;
 using Bdtheque.Contracts.Catalog;
 using frontend::Bdtheque.Frontend.Navigation;
-using frontend::Bdtheque.Frontend.Search;
 
 namespace Bdtheque.EndToEnd.Tests.Captures;
 
 /// <summary>
 /// The saved searches of the administration, captured in each offered theme on the application of the administration
 /// (<see cref="AdministrationApplication"/>), whose searches and dates are fixed: their list, a search described under its name;
-/// the advanced search opened on a saved search, its variable condition marked; and the panel of its saving over it.
+/// the screen of the administration opened on a saved search, its variable condition marked; and the panel of its saving over it.
 /// </summary>
 [Collection(AdministrationApplication.Name)]
 public sealed class AdminSavedSearchesCaptureTests(AdministrationApplication application) : BrowserTest<AdministrationApplication>(application)
@@ -36,12 +35,12 @@ public sealed class AdminSavedSearchesCaptureTests(AdministrationApplication app
     public async Task Screen_LooksLikeItsReference(string theme, string state, string viewport)
     {
         var page = await NewCapturePageAsync(theme, ScreenCaptureTests.Viewports[viewport]);
-        // The advanced search is a page of the consultation, which asks for no login: the administrator signs in on the list.
         await ApplicationHost.SignInAsync(page, AppPaths.AdminSavedSearches);
         if (state != "list")
         {
             var saved = await SavedSearchIdAsync("Albums par titre");
-            await PageReadiness.GotoAsync(page, new AdvancedSearchAddress(Saved: saved, Saving: state == "saving").Href());
+            // The screen of the administration as its list opens it, the panel of the saving over it.
+            await PageReadiness.GotoAsync(page, AppPaths.AdminEditSavedSearch(saved) + (state == "saving" ? $"?save={AppPaths.RecordEntryOpen}" : ""));
             // The criteria, an interactive island, once its circuit has rendered them; the panel, as its circuit renders it.
             await page.Locator("form.criteria[data-interactive]").WaitForAsync();
             if (state == "saving")

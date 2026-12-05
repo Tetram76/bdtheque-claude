@@ -134,6 +134,9 @@ public static class AudienceFunctions
     /// <summary>A saved search opened on the screen to be modified, from the « Modifier » of its row, with the search.</summary>
     public static readonly AudienceFunction AdvancedSearchSavedSearch = new("advanced-search.saved-search", AudienceFunctionKind.Action);
 
+    /// <summary>The screen of the advanced search in the administration, where a saved search is created or modified.</summary>
+    public static readonly AudienceFunction AdminSavedSearch = new("admin.saved-search", AudienceFunctionKind.Screen);
+
     /// <summary>A new saved search, once created.</summary>
     public static readonly AudienceFunction AdminSavedSearchCreated = new("admin.saved-search.created", AudienceFunctionKind.Action);
 
@@ -820,7 +823,7 @@ public static class AudienceFunctions
         SeriesRecord, SeriesList, SeriesListSearch, SeriesListFilter, SeriesListInitial, SeriesListPage, AuthorRecord, UniverseRecord,
         Authors, AuthorsSearch, AuthorsFilter, AuthorsInitial, AuthorsPage,
         PurchaseIntents, PurchaseIntentsSearch, PurchaseIntentsFilter, PurchaseIntentsInitial, PurchaseIntentsPage,
-        Search, SearchQuery, AdvancedSearch, AdvancedSearchQuery, AdvancedSearchPage, AdvancedSearchOptimized, AdvancedSearchSaving, AdvancedSearchSavedSearch, AdminSavedSearchCreated, AdminSavedSearchSaved, AdminSearch, AdminSearchQuery, AdminLogin, AdminSignedIn, AdminSignedOut, AudienceInformation, AudienceOppositionWithdrawn, AdminAlbums,
+        Search, SearchQuery, AdvancedSearch, AdvancedSearchQuery, AdvancedSearchPage, AdvancedSearchOptimized, AdvancedSearchSaving, AdvancedSearchSavedSearch, AdminSavedSearch, AdminSavedSearchCreated, AdminSavedSearchSaved, AdminSearch, AdminSearchQuery, AdminLogin, AdminSignedIn, AdminSignedOut, AudienceInformation, AudienceOppositionWithdrawn, AdminAlbums,
         AdminAlbumsSearch, AdminAlbumsFilter, AdminAlbumsInitial, AdminAlbumsPage, AdminAlbumsDeletion, AdminAlbumsDeleted, AdminAlbumsMerge,
         AdminAlbum, AdminNewAlbum, AdminAlbumCreated, AdminAlbumSaved, AdminAlbumAuthorCreated, AdminAlbumGenreCreated, AdminAlbumUniverseCreated, AdminAlbumSeriesCreated,
         AdminAlbumChanges,

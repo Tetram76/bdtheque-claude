@@ -23,11 +23,23 @@ namespace Bdtheque.Frontend.Search;
 /// For the administrator, the variable conditions of the criteria, by their JSON pointers (fonctionnel/recherche-avancee/recherches-enregistrees.md):
 /// kept by the address as the criteria are, until the search is saved.
 /// </param>
-/// <param name="Saved">For the administrator, the saved search the criteria are those of, which their saving modifies; none for a new one.</param>
+/// <param name="Saved">
+/// In the administration, the saved search the criteria are those of, which their saving modifies, carried by the path of the
+/// screen; none for a new one.
+/// </param>
 /// <param name="Saving">For the administrator, whether the panel of the saving of the search is open over the page.</param>
+/// <param name="Administration">
+/// Whether the screen is that of the administration, where a saved search is created and modified
+/// (visuel/listes/liste-par-liste.md, Recherches enregistrées), rather than that of the consultation.
+/// </param>
+/// <param name="Stored">
+/// Whether the address is that of the saved search as it is stored, which its list opens, without entity: the screen then
+/// presents its criteria. Every address the screen writes carries its entity, criteria or not, so that the blank screen of a
+/// saved search (« Tout effacer ») is never taken for the saved search itself.
+/// </param>
 public sealed record AdvancedSearchAddress(
     EntityKind Entity = EntityKind.Album, SearchCondition? Criteria = null, int Page = 1, IReadOnlyList<string>? Variables = null,
-    Guid? Saved = null, bool Saving = false)
+    Guid? Saved = null, bool Saving = false, bool Administration = false, bool Stored = false)
 {
     /// <summary>The number of records of a page of the results: that of the lists of the consultation.</summary>
     public const int PageSize = 50;
@@ -36,7 +48,6 @@ public sealed record AdvancedSearchAddress(
     internal const string CriteriaName = "criteria";
     internal const string PageName = "page";
     internal const string VariableName = "variable";
-    internal const string SavedName = "saved";
     internal const string SavingName = "save";
 
     // The routes of the API, which name the entities in the address too.
@@ -70,12 +81,14 @@ public sealed record AdvancedSearchAddress(
         if (Page > 1)
             parameters.Add($"{PageName}={Page.ToString(CultureInfo.InvariantCulture)}");
         parameters.AddRange((Variables ?? []).Select(pointer => $"{VariableName}={Uri.EscapeDataString(pointer)}"));
-        if (Saved is { } saved)
-            parameters.Add($"{SavedName}={saved}");
         if (Saving)
             parameters.Add($"{SavingName}={AppPaths.RecordEntryOpen}");
-        return $"{AppPaths.AdvancedSearch}?{string.Join('&', parameters)}";
+        return $"{Path}?{string.Join('&', parameters)}";
     }
+
+    // The screen: that of the consultation, or that of the administration, of the saved search modified or of a new one.
+    private string Path => !Administration ? AppPaths.AdvancedSearch
+        : Saved is { } saved ? AppPaths.AdminEditSavedSearch(saved) : AppPaths.AdminNewSavedSearch;
 
     /// <summary>The parameter of an action of the audience measurement that names the entity searched, never the criteria.</summary>
     public static string EntityParameter(EntityKind entity) => $"{EntityName}={Routes[entity]}";
@@ -104,7 +117,7 @@ public sealed record AdvancedSearchAddress(
     public (AudienceFunction Function, string Parameters)? Action => this switch
     {
         { Saving: true } => (AudienceFunctions.AdvancedSearchSaving, $"{EntityName}={Routes[Entity]}"),
-        { Criteria: null, Saved: { } saved } => (AudienceFunctions.AdvancedSearchSavedSearch, $"{SavedName}={saved}"),
+        { Stored: true, Saved: { } saved } => (AudienceFunctions.AdvancedSearchSavedSearch, $"saved={saved}"),
         { Criteria: null } => null,
         { Page: > 1 } => (AudienceFunctions.AdvancedSearchPage, $"{EntityName}={Routes[Entity]}"),
         _ => (AudienceFunctions.AdvancedSearchQuery, $"{EntityName}={Routes[Entity]}"),
@@ -124,9 +137,9 @@ public sealed record AdvancedSearchAddress(
         List<string> variables = values.TryGetValue(VariableName, out var pointers)
             ? [.. pointers.OfType<string>().Where(p => p.StartsWith('/'))]
             : [];
-        Guid? saved = Guid.TryParse(Text(SavedName), out var id) ? id : null;
         return new AdvancedSearchAddress(
-            entity, Decode(Text(CriteriaName)), page, variables.Count > 0 ? variables : null, saved, Text(SavingName) == AppPaths.RecordEntryOpen);
+            entity, Decode(Text(CriteriaName)), page, variables.Count > 0 ? variables : null, Saving: Text(SavingName) == AppPaths.RecordEntryOpen,
+            Stored: !values.ContainsKey(EntityName));
     }
 
     // The criteria in JSON, as the API reads them, then in base64url: an address that a search of any depth keeps in a single
