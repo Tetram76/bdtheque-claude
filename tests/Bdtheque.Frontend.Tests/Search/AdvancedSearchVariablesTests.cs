@@ -182,6 +182,28 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
         Assert.Equal(["1", "4"], rule.QuerySelectorAll(".criteria-number").Select(input => input.GetAttribute("value")));
     }
 
+    // The criteria stay open to changes while the API answers: its answer, about the criteria sent, never takes the place of those
+    // changed meanwhile.
+    [Fact]
+    public async Task Optimiser_LeavesTheCriteriaChangedWhileTheApiAnswers()
+    {
+        _authorization.SetAuthorized("admin");
+        _optimized = new OptimizedSearch(new SearchGroup(SearchOperator.And, [new SearchCriterion("volumeNumber", Between, ["1", "4"])]), []);
+        var answered = new TaskCompletionSource();
+        _api.Hold = (path, _) => path == "/catalog/search/optimize" ? answered.Task : Task.CompletedTask;
+        var criteria = Open(new SearchGroup(SearchOperator.And, [new SearchCriterion("title", Contains, ["pirate"])]));
+
+        var optimizing = await criteria.StartClickAsync(() => criteria.FindAll(".criteria-actions .button").Single(b => b.TextContent.Trim() == "Optimiser"));
+        await criteria.InputAsync("input.criteria-text", "corsaire");
+        answered.SetResult();
+        await optimizing.EndAsync("« Optimiser »");
+
+        Assert.Single(_api.Written, write => write.Path == "/catalog/search/optimize");
+        var rule = Assert.Single(criteria.FindAll(".criteria-rule"));
+        Assert.Equal("corsaire", rule.QuerySelector("input.criteria-text")!.GetAttribute("value"));
+        Assert.Empty(rule.QuerySelectorAll(".criteria-number"));
+    }
+
     private AdvancedSearchAddress Address() =>
         AdvancedSearchAddress.Parse(new Uri(Services.GetRequiredService<NavigationManager>().Uri).Query);
 

@@ -272,7 +272,9 @@ else
 
     // The criteria presented in their form of the same meaning more efficient on paper, which the API alone knows
     // (choix-implementation/recherche-avancee/recherches-enregistrees-mise-en-oeuvre.md), each variable condition where it now
-    // stands; criteria it has no such form of come back as they are.
+    // stands; criteria it has no such form of come back as they are. The criteria stay open to changes while the API answers:
+    // its answer takes the place of the criteria sent only, never of criteria changed meanwhile (a value typed, a condition
+    // added, another entity, another address), which it does not say.
     private async Task OptimizeAsync()
     {
         if (_optimizing)
@@ -281,8 +283,11 @@ else
         _optimizeProblem = null;
         try
         {
-            var optimized = await Api.PostAsync<OptimizeSearchRequest, OptimizedSearch>(
-                "/catalog/search/optimize", new OptimizeSearchRequest(_entity, _root.ToCondition(), CriteriaVariables.Pointers(_root)));
+            var (root, request) = (_root, Optimizing());
+            var sent = JsonSerializer.Serialize(request, JsonSerializerOptions.Web);
+            var optimized = await Api.PostAsync<OptimizeSearchRequest, OptimizedSearch>("/catalog/search/optimize", request);
+            if (!ReferenceEquals(root, _root) || JsonSerializer.Serialize(Optimizing(), JsonSerializerOptions.Web) != sent)
+                return;
             _root = CriteriaGroup.From(optimized.Criteria, Schema, _entity);
             CriteriaVariables.Mark(_root, optimized.Variables);
             _fields.Clear();
@@ -297,6 +302,9 @@ else
             _optimizing = false;
         }
     }
+
+    // The criteria of the screen as « Optimiser » sends them: their entity, their condition and their variable conditions.
+    private OptimizeSearchRequest Optimizing() => new(_entity, _root.ToCondition(), CriteriaVariables.Pointers(_root));
 
     private static void AddRule(CriteriaGroup group, Scope scope) => group.Children.Add(CriteriaRule.On(scope.First));
 
