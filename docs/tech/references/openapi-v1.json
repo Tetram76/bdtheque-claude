@@ -11198,6 +11198,55 @@
         }
       }
     },
+    "/catalog/search/optimize": {
+      "post": {
+        "tags": [
+          "AdvancedSearchEndpoints"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptimizeSearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptimizedSearch"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/catalog/search/albums": {
       "post": {
         "tags": [
@@ -18311,6 +18360,52 @@
         },
         "description": "Opens a visit with its first usage."
       },
+      "OptimizedSearch": {
+        "required": [
+          "criteria",
+          "variables"
+        ],
+        "type": "object",
+        "properties": {
+          "criteria": {
+            "$ref": "#/components/schemas/SearchCondition"
+          },
+          "variables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "The criteria optimized, with the pointers to their variable conditions where they now stand."
+      },
+      "OptimizeSearchRequest": {
+        "required": [
+          "entity",
+          "criteria"
+        ],
+        "type": "object",
+        "properties": {
+          "entity": {
+            "description": "The entity searched, whose schema the criteria follow.",
+            "$ref": "#/components/schemas/EntityKind"
+          },
+          "criteria": {
+            "$ref": "#/components/schemas/SearchCondition"
+          },
+          "variables": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The variable conditions, by their JSON pointers into the criteria: their values unknown, no rewrite merges, removes or\ncompares them, but they move with the conditions that hold them."
+          }
+        },
+        "description": "Criteria of an advanced search to optimize (fonctionnel/recherche-avancee/recherches-enregistrees.md): rewritten under\nanother form of the same meaning, more efficient on paper, when they have one."
+      },
       "PageOfAlbumAdminListItem": {
         "required": [
           "items",
@@ -23370,6 +23465,9 @@
     },
     {
       "name": "SearchDesignationLabels"
+    },
+    {
+      "name": "AdvancedSearchEndpoints"
     },
     {
       "name": "EntitySearch`2"

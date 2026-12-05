@@ -21,7 +21,19 @@ internal static class VariableConditions
     /// A pointer designating nothing, or no condition that takes a value, or the condition of another one: a technical error,
     /// the client building the pointers from the criteria it sends.
     /// </exception>
-    public static (SearchCondition Criteria, IReadOnlySet<object> Variables) WithoutValues(SearchCondition criteria, IReadOnlyList<string> pointers)
+    public static (SearchCondition Criteria, IReadOnlySet<object> Variables) WithoutValues(SearchCondition criteria, IReadOnlyList<string> pointers) =>
+        Designated(criteria, pointers, withoutValues: true);
+
+    /// <summary>
+    /// The variable conditions <paramref name="pointers"/> designate in <paramref name="criteria"/>, by reference, their values
+    /// kept: criteria still being built (e.g. those the advanced search optimizes, <see cref="SearchOptimizer"/>).
+    /// </summary>
+    /// <exception cref="ArgumentException">As <see cref="WithoutValues"/>.</exception>
+    public static IReadOnlySet<object> Of(SearchCondition criteria, IReadOnlyList<string> pointers) =>
+        Designated(criteria, pointers, withoutValues: false).Variables;
+
+    private static (SearchCondition Criteria, IReadOnlySet<object> Variables) Designated(
+        SearchCondition criteria, IReadOnlyList<string> pointers, bool withoutValues)
     {
         var wanted = new HashSet<string>(StringComparer.Ordinal);
         foreach (var pointer in pointers)
@@ -33,7 +45,7 @@ internal static class VariableConditions
         var variables = new HashSet<object>(ReferenceEqualityComparer.Instance);
         var found = new HashSet<string>(StringComparer.Ordinal);
 
-        T Strip<T>(T variable, string pointer) where T : class
+        T Designate<T>(T variable, string pointer) where T : class
         {
             found.Add(pointer);
             variables.Add(variable);
@@ -44,7 +56,7 @@ internal static class VariableConditions
             quantifier is null || !wanted.Contains(pointer)
                 ? quantifier
                 : quantifier.Kind == SearchQuantifierKind.Count
-                    ? Strip(quantifier with { Values = null }, pointer)
+                    ? Designate(withoutValues ? quantifier with { Values = null } : quantifier, pointer)
                     : throw new ArgumentException($"The link at {pointer} counts no records, which no value could be given to.", nameof(pointers));
 
         SearchCondition Rebuild(SearchCondition condition, string pointer)
@@ -63,7 +75,7 @@ internal static class VariableConditions
                 },
                 SearchCriterion criterion when wanted.Contains(pointer) => criterion.Comparison is SearchComparison.IsSet or SearchComparison.IsNotSet
                     ? throw new ArgumentException($"The criterion at {pointer} takes no value.", nameof(pointers))
-                    : Strip(criterion with { Values = null }, pointer),
+                    : Designate(withoutValues ? criterion with { Values = null } : criterion, pointer),
                 _ => condition,
             };
         }

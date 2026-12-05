@@ -190,10 +190,16 @@ internal sealed class TextField(string key, LambdaExpression selector, bool isOp
         };
     }
 
+    /// <summary>A value as it is compared to the data: its typographic variants and what the selector ignores normalized.</summary>
+    public string Normalized(string value)
+    {
+        var text = SearchText.Normalize(value);
+        return normalize is null ? text : normalize(text);
+    }
+
     protected override Expression Compare(Expression record, Expression data, SearchCriterion criterion, IReadOnlyList<string> values, SearchScope scope)
     {
-        var value = SearchText.Normalize(values[0]);
-        value = normalize is null ? value : normalize(value);
+        var value = Normalized(values[0]);
         var text = Compared(data, criterion.MatchCaseAndAccents);
         return criterion.Comparison switch
         {
@@ -270,6 +276,11 @@ internal abstract class IdentityField(string key, LambdaExpression selector, boo
     protected override IReadOnlyList<SearchComparison> TypeComparisons => [Is, IsNot, IsOneOf, IsNoneOf];
 
     public override IReadOnlyList<SearchComparison> DataComparisons => [Is, IsNot];
+
+    /// <summary>The value a client wrote, of the type of the data, which compares by identity.</summary>
+    /// <exception cref="ArgumentException">Not a value of the data.</exception>
+    /// <exception cref="FormatException">Not a value of the data.</exception>
+    public object ValueOf(string value) => parse(value);
 
     protected override Expression CompareData(
         Expression record, Expression data, SearchDataComparison comparison, SearchField other, Expression otherRecord, Expression otherData, SearchScope scope) =>
@@ -355,6 +366,15 @@ internal abstract class DateField(string key, LambdaExpression selector, bool is
     : SearchField(key, selector, isOptional)
 {
     public override SearchDataType Type => SearchDataType.Date;
+
+    /// <summary>The precision the data is known to.</summary>
+    public SearchDatePrecision Precision => precision;
+
+    /// <summary>
+    /// Whether every data is a single period of <see cref="Precision"/> (a day, or a year for a date known to the year only),
+    /// rather than a period that may be longer (a partial date known to the year or to the month).
+    /// </summary>
+    public virtual bool IsPoint => true;
 
     protected override IReadOnlyList<SearchComparison> TypeComparisons => NumberField.NumberComparisons;
 
@@ -522,6 +542,9 @@ internal sealed class PartialDateField(string key, LambdaExpression year, Lambda
     : DateField(key, year, isOptional: true, month is null ? SearchDatePrecision.Year : SearchDatePrecision.Month)
 {
     private const int LastDay = 31;
+
+    // Known to the year or to the month, a date with a month may cover a whole year.
+    public override bool IsPoint => month is null;
 
     protected override (Expression First, Expression Last) Bounds(Expression record, Expression data)
     {
