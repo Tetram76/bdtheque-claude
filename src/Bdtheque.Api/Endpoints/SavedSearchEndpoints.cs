@@ -52,12 +52,14 @@ internal static class SavedSearchEndpoints
 
     /// <summary>
     /// The list of the saved searches of the administration (visuel/listes/liste-par-liste.md): the search by name, the
-    /// navigation by initial, by name. Each row carries its modification and its version, which its deletion sends back.
+    /// navigation by initial, the filters on the entity searched and on its variable conditions, by name. Each row carries its
+    /// modification and its version, which its deletion sends back.
     /// </summary>
+    /// <param name="parameterized">Whether the searches retained have variable conditions; all of them without.</param>
     private static Task<Page<SavedSearchAdminListItem>> ListForAdministrationAsync(
-        BdthequeDbContext context, CancellationToken cancellationToken, string? q = null, string? entry = null, int page = 1,
-        int pageSize = Paging.DefaultSize) =>
-        Search(context, q, entry).ToPageAsync(
+        BdthequeDbContext context, CancellationToken cancellationToken, string? q = null, string? entry = null, EntityKind? entity = null,
+        bool? parameterized = null, int page = 1, int pageSize = Paging.DefaultSize) =>
+        Search(context, q, entry, entity, parameterized).ToPageAsync(
             page, pageSize,
             s => new SavedSearchAdminListItem(
                 s.Id, s.Name, s.Description, (EntityKind)s.Entity, s.ModifiedAt, EF.Property<uint>(s, BdthequeDbContext.VersionProperty)),
@@ -73,14 +75,24 @@ internal static class SavedSearchEndpoints
             entry => Search(context, text: null, entry).Select(s => s.Id),
             cancellationToken);
 
-    /// <summary>The saved searches found by their name, under the entry of the navigation, by name.</summary>
+    /// <summary>
+    /// The saved searches found by their name, under the entry of the navigation, of the entity searched, with or without
+    /// variable conditions, by name.
+    /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">An entry that is not one of the navigation: a technical error.</exception>
-    private static IOrderedQueryable<SavedSearch> Search(BdthequeDbContext context, string? text, string? entry)
+    private static IOrderedQueryable<SavedSearch> Search(
+        BdthequeDbContext context, string? text, string? entry, EntityKind? entity = null, bool? parameterized = null)
     {
         CatalogFilters.EnsureNavigationEntry(entry);
         var searches = context.SavedSearches.AsNoTracking().IgnoreAutoIncludes().WhereContains(text, s => s.Name);
         if (entry is not null)
             searches = searches.Where(s => s.NavigationEntry == entry);
+        if (EnumMapping.Map<DomainEnums.EntityKind>(entity) is { } searched)
+            searches = searches.Where(s => s.Entity == searched);
+        // The pointers are kept as their JSON array, compared whole: a search without variable condition keeps an empty one.
+        var none = SearchVariables.Empty;
+        if (parameterized is { } variable)
+            searches = variable ? searches.Where(s => s.Variables != none) : searches.Where(s => s.Variables == none);
         return searches.OrderByEntry(s => s.NavigationEntry).ThenBy(s => s.Name).ThenBy(s => s.Id);
     }
 

@@ -2,6 +2,7 @@
 @using Bdtheque.Contracts.Admin
 @using Bdtheque.Contracts.Catalog
 @using Bdtheque.Contracts.Deletion
+@using Bdtheque.Frontend.Search
 @inject IStringLocalizer<AdminSavedSearches> L
 @inject Citation Citation
 @inject ApiClient Api
@@ -14,7 +15,8 @@
 
 @* The list of the saved searches of the administration (visuel/listes/liste-par-liste.md, Recherches enregistrées), after the
    model of the list of the albums (visuel/listes/listes-de-l-administration.md): rendered statically, every criterion and the
-   dialog of a deletion are carried by its address (Lists/SavedSearchListQuery.cs); no filters. A saved search is created and
+   dialog of a deletion are carried by its address (Lists/SavedSearchListQuery.cs), its filters the entity searched and whether
+   the search has variable conditions. A saved search is created and
    modified on the screen of the advanced search, its name and description entered in the panel « Enregistrer la recherche… »
    opens there (fonctionnel/recherche-avancee/recherches-enregistrees.md). Its styles read the contracts of the base theme only
    (visuel/listes/declinaison-par-theme.md). *@
@@ -27,22 +29,32 @@
     </Heading>
     <ChildContent>
         <ListSearch Action="@AppPaths.AdminSavedSearches" FieldId="saved-searches-search" TextName="@AdminListQuery.TextName" Text="@_query.Text"
-                    SearchLabel="@L["Search.Label"]" Placeholder="@L["Search.Placeholder"]" ClearHref="@ListOnly.WithoutSearchHref()" />
+                    SearchLabel="@L["Search.Label"]" Placeholder="@L["Search.Placeholder"]" ClearHref="@ListOnly.WithoutSearchHref()" PanelId="saved-searches-filters"
+                    FiltersName="@ListQuery.FiltersName" FiltersOpenValue="@ListQuery.FiltersOpenValue"
+                    FiltersOpen="_query.FiltersOpen" FilterCount="_query.ActiveFilterCount" Panel="FiltersPanel" HiddenFilters="KeptFilters" />
+
+        <ActiveFilters Filters="ActiveFilterTags()" ClearHref="@ListOnly.WithoutFilters().Href()" />
 
         <InitialNavigation Current="@_query.Entry" EntryHref="@(entry => (ListOnly with { Entry = entry, Page = 1 }).Href())" />
 
-        <ListSummary Count="@CountText()" Entry="@_query.Entry" Narrowed="@(_query.Text is not null)" WholeCount="_counts?.SavedSearches"
+        <ListSummary Count="@CountText()" Entry="@_query.Entry" Narrowed="@_query.IsNarrowed" WholeCount="_counts?.SavedSearches"
                      Order="@L["Order"]" />
 
         @if (_list!.Items.Count == 0)
         {
-            @* The saved searches have no filters: their list is empty under a search, an entry, or nothing. *@
             switch (_query.EmptyReason)
             {
                 case EmptyListReason.Search:
                     <EmptyList Message="@L["Empty.Text", Citation.Of(_query.Text!)]" SearchedIn="@L["Empty.SearchedIn"]">
                         <Actions>
                             <Button Href="@ListOnly.WithoutSearchHref()" Label="@L["Empty.Clear"]" />
+                        </Actions>
+                    </EmptyList>
+                    break;
+                case EmptyListReason.Filters:
+                    <EmptyList Message="@L["Empty.Criteria"]">
+                        <Actions>
+                            <Button Href="@ListOnly.WithoutFilters().Href()" Label="@L["Empty.ClearFilters"]" />
                         </Actions>
                     </EmptyList>
                     break;
@@ -218,4 +230,38 @@
         1 => L["Count.One"],
         var count => L["Count.Other", Format.Number(count)],
     };
+
+    // The filters chosen, each with the list without it.
+    private IReadOnlyList<ActiveFilters.ActiveFilter> ActiveFilterTags()
+    {
+        var tags = new List<ActiveFilters.ActiveFilter>();
+        if (_query.Entity is { } entity)
+            tags.Add(new(L["Filter.Entity"].Value, Values.Of(entity), (ListOnly with { Entity = null, Page = 1 }).Href()));
+        if (_query.Parameterized is { } parameterized)
+            tags.Add(new(L["Filter.Parameterized"].Value, ParameterizedText(parameterized), (ListOnly with { Parameterized = null, Page = 1 }).Href()));
+        return tags;
+    }
+
+    // The fields of the filters, each a choice in a list.
+    private RenderFragment FiltersPanel => @<ListFilters>
+            <Field Id="filter-saved-search-entity" Label="@L["Filter.Entity"]" Context="control">
+                <FilterSelect Id="@control.Id" Name="@SavedSearchListQuery.EntityName" Selected="@(_query.Entity?.ToString() ?? "")" Options="@EntityOptions" />
+            </Field>
+            <Field Id="filter-saved-search-parameterized" Label="@L["Filter.Parameterized"]" Context="control">
+                <FilterSelect Id="@control.Id" Name="@SavedSearchListQuery.ParameterizedName"
+                              Selected="@(_query.Parameterized is { } parameterized ? (parameterized ? "true" : "false") : "")" Options="@ParameterizedOptions" />
+            </Field>
+        </ListFilters>;
+
+    // Every entity the advanced search returns, in its single order, named as the column names it.
+    private IReadOnlyList<FilterSelect.FilterOption> EntityOptions =>
+        [new("", L["Filter.All"]), .. AdvancedSearchAddress.Entities.Select(entity => new FilterSelect.FilterOption(entity.ToString(), Values.Of(entity)))];
+
+    private IReadOnlyList<FilterSelect.FilterOption> ParameterizedOptions =>
+        [new("", L["Filter.All"]), new("true", ParameterizedText(true)), new("false", ParameterizedText(false))];
+
+    private string ParameterizedText(bool parameterized) => parameterized ? L["Filter.Parameterized.Yes"] : L["Filter.Parameterized.No"];
+
+    // The filters chosen, kept by the search while their panel is folded.
+    private RenderFragment KeptFilters => @<QueryFields Parameters="@((ListOnly with { Text = null, Page = 1 }).Parameters())" />;
 }

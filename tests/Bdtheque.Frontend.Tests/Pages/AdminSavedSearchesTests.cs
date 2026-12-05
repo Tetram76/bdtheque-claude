@@ -144,6 +144,43 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         Assert.Equal(("Nouvelle recherche enregistrée", AppPaths.AdminNewSavedSearch), (Text(link), link.GetAttribute("href")));
     }
 
+    // « Recherche des », every entity the advanced search returns, and « Paramétrable », whether the search has variable
+    // conditions: each chosen in a list, presented as a tag removable alone, and asked to the API.
+    [Fact]
+    public void Filters_TheEntitySearched_AndWhetherTheSearchIsParameterized()
+    {
+        var page = OpenList("q=a&entity=Album&parameterized=true&filters=open");
+
+        Assert.Contains(_api.Requested, requested => requested == "/admin/saved-searches?q=a&entity=Album&parameterized=true&page=1&pageSize=50");
+        var entity = page.Find("select[name='entity']");
+        Assert.Equal(["", .. AdvancedSearchAddress.Entities.Select(e => e.ToString())], entity.QuerySelectorAll("option").Select(option => option.GetAttribute("value")));
+        Assert.Equal("Toutes", Text(entity.QuerySelector("option")!));
+        Assert.Equal("Albums", Text(entity.QuerySelector("option[selected]")!));
+        var parameterized = page.Find("select[name='parameterized']");
+        Assert.Equal([("", "Toutes"), ("true", "Oui"), ("false", "Non")],
+            parameterized.QuerySelectorAll("option").Select(option => (option.GetAttribute("value"), Text(option))));
+        Assert.Equal("Oui", Text(parameterized.QuerySelector("option[selected]")!));
+        Assert.Equal(
+            [
+                ("Recherche des : Albums", $"{AppPaths.AdminSavedSearches}?q=a&parameterized=true&filters=open"),
+                ("Paramétrable : Oui", $"{AppPaths.AdminSavedSearches}?q=a&entity=Album&filters=open"),
+            ],
+            page.Find(".active-filters").QuerySelectorAll(".tag").Select(t => (Text(t.QuerySelector("span")!), t.QuerySelector("a")!.GetAttribute("href"))));
+        // « Tout effacer » keeps the search, as in every list.
+        Assert.Equal($"{AppPaths.AdminSavedSearches}?q=a", page.Find(".active-filters a:not(.tag-remove)").GetAttribute("href"));
+    }
+
+    [Fact]
+    public void Empty_UnderTheFilters_OffersToClearThem()
+    {
+        _api.Answers["/admin/saved-searches"] = new Page<SavedSearchAdminListItem>([], 1, AdminListQuery.PageSize, 0);
+
+        var empty = OpenList("entity=Genre").Find(".empty-list");
+
+        Assert.Equal(("Aucune recherche enregistrée ne correspond à ces critères.", "Effacer les filtres", AppPaths.AdminSavedSearches),
+            (Text(empty.QuerySelector("strong")!), Text(empty.QuerySelector("a.button")!), empty.QuerySelector("a.button")!.GetAttribute("href")));
+    }
+
     [Fact]
     public void Audience_TheActionOfItsAddress_ThenTheScreen()
     {

@@ -9023,6 +9023,20 @@
             }
           },
           {
+            "name": "entity",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/EntityKind"
+            }
+          },
+          {
+            "name": "parameterized",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {

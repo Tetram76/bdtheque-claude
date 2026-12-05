@@ -273,6 +273,22 @@ public sealed class SavedSearchEndpointsTests(ApiWebApplicationFactory factory) 
     }
 
     [Fact]
+    public async Task ListOfTheAdministration_FiltersOnTheEntitySearched_AndOnTheVariableConditions()
+    {
+        var variable = await CreateAsync($"Albums par titre {_marker}", AlbumsTitled("Tintin"), [TitleLocation]);
+        var constant = await CreateAsync($"Albums de Tintin {_marker}", AlbumsTitled("Tintin"));
+        var series = await CreateAsync($"Séries en A {_marker}", new SearchCriterion("title", StartsWith, ["A"]), entity: EntityKind.Series);
+
+        async Task<IEnumerable<Guid>> ListedAsync(string filters) =>
+            (await _client.GetFromJsonAsync<Page<SavedSearchAdminListItem>>($"/admin/saved-searches?q={_marker}&{filters}"))!.Items.Select(s => s.Id);
+
+        Assert.Equal([constant.Id, variable.Id], await ListedAsync("entity=Album"));
+        Assert.Equal([variable.Id], await ListedAsync("parameterized=true"));
+        Assert.Equal([constant.Id, series.Id], await ListedAsync("parameterized=false"));
+        Assert.Equal([constant.Id], await ListedAsync("entity=Album&parameterized=false"));
+    }
+
+    [Fact]
     public async Task Detail_GivesTheCriteriaAndTheVariableConditions()
     {
         // Its criteria preload the form of a new search, with no link kept to the saved one.

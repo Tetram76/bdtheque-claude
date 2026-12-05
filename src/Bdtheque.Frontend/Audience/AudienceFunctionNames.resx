@@ -717,6 +717,9 @@
   <data name="admin.saved-searches.search" xml:space="preserve">
     <value>Liste des recherches enregistrées · recherche</value>
   </data>
+  <data name="admin.saved-searches.filter" xml:space="preserve">
+    <value>Liste des recherches enregistrées · filtres</value>
+  </data>
   <data name="admin.saved-searches.initial" xml:space="preserve">
     <value>Liste des recherches enregistrées · navigation par initiale</value>
   </data>

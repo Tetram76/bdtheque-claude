@@ -39,6 +39,27 @@
   <data name="Order" xml:space="preserve">
     <value>Triées par nom</value>
   </data>
+  <data name="Filter.Entity" xml:space="preserve">
+    <value>Recherche des</value>
+  </data>
+  <data name="Filter.Parameterized" xml:space="preserve">
+    <value>Paramétrable</value>
+  </data>
+  <data name="Filter.Parameterized.Yes" xml:space="preserve">
+    <value>Oui</value>
+  </data>
+  <data name="Filter.Parameterized.No" xml:space="preserve">
+    <value>Non</value>
+  </data>
+  <data name="Filter.All" xml:space="preserve">
+    <value>Toutes</value>
+  </data>
+  <data name="Empty.Criteria" xml:space="preserve">
+    <value>Aucune recherche enregistrée ne correspond à ces critères.</value>
+  </data>
+  <data name="Empty.ClearFilters" xml:space="preserve">
+    <value>Effacer les filtres</value>
+  </data>
   <data name="Column.Search" xml:space="preserve">
     <value>Recherche</value>
   </data>

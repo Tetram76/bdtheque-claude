@@ -495,10 +495,11 @@ public static class AudienceFunctions
     /// <summary>The list of the saved searches of the administration (visuel/listes/liste-par-liste.md).</summary>
     public static readonly AudienceFunction AdminSavedSearches = new("admin.saved-searches", AudienceFunctionKind.Screen);
 
-    // The actions of the list, each a request of the list whose parameters are its criteria (Lists/SavedSearchListQuery.cs);
-    // without filters.
+    // The actions of the list, each a request of the list whose parameters are its criteria (Lists/SavedSearchListQuery.cs).
 
     public static readonly AudienceFunction AdminSavedSearchesSearch = new("admin.saved-searches.search", AudienceFunctionKind.Action);
+
+    public static readonly AudienceFunction AdminSavedSearchesFilter = new("admin.saved-searches.filter", AudienceFunctionKind.Action);
 
     public static readonly AudienceFunction AdminSavedSearchesInitial = new("admin.saved-searches.initial", AudienceFunctionKind.Action);
 
@@ -838,7 +839,7 @@ public static class AudienceFunctions
         AdminPurchaseIntentsRemoval, AdminPurchaseIntentsRemoved, AdminPurchaseIntentsConversion, AdminPurchaseIntentsConverted, AdminGenres, AdminGenresSearch, AdminGenresInitial, AdminGenresPage, AdminGenresDeletion,
         AdminGenresDeleted, AdminGenresMerge, AdminGenresEdit, AdminGenresNew, AdminGenreSaved, AdminGenreCreated, AdminUniverses,
         AdminUniversesSearch, AdminUniversesPage, AdminUniversesDeletion, AdminUniversesDeleted, AdminUniversesMerge, AdminUniversesEdit,
-        AdminUniversesNew, AdminUniverseSaved, AdminUniverseCreated, AdminUniverseParentCreated, AdminSavedSearches, AdminSavedSearchesSearch, AdminSavedSearchesInitial, AdminSavedSearchesPage, AdminSavedSearchesDeletion, AdminSavedSearchesDeleted, AdminAlbumEditions, AdminAlbumEditionsEditionDeletion,
+        AdminUniversesNew, AdminUniverseSaved, AdminUniverseCreated, AdminUniverseParentCreated, AdminSavedSearches, AdminSavedSearchesSearch, AdminSavedSearchesFilter, AdminSavedSearchesInitial, AdminSavedSearchesPage, AdminSavedSearchesDeletion, AdminSavedSearchesDeleted, AdminAlbumEditions, AdminAlbumEditionsEditionDeletion,
         AdminAlbumEditionsEditionDeleted, AdminAlbumEditionsIntentRemoval, AdminAlbumEditionsIntentRemoved, AdminAlbumEditionsIntentConversion,
         AdminAlbumEditionsIntentConverted, AdminAlbumEditionsEditionMove, AdminAlbumEditionsEditionMoved,
         AdminAlbumEditionsAlbumIntentSet, AdminEditionForm, AdminNewEditionForm, AdminEditionCreated, AdminEditionSaved, AdminEditionChanges,

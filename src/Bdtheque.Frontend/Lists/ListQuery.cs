@@ -183,6 +183,9 @@ public abstract record ListQuery(string? Text, string? Entry, int Page, bool Fil
                 ? value
                 : null;
 
+        /// <summary>A yes or no, as <see cref="YesNo"/> writes it.</summary>
+        public bool? Boolean(string name) => bool.TryParse(Text(name), out var value) ? value : null;
+
         public string? Search => Text(TextName);
 
         public string? Entry => Text(EntryName) is { } entry && InitialNavigation.Entries.Contains(entry) ? entry : null;
@@ -191,6 +194,14 @@ public abstract record ListQuery(string? Text, string? Entry, int Page, bool Fil
 
         public bool FiltersOpen => Text(FiltersName) == FiltersOpenValue;
     }
+
+    /// <summary>A yes or no in an address, as the API reads it: <c>true</c> or <c>false</c>; none for neither.</summary>
+    protected static string? YesNo(bool? value) => value switch
+    {
+        true => "true",
+        false => "false",
+        null => null,
+    };
 
     /// <summary>The parameters of an address, joined and escaped.</summary>
     protected static string Join(IEnumerable<(string Name, string Value)> parameters) =>
