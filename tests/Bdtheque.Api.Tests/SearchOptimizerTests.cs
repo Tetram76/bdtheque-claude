@@ -305,13 +305,16 @@ public sealed class SearchOptimizerTests(ApiWebApplicationFactory factory) : ICl
         return [.. (await response.Content.ReadFromJsonAsync<Page<AlbumCatalogListItem>>())!.Items.Select(a => a.Album.Id)];
     }
 
-    // The total cost PostgreSQL estimates for the search of the albums, from its plan of execution.
+    // The total cost PostgreSQL estimates for the albums the criteria retain, from its plan of execution: their condition alone.
+    // Neither navigation included, whose split query sorts the albums found, at a cost that grows with the number of them the
+    // planner estimates, which the statistics of the shared database make vary, and which a same condition, written otherwise,
+    // changes (two lists joined in one, estimated to retain more albums than their OR, whose estimate deducts what they share).
     private async Task<double> CostAsync(SearchCondition criteria)
     {
         await using var scope = _factory.Services.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<BdthequeDbContext>();
         var condition = SearchTranslator.Translate<Album>(AdvancedSearchSchema.Of(EntityKind.Album), criteria, new SearchScope(context, 0, TimeZoneInfo.Utc));
-        await using DbCommand command = context.Albums.AsNoTracking().Where(condition).CreateDbCommand();
+        await using DbCommand command = context.Albums.AsNoTracking().IgnoreAutoIncludes().Where(condition).Select(a => a.Id).CreateDbCommand();
         command.CommandText = $"EXPLAIN (FORMAT JSON) {command.CommandText}";
         await context.Database.OpenConnectionAsync();
         try
