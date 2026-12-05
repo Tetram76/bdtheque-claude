@@ -40,7 +40,7 @@
     else if (_schema is not null)
     {
         @* The block of the criteria, then the bar of their actions, both rendered by the interactive island. *@
-        <AdvancedSearchCriteria @rendermode="InteractiveServer" Entity="_entity" Criteria="_criteria" Variables="_variables" Saved="_address.Saved"
+        <AdvancedSearchCriteria @rendermode="InteractiveServer" Entity="_entity" Criteria="_criteria" Variables="_variables" Saved="_address.Saved" Version="_address.Version"
                                 Searched="_address.IsSearched" Administration="Administration" ListHref="@(Administration ? Memory.BackHref(AppPaths.AdminSavedSearches) : null)" />
 
         @if (_address.IsSearched)
@@ -77,7 +77,7 @@
    the screen, whose gap its wrapper would otherwise add to the page under the dialog, out of the flow. *@
 @if (_schema is not null && _problem is null && _address.Saving && _criteria is not null)
 {
-    <SavedSearchEntryPanel SavedSearchId="_address.Saved" Entity="_entity" Criteria="_criteria" Variables="_variables"
+    <SavedSearchEntryPanel SavedSearchId="_address.Saved" Version="_address.Version" Entity="_entity" Criteria="_criteria" Variables="_variables"
                            CloseHref="@_address.WithoutSaving.Href()" />
 }
 
@@ -127,6 +127,8 @@
             _entity = search.Content.Entity;
             _criteria = search.Content.Criteria;
             _variables = search.Content.Variables;
+            // Read with its criteria: what their saving is written under, whatever the search becomes meanwhile.
+            _address = _address with { Version = search.Version };
         }
 
         if (_address.IsSearched)

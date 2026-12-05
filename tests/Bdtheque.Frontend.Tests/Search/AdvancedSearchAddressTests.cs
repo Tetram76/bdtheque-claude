@@ -106,6 +106,22 @@ public sealed class AdvancedSearchAddressTests
         Assert.Equal(href[..^"&save=open".Length], address.WithoutSaving.Href());
     }
 
+    // The version the saved search was read at with its criteria, kept by every address of its screen; never written without a
+    // saved search, in the consultation, and left out when unreadable.
+    [Fact]
+    public void TheVersionOfTheSavedSearchModified_IsReadBackFromTheAddress()
+    {
+        var address = new AdvancedSearchAddress(EntityKind.Album, Criteria, Saved: Saved, Administration: true, Version: 7);
+
+        var href = address.Href();
+
+        Assert.Contains("&version=7", href, StringComparison.Ordinal);
+        Assert.Equal(7u, AdvancedSearchAddress.Parse(new Uri(new Uri("http://frontend"), href).Query).Version);
+        Assert.DoesNotContain("version=", new AdvancedSearchAddress(EntityKind.Album, Criteria, Administration: true, Version: 7).Href(), StringComparison.Ordinal);
+        Assert.DoesNotContain("version=", new AdvancedSearchAddress(EntityKind.Album, Criteria, Saved: Saved, Version: 7).Href(), StringComparison.Ordinal);
+        Assert.Null(AdvancedSearchAddress.Parse("?entity=albums&version=-1").Version);
+    }
+
     // The screen of the consultation, or that of the administration, of a new saved search or of the one modified.
     [Fact]
     public void ThePath_IsThatOfTheScreen()

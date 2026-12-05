@@ -46,6 +46,14 @@
     [Parameter]
     public Guid? SavedSearchId { get; set; }
 
+    /// <summary>
+    /// The version of the saved search its criteria were read at, by the screen under the panel: the saving is written under it,
+    /// so that a search modified since is a conflict rather than overwritten by those criteria. Without it (an address written by
+    /// hand), the version the panel reads.
+    /// </summary>
+    [Parameter]
+    public uint? Version { get; set; }
+
     /// <summary>The entity the criteria search.</summary>
     [Parameter]
     public EntityKind Entity { get; set; }
@@ -83,6 +91,8 @@
         {
             // A saved search deleted meanwhile is saved as a new one, its criteria being those of the screen.
             Entry = await FindAsync(edited) is { } search ? SavedSearchEntry.Of(search) : SavedSearchEntry.New();
+            if (Entry.Id is not null && Version is { } read)
+                Entry.Version = read;
         }
         else
             Entry = SavedSearchEntry.New();

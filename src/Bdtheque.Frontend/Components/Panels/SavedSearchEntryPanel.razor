@@ -8,7 +8,7 @@
    no circuit. *@
 @if (_administrator)
 {
-    <SavedSearchPanelForm SavedSearchId="SavedSearchId" Entity="Entity" Criteria="Criteria" Variables="Variables" CloseHref="@CloseHref" />
+    <SavedSearchPanelForm SavedSearchId="SavedSearchId" Version="Version" Entity="Entity" Criteria="Criteria" Variables="Variables" CloseHref="@CloseHref" />
 }
 
 @code {
@@ -17,6 +17,10 @@
     /// <summary>The saved search modified; none for a new one.</summary>
     [Parameter]
     public Guid? SavedSearchId { get; set; }
+
+    /// <summary>The version of the saved search its criteria were read at, by the screen under the panel.</summary>
+    [Parameter]
+    public uint? Version { get; set; }
 
     /// <summary>The entity the criteria search.</summary>
     [Parameter]

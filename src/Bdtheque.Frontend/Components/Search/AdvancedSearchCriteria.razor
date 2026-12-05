@@ -100,6 +100,10 @@ else
     [Parameter]
     public Guid? Saved { get; set; }
 
+    /// <summary>The version of <see cref="Saved"/> its criteria were read at, which every address of the screen carries on.</summary>
+    [Parameter]
+    public uint? Version { get; set; }
+
     /// <summary>Whether <see cref="Criteria"/> are those searched, whose results the screen presents.</summary>
     [Parameter]
     public bool Searched { get; set; }
@@ -236,7 +240,7 @@ else
     private void Search() => Navigation.NavigateTo(Address().Href());
 
     // The blank screen of the same entity, of the same saved search in the administration (visuel/recherche-avancee/recherche-avancee.md).
-    private AdvancedSearchAddress Blank => new(_entity, Saved: Saved, Administration: Administration);
+    private AdvancedSearchAddress Blank => new(_entity, Saved: Saved, Administration: Administration, Version: Version);
 
     // « Tout effacer »: the criteria of the screen, which are not those of the address as long as they are not searched, begin
     // again here, the address leading to the blank screen then dropping the results of the last search.
@@ -264,7 +268,7 @@ else
     // The criteria of the screen, with, for the administrator, their variable conditions and the saved search they modify.
     private AdvancedSearchAddress Address() =>
         new(_entity, _root.ToCondition(), Variables: _administrator ? CriteriaVariables.Pointers(_root) : null, Saved: Saved,
-            Administration: Administration);
+            Administration: Administration, Version: Version);
 
     // The criteria presented in their form of the same meaning more efficient on paper, which the API alone knows
     // (choix-implementation/recherche-avancee/recherches-enregistrees-mise-en-oeuvre.md), each variable condition where it now

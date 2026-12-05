@@ -205,7 +205,7 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         Assert.Equal(["false", "true"], rules.Select(rule => rule.QuerySelector("button.criteria-variable")!.GetAttribute("aria-pressed")));
         Assert.Empty(page.FindAll(".advanced-search-results"));
         // « Tout effacer », to the blank screen of the same saved search, never to its criteria stored.
-        Assert.Equal($"{AppPaths.AdminEditSavedSearch(Pirates.Id)}?entity=albums", page.Find(".criteria-clear").GetAttribute("href"));
+        Assert.Equal($"{AppPaths.AdminEditSavedSearch(Pirates.Id)}?entity=albums&version=7", page.Find(".criteria-clear").GetAttribute("href"));
         // The bar ends as that of an entry: « Annuler », back to the list, nothing saved (the list itself, none having been left
         // in this visit), then the save, the only main action of the screen, at its end.
         Assert.Equal(
@@ -358,6 +358,29 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
             (method, path, body.GetProperty("content").GetProperty("name").GetString(), body.GetProperty("version").GetUInt32()));
         Assert.Equal(0, body.GetProperty("content").GetProperty("variables").GetArrayLength());
         Assert.Contains("admin.saved-search.saved", _audience.Functions);
+    }
+
+    // The criteria are those read when the saved search was opened: their saving is written under the version read with them,
+    // even when the search was modified since (another tab), so that the API refuses it as a conflict rather than overwriting it.
+    [Fact]
+    public async Task ThePanel_SavesUnderTheVersionReadWithTheCriteria()
+    {
+        _api.Write = (method, path, _) => (method.Method, path) switch
+        {
+            ("PUT", _) => FakeAdminApi.Json(_api.Answers[$"/admin/saved-searches/{Pirates.Id}"]),
+            _ => Catalog(path),
+        };
+        var page = OpenSaved(AppPaths.AdminEditSavedSearch(Pirates.Id));
+        await page.ClickAsync(() => page.FindAll(".criteria-entry-actions .button").Single(button => Text(button) == "Enregistrer la recherche…"));
+        var saving = Services.GetRequiredService<NavigationManager>().Uri;
+        Assert.Contains("&version=7", saving, StringComparison.Ordinal);
+        _api.Answers[$"/admin/saved-searches/{Pirates.Id}"] = new SavedSearchForm(
+            Pirates.Id, new SavedSearchContent(Pirates.Name, Pirates.Description, EntityKind.Album, Criteria, []), 9);
+
+        var panel = OpenSaved(saving);
+        await panel.SubmitAsync("form.side-panel-form");
+
+        Assert.Equal(7u, _api.Written.Single(written => written.Method == HttpMethod.Put).Body.GetProperty("version").GetUInt32());
     }
 
     [Fact]
