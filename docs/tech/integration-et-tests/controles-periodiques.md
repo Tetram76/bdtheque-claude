@@ -3,6 +3,7 @@ title: 'Contrôles périodiques'
 description: 'Cette page explique les quatre contrôles planifiés de main, le contrôle qualité hebdomadaire, le contrôle documentaire hebdomadaire, le test d''intrusion hebdomadaire et le contrôle de sécurité quotidien, comment ils tiennent leur ticket de suivi et quand ils échouent, ainsi que le relevé des versions que mène l''agent, le workflow qui relie la dette au fil de l''eau aux Pull Requests et le relevé de consommation que publie chaque session, avec son coût estimé en dollars ; à lire pour comprendre un échec de ces contrôles, une entrée de leur ticket, ou modifier ce qu''ils relèvent.'
 code:
   - '.github/workflows/quality-audit.yml'
+  - '.editorconfig'
   - '.github/workflows/security-audit.yml'
   - 'scripts/Get-DependencyUpdates.ps1'
   - 'scripts/DependencyUpdates.psm1'
@@ -73,7 +74,7 @@ Ce contrôle s'exécute chaque lundi à 4 h 23 en temps universel, sur `main`. T
 | Job | Ce qu'il relève | Forme de ses entrées |
 | --- | --- | --- |
 | `SonarQube Cloud` | Il interroge l'API Web de SonarQube Cloud, sans jeton, sur la branche `main`. Il relève les problèmes ouverts et les points sensibles de sécurité à revoir. Pour chaque condition de la porte de qualité en échec, il relève les problèmes du nouveau code qui la font échouer, ou la condition elle-même si aucun problème ne la désigne. Il relève enfin les problèmes de gravité `BLOCKER` ou `HIGH`. | `sonar`, `hotspot`, `gate` |
-| `Style rules` | Il construit la solution avec un fichier `.globalconfig` écrit sur l'exécuteur, qui change en avertissements une liste de règles de style `IDE…` tenue dans le workflow, sans faire échouer la construction. Il relève les avertissements de son journal. | `style <règle> <fichier>` |
+| `Style rules` | Il construit la solution avec un fichier `.globalconfig` écrit sur l'exécuteur, qui change en avertissements une liste de règles de style `IDE…` tenue dans le workflow, sans faire échouer la construction. Il relève les avertissements de son journal. Le code des migrations, déclaré généré par le `.editorconfig` de la racine, n'en reçoit aucun. | `style <règle> <fichier>` |
 | `Mutation tests` | Il exécute des tests de mutation avec Stryker.NET (outil local de [`dotnet-tools.json`](../../../dotnet-tools.json)) sur les tests de `Bdtheque.Domain.Tests`. Un test de mutation modifie le code, par exemple en inversant une condition, puis vérifie qu'au moins un test échoue ; une modification qui ne fait échouer aucun test, un mutant survivant, révèle un comportement que les tests ne vérifient pas. Le job relève les mutants survivants et ceux qu'aucun test n'exécute, en rejouant tous les mutants à chaque fois. | `mutant <fichier> <mutateur>: <code> → <remplacement>` |
 | `Report` | Il met à jour le ticket, mais seulement sur `main` : une exécution lancée sur une autre branche laisse ses relevés dans son journal et ses artefacts, sans toucher au ticket. | — |
 

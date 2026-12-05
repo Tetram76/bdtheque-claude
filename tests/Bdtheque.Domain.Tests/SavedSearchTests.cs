@@ -77,7 +77,7 @@ public sealed class SavedSearchTests
     {
         var search = new SavedSearch("Albums", null, EntityKind.Album, Criteria, [], []);
 
-        Assert.ThrowsAny<ArgumentException>(() => search.SetSearch(EntityKind.Album, criteria, [], []));
+        DomainAssert.Throws<ArgumentException>(() => search.SetSearch(EntityKind.Album, criteria, [], []));
     }
 
     [Fact]
@@ -89,10 +89,18 @@ public sealed class SavedSearchTests
     }
 
     [Theory]
-    // Not a pointer, nothing there, not a condition (a text, an array, a value).
+    // Not a pointer (even one whose characters after the first would be), nothing there, an index that is not one, not a
+    // condition (a text, an array, a value).
     [InlineData("conditions/0")]
+    [InlineData("_conditions/0")]
     [InlineData("/conditions/2")]
+    [InlineData("/conditions/2/field")]
     [InlineData("/conditions/00")]
+    [InlineData("/conditions/")]
+    [InlineData("/conditions/+0")]
+    [InlineData("/conditions/ 0")]
+    [InlineData("/conditions/٠")]
+    [InlineData("/conditions/99999999999")]
     [InlineData("/conditions/0/field")]
     [InlineData("/conditions")]
     [InlineData("/conditions/1/quantifier/values/0")]
@@ -193,6 +201,25 @@ public sealed class SavedSearchTests
         Assert.Equal("""["Tintin"]""", replayed["conditions"]![0]!["values"]!.ToJsonString());
         Assert.Equal("""["2","4"]""", replayed["conditions"]![1]!["quantifier"]!["values"]!.ToJsonString());
         Assert.Equal(criteria, search.Criteria);
+    }
+
+    [Fact]
+    public void CriteriaWith_ReadsTheEscapesOfThePointers()
+    {
+        // « ~1 » is a « / » of a name, « ~0 » a « ~ » (RFC 6901), « ~01 » the « ~1 » of a name.
+        const string criteria = """{"a/b":{"kind":"criterion"},"c~d":{"kind":"criterion"},"e~1f":{"kind":"criterion"}}""";
+        var search = new SavedSearch("Albums", null, EntityKind.Album, criteria, ["/a~1b", "/c~0d", "/e~01f"], []);
+
+        var replayed = JsonNode.Parse(search.CriteriaWith(new Dictionary<string, IReadOnlyList<string>>
+        {
+            ["/a~1b"] = ["1"],
+            ["/c~0d"] = ["2"],
+            ["/e~01f"] = ["3"],
+        }))!;
+
+        Assert.Equal("""["1"]""", replayed["a/b"]!["values"]!.ToJsonString());
+        Assert.Equal("""["2"]""", replayed["c~d"]!["values"]!.ToJsonString());
+        Assert.Equal("""["3"]""", replayed["e~1f"]!["values"]!.ToJsonString());
     }
 
     [Fact]

@@ -155,6 +155,7 @@ public sealed class SavedSearch : EntityBase, IAggregateRoot
         var tokens = location.Length == 0
             ? []
             : location[1..].Split('/').Select(t => t.Replace("~1", "/", StringComparison.Ordinal).Replace("~0", "~", StringComparison.Ordinal));
+        // A token that finds nothing leaves no node, which every following token keeps so.
         JsonNode? node = tree;
         foreach (var token in tokens)
         {
@@ -164,17 +165,18 @@ public sealed class SavedSearch : EntityBase, IAggregateRoot
                 JsonArray array when IsIndex(token, out var i) && i < array.Count => array[i],
                 _ => null,
             };
-            if (node is null)
-                throw new ArgumentException($"Nothing of the criteria is at {location}.", nameof(location));
         }
 
-        return node as JsonObject ?? throw new ArgumentException($"{location} does not designate a condition.", nameof(location));
+        return node as JsonObject
+               ?? throw new ArgumentException($"{location} designates no condition of the criteria.", nameof(location));
     }
 
+    // An index of an array, in decimal, without a leading zero (RFC 6901): parsed without any sign, space or separator,
+    // only ASCII digits are read, an empty token being none.
     private static bool IsIndex(string token, out int index)
     {
         index = 0;
-        return token.Length > 0 && token.All(char.IsAsciiDigit) && (token == "0" || token[0] != '0')
+        return (token == "0" || !token.StartsWith('0'))
                && int.TryParse(token, NumberStyles.None, CultureInfo.InvariantCulture, out index);
     }
 }
