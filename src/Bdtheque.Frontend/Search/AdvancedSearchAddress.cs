@@ -97,8 +97,12 @@ public sealed record AdvancedSearchAddress(
     }
 
     // The screen: that of the consultation, or that of the administration, of the saved search modified or of a new one.
-    private string Path => !Administration ? AppPaths.AdvancedSearch
-        : Saved is { } saved ? AppPaths.AdminEditSavedSearch(saved) : AppPaths.AdminNewSavedSearch;
+    private string Path => (Administration, Saved) switch
+    {
+        (false, _) => AppPaths.AdvancedSearch,
+        (true, { } saved) => AppPaths.AdminEditSavedSearch(saved),
+        _ => AppPaths.AdminNewSavedSearch,
+    };
 
     /// <summary>The parameter of an action of the audience measurement that names the entity searched, never the criteria.</summary>
     public static string EntityParameter(EntityKind entity) => $"{EntityName}={Routes[entity]}";

@@ -220,7 +220,12 @@
     private string Counted(int count) =>
         Entities[count == 1 ? $"{_address.Entity}.One" : $"{_address.Entity}.Other", Format.Number(count)];
 
-    private string Title => !Administration ? L["Title"] : _address.Saved is null ? L["Admin.New"] : L["Admin.Edit"];
+    private string Title => (Administration, _address.Saved) switch
+    {
+        (false, _) => L["Title"],
+        (true, null) => L["Admin.New"],
+        _ => L["Admin.Edit"],
+    };
 
     private static string Lowered(string text) => CultureInfo.CurrentCulture.TextInfo.ToLower(text[0]) + text[1..];
 
