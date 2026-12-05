@@ -3,6 +3,7 @@
 @using Bdtheque.Contracts.Enums
 @using Bdtheque.Contracts.Search
 @using Bdtheque.Frontend.Entries
+@using Bdtheque.Frontend.Search
 @inject IStringLocalizer<SavedSearchPanelForm> L
 @inject IStringLocalizer<FieldMessages> FieldTexts
 @inject Citation Citation
@@ -155,16 +156,22 @@
     }
 
     // The search as it is now, read anew within the circuit: the entry left behind offers again, under each datum, what the user
-    // had entered (visuel/saisie-album/contenu.md, #329).
+    // had entered (visuel/saisie-album/contenu.md, #329). The other modification prevails for the criteria too: the screen under
+    // the panel presents those read again, with their variable conditions and their version, which the next saving is written
+    // under; the criteria left behind stay in the history of the browser.
     private async Task ReloadAsync()
     {
         try
         {
-            var reloaded = SavedSearchEntry.Of(await Api.GetAsync<SavedSearchForm>($"/admin/saved-searches/{Entry!.Id!.Value}"));
+            var search = await Api.GetAsync<SavedSearchForm>($"/admin/saved-searches/{Entry!.Id!.Value}");
+            var reloaded = SavedSearchEntry.Of(search);
             Tracker.Abandon();
             Entry = reloaded;
             ReadEntry = reloaded.Copy();
             _problem = null;
+            Navigation.NavigateTo(new AdvancedSearchAddress(
+                search.Content.Entity, search.Content.Criteria, Variables: search.Content.Variables, Saved: search.Id, Saving: true,
+                Administration: true, Searched: false, Version: search.Version).Href());
         }
         catch (ApiProblemException exception)
         {

@@ -383,6 +383,31 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         Assert.Equal(7u, _api.Written.Single(written => written.Method == HttpMethod.Put).Body.GetProperty("version").GetUInt32());
     }
 
+    // Modified meanwhile, the search reloaded presents the other modification, which prevails, its criteria too: the screen is
+    // led to its criteria and variable conditions read again, under their version, the panel still open, nothing searched.
+    [Fact]
+    public async Task ThePanel_ReloadedAfterAConflict_PresentsTheCriteriaReadAgain_UnderTheirVersion()
+    {
+        _api.Write = (method, path, _) => (method.Method, path) switch
+        {
+            ("PUT", _) => FakeAdminApi.Problem(ProblemTypes.Functional, HttpStatusCode.Conflict),
+            _ => Catalog(path),
+        };
+        var page = OpenSearch(new AdvancedSearchAddress(EntityKind.Album, Criteria, Saved: Pirates.Id, Saving: true, Administration: true, Version: 7));
+        await page.SubmitAsync("form.side-panel-form");
+        SearchCondition others = new SearchGroup(SearchOperator.And, [new SearchCriterion("title", SearchComparison.Contains, ["Corsaires"])]);
+        _api.Answers[$"/admin/saved-searches/{Pirates.Id}"] = new SavedSearchForm(
+            Pirates.Id, new SavedSearchContent(Pirates.Name, Pirates.Description, EntityKind.Album, others, ["/conditions/0"]), 9);
+
+        await page.ClickAsync(() => page.FindAll(".error-actions .button").Single(button => Text(button) == "Recharger la fiche"));
+
+        var reloaded = AdvancedSearchAddress.Parse(new Uri(Services.GetRequiredService<NavigationManager>().Uri).Query);
+        Assert.Equal((Json(others), 9u, true, false), (Json(reloaded.Criteria!), reloaded.Version, reloaded.Saving, reloaded.Searched));
+        Assert.Equal(["/conditions/0"], reloaded.Variables!);
+    }
+
+    private static string Json(SearchCondition criteria) => System.Text.Json.JsonSerializer.Serialize(criteria, System.Text.Json.JsonSerializerOptions.Web);
+
     [Fact]
     public async Task ThePanel_ANameAlreadyTaken_IsRefusedAtTheName()
     {
