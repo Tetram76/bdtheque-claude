@@ -262,13 +262,6 @@ public sealed class CriteriaRule : CriteriaNode
         return rule;
     }
 
-    private static CriteriaRule Designating(SearchFieldDescription field, (SearchComparison Comparison, List<string> Records) designated)
-    {
-        var rule = new CriteriaRule(field) { Comparison = designated.Comparison };
-        rule.Values.AddRange(designated.Records);
-        return rule;
-    }
-
     /// <summary>
     /// The comparison between two data as the screen builds it; <c>null</c> for one it does not: on a data it does not present, by a
     /// comparison its type does not allow so, to a data it does not reach (<see cref="CriteriaOperand.Of"/>), or with an option of
@@ -292,6 +285,13 @@ public sealed class CriteriaRule : CriteriaNode
             rule.Precision = precision;
         }
 
+        return rule;
+    }
+
+    private static CriteriaRule Designating(SearchFieldDescription field, (SearchComparison Comparison, List<string> Records) designated)
+    {
+        var rule = new CriteriaRule(field) { Comparison = designated.Comparison };
+        rule.Values.AddRange(designated.Records);
         return rule;
     }
 
