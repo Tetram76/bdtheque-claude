@@ -464,6 +464,20 @@ public sealed class CriteriaDraftTests
     }
 
     [Fact]
+    public void ADateComparedToAnotherAtACoarserPrecision_ComparesToValuesAgain_TheValueAndItsPrecisionKept()
+    {
+        var rule = Rule(SearchSchemas.CreatedAt, EqualTo, "2004-03-12");
+        rule.ChangePrecision(SearchDatePrecision.Day);
+        rule.CompareTo(CriteriaOperand.For(SearchSchemas.CreatedAt, SearchSchemas.Schema, SearchSchemas.Albums));
+        rule.ChangePrecision(SearchDatePrecision.Year);
+
+        rule.CompareTo(null);
+
+        Assert.Equal(SearchDatePrecision.Day, rule.Precision);
+        Assert.Equal(new SearchCriterion("createdAt", EqualTo, ["2004-03-12"]), rule.ToCondition(), ConditionComparer.Instance);
+    }
+
+    [Fact]
     public void AComparisonOfSeveralValues_OrAnotherData_ComparesToValuesAgain_ThoseKept()
     {
         var rule = Rule(SearchSchemas.FirstPublication, GreaterThan, "2000");

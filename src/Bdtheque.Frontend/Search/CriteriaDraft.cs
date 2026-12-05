@@ -121,8 +121,15 @@ public sealed class CriteriaRule : CriteriaNode
     /// <summary>For a text: compared respecting case and accents (fonctionnel/recherche-avancee/comparaisons.md).</summary>
     public bool MatchCaseAndAccents { get; set; }
 
-    /// <summary>For a date: the precision it is compared at, that of its values, or that of both dates compared.</summary>
-    public SearchDatePrecision Precision { get; private set; } = SearchDatePrecision.Year;
+    /// <summary>
+    /// For a date: the precision it is compared at, that of its values, or, compared to another date, that of both; each kept apart,
+    /// the values and their precision found again when compared to values again.
+    /// </summary>
+    public SearchDatePrecision Precision => Other is null ? _valuesPrecision : _otherPrecision;
+
+    private SearchDatePrecision _valuesPrecision = SearchDatePrecision.Year;
+
+    private SearchDatePrecision _otherPrecision = SearchDatePrecision.Year;
 
     /// <summary>
     /// The other data the data is compared to, instead of values (visuel/recherche-avancee/recherche-avancee.md); <c>null</c> for
@@ -145,14 +152,15 @@ public sealed class CriteriaRule : CriteriaNode
         Field.DataComparisons.Contains(Comparison) && CriteriaOperand.For(Field, schema, entity) is not null;
 
     /// <summary>
-    /// Compares the data to <paramref name="other"/>, or to values again for <c>null</c>; a date at a precision both dates are
-    /// known to.
+    /// Compares the data to <paramref name="other"/>, or to values again for <c>null</c>; a date to another at the precision shown,
+    /// brought down to one both dates are known to, its values left as they are.
     /// </summary>
     public void CompareTo(CriteriaOperand? other)
     {
+        var shown = Precision;
         Other = other;
-        if (Precision > FinestPrecision)
-            ChangePrecision(FinestPrecision);
+        if (other is not null)
+            _otherPrecision = Min(shown, FinestPrecision);
     }
 
     /// <summary>A new criterion on <paramref name="field"/>, with its first comparison and no value yet.</summary>
@@ -169,7 +177,7 @@ public sealed class CriteriaRule : CriteriaNode
         Field = field;
         Values.Clear();
         MatchCaseAndAccents = false;
-        Precision = SearchDatePrecision.Year;
+        _valuesPrecision = SearchDatePrecision.Year;
         Other = null;
         ChangeComparison(Comparisons[0]);
     }
@@ -192,10 +200,19 @@ public sealed class CriteriaRule : CriteriaNode
             Values.Add("");
     }
 
-    /// <summary>Another precision of a date, each value cut, or completed by the first month or day, to it.</summary>
+    /// <summary>
+    /// Another precision of a date: that of the comparison to another date, or that of the values, each cut, or completed by the
+    /// first month or day, to it.
+    /// </summary>
     public void ChangePrecision(SearchDatePrecision precision)
     {
-        Precision = precision;
+        if (Other is not null)
+        {
+            _otherPrecision = precision;
+            return;
+        }
+
+        _valuesPrecision = precision;
         for (var index = 0; index < Values.Count; index++)
             Values[index] = DateValue.ToPrecision(Values[index], precision);
     }
@@ -251,7 +268,7 @@ public sealed class CriteriaRule : CriteriaNode
         var rule = new CriteriaRule(field) { Comparison = criterion.Comparison, MatchCaseAndAccents = criterion.MatchCaseAndAccents };
         rule.Values.AddRange(criterion.Values ?? []);
         if (field.Type == SearchDataType.Date && rule.Values.FirstOrDefault() is { } first)
-            rule.Precision = DateValue.PrecisionOf(first);
+            rule._valuesPrecision = DateValue.PrecisionOf(first);
         rule.ChangeComparison(criterion.Comparison);
         return rule;
     }
@@ -276,7 +293,7 @@ public sealed class CriteriaRule : CriteriaNode
         {
             if (precision > rule.FinestPrecision)
                 return null;
-            rule.Precision = precision;
+            rule._otherPrecision = precision;
         }
 
         return rule;

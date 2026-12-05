@@ -6,7 +6,7 @@ applies_to:
   - 'src/Bdtheque.Frontend/Search/**'
   - 'src/Bdtheque.Frontend/Components/Search/**'
   - 'src/Bdtheque.Frontend/Components/Pages/AdvancedSearch.razor'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T15:10:00Z }
 ---
 
 # Écran de la recherche avancée : mise en œuvre
@@ -32,7 +32,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T12:00:00Z }
 - **Comparaison à une autre donnée, portée par la condition** (`CriteriaRule.Other`, un `CriteriaOperand`), d'où se déduit le contrat (`SearchDataComparison`) ([Recherche avancée](../../visuel/recherche-avancee/recherche-avancee.md), #751) : les valeurs saisies restent dans la condition, que « une valeur » retrouve ; une autre donnée, une comparaison qui prend plusieurs valeurs ou aucune les retrouve de même.
   - **Données proposées déduites du schéma** : de même type, d'une même énumération pour une énumération, toute date pour une date, comme l'API les compare ; jamais la donnée elle-même sur sa propre fiche, ni la fiche elle-même, qui se désigne. Une fiche liée n'est proposée que par un lien vers une seule fiche (`IsMultiple` du schéma), et seulement si elle mène à une donnée proposée, directement ou par ses propres liens ; ce chemin se cherche en largeur, chaque entité visitée une fois, les liens du modèle formant des cycles (un univers et son parent).
   - **Lien choisi, chemin complété** : choisir une fiche liée prend sa première donnée proposée, ou, faute d'en porter, le plus court chemin vers une fiche qui en porte, pour que la condition compare toujours deux données ; la donnée de départ, avant tout choix, se trouve de même.
-  - **Précision de deux dates** : proposée jusqu'à celle de la moins précise des deux, une précision plus fine étant ramenée à elle quand l'autre donnée change.
+  - **Précision de deux dates** : proposée jusqu'à celle de la moins précise des deux, une précision plus fine étant ramenée à elle quand l'autre donnée change. Elle est tenue à part de celle des valeurs saisies : ni les valeurs ni leur précision ne changent, et « une valeur » les retrouve telles quelles.
 - **Fiches désignées par leur libellé** : le contrat ne porte que leurs identifiants. À l'ouverture de l'écran, leurs libellés sont demandés à l'API (`POST /catalog/search/designations`) avec les seules conditions qui désignent des fiches, aux liens qui y mènent : une valeur encore manquante ailleurs dans les critères, que l'API refuserait, ne les empêche pas d'être présentés. Un album est libellé au format du paramétrage, une collection avec son éditeur, comme le sélecteur de fiches les propose ; une fiche choisie prend le libellé de sa proposition. Une fiche qui n'existe plus, que l'API ne libelle pas, n'est plus désignée : la recherche ne trouvait rien qu'elle désigne.
   - **Alternative écartée (critères de l'adresse envoyés tels quels)** : une valeur manquante, erreur métier présentée sous les critères, ferait échouer la demande des libellés et masquerait les critères à corriger.
 - **Fuseau horaire** : celui du navigateur, paramètre de la requête, jamais des critères ; les résultats sont marqués pour le rendu local qui recharge la page une fois le fuseau connu.
