@@ -112,6 +112,15 @@ public sealed class SearchOptimizerTests(ApiWebApplicationFactory factory) : ICl
         ["dates of a month or of a year overlapping in OR left"] = (EntityKind.Album,
             Or(Text("firstPublicationDate", Between, "1990", "1995-06"), Text("firstPublicationDate", Between, "1995-03", "2000")),
             Or(Text("firstPublicationDate", Between, "1990", "1995-06"), Text("firstPublicationDate", Between, "1995-03", "2000"))),
+        // « Not between » bounds the wrong way round: a date of 1995 known to the year is neither before October 1995 nor after
+        // March 1995, so not retained, though every day is.
+        ["dates of a month or of a year not between bounds the wrong way round left"] = (EntityKind.Album,
+            And(Text("firstPublicationDate", NotBetween, "1995-10", "1995-03"), Text("firstPublicationDate", EqualTo, "1995")),
+            And(Text("firstPublicationDate", NotBetween, "1995-10", "1995-03"), Text("firstPublicationDate", EqualTo, "1995"))),
+        // A year is neither before October 1995 nor after March 1995 for 1995 alone, which « is 1995 » therefore never implies.
+        ["years not between bounds of months the wrong way round left"] = (EntityKind.Edition,
+            And(Text("publicationYear", NotBetween, "1995-10", "1995-03"), Text("publicationYear", EqualTo, "1995")),
+            And(Text("publicationYear", NotBetween, "1995-10", "1995-03"), Text("publicationYear", EqualTo, "1995"))),
         ["dates of a month or of a year bounded in AND"] = (EntityKind.Album,
             And(Text("firstPublicationDate", GreaterThanOrEqualTo, "1990-04"), Text("firstPublicationDate", LessThanOrEqualTo, "1995")),
             And(Text("firstPublicationDate", Between, "1990-04", "1995-12"))),

@@ -49,16 +49,24 @@ internal sealed class SearchRegion : IEquatable<SearchRegion>
     /// date.
     /// </summary>
     /// <returns><c>null</c> for a comparison that does not compare numbers.</returns>
-    public static SearchRegion? Of(SearchComparison comparison, IReadOnlyList<long> starts, IReadOnlyList<long> ends) => comparison switch
+    public static SearchRegion? Of(SearchComparison comparison, IReadOnlyList<long> starts, IReadOnlyList<long> ends) =>
+        Tested(comparison, starts, ends) is { } intervals ? Of(intervals) : null;
+
+    /// <summary>
+    /// The intervals a comparison of numbers tests, before they are joined into its region: a number is retained if it is in
+    /// one of them, a period only if it is wholly within one of them (<see cref="Of(SearchComparison, IReadOnlyList{long}, IReadOnlyList{long})"/>).
+    /// </summary>
+    /// <returns><c>null</c> for a comparison that does not compare numbers.</returns>
+    public static IReadOnlyList<SearchInterval>? Tested(SearchComparison comparison, IReadOnlyList<long> starts, IReadOnlyList<long> ends) => comparison switch
     {
-        EqualTo => Of(new SearchInterval(starts[0], ends[0])),
-        NotEqualTo => Of(new SearchInterval(-Unbounded, starts[0] - 1), new SearchInterval(ends[0] + 1, Unbounded)),
-        LessThan => Of(new SearchInterval(-Unbounded, starts[0] - 1)),
-        LessThanOrEqualTo => Of(new SearchInterval(-Unbounded, ends[0])),
-        GreaterThan => Of(new SearchInterval(ends[0] + 1, Unbounded)),
-        GreaterThanOrEqualTo => Of(new SearchInterval(starts[0], Unbounded)),
-        Between => Of(new SearchInterval(starts[0], ends[1])),
-        NotBetween => Of(new SearchInterval(-Unbounded, starts[0] - 1), new SearchInterval(ends[1] + 1, Unbounded)),
+        EqualTo => [new SearchInterval(starts[0], ends[0])],
+        NotEqualTo => [new SearchInterval(-Unbounded, starts[0] - 1), new SearchInterval(ends[0] + 1, Unbounded)],
+        LessThan => [new SearchInterval(-Unbounded, starts[0] - 1)],
+        LessThanOrEqualTo => [new SearchInterval(-Unbounded, ends[0])],
+        GreaterThan => [new SearchInterval(ends[0] + 1, Unbounded)],
+        GreaterThanOrEqualTo => [new SearchInterval(starts[0], Unbounded)],
+        Between => [new SearchInterval(starts[0], ends[1])],
+        NotBetween => [new SearchInterval(-Unbounded, starts[0] - 1), new SearchInterval(ends[1] + 1, Unbounded)],
         _ => null,
     };
 

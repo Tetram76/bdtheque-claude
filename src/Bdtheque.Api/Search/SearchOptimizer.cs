@@ -453,7 +453,10 @@ internal sealed class SearchOptimizer
 
         protected SearchCriterion Criterion => criterion;
 
-        /// <summary>The meaning of <paramref name="criterion"/>; null for one left as it is (no value yet, or a value invalid).</summary>
+        /// <summary>
+        /// The meaning of <paramref name="criterion"/>; null for one left as it is (no value yet, a value invalid, or a meaning no
+        /// meaning here says).
+        /// </summary>
         public static Meaning? Of(SearchField field, SearchCriterion criterion)
         {
             if (!field.Comparisons.Contains(criterion.Comparison) || criterion.Comparison == IsNotSet)
@@ -510,14 +513,22 @@ internal sealed class SearchOptimizer
             return new RegionMeaning(field, criterion, SearchRegion.Of(criterion.Comparison, numbers, numbers)!, isPoint: true, NumberWriting.Instance);
         }
 
-        // A date known to the year only covers a whole year: it is within a region if and only if that year is, so that the
-        // years wholly within the region say all it retains, as single units.
-        public static RegionMeaning OfDates(DateField field, SearchCriterion criterion, IReadOnlyList<string> values)
+        // A date known to the year only covers a whole year: it is within an interval tested if and only if that year is, so that
+        // the years wholly within each interval say all it retains, as single units. A date that may be a longer period is
+        // retained only if it is wholly within one interval tested: two that join (« not between » bounds the wrong way round)
+        // form a region holding periods across their join that neither holds, which no region says; null, the criterion left
+        // as it is.
+        public static RegionMeaning? OfDates(DateField field, SearchCriterion criterion, IReadOnlyList<string> values)
         {
             var dates = values.Select(SearchValues.ParseDate).ToList();
-            var region = SearchRegion.Of(criterion.Comparison, [.. dates.Select(d => (long)d.First.DayNumber)], [.. dates.Select(d => (long)d.Last.DayNumber)])!;
+            IEnumerable<SearchInterval> tested = SearchRegion.Tested(
+                criterion.Comparison, [.. dates.Select(d => (long)d.First.DayNumber)], [.. dates.Select(d => (long)d.Last.DayNumber)])!;
             if (field.IsPoint && field.Precision == SearchDatePrecision.Year)
-                region = DateWriting.WholeYears(region);
+                tested = tested.Select(DateWriting.WholeYears);
+            var intervals = tested.Where(i => i.Low <= i.High).ToList();
+            var region = SearchRegion.Of(intervals);
+            if (!field.IsPoint && region.Intervals.Count < intervals.Count)
+                return null;
             return new RegionMeaning(field, criterion, region, field.IsPoint, DateWriting.Instance);
         }
 
@@ -719,11 +730,10 @@ internal sealed class DateWriting : RegionWriting
 {
     public static readonly DateWriting Instance = new();
 
-    /// <summary>The whole years of <paramref name="region"/>, from their first day to their last.</summary>
-    public static SearchRegion WholeYears(SearchRegion region) =>
-        SearchRegion.Of(region.Intervals.Select(i => new SearchInterval(
-            i.Low == -SearchRegion.Unbounded || Day(i.Low) is { DayOfYear: 1 } ? i.Low : new DateOnly(Day(i.Low).Year + 1, 1, 1).DayNumber,
-            i.High == SearchRegion.Unbounded || Day(i.High) is { Month: 12, Day: 31 } ? i.High : new DateOnly(Day(i.High).Year - 1, 12, 31).DayNumber)));
+    /// <summary>The whole years of <paramref name="interval"/>, from their first day to their last; empty if there is none.</summary>
+    public static SearchInterval WholeYears(SearchInterval interval) => new(
+        interval.Low == -SearchRegion.Unbounded || Day(interval.Low) is { DayOfYear: 1 } ? interval.Low : new DateOnly(Day(interval.Low).Year + 1, 1, 1).DayNumber,
+        interval.High == SearchRegion.Unbounded || Day(interval.High) is { Month: 12, Day: 31 } ? interval.High : new DateOnly(Day(interval.High).Year - 1, 12, 31).DayNumber);
 
     protected override string? Start(long number)
     {
