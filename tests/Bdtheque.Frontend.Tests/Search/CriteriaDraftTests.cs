@@ -368,7 +368,7 @@ public sealed class CriteriaDraftTests
     };
 
     [Theory]
-    [MemberData(nameof(DataComparisons))]
+    [MemberData(nameof(DataComparisons), DisableDiscoveryEnumeration = true)]
     public void AComparisonBetweenTwoData_IsBuiltBackAsTheScreenBuildsIt(EntityKind entity, SearchCondition comparison)
     {
         var criteria = new SearchGroup(SearchOperator.And, [comparison]);
@@ -398,7 +398,7 @@ public sealed class CriteriaDraftTests
     ];
 
     [Theory]
-    [MemberData(nameof(DataComparisonsNotBuilt))]
+    [MemberData(nameof(DataComparisonsNotBuilt), DisableDiscoveryEnumeration = true)]
     public void AComparisonBetweenTwoData_TheScreenDoesNotOffer_IsLeftOut(SearchCondition comparison)
     {
         var group = From(new SearchGroup(SearchOperator.And, [comparison]));
