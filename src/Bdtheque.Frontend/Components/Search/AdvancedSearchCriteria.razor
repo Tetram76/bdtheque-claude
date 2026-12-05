@@ -724,14 +724,14 @@ else if (_schema is not null)
     // dates compared; no choice with a single one.
     private RenderFragment? Precision(CriteriaRule rule, string id, string name)
     {
-        var precisions = rule.Precisions;
-        if (precisions.Count < 2)
+        var finest = rule.FinestPrecision;
+        if (finest == SearchDatePrecision.Year)
             return null;
 
         return @<text>
             <label class="visually-hidden" for="@($"{id}-precision")">@L["Precision", name]</label>
             <select id="@($"{id}-precision")" class="criteria-precision" @bind:get="rule.Precision" @bind:set="precision => rule.ChangePrecision(precision)">
-                @foreach (var precision in precisions)
+                @foreach (var precision in Enum.GetValues<SearchDatePrecision>().Where(p => p <= finest))
                 {
                     <option value="@precision" selected="@(precision == rule.Precision)">@L[$"Precision.{precision}"]</option>
                 }

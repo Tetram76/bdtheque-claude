@@ -456,7 +456,7 @@ public sealed class CriteriaDraftTests
 
         rule.CompareTo(CriteriaOperand.For(SearchSchemas.CreatedAt, SearchSchemas.Schema, SearchSchemas.Albums));
 
-        Assert.Equal([SearchDatePrecision.Year, SearchDatePrecision.Month], rule.Precisions);
+        Assert.Equal(SearchDatePrecision.Month, rule.FinestPrecision);
         Assert.Equal(SearchDatePrecision.Month, rule.Precision);
         Assert.Equal(
             new SearchDataComparison("createdAt", EqualTo, new SearchOperand("firstPublicationDate"), DatePrecision: SearchDatePrecision.Month),

@@ -131,17 +131,11 @@ public sealed class CriteriaRule : CriteriaNode
     public CriteriaOperand? Other { get; private set; }
 
     /// <summary>
-    /// The precisions a date is compared at: up to that it is known to (a year of edition only to the year), or, compared to another
-    /// date, to that of the less precise of both.
+    /// The finest precision a date is compared at, every coarser one offered too: that it is known to (a year of edition only to the
+    /// year), or, compared to another date, that of the less precise of both.
     /// </summary>
-    public IReadOnlyList<SearchDatePrecision> Precisions
-    {
-        get
-        {
-            var finest = Min(Field.DatePrecision ?? SearchDatePrecision.Day, Other?.Field.DatePrecision ?? SearchDatePrecision.Day);
-            return [.. Enum.GetValues<SearchDatePrecision>().Where(p => p <= finest)];
-        }
-    }
+    public SearchDatePrecision FinestPrecision =>
+        Min(Field.DatePrecision ?? SearchDatePrecision.Day, Other?.Field.DatePrecision ?? SearchDatePrecision.Day);
 
     /// <summary>
     /// Whether the comparison may be to another data: one of those the type of the data allows so, all taking a single value, and
@@ -157,8 +151,8 @@ public sealed class CriteriaRule : CriteriaNode
     public void CompareTo(CriteriaOperand? other)
     {
         Other = other;
-        if (Precision > Precisions[^1])
-            ChangePrecision(Precisions[^1]);
+        if (Precision > FinestPrecision)
+            ChangePrecision(FinestPrecision);
     }
 
     /// <summary>A new criterion on <paramref name="field"/>, with its first comparison and no value yet.</summary>
@@ -280,7 +274,7 @@ public sealed class CriteriaRule : CriteriaNode
         rule.ChangeComparison(comparison.Comparison);
         if (comparison.DatePrecision is { } precision)
         {
-            if (!rule.Precisions.Contains(precision))
+            if (precision > rule.FinestPrecision)
                 return null;
             rule.Precision = precision;
         }
