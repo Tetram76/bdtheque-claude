@@ -93,6 +93,7 @@ internal sealed class FakeAdminApi(FakeAudienceApi audience) : HttpMessageHandle
         services.AddLocalization();
         services.AddLogging();
         services.AddScoped<AdminRecordCounts>();
+        services.AddScoped<Bdtheque.Frontend.Entries.EntryHandover>();
         services.AddScoped(_ => new BrowserTimeZone { Name = "Europe/Paris" });
         services.AddScoped<DisplayFormatter>();
         services.AddSingleton<IsbnFormatter>().AddSingleton<RecordLabels>().AddSingleton<Citation>();

@@ -3,6 +3,8 @@ extern alias frontend;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 using Bdtheque.Contracts.Admin;
+using Bdtheque.Contracts.Enums;
+using Bdtheque.Contracts.Search;
 using frontend::Bdtheque.Frontend.Navigation;
 
 namespace Bdtheque.EndToEnd.Tests;
@@ -223,6 +225,40 @@ public sealed partial class AdvancedSearchTests(ApplicationHost application) : B
         await Criteria(page).GetByRole(AriaRole.Link, new() { Name = "Annuler", Exact = true }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex($"{Regex.Escape(AppPaths.AdminSavedSearches)}(\\?|$)"));
     }
+
+    // Changed meanwhile: nothing overwritten; « Recharger la fiche » presents the saved search as it now is, its criteria on the
+    // screen as its name and description in the panel, which, kept by the navigation to the criteria read again, offers what was
+    // typed (visuel/saisie-album/contenu.md, #329).
+    [Theory, InEachTheme]
+    public async Task TheSavedSearchChangedMeanwhile_IsReloadedAtItsCurrentState_WhatWasTypedOfferedAgain(string theme)
+    {
+        using var api = Application.CreateApiClient();
+        var content = new SavedSearchContent($"Rechargée {_marker}", "Lue", EntityKind.Album, Title(_marker), []);
+        using var created = await api.PostAsJsonAsync("/admin/saved-searches", content);
+        var saved = (await created.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<SavedSearchForm>())!;
+        var page = await NewPageAsync(theme);
+        await ApplicationHost.SignInAsync(page, AppPaths.AdminEditSavedSearch(saved.Id));
+        await WaitUntilInteractiveAsync(page);
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Enregistrer la recherche…", Exact = true }).ClickAsync();
+        var panel = page.GetByRole(AriaRole.Dialog, new() { Name = "Modifier la recherche enregistrée" });
+        // Interactive once its circuit has rendered it: what is typed before would be lost.
+        await PageReadiness.WaitUntilEntryPanelInteractiveAsync(page);
+        using (var changed = await api.PutAsJsonAsync($"/admin/saved-searches/{saved.Id}", new UpdateSavedSearchRequest(
+                   content with { Description = "Modifiée ailleurs", Criteria = Title($"autre {_marker}") }, saved.Version)))
+            changed.EnsureSuccessStatusCode();
+
+        await panel.GetByRole(AriaRole.Textbox, new() { Name = "Description" }).FillAsync("Ma description");
+        await panel.GetByRole(AriaRole.Button, new() { Name = "Enregistrer", Exact = true }).ClickAsync();
+        await Assertions.Expect(panel.Locator("[data-error-category=functional]")).ToContainTextAsync("rien n'a été écrasé");
+        await panel.GetByRole(AriaRole.Button, new() { Name = "Recharger la fiche" }).ClickAsync();
+
+        await Assertions.Expect(Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true })).ToHaveValueAsync($"autre {_marker}");
+        await Assertions.Expect(panel.GetByRole(AriaRole.Textbox, new() { Name = "Description" })).ToHaveValueAsync("Modifiée ailleurs");
+        await Assertions.Expect(panel.Locator(".redo-line")).ToContainTextAsync("Votre saisie : Ma description");
+    }
+
+    private static SearchGroup Title(string text) =>
+        new(SearchOperator.And, [new SearchCriterion("title", SearchComparison.Contains, [text])]);
 
     // « Optimiser » is offered to every user: the criteria rewritten by the API take the place of those presented.
     [Theory, InEachTheme]

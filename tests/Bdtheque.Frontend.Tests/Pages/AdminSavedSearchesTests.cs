@@ -394,16 +394,22 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
             _ => Catalog(path),
         };
         var page = OpenSearch(new AdvancedSearchAddress(EntityKind.Album, Criteria, Saved: Pirates.Id, Saving: true, Administration: true, Version: 7));
+        await page.InputAsync("#saved-search-name", "Mes pirates");
         await page.SubmitAsync("form.side-panel-form");
         SearchCondition others = new SearchGroup(SearchOperator.And, [new SearchCriterion("title", SearchComparison.Contains, ["Corsaires"])]);
         _api.Answers[$"/admin/saved-searches/{Pirates.Id}"] = new SavedSearchForm(
-            Pirates.Id, new SavedSearchContent(Pirates.Name, Pirates.Description, EntityKind.Album, others, ["/conditions/0"]), 9);
+            Pirates.Id, new SavedSearchContent("Corsaires", Pirates.Description, EntityKind.Album, others, ["/conditions/0"]), 9);
 
         await page.ClickAsync(() => page.FindAll(".error-actions .button").Single(button => Text(button) == "Recharger la fiche"));
 
-        var reloaded = AdvancedSearchAddress.Parse(new Uri(Services.GetRequiredService<NavigationManager>().Uri).Query);
+        var address = Services.GetRequiredService<NavigationManager>().Uri;
+        var reloaded = AdvancedSearchAddress.Parse(new Uri(address).Query);
         Assert.Equal((Json(others), 9u, true, false), (Json(reloaded.Criteria!), reloaded.Version, reloaded.Saving, reloaded.Searched));
         Assert.Equal(["/conditions/0"], reloaded.Variables!);
+        // The address renders the panel anew, which offers what was typed in the one it replaces, under the name read again.
+        var panel = OpenSaved(address).Find("dialog.side-panel");
+        Assert.Equal("Corsaires", panel.QuerySelector("#saved-search-name")!.GetAttribute("value"));
+        Assert.Contains("Votre saisie : Mes pirates", Text(Assert.Single(panel.QuerySelectorAll(".redo-line"))), StringComparison.Ordinal);
     }
 
     private static string Json(SearchCondition criteria) => System.Text.Json.JsonSerializer.Serialize(criteria, System.Text.Json.JsonSerializerOptions.Web);

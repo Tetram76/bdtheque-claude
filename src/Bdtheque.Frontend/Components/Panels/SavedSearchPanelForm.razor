@@ -11,6 +11,7 @@
 @inject ApiClient Api
 @inject AudienceRecorder Recorder
 @inject NavigationManager Navigation
+@inject EntryHandover Handover
 
 @* The side panel of a saved search (visuel/listes/saisie-selon-l-entite.md), over the screen of the advanced search: its name
    and its description, its criteria and their variable conditions being those of the screen
@@ -85,19 +86,27 @@
     protected override async Task OnInitializedAsync()
     {
         _administrator = await IsAdministratorAsync();
-        if (!_administrator || Entry is not null)
+        if (!_administrator)
             return;
 
-        if (SavedSearchId is { } edited)
+        if (Entry is null)
         {
-            // A saved search deleted meanwhile is saved as a new one, its criteria being those of the screen.
-            Entry = await FindAsync(edited) is { } search ? SavedSearchEntry.Of(search) : SavedSearchEntry.New();
-            if (Entry.Id is not null && Version is { } read)
-                Entry.Version = read;
+            if (SavedSearchId is { } edited)
+            {
+                // A saved search deleted meanwhile is saved as a new one, its criteria being those of the screen.
+                Entry = await FindAsync(edited) is { } search ? SavedSearchEntry.Of(search) : SavedSearchEntry.New();
+                if (Entry.Id is not null && Version is { } read)
+                    Entry.Version = read;
+            }
+            else
+                Entry = SavedSearchEntry.New();
+            ReadEntry = Entry.Copy();
         }
-        else
-            Entry = SavedSearchEntry.New();
-        ReadEntry = Entry.Copy();
+
+        // Rendered anew by the reload of the panel it replaces, after the search was modified meanwhile: what was typed there is
+        // offered again here.
+        if (Entry.Id is { } id && Handover.Take<SavedSearchEntry>(id) is { } abandoned)
+            Tracker.Resume(abandoned);
     }
 
     // The only authenticated user is the administrator (contraintes-techniques/architecture-deploiement/authentification.md).
@@ -158,7 +167,8 @@
     // The search as it is now, read anew within the circuit: the entry left behind offers again, under each datum, what the user
     // had entered (visuel/saisie-album/contenu.md, #329). The other modification prevails for the criteria too: the screen under
     // the panel presents those read again, with their variable conditions and their version, which the next saving is written
-    // under; the criteria left behind stay in the history of the browser.
+    // under; the criteria left behind stay in the history of the browser. That address renders the panel anew, to which the
+    // entry left behind is handed over.
     private async Task ReloadAsync()
     {
         try
@@ -166,6 +176,8 @@
             var search = await Api.GetAsync<SavedSearchForm>($"/admin/saved-searches/{Entry!.Id!.Value}");
             var reloaded = SavedSearchEntry.Of(search);
             Tracker.Abandon();
+            if (Tracker.Abandoned is { } abandoned)
+                Handover.Keep(search.Id, abandoned);
             Entry = reloaded;
             ReadEntry = reloaded.Copy();
             _problem = null;
