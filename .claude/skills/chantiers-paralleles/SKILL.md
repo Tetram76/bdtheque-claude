@@ -336,21 +336,40 @@ chosen before the others; the whole selection was presented at step 2.4.
   it notes something missing, it asks the session for it **in the same
   turn**, then checks it is done — never just noting the absence and
   waiting.
-- **Check every session every 5 minutes** (« Contrôle périodique de chaque
+- **Check every session at each wake-up** (« Contrôle périodique de chaque
   session, par l'orchestrateur » of the concept): relaunching a session of
   the batch that stopped wrongly is the orchestrator's job; never rely on
   luck nor on the end-of-turn notes alone. As long as a session of the batch
   is not finished, end **every** turn with a wake-up armed, a background
-  command that only waits (PowerShell tool, `run_in_background: true`, which
-  re-invokes this session when it exits; never a foreground sleep):
+  command (PowerShell tool, `run_in_background: true`, which re-invokes this
+  session when it exits; never a foreground wait):
+  - **on the machine**, the watch of the activity of the sessions, given the
+    working folder (`cwd` of `list_sessions` with `linked: true`) of every
+    session of the batch not finished, this session left out. It ends only
+    when one of them becomes inactive after its start (turn ended, or silent
+    in the middle of a turn), or after 30 minutes; a session already
+    inactive at its start stays out until it writes again:
 
-  ```powershell
-  Start-Sleep -Seconds 300
-  ```
+    ```powershell
+    ./scripts/Watch-BatchSessions.ps1 -Worktree '<cwd of session 1>', '<cwd of session 2>'
+    ```
+
+    It judges nothing: it names the inactive sessions, you judge each from
+    its last message (below). Whenever the sessions to watch change (a
+    session launched, a handover, a session archived), stop the running
+    watch (`TaskStop`) and run it again on the updated list. It only knows a
+    session by its own worktree: one sharing the main checkout with you is
+    checked at the end of the watch only;
+  - **in a cloud session** (`CLAUDE_CODE_REMOTE=true`), where the files of
+    the other sessions are out of reach, a wait of 5 minutes:
+
+    ```bash
+    sleep 300
+    ```
 
   Arm a single one at a time: when a message or a note wakes you before it,
-  leave it running. At each wake-up, for **every** session of the batch
-  (`list_sessions` with `linked: true`):
+  leave it running, unless the sessions to watch changed. At each wake-up,
+  for **every** session of the batch (`list_sessions` with `linked: true`):
   - its state (`get_session`): working, idle, waiting for the user, archived;
   - what it last did or announced (`list_events`, its latest events): what it
     waits for, if anything;
