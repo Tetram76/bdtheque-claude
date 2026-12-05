@@ -35,34 +35,41 @@ internal static class VariableConditions
     private static (SearchCondition Criteria, IReadOnlySet<object> Variables) Designated(
         SearchCondition criteria, IReadOnlyList<string> pointers, bool withoutValues)
     {
-        var wanted = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var pointer in pointers)
+        if (pointers.CountBy(pointer => pointer, StringComparer.Ordinal).FirstOrDefault(count => count.Value > 1) is { Key: { } twice })
+            throw new ArgumentException($"Two variables designate the condition at {twice}.", nameof(pointers));
+
+        var designation = new Designation(pointers, withoutValues);
+        var rebuilt = designation.Rebuild(criteria, "");
+        if (designation.Refusal is { } refusal)
+            throw new ArgumentException(refusal, nameof(pointers));
+        return (rebuilt, designation.Variables);
+    }
+
+    /// <summary>
+    /// The criteria rebuilt, each condition a pointer designates made variable. A pointer that designates no condition taking a
+    /// value is refused, and the refusal reported by the caller, whose pointers are wrong.
+    /// </summary>
+    private sealed class Designation(IReadOnlyList<string> pointers, bool withoutValues)
+    {
+        private readonly HashSet<string> _wanted = new(pointers, StringComparer.Ordinal);
+        private readonly HashSet<string> _found = new(StringComparer.Ordinal);
+        private readonly List<string> _refusals = [];
+
+        public HashSet<object> Variables { get; } = new(ReferenceEqualityComparer.Instance);
+
+        /// <summary>The first pointer refused, in the order of the criteria, then the first that designates nothing; none if all hold.</summary>
+        public string? Refusal =>
+            _refusals.FirstOrDefault()
+            ?? (_wanted.Except(_found).FirstOrDefault() is { } missing ? $"Nothing of the criteria at {missing} takes a value." : null);
+
+        public SearchCondition Rebuild(SearchCondition condition, string pointer)
         {
-            if (!wanted.Add(pointer))
-                throw new ArgumentException($"Two variables designate the condition at {pointer}.", nameof(pointers));
-        }
-
-        var variables = new HashSet<object>(ReferenceEqualityComparer.Instance);
-        var found = new HashSet<string>(StringComparer.Ordinal);
-
-        T Designate<T>(T variable, string pointer) where T : class
-        {
-            found.Add(pointer);
-            variables.Add(variable);
-            return variable;
-        }
-
-        SearchQuantifier? Quantifier(SearchQuantifier? quantifier, string pointer) =>
-            quantifier is null || !wanted.Contains(pointer)
-                ? quantifier
-                : quantifier.Kind == SearchQuantifierKind.Count
-                    ? Designate(withoutValues ? quantifier with { Values = null } : quantifier, pointer)
-                    : throw new ArgumentException($"The link at {pointer} counts no records, which no value could be given to.", nameof(pointers));
-
-        SearchCondition Rebuild(SearchCondition condition, string pointer)
-        {
-            if (wanted.Contains(pointer) && condition is not SearchCriterion)
-                throw new ArgumentException($"{(pointer.Length == 0 ? "The criteria" : pointer)} designates no condition taking a value.", nameof(pointers));
+            if (_wanted.Contains(pointer))
+            {
+                return condition is SearchCriterion criterion
+                    ? Criterion(criterion, pointer)
+                    : Refuse(condition, $"{(pointer.Length == 0 ? "The criteria" : pointer)} designates no condition taking a value.");
+            }
 
             return condition switch
             {
@@ -71,19 +78,38 @@ internal static class VariableConditions
                 SearchLink link => link with
                 {
                     Condition = link.Condition is null ? null : Rebuild(link.Condition, $"{pointer}/condition"),
-                    Quantifier = Quantifier(link.Quantifier, $"{pointer}/quantifier"),
+                    Quantifier = link.Quantifier is null ? null : Quantifier(link.Quantifier, $"{pointer}/quantifier"),
                 },
-                SearchCriterion criterion when wanted.Contains(pointer) => criterion.Comparison is SearchComparison.IsSet or SearchComparison.IsNotSet
-                    ? throw new ArgumentException($"The criterion at {pointer} takes no value.", nameof(pointers))
-                    : Designate(withoutValues ? criterion with { Values = null } : criterion, pointer),
                 _ => condition,
             };
         }
 
-        var rebuilt = Rebuild(criteria, "");
-        if (wanted.Except(found).FirstOrDefault() is { } missing)
-            throw new ArgumentException($"Nothing of the criteria at {missing} takes a value.", nameof(pointers));
-        return (rebuilt, variables);
+        private SearchCriterion Criterion(SearchCriterion criterion, string pointer) =>
+            criterion.Comparison is SearchComparison.IsSet or SearchComparison.IsNotSet
+                ? Refuse(criterion, $"The criterion at {pointer} takes no value.")
+                : Designate(withoutValues ? criterion with { Values = null } : criterion, pointer);
+
+        private SearchQuantifier Quantifier(SearchQuantifier quantifier, string pointer)
+        {
+            if (!_wanted.Contains(pointer))
+                return quantifier;
+            return quantifier.Kind == SearchQuantifierKind.Count
+                ? Designate(withoutValues ? quantifier with { Values = null } : quantifier, pointer)
+                : Refuse(quantifier, $"The link at {pointer} counts no records, which no value could be given to.");
+        }
+
+        private T Designate<T>(T variable, string pointer) where T : class
+        {
+            _found.Add(pointer);
+            Variables.Add(variable);
+            return variable;
+        }
+
+        private T Refuse<T>(T condition, string reason)
+        {
+            _refusals.Add(reason);
+            return condition;
+        }
     }
 
     /// <summary>The pointers to <paramref name="variables"/> in <paramref name="criteria"/>, in the order of the criteria.</summary>
