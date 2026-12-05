@@ -71,36 +71,49 @@ function Get-SessionActivity([string] $folder) {
     [pscustomobject]@{ Transcript = $transcript.FullName; LastWrite = [DateTimeOffset] [DateTime]::SpecifyKind($lastWrite, 'Utc') }
 }
 
+# The complete lines of the last $window bytes of the transcript, the last first; the first line of a window that does
+# not start the file is cut, and left out.
+function Read-LastLine([IO.FileStream] $stream, [long] $window) {
+    $start = [Math]::Max(0, $stream.Length - $window)
+    $buffer = [byte[]]::new($stream.Length - $start)
+    $stream.Position = $start
+    $stream.ReadExactly($buffer, 0, $buffer.Length)
+    $lines = [Text.Encoding]::UTF8.GetString($buffer) -split '\r?\n'
+    $first = if ($start -gt 0) { 1 } else { 0 }
+    for ($i = $lines.Count - 1; $i -ge $first; $i--) { $lines[$i] }
+}
+
+function Get-Field($object, [string] $name) {
+    if ($object -is [Management.Automation.PSCustomObject]) { $object.PSObject.Properties[$name]?.Value }
+}
+
+# Whether an entry of the transcript ends the turn ($true) or lets it go on ($false); $null for an entry that tells
+# nothing of it.
+function Get-TurnEnd([string] $line) {
+    if ($line -notmatch '"type"\s*:\s*"(assistant|user|system)"') { return $null }
+    try { $entry = $line | ConvertFrom-Json -Depth 64 } catch { return $null }
+    switch (Get-Field $entry 'type') {
+        # The Stop hooks run once the turn has ended; the other entries of the system tell nothing of it.
+        'system' { if ((Get-Field $entry 'subtype') -eq 'stop_hook_summary') { $true } else { $null } }
+        'user' { $false }
+        'assistant' { (Get-Field (Get-Field $entry 'message') 'stop_reason') -in $endingStops }
+        default { $null }
+    }
+}
+
 # Whether the last message of the conversation ends the turn: read from the end of the transcript, a window that grows
 # as long as no message is found in it, the last lines being possibly large (a request kept by Claude Code).
 function Test-TurnEnded([string] $transcript) {
     $stream = [IO.File]::Open($transcript, 'Open', 'Read', 'ReadWrite')
     try {
-        for ($window = 64KB; ; $window *= 4) {
-            $start = [Math]::Max(0, $stream.Length - $window)
-            $buffer = [byte[]]::new($stream.Length - $start)
-            $stream.Position = $start
-            $stream.ReadExactly($buffer, 0, $buffer.Length)
-            $lines = [Text.Encoding]::UTF8.GetString($buffer) -split '\r?\n'
-            # The first line of a window that does not start the file is cut.
-            $first = if ($start -gt 0) { 1 } else { 0 }
-            for ($i = $lines.Count - 1; $i -ge $first; $i--) {
-                if ($lines[$i] -notmatch '"type"\s*:\s*"(assistant|user|system)"') { continue }
-                try { $entry = $lines[$i] | ConvertFrom-Json -Depth 64 } catch { continue }
-                $type = $entry.PSObject.Properties['type']?.Value
-                if ($type -eq 'system') {
-                    # The Stop hooks run once the turn has ended; the other entries of the system tell nothing of it.
-                    if ($entry.PSObject.Properties['subtype']?.Value -eq 'stop_hook_summary') { return $true }
-                    continue
-                }
-                if ($type -eq 'user') { return $false }
-                if ($type -eq 'assistant') {
-                    $message = $entry.PSObject.Properties['message']?.Value
-                    return ($message -and $message.PSObject.Properties['stop_reason']?.Value -in $endingStops)
-                }
+        for ($window = 64KB; $window -le 16MB; $window *= 4) {
+            foreach ($line in Read-LastLine $stream $window) {
+                $end = Get-TurnEnd $line
+                if ($null -ne $end) { return $end }
             }
-            if ($start -eq 0 -or $window -ge 16MB) { return $false }
+            if ($window -ge $stream.Length) { break }
         }
+        $false
     }
     finally {
         $stream.Dispose()
