@@ -11,7 +11,8 @@ namespace Bdtheque.EndToEnd.Tests.Captures;
 /// records (<see cref="RecordsApplication"/>), whose records are fixed: the blank screen; albums published before 1965 and none of
 /// them rated, a group within the conditions, presented as the rows of their list; the universes, an entity without a list of
 /// the consultation, one per line; the albums with none or at least two editions of more than 40 pages, a link to several
-/// records; and a value left empty, refused under the criteria.
+/// records; the editions published after the first publication of their album, a data compared to that of a linked record; and a
+/// value left empty, refused under the criteria.
 /// </summary>
 [Collection(RecordsApplication.Name)]
 public sealed class AdvancedSearchCaptureTests(RecordsApplication application) : BrowserTest<RecordsApplication>(application)
@@ -46,6 +47,11 @@ public sealed class AdvancedSearchCaptureTests(RecordsApplication application) :
                 new SearchLink("editions", LongEditions, new SearchQuantifier(SearchQuantifierKind.Count, SearchComparison.EqualTo, ["0"])),
                 new SearchLink("editions", LongEditions, new SearchQuantifier(SearchQuantifierKind.Count, SearchComparison.GreaterThanOrEqualTo, ["2"])),
             ]),
+        ])),
+        // A data compared to that of a linked record: the editions published after the first publication of their album.
+        ["compared"] = new(EntityKind.Edition, new SearchGroup(SearchOperator.And,
+        [
+            new SearchDataComparison("publicationYear", SearchComparison.GreaterThan, new SearchOperand("firstPublicationDate", ["album"]), DatePrecision: SearchDatePrecision.Year),
         ])),
         ["error"] = new(EntityKind.Album, new SearchGroup(SearchOperator.And, [new SearchCriterion("title", SearchComparison.Contains, [""])])),
     };

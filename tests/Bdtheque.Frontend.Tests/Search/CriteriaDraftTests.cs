@@ -1,4 +1,5 @@
 using System.Globalization;
+using Bdtheque.Contracts.Enums;
 using Bdtheque.Contracts.Search;
 using Bdtheque.Frontend.Search;
 using static Bdtheque.Contracts.Search.SearchComparison;
@@ -55,7 +56,7 @@ public sealed class CriteriaDraftTests
         SearchCondition criteria = new SearchGroup(SearchOperator.Or,
         [
             new SearchCriterion("title", Contains, ["pirate"]),
-            // A comparison between two data (#751), a link the schema does not describe, a link to several records without its
+            // A comparison to a data the schema does not describe, a link the schema does not describe, a link to several records without its
             // quantifier, one to a single record with one, the record itself within a linked record, which its link designates,
             // a data the schema does not describe, a comparison its type does not allow.
             new SearchDataComparison("title", EqualTo, new SearchOperand("summary")),
@@ -354,6 +355,128 @@ public sealed class CriteriaDraftTests
     private static SearchQuantifier Count(SearchComparison comparison, params string[] values) => new(SearchQuantifierKind.Count, comparison, values);
 
     private static SearchLinkDescription Link(string key) => SearchSchemas.Albums.Links.Single(l => l.Key == key);
+
+    // A comparison between two data (visuel/recherche-avancee/recherche-avancee.md, #751): to a data of the record, or of a
+    // record reached through links to a single one; dates at a precision both are known to, texts respecting case and accents.
+    public static TheoryData<EntityKind, SearchCondition> DataComparisons => new()
+    {
+        { EntityKind.Edition, new SearchDataComparison("publicationYear", GreaterThan, new SearchOperand("firstPublicationDate", ["album"]), DatePrecision: SearchDatePrecision.Year) },
+        { EntityKind.Album, new SearchDataComparison("firstPublicationDate", LessThan, new SearchOperand("createdAt"), DatePrecision: SearchDatePrecision.Month) },
+        { EntityKind.Album, new SearchDataComparison("firstPublicationDate", GreaterThan, new SearchOperand("createdAt", ["series"]), DatePrecision: SearchDatePrecision.Year) },
+        { EntityKind.Album, new SearchDataComparison("title", StartsWith, new SearchOperand("title", ["series"]), MatchCaseAndAccents: true) },
+        { EntityKind.Edition, new SearchDataComparison("publicationYear", EqualTo, new SearchOperand("createdAt", ["album"]), DatePrecision: SearchDatePrecision.Year) },
+    };
+
+    [Theory]
+    [MemberData(nameof(DataComparisons))]
+    public void AComparisonBetweenTwoData_IsBuiltBackAsTheScreenBuildsIt(EntityKind entity, SearchCondition comparison)
+    {
+        var criteria = new SearchGroup(SearchOperator.And, [comparison]);
+
+        var group = CriteriaGroup.From(criteria, SearchSchemas.Schema, entity);
+
+        Assert.Equal(criteria, group.ToCondition(), ConditionComparer.Instance);
+        Assert.NotNull(Assert.IsType<CriteriaRule>(Assert.Single(group.Children)).Other);
+    }
+
+    // What the screen does not offer to compare: the data to itself, a data of another type or of another enumeration, through a
+    // link to several records, by a comparison of several values, the record itself, a date without its precision or at one finer
+    // than both dates are known to, case and accents of a date, a data or a link the schema does not describe.
+    public static TheoryData<SearchCondition> DataComparisonsNotBuilt =>
+    [
+        new SearchDataComparison("title", EqualTo, new SearchOperand("title")),
+        new SearchDataComparison("title", EqualTo, new SearchOperand("volumeNumber")),
+        new SearchDataComparison("rating", Is, new SearchOperand("possession")),
+        new SearchDataComparison("volumeNumber", EqualTo, new SearchOperand("publicationYear", ["editions"])),
+        new SearchDataComparison("firstPublicationDate", Between, new SearchOperand("createdAt"), DatePrecision: SearchDatePrecision.Year),
+        new SearchDataComparison("record", Is, new SearchOperand("record", ["series"])),
+        new SearchDataComparison("firstPublicationDate", EqualTo, new SearchOperand("createdAt")),
+        new SearchDataComparison("firstPublicationDate", EqualTo, new SearchOperand("createdAt"), DatePrecision: SearchDatePrecision.Day),
+        new SearchDataComparison("firstPublicationDate", EqualTo, new SearchOperand("createdAt"), true, SearchDatePrecision.Year),
+        new SearchDataComparison("title", EqualTo, new SearchOperand("summary")),
+        new SearchDataComparison("title", EqualTo, new SearchOperand("title", ["nowhere"])),
+    ];
+
+    [Theory]
+    [MemberData(nameof(DataComparisonsNotBuilt))]
+    public void AComparisonBetweenTwoData_TheScreenDoesNotOffer_IsLeftOut(SearchCondition comparison)
+    {
+        var group = From(new SearchGroup(SearchOperator.And, [comparison]));
+
+        Assert.Empty(group.Children);
+    }
+
+    [Fact]
+    public void TheDataOffered_AreThoseOfTheSameType_NeitherTheDataItselfNorTheRecord_ThenTheLinksToASingleRecordLeadingToSome()
+    {
+        var date = CriteriaOperand.For(SearchSchemas.FirstPublication, SearchSchemas.Schema, SearchSchemas.Albums)!;
+        var text = CriteriaOperand.For(SearchSchemas.Title, SearchSchemas.Schema, SearchSchemas.Albums)!;
+
+        // Any date to any date, the data compared excepted; the series, which carries a date, offered; the editions, several, not.
+        Assert.Equal(["createdAt"], date.FieldsAt(0).Select(f => f.Key));
+        Assert.Equal(["series"], date.LinksAt(0).Select(l => l.Key));
+        Assert.Equal(["title"], text.FieldsAt(1).Select(f => f.Key));
+        // An enumeration to one of the same enumeration only, the album having none; an amount to none.
+        Assert.Null(CriteriaOperand.For(SearchSchemas.Rating, SearchSchemas.Schema, SearchSchemas.Albums));
+        Assert.Null(CriteriaOperand.For(SearchSchemas.Possession, SearchSchemas.Schema, SearchSchemas.Albums));
+        Assert.Null(CriteriaOperand.For(SearchSchemas.AcquisitionPrice, SearchSchemas.Schema, SearchSchemas.Editions));
+    }
+
+    [Fact]
+    public void ADataReachedOnlyThroughALink_IsOfferedFirst_ItsLinkChosen()
+    {
+        var operand = CriteriaOperand.For(SearchSchemas.PublicationYear, SearchSchemas.Schema, SearchSchemas.Editions)!;
+
+        Assert.Equal(["album"], operand.Links.Select(l => l.Key));
+        Assert.Equal("firstPublicationDate", operand.Field.Key);
+        Assert.Empty(operand.FieldsAt(0));
+        Assert.Equal(["album"], operand.LinksAt(0).Select(l => l.Key));
+        Assert.Equal(["createdAt", "firstPublicationDate"], operand.FieldsAt(1).Select(f => f.Key).Order());
+    }
+
+    [Fact]
+    public void ALinkChosen_ComparesToTheFirstDataOfTheRecordItLeadsTo_ADataChosenThere_EndsThePath()
+    {
+        var operand = CriteriaOperand.For(SearchSchemas.FirstPublication, SearchSchemas.Schema, SearchSchemas.Albums)!;
+
+        operand.ChooseLink(0, SearchSchemas.Albums.Links[0]);
+        var throughSeries = operand.ToOperand();
+        operand.ChooseField(0, SearchSchemas.CreatedAt);
+
+        Assert.Equal("createdAt", throughSeries.Field);
+        Assert.Equal(["series"], throughSeries.Links!);
+        Assert.Equal(("createdAt", 0), (operand.Field.Key, operand.Links.Count));
+    }
+
+    [Fact]
+    public void TwoDates_AreComparedAtAPrecisionBothAreKnownTo()
+    {
+        var rule = Rule(SearchSchemas.CreatedAt, EqualTo, "2004-03-12");
+        rule.ChangePrecision(SearchDatePrecision.Day);
+
+        rule.CompareTo(CriteriaOperand.For(SearchSchemas.CreatedAt, SearchSchemas.Schema, SearchSchemas.Albums));
+
+        Assert.Equal([SearchDatePrecision.Year, SearchDatePrecision.Month], rule.Precisions);
+        Assert.Equal(SearchDatePrecision.Month, rule.Precision);
+        Assert.Equal(
+            new SearchDataComparison("createdAt", EqualTo, new SearchOperand("firstPublicationDate"), DatePrecision: SearchDatePrecision.Month),
+            rule.ToCondition(), ConditionComparer.Instance);
+    }
+
+    [Fact]
+    public void AComparisonOfSeveralValues_OrAnotherData_ComparesToValuesAgain_ThoseKept()
+    {
+        var rule = Rule(SearchSchemas.FirstPublication, GreaterThan, "2000");
+        rule.CompareTo(CriteriaOperand.For(SearchSchemas.FirstPublication, SearchSchemas.Schema, SearchSchemas.Albums));
+        var other = Rule(SearchSchemas.Title, EqualTo, "pirate");
+        other.CompareTo(CriteriaOperand.For(SearchSchemas.Title, SearchSchemas.Schema, SearchSchemas.Albums));
+
+        rule.ChangeComparison(Between);
+        other.ChangeField(SearchSchemas.FirstPublication);
+
+        Assert.Equal((null, null), (rule.Other, other.Other));
+        Assert.Equal(new SearchCriterion("firstPublicationDate", Between, ["2000", ""]), rule.ToCondition(), ConditionComparer.Instance);
+    }
 
     private static CriteriaGroup From(SearchCondition? criteria) => CriteriaGroup.From(criteria, SearchSchemas.Schema, SearchSchemas.Albums.Entity);
 

@@ -17,6 +17,8 @@
    une » or « aucune ». A condition on a link to a single record tests its records designated, whether it is set, or conditions
    on its data, gathered in a block; one on a link to several records is a block of their numbers and of the conditions they
    fulfil; each block headed by its path from the entity searched (fonctionnel/recherche-avancee/liens-entre-entites.md).
+   A data compared to a single value may instead be compared to another data, of its record or of one reached by links to a
+   single record, chosen step by step by the « comparée à » lists that head its values (fonctionnel/recherche-avancee/comparaisons.md).
    Interactive: each choice changes what follows it (the comparisons of a data, the values of a comparison, the block of a
    link). The search leads to the address of its criteria (Search/AdvancedSearchAddress.cs), whose page renders the results
    statically: the criteria built here are only ever those of the address the user sees. *@
@@ -401,7 +403,7 @@ else if (_schema is not null)
                     <option value="@comparison" selected="@(comparison == rule.Comparison)">@ComparisonText(entity, rule, comparison)</option>
                 }
             </select>
-            <div class="criteria-values">@Values(rule, entity, id, name)</div>
+            <div class="criteria-values">@Values(rule, scope, id, name)</div>
             @RemoveButton(group, rule, name)
         </div>;
     }
@@ -593,30 +595,117 @@ else if (_schema is not null)
     };
 
     // The values of the comparison, each entered as the type of its data asks: a text, a whole number, a date at the precision
-    // chosen, a member chosen in a list, several as tags, or records designated.
-    private RenderFragment? Values(CriteriaRule rule, EntityKind entity, string id, string name)
+    // chosen, a member chosen in a list, several as tags, or records designated. For a comparison that may be to another data, the
+    // list « comparée à » first, after the precision of a date (visuel/recherche-avancee/recherche-avancee.md); the other data
+    // chosen, it replaces the values, the precision of a date and the case and accents of a text kept.
+    private RenderFragment? Values(CriteriaRule rule, Scope scope, string id, string name)
     {
         if (CriteriaRule.ValueCount(rule.Comparison).Maximum == 0)
             return null;
 
+        var compared = rule.ComparesToData(Schema, scope.Entity) ? Compared(rule, scope, id, name) : null;
+        if (rule.Other is not null)
+        {
+            return rule.Field.Type switch
+            {
+                SearchDataType.Date => @<text>@Precision(rule, id, name)@compared</text>,
+                SearchDataType.Text => @<text>@compared@MatchCase(rule)</text>,
+                _ => compared,
+            };
+        }
+
         return rule.Field.Type switch
         {
             SearchDataType.Text => @<text>
+                @compared
                 <label class="visually-hidden" for="@($"{id}-value-0")">@L["Value", name]</label>
                 <input id="@($"{id}-value-0")" type="text" class="criteria-text" @bind:get="rule.Values[0]" @bind:set="value => rule.Values[0] = value ?? string.Empty" @bind:event="oninput" />
-                <label class="criteria-check"><input type="checkbox" @bind="rule.MatchCaseAndAccents" />@L["MatchCaseAndAccents"]</label>
+                @MatchCase(rule)
             </text>,
-            SearchDataType.Date => DateValues(rule, id, name),
-            SearchDataType.Enumeration or SearchDataType.Boolean => Members(rule, id, name),
+            SearchDataType.Date => @<text>
+                @Precision(rule, id, name)
+                @compared
+                @Between(rule, index => DateInput(rule, $"{id}-value-{index}", index, L[index == 0 ? "Value" : "Value.Second", name]))
+            </text>,
+            SearchDataType.Enumeration or SearchDataType.Boolean => @<text>@compared@Members(rule, id, name)</text>,
             SearchDataType.Record => Designated(
-                id, entity, [.. rule.Values.Select(Guid.Parse)],
+                id, scope.Entity.Entity, [.. rule.Values.Select(Guid.Parse)],
                 record => rule.Values.Add(record.ToString()), record => rule.Values.Remove(record.ToString())),
-            _ => Between(rule, index => @<text>
-                <label class="visually-hidden" for="@($"{id}-value-{index}")">@L[index == 0 ? "Value" : "Value.Second", name]</label>
-                <input id="@($"{id}-value-{index}")" type="number" step="1" inputmode="numeric" class="criteria-number"
-                       @bind:get="rule.Values[index]" @bind:set="value => rule.Values[index] = value ?? string.Empty" @bind:event="oninput" />
-            </text>),
+            _ => @<text>@compared@Numbers(rule, id, name)</text>,
         };
+    }
+
+    private RenderFragment Numbers(CriteriaRule rule, string id, string name) =>
+        Between(rule, index => @<text>
+            <label class="visually-hidden" for="@($"{id}-value-{index}")">@L[index == 0 ? "Value" : "Value.Second", name]</label>
+            <input id="@($"{id}-value-{index}")" type="number" step="1" inputmode="numeric" class="criteria-number"
+                   @bind:get="rule.Values[index]" @bind:set="value => rule.Values[index] = value ?? string.Empty" @bind:event="oninput" />
+        </text>);
+
+    private RenderFragment MatchCase(CriteriaRule rule) =>
+        @<label class="criteria-check"><input type="checkbox" @bind="rule.MatchCaseAndAccents" />@L["MatchCaseAndAccents"]</label>;
+
+    // The list « comparée à »: « une valeur », then the data of the record it can be compared to, then its links to a single record
+    // that lead to some; a link chosen, a list more, of the data and the links of the record it leads to, the path chosen step by
+    // step, which these lists are enough to read (decision of the user, #751).
+    private RenderFragment Compared(CriteriaRule rule, Scope scope, string id, string name)
+    {
+        // What the first list offers, the other data not chosen yet: the same whichever data would be first.
+        var operand = rule.Other ?? CriteriaOperand.For(rule.Field, Schema, scope.Entity)!;
+        var steps = rule.Other?.Links.Count ?? 0;
+        return @<text>
+            @for (var step = 0; step <= steps; step++)
+            {
+                var at = step;
+                var entity = operand.EntityAt(at).Entity;
+                var fields = operand.FieldsAt(at).ToList();
+                var links = operand.LinksAt(at).ToList();
+                var selected = rule.Other is null ? string.Empty : at < steps ? LinkValue(operand.Links[at]) : operand.Field.Key;
+                var label = at == 0 ? L["Other", name] : L["Other.Step", Texts.Of(operand.EntityAt(at - 1).Entity, operand.Links[at - 1])];
+                <label class="visually-hidden" for="@($"{id}-other-{at}")" @key="@($"other-label-{at}")">@label</label>
+                <select id="@($"{id}-other-{at}")" class="criteria-other" @key="@($"other-{at}")" @bind:get="selected" @bind:set="key => ChangeOther(rule, scope, at, key ?? string.Empty)">
+                    @if (at == 0)
+                    {
+                        <option value="" selected="@(selected.Length == 0)">@L["Other.Value"]</option>
+                    }
+                    @if (fields.Count > 0)
+                    {
+                        <optgroup label="@L[$"Fields.{entity}"]">
+                            @foreach (var field in fields)
+                            {
+                                <option value="@field.Key" selected="@(field.Key == selected)">@Texts.Of(entity, field)</option>
+                            }
+                        </optgroup>
+                    }
+                    @if (links.Count > 0)
+                    {
+                        <optgroup label="@L["Links"]">
+                            @foreach (var link in links)
+                            {
+                                <option value="@LinkValue(link)" selected="@(LinkValue(link) == selected)">@Texts.Of(entity, link)</option>
+                            }
+                        </optgroup>
+                    }
+                </select>
+            }
+        </text>;
+    }
+
+    // « une valeur » compares to values again; a data of the record reached after step links ends the path there, a link follows it.
+    private void ChangeOther(CriteriaRule rule, Scope scope, int step, string key)
+    {
+        if (key.Length == 0)
+        {
+            rule.CompareTo(null);
+            return;
+        }
+
+        var operand = rule.Other ?? CriteriaOperand.For(rule.Field, Schema, scope.Entity)!;
+        if (operand.LinksAt(step).FirstOrDefault(l => LinkValue(l) == key) is { } link)
+            operand.ChooseLink(step, link);
+        else
+            operand.ChooseField(step, operand.FieldsAt(step).Single(f => f.Key == key));
+        rule.CompareTo(operand);
     }
 
     // One value, or two joined by « et » for « est compris entre » and « n'est pas compris entre ».
@@ -631,22 +720,22 @@ else if (_schema is not null)
         }
     </text>;
 
-    // The precision of a date, up to that it is known to (a year of edition only to the year), then each value at it.
-    private RenderFragment DateValues(CriteriaRule rule, string id, string name)
+    // The precision of a date, up to that it is known to (a year of edition only to the year), or that of the less precise of two
+    // dates compared; no choice with a single one.
+    private RenderFragment? Precision(CriteriaRule rule, string id, string name)
     {
-        var precisions = Enum.GetValues<SearchDatePrecision>().Where(p => p <= (rule.Field.DatePrecision ?? SearchDatePrecision.Day)).ToList();
+        var precisions = rule.Precisions;
+        if (precisions.Count < 2)
+            return null;
+
         return @<text>
-            @if (precisions.Count > 1)
-            {
-                <label class="visually-hidden" for="@($"{id}-precision")">@L["Precision", name]</label>
-                <select id="@($"{id}-precision")" class="criteria-precision" @bind:get="rule.Precision" @bind:set="precision => rule.ChangePrecision(precision)">
-                    @foreach (var precision in precisions)
-                    {
-                        <option value="@precision" selected="@(precision == rule.Precision)">@L[$"Precision.{precision}"]</option>
-                    }
-                </select>
-            }
-            @Between(rule, index => DateInput(rule, $"{id}-value-{index}", index, L[index == 0 ? "Value" : "Value.Second", name]))
+            <label class="visually-hidden" for="@($"{id}-precision")">@L["Precision", name]</label>
+            <select id="@($"{id}-precision")" class="criteria-precision" @bind:get="rule.Precision" @bind:set="precision => rule.ChangePrecision(precision)">
+                @foreach (var precision in precisions)
+                {
+                    <option value="@precision" selected="@(precision == rule.Precision)">@L[$"Precision.{precision}"]</option>
+                }
+            </select>
         </text>;
     }
 
