@@ -38,6 +38,7 @@ public sealed partial class BatchSessionsWatchScriptTests : IDisposable
     [Fact]
     public async Task ReportsASession_WhoseTurnEndedAfterTheLastExamination()
     {
+        // Its turn ended while the orchestrator checked the other sessions, before the watch started: never judged.
         var worktree = Worktree("chantier-1");
         Transcript(worktree, "session", _now.AddSeconds(-30), ToolCall, ToolResult, EndedTurn, StopHooks, Title);
 
@@ -158,6 +159,26 @@ public sealed partial class BatchSessionsWatchScriptTests : IDisposable
         Assert.False(result.Succeeded, result.Output);
         Assert.Contains(worktree, result.Output);
         Assert.Contains(ProjectName(worktree), result.Output);
+    }
+
+    [Fact]
+    public async Task Fails_WithoutTheMomentOfTheLastExamination()
+    {
+        // Its start in its place would take a session that stopped during the examination as judged.
+        var worktree = Worktree("chantier-1");
+        Transcript(worktree, "session", _now.AddSeconds(-30), ToolCall, ToolResult, EndedTurn);
+
+        var result = await Processes.RunAsync("pwsh",
+            [
+                "-NoLogo", "-NoProfile", "-NonInteractive", "-Command",
+                // A missing parameter is not a terminating error of -Command, which would exit with 0.
+                $"$ErrorActionPreference = 'Stop'; & {Quote(Script)} -Worktree {Quote(worktree)} -ProjectsRoot {Quote(Projects)}",
+            ],
+            _work, TimeSpan.FromSeconds(60));
+
+        Assert.False(result.Succeeded, result.Output);
+        Assert.Contains("Since", result.Output);
+        Assert.DoesNotContain("Watching", result.Output);
     }
 
     private string Worktree(string name) => Path.Combine(_work, "worktrees", name);

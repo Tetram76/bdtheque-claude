@@ -18,8 +18,9 @@
     - once its turn has ended (its last message ends the turn) and it has written nothing for GraceSeconds;
     - in the middle of a turn, once it has written nothing for StallSeconds, longer than any tool call of the agent
       lasts (a tool call that never ends, a question that waits for an answer).
-    It is reported only if it became inactive after Since, the moment the orchestrator last examined the sessions: one
-    already inactive then was judged, and stays out until it writes again.
+    It is reported only if it became inactive after Since, the moment the orchestrator started its last examination of
+    the sessions, even before the start of the script: one already inactive then was judged, and stays out until it
+    writes again.
 
     The format of the transcript is internal to Claude Code: when the end of the turn can no longer be read, the session
     is taken as in the middle of a turn, and still reported once silent for StallSeconds.
@@ -28,20 +29,22 @@
     The working folders of the sessions to watch, those list_sessions gives as their cwd.
 
 .PARAMETER Since
-    The moment the orchestrator last examined the sessions; by default, the start of the script.
+    The moment the orchestrator started its last examination of the sessions, read before it: a session that became
+    inactive during that examination, or between it and the start of the script, was not judged, and is reported. It
+    has no default: the start of the script would take such a session as judged.
 
 .PARAMETER TimeoutSeconds
     The bound of the watch: at its end, the script ends without any session reported, and the orchestrator examines
     every session, as at a periodic wake-up.
 
 .EXAMPLE
-    ./scripts/Watch-BatchSessions.ps1 -Worktree 'D:\GIT\bdtheque-claude\.claude\worktrees\a', 'D:\GIT\bdtheque-claude\.claude\worktrees\b'
+    ./scripts/Watch-BatchSessions.ps1 -Worktree 'D:\GIT\bdtheque-claude\.claude\worktrees\a', 'D:\GIT\bdtheque-claude\.claude\worktrees\b' -Since '2026-12-05T19:40:00Z'
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)] [string[]] $Worktree,
     [string] $ProjectsRoot = (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.claude' 'projects'),
-    [DateTimeOffset] $Since = [DateTimeOffset]::UtcNow,
+    [Parameter(Mandatory)] [DateTimeOffset] $Since,
     [ValidateRange(1, 300)] [int] $PollSeconds = 30,
     [ValidateRange(0, 3600)] [int] $GraceSeconds = 60,
     # A tool call of the agent lasts 10 minutes at most: half as much again, and no turn is silent that long.

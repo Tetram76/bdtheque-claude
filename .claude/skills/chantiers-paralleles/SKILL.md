@@ -345,13 +345,15 @@ chosen before the others; the whole selection was presented at step 2.4.
   session when it exits; never a foreground wait):
   - **on the machine**, the watch of the activity of the sessions, given the
     working folder (`cwd` of `list_sessions` with `linked: true`) of every
-    session of the batch not finished, this session left out. It ends only
-    when one of them becomes inactive after its start (turn ended, or silent
-    in the middle of a turn), or after 30 minutes; a session already
-    inactive at its start stays out until it writes again:
+    session of the batch not finished, this session left out, and the time
+    read at the start of your last check of the sessions (below). It ends
+    only when one of them becomes inactive after that time (turn ended, or
+    silent in the middle of a turn), even before the watch starts, or after
+    30 minutes; a session already inactive at that time, which you judged,
+    stays out until it writes again:
 
     ```powershell
-    ./scripts/Watch-BatchSessions.ps1 -Worktree '<cwd of session 1>', '<cwd of session 2>'
+    ./scripts/Watch-BatchSessions.ps1 -Worktree '<cwd of session 1>', '<cwd of session 2>' -Since '<time read at the start of the check>'
     ```
 
     It judges nothing: it names the inactive sessions, you judge each from
@@ -369,7 +371,10 @@ chosen before the others; the whole selection was presented at step 2.4.
 
   Arm a single one at a time: when a message or a note wakes you before it,
   leave it running, unless the sessions to watch changed. At each wake-up,
-  for **every** session of the batch (`list_sessions` with `linked: true`):
+  first read the time (`Get-Date -AsUTC -Format o`), the `-Since` of the
+  next watch: a session that stops while you check the others, or before
+  the watch starts, is then still reported. Then, for **every** session of
+  the batch (`list_sessions` with `linked: true`):
   - its state (`get_session`): working, idle, waiting for the user, archived;
   - what it last did or announced (`list_events`, its latest events): what it
     waits for, if anything;
