@@ -1,0 +1,47 @@
+@using Bdtheque.Contracts.Enums
+@using Bdtheque.Contracts.Search
+
+@* The side panel of a saved search, changed or new (visuel/listes/saisie-selon-l-entite.md), opened by « Enregistrer la
+   recherche… » over the screen of the advanced search, whose criteria it saves. For the authenticated administrator only:
+   rendered with the page, statically, it reads the authentication of the request, and renders the interactive panel
+   (SavedSearchPanelForm) for the administrator alone, so that a visitor of the advanced search, public, sees no panel and opens
+   no circuit. *@
+@if (_administrator)
+{
+    <SavedSearchPanelForm SavedSearchId="SavedSearchId" Version="Version" Entity="Entity" Criteria="Criteria" Variables="Variables" CloseHref="@CloseHref" />
+}
+
+@code {
+    private bool _administrator;
+
+    /// <summary>The saved search modified; none for a new one.</summary>
+    [Parameter]
+    public Guid? SavedSearchId { get; set; }
+
+    /// <summary>The version of the saved search its criteria were read at, by the screen under the panel.</summary>
+    [Parameter]
+    public uint? Version { get; set; }
+
+    /// <summary>The entity the criteria search.</summary>
+    [Parameter]
+    public EntityKind Entity { get; set; }
+
+    /// <summary>The criteria of the screen, as it builds them.</summary>
+    [Parameter, EditorRequired]
+    public SearchCondition Criteria { get; set; } = null!;
+
+    /// <summary>The variable conditions of the criteria, by their JSON pointers.</summary>
+    [Parameter]
+    public IReadOnlyList<string>? Variables { get; set; }
+
+    /// <summary>Where the closing of the panel leads: the advanced search under it.</summary>
+    [Parameter, EditorRequired]
+    public string CloseHref { get; set; } = null!;
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? Authentication { get; set; }
+
+    // The only authenticated user is the administrator (contraintes-techniques/architecture-deploiement/authentification.md).
+    protected override async Task OnInitializedAsync() =>
+        _administrator = Authentication is not null && (await Authentication).User.Identity?.IsAuthenticated == true;
+}

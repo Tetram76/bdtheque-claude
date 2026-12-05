@@ -544,7 +544,7 @@ public sealed class PublisherEndpointsTests(ApiWebApplicationFactory factory) : 
     private async Task DesignateAsync(Guid collectionId)
     {
         var response = await _client.PostAsJsonAsync("/admin/saved-searches", new SavedSearchContent(
-            $"Éditions de {collectionId:N}", EntityKind.Edition,
+            $"Éditions de {collectionId:N}", null, EntityKind.Edition,
             new SearchLink("publisherCollection", new SearchCriterion("record", SearchComparison.Is, [collectionId.ToString()])), []));
         response.EnsureSuccessStatusCode();
     }

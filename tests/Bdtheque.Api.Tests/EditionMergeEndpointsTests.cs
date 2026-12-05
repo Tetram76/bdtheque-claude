@@ -314,7 +314,7 @@ public sealed class EditionMergeEndpointsTests(ApiWebApplicationFactory factory)
 
     private async Task<Guid> CreateSearchAsync(ContractEnums.EntityKind entity, SearchCondition criteria)
     {
-        var response = await _client.PostAsJsonAsync("/admin/saved-searches", new SavedSearchContent($"Recherche {Guid.NewGuid():N}", entity, criteria, []));
+        var response = await _client.PostAsJsonAsync("/admin/saved-searches", new SavedSearchContent($"Recherche {Guid.NewGuid():N}", null, entity, criteria, []));
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<SavedSearchForm>())!.Id;
     }

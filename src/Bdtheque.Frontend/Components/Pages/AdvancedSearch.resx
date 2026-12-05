@@ -15,13 +15,22 @@
   <data name="Title" xml:space="preserve">
     <value>Recherche avancée</value>
   </data>
-  <data name="Criteria" xml:space="preserve">
-    <value>Critères</value>
-  </data>
   <data name="Results" xml:space="preserve">
     <value>Résultats</value>
   </data>
   <data name="None" xml:space="preserve">
     <value>Aucune fiche ne remplit ces critères.</value>
+  </data>
+  <data name="Admin.New" xml:space="preserve">
+    <value>Nouvelle recherche enregistrée</value>
+  </data>
+  <data name="Admin.Edit" xml:space="preserve">
+    <value>Modifier la recherche enregistrée</value>
+  </data>
+  <data name="Admin.Administration" xml:space="preserve">
+    <value>Administration</value>
+  </data>
+  <data name="Admin.List" xml:space="preserve">
+    <value>Recherches enregistrées</value>
   </data>
 </root>

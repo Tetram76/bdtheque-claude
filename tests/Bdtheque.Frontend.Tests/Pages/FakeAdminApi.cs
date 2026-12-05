@@ -18,7 +18,7 @@ namespace Bdtheque.Frontend.Tests.Pages;
 /// </summary>
 internal sealed class FakeAdminApi(FakeAudienceApi audience) : HttpMessageHandler
 {
-    public static readonly RecordCounts Counts = new(2847, 214, 2913, 412, 28, 18, 1106, 96, 214, 24, 37, 9);
+    public static readonly RecordCounts Counts = new(2847, 214, 2913, 412, 28, 18, 1106, 96, 214, 24, 37, 9, 5);
 
     private readonly HttpMessageInvoker _audience = new(audience);
 
@@ -93,6 +93,7 @@ internal sealed class FakeAdminApi(FakeAudienceApi audience) : HttpMessageHandle
         services.AddLocalization();
         services.AddLogging();
         services.AddScoped<AdminRecordCounts>();
+        services.AddScoped<Bdtheque.Frontend.Entries.EntryHandover>();
         services.AddScoped(_ => new BrowserTimeZone { Name = "Europe/Paris" });
         services.AddScoped<DisplayFormatter>();
         services.AddSingleton<IsbnFormatter>().AddSingleton<RecordLabels>().AddSingleton<Citation>();

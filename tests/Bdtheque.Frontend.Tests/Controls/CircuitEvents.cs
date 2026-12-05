@@ -58,6 +58,15 @@ internal static class CircuitEvents
         where TComponent : IComponent =>
         component.RaiseAndEndAsync(find, $"The click on {element}", target => target.ClickAsync(new MouseEventArgs()));
 
+    /// <summary>
+    /// Clicks the element <paramref name="find"/> returns, without awaiting the end of its handling, for a test that holds it
+    /// (e.g. a call to the API held to change the screen meanwhile). Returns the task of the click.
+    /// </summary>
+    public static Task<Task> StartClickAsync<TComponent>(
+        this IRenderedComponent<TComponent> component, Func<IElement> find, [CallerArgumentExpression(nameof(find))] string element = "")
+        where TComponent : IComponent =>
+        component.RaiseAsync(find, $"The click on {element}", target => target.ClickAsync(new MouseEventArgs()));
+
     public static Task KeyDownAsync<TComponent>(this IRenderedComponent<TComponent> component, string selector, string key)
         where TComponent : IComponent =>
         component.RaiseAndEndAsync(() => component.Find(selector), $"The key {key} on {selector}", target => target.KeyDownAsync(new KeyboardEventArgs { Key = key }));

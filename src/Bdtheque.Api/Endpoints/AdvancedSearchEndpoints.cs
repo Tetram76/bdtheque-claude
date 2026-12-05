@@ -28,8 +28,22 @@ internal static class AdvancedSearchEndpoints
         var search = catalog.MapGroup("/search");
         search.MapGet("/schema", () => AdvancedSearchSchema.Description);
         search.MapPost("/designations", SearchDesignationLabels.OfAsync);
+        search.MapPost("/optimize", Optimize);
         foreach (var entity in Searches.Values)
             entity.Map(search);
+    }
+
+    /// <summary>
+    /// The criteria presented by the screen of the search, rewritten in their form of the same meaning that is more efficient on
+    /// paper (<see cref="SearchOptimizer"/>), with the pointers to their variable conditions, wherever the rewrite moved them.
+    /// </summary>
+    /// <exception cref="ArgumentException">Criteria or pointers the schema does not describe: a technical error.</exception>
+    private static OptimizedSearch Optimize(OptimizeSearchRequest request)
+    {
+        var criteria = request.Criteria ?? throw new ArgumentException("Criteria are optimized.", nameof(request));
+        var variables = VariableConditions.Of(criteria, request.Variables ?? []);
+        var optimized = SearchOptimizer.Optimize(AdvancedSearchSchema.Of(request.Entity), criteria, variables);
+        return new OptimizedSearch(optimized, VariableConditions.PointersOf(optimized, variables));
     }
 
     /// <summary>

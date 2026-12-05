@@ -19,7 +19,7 @@
 * [Univers](univers.md) - Nom et description d'un univers, nom unique sous son parent sans casse ni accents.
 * [Visuel d'édition](visuel-d-edition.md) - Type, fichier, ordre et couleurs d'un visuel d'édition.
 * [Intention d'acquisition](intention-d-acquisition.md) - Cible album ou édition d'une intention d'acquisition et ses contraintes.
-* [Recherche enregistrée](recherche-enregistree.md) - Nom, entité, critères et variables d'une recherche enregistrée.
+* [Recherche enregistrée](recherche-enregistree.md) - Nom, description, entité, critères et conditions variables d'une recherche enregistrée.
 * [Paramétrage de l'application](parametrage-de-l-application.md) - Format du libellé des albums, culture d'affichage ; fiche unique.
 * [Jeton d'accès](jeton-d-acces.md) - Attributs d'un jeton d'accès de l'outil pour agents IA (Phase 6).
 * [Session de l'outil pour agents IA](session-de-l-outil-pour-agents-ia.md) - Ouverture et expiration d'une session de l'outil (Phase 6).

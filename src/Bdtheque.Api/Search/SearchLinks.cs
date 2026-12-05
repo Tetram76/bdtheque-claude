@@ -14,7 +14,15 @@ namespace Bdtheque.Api.Search;
 /// </summary>
 /// <param name="UniverseAncestorLevels">The most ancestors a universe has.</param>
 /// <param name="TimeZone">The time zone in which a date and time is compared by its day (<see cref="InstantField"/>).</param>
-internal sealed record SearchScope(BdthequeDbContext Context, int UniverseAncestorLevels, TimeZoneInfo TimeZone);
+/// <param name="Variables">
+/// The variable conditions of criteria only checked, never run (<see cref="VariableConditions"/>), by reference: left
+/// without values, which the replay gives.
+/// </param>
+internal sealed record SearchScope(BdthequeDbContext Context, int UniverseAncestorLevels, TimeZoneInfo TimeZone, IReadOnlySet<object>? Variables = null)
+{
+    /// <summary>Whether <paramref name="condition"/> is one of the <see cref="Variables"/>.</summary>
+    public bool IsVariable(object condition) => Variables?.Contains(condition) == true;
+}
 
 /// <summary>A link of the model from an entity to related records (fonctionnel/recherche-avancee/liens-entre-entites.md).</summary>
 /// <param name="Related">

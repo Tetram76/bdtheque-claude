@@ -169,6 +169,13 @@ public static class DomainRules
     /// </summary>
     public const string AdvancedSearchCountSaysAtLeastOne = "AdvancedSearch.CountSaysAtLeastOne";
 
+    /// <summary>
+    /// A number of related records compared so that it says « aucun » (e.g. « égal à 0 », « inférieur à 1 »), which the NOT of the
+    /// link without a number says, a same thing being said one way only (fonctionnel/recherche-avancee/liens-entre-entites.md):
+    /// the user puts the link in a group « aucune des conditions suivantes ».
+    /// </summary>
+    public const string AdvancedSearchCountSaysNone = "AdvancedSearch.CountSaysNone";
+
     public const string SavedSearchNameRequired = "SavedSearch.NameRequired";
 
     /// <summary>
@@ -176,14 +183,6 @@ public static class DomainRules
     /// (modele-metier/recherche-enregistree.md): the database enforces it, as the label of a genre.
     /// </summary>
     public const string SavedSearchNameAlreadyUsed = "SavedSearch.NameAlreadyUsed";
-
-    public const string SavedSearchVariableNameRequired = "SavedSearch.VariableNameRequired";
-
-    /// <summary>
-    /// Two variables of a saved search named alike, ignoring case and accents: their values, asked by
-    /// their names at replay, could not be told apart.
-    /// </summary>
-    public const string SavedSearchVariableNameAlreadyUsed = "SavedSearch.VariableNameAlreadyUsed";
 
     /// <summary>
     /// A saved search designating a purchase intent (fonctionnel/recherche-avancee/recherches-enregistrees.md): an intent is

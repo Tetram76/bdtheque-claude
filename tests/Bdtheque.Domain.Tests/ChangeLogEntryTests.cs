@@ -63,10 +63,10 @@ public sealed class ChangeLogEntryTests
     [Fact]
     public void SearchVariablesValue_IsComparedByItsVariables()
     {
-        var variables = new SearchVariablesValue([new SearchVariableValue("Année", "/conditions/0/value", "1980")]);
+        var variables = new SearchVariablesValue(["/conditions/0"]);
 
-        Assert.Equal(variables, new SearchVariablesValue([new SearchVariableValue("Année", "/conditions/0/value", "1980")]));
-        Assert.NotEqual(variables, new SearchVariablesValue([new SearchVariableValue("Année", "/conditions/0/value", "1990")]));
+        Assert.Equal(variables, new SearchVariablesValue(["/conditions/0"]));
+        Assert.NotEqual(variables, new SearchVariablesValue(["/conditions/1"]));
         Assert.False(variables.Equals(null));
     }
 

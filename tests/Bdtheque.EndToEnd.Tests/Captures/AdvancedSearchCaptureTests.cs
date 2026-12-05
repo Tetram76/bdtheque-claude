@@ -44,7 +44,7 @@ public sealed class AdvancedSearchCaptureTests(RecordsApplication application) :
         [
             new SearchGroup(SearchOperator.Or,
             [
-                new SearchLink("editions", LongEditions, new SearchQuantifier(SearchQuantifierKind.Count, SearchComparison.EqualTo, ["0"])),
+                new SearchLink("editions", LongEditions, new SearchQuantifier(SearchQuantifierKind.Count, SearchComparison.EqualTo, ["1"])),
                 new SearchLink("editions", LongEditions, new SearchQuantifier(SearchQuantifierKind.Count, SearchComparison.GreaterThanOrEqualTo, ["2"])),
             ]),
         ])),

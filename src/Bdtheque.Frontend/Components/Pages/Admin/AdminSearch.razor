@@ -201,13 +201,13 @@
             AppPaths.AdminEdit(RecordType.Universe, row.Id, null)));
     }
 
-    // The saved searches have no page of their own yet, which their record leads to once implemented (AppPaths.AdminEdit).
+    // A saved search is modified on the screen of the advanced search, which opens it with its criteria (AppPaths.AdminEdit).
     private async Task<HitGroup> SavedSearchesAsync(string text)
     {
-        var page = await Api.GetAsync<Page<SavedSearchListItem>>(
-            $"/catalog/saved-searches?{TextName}={Uri.EscapeDataString(text)}&pageSize={HitCount}");
-        return Group(EntityKind.SavedSearch, RecordSet.Records, page, null, search => new(
-            search.Name, null, AppPaths.AdminEdit(RecordType.SavedSearch, search.Id, null)));
+        var query = new SavedSearchListQuery(Text: text);
+        var page = await Api.GetAsync<Page<SavedSearchAdminListItem>>(query.ApiPath(HitCount));
+        return Group(EntityKind.SavedSearch, RecordSet.Consultation, page, query.Href(), row => new(
+            row.Name, null, AppPaths.AdminEdit(RecordType.SavedSearch, row.Id, null)));
     }
 
     private static HitGroup Group<T>(EntityKind kind, RecordSet set, Page<T> page, string? listHref, Func<T, Hit> hit) =>

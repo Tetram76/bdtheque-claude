@@ -2,8 +2,14 @@
    (visuel/recherche-avancee/declinaison-par-theme.md): the entity searched, the groups, each condition on a line — its data,
    its comparison, its values, its cross —, a nested group set off by a rule on its side; on a smartphone, each condition
    stacked, one line per control. */
-/* The surface of the block, which a nested group that is not tinted takes again. */
+/* The block of the criteria, then the bar of their actions, apart as the blocks of a page. */
 .criteria {
+    display: grid;
+    gap: var(--admin-gap);
+}
+
+/* The surface of the block, which a nested group that is not tinted takes again. */
+.criteria-body {
     --criteria-surface: var(--focus-gap, var(--color-surface));
     display: grid;
     gap: var(--space-l);
@@ -86,6 +92,48 @@
     grid-template-columns: minmax(0, 16rem) minmax(0, 15rem) minmax(0, 1fr) auto;
     gap: var(--space-s);
     align-items: center;
+}
+
+/* For the administrator, a column more before the crosses, that of « Variable », the crosses aligned whether a condition has
+   one or not. */
+.criteria[data-variables] .criteria-rule {
+    grid-template-columns: minmax(0, 16rem) minmax(0, 15rem) minmax(0, 1fr) auto auto;
+}
+
+.criteria[data-variables] .criteria-rule > .criteria-variable {
+    grid-column: 4;
+}
+
+.criteria[data-variables] .criteria-rule > .criteria-remove {
+    grid-column: 5;
+}
+
+/* « Variable »: compact, outlined while the condition is constant, filled with the accent once variable. */
+.criteria-variable {
+    min-block-size: var(--control-height);
+    padding-inline: var(--space-s);
+    border: var(--border-width-control) solid var(--color-control-border);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-strong);
+    cursor: pointer;
+}
+
+.criteria-variable[aria-pressed="true"] {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-text-on-accent);
+}
+
+.criteria-count-line > .criteria-variable {
+    margin-inline-start: auto;
+}
+
+.criteria-count-line > .criteria-variable + .criteria-remove {
+    margin-inline-start: 0;
 }
 
 
@@ -264,18 +312,36 @@
     gap: var(--space-s);
 }
 
+/* The bar of the actions, after the block of the criteria, held at the bottom of the screen while they are in view, as the bar
+   of an entry after its blocks (Controls/SaveBar.razor.css): sticky rather than fixed, it never covers the results that follow
+   the criteria; across the whole width of the screen, its surface and its rule an image drawn beyond its box
+   (border-image-outset), which never makes the page scroll sideways; its shadow cast upwards. */
 .criteria-actions {
+    --focus-gap: var(--color-surface-raised);
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 10;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-m);
-    padding-block-start: var(--space-m);
-    border-block-start: 1px solid var(--color-rule);
+    gap: var(--space-s) var(--space-m);
+    padding-block: var(--space-s);
+    border-image: linear-gradient(var(--color-rule) 0 1px, var(--color-surface-raised) 1px) fill 0 / 0 / 0 100vmax;
+    filter: drop-shadow(0 -6px 8px var(--shadow-save-bar-color));
 }
 
 .criteria-clear {
     color: var(--color-accent-text);
     font-weight: var(--font-weight-strong);
+}
+
+/* In the administration, « Annuler » and the save at the end of the bar, as those of an entry (Controls/SaveBar.razor.css);
+   on a line of their own, still at its end, when the bar wraps. */
+.criteria-entry-actions {
+    display: flex;
+    flex: none;
+    gap: var(--space-s);
+    margin-inline-start: auto;
 }
 
 @media (max-width: 47.99rem) {
@@ -293,6 +359,21 @@
 
     .criteria-rule > .criteria-remove {
         grid-column: 2;
+        grid-row: 1;
+    }
+
+    /* For the administrator, the data, « Variable » and the cross on the first line. */
+    .criteria[data-variables] .criteria-rule {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+
+    .criteria[data-variables] .criteria-rule > .criteria-variable {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .criteria[data-variables] .criteria-rule > .criteria-remove {
+        grid-column: 3;
         grid-row: 1;
     }
 

@@ -3,6 +3,8 @@ extern alias frontend;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 using Bdtheque.Contracts.Admin;
+using Bdtheque.Contracts.Enums;
+using Bdtheque.Contracts.Search;
 using frontend::Bdtheque.Frontend.Navigation;
 
 namespace Bdtheque.EndToEnd.Tests;
@@ -184,6 +186,98 @@ public sealed partial class AdvancedSearchTests(ApplicationHost application) : B
         await Assertions.Expect(Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true }).Nth(1)).ToHaveValueAsync(_marker);
         await Assertions.Expect(Criteria(page).GetByRole(AriaRole.Status)).ToHaveCountAsync(0);
     }
+
+    // fonctionnel/recherche-avancee/recherches-enregistrees.md: the administrator marks a condition variable, saves the search in
+    // the panel « Enregistrer la recherche… » opens, finds it in the list of the administration, and opens it again on the screen
+    // of the administration, its criteria and its variable condition as saved, which « Annuler » leaves for the list.
+    [Theory, InEachTheme]
+    public async Task TheAdministrator_SavesTheSearchWithItsVariableCondition_AndOpensItAgainFromTheList(string theme)
+    {
+        var page = await NewPageAsync(theme);
+        await ApplicationHost.SignInAsync(page, AppPaths.AdminSavedSearches);
+        await page.GetByRole(AriaRole.Link, new() { Name = "Nouvelle recherche enregistrée", Exact = true }).First.ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminNewSavedSearch));
+        await WaitUntilInteractiveAsync(page);
+        await Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true }).FillAsync(_marker);
+        var variable = Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Rendre variable la condition « Titre »", Exact = true });
+        await variable.ClickAsync();
+        await Assertions.Expect(variable).ToHaveAttributeAsync("aria-pressed", "true");
+
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Enregistrer la recherche…", Exact = true }).ClickAsync();
+        var panel = page.GetByRole(AriaRole.Dialog, new() { Name = "Nouvelle recherche enregistrée" });
+        // Interactive once its circuit has rendered it: what is typed before would be lost.
+        await PageReadiness.WaitUntilEntryPanelInteractiveAsync(page);
+        await panel.GetByRole(AriaRole.Textbox, new() { Name = "Nom" }).FillAsync($"Titres {_marker}");
+        await panel.GetByRole(AriaRole.Textbox, new() { Name = "Description" }).FillAsync("Le titre demandé au lancement.");
+        await panel.GetByRole(AriaRole.Button, new() { Name = "Créer la recherche", Exact = true }).ClickAsync();
+
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex($"{Regex.Escape(AppPaths.AdminSavedSearches)}\\?"));
+        var row = page.GetByRole(AriaRole.Row).Filter(new() { HasText = $"Titres {_marker}" });
+        await Assertions.Expect(row).ToContainTextAsync("Le titre demandé au lancement.");
+        await row.GetByRole(AriaRole.Link, new() { Name = $"Modifier « Titres {_marker} »" }).ClickAsync();
+
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex($"{Regex.Escape(AppPaths.AdminSavedSearches)}/[0-9a-f-]{{36}}$"));
+        await WaitUntilInteractiveAsync(page);
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Modifier la recherche enregistrée");
+        await Assertions.Expect(Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Rendre variable la condition « Titre »", Exact = true }))
+            .ToHaveAttributeAsync("aria-pressed", "true");
+
+        await Criteria(page).GetByRole(AriaRole.Link, new() { Name = "Annuler", Exact = true }).ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex($"{Regex.Escape(AppPaths.AdminSavedSearches)}(\\?|$)"));
+    }
+
+    // Changed meanwhile: nothing overwritten; « Recharger la fiche » presents the saved search as it now is, its criteria on the
+    // screen as its name and description in the panel, which, kept by the navigation to the criteria read again, offers what was
+    // typed (visuel/saisie-album/contenu.md, #329).
+    [Theory, InEachTheme]
+    public async Task TheSavedSearchChangedMeanwhile_IsReloadedAtItsCurrentState_WhatWasTypedOfferedAgain(string theme)
+    {
+        using var api = Application.CreateApiClient();
+        var content = new SavedSearchContent($"Rechargée {_marker}", "Lue", EntityKind.Album, Title(_marker), []);
+        using var created = await api.PostAsJsonAsync("/admin/saved-searches", content);
+        var saved = (await created.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<SavedSearchForm>())!;
+        var page = await NewPageAsync(theme);
+        await ApplicationHost.SignInAsync(page, AppPaths.AdminEditSavedSearch(saved.Id));
+        await WaitUntilInteractiveAsync(page);
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Enregistrer la recherche…", Exact = true }).ClickAsync();
+        var panel = page.GetByRole(AriaRole.Dialog, new() { Name = "Modifier la recherche enregistrée" });
+        // Interactive once its circuit has rendered it: what is typed before would be lost.
+        await PageReadiness.WaitUntilEntryPanelInteractiveAsync(page);
+        using (var changed = await api.PutAsJsonAsync($"/admin/saved-searches/{saved.Id}", new UpdateSavedSearchRequest(
+                   content with { Description = "Modifiée ailleurs", Criteria = Title($"autre {_marker}") }, saved.Version)))
+            changed.EnsureSuccessStatusCode();
+
+        await panel.GetByRole(AriaRole.Textbox, new() { Name = "Description" }).FillAsync("Ma description");
+        await panel.GetByRole(AriaRole.Button, new() { Name = "Enregistrer", Exact = true }).ClickAsync();
+        await Assertions.Expect(panel.Locator("[data-error-category=functional]")).ToContainTextAsync("rien n'a été écrasé");
+        await panel.GetByRole(AriaRole.Button, new() { Name = "Recharger la fiche" }).ClickAsync();
+
+        await Assertions.Expect(Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true })).ToHaveValueAsync($"autre {_marker}");
+        await Assertions.Expect(panel.GetByRole(AriaRole.Textbox, new() { Name = "Description" })).ToHaveValueAsync("Modifiée ailleurs");
+        await Assertions.Expect(panel.Locator(".redo-line")).ToContainTextAsync("Votre saisie : Ma description");
+    }
+
+    private static SearchGroup Title(string text) =>
+        new(SearchOperator.And, [new SearchCriterion("title", SearchComparison.Contains, [text])]);
+
+    // « Optimiser » is offered to every user: the criteria rewritten by the API take the place of those presented.
+    [Theory, InEachTheme]
+    public async Task Optimiser_RewritesTheCriteriaInPlace(string theme)
+    {
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.AdvancedSearch);
+        await WaitUntilInteractiveAsync(page);
+        await Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true }).FillAsync(_marker);
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Ajouter une condition", Exact = true }).ClickAsync();
+        await Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true }).Nth(1).FillAsync(_marker);
+
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Optimiser", Exact = true }).ClickAsync();
+
+        // The condition repeating another of its group is gone, whose subquery it would repeat: one condition remains.
+        await Assertions.Expect(Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true })).ToHaveCountAsync(1);
+        await Assertions.Expect(Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Rendre variable la condition « Titre »" })).ToHaveCountAsync(0);
+    }
+
     private static ILocator Criteria(IPage page) => page.Locator("form.criteria");
 
     // The class of a group of conditions, among the classes of an element.

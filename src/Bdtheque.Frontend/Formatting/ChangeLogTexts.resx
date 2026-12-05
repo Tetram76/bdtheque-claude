@@ -244,7 +244,7 @@
     <value>Critères</value>
   </data>
   <data name="Attribute.SearchVariables" xml:space="preserve">
-    <value>Variables</value>
+    <value>Conditions variables</value>
   </data>
   <data name="Attribute.AlbumLabelFormat" xml:space="preserve">
     <value>Libellé des albums</value>
@@ -280,7 +280,13 @@
     <value>{0} critères</value>
   </data>
   <data name="Variables.None" xml:space="preserve">
-    <value>Aucune variable</value>
+    <value>Aucune condition variable</value>
+  </data>
+  <data name="Variables.One" xml:space="preserve">
+    <value>1 condition variable</value>
+  </data>
+  <data name="Variables.Other" xml:space="preserve">
+    <value>{0} conditions variables</value>
   </data>
   <data name="Secret" xml:space="preserve">
     <value>renouvelée, valeur non consignée</value>

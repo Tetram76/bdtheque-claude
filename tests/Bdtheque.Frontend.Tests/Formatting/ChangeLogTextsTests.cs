@@ -74,8 +74,9 @@ public sealed class ChangeLogTextsTests : IDisposable
         { new VisualValue(Guid.Empty, VisualType.Cover, 1), "Couverture 2" },
         { new VisualValue(Guid.Empty, VisualType.Plate, 0), "Planche 1" },
         { new SearchCriteriaValue(new SearchGroup(SearchOperator.And, [new SearchNot(new SearchLink("series")), new SearchLink("genres")])), "2 critères" },
-        { new SearchVariablesValue([new SavedSearchVariable("Titre", "/conditions/0/value", "Astérix")]), "Titre" },
-        { new SearchVariablesValue([]), "Aucune variable" },
+        { new SearchVariablesValue(["/conditions/0"]), "1 condition variable" },
+        { new SearchVariablesValue(["/conditions/0", "/conditions/1/quantifier"]), "2 conditions variables" },
+        { new SearchVariablesValue([]), "Aucune condition variable" },
     };
 
     // The values, records of the domain, are not serializable by xUnit: the rows are enumerated when the test runs, not at its

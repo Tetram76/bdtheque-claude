@@ -1,0 +1,237 @@
+@using Bdtheque.Contracts.Admin
+@using Bdtheque.Contracts.Catalog
+@using Bdtheque.Contracts.Enums
+@using Bdtheque.Contracts.Search
+@using Bdtheque.Frontend.Search
+@using Bdtheque.Frontend.Components.Pages
+@inject IStringLocalizer<AdvancedSearch> L
+@inject IStringLocalizer<EntityNames> Entities
+@inject ApiClient Api
+@inject RecordLabels Labels
+@inject ValueLabels Values
+@inject DisplayFormatter Format
+@inject BrowserTimeZone TimeZone
+@inject AudienceRecorder Recorder
+@inject NavigationManager Navigation
+@inject ListMemory Memory
+
+@* The screen of the advanced search, that of the consultation, or that of the administration where a saved search is created and
+   modified (visuel/listes/liste-par-liste.md, Recherches enregistrées), the same but for its heading and its « Annuler ».
+   The advanced search (fonctionnel/recherche-avancee/recherche-avancee.md, visuel/recherche-avancee/): its
+   criteria, built by an interactive component in the terms of the business, then the records of the entity searched that
+   satisfy them, owned or not, presented as the consultation presents them, in its order, each leading where the consultation
+   leads it (fonctionnel/recherche-avancee/entites-recherchees.md). Rendered statically from its address
+   (Search/AdvancedSearchAddress.cs), which the search of the criteria leads to: the criteria presented are those searched,
+   unless the address says they are not, those the saving of the search carried to its panel. *@
+<PageTitle>@Title</PageTitle>
+<AudienceScreen Function="@(Administration ? AudienceFunctions.AdminSavedSearch : AudienceFunctions.AdvancedSearch)" />
+
+<div class="advanced-search-page">
+    @if (Administration)
+    {
+        <Breadcrumb Items="@([new(L["Admin.Administration"], AppPaths.AdminHome), new(L["Admin.List"], AppPaths.AdminSavedSearches), new(Title)])" />
+    }
+    <ListHeading Title="@Title" InAdministration="false" />
+
+    @if (_problem is not null)
+    {
+        <ErrorMessage Problem="_problem" />
+    }
+    else if (_schema is not null)
+    {
+        @* The block of the criteria, then the bar of their actions, both rendered by the interactive island. *@
+        <AdvancedSearchCriteria @rendermode="InteractiveServer" Entity="_entity" Criteria="_criteria" Variables="_variables" Saved="_address.Saved" Version="_address.Version"
+                                Searched="_address.IsSearched" Administration="Administration" ListHref="@(Administration ? Memory.BackHref(AppPaths.AdminSavedSearches) : null)" />
+
+        @if (_address.IsSearched)
+        {
+            <Block Title="@L["Results"]" class="advanced-search-results">
+                @if (_resultsProblem is not null)
+                {
+                    <ErrorMessage Problem="_resultsProblem" />
+                }
+                else if (_results is not null)
+                {
+                    @* Which records a date and time compared by its day satisfies depends on the time zone of the browser: marked
+                       for the script that renders the page again once it knows it (wwwroot/browser-time-zone.js). *@
+                    <div class="advanced-search-found" data-local>
+                        @if (_results.TotalCount == 0)
+                        {
+                            <EmptyList Message="@L["None"]" />
+                        }
+                        else
+                        {
+                            <p class="advanced-search-count">@Counted(_results.TotalCount)</p>
+                            @_results.Rows
+                            <Pagination Number="_results.Number" Size="_results.Size" TotalCount="_results.TotalCount"
+                                        ItemsLabel="@Lowered(Values.Of(_address.Entity))" PageHref="@(page => (_address with { Page = page }).Href())" />
+                        }
+                    </div>
+                }
+            </Block>
+        }
+    }
+</div>
+
+@* The panel of the saving of the search, over the screen, for the administrator alone (SavedSearchEntryPanel): after the grid of
+   the screen, whose gap its wrapper would otherwise add to the page under the dialog, out of the flow. *@
+@if (_schema is not null && _problem is null && _address.Saving && _criteria is not null)
+{
+    <SavedSearchEntryPanel SavedSearchId="_address.Saved" Version="_address.Version" Entity="_entity" Criteria="_criteria" Variables="_variables"
+                           CloseHref="@_address.WithoutSaving.Href()" />
+}
+
+@code {
+    /// <summary>Whether the screen is that of the administration, where a saved search is created and modified.</summary>
+    [Parameter]
+    public bool Administration { get; set; }
+
+    /// <summary>In the administration, the saved search modified, by the path of the screen; none for a new one.</summary>
+    [Parameter]
+    public Guid? Saved { get; set; }
+
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private AdvancedSearchAddress _address = new();
+    private SearchSchema? _schema;
+    private Results? _results;
+    private ApiProblem? _problem;
+    private ApiProblem? _resultsProblem;
+
+    // What the criteria of the screen are: those of the address, or, for the administrator opening a saved search from its list
+    // to modify it, those of that search, with its variable conditions.
+    private EntityKind _entity;
+    private SearchCondition? _criteria;
+    private IReadOnlyList<string>? _variables;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _address = AdvancedSearchAddress.Parse(new Uri(Navigation.Uri).Query) with { Administration = Administration, Saved = Administration ? Saved : null };
+        try
+        {
+            _schema = await Api.GetAsync<SearchSchema>("/catalog/search/schema");
+        }
+        catch (ApiProblemException exception)
+        {
+            _problem = exception.Problem;
+            return;
+        }
+
+        _entity = _address.Entity;
+        _variables = _address.Variables;
+        // The criteria as the screen builds and presents them, what it does not build left out (Search/CriteriaDraft.cs).
+        _criteria = _address.Criteria is null ? null : CriteriaGroup.From(_address.Criteria, _schema, _address.Entity).ToCondition();
+        if (_address is { Stored: true, Saved: { } saved } && await SavedSearchAsync(saved) is { } search)
+        {
+            _entity = search.Content.Entity;
+            _criteria = search.Content.Criteria;
+            _variables = search.Content.Variables;
+            // Read with its criteria: what their saving is written under, whatever the search becomes meanwhile.
+            _address = _address with { Version = search.Version };
+        }
+
+        if (_address.IsSearched)
+        {
+            try
+            {
+                _results = await ResultsAsync(_criteria!);
+                // A page beyond the last one (an old address) leads to the last page, with the same criteria.
+                if (_results is { Shown: 0, TotalCount: > 0 } results && _address.Page > 1)
+                {
+                    Navigation.NavigateTo((_address with { Page = (results.TotalCount + results.Size - 1) / results.Size }).Href());
+                    return;
+                }
+            }
+            catch (ApiProblemException exception)
+            {
+                // A value missing is a business error, presented under the criteria the user corrects.
+                _resultsProblem = exception.Problem;
+            }
+        }
+
+        if (HttpContext is { } context && HttpMethods.IsGet(context.Request.Method) && _address.Action is { } action)
+            await Recorder.RecordActionAsync(action.Function, action.Parameters, context.RequestAborted);
+    }
+
+    // The saved search opened to be modified; none when it no longer exists, the screen then blank.
+    private async Task<SavedSearchForm?> SavedSearchAsync(Guid id)
+    {
+        try
+        {
+            return await Api.GetAsync<SavedSearchForm>($"/admin/saved-searches/{id}");
+        }
+        catch (ApiProblemException exception) when (exception.Problem.Status == StatusCodes.Status404NotFound)
+        {
+            return null;
+        }
+    }
+
+    private async Task<Results> ResultsAsync(SearchCondition criteria)
+    {
+        var format = (await Api.GetAsync<ApplicationSettings>("/catalog/settings")).AlbumLabelFormat;
+        var label = Values.Of(_address.Entity);
+        return _address.Entity switch
+        {
+            EntityKind.Album => await PageAsync<AlbumCatalogListItem>(criteria, rows => @<CatalogAlbumRows Rows="rows" Label="@label" LabelFormat="format" />),
+            EntityKind.Series => await PageAsync<SeriesCatalogListItem>(criteria, rows => @<CatalogSeriesRows Rows="rows" Label="@label" />),
+            EntityKind.Author => await PageAsync<AuthorCatalogListItem>(criteria, rows => @<CatalogAuthorRows Rows="rows" Label="@label" />),
+            EntityKind.PurchaseIntent => await PageAsync<PurchaseIntentListItem>(criteria, rows => @<CatalogPurchaseIntentRows Rows="rows" Label="@label" LabelFormat="format" />),
+            // An edition leads to the record of its album, named with it.
+            EntityKind.Edition => await HitsAsync<EditionListItem>(criteria, row =>
+                @<RowEntry Detail="@Labels.Album(row.Album, format)"><a href="@AppPaths.Album(row.Album.Id)"><LabelText Text="@Labels.Edition(row.Edition)" /></a></RowEntry>),
+            // A visual leads to the record of the album of its edition, named with both.
+            EntityKind.EditionVisual => await HitsAsync<EditionVisualListItem>(criteria, row =>
+                @<RowEntry Detail="@($"{Labels.Album(row.Album, format)} · {Labels.Edition(row.Edition)}")"><a href="@AppPaths.Album(row.Album.Id)">@Values.Of(row.Type)</a></RowEntry>),
+            // A publisher leads to its website when it is known, as everywhere; a collection nowhere, named with its publisher.
+            EntityKind.Publisher => await HitsAsync<PublisherListItem>(criteria, publisher =>
+                @<RowEntry><PublisherName Name="@publisher.Name" Website="@publisher.Website" /></RowEntry>),
+            EntityKind.PublisherCollection => await HitsAsync<PublisherCollectionListItem>(criteria, collection =>
+                @<RowEntry Detail="@collection.PublisherName">@collection.Name</RowEntry>),
+            EntityKind.Genre => await HitsAsync<GenreListItem>(criteria, genre =>
+                @<RowEntry><a href="@AppPaths.AlbumsOfGenre(genre.Id)">@genre.Label</a></RowEntry>),
+            EntityKind.Universe => await HitsAsync<UniverseListItem>(criteria, universe =>
+                @<RowEntry Detail="@universe.ParentName"><a href="@AppPaths.UniverseRecord(universe.Id)">@universe.Name</a></RowEntry>),
+            // A contribution leads to the record of the album or of the series it is a contribution to, its author and role under it.
+            _ => await HitsAsync<ContributionListItem>(criteria, contribution =>
+                @<RowEntry Detail="@($"{Labels.Author(contribution.Author)} · {Values.Of(contribution.Role)}")">
+                    @if (contribution.Album is { } album)
+                    {
+                        <a href="@AppPaths.Album(album.Id)"><LabelText Text="@Labels.Album(album, format)" /></a>
+                    }
+                    else if (contribution.Series is { } series)
+                    {
+                        <a href="@AppPaths.SeriesRecord(series.Id)">@series.Title</a>
+                    }
+                </RowEntry>),
+        };
+    }
+
+    private async Task<Results> PageAsync<T>(SearchCondition criteria, Func<IReadOnlyList<T>, RenderFragment> rows)
+    {
+        var page = await Api.PostAsync<AdvancedSearchRequest, Page<T>>(
+            _address.ApiPath(TimeZone.Zone.HasIanaId ? TimeZone.Zone.Id : null), new AdvancedSearchRequest(criteria));
+        return new Results(page.TotalCount, page.Number, page.Size, page.Items.Count, rows(page.Items));
+    }
+
+    // The records of an entity without a list of the consultation, one per line.
+    private Task<Results> HitsAsync<T>(SearchCondition criteria, Func<T, RenderFragment> entry) =>
+        PageAsync<T>(criteria, items => @<RecordHits TItem="T" Items="items" Entry="item => entry(item)" />);
+
+    // « 3 albums », « 1 collection éditeur »: the names of the entity types, that the impact of a deletion counts with too.
+    private string Counted(int count) =>
+        Entities[count == 1 ? $"{_address.Entity}.One" : $"{_address.Entity}.Other", Format.Number(count)];
+
+    private string Title => (Administration, _address.Saved) switch
+    {
+        (false, _) => L["Title"],
+        (true, null) => L["Admin.New"],
+        _ => L["Admin.Edit"],
+    };
+
+    private static string Lowered(string text) => CultureInfo.CurrentCulture.TextInfo.ToLower(text[0]) + text[1..];
+
+    /// <param name="TotalCount">The records that satisfy the criteria.</param>
+    /// <param name="Shown">The records of the page.</param>
+    private sealed record Results(int TotalCount, int Number, int Size, int Shown, RenderFragment Rows);
+}

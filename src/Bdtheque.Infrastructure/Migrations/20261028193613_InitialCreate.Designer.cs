@@ -918,6 +918,10 @@ namespace Bdtheque.Infrastructure.Migrations
                         .HasColumnType("text")
                         .UseCollation("fr-FR-x-icu");
 
+                    b.Property<string>("Description")
+                        .HasColumnType("text")
+                        .UseCollation("fr-FR-x-icu");
+
                     b.Property<int>("Entity")
                         .HasColumnType("integer");
 
@@ -929,6 +933,12 @@ namespace Bdtheque.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .UseCollation("fr_case_accent_insensitive");
+
+                    b.Property<string>("NavigationEntry")
+                        .IsRequired()
+                        .HasMaxLength(1)
+                        .HasColumnType("character varying(1)")
+                        .UseCollation("fr-FR-x-icu");
 
                     b.Property<string>("Variables")
                         .IsRequired()
@@ -945,9 +955,13 @@ namespace Bdtheque.Infrastructure.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
+                    b.HasIndex("NavigationEntry", "Name");
+
                     b.ToTable("SavedSearches", t =>
                         {
                             t.HasCheckConstraint("CK_SavedSearches_NameNotBlank", "COALESCE(LENGTH(TRIM(\"Name\")), 0) > 0");
+
+                            t.HasCheckConstraint("CK_SavedSearches_NavigationEntryValid", "\"NavigationEntry\" IN ('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '#', '@')");
                         });
                 });
 

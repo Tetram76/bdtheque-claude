@@ -308,7 +308,7 @@ public sealed class MergeEndpointsTests(ApiWebApplicationFactory factory) : ICla
     private async Task<SavedSearchForm> CreateSearchAsync(SearchCondition criteria)
     {
         var response = await _client.PostAsJsonAsync("/admin/saved-searches", new SavedSearchContent(
-            $"Recherche {Guid.NewGuid():N}", EntityKind.Album, criteria, []));
+            $"Recherche {Guid.NewGuid():N}", null, EntityKind.Album, criteria, []));
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<SavedSearchForm>())!;
     }
@@ -316,7 +316,7 @@ public sealed class MergeEndpointsTests(ApiWebApplicationFactory factory) : ICla
     private async Task<SavedSearchForm> CreateContributionSearchAsync(Guid contribution)
     {
         var response = await _client.PostAsJsonAsync("/admin/saved-searches", new SavedSearchContent(
-            $"Recherche {Guid.NewGuid():N}", EntityKind.Contribution,
+            $"Recherche {Guid.NewGuid():N}", null, EntityKind.Contribution,
             new SearchCriterion("record", SearchComparison.Is, [contribution.ToString()]), []));
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<SavedSearchForm>())!;

@@ -1,0 +1,110 @@
+/* Built on the contracts of the theme only (choix-implementation/socle/themes.md): the rows of the list, the rest of the
+   page being that of every list of the administration (Components/Lists). */
+/* The layout of the rows follows the width of the list itself, not that of the screen, as for the authors: mobile-first, each
+   row holds on two lines: the name, its description under it, and the actions, then the entity searched. A list wide enough
+   is a table, the entity searched a column; wider still, the table adds the last modification, a secondary column
+   (visuel/listes/principes-communs.md: on a narrower screen, the secondary columns go first). */
+.saved-search-rows {
+    container: saved-search-rows / inline-size;
+    /* The column of the actions has a fixed width, the same in the head as in the rows, each row being a grid of its own,
+       so that their columns line up. It holds « Modifier » and the « ⋯ » button. */
+    --saved-search-actions-width: 10rem;
+}
+
+.saved-search-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "main actions" "meta meta";
+    align-items: start;
+    column-gap: var(--space-m);
+    row-gap: var(--space-xs);
+    padding: var(--space-s) var(--space-xs);
+    border-block-end: 1px solid var(--color-rule);
+}
+
+.saved-search-row-head {
+    display: none;
+    padding-block: 0 var(--space-xs);
+    border-block-end-width: 2px;
+    color: var(--color-text-muted);
+    font-size: 0.6875rem;
+    font-weight: var(--font-weight-strong);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.saved-search-main {
+    grid-area: main;
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+}
+
+/* The description under the name, on one line, cut by an ellipsis (visuel/listes/liste-par-liste.md). */
+.saved-search-main ::deep .row-entry-detail {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.saved-search-meta {
+    grid-area: meta;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-s);
+    font-size: var(--font-size-small);
+}
+
+.saved-search-entity {
+    grid-area: entity;
+}
+
+.saved-search-modified {
+    display: none;
+    grid-area: modified;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* The date in small, the heading of its column keeping the size of the other headings. */
+.saved-search-row:not(.saved-search-row-head) .saved-search-modified {
+    font-size: var(--font-size-small);
+}
+
+.saved-search-actions {
+    grid-area: actions;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-xs);
+}
+
+@container saved-search-rows (min-width: 40rem) {
+    .saved-search-row {
+        grid-template-columns: minmax(0, 1fr) 8.125rem var(--saved-search-actions-width);
+        grid-template-areas: "main entity actions";
+        align-items: center;
+    }
+
+    .saved-search-row-head {
+        display: grid;
+    }
+
+    .saved-search-meta {
+        display: contents;
+        font-size: inherit;
+    }
+}
+
+@container saved-search-rows (min-width: 56rem) {
+    .saved-search-row {
+        grid-template-columns: minmax(0, 1fr) 8.125rem 6.875rem var(--saved-search-actions-width);
+        grid-template-areas: "main entity modified actions";
+    }
+
+    .saved-search-modified {
+        display: block;
+    }
+}

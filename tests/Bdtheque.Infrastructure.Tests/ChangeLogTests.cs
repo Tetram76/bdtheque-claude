@@ -73,17 +73,17 @@ public sealed class ChangeLogTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ModificationOfSavedSearch_RecordsItsCriteriaAndItsVariablesWithTheirDefaultValues()
+    public async Task ModificationOfSavedSearch_RecordsItsDescriptionItsCriteriaAndItsVariableConditions()
     {
         const string tintin = """{"kind":"criterion","field":"title","comparison":"Contains","values":["Tintin"]}""";
-        const string asterix = """{"kind":"criterion","field":"title","comparison":"Contains","values":["Astérix"]}""";
-        var search = new SavedSearch("Titre", EntityKind.Album, tintin, [new SearchVariable("Titre", "/values/0")], []);
+        const string variable = """{"kind":"criterion","field":"title","comparison":"Contains"}""";
+        var search = new SavedSearch("Titre", null, EntityKind.Album, tintin, [], []);
         Context.SavedSearches.Add(search);
         await Context.SaveChangesAsync();
 
-        // The default value of a variable is the constant it replaces.
         search.SetName("Albums par titre");
-        search.SetSearch(EntityKind.Series, asterix, search.Variables, []);
+        search.SetDescription("Le titre est demandé");
+        search.SetSearch(EntityKind.Series, variable, [""], []);
         await Context.SaveChangesAsync();
 
         var entry = (await EntriesAsync()).Last();
@@ -92,23 +92,20 @@ public sealed class ChangeLogTests : IAsyncLifetime
         Assert.Equal(
             [
                 new ChangeLogChange(ChangeLogAttribute.Name, new TextValue("Titre"), new TextValue("Albums par titre")),
+                new ChangeLogChange(ChangeLogAttribute.Description, null, new TextValue("Le titre est demandé")),
                 new ChangeLogChange(ChangeLogAttribute.SearchedEntity, new EnumValue((int)EntityKind.Album), new EnumValue((int)EntityKind.Series)),
-                new ChangeLogChange(ChangeLogAttribute.SearchCriteria, new SearchCriteriaValue(tintin), new SearchCriteriaValue(asterix)),
-                new ChangeLogChange(
-                    ChangeLogAttribute.SearchVariables,
-                    new SearchVariablesValue([new SearchVariableValue("Titre", "/values/0", "Tintin")]),
-                    new SearchVariablesValue([new SearchVariableValue("Titre", "/values/0", "Astérix")])),
+                new ChangeLogChange(ChangeLogAttribute.SearchCriteria, new SearchCriteriaValue(tintin), new SearchCriteriaValue(variable)),
+                new ChangeLogChange(ChangeLogAttribute.SearchVariables, new SearchVariablesValue([]), new SearchVariablesValue([""])),
             ],
             entry.Changes);
     }
 
     [Fact]
-    public async Task ModificationOfSavedSearchCriteria_OutsideTheConstantsOfItsVariables_LeavesItsVariablesUnchanged()
+    public async Task ModificationOfSavedSearchCriteria_KeepingItsVariableConditions_LeavesThemUnchanged()
     {
-        // An attribute read from several properties changes only if its value does, not if one of its properties does.
-        const string before = """{"kind":"group","operator":"And","conditions":[{"kind":"criterion","field":"title","comparison":"Contains","values":["Tintin"]}]}""";
-        const string after = """{"kind":"group","operator":"Or","conditions":[{"kind":"criterion","field":"title","comparison":"Contains","values":["Tintin"]}]}""";
-        var search = new SavedSearch("Titre", EntityKind.Album, before, [new SearchVariable("Titre", "/conditions/0/values/0")], []);
+        const string before = """{"kind":"group","operator":"And","conditions":[{"kind":"criterion","field":"title","comparison":"Contains"}]}""";
+        const string after = """{"kind":"group","operator":"Or","conditions":[{"kind":"criterion","field":"title","comparison":"Contains"}]}""";
+        var search = new SavedSearch("Titre", null, EntityKind.Album, before, ["/conditions/0"], []);
         Context.SavedSearches.Add(search);
         await Context.SaveChangesAsync();
 
@@ -122,8 +119,8 @@ public sealed class ChangeLogTests : IAsyncLifetime
     [Fact]
     public async Task RewriteOfSavedSearch_ThatChangesNothing_IsNotRecorded()
     {
-        const string criteria = """{"kind":"criterion","field":"title","comparison":"Contains","values":["Tintin"]}""";
-        var search = new SavedSearch("Titre", EntityKind.Album, criteria, [new SearchVariable("Titre", "/values/0")], []);
+        const string criteria = """{"kind":"criterion","field":"title","comparison":"Contains"}""";
+        var search = new SavedSearch("Titre", "Un titre", EntityKind.Album, criteria, [""], []);
         Context.SavedSearches.Add(search);
         await Context.SaveChangesAsync();
         var version = Context.VersionOf(search);
@@ -133,7 +130,8 @@ public sealed class ChangeLogTests : IAsyncLifetime
         {
             var root = await Context.LoadAggregateForWriteAsync<SavedSearch>(search.Id, version);
             root.SetName("Titre");
-            root.SetSearch(EntityKind.Album, criteria, [new SearchVariable("Titre", "/values/0")], []);
+            root.SetDescription(" Un titre ");
+            root.SetSearch(EntityKind.Album, criteria, [""], []);
             await Context.SaveChangesAsync();
             await transaction.CommitAsync();
         }
