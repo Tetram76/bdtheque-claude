@@ -245,20 +245,23 @@
     // The fields of the filters, each a choice in a list.
     private RenderFragment FiltersPanel => @<ListFilters>
             <Field Id="filter-saved-search-entity" Label="@L["Filter.Entity"]" Context="control">
-                <FilterSelect Id="@control.Id" Name="@SavedSearchListQuery.EntityName" Selected="@(_query.Entity?.ToString() ?? "")" Options="@EntityOptions" />
+                <FilterSelect Id="@control.Id" Name="@SavedSearchListQuery.EntityName" Selected="@(_query.Entity?.ToString() ?? "")" Options="@EntityOptions()" />
             </Field>
             <Field Id="filter-saved-search-parameterized" Label="@L["Filter.Parameterized"]" Context="control">
                 <FilterSelect Id="@control.Id" Name="@SavedSearchListQuery.ParameterizedName"
-                              Selected="@(_query.Parameterized is { } parameterized ? (parameterized ? "true" : "false") : "")" Options="@ParameterizedOptions" />
+                              Selected="@(_query.Parameterized is { } parameterized ? ParameterizedValue(parameterized) : "")" Options="@ParameterizedOptions()" />
             </Field>
         </ListFilters>;
 
     // Every entity the advanced search returns, in its single order, named as the column names it.
-    private IReadOnlyList<FilterSelect.FilterOption> EntityOptions =>
+    private List<FilterSelect.FilterOption> EntityOptions() =>
         [new("", L["Filter.All"]), .. AdvancedSearchAddress.Entities.Select(entity => new FilterSelect.FilterOption(entity.ToString(), Values.Of(entity)))];
 
-    private IReadOnlyList<FilterSelect.FilterOption> ParameterizedOptions =>
-        [new("", L["Filter.All"]), new("true", ParameterizedText(true)), new("false", ParameterizedText(false))];
+    private List<FilterSelect.FilterOption> ParameterizedOptions() =>
+        [new("", L["Filter.All"]), new(ParameterizedValue(true), ParameterizedText(true)), new(ParameterizedValue(false), ParameterizedText(false))];
+
+    // As the address and the API write it.
+    private static string ParameterizedValue(bool parameterized) => parameterized ? "true" : "false";
 
     private string ParameterizedText(bool parameterized) => parameterized ? L["Filter.Parameterized.Yes"] : L["Filter.Parameterized.No"];
 
