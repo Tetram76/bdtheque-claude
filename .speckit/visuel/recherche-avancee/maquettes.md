@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Maquettes'
 description: 'Maquettes de l''écran de la recherche avancée et leurs réglages.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T11:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T11:45:00Z }
 ---
 
 # Maquettes
@@ -13,7 +13,7 @@ Réglages de la source commune :
 
 | Réglage | Valeurs |
 | --- | --- |
-| `etat` | `resultats` (par défaut) : une recherche d'albums, un groupe imbriqué, des conditions sur des fiches liées (une série et des genres désignés, un bloc sur les éditions et, dans celui-ci, un bloc sur leurs visuels, chacun avec son chemin), et ses résultats ; `vierge` : l'écran avant toute recherche, une première condition à remplir ; `aucun` : une recherche sans résultat ; `erreur` : une recherche dont une valeur manque |
+| `etat` | `resultats` (par défaut) : une recherche d'albums, un groupe imbriqué, des conditions sur des fiches liées (une série et des genres désignés, un bloc sur les éditions, dont une année d'édition comparée à la date de première publication de leur album, et, dans celui-ci, un bloc sur leurs visuels, chacun avec son chemin), et ses résultats ; `vierge` : l'écran avant toute recherche, une première condition à remplir ; `aucun` : une recherche sans résultat ; `erreur` : une recherche dont une valeur manque |
 | `liste` | `fermee` (par défaut) ; `ouverte` : la liste des données de la condition sur la série, ouverte, avec les données de l'album puis ses fiches liées |
 
 Les données sont fictives.

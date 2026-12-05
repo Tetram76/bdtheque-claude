@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2026-12-05
+
+* **Décision de l'utilisateur** (#751) : à l'écran de la recherche avancée, une donnée se compare à une autre donnée par une liste « comparée à » en tête de ses valeurs, dont la première entrée, « une valeur », garde la saisie d'une valeur, suivie des données comparables de la fiche puis de ses fiches liées vers une seule fiche, le chemin se choisissant pas à pas par une liste de plus à chaque fiche liée ; ces listes suffisent à lire le chemin, qu'aucune ligne ni couleur ne rappelle ([Recherche avancée](visuel/recherche-avancee/recherche-avancee.md), [Maquettes](visuel/recherche-avancee/maquettes.md)).
+
 ## 2026-12-04
 
 * **Choix** (revue de #766) : un nombre de fiches liées qui revient à « au moins une » est reconnu en évaluant sa comparaison sur 1, sur chaque valeur et les nombres qui l'encadrent, et au-delà de la plus grande, une comparaison de nombres ne changeant qu'à ses valeurs, et non plus sur chaque nombre jusqu'à la plus grande valeur, parcours qu'une valeur sans borne rendait sans limite ([Recherche avancée : mise en œuvre](choix-implementation/recherche-avancee/recherche-avancee-mise-en-oeuvre.md)).
