@@ -1,13 +1,13 @@
 ---
 type: Référence visuelle
 title: 'Recherche avancée'
-description: 'Écran de la recherche avancée de la consultation : entrée du menu, entité recherchée, conditions en phrases du métier, groupes imbriqués, conditions sur les fiches liées et leur chemin, valeurs selon leur type, résultats présentés comme dans leur liste, erreurs, smartphone ; à lire pour tout écran de recherche avancée.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T23:55:00Z }
+description: 'Écran de la recherche avancée de la consultation : entrée du menu, entité recherchée, conditions en phrases du métier, groupes imbriqués, conditions sur les fiches liées et leur chemin, valeurs selon leur type, comparaison à une autre donnée, résultats présentés comme dans leur liste, erreurs, smartphone ; à lire pour tout écran de recherche avancée.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T11:40:00Z }
 ---
 
 # Recherche avancée
 
-Écran de la recherche avancée de la consultation ([Recherche avancée](../../fonctionnel/recherche-avancee/recherche-avancee.md)), accessible depuis toute page de la consultation par l'entrée **« Recherche avancée »**, la dernière de son menu ([Structure de l'application](../../fonctionnel/structure-de-l-application.md)). Maquettes : [Maquettes](maquettes.md). Présentation validée par l'utilisateur (#749, puis #750 pour les fiches liées).
+Écran de la recherche avancée de la consultation ([Recherche avancée](../../fonctionnel/recherche-avancee/recherche-avancee.md)), accessible depuis toute page de la consultation par l'entrée **« Recherche avancée »**, la dernière de son menu ([Structure de l'application](../../fonctionnel/structure-de-l-application.md)). Maquettes : [Maquettes](maquettes.md). Présentation validée par l'utilisateur (#749, puis #750 pour les fiches liées et #751 pour la comparaison à une autre donnée).
 
 Il se construit **en phrases du métier**, jamais en termes d'un langage de requête : l'écran se lit comme ce qu'il cherche (« Rechercher des albums », « Albums qui remplissent toutes les conditions suivantes », « Titre contient pirate »).
 
@@ -25,6 +25,7 @@ De haut en bas :
     - une **date** à la précision choisie, **« à l'année »**, **« au mois »** ou **« au jour »**, jusqu'à celle où la donnée est connue (une année d'édition, à l'année seulement, sans choix) : l'année dans un champ, le mois dans une liste, le jour dans un sélecteur de date ;
     - un **état** ou un **oui/non** choisi dans une liste ; pour « est l'une de » et « n'est aucune de », que n'a pas un oui/non, les valeurs choisies en **étiquettes**, chacune retirée par sa croix, et une liste **« Ajouter »** des autres ;
     - deux valeurs reliées par **« et »** pour « est comprise entre » ; aucune pour « est renseignée » et « n'est pas renseignée ».
+  - **Comparaison à une autre donnée** (décision de l'utilisateur, #751) : quand la comparaison prend une seule valeur et que la donnée peut se comparer à une autre ([Comparaisons](../../fonctionnel/recherche-avancee/comparaisons.md)), ses valeurs commencent par une liste **« comparée à »**. Sa première entrée, **« une valeur »**, garde la saisie de la valeur décrite ci-dessus. Suivent les **données de la fiche** qui peuvent lui être comparées, puis ses **« Fiches liées »** qui mènent à une seule fiche. Choisir une fiche liée ajoute à droite la liste de ses données et de ses propres fiches liées : le chemin se choisit ainsi pas à pas (« Année d'édition est antérieure à [Album] [Date de première publication] »). Ces listes suffisent à lire le chemin, qu'aucune autre ligne ni couleur ne rappelle (décision de l'utilisateur). Entre deux dates, la précision reste en tête des valeurs, jusqu'à celle de la moins précise des deux ; entre deux textes, la case « Respecter majuscules et accents » suit la donnée comparée.
   - **Condition sur un lien vers une seule fiche** (« Série », « Éditeur ») : c'est la **comparaison** qui dit ce que la condition teste (décision de l'utilisateur, #750).
     - **« est l'une de »**, **« n'est aucune de »** (« est », « n'est pas » pour une seule) **désignent des fiches** liées, choisies par le sélecteur de fiches et présentées en étiquettes, chacune retirée par sa croix, suivies de **« + Ajouter »** (« Série est l'une de [Les Veilleurs d'Ombrelune] [Capitaine Brume] »). Elles ne sont proposées que pour une fiche qui se choisit par son nom : une édition, un visuel, une contribution ou une intention d'acquisition ne les a pas.
     - **« est renseignée »**, **« n'est pas renseignée »** (« est renseigné » pour un éditeur) disent si un lien qui peut manquer est établi (« Série n'est pas renseignée », les albums hors série) ; un lien toujours établi (l'album d'une édition) ne les a pas.
@@ -48,8 +49,8 @@ De haut en bas :
   - la pagination des listes, sous elles ;
   - sans résultat : « Aucune fiche ne remplit ces critères. » ;
   - une **valeur manquante** est une erreur métier, présentée dans ce bloc comme toute action refusée (« Un critère de la recherche n'a pas de valeur. »), les critères restant au-dessus, à corriger ; de même un **nombre de fiches liées qui revient à « au moins une »** venu d'une adresse que l'écran n'a pas construite, son champ le refusant à la saisie (« Un nombre de fiches liées qui revient à « au moins une » se dit en ne donnant pas de nombre. »).
-- **Les critères présentés sont ceux recherchés** : l'adresse de la page porte l'entité et les critères, que l'écran présente à nouveau au-dessus des résultats ; ce qu'il ne sait pas construire (une comparaison entre deux données, réservée à son chantier, #751) n'est ni présenté ni recherché.
-- **Smartphone** : chaque condition sur plusieurs lignes, la donnée et sa croix, puis la comparaison, puis les valeurs ; une ligne « Nombre » de même, « Nombre » et sa croix, puis la comparaison, puis le nombre ; les résultats comme dans leur liste au smartphone.
+- **Les critères présentés sont ceux recherchés** : l'adresse de la page porte l'entité et les critères, que l'écran présente à nouveau au-dessus des résultats .
+- **Smartphone** : chaque condition sur plusieurs lignes, la donnée et sa croix, puis la comparaison, puis les valeurs, les listes d'une donnée comparée comprises ; une ligne « Nombre » de même, « Nombre » et sa croix, puis la comparaison, puis le nombre ; les résultats comme dans leur liste au smartphone.
 
 ## Déclinaison par thème
 

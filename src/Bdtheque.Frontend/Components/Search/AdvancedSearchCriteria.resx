@@ -75,6 +75,15 @@
   <data name="Precision" xml:space="preserve">
     <value>Précision de « {0} »</value>
   </data>
+  <data name="Other" xml:space="preserve">
+    <value>Comparer « {0} » à</value>
+  </data>
+  <data name="Other.Step" xml:space="preserve">
+    <value>Donnée de « {0} »</value>
+  </data>
+  <data name="Other.Value" xml:space="preserve">
+    <value>une valeur</value>
+  </data>
   <data name="Precision.Year" xml:space="preserve">
     <value>à l&apos;année</value>
   </data>

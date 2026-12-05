@@ -479,6 +479,58 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal("number", criteria.Find(".criteria-values input").GetAttribute("type"));
     }
 
+    // Compared to another data (visuel/recherche-avancee/recherche-avancee.md, #751): the list « comparée à », then one list per link
+    // followed, which read as the path, no other line recalling it.
+    [Fact]
+    public void AComparisonToTheDataOfALinkedRecord_ItsListsReadAsThePath()
+    {
+        var criteria = Open(
+            new SearchDataComparison("publicationYear", GreaterThan, new SearchOperand("firstPublicationDate", ["album"]), DatePrecision: SearchDatePrecision.Year),
+            EntityKind.Edition);
+
+        var lists = criteria.FindAll(".criteria-other");
+        Assert.Equal(["Album", "Date de première publication"], lists.Select(SelectedText));
+        Assert.Equal(["une valeur", "Album"], lists[0].QuerySelectorAll("option").Select(Text));
+        Assert.Equal(["Comparer « Année d'édition » à", "Donnée de « Album »"], lists.Select(list => Text(criteria.Find($"label[for='{list.Id}']"))));
+        // A year of edition compared at the year only, the precision both dates are known to: no choice; no value, no path.
+        Assert.Empty(criteria.FindAll(".criteria-precision, .criteria-year, .criteria-path"));
+    }
+
+    [Fact]
+    public async Task AnotherDataChosen_ReplacesTheValues_ThatUneValeurBringsBack()
+    {
+        var criteria = Open(new SearchCriterion("firstPublicationDate", GreaterThan, ["2000"]));
+        Assert.Equal("une valeur", SelectedText(criteria.Find(".criteria-other")));
+
+        await criteria.ChangeAsync(".criteria-other", "createdAt");
+
+        Assert.Empty(criteria.FindAll(".criteria-year"));
+        Assert.Equal(["à l'année", "au mois"], criteria.FindAll(".criteria-precision option").Select(Text));
+
+        await criteria.ChangeAsync(".criteria-other", "");
+
+        Assert.Equal("2000", criteria.Find(".criteria-year").GetAttribute("value"));
+    }
+
+    [Fact]
+    public async Task ALinkChosen_AddsTheListOfTheRecordItLeadsTo_AndTheSearchComparesTheTwoData()
+    {
+        var criteria = Open(new SearchCriterion("firstPublicationDate", GreaterThan, ["2000"]));
+
+        await criteria.ChangeAsync(".criteria-other", "link:series");
+        await criteria.SubmitAsync("form");
+
+        var lists = criteria.FindAll(".criteria-other");
+        Assert.Equal(["Série", "Date de création"], lists.Select(SelectedText));
+        Assert.Equal(["Date de création"], lists[1].QuerySelectorAll("option").Select(Text));
+        var address = AdvancedSearchAddress.Parse(new Uri(Services.GetRequiredService<NavigationManager>().Uri).Query);
+        Assert.Equal(
+            new SearchGroup(SearchOperator.And,
+                [new SearchDataComparison("firstPublicationDate", GreaterThan, new SearchOperand("createdAt", ["series"]), DatePrecision: SearchDatePrecision.Year)]),
+            address.Criteria,
+            ConditionComparer.Instance);
+    }
+
     [Fact]
     public async Task Conditions_AndNestedGroups_AreAddedAndRemoved()
     {

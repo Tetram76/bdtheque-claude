@@ -229,6 +229,15 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
                       </span>
                       <button type="button" class="r-remove" aria-label="Retirer la condition « Année d'édition »" style="{{cross}}">×</button>
                     </div>
+                    <div class="rule">
+                      <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Année d'édition</option></select>
+                      <select class="r-comparison" aria-label="Comparaison de « Année d'édition »" style="{{ctl}}; width: 100%"><option>est postérieure à</option></select>
+                      <span class="values">
+                        <select aria-label="« Année d'édition » comparée à" style="{{ctl}}"><option>une valeur</option><option selected>Album</option></select>
+                        <select aria-label="Donnée de « Album »" style="{{ctl}}"><option>Date de première publication</option></select>
+                      </span>
+                      <button type="button" class="r-remove" aria-label="Retirer la condition « Année d'édition »" style="{{cross}}">×</button>
+                    </div>
 
                     <div role="group" aria-labelledby="g-visuals" class="nested" style="display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-left: 4px solid {{t.acc}}; border-radius: 0 {{nest.r}} {{nest.r}} 0; background: {{nest.bg2}}">
                       <div style="{{path}}"><span>{{pathLead}}</span><b style="{{step}}">Album</b><span aria-hidden="true">›</span><b style="{{step}}">Éditions</b><span aria-hidden="true">›</span><b style="{{step}}">Visuels</b></div>

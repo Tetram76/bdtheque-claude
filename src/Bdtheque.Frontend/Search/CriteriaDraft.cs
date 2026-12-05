@@ -54,8 +54,8 @@ public sealed class CriteriaGroup : CriteriaNode
     /// The criteria of <paramref name="condition"/> on <paramref name="entity"/>, as the screen builds them: a group at the root, every
     /// combination a group of its mode, but the numbers of a link joined by OR, a single condition on it. What the screen does not
     /// build — a criterion on a data the schema does not describe, or with a comparison it does not allow, a link it does not
-    /// describe or without the quantifier of its cardinality, a comparison between two data — is left out, so that the criteria
-    /// presented are those searched.
+    /// describe or without the quantifier of its cardinality, a comparison between two data it does not offer — is left out, so
+    /// that the criteria presented are those searched.
     /// </summary>
     public static CriteriaGroup From(SearchCondition? condition, SearchSchema schema, EntityKind entity) =>
         From(condition, new Context(schema, Describe(schema, entity), Designates: true));
@@ -81,6 +81,7 @@ public sealed class CriteriaGroup : CriteriaNode
             SearchNot { Condition: SearchLink link } => (CriteriaNode?)CriteriaLink.NotSet(link, context.Schema, context.Entity) ?? With(GroupMode.None, NodeOf(link, context)),
             SearchNot not => With(GroupMode.None, NodeOf(not.Condition, context)),
             SearchCriterion criterion => CriteriaRule.From(criterion, context.Entity, context.Designates),
+            SearchDataComparison comparison => CriteriaRule.From(comparison, context.Schema, context.Entity, context.Designates),
             SearchLink link => CriteriaLink.From(link, context.Schema, context.Entity),
             _ => null,
         };
@@ -120,8 +121,47 @@ public sealed class CriteriaRule : CriteriaNode
     /// <summary>For a text: compared respecting case and accents (fonctionnel/recherche-avancee/comparaisons.md).</summary>
     public bool MatchCaseAndAccents { get; set; }
 
-    /// <summary>For a date: the precision it is compared at, that of its values.</summary>
-    public SearchDatePrecision Precision { get; private set; } = SearchDatePrecision.Year;
+    /// <summary>
+    /// For a date: the precision it is compared at, that of its values, or, compared to another date, that of both; each kept apart,
+    /// the values and their precision found again when compared to values again.
+    /// </summary>
+    public SearchDatePrecision Precision => Other is null ? _valuesPrecision : _otherPrecision;
+
+    private SearchDatePrecision _valuesPrecision = SearchDatePrecision.Year;
+
+    private SearchDatePrecision _otherPrecision = SearchDatePrecision.Year;
+
+    /// <summary>
+    /// The other data the data is compared to, instead of values (visuel/recherche-avancee/recherche-avancee.md); <c>null</c> for
+    /// values, which are kept meanwhile.
+    /// </summary>
+    public CriteriaOperand? Other { get; private set; }
+
+    /// <summary>
+    /// The finest precision a date is compared at, every coarser one offered too: that it is known to (a year of edition only to the
+    /// year), or, compared to another date, that of the less precise of both.
+    /// </summary>
+    public SearchDatePrecision FinestPrecision =>
+        Min(Field.DatePrecision ?? SearchDatePrecision.Day, Other?.Field.DatePrecision ?? SearchDatePrecision.Day);
+
+    /// <summary>
+    /// Whether the comparison may be to another data: one of those the type of the data allows so, all taking a single value, and
+    /// some data reached from the record that it compares to (<see cref="CriteriaOperand.For"/>).
+    /// </summary>
+    public bool ComparesToData(SearchSchema schema, SearchEntityDescription entity) =>
+        Field.DataComparisons.Contains(Comparison) && CriteriaOperand.For(Field, schema, entity) is not null;
+
+    /// <summary>
+    /// Compares the data to <paramref name="other"/>, or to values again for <c>null</c>; a date to another at the precision shown,
+    /// brought down to one both dates are known to, its values left as they are.
+    /// </summary>
+    public void CompareTo(CriteriaOperand? other)
+    {
+        var shown = Precision;
+        Other = other;
+        if (other is not null)
+            _otherPrecision = Min(shown, FinestPrecision);
+    }
 
     /// <summary>A new criterion on <paramref name="field"/>, with its first comparison and no value yet.</summary>
     public static CriteriaRule On(SearchFieldDescription field)
@@ -137,17 +177,20 @@ public sealed class CriteriaRule : CriteriaNode
         Field = field;
         Values.Clear();
         MatchCaseAndAccents = false;
-        Precision = SearchDatePrecision.Year;
+        _valuesPrecision = SearchDatePrecision.Year;
+        Other = null;
         ChangeComparison(Comparisons[0]);
     }
 
     /// <summary>
     /// Another comparison, the values kept as far as it takes them, completed by empty ones; for several members, only those
-    /// chosen.
+    /// chosen. The other data stays compared for a comparison its type allows to another data, the values otherwise.
     /// </summary>
     public void ChangeComparison(SearchComparison comparison)
     {
         Comparison = comparison;
+        if (!Field.DataComparisons.Contains(comparison))
+            Other = null;
         var (minimum, maximum) = ValueCount(comparison);
         if (maximum == int.MaxValue)
             Values.RemoveAll(value => value.Length == 0);
@@ -157,10 +200,19 @@ public sealed class CriteriaRule : CriteriaNode
             Values.Add("");
     }
 
-    /// <summary>Another precision of a date, each value cut, or completed by the first month or day, to it.</summary>
+    /// <summary>
+    /// Another precision of a date: that of the comparison to another date, or that of the values, each cut, or completed by the
+    /// first month or day, to it.
+    /// </summary>
     public void ChangePrecision(SearchDatePrecision precision)
     {
-        Precision = precision;
+        if (Other is not null)
+        {
+            _otherPrecision = precision;
+            return;
+        }
+
+        _valuesPrecision = precision;
         for (var index = 0; index < Values.Count; index++)
             Values[index] = DateValue.ToPrecision(Values[index], precision);
     }
@@ -182,6 +234,12 @@ public sealed class CriteriaRule : CriteriaNode
     {
         if (Field.Type == SearchDataType.Record)
             return CriteriaRecords.Criterion(Comparison, Values);
+        if (Other is { } other)
+        {
+            return new SearchDataComparison(
+                Field.Key, Comparison, other.ToOperand(), Field.Type == SearchDataType.Text && MatchCaseAndAccents,
+                Field.Type == SearchDataType.Date ? Precision : null);
+        }
 
         IReadOnlyList<string>? values = Values.Count == 0 ? null : [.. Values.Select(Written)];
         return new SearchCriterion(Field.Key, Comparison, values, Field.Type == SearchDataType.Text && MatchCaseAndAccents);
@@ -210,8 +268,34 @@ public sealed class CriteriaRule : CriteriaNode
         var rule = new CriteriaRule(field) { Comparison = criterion.Comparison, MatchCaseAndAccents = criterion.MatchCaseAndAccents };
         rule.Values.AddRange(criterion.Values ?? []);
         if (field.Type == SearchDataType.Date && rule.Values.FirstOrDefault() is { } first)
-            rule.Precision = DateValue.PrecisionOf(first);
+            rule._valuesPrecision = DateValue.PrecisionOf(first);
         rule.ChangeComparison(criterion.Comparison);
+        return rule;
+    }
+
+    /// <summary>
+    /// The comparison between two data as the screen builds it; <c>null</c> for one it does not: on a data it does not present, by a
+    /// comparison its type does not allow so, to a data it does not reach (<see cref="CriteriaOperand.Of"/>), or with an option of
+    /// another type (a precision for a text, case and accents for a date, none for a date, or one both dates are not known to).
+    /// </summary>
+    internal static CriteriaRule? From(SearchDataComparison comparison, SearchSchema schema, SearchEntityDescription entity, bool designates)
+    {
+        if (CriteriaFields.Of(entity, designates).FirstOrDefault(f => f.Key == comparison.Field) is not { Type: not SearchDataType.Record } field
+            || !field.DataComparisons.Contains(comparison.Comparison)
+            || CriteriaOperand.Of(field, schema, entity, comparison.Other) is not { } other
+            || (comparison.MatchCaseAndAccents && field.Type != SearchDataType.Text)
+            || comparison.DatePrecision is null == (field.Type == SearchDataType.Date))
+            return null;
+
+        var rule = new CriteriaRule(field) { MatchCaseAndAccents = comparison.MatchCaseAndAccents, Other = other };
+        rule.ChangeComparison(comparison.Comparison);
+        if (comparison.DatePrecision is { } precision)
+        {
+            if (precision > rule.FinestPrecision)
+                return null;
+            rule._otherPrecision = precision;
+        }
+
         return rule;
     }
 
@@ -220,6 +304,143 @@ public sealed class CriteriaRule : CriteriaNode
         var rule = new CriteriaRule(field) { Comparison = designated.Comparison };
         rule.Values.AddRange(designated.Records);
         return rule;
+    }
+
+    private static SearchDatePrecision Min(SearchDatePrecision one, SearchDatePrecision other) => one < other ? one : other;
+}
+
+/// <summary>
+/// The other data a data is compared to (visuel/recherche-avancee/recherche-avancee.md): one of the record, or one reached through
+/// links each to a single record, chosen step by step: at each step, the data of the record reached that can be compared, then its
+/// links to a single record that lead to some. The data compared is never compared to itself, nor the record itself to anything,
+/// its records being designated.
+/// </summary>
+public sealed class CriteriaOperand
+{
+    private readonly SearchFieldDescription _compared;
+    private readonly SearchSchema _schema;
+    private readonly SearchEntityDescription _origin;
+
+    private CriteriaOperand(SearchFieldDescription compared, SearchSchema schema, SearchEntityDescription origin, SearchFieldDescription field)
+    {
+        _compared = compared;
+        _schema = schema;
+        _origin = origin;
+        Field = field;
+    }
+
+    /// <summary>The links followed from the record, each to a single record; none for a data of the record itself.</summary>
+    public List<SearchLinkDescription> Links { get; } = [];
+
+    /// <summary>The data compared to, of the record reached.</summary>
+    public SearchFieldDescription Field { get; private set; }
+
+    /// <summary>The entity of the record reached after <paramref name="step"/> links.</summary>
+    public SearchEntityDescription EntityAt(int step) => step == 0 ? _origin : CriteriaGroup.Describe(_schema, Links[step - 1].Target);
+
+    /// <summary>The data <paramref name="step"/> offers: those of the record reached it can be compared to.</summary>
+    public IEnumerable<SearchFieldDescription> FieldsAt(int step) => Fields(_compared, EntityAt(step), step == 0);
+
+    /// <summary>The links <paramref name="step"/> offers: those of the record reached to a single record that lead to some data.</summary>
+    public IEnumerable<SearchLinkDescription> LinksAt(int step) => Leading(_compared, _schema, EntityAt(step));
+
+    /// <summary>
+    /// The first data <paramref name="compared"/> may be compared to from a record of <paramref name="entity"/>: of the record, or
+    /// else through the first link leading to some; <c>null</c> when none can be reached.
+    /// </summary>
+    public static CriteriaOperand? For(SearchFieldDescription compared, SearchSchema schema, SearchEntityDescription entity)
+    {
+        if (compared.Type == SearchDataType.Record || compared.DataComparisons.Count == 0
+            || PathFrom(compared, schema, entity, own: true) is not { } path)
+            return null;
+
+        var operand = new CriteriaOperand(compared, schema, entity, compared);
+        operand.Links.AddRange(path);
+        operand.Field = operand.FieldsAt(path.Count).First();
+        return operand;
+    }
+
+    /// <summary>The data of the record reached after <paramref name="step"/> links: the links that follow are no longer.</summary>
+    public void ChooseField(int step, SearchFieldDescription field)
+    {
+        Links.RemoveRange(step, Links.Count - step);
+        Field = field;
+    }
+
+    /// <summary>
+    /// The link <paramref name="step"/> follows, the links that followed no longer; the data then the first of the record reached, or
+    /// of one reached from it through the first links that lead to some.
+    /// </summary>
+    public void ChooseLink(int step, SearchLinkDescription link)
+    {
+        Links.RemoveRange(step, Links.Count - step);
+        Links.Add(link);
+        Links.AddRange(PathFrom(_compared, _schema, EntityAt(Links.Count), own: false)!);
+        Field = FieldsAt(Links.Count).First();
+    }
+
+    public SearchOperand ToOperand() => new(Field.Key, Links.Count == 0 ? null : [.. Links.Select(l => l.Key)]);
+
+    /// <summary>
+    /// The other data <paramref name="operand"/> names as the screen offers it; <c>null</c> for one it does not: a link that is not
+    /// to a single record or leads to no data, a data it cannot be compared to.
+    /// </summary>
+    internal static CriteriaOperand? Of(SearchFieldDescription compared, SearchSchema schema, SearchEntityDescription entity, SearchOperand? operand)
+    {
+        if (operand is null || For(compared, schema, entity) is not { } other)
+            return null;
+
+        other.Links.Clear();
+        foreach (var key in operand.Links ?? [])
+        {
+            if (other.LinksAt(other.Links.Count).FirstOrDefault(l => l.Key == key) is not { } link)
+                return null;
+            other.Links.Add(link);
+        }
+
+        if (other.FieldsAt(other.Links.Count).FirstOrDefault(f => f.Key == operand.Field) is not { } field)
+            return null;
+        other.Field = field;
+        return other;
+    }
+
+    // Whether two data compare: of the same type, of the same enumeration for an enumeration; any date to any date.
+    private static bool Comparable(SearchFieldDescription one, SearchFieldDescription other) =>
+        one.Type == other.Type && (one.Type != SearchDataType.Enumeration || one.Enumeration == other.Enumeration);
+
+    // The data of a record of entity that compared compares to: never the record itself, nor, on the record of the data compared
+    // itself, that very data.
+    private static IEnumerable<SearchFieldDescription> Fields(SearchFieldDescription compared, SearchEntityDescription entity, bool own) =>
+        CriteriaFields.Of(entity, designates: false).Where(f => Comparable(compared, f) && !(own && f.Key == compared.Key));
+
+    // The links of entity to a single record that lead to some data compared compares to, at their end or further on.
+    private static IEnumerable<SearchLinkDescription> Leading(SearchFieldDescription compared, SearchSchema schema, SearchEntityDescription entity) =>
+        entity.Links.Where(l => !l.IsMultiple && PathFrom(compared, schema, CriteriaGroup.Describe(schema, l.Target), own: false) is not null);
+
+    // The shortest path of links to a single record from a record of entity to one carrying some data compared compares to: none
+    // when the record carries one itself (own: the record of the data compared); null when no path leads to one. Breadth first,
+    // each entity looked at once, the links of the model making cycles (a universe and its parent).
+    private static List<SearchLinkDescription>? PathFrom(SearchFieldDescription compared, SearchSchema schema, SearchEntityDescription entity, bool own)
+    {
+        if (Fields(compared, entity, own).Any())
+            return [];
+
+        var seen = new HashSet<EntityKind> { entity.Entity };
+        var paths = new Queue<(SearchEntityDescription Entity, List<SearchLinkDescription> Path)>([(entity, [])]);
+        while (paths.TryDequeue(out var reached))
+        {
+            foreach (var link in reached.Entity.Links.Where(l => !l.IsMultiple))
+            {
+                var target = CriteriaGroup.Describe(schema, link.Target);
+                List<SearchLinkDescription> path = [.. reached.Path, link];
+                if (Fields(compared, target, own: false).Any())
+                    return path;
+                if (seen.Add(target.Entity))
+                    paths.Enqueue((target, path));
+            }
+        }
+
+        return null;
     }
 }
 

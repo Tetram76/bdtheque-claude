@@ -133,6 +133,38 @@ public sealed partial class AdvancedSearchTests(ApplicationHost application) : B
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.UniverseRecord(child.Id)));
     }
 
+    // A data compared to another (visuel/recherche-avancee/recherche-avancee.md, #751), here of a linked record, the path chosen
+    // step by step by the lists « comparée à »: the universes whose name starts with that of their parent.
+    [Theory, InEachTheme]
+    public async Task TheRecordsWhoseDataComparesToThatOfALinkedRecord_AreFound(string theme)
+    {
+        var parent = await PostUniverseAsync($"Racine {_marker}", null);
+        var child = await PostUniverseAsync($"Racine {_marker} bis", parent.Id);
+        await PostUniverseAsync($"Autre {_marker}", parent.Id);
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.AdvancedSearch);
+        await WaitUntilInteractiveAsync(page);
+
+        await Criteria(page).GetByLabel("Rechercher des", new() { Exact = true }).SelectOptionAsync("Universe");
+        await Criteria(page).GetByLabel("Valeur de « Nom »", new() { Exact = true }).FillAsync(_marker);
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Ajouter une condition", Exact = true }).ClickAsync();
+        await Criteria(page).GetByLabel("Comparaison de « Nom »", new() { Exact = true }).Nth(1).SelectOptionAsync("StartsWith");
+        await Criteria(page).GetByLabel("Comparer « Nom » à", new() { Exact = true }).Nth(1).SelectOptionAsync("link:parent");
+
+        // The data of the parent, its first text, then no value to enter.
+        await Assertions.Expect(Criteria(page).GetByLabel("Donnée de « Univers parent »", new() { Exact = true })).ToHaveValueAsync("name");
+        await Assertions.Expect(Criteria(page).GetByLabel("Valeur de « Nom »", new() { Exact = true })).ToHaveCountAsync(1);
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true }).ClickAsync();
+
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex($"{Regex.Escape(AppPaths.AdvancedSearch)}\\?entity=universes&criteria="));
+        var results = page.Locator(".advanced-search-results").GetByRole(AriaRole.Link, new() { NameRegex = new Regex(Regex.Escape(_marker)) });
+        await Assertions.Expect(results).ToHaveCountAsync(1);
+        // The comparison presented again, as searched.
+        await Assertions.Expect(Criteria(page).GetByLabel("Comparer « Nom » à", new() { Exact = true }).Nth(1)).ToHaveValueAsync("link:parent");
+        await results.ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.UniverseRecord(child.Id)));
+    }
+
     // A group removed without confirmation leaves in its place a line, given the focus, that restores it with what it holds.
     [Theory, InEachTheme]
     public async Task ARemovedGroup_IsRestoredByTheLineLeftInItsPlace(string theme)
