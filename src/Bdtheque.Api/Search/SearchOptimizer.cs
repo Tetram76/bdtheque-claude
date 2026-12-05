@@ -247,7 +247,7 @@ internal sealed class SearchOptimizer
             key = link.Link;
             return entity.Link(link.Link).IsMultiple
                 ? op == SearchOperator.Or && link.Quantifier is { Kind: SearchQuantifierKind.Any }
-                : link.Quantifier is null && link.Condition is not SearchCriterion { Field: DesignatedRecord };
+                : link.Quantifier is null && !DesignatesRecord(entity, link);
         }
 
         return MergeBy(conditions, Mergeable, (first, others) =>
@@ -269,7 +269,7 @@ internal sealed class SearchOptimizer
         {
             var link = NoneOf(entity, condition);
             key = link?.Link ?? "";
-            return link is { Condition: not null };
+            return link is { Condition: not null } && !DesignatesRecord(entity, link);
         }
 
         return MergeBy(conditions, Mergeable, (first, others) =>
@@ -320,6 +320,11 @@ internal sealed class SearchOptimizer
             condition is SearchGroup { Conditions: [var single] } group ? group with { Conditions = [Replace(single)] } : link;
         return not with { Condition = Replace(not.Condition) };
     }
+
+    // A link to one record whose condition designates that record, which the screen presents as the choice of the record on the
+    // line of the link, never among conditions on its data.
+    private static bool DesignatesRecord(SearchEntityDefinition entity, SearchLink link) =>
+        !entity.Link(link.Link).IsMultiple && link.Condition is SearchCriterion { Field: DesignatedRecord };
 
     // « At least one » related record (the link to one record: it exists), whatever its condition.
     private static bool IsAtLeastOne(SearchEntityDefinition entity, SearchLink link) =>
@@ -631,13 +636,17 @@ internal abstract class RegionWriting : IRegionWriting
             [(var low, unbounded)] => Start(low) is { } start ? (GreaterThanOrEqualTo, [start]) : null,
             [(var low, var high)] => Period(low, high) is { } period
                 ? (EqualTo, [period])
-                : Start(low) is { } start && End(high) is { } end ? (Between, [start, end]) : null,
+                : Bounds(low, high) is { } bounds ? (Between, [bounds.Start, bounds.End]) : null,
             [(-unbounded, var before), (var after, unbounded)] => Period(before + 1, after - 1) is { } period
                 ? (NotEqualTo, [period])
-                : Start(before + 1) is { } start && End(after - 1) is { } end ? (NotBetween, [start, end]) : null,
+                : Bounds(before + 1, after - 1) is { } bounds ? (NotBetween, [bounds.Start, bounds.End]) : null,
             _ => null,
         };
     }
+
+    /// <summary>The two values whose first and last numbers are <paramref name="first"/> and <paramref name="last"/>.</summary>
+    protected virtual (string Start, string End)? Bounds(long first, long last) =>
+        Start(first) is { } start && End(last) is { } end ? (start, end) : null;
 
     /// <summary>The value whose first number is <paramref name="number"/>.</summary>
     protected abstract string? Start(long number);
@@ -697,6 +706,23 @@ internal sealed class DateWriting : RegionWriting
             _ => Full(day),
         };
     }
+
+    // Both at the same precision, as the screen writes them (one precision for the values of a comparison): the finer of the two.
+    protected override (string Start, string End)? Bounds(long first, long last)
+    {
+        if (Start(first) is not { } start || End(last) is not { } end)
+            return null;
+        var precision = Math.Max(start.Length, end.Length);
+        return (Written(Day(first), precision), Written(Day(last), precision));
+    }
+
+    // At the precision a writing of that length has: yyyy, yyyy-MM or yyyy-MM-dd.
+    private static string Written(DateOnly day, int length) => length switch
+    {
+        4 => Year(day),
+        7 => Month(day),
+        _ => Full(day),
+    };
 
     protected override string? Period(long first, long last)
     {

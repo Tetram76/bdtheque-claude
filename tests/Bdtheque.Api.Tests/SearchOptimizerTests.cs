@@ -100,7 +100,8 @@ public sealed class SearchOptimizerTests(ApiWebApplicationFactory factory) : ICl
             And(Text("volumeNumber", GreaterThan, "1995"))),
         ["days bounded in AND"] = (EntityKind.Edition,
             And(Text("acquisitionDate", GreaterThan, "1990"), Text("acquisitionDate", LessThan, "2000-03")),
-            And(Text("acquisitionDate", Between, "1991", "2000-02"))),
+            // Both bounds at one precision, as the screen writes them.
+            And(Text("acquisitionDate", Between, "1991-01", "2000-02"))),
         ["days touching in OR"] = (EntityKind.Edition,
             Or(Text("acquisitionDate", Between, "1990", "1995-06"), Text("acquisitionDate", Between, "1995-07", "2000")),
             Or(Text("acquisitionDate", Between, "1990", "2000"))),
@@ -113,7 +114,7 @@ public sealed class SearchOptimizerTests(ApiWebApplicationFactory factory) : ICl
             Or(Text("firstPublicationDate", Between, "1990", "1995-06"), Text("firstPublicationDate", Between, "1995-03", "2000"))),
         ["dates of a month or of a year bounded in AND"] = (EntityKind.Album,
             And(Text("firstPublicationDate", GreaterThanOrEqualTo, "1990-04"), Text("firstPublicationDate", LessThanOrEqualTo, "1995")),
-            And(Text("firstPublicationDate", Between, "1990-04", "1995"))),
+            And(Text("firstPublicationDate", Between, "1990-04", "1995-12"))),
         ["numbers of related records bounded in AND"] = (EntityKind.Album,
             And(EditionCount(GreaterThanOrEqualTo, Old, "2"), EditionCount(LessThanOrEqualTo, Old, "5")),
             And(EditionCount(Between, Old, "2", "5"))),
