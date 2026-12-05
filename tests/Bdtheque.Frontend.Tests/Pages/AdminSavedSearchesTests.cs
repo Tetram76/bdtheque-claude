@@ -169,10 +169,27 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         Assert.Empty(page.FindAll(".advanced-search-results"));
         // « Tout effacer », to the blank screen of the same saved search, never to its criteria stored.
         Assert.Equal($"{AppPaths.AdminEditSavedSearch(Pirates.Id)}?entity=albums", page.Find(".criteria-clear").GetAttribute("href"));
-        // « Annuler » leads back to the list, nothing saved: the list itself, none having been left in this visit.
+        // The bar ends as that of an entry: « Annuler », back to the list, nothing saved (the list itself, none having been left
+        // in this visit), then the save, the only main action of the screen, at its end.
         Assert.Equal(
-            [("Rechercher", null), ("Optimiser", null), ("Enregistrer la recherche…", null), ("Annuler", AppPaths.AdminSavedSearches)],
-            page.FindAll(".criteria-actions .button").Select(button => (Text(button), button.GetAttribute("href"))));
+            [("Rechercher", null, "secondary"), ("Optimiser", null, "secondary")],
+            page.FindAll(".criteria-actions > .button").Select(button => (Text(button), button.GetAttribute("href"), button.GetAttribute("data-variant"))));
+        Assert.Equal(
+            [("Annuler", AppPaths.AdminSavedSearches, "secondary"), ("Enregistrer la recherche…", null, "primary")],
+            page.FindAll(".criteria-actions > .criteria-entry-actions > .button").Select(button => (Text(button), button.GetAttribute("href"), button.GetAttribute("data-variant"))));
+    }
+
+    // In the consultation, the administrator's « Enregistrer la recherche… » stays secondary, after « Optimiser », « Rechercher »
+    // the main action: no entry is open, nothing to cancel.
+    [Fact]
+    public void TheConsultation_KeepsRechercherAsItsMainAction()
+    {
+        var page = OpenSearch(new AdvancedSearchAddress(EntityKind.Album, Criteria));
+
+        Assert.Equal(
+            [("Rechercher", "primary"), ("Optimiser", "secondary"), ("Enregistrer la recherche…", "secondary")],
+            page.FindAll(".criteria-actions > .button").Select(button => (Text(button), button.GetAttribute("data-variant"))));
+        Assert.Empty(page.FindAll(".criteria-entry-actions"));
     }
 
     // A new search, which no list opened, has nothing to cancel: the screen is the advanced search itself.
@@ -204,6 +221,48 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         Assert.Equal("Recherche avancée", Text(page.Find("h1")));
         Assert.Single(page.FindAll(".criteria-rule"));
         Assert.DoesNotContain(_api.Requested, requested => requested.StartsWith("/admin/saved-searches", StringComparison.Ordinal));
+    }
+
+    // The saving of a saved search opened from its list carries its criteria to the panel without their having been searched:
+    // neither the panel nor its closing searches them, a variable condition having no value.
+    [Fact]
+    public async Task TheSavingOfCriteriaNeverSearched_SearchesNothing()
+    {
+        var page = OpenSaved(AppPaths.AdminEditSavedSearch(Pirates.Id));
+
+        await page.ClickAsync(() => page.FindAll(".criteria-entry-actions .button").Single(button => Text(button) == "Enregistrer la recherche…"));
+
+        var saving = Services.GetRequiredService<NavigationManager>().Uri;
+        Assert.EndsWith("&searched=no&save=open", saving, StringComparison.Ordinal);
+        var panel = OpenSaved(saving);
+        Assert.Single(panel.FindAll("dialog.side-panel"));
+        Assert.Empty(panel.FindAll(".advanced-search-results"));
+        var close = panel.FindAll(".side-panel-actions .button").Single(button => Text(button) == "Annuler").GetAttribute("href")!;
+        Assert.EndsWith("&searched=no", close, StringComparison.Ordinal);
+        var closed = OpenSaved(close);
+        Assert.Equal(2, closed.FindAll(".criteria-rule").Count);
+        Assert.Empty(closed.FindAll(".advanced-search-results"));
+        Assert.DoesNotContain(_api.Written, written => written.Path.StartsWith("/catalog/search/albums", StringComparison.Ordinal));
+    }
+
+    // The criteria searched, unchanged, stay searched under the panel and once it is closed; changed, they are no longer those
+    // searched.
+    [Fact]
+    public async Task TheSavingOfTheCriteriaSearched_KeepsThemSearched_UntilTheyChange()
+    {
+        _api.Write = (_, path, _) => Catalog(path);
+        var page = OpenSearch(new AdvancedSearchAddress(EntityKind.Album, Criteria));
+        var navigation = Services.GetRequiredService<NavigationManager>();
+
+        // A condition marked variable changes nothing of what is searched.
+        await page.ClickAsync(() => page.FindAll(".criteria-variable")[0]);
+        await page.ClickAsync(() => page.FindAll(".criteria-actions > .button").Single(button => Text(button) == "Enregistrer la recherche…"));
+        Assert.DoesNotContain("searched=", navigation.Uri, StringComparison.Ordinal);
+        Assert.EndsWith("&save=open", navigation.Uri, StringComparison.Ordinal);
+
+        await page.ClickAsync(() => page.FindAll(".criteria-group-add .criteria-add")[0]);
+        await page.ClickAsync(() => page.FindAll(".criteria-actions > .button").Single(button => Text(button) == "Enregistrer la recherche…"));
+        Assert.EndsWith("&searched=no&save=open", navigation.Uri, StringComparison.Ordinal);
     }
 
     [Fact]

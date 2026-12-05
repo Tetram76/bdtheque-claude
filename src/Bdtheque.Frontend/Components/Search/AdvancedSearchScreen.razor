@@ -21,7 +21,8 @@
    criteria, built by an interactive component in the terms of the business, then the records of the entity searched that
    satisfy them, owned or not, presented as the consultation presents them, in its order, each leading where the consultation
    leads it (fonctionnel/recherche-avancee/entites-recherchees.md). Rendered statically from its address
-   (Search/AdvancedSearchAddress.cs), which the search of the criteria leads to: the criteria presented are those searched. *@
+   (Search/AdvancedSearchAddress.cs), which the search of the criteria leads to: the criteria presented are those searched,
+   unless the address says they are not, those the saving of the search carried to its panel. *@
 <PageTitle>@Title</PageTitle>
 <AudienceScreen Function="@(Administration ? AudienceFunctions.AdminSavedSearch : AudienceFunctions.AdvancedSearch)" />
 
@@ -40,7 +41,7 @@
     {
         @* The block of the criteria, then the bar of their actions, both rendered by the interactive island. *@
         <AdvancedSearchCriteria @rendermode="InteractiveServer" Entity="_entity" Criteria="_criteria" Variables="_variables" Saved="_address.Saved"
-                                Administration="Administration" ListHref="@(Administration ? Memory.BackHref(AppPaths.AdminSavedSearches) : null)" />
+                                Searched="_address.IsSearched" Administration="Administration" ListHref="@(Administration ? Memory.BackHref(AppPaths.AdminSavedSearches) : null)" />
 
         @if (_address.IsSearched)
         {
@@ -69,15 +70,16 @@
                 }
             </Block>
         }
-
-        @* The panel of the saving of the search, over the screen, for the administrator alone (SavedSearchEntryPanel). *@
-        @if (_address.Saving && _criteria is not null)
-        {
-            <SavedSearchEntryPanel SavedSearchId="_address.Saved" Entity="_entity" Criteria="_criteria" Variables="_variables"
-                                   CloseHref="@_address.WithoutSaving.Href()" />
-        }
     }
 </div>
+
+@* The panel of the saving of the search, over the screen, for the administrator alone (SavedSearchEntryPanel): after the grid of
+   the screen, whose gap its wrapper would otherwise add to the page under the dialog, out of the flow. *@
+@if (_schema is not null && _problem is null && _address.Saving && _criteria is not null)
+{
+    <SavedSearchEntryPanel SavedSearchId="_address.Saved" Entity="_entity" Criteria="_criteria" Variables="_variables"
+                           CloseHref="@_address.WithoutSaving.Href()" />
+}
 
 @code {
     /// <summary>Whether the screen is that of the administration, where a saved search is created and modified.</summary>
@@ -127,7 +129,7 @@
             _variables = search.Content.Variables;
         }
 
-        if (_address.Criteria is not null)
+        if (_address.IsSearched)
         {
             try
             {

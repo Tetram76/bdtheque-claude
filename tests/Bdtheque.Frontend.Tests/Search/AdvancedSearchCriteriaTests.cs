@@ -699,8 +699,9 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
     }
 
     // The parameters of an interactive component travel in the message that starts its circuit, whose size the hub bounds: the
-    // schema, read by the component itself, is none of them; the address gives the variable conditions and the saved search, the
-    // screen whether it is that of the administration and, there, the address of the list « Annuler » leads back to.
+    // schema, read by the component itself, is none of them; the address gives the variable conditions, the saved search and
+    // whether the criteria are those searched, the screen whether it is that of the administration and, there, the address of the
+    // list « Annuler » leads back to.
     [Fact]
     public void ItsParameters_AreThoseOfTheAddressOnly()
     {
@@ -712,7 +713,8 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal(
             [
                 nameof(AdvancedSearchCriteria.Administration), nameof(AdvancedSearchCriteria.Criteria), nameof(AdvancedSearchCriteria.Entity),
-                nameof(AdvancedSearchCriteria.ListHref), nameof(AdvancedSearchCriteria.Saved), nameof(AdvancedSearchCriteria.Variables),
+                nameof(AdvancedSearchCriteria.ListHref), nameof(AdvancedSearchCriteria.Saved), nameof(AdvancedSearchCriteria.Searched),
+                nameof(AdvancedSearchCriteria.Variables),
             ],
             parameters);
     }

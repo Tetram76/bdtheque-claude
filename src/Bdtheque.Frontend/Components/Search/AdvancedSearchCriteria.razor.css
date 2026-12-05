@@ -335,6 +335,15 @@
     font-weight: var(--font-weight-strong);
 }
 
+/* In the administration, « Annuler » and the save at the end of the bar, as those of an entry (Controls/SaveBar.razor.css);
+   on a line of their own, still at its end, when the bar wraps. */
+.criteria-entry-actions {
+    display: flex;
+    flex: none;
+    gap: var(--space-s);
+    margin-inline-start: auto;
+}
+
 @media (max-width: 47.99rem) {
     /* The data and its cross on the first line, then the comparison, then the values, each on its own line. */
     .criteria-rule {

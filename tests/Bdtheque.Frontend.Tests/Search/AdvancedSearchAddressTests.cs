@@ -124,6 +124,28 @@ public sealed class AdvancedSearchAddressTests
         Assert.False(AdvancedSearchAddress.Parse(new Uri(new Uri("http://frontend"), new AdvancedSearchAddress(Saved: Saved, Administration: true).Href()).Query).Stored);
     }
 
+    // The criteria the saving carries to its panel without their having been searched: presented, never searched, the panel open
+    // or closed, nor counted as a search.
+    [Fact]
+    public void CriteriaNotSearched_AreReadBackAsSuch_AndAreNoSearch()
+    {
+        var address = new AdvancedSearchAddress(EntityKind.Album, Criteria, Saved: Saved, Saving: true, Administration: true, Searched: false);
+
+        var href = address.Href();
+        var read = AdvancedSearchAddress.Parse(new Uri(new Uri("http://frontend"), href).Query);
+        var closed = AdvancedSearchAddress.Parse(new Uri(new Uri("http://frontend"), address.WithoutSaving.Href()).Query);
+
+        Assert.EndsWith("&searched=no&save=open", href, StringComparison.Ordinal);
+        Assert.Equal(Criteria, read.Criteria, ConditionComparer.Instance);
+        Assert.Equal((false, false), (read.Searched, read.IsSearched));
+        Assert.Equal((false, false, false), (closed.Searched, closed.IsSearched, closed.Saving));
+        Assert.Null((address with { Saving = false }).Action);
+        // Criteria searched say nothing of it; neither does a screen without criteria.
+        Assert.DoesNotContain("searched=", new AdvancedSearchAddress(EntityKind.Album, Criteria).Href(), StringComparison.Ordinal);
+        Assert.DoesNotContain("searched=", new AdvancedSearchAddress(Searched: false).Href(), StringComparison.Ordinal);
+        Assert.True(AdvancedSearchAddress.Parse("entity=albums&searched=yes").Searched);
+    }
+
     [Fact]
     public void APointerThatIsNone_IsLeftOut()
     {

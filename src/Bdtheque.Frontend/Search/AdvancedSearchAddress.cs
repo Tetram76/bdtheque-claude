@@ -15,8 +15,9 @@ namespace Bdtheque.Frontend.Search;
 /// </summary>
 /// <param name="Entity">The entity searched; the albums by default, the first of the consultation.</param>
 /// <param name="Criteria">
-/// The criteria searched, written as the contract writes them (<see cref="SearchCondition"/>); <c>null</c> as long as nothing has
-/// been searched, an empty group for every record.
+/// The criteria of the screen, written as the contract writes them (<see cref="SearchCondition"/>), searched unless
+/// <paramref name="Searched"/> says otherwise; <c>null</c> as long as nothing has been searched nor saved, an empty group for
+/// every record.
 /// </param>
 /// <param name="Page">The page of the results, from 1.</param>
 /// <param name="Variables">
@@ -37,9 +38,14 @@ namespace Bdtheque.Frontend.Search;
 /// presents its criteria. Every address the screen writes carries its entity, criteria or not, so that the blank screen of a
 /// saved search (« Tout effacer ») is never taken for the saved search itself.
 /// </param>
+/// <param name="Searched">
+/// Whether the criteria are those searched, their results then presented; not those the saving of the search carries to its
+/// panel without their having been searched, which the screen presents again once the panel is closed, without searching them
+/// (fonctionnel/recherche-avancee/recherches-enregistrees.md: a variable condition may have no value).
+/// </param>
 public sealed record AdvancedSearchAddress(
     EntityKind Entity = EntityKind.Album, SearchCondition? Criteria = null, int Page = 1, IReadOnlyList<string>? Variables = null,
-    Guid? Saved = null, bool Saving = false, bool Administration = false, bool Stored = false)
+    Guid? Saved = null, bool Saving = false, bool Administration = false, bool Stored = false, bool Searched = true)
 {
     /// <summary>The number of records of a page of the results: that of the lists of the consultation.</summary>
     public const int PageSize = 50;
@@ -49,6 +55,8 @@ public sealed record AdvancedSearchAddress(
     internal const string PageName = "page";
     internal const string VariableName = "variable";
     internal const string SavingName = "save";
+    internal const string SearchedName = "searched";
+    internal const string NotSearched = "no";
 
     // The routes of the API, which name the entities in the address too.
     private static readonly IReadOnlyDictionary<EntityKind, string> Routes = new Dictionary<EntityKind, string>
@@ -70,7 +78,7 @@ public sealed record AdvancedSearchAddress(
     public static IReadOnlyList<EntityKind> Entities { get; } = [.. Routes.Keys.OrderBy(EntityKindOrder.Of)];
 
     /// <summary>Whether a search has been launched, its results then presented.</summary>
-    public bool IsSearched => Criteria is not null;
+    public bool IsSearched => Criteria is not null && Searched;
 
     /// <summary>The address of the search.</summary>
     public string Href()
@@ -81,6 +89,8 @@ public sealed record AdvancedSearchAddress(
         if (Page > 1)
             parameters.Add($"{PageName}={Page.ToString(CultureInfo.InvariantCulture)}");
         parameters.AddRange((Variables ?? []).Select(pointer => $"{VariableName}={Uri.EscapeDataString(pointer)}"));
+        if (Criteria is not null && !Searched)
+            parameters.Add($"{SearchedName}={NotSearched}");
         if (Saving)
             parameters.Add($"{SavingName}={AppPaths.RecordEntryOpen}");
         return $"{Path}?{string.Join('&', parameters)}";
@@ -118,7 +128,7 @@ public sealed record AdvancedSearchAddress(
     {
         { Saving: true } => (AudienceFunctions.AdvancedSearchSaving, $"{EntityName}={Routes[Entity]}"),
         { Stored: true, Saved: { } saved } => (AudienceFunctions.AdvancedSearchSavedSearch, $"saved={saved}"),
-        { Criteria: null } => null,
+        { IsSearched: false } => null,
         { Page: > 1 } => (AudienceFunctions.AdvancedSearchPage, $"{EntityName}={Routes[Entity]}"),
         _ => (AudienceFunctions.AdvancedSearchQuery, $"{EntityName}={Routes[Entity]}"),
     };
@@ -139,7 +149,7 @@ public sealed record AdvancedSearchAddress(
             : [];
         return new AdvancedSearchAddress(
             entity, Decode(Text(CriteriaName)), page, variables.Count > 0 ? variables : null, Saving: Text(SavingName) == AppPaths.RecordEntryOpen,
-            Stored: !values.ContainsKey(EntityName));
+            Stored: !values.ContainsKey(EntityName), Searched: Text(SearchedName) != NotSearched);
     }
 
     // The criteria in JSON, as the API reads them, then in base64url: an address that a search of any depth keeps in a single

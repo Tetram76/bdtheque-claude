@@ -7,7 +7,7 @@ applies_to:
   - 'src/Bdtheque.Frontend/Components/Search/**'
   - 'src/Bdtheque.Frontend/Components/Pages/AdvancedSearch.razor'
   - 'src/Bdtheque.Frontend/Components/Pages/Admin/AdminSavedSearch.razor'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T19:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T22:00:00Z }
 ---
 
 # Écran de la recherche avancée : mise en œuvre
@@ -20,6 +20,8 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T19:30:00Z }
 - **« Tout effacer » efface aussi les critères présentés** : tant qu'ils ne sont pas recherchés, ils ne sont pas ceux de l'adresse, qui est déjà celle de l'écran vierge ; l'îlot recommence donc lui-même ses critères, puis mène à cette adresse, qui retire les résultats de la dernière recherche (constaté à la validation fonctionnelle de #752).
   - **Alternative écartée (lien vers l'écran vierge seul)** : vers l'adresse où l'on se trouve déjà, il ne changeait rien aux critères construits depuis la dernière recherche, ni à ceux qu'« Optimiser » venait de réécrire.
   - **Alternative écartée (écran de la consultation ouvert par l'administration)** : l'administrateur quittait l'administration pour modifier l'une de ses fiches (constaté à la validation fonctionnelle de #752).
+- **Critères présentés sans être recherchés** : « Enregistrer la recherche… » porte les critères de l'écran à son panneau par l'adresse, qui les dit alors non recherchés (`searched=no`) s'ils ne sont pas ceux de la dernière recherche, tels quels ; ni le panneau ni sa fermeture ne les recherchent, ni ne les comptent comme une recherche dans la mesure d'audience. Une condition variable n'a pas de valeur ([Recherches enregistrées](../../fonctionnel/recherche-avancee/recherches-enregistrees.md)) : recherchée, elle était refusée sous le panneau, puis à sa fermeture (constaté à la validation fonctionnelle de #752). Les critères d'une recherche lancée restent recherchés, sous le panneau comme après.
+  - **Alternative écartée (critères jamais recherchés sous le panneau)** : la fermeture du panneau aurait retiré les résultats d'une recherche lancée juste avant l'enregistrement, ou relancé des critères jamais recherchés.
 - **Les critères recherchés sont ceux présentés** : la page relit les critères de l'adresse comme l'écran les construit (`CriteriaGroup`), avant de les rechercher ; ce qu'il ne construit pas (comparaison entre deux données qu'il ne propose pas, critère ou lien que le schéma ne décrit pas, lien sans le quantificateur de sa cardinalité, lien vers une seule fiche dont aucune condition n'est construite) n'est ni présenté ni recherché.
 - **Groupes** : « toutes » est un groupe ET, « au moins une » un groupe OU, « aucune » le NON d'un groupe OU ; un NON ou un critère seul se relit comme un groupe de la racine.
 - **Valeurs écrites à l'envoi**, dans la forme du contrat : un nombre entier en chiffres invariants, une date à sa précision (`aaaa`, `aaaa-mm`, `aaaa-mm-jj`), complétée ou tronquée quand la précision change. Une valeur incomplète ou invalide part vide : l'API la refuse comme valeur manquante, erreur métier présentée sous les critères ([Recherche avancée : mise en œuvre](recherche-avancee-mise-en-oeuvre.md), erreurs).

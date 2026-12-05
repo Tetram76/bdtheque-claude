@@ -39,12 +39,17 @@ public sealed class AdminSavedSearchesCaptureTests(AdministrationApplication app
         if (state != "list")
         {
             var saved = await SavedSearchIdAsync("Albums par titre");
-            // The screen of the administration as its list opens it, the panel of the saving over it.
-            await PageReadiness.GotoAsync(page, AppPaths.AdminEditSavedSearch(saved) + (state == "saving" ? $"?save={AppPaths.RecordEntryOpen}" : ""));
-            // The criteria, an interactive island, once its circuit has rendered them; the panel, as its circuit renders it.
+            // The screen of the administration as its list opens it; the criteria, an interactive island, once its circuit has
+            // rendered them.
+            await PageReadiness.GotoAsync(page, AppPaths.AdminEditSavedSearch(saved));
             await page.Locator("form.criteria[data-interactive]").WaitForAsync();
             if (state == "saving")
-                await PageReadiness.WaitUntilEntryPanelInteractiveAsync(page);
+            {
+                // The panel of the saving over it, opened by its button of the bar, the window already as high as the page: the
+                // bar stuck to the bottom of the screen sets its height, never changed under the dialog (#762).
+                await ScreenCaptureTests.FitWindowToPageAsync(page);
+                await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer la recherche…", Exact = true }).ClickAsync();
+                await PageReadiness.WaitUntilEntryPanelInteractiveAsync(page);            }
         }
         else
             await PageReadiness.WaitAsync(page);

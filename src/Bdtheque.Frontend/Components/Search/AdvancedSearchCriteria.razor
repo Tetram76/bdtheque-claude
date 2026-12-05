@@ -3,6 +3,7 @@
 @using Bdtheque.Contracts.Search
 @using Bdtheque.Frontend.Search
 @using System.Diagnostics
+@using System.Text.Json
 @inject IStringLocalizer<AdvancedSearchCriteria> L
 @inject CriteriaTexts Texts
 @inject ValueLabels Labels
@@ -58,21 +59,26 @@ else
                 }
             </div>
         </Block>
-        @* « Rechercher », then « Optimiser » and, for the administrator, « Enregistrer la recherche… », secondary, and « Annuler »
-           in the administration, then « Tout effacer » (visuel/recherche-avancee/recherche-avancee.md), in a bar held at the bottom
-           of the screen while the criteria are in view, as the bar of an entry (Controls/SaveBar.razor). *@
+        @* « Rechercher », « Optimiser », « Tout effacer », in a bar held at the bottom of the screen while the criteria are in view,
+           as the bar of an entry (Controls/SaveBar.razor) (visuel/recherche-avancee/recherche-avancee.md). In the administration,
+           the bar ends as that of an entry: « Annuler », then « Enregistrer la recherche… », the action of the screen, as its
+           save, « Rechercher » then secondary; in the consultation, the administrator's « Enregistrer la recherche… », secondary,
+           after « Optimiser ». *@
         <div class="criteria-actions">
-            <Button Type="submit" Variant="ButtonVariant.Primary" Icon="IconName.Search" Label="@L["Search"]" />
+            <Button Type="submit" Variant="@(Entry ? ButtonVariant.Secondary : ButtonVariant.Primary)" Icon="IconName.Search" Label="@L["Search"]" />
             <Button Label="@L["Optimize"]" Disabled="_optimizing" OnClick="OptimizeAsync" />
-            @if (_administrator)
+            @if (_administrator && !Entry)
             {
                 <Button Label="@L["Save"]" OnClick="Save" />
-                @if (ListHref is not null)
-                {
-                    <Button Href="@ListHref" Label="@L["Cancel"]" />
-                }
             }
             <a class="criteria-clear" href="@Blank.Href()" @onclick="Clear" @onclick:preventDefault="RendererInfo.IsInteractive">@L["ClearAll"]</a>
+            @if (Entry)
+            {
+                <div class="criteria-entry-actions">
+                    <Button Href="@ListHref" Label="@L["Cancel"]" />
+                    <Button Label="@L["Save"]" Variant="ButtonVariant.Primary" OnClick="Save" />
+                </div>
+            }
         </div>
     </form>
 }
@@ -94,6 +100,10 @@ else
     [Parameter]
     public Guid? Saved { get; set; }
 
+    /// <summary>Whether <see cref="Criteria"/> are those searched, whose results the screen presents.</summary>
+    [Parameter]
+    public bool Searched { get; set; }
+
     /// <summary>Whether the screen is that of the administration, which the addresses of the search keep.</summary>
     [Parameter]
     public bool Administration { get; set; }
@@ -112,6 +122,10 @@ else
     // alone marks conditions variable and saves a search.
     private bool _administrator;
     private bool _optimizing;
+
+    // The screen of the administration, opened from the list of the saved searches: an entry, whose bar ends as that of the
+    // other entries of the administration.
+    private bool Entry => _administrator && ListHref is not null;
     private ApiProblem? _optimizeProblem;
 
     // What the advanced search queries, of every entity: read by the component itself, in its circuit, rather than received from
@@ -236,7 +250,16 @@ else
     }
 
     // The panel of the saving opened over the criteria as they are, searched or not.
-    private void Save() => Navigation.NavigateTo((Address() with { Saving = true }).Href());
+    // The panel of the saving, over the criteria of the screen, which the address carries to it: searched only when they are
+    // those searched, unchanged, so that neither the panel nor its closing searches criteria never searched, whose variable
+    // conditions may have no value.
+    private void Save()
+    {
+        var address = Address();
+        var searched = Searched && address.Entity == Entity
+            && JsonSerializer.Serialize(address.Criteria, JsonSerializerOptions.Web) == JsonSerializer.Serialize(Criteria, JsonSerializerOptions.Web);
+        Navigation.NavigateTo((address with { Saving = true, Searched = searched }).Href());
+    }
 
     // The criteria of the screen, with, for the administrator, their variable conditions and the saved search they modify.
     private AdvancedSearchAddress Address() =>
