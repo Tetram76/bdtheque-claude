@@ -66,9 +66,10 @@ internal static class VariableConditions
         {
             if (_wanted.Contains(pointer))
             {
-                return condition is SearchCriterion criterion
-                    ? Criterion(criterion, pointer)
-                    : Refuse(condition, $"{(pointer.Length == 0 ? "The criteria" : pointer)} designates no condition taking a value.");
+                if (condition is SearchCriterion criterion)
+                    return Criterion(criterion, pointer);
+                var designated = pointer.Length == 0 ? "The criteria" : pointer;
+                return Refuse(condition, $"{designated} designates no condition taking a value.");
             }
 
             return condition switch
@@ -84,18 +85,20 @@ internal static class VariableConditions
             };
         }
 
-        private SearchCriterion Criterion(SearchCriterion criterion, string pointer) =>
-            criterion.Comparison is SearchComparison.IsSet or SearchComparison.IsNotSet
-                ? Refuse(criterion, $"The criterion at {pointer} takes no value.")
-                : Designate(withoutValues ? criterion with { Values = null } : criterion, pointer);
+        private SearchCriterion Criterion(SearchCriterion criterion, string pointer)
+        {
+            if (criterion.Comparison is SearchComparison.IsSet or SearchComparison.IsNotSet)
+                return Refuse(criterion, $"The criterion at {pointer} takes no value.");
+            return Designate(withoutValues ? criterion with { Values = null } : criterion, pointer);
+        }
 
         private SearchQuantifier Quantifier(SearchQuantifier quantifier, string pointer)
         {
             if (!_wanted.Contains(pointer))
                 return quantifier;
-            return quantifier.Kind == SearchQuantifierKind.Count
-                ? Designate(withoutValues ? quantifier with { Values = null } : quantifier, pointer)
-                : Refuse(quantifier, $"The link at {pointer} counts no records, which no value could be given to.");
+            if (quantifier.Kind != SearchQuantifierKind.Count)
+                return Refuse(quantifier, $"The link at {pointer} counts no records, which no value could be given to.");
+            return Designate(withoutValues ? quantifier with { Values = null } : quantifier, pointer);
         }
 
         private T Designate<T>(T variable, string pointer) where T : class
