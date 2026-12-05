@@ -6,7 +6,7 @@ applies_to:
   - 'src/Bdtheque.Frontend/Search/**'
   - 'src/Bdtheque.Frontend/Components/Search/**'
   - 'src/Bdtheque.Frontend/Components/Pages/AdvancedSearch.razor'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T15:10:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T15:59:33Z }
 ---
 
 # Écran de la recherche avancée : mise en œuvre
@@ -24,7 +24,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T15:10:00Z }
     - « est renseigné » : le lien sans condition, « n'est pas renseigné » son NON, pour un lien facultatif (`IsOptional` du schéma) ;
     - bloc : le lien porte le groupe de ses conditions, dont le mode est celui du test.
   - vers **plusieurs fiches**, le lien, ses nombres et ses conditions, facultatifs : sans nombre, le lien « au moins un » ; avec, un lien « un nombre » par nombre, dans un groupe OU s'il y en a plusieurs ; chacun porte le groupe des conditions, ou aucune condition sans elles. À la relecture, un groupe OU de liens « un nombre » sur un même lien et de même condition redevient un seul bloc.
-  - **Nombre de fiches liées borné par sa comparaison** : le champ du nombre a pour plus petite valeur (`min`) celle que la comparaison admet (`CriteriaLink.CountMinimum`), et se marque en erreur (`aria-invalid`) sous elle ; la validation du navigateur, que le formulaire des critères garde, empêche alors l'envoi et dit sur le champ la valeur attendue. Le refus de l'API reste pour une adresse que l'écran n'a pas construite.
+  - **Nombre de fiches liées borné par sa comparaison** : le champ du nombre a pour plus petite valeur (`min`) celle que la comparaison admet, sans revenir à « au moins une » ni à « aucune » (`LinkCount.Minimum`), et se marque en erreur (`aria-invalid`) sous elle ; la validation du navigateur, que le formulaire des critères garde, empêche alors l'envoi et dit sur le champ la valeur attendue. Le refus de l'API reste pour une adresse que l'écran n'a pas construite.
     - **Alternative écartée (refus par l'API seule)** : l'utilisateur ne découvrirait son erreur qu'au moment de chercher, quand le champ peut l'empêcher à la saisie (décision de l'utilisateur, [Convivialité et efficacité](../../visuel/charte-graphique/convivialite-et-efficacite.md)).
   - **Choisir un lien dans la liste des données** remplace la condition par une condition sur ce lien ; la liste remplacée rend le focus à la nouvelle. Le bloc d'un lien vers plusieurs fiches commence vide (décision de l'utilisateur) ; celui d'un lien vers une seule fiche, par une condition sur la première donnée de la fiche liée ; une condition ajoutée, sur la première donnée de l'entité de son groupe, jamais la fiche elle-même, qui se choisit.
   - **Portée d'un groupe** : l'entité dont ses conditions comparent les données, et le chemin qui y mène depuis l'entité recherchée, qu'affiche son bloc ; la fiche elle-même est proposée au niveau de l'entité recherchée et dans les conditions d'un lien vers plusieurs fiches, une fiche au bout d'un lien vers une seule se désignant sur la ligne de son lien.

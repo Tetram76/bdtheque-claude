@@ -6,7 +6,7 @@ applies_to:
   - 'src/Bdtheque.Domain/Entities/SavedSearch.cs'
   - 'src/Bdtheque.Api/Endpoints/SavedSearchEndpoints.cs'
   - 'src/Bdtheque.Infrastructure/Configurations/SavedSearch*.cs'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T15:47:24Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T15:59:33Z }
 ---
 
 # Recherches enregistrées : mise en œuvre
@@ -18,7 +18,6 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T15:47:24Z }
   - **Même sens, toujours** : une réécriture n'est retenue que si elle garde le résultat de toute fiche, donnée absente comprise. Une comparaison exigeant une donnée renseignée et le NON retenant ce que sa condition n'établit pas ([Comparaisons](../../fonctionnel/recherche-avancee/comparaisons.md)), le NON d'une comparaison n'est jamais sa comparaison contraire (« n'est pas égal à » écarte une donnée absente, que le NON de « est égal à » retient) : seuls « est renseignée » et « n'est pas renseignée » s'échangent sous un NON.
   - **Plus performante sur le papier** : chaque réécriture retire de la requête une sous-requête, un comptage ou une comparaison, ou en fait une forme que le planificateur de PostgreSQL exécute mieux : il fait d'un `EXISTS` (« au moins un ») une semi-jointure et d'un `NOT EXISTS` une anti-jointure, quand un comptage corrélé reste une sous-requête évaluée pour chaque fiche (liste *pgsql-performance*, Tom Lane : un plan d'anti-jointure plutôt qu'une sous-requête simple). Chacune est vérifiée par la comparaison des plans d'exécution des deux formes.
   - **Liens** :
-    - un **nombre de fiches liées qui revient à « aucune »** (vrai à zéro, faux à partir de 1, reconnu comme le nombre qui revient à « au moins un », [Recherche avancée : mise en œuvre](recherche-avancee-mise-en-oeuvre.md), erreurs) devient le NON du lien « au moins un » de même condition, groupe « aucune » de l'écran : une anti-jointure au lieu d'un comptage ;
     - dans un **groupe OU, plusieurs liens « au moins un » d'un même lien** deviennent un seul, dont la condition est le OU de leurs conditions ; dans un **groupe ET, plusieurs NON de liens « au moins un » d'un même lien**, un seul NON, dont le lien porte le OU de leurs conditions (« aucune édition qui remplit A, ni aucune qui remplit B » est « aucune édition qui remplit A ou B ») : une semi-jointure ou une anti-jointure au lieu d'une par lien. Un groupe ET de liens « au moins un » n'est jamais réécrit ainsi, « une édition qui remplit A et une qui remplit B » n'étant pas « une édition qui remplit A et B » ;
     - plusieurs conditions sur un même **lien vers une seule fiche**, dans un même groupe ET ou OU, deviennent un seul lien, dont la condition est le ET ou le OU des leurs, la fiche liée étant unique : une seule jointure ou sous-requête ;
     - un **lien sans condition** (« au moins une », « est renseignée ») est absorbé dans un groupe ET par un lien du même lien qui pose une condition ou compte un nombre sans admettre zéro, qui l'implique ; dans un groupe OU, il absorbe ce lien ;
