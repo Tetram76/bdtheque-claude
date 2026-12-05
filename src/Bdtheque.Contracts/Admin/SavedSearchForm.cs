@@ -9,25 +9,22 @@ public sealed record SavedSearchForm(Guid Id, SavedSearchContent Content, uint V
 
 /// <summary>
 /// Everything the administrator edits on a saved search, sent to create it, and sent whole to modify it:
-/// renaming it, changing its criteria, or the default values of its variables.
+/// renaming it, describing it, changing its criteria or its variable conditions.
 /// </summary>
 /// <param name="Name">Under which the search is offered in the consultation, unique ignoring case and accents.</param>
+/// <param name="Description">What the search retains, as the administrator describes it; <c>null</c> without any.</param>
 /// <param name="Entity">The entity the search returns, whose schema the criteria follow.</param>
 /// <param name="Criteria">
-/// What the records must satisfy, as for an advanced search; its constants are the default values of the
-/// variables that replace them.
+/// What the records must satisfy, as for an advanced search; the variable conditions are saved without their
+/// values, which the replay gives, those sent being removed.
 /// </param>
-/// <param name="Variables">The constants of the criteria replaced by a variable, whose value is asked at replay.</param>
+/// <param name="Variables">
+/// The variable conditions, each by its JSON pointer (RFC 6901) into the criteria, as they are written in JSON:
+/// a criterion that takes a value (e.g. <c>/conditions/1</c>), or the number of records of a link
+/// (e.g. <c>/conditions/0/quantifier</c>). A condition without value, or comparing two data, is never variable.
+/// </param>
 public sealed record SavedSearchContent(
-    string Name, EntityKind Entity, SearchCondition Criteria, IReadOnlyList<SearchVariableContent> Variables);
-
-/// <summary>A constant of the criteria replaced by a variable.</summary>
-/// <param name="Name">What the value asked at replay is named after, unique in the search ignoring case and accents.</param>
-/// <param name="Location">
-/// JSON pointer (RFC 6901) to the constant in the criteria, as they are written in JSON: one of the
-/// <c>values</c> of a criterion or of a quantifier, e.g. <c>/conditions/1/values/0</c>.
-/// </param>
-public sealed record SearchVariableContent(string Name, string Location);
+    string Name, string? Description, EntityKind Entity, SearchCondition Criteria, IReadOnlyList<string> Variables);
 
 /// <param name="Version">Version of the search the form was read at.</param>
 public sealed record UpdateSavedSearchRequest(SavedSearchContent Content, uint Version);

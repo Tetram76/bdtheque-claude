@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Bdtheque.Domain.Entities;
 using Bdtheque.Domain.Enums;
 
@@ -5,22 +6,24 @@ namespace Bdtheque.Domain.Tests;
 
 public sealed class SavedSearchTests
 {
+    // A title compared to a variable value, and a number of editions compared to constant ones.
     private const string Criteria =
-        """{"kind":"group","operator":"And","conditions":[{"kind":"criterion","field":"title","comparison":"Contains","values":["Tintin"]},""" +
+        """{"kind":"group","operator":"And","conditions":[{"kind":"criterion","field":"title","comparison":"Contains"},""" +
         """{"kind":"link","link":"editions","quantifier":{"kind":"Count","comparison":"Between","values":["1","3"]}}]}""";
 
-    private const string TitleLocation = "/conditions/0/values/0";
-    private const string CountMinLocation = "/conditions/1/quantifier/values/0";
+    private const string TitleLocation = "/conditions/0";
+    private const string CountLocation = "/conditions/1/quantifier";
 
     [Fact]
     public void Constructor_KeepsItsSearch()
     {
-        var search = new SavedSearch("  Albums de Tintin  ", EntityKind.Album, Criteria, [new SearchVariable(" Titre ", TitleLocation)], []);
+        var search = new SavedSearch("  Albums de Tintin  ", "  Les albums de Tintin  ", EntityKind.Album, Criteria, [TitleLocation], []);
 
         Assert.Equal("Albums de Tintin", search.Name);
+        Assert.Equal("Les albums de Tintin", search.Description);
         Assert.Equal(EntityKind.Album, search.Entity);
         Assert.Equal(Criteria, search.Criteria);
-        Assert.Equal([new SearchVariable("Titre", TitleLocation)], search.Variables);
+        Assert.Equal([TitleLocation], search.Variables);
     }
 
     [Theory]
@@ -29,23 +32,38 @@ public sealed class SavedSearchTests
     [InlineData("   ")]
     public void Constructor_EmptyName_Throws(string? name)
     {
-        DomainAssert.Violates<SavedSearch>(DomainRules.SavedSearchNameRequired, nameof(SavedSearch.Name), () => new SavedSearch(name!, EntityKind.Album, Criteria, [], []));
+        DomainAssert.Violates<SavedSearch>(
+            DomainRules.SavedSearchNameRequired, nameof(SavedSearch.Name), () => new SavedSearch(name!, null, EntityKind.Album, Criteria, [], []));
     }
 
     [Fact]
-    public void SetName_TrimsValue()
+    public void SetName_TrimsValue_AndDerivesTheEntryOfTheNavigation()
     {
-        var search = new SavedSearch("Albums", EntityKind.Album, Criteria, [], []);
+        var search = new SavedSearch("Albums", null, EntityKind.Album, Criteria, [], []);
 
         search.SetName("  Séries  ");
 
         Assert.Equal("Séries", search.Name);
+        Assert.Equal("S", search.NavigationEntry);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void SetDescription_Blank_IsNone(string? description)
+    {
+        var search = new SavedSearch("Albums", "Une description", EntityKind.Album, Criteria, [], []);
+
+        search.SetDescription(description);
+
+        Assert.Null(search.Description);
     }
 
     [Fact]
     public void SetSearch_UndefinedEntity_Throws()
     {
-        var search = new SavedSearch("Albums", EntityKind.Album, Criteria, [], []);
+        var search = new SavedSearch("Albums", null, EntityKind.Album, Criteria, [], []);
 
         DomainAssert.Throws<ArgumentOutOfRangeException>(() => search.SetSearch((EntityKind)999, Criteria, [], []));
     }
@@ -57,71 +75,54 @@ public sealed class SavedSearchTests
     [InlineData("\"text\"")]
     public void SetSearch_CriteriaNotAJsonObject_Throws(string criteria)
     {
-        var search = new SavedSearch("Albums", EntityKind.Album, Criteria, [], []);
+        var search = new SavedSearch("Albums", null, EntityKind.Album, Criteria, [], []);
 
         Assert.ThrowsAny<ArgumentException>(() => search.SetSearch(EntityKind.Album, criteria, [], []));
     }
 
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    [InlineData("  ")]
-    public void SetSearch_VariableWithoutName_Throws(string? name)
-    {
-        var search = new SavedSearch("Albums", EntityKind.Album, Criteria, [], []);
-
-        DomainAssert.Violates(
-            DomainRules.SavedSearchVariableNameRequired,
-            () => search.SetSearch(EntityKind.Album, Criteria, [new SearchVariable(name!, TitleLocation)], []));
-    }
-
     [Fact]
-    public void SetSearch_TwoVariablesOfTheSameNameIgnoringCaseAndAccents_Throws()
+    public void SetSearch_TwoVariablesOnTheSameCondition_Throws()
     {
-        var search = new SavedSearch("Albums", EntityKind.Album, Criteria, [], []);
+        var search = new SavedSearch("Albums", null, EntityKind.Album, Criteria, [], []);
 
-        DomainAssert.Violates(
-            DomainRules.SavedSearchVariableNameAlreadyUsed,
-            () => search.SetSearch(
-                EntityKind.Album, Criteria, [new SearchVariable("Éditions", TitleLocation), new SearchVariable("editions", CountMinLocation)], []));
-    }
-
-    [Fact]
-    public void SetSearch_TwoVariablesOnTheSameConstant_Throws()
-    {
-        var search = new SavedSearch("Albums", EntityKind.Album, Criteria, [], []);
-
-        DomainAssert.Throws<ArgumentException>(() => search.SetSearch(
-            EntityKind.Album, Criteria, [new SearchVariable("Titre", TitleLocation), new SearchVariable("Autre", TitleLocation)], []));
+        DomainAssert.Throws<ArgumentException>(() => search.SetSearch(EntityKind.Album, Criteria, [TitleLocation, TitleLocation], []));
     }
 
     [Theory]
-    // Not a pointer, nothing there, beyond the values, not a value of a comparison, not a constant.
-    [InlineData("conditions/0/values/0")]
-    [InlineData("")]
-    [InlineData("/conditions/2/values/0")]
-    [InlineData("/conditions/0/values/1")]
+    // Not a pointer, nothing there, not a condition (a text, an array, a value).
+    [InlineData("conditions/0")]
+    [InlineData("/conditions/2")]
+    [InlineData("/conditions/00")]
     [InlineData("/conditions/0/field")]
-    [InlineData("/conditions/0")]
-    [InlineData("/conditions/0/values")]
-    public void SetSearch_VariableNotOnAConstantOfTheCriteria_Throws(string location)
+    [InlineData("/conditions")]
+    [InlineData("/conditions/1/quantifier/values/0")]
+    public void SetSearch_VariableNotOnAConditionOfTheCriteria_Throws(string location)
     {
-        var search = new SavedSearch("Albums", EntityKind.Album, Criteria, [], []);
+        var search = new SavedSearch("Albums", null, EntityKind.Album, Criteria, [], []);
 
-        DomainAssert.Throws<ArgumentException>(() => search.SetSearch(EntityKind.Album, Criteria, [new SearchVariable("Titre", location)], []));
+        DomainAssert.Throws<ArgumentException>(() => search.SetSearch(EntityKind.Album, Criteria, [location], []));
+    }
+
+    [Fact]
+    public void SetSearch_VariableConditionKeepingItsValues_Throws()
+    {
+        // The value a variable condition was built with is not kept: the replay gives its own.
+        var search = new SavedSearch("Albums", null, EntityKind.Album, Criteria, [], []);
+
+        DomainAssert.Throws<ArgumentException>(() => search.SetSearch(EntityKind.Album, Criteria, [CountLocation], []));
     }
 
     [Fact]
     public void SetSearch_ReplacesTheWholeSearch()
     {
-        var search = new SavedSearch("Albums", EntityKind.Album, Criteria, [new SearchVariable("Titre", TitleLocation)], []);
-        const string seriesCriteria = """{"kind":"criterion","field":"title","comparison":"StartsWith","values":["A"]}""";
+        var search = new SavedSearch("Albums", null, EntityKind.Album, Criteria, [TitleLocation], []);
+        const string seriesCriteria = """{"kind":"criterion","field":"title","comparison":"StartsWith"}""";
 
-        search.SetSearch(EntityKind.Series, seriesCriteria, [new SearchVariable("Début", "/values/0")], []);
+        search.SetSearch(EntityKind.Series, seriesCriteria, [""], []);
 
         Assert.Equal(EntityKind.Series, search.Entity);
         Assert.Equal(seriesCriteria, search.Criteria);
-        Assert.Equal([new SearchVariable("Début", "/values/0")], search.Variables);
+        Assert.Equal([""], search.Variables);
     }
 
     [Fact]
@@ -129,7 +130,7 @@ public sealed class SavedSearchTests
     {
         var genre = Guid.CreateVersion7();
         var album = Guid.CreateVersion7();
-        var search = new SavedSearch("Albums", EntityKind.Album, Criteria, [], []);
+        var search = new SavedSearch("Albums", null, EntityKind.Album, Criteria, [], []);
 
         search.SetSearch(
             EntityKind.Album, Criteria, [],
@@ -145,7 +146,7 @@ public sealed class SavedSearchTests
     {
         // Only the difference is written: a designation kept is the same row.
         var kept = new DesignatedRecord(EntityKind.Genre, Guid.CreateVersion7());
-        var search = new SavedSearch("Albums", EntityKind.Album, Criteria, [], [kept, new DesignatedRecord(EntityKind.Album, Guid.CreateVersion7())]);
+        var search = new SavedSearch("Albums", null, EntityKind.Album, Criteria, [], [kept, new DesignatedRecord(EntityKind.Album, Guid.CreateVersion7())]);
         var keptDesignation = search.Designations.First();
         var added = new DesignatedRecord(EntityKind.Author, Guid.CreateVersion7());
 
@@ -158,7 +159,7 @@ public sealed class SavedSearchTests
     [Fact]
     public void SetSearch_DesignatingAPurchaseIntent_Throws()
     {
-        var search = new SavedSearch("Albums", EntityKind.Album, Criteria, [], []);
+        var search = new SavedSearch("Albums", null, EntityKind.Album, Criteria, [], []);
 
         DomainAssert.Violates(
             DomainRules.SavedSearchPurchaseIntentDesignated,
@@ -169,81 +170,72 @@ public sealed class SavedSearchTests
     [Fact]
     public void SetSearch_DesignatingARecordOfAnUndefinedKind_Throws()
     {
-        var search = new SavedSearch("Albums", EntityKind.Album, Criteria, [], []);
+        var search = new SavedSearch("Albums", null, EntityKind.Album, Criteria, [], []);
 
         DomainAssert.Throws<ArgumentOutOfRangeException>(
             () => search.SetSearch(EntityKind.Album, Criteria, [], [new DesignatedRecord((EntityKind)999, Guid.CreateVersion7())]));
     }
 
     [Fact]
-    public void DefaultValue_IsTheConstantTheVariableReplaces()
+    public void CriteriaWith_GivesEachVariableConditionItsValues()
     {
-        var search = new SavedSearch(
-            "Albums", EntityKind.Album, Criteria, [new SearchVariable("Titre", TitleLocation), new SearchVariable("Minimum", CountMinLocation)], []);
+        const string criteria =
+            """{"kind":"group","operator":"And","conditions":[{"kind":"criterion","field":"title","comparison":"Contains"},""" +
+            """{"kind":"link","link":"editions","quantifier":{"kind":"Count","comparison":"Between"}}]}""";
+        var search = new SavedSearch("Albums", null, EntityKind.Album, criteria, [TitleLocation, CountLocation], []);
 
-        Assert.Equal("Tintin", search.DefaultValueOf(search.Variables[0]));
-        Assert.Equal("1", search.DefaultValueOf(search.Variables[1]));
+        var replayed = JsonNode.Parse(search.CriteriaWith(new Dictionary<string, IReadOnlyList<string>>
+        {
+            [TitleLocation] = ["Tintin"],
+            [CountLocation] = ["2", "4"],
+        }))!;
+
+        Assert.Equal("""["Tintin"]""", replayed["conditions"]![0]!["values"]!.ToJsonString());
+        Assert.Equal("""["2","4"]""", replayed["conditions"]![1]!["quantifier"]!["values"]!.ToJsonString());
+        Assert.Equal(criteria, search.Criteria);
     }
 
     [Fact]
-    public void CriteriaWith_ReplacesTheValuesGiven_AndKeepsTheDefaultOfTheOthers()
+    public void CriteriaWith_LeavesAVariableWithoutValuesSo()
     {
-        var search = new SavedSearch(
-            "Albums", EntityKind.Album, Criteria, [new SearchVariable("Titre", TitleLocation), new SearchVariable("Minimum", CountMinLocation)], []);
+        // The advanced search reports it as a value missing.
+        var search = new SavedSearch("Albums", null, EntityKind.Album, Criteria, [TitleLocation], []);
 
-        var criteria = search.CriteriaWith(new Dictionary<string, string> { ["Minimum"] = "2" });
+        var replayed = JsonNode.Parse(search.CriteriaWith(new Dictionary<string, IReadOnlyList<string>>()))!;
 
-        var replayed = new SavedSearch("Rejeu", EntityKind.Album, criteria, search.Variables, []);
-        Assert.Equal("Tintin", replayed.DefaultValueOf(replayed.Variables[0]));
-        Assert.Equal("2", replayed.DefaultValueOf(replayed.Variables[1]));
-        Assert.Equal(Criteria, search.Criteria);
+        Assert.Null(replayed["conditions"]![0]!["values"]);
     }
 
     [Fact]
-    public void CriteriaWith_NamesTheVariableAsItsDefinitionDoes_IgnoringCaseAndAccents()
+    public void CriteriaWith_KeepsTheTextsAsWritten()
     {
-        var search = new SavedSearch("Albums", EntityKind.Album, Criteria, [new SearchVariable("Éditions", CountMinLocation)], []);
+        var search = new SavedSearch("Albums", null, EntityKind.Album, Criteria, [TitleLocation], []);
 
-        var criteria = search.CriteriaWith(new Dictionary<string, string> { ["EDITIONS"] = "2" });
+        var replayed = search.CriteriaWith(new Dictionary<string, IReadOnlyList<string>> { [TitleLocation] = ["Astérix & Obélix"] });
 
-        Assert.Equal("2", SavedSearch.DefaultValueOf(criteria, search.Variables[0]));
+        Assert.Contains("\"Astérix & Obélix\"", replayed, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void CriteriaWith_TwoValuesForTheSameVariable_Throws()
+    public void CriteriaWith_ValuesForAConditionThatIsNotVariable_Throws()
     {
-        var search = new SavedSearch("Albums", EntityKind.Album, Criteria, [new SearchVariable("Titre", TitleLocation)], []);
+        var search = new SavedSearch("Albums", null, EntityKind.Album, Criteria, [TitleLocation], []);
 
-        DomainAssert.Throws<ArgumentException>(() => search.CriteriaWith(new Dictionary<string, string> { ["Titre"] = "A", ["titre"] = "B" }));
-    }
-
-    [Fact]
-    public void CriteriaWith_UnknownVariable_Throws()
-    {
-        var search = new SavedSearch("Albums", EntityKind.Album, Criteria, [new SearchVariable("Titre", TitleLocation)], []);
-
-        DomainAssert.Throws<ArgumentException>(() => search.CriteriaWith(new Dictionary<string, string> { ["Auteur"] = "Hergé" }));
+        DomainAssert.Throws<ArgumentException>(
+            () => search.CriteriaWith(new Dictionary<string, IReadOnlyList<string>> { ["/conditions/1/quantifier"] = ["2", "3"] }));
     }
 
     [Fact]
     public void Variables_AreComparedByValue()
     {
         // The change log tells a modification by comparing the values before and after it.
-        var search = new SavedSearch("Albums", EntityKind.Album, Criteria, [new SearchVariable("Titre", TitleLocation)], []);
-        var same = new SavedSearch("Albums", EntityKind.Album, Criteria, [new SearchVariable("Titre", TitleLocation)], []);
+        var search = new SavedSearch("Albums", null, EntityKind.Album, Criteria, [TitleLocation], []);
+        var same = new SavedSearch("Albums", null, EntityKind.Album, Criteria, [TitleLocation], []);
 
         Assert.Equal(search.Variables, same.Variables);
         Assert.True(search.Variables.Equals((object)same.Variables));
         Assert.Equal(search.Variables.GetHashCode(), same.Variables.GetHashCode());
-    }
-
-    [Fact]
-    public void SearchVariables_AreComparedByValue()
-    {
-        var variables = new SearchVariables([new SearchVariable("Année", "/conditions/0/value")]);
-
-        Assert.Equal(variables, new SearchVariables([new SearchVariable("Année", "/conditions/0/value")]));
-        Assert.NotEqual(variables, new SearchVariables([new SearchVariable("Auteur", "/conditions/0/value")]));
-        Assert.False(variables.Equals(null));
+        Assert.NotEqual(search.Variables, new SearchVariables(["/conditions/1"]));
+        Assert.False(search.Variables.Equals(null));
     }
 }

@@ -114,16 +114,19 @@ internal static class SearchTranslator
         return quantifier.Kind switch
         {
             SearchQuantifierKind.Any => Call(nameof(Enumerable.Any), related, target.ClrType, condition),
-            SearchQuantifierKind.Count => CompareCount(Call(nameof(Enumerable.Count), related, target.ClrType, condition), quantifier),
+            SearchQuantifierKind.Count => CompareCount(Call(nameof(Enumerable.Count), related, target.ClrType, condition), quantifier, scope),
             _ => throw new ArgumentOutOfRangeException(nameof(link), quantifier.Kind, "Not a quantifier."),
         };
     }
 
-    private static Expression CompareCount(Expression count, SearchQuantifier quantifier)
+    // A variable number of criteria only checked, whose values the replay gives, is checked for its comparison alone.
+    private static Expression CompareCount(Expression count, SearchQuantifier quantifier, SearchScope scope)
     {
         var comparison = quantifier.Comparison is { } c && NumberField.NumberComparisons.Contains(c)
             ? c
             : throw new ArgumentException($"A number of related records is compared as a number, not by {quantifier.Comparison}.", nameof(quantifier));
+        if (scope.IsVariable(quantifier))
+            return Expression.Constant(true);
         var values = SearchValues.Of(comparison, quantifier.Values);
         if (SaidAnotherWay(comparison, values) is { } rule)
             throw new DomainRuleViolationException(

@@ -35,10 +35,13 @@ internal abstract class SearchField(string key, LambdaExpression selector, bool 
 
     public virtual SearchFieldDescription Describe() => new(Key, Type, isOptional, Comparisons, DataComparisons);
 
-    /// <summary>The condition <paramref name="criterion"/> sets on <paramref name="record"/>.</summary>
+    /// <summary>
+    /// The condition <paramref name="criterion"/> sets on <paramref name="record"/>; for a variable condition of criteria only
+    /// checked, whose values the replay gives (<see cref="SearchScope.Variables"/>), none: what it compares and how is checked.
+    /// </summary>
     /// <exception cref="ArgumentException">
-    /// A comparison the type does not allow, or a text option on another type: a technical error, the client
-    /// building the criterion from the schema.
+    /// A comparison the type does not allow, a text option on another type, or a variable condition that takes no value: a
+    /// technical error, the client building the criterion from the schema.
     /// </exception>
     public Expression Build(Expression record, SearchCriterion criterion, SearchScope scope)
     {
@@ -46,6 +49,12 @@ internal abstract class SearchField(string key, LambdaExpression selector, bool 
             throw new ArgumentException($"{Key} cannot be compared by {criterion.Comparison}.", nameof(criterion));
         if (criterion.MatchCaseAndAccents && Type != SearchDataType.Text)
             throw new ArgumentException($"{Key} is not a text, whose case and accents could be matched.", nameof(criterion));
+        if (scope.IsVariable(criterion))
+        {
+            return criterion.Comparison is IsSet or IsNotSet
+                ? throw new ArgumentException($"{Key} compared by {criterion.Comparison} takes no value, which could be variable.", nameof(criterion))
+                : Expression.Constant(true);
+        }
 
         var values = SearchValues.Of(criterion.Comparison, criterion.Values);
         var data = Data(record);

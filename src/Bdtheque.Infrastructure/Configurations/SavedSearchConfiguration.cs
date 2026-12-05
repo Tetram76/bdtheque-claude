@@ -20,17 +20,24 @@ internal sealed class SavedSearchConfiguration : IEntityTypeConfiguration<SavedS
         builder.Property(s => s.Name).IsRequired().HasMaxLength(200)
             .UseCollation(BdthequeDbContext.CaseAndAccentInsensitiveFrenchCollation);
         builder.HasIndex(s => s.Name).IsUnique();
+        builder.Property(s => s.Description);
+
+        // The navigation by initial filters on the entry, then orders by name (visuel/listes/liste-par-liste.md).
+        builder.Property(s => s.NavigationEntry).IsRequired().HasMaxLength(NavigationEntryColumn.MaxLength);
+        builder.HasIndex(s => new { s.NavigationEntry, s.Name });
+        builder.ToTable(t => t.HasCheckConstraint("CK_SavedSearches_NavigationEntryValid", NavigationEntryColumn.ValidValuesSql));
 
         // Kept as text, exactly as written, rather than as jsonb, which would reorder the keys and the
         // spacing: the change log tells a modification by comparing the values, and the same criteria
         // written again must compare equal. Never queried in the database.
         builder.Property(s => s.Criteria).IsRequired();
 
+        // The JSON pointers to the variable conditions, in their order.
         builder.Property(s => s.Variables)
             .IsRequired()
             .HasConversion(
                 variables => JsonSerializer.Serialize(variables.ToArray(), VariablesJson),
-                json => new SearchVariables(JsonSerializer.Deserialize<SearchVariable[]>(json, VariablesJson) ?? Array.Empty<SearchVariable>()),
+                json => new SearchVariables(JsonSerializer.Deserialize<string[]>(json, VariablesJson) ?? Array.Empty<string>()),
                 new ValueComparer<SearchVariables>(
                     (left, right) => Equals(left, right),
                     variables => variables.GetHashCode(),

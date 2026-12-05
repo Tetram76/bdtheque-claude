@@ -285,7 +285,7 @@ public sealed class AdminSearchTests : BunitContext, IDisposable
             [new(UniverseId, "Astres", Guid.CreateVersion7(), [new(Guid.CreateVersion7(), "Cosmos", null, null), new(Guid.CreateVersion7(), "Galaxies", null, "Cosmos")], 0, 0, 0, Modified, 1)],
             1, AdminSearch.HitCount, 1);
         _api.Answers["/catalog/saved-searches"] = new Page<SavedSearchListItem>(
-            [new(SavedSearchId, "Astérix à compléter", EntityKind.Album)], 1, AdminSearch.HitCount, 1);
+            [new(SavedSearchId, "Astérix à compléter", null, EntityKind.Album)], 1, AdminSearch.HitCount, 1);
     }
 
     private IRenderedComponent<AdminSearch> Open(string criteria, bool recorded = false)

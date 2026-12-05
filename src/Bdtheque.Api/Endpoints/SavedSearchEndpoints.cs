@@ -20,15 +20,17 @@ namespace Bdtheque.Api.Endpoints;
 /// </summary>
 /// <remarks>
 /// The criteria are those of the advanced search, kept in its JSON form (<see cref="SearchCriteriaJson"/>), into
-/// which the variables point. A saved search is checked against the schema of the advanced search when
-/// written, and replayed by the same search as its entity's route (<see cref="AdvancedSearchEndpoints"/>).
+/// which the pointers to the variable conditions point. A saved search is checked against the schema of the advanced
+/// search when written, and replayed by the same search as its entity's route (<see cref="AdvancedSearchEndpoints"/>).
 /// </remarks>
 internal static class SavedSearchEndpoints
 {
     public static void MapSavedSearches(this RouteGroupBuilder admin)
     {
         var searches = admin.MapGroup("/saved-searches");
+        searches.MapGet("/", ListForAdministrationAsync);
         searches.MapGet("/{id:guid}", GetAsync);
+        searches.MapGet("/{id:guid}/list-position", GetListPositionAsync);
         searches.MapPost("/", CreateAsync);
         searches.MapPut("/{id:guid}", UpdateAsync);
         // fonctionnel/regles-metier/suppression-des-entites.md: deleted with no other effect.
@@ -45,37 +47,64 @@ internal static class SavedSearchEndpoints
 
     private static Task<Page<SavedSearchListItem>> ListAsync(
         BdthequeDbContext context, CancellationToken cancellationToken, string? q = null, int page = 1, int pageSize = Paging.DefaultSize) =>
-        context.SavedSearches.AsNoTracking()
-            .WhereContains(q, s => s.Name)
-            .OrderBy(s => s.Name)
-            .ThenBy(s => s.Id)
-            .ToPageAsync(page, pageSize, s => new SavedSearchListItem(s.Id, s.Name, (EntityKind)s.Entity), cancellationToken);
+        Search(context, q, entry: null)
+            .ToPageAsync(page, pageSize, s => new SavedSearchListItem(s.Id, s.Name, s.Description, (EntityKind)s.Entity), cancellationToken);
+
+    /// <summary>
+    /// The list of the saved searches of the administration (visuel/listes/liste-par-liste.md): the search by name, the
+    /// navigation by initial, by name. Each row carries its modification and its version, which its deletion sends back.
+    /// </summary>
+    private static Task<Page<SavedSearchAdminListItem>> ListForAdministrationAsync(
+        BdthequeDbContext context, CancellationToken cancellationToken, string? q = null, string? entry = null, int page = 1,
+        int pageSize = Paging.DefaultSize) =>
+        Search(context, q, entry).ToPageAsync(
+            page, pageSize,
+            s => new SavedSearchAdminListItem(
+                s.Id, s.Name, s.Description, (EntityKind)s.Entity, s.ModifiedAt, EF.Property<uint>(s, BdthequeDbContext.VersionProperty)),
+            cancellationToken);
+
+    /// <summary>Where a saved search stands in the list of the administration without search: where its saving leads.</summary>
+    /// <param name="underEntry">Whether the list is browsed by initial: under the entry of the search, rather than whole.</param>
+    private static Task<ListPosition> GetListPositionAsync(
+        Guid id, BdthequeDbContext context, CancellationToken cancellationToken, bool underEntry = false, int pageSize = Paging.DefaultSize) =>
+        ListPositions.LocateAsync<SavedSearch>(
+            context, id, underEntry, pageSize,
+            context.SavedSearches.Where(s => s.Id == id).Select(s => s.NavigationEntry),
+            entry => Search(context, text: null, entry).Select(s => s.Id),
+            cancellationToken);
+
+    /// <summary>The saved searches found by their name, under the entry of the navigation, by name.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">An entry that is not one of the navigation: a technical error.</exception>
+    private static IOrderedQueryable<SavedSearch> Search(BdthequeDbContext context, string? text, string? entry)
+    {
+        CatalogFilters.EnsureNavigationEntry(entry);
+        var searches = context.SavedSearches.AsNoTracking().IgnoreAutoIncludes().WhereContains(text, s => s.Name);
+        if (entry is not null)
+            searches = searches.Where(s => s.NavigationEntry == entry);
+        return searches.OrderByEntry(s => s.NavigationEntry).ThenBy(s => s.Name).ThenBy(s => s.Id);
+    }
 
     private static async Task<SavedSearchDetail> GetDetailAsync(Guid id, BdthequeDbContext context, CancellationToken cancellationToken)
     {
         var search = await FindAsync(context, id, cancellationToken);
         return new SavedSearchDetail(
-            search.Id, search.Name, EnumMapping.Map<EntityKind>(search.Entity)!.Value, SearchCriteriaJson.Deserialize(search.Criteria),
-            VariablesOf(search.Criteria, search.Variables));
+            search.Id, search.Name, search.Description, EnumMapping.Map<EntityKind>(search.Entity)!.Value,
+            SearchCriteriaJson.Deserialize(search.Criteria), [.. search.Variables]);
     }
 
     /// <summary>
-    /// Runs the search, each variable given a value replaced by it and the others keeping their default
-    /// value; the results are those of the advanced search of its entity.
+    /// Runs the search, each variable condition given its values; the results are those of the advanced search of its
+    /// entity, a variable condition left without values reported as a value missing.
     /// </summary>
     private static async Task<Ok<object>> ReplayAsync(
         Guid id, ReplaySavedSearchRequest request, BdthequeDbContext context, CancellationToken cancellationToken, int page = 1,
         int pageSize = Paging.DefaultSize, [FromQuery(Name = AdvancedSearchQuery.TimeZoneParameter)] string? timeZone = null)
     {
         var search = await FindAsync(context, id, cancellationToken);
-        var criteria = SearchCriteriaJson.Deserialize(search.CriteriaWith(request.Values ?? new Dictionary<string, string>()));
+        var criteria = SearchCriteriaJson.Deserialize(search.CriteriaWith(request.Values ?? new Dictionary<string, IReadOnlyList<string>>()));
         return TypedResults.Ok(await AdvancedSearchEndpoints.SearchAsync(
             EnumMapping.Map<EntityKind>(search.Entity)!.Value, criteria, context, page, pageSize, SearchTimeZones.Resolve(timeZone), cancellationToken));
     }
-
-    /// <summary>The variables of a saved search, each with its default value: the constant of <paramref name="criteria"/> it replaces.</summary>
-    private static List<SavedSearchVariable> VariablesOf(string criteria, IEnumerable<SearchVariable> variables) =>
-        [.. variables.Select(v => new SavedSearchVariable(v.Name, v.Location, SavedSearch.DefaultValueOf(criteria, v)))];
 
     private static async Task<SavedSearchForm> GetAsync(Guid id, BdthequeDbContext context, CancellationToken cancellationToken) =>
         ToForm(context, await context.SavedSearches.SingleOrDefaultAsync(s => s.Id == id, cancellationToken)
@@ -85,7 +114,7 @@ internal static class SavedSearchEndpoints
         SavedSearchContent content, BdthequeDbContext context, ContentFields fields, CancellationToken cancellationToken)
     {
         var (entity, criteria, variables, designated) = Checked(content, context);
-        var search = fields.Create("", () => new SavedSearch(content.Name, entity, criteria, variables, designated));
+        var search = fields.Create("", () => new SavedSearch(content.Name, content.Description, entity, criteria, variables, designated));
         context.SavedSearches.Add(search);
         await context.SaveChangesAsync(cancellationToken);
         return TypedResults.Created($"/admin/saved-searches/{search.Id}", ToForm(context, search));
@@ -100,6 +129,7 @@ internal static class SavedSearchEndpoints
         fields.Place(search, "/content");
         var (entity, criteria, variables, designated) = Checked(request.Content, context);
         search.SetName(request.Content.Name);
+        search.SetDescription(request.Content.Description);
         search.SetSearch(entity, criteria, variables, designated);
         await context.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
@@ -107,22 +137,25 @@ internal static class SavedSearchEndpoints
     }
 
     /// <summary>
-    /// The search as the domain keeps it, once its criteria are known to be a search of its entity: translated
-    /// as they would be replayed, so that a criterion left without its value is the same business error
-    /// (<c>AdvancedSearch.ValueMissing</c>), and criteria the schema does not describe the same technical error.
-    /// The records the criteria designate, which only the schema tells, come with them.
+    /// The search as the domain keeps it, once its criteria are known to be a search of its entity: the variable conditions
+    /// left without values, which the replay gives; the criteria translated as they would be replayed, so that a constant
+    /// condition left without its value is the same business error (<c>AdvancedSearch.ValueMissing</c>), and criteria the
+    /// schema does not describe the same technical error. The records the constant conditions designate, which only the
+    /// schema tells, come with them.
     /// </summary>
-    private static (DomainEnums.EntityKind Entity, string Criteria, IEnumerable<SearchVariable> Variables, IEnumerable<DesignatedRecord> Designated)
+    private static (DomainEnums.EntityKind Entity, string Criteria, IReadOnlyList<string> Variables, IEnumerable<DesignatedRecord> Designated)
         Checked(SavedSearchContent content, BdthequeDbContext context)
     {
-        var criteria = content.Criteria ?? throw new ArgumentException("A saved search has criteria.", nameof(content));
+        var sent = content.Criteria ?? throw new ArgumentException("A saved search has criteria.", nameof(content));
+        var pointers = content.Variables ?? [];
+        var (criteria, variables) = VariableConditions.WithoutValues(sent, pointers);
         var entity = AdvancedSearchSchema.Of(content.Entity);
         // Only built, never run: the depth of the hierarchy of the universes does not change what is checked.
-        SearchTranslator.Check(entity, criteria, new SearchScope(context, 0, TimeZoneInfo.Utc));
+        SearchTranslator.Check(entity, criteria, new SearchScope(context, 0, TimeZoneInfo.Utc, variables));
         return (
             EnumMapping.Map<DomainEnums.EntityKind>(content.Entity)!.Value,
             SearchCriteriaJson.Serialize(criteria),
-            (content.Variables ?? []).Select(v => new SearchVariable(v.Name, v.Location)),
+            VariableConditions.PointersOf(criteria, variables),
             SearchDesignations.Of(entity, criteria).Select(r => new DesignatedRecord(EnumMapping.Map<DomainEnums.EntityKind>(r.Kind)!.Value, r.Id)));
     }
 
@@ -134,7 +167,7 @@ internal static class SavedSearchEndpoints
         new(
             search.Id,
             new SavedSearchContent(
-                search.Name, EnumMapping.Map<EntityKind>(search.Entity)!.Value, SearchCriteriaJson.Deserialize(search.Criteria),
-                [.. search.Variables.Select(v => new SearchVariableContent(v.Name, v.Location))]),
+                search.Name, search.Description, EnumMapping.Map<EntityKind>(search.Entity)!.Value,
+                SearchCriteriaJson.Deserialize(search.Criteria), [.. search.Variables]),
             context.VersionOf(search));
 }

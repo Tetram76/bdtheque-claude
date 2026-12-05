@@ -165,7 +165,7 @@ public sealed class AdminPublisherFormTests(ApplicationHost application) : Brows
         await page.GetByRole(AriaRole.Button, new() { Name = "Retirer « Escales" }).ClickAsync();
         await Assertions.Expect(page.GetByText("Retirée à l'enregistrement")).ToBeVisibleAsync();
         await PostAsync<SavedSearchForm>("/admin/saved-searches", new SavedSearchContent(
-            $"Éditions Escales {_marker}", EntityKind.Edition,
+            $"Éditions Escales {_marker}", null, EntityKind.Edition,
             new SearchLink("publisherCollection", new SearchCriterion(
                 "record", SearchComparison.Is, [publisher.Collections.Single(c => c.Name == "Escales").Id.ToString()])), []));
         await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();

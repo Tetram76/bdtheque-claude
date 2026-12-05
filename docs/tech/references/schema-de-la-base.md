@@ -764,6 +764,8 @@ erDiagram
 | --- | --- | --- | --- | --- |
 | `Id` | `uuid` | non |  |  |
 | `Name` | `character varying(200)` | non |  | `fr_case_accent_insensitive` |
+| `NavigationEntry` | `character varying(1)` | non |  | `fr-FR-x-icu` |
+| `Description` | `text` | oui |  | `fr-FR-x-icu` |
 | `Entity` | `integer` | non |  |  |
 | `Criteria` | `text` | non |  | `fr-FR-x-icu` |
 | `Variables` | `text` | non |  | `default` |
@@ -774,10 +776,12 @@ erDiagram
 | --- | --- |
 | `PK_SavedSearches` | `PRIMARY KEY ("Id")` |
 | `CK_SavedSearches_NameNotBlank` | `CHECK ((COALESCE(length(TRIM(BOTH FROM "Name")), 0) > 0))` |
+| `CK_SavedSearches_NavigationEntryValid` | `CHECK ((("NavigationEntry")::text = ANY ((ARRAY['A'::character varying, 'B'::character varying, 'C'::character varying, 'D'::character varying, 'E'::character varying, 'F'::character varying, 'G'::character varying, 'H'::character varying, 'I'::character varying, 'J'::character varying, 'K'::character varying, 'L'::character varying, 'M'::character varying, 'N'::character varying, 'O'::character varying, 'P'::character varying, 'Q'::character varying, 'R'::character varying, 'S'::character varying, 'T'::character varying, 'U'::character varying, 'V'::character varying, 'W'::character varying, 'X'::character varying, 'Y'::character varying, 'Z'::character varying, '#'::character varying, '@'::character varying])::text[])))` |
 
 | Index | Unique | Définition |
 | --- | --- | --- |
 | `IX_SavedSearches_Name` | oui | `btree ("Name")` |
+| `IX_SavedSearches_NavigationEntry_Name` | non | `btree ("NavigationEntry", "Name")` |
 
 ### `Series`
 

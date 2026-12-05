@@ -88,6 +88,16 @@ public sealed class ListPositionTests(ApiWebApplicationFactory factory) : IClass
     }
 
     [Fact]
+    public async Task SavedSearch_IsOnThePageOfItsList()
+    {
+        var search = await PostAsync<SavedSearchForm>("/admin/saved-searches", new SavedSearchContent(
+            $"Éditions {_marker}", null, EntityKind.Edition, new Contracts.Search.SearchCriterion("isbn", Contracts.Search.SearchComparison.IsSet), []));
+
+        await AssertPlacedAsync("saved-searches", search.Id, "E", async query =>
+            (await GetAsync<Page<SavedSearchAdminListItem>>($"/admin/saved-searches?{query}")).Items.Select(row => row.Id));
+    }
+
+    [Fact]
     public async Task Universe_IsOnThePageOfItsList_InTheOrderOfTheHierarchy_WithoutEntry()
     {
         var parent = await PostAsync<UniverseForm>("/admin/universes", new CreateUniverseRequest($"Zénith {_marker}", null, null));

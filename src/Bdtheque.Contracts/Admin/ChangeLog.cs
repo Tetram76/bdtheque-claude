@@ -100,8 +100,8 @@ public sealed record VisualValue(Guid Id, VisualType Type, int DisplayOrder) : C
 /// <summary>The criteria of a saved search.</summary>
 public sealed record SearchCriteriaValue(SearchCondition Criteria) : ChangeLogValue;
 
-/// <summary>The variables of a saved search, each with its default value.</summary>
-public sealed record SearchVariablesValue(IReadOnlyList<SavedSearchVariable> Variables) : ChangeLogValue;
+/// <summary>The variable conditions of a saved search, each by its JSON pointer (RFC 6901) into the criteria.</summary>
+public sealed record SearchVariablesValue(IReadOnlyList<string> Variables) : ChangeLogValue;
 
 /// <summary>What the label of a record was built from at the time of the write.</summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]

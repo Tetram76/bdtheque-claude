@@ -9002,6 +9002,174 @@
         }
       }
     },
+    "/admin/saved-searches": {
+      "get": {
+        "tags": [
+          "SavedSearchEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entry",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfSavedSearchAdminListItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "SavedSearchEndpoints"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedSearchContent"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedSearchForm"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/saved-searches/{id}": {
       "get": {
         "tags": [
@@ -9232,21 +9400,43 @@
         }
       }
     },
-    "/admin/saved-searches": {
-      "post": {
+    "/admin/saved-searches/{id}/list-position": {
+      "get": {
         "tags": [
           "SavedSearchEndpoints"
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SavedSearchContent"
-              }
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           },
-          "required": true
-        },
+          {
+            "name": "underEntry",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
         "responses": {
           "422": {
             "description": "Unprocessable Entity",
@@ -9288,12 +9478,12 @@
               }
             }
           },
-          "201": {
-            "description": "Created",
+          "200": {
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SavedSearchForm"
+                  "$ref": "#/components/schemas/ListPosition"
                 }
               }
             }
@@ -14994,11 +15184,11 @@
           "variables": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SavedSearchVariable"
+              "type": "string"
             }
           }
         },
-        "description": "The variables of a saved search, each with its default value."
+        "description": "The variable conditions of a saved search, each by its JSON pointer (RFC 6901) into the criteria."
       },
       "ChangeLogValueTextValue": {
         "required": [
@@ -18931,6 +19121,51 @@
         },
         "description": "One page of a list of the consultation, paginated by offset\n(choix-implementation/api/organisation-de-l-api.md)."
       },
+      "PageOfSavedSearchAdminListItem": {
+        "required": [
+          "items",
+          "number",
+          "size",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SavedSearchAdminListItem"
+            }
+          },
+          "number": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Number of the page, from 1.",
+            "format": "int32"
+          },
+          "size": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Number of items of the whole list.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list of the consultation, paginated by offset\n(choix-implementation/api/organisation-de-l-api.md)."
+      },
       "PageOfSavedSearchListItem": {
         "required": [
           "items",
@@ -20495,16 +20730,65 @@
               "object"
             ],
             "additionalProperties": {
-              "type": "string"
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             },
-            "description": "The value of each variable given one, by its name (ignoring case and accents, as variables are told\napart), written as the values of the criteria; the others keep their default value."
+            "description": "The values of each variable condition, by its JSON pointer, written as the values of the criteria: every one of\nthem receives some, a condition left without values being reported as a value missing\n(`AdvancedSearch.ValueMissing`), as by the advanced search."
           }
         },
         "description": "The replay of a saved search, whose results are paginated by the query of the request."
       },
+      "SavedSearchAdminListItem": {
+        "required": [
+          "id",
+          "name",
+          "description",
+          "entity",
+          "modifiedAt",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What the search retains, under its name; `null` without any."
+          },
+          "entity": {
+            "description": "The entity the search returns, its column « Recherche des ».",
+            "$ref": "#/components/schemas/EntityKind"
+          },
+          "modifiedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Version of the search, sent back with its deletion.",
+            "format": "uint32"
+          }
+        },
+        "description": "A saved search as a row of the list of the administration presents it (visuel/listes/liste-par-liste.md)."
+      },
       "SavedSearchContent": {
         "required": [
           "name",
+          "description",
           "entity",
           "criteria",
           "variables"
@@ -20515,28 +20799,36 @@
             "type": "string",
             "description": "Under which the search is offered in the consultation, unique ignoring case and accents."
           },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What the search retains, as the administrator describes it; `null` without any."
+          },
           "entity": {
             "description": "The entity the search returns, whose schema the criteria follow.",
             "$ref": "#/components/schemas/EntityKind"
           },
           "criteria": {
-            "description": "What the records must satisfy, as for an advanced search; its constants are the default values of the\nvariables that replace them.",
+            "description": "What the records must satisfy, as for an advanced search; the variable conditions are saved without their\nvalues, which the replay gives, those sent being removed.",
             "$ref": "#/components/schemas/SearchCondition"
           },
           "variables": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SearchVariableContent"
+              "type": "string"
             },
-            "description": "The constants of the criteria replaced by a variable, whose value is asked at replay."
+            "description": "The variable conditions, each by its JSON pointer (RFC 6901) into the criteria, as they are written in JSON:\na criterion that takes a value (e.g. `/conditions/1`), or the number of records of a link\n(e.g. `/conditions/0/quantifier`). A condition without value, or comparing two data, is never variable."
           }
         },
-        "description": "Everything the administrator edits on a saved search, sent to create it, and sent whole to modify it:\nrenaming it, changing its criteria, or the default values of its variables."
+        "description": "Everything the administrator edits on a saved search, sent to create it, and sent whole to modify it:\nrenaming it, describing it, changing its criteria or its variable conditions."
       },
       "SavedSearchDetail": {
         "required": [
           "id",
           "name",
+          "description",
           "entity",
           "criteria",
           "variables"
@@ -20550,18 +20842,25 @@
           "name": {
             "type": "string"
           },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "entity": {
             "$ref": "#/components/schemas/EntityKind"
           },
           "criteria": {
-            "description": "The criteria, each variable at its default value.",
+            "description": "The criteria, each variable condition without values.",
             "$ref": "#/components/schemas/SearchCondition"
           },
           "variables": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SavedSearchVariable"
-            }
+              "type": "string"
+            },
+            "description": "The variable conditions, whose values the replay asks, each by its JSON pointer (RFC 6901) into the criteria: a\ncriterion, or the quantifier of a link that counts its records."
           }
         },
         "description": "A saved search, with what its replay asks and what preloads the form of a new search: its criteria,\nwith no link kept to the saved search."
@@ -20597,6 +20896,7 @@
         "required": [
           "id",
           "name",
+          "description",
           "entity"
         ],
         "type": "object",
@@ -20608,34 +20908,19 @@
           "name": {
             "type": "string"
           },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What the search retains, as the administrator describes it; `null` without any."
+          },
           "entity": {
             "description": "The entity the search returns.",
             "$ref": "#/components/schemas/EntityKind"
           }
         },
         "description": "A saved search, as the consultation offers it to be replayed (fonctionnel/recherche-avancee/recherches-enregistrees.md)."
-      },
-      "SavedSearchVariable": {
-        "required": [
-          "name",
-          "location",
-          "defaultValue"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "location": {
-            "type": "string",
-            "description": "JSON pointer (RFC 6901) to the constant of the criteria it replaces."
-          },
-          "defaultValue": {
-            "type": "string",
-            "description": "The constant it replaces, written as the values of the criteria."
-          }
-        },
-        "description": "A variable of a saved search, whose value is asked at replay."
       },
       "SearchComparison": {
         "enum": [
@@ -21058,24 +21343,6 @@
           }
         },
         "description": "What the advanced search can query, for the clients to build its form in the terms of the business\n(fonctionnel/recherche-avancee/recherche-avancee.md): its keys are localized by the client, never shown as they are."
-      },
-      "SearchVariableContent": {
-        "required": [
-          "name",
-          "location"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "What the value asked at replay is named after, unique in the search ignoring case and accents."
-          },
-          "location": {
-            "type": "string",
-            "description": "JSON pointer (RFC 6901) to the constant in the criteria, as they are written in JSON: one of the\n`values` of a criterion or of a quantifier, e.g. `/conditions/1/values/0`."
-          }
-        },
-        "description": "A constant of the criteria replaced by a variable."
       },
       "SeriesAdminList": {
         "required": [

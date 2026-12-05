@@ -23,17 +23,16 @@ public sealed class SavedSearchEndpointsTests(ApiWebApplicationFactory factory) 
     private readonly HttpClient _client = factory.CreateApiClient();
     private readonly string _marker = Guid.NewGuid().ToString("N")[..8];
 
-    // The albums whose title contains the marker of the test, and a given text: the variable "Titre"
-    // replaces that text.
-    private SearchGroup AlbumsTitled(string text) =>
-        new(SearchOperator.And, [new SearchCriterion("title", Contains, [_marker]), new SearchCriterion("title", Contains, [text])]);
+    // The albums whose title contains the marker of the test, and a given text, the condition the variable designates.
+    private SearchGroup AlbumsTitled(string? text) =>
+        new(SearchOperator.And, [new SearchCriterion("title", Contains, [_marker]), new SearchCriterion("title", Contains, text is null ? null : [text])]);
 
-    private const string TitleLocation = "/conditions/1/values/0";
+    private const string TitleLocation = "/conditions/1";
 
     [Fact]
-    public async Task Create_ReturnsTheSearchAsStoredWithItsVersion()
+    public async Task Create_ReturnsTheSearchAsStored_TheVariableConditionsWithoutValues()
     {
-        var content = new SavedSearchContent($"  {Name()}  ", EntityKind.Album, AlbumsTitled("Tintin"), [new SearchVariableContent(" Titre ", TitleLocation)]);
+        var content = new SavedSearchContent($"  {Name()}  ", "  Les albums de Tintin  ", EntityKind.Album, AlbumsTitled("Tintin"), [TitleLocation]);
 
         var response = await _client.PostAsJsonAsync("/admin/saved-searches", content);
 
@@ -41,7 +40,7 @@ public sealed class SavedSearchEndpointsTests(ApiWebApplicationFactory factory) 
         var created = (await response.Content.ReadFromJsonAsync<SavedSearchForm>())!;
         Assert.Equal($"/admin/saved-searches/{created.Id}", response.Headers.Location?.OriginalString);
         AssertSameJson(
-            content with { Name = content.Name.Trim(), Variables = [new SearchVariableContent("Titre", TitleLocation)] },
+            content with { Name = content.Name.Trim(), Description = "Les albums de Tintin", Criteria = AlbumsTitled(null) },
             created.Content);
         AssertSameJson(created, await _client.GetFromJsonAsync<SavedSearchForm>($"/admin/saved-searches/{created.Id}"));
     }
@@ -49,7 +48,7 @@ public sealed class SavedSearchEndpointsTests(ApiWebApplicationFactory factory) 
     [Fact]
     public async Task Create_WithBlankName_IsABusinessError()
     {
-        var response = await _client.PostAsJsonAsync("/admin/saved-searches", new SavedSearchContent(" ", EntityKind.Album, AlbumsTitled("Tintin"), []));
+        var response = await _client.PostAsJsonAsync("/admin/saved-searches", Content(" ", AlbumsTitled("Tintin")));
 
         await ProblemAssert.IsBusinessProblemAsync(response, DomainRules.SavedSearchNameRequired, ["/name"]);
     }
@@ -57,8 +56,7 @@ public sealed class SavedSearchEndpointsTests(ApiWebApplicationFactory factory) 
     [Fact]
     public async Task Create_WithANameLongerThanTheColumn_IsABusinessError()
     {
-        var response = await _client.PostAsJsonAsync(
-            "/admin/saved-searches", new SavedSearchContent(new string('R', 201), EntityKind.Album, AlbumsTitled("Tintin"), []));
+        var response = await _client.PostAsJsonAsync("/admin/saved-searches", Content(new string('R', 201), AlbumsTitled("Tintin")));
 
         await ProblemAssert.IsBusinessProblemAsync(response, DomainRules.TextTooLong, ["/name"]);
     }
@@ -68,55 +66,92 @@ public sealed class SavedSearchEndpointsTests(ApiWebApplicationFactory factory) 
     {
         await CreateAsync($"Éditions {_marker}", AlbumsTitled("Tintin"));
 
-        var response = await _client.PostAsJsonAsync(
-            "/admin/saved-searches", new SavedSearchContent($"EDITIONS {_marker}", EntityKind.Album, AlbumsTitled("Tintin"), []));
+        var response = await _client.PostAsJsonAsync("/admin/saved-searches", Content($"EDITIONS {_marker}", AlbumsTitled("Tintin")));
 
         await ProblemAssert.IsBusinessProblemAsync(response, DomainRules.SavedSearchNameAlreadyUsed, ["/name"]);
     }
 
     [Fact]
-    public async Task Create_WithTwoVariablesNamedAlike_IsABusinessError()
+    public async Task Create_WithAConstantValueLeftEmpty_IsABusinessError()
     {
-        var response = await _client.PostAsJsonAsync("/admin/saved-searches", new SavedSearchContent(
-            Name(), EntityKind.Album, AlbumsTitled("Tintin"),
-            [new SearchVariableContent("Marqueur", "/conditions/0/values/0"), new SearchVariableContent("marqueur", TitleLocation)]));
+        var response = await _client.PostAsJsonAsync("/admin/saved-searches", Content(Name(), AlbumsTitled("")));
 
-        await ProblemAssert.IsBusinessProblemAsync(response, DomainRules.SavedSearchVariableNameAlreadyUsed);
+        await ProblemAssert.IsBusinessProblemAsync(response, DomainRules.AdvancedSearchValueMissing);
     }
 
     [Fact]
-    public async Task Create_WithAValueLeftEmpty_IsABusinessError()
+    public async Task Create_WithAVariableConditionWithoutValue_IsAccepted()
     {
-        var response = await _client.PostAsJsonAsync(
-            "/admin/saved-searches", new SavedSearchContent(Name(), EntityKind.Album, AlbumsTitled(""), []));
+        // Its value is asked at each replay.
+        var created = await CreateAsync(Name(), AlbumsTitled(""), [TitleLocation]);
 
-        await ProblemAssert.IsBusinessProblemAsync(response, DomainRules.AdvancedSearchValueMissing);
+        AssertSameJson(AlbumsTitled(null), created.Content.Criteria);
+        Assert.Equal([TitleLocation], created.Content.Variables);
+    }
+
+    [Fact]
+    public async Task Create_WithAVariableNumberOfLinkedRecords_KeepsItWithoutValues()
+    {
+        var criteria = new SearchGroup(SearchOperator.And,
+        [
+            new SearchCriterion("title", Contains, [_marker]),
+            new SearchLink("editions", Quantifier: new SearchQuantifier(SearchQuantifierKind.Count, Between, ["2", "3"])),
+        ]);
+
+        var created = await CreateAsync(Name(), criteria, ["/conditions/1/quantifier"]);
+
+        AssertSameJson(
+            criteria with { Conditions = [criteria.Conditions[0], new SearchLink("editions", Quantifier: new SearchQuantifier(SearchQuantifierKind.Count, Between))] },
+            created.Content.Criteria);
     }
 
     [Fact]
     public async Task Create_WithCriteriaTheSchemaDoesNotDescribe_IsATechnicalError()
     {
         // Valid for the albums, but the series have no volume number.
-        var response = await _client.PostAsJsonAsync("/admin/saved-searches", new SavedSearchContent(
-            Name(), EntityKind.Series, new SearchCriterion("volumeNumber", EqualTo, ["1"]), []));
+        var response = await _client.PostAsJsonAsync(
+            "/admin/saved-searches", Content(Name(), new SearchCriterion("volumeNumber", EqualTo, ["1"]), entity: EntityKind.Series));
+
+        await ProblemAssert.IsProblemAsync(response, HttpStatusCode.InternalServerError, ProblemTypes.Technical);
+    }
+
+    [Theory]
+    // Nothing there, a group, a data, a condition without value, a link counting no number, a comparison of two data.
+    [InlineData("/conditions/9")]
+    [InlineData("")]
+    [InlineData("/conditions/1/field")]
+    [InlineData("/conditions/2")]
+    [InlineData("/conditions/3/quantifier")]
+    [InlineData("/conditions/4")]
+    public async Task Create_WithAVariableOnAConditionTakingNoValue_IsATechnicalError(string location)
+    {
+        var criteria = new SearchGroup(SearchOperator.And,
+        [
+            new SearchCriterion("title", Contains, [_marker]),
+            new SearchCriterion("title", Contains, ["Tintin"]),
+            new SearchCriterion("summary", IsSet),
+            new SearchLink("editions", Quantifier: new SearchQuantifier(SearchQuantifierKind.Any)),
+            new SearchDataComparison("title", EqualTo, new SearchOperand("sortKey")),
+        ]);
+
+        var response = await _client.PostAsJsonAsync("/admin/saved-searches", Content(Name(), criteria, [location]));
 
         await ProblemAssert.IsProblemAsync(response, HttpStatusCode.InternalServerError, ProblemTypes.Technical);
     }
 
     [Fact]
-    public async Task Create_WithAVariableNotOnAConstant_IsATechnicalError()
+    public async Task Create_WithTwoVariablesOnTheSameCondition_IsATechnicalError()
     {
-        var response = await _client.PostAsJsonAsync("/admin/saved-searches", new SavedSearchContent(
-            Name(), EntityKind.Album, AlbumsTitled("Tintin"), [new SearchVariableContent("Champ", "/conditions/1/field")]));
+        var response = await _client.PostAsJsonAsync("/admin/saved-searches", Content(Name(), AlbumsTitled("Tintin"), [TitleLocation, TitleLocation]));
 
         await ProblemAssert.IsProblemAsync(response, HttpStatusCode.InternalServerError, ProblemTypes.Technical);
     }
 
     [Fact]
-    public async Task Update_AtTheCurrentVersion_RenamesAndReplacesItsSearch()
+    public async Task Update_AtTheCurrentVersion_RenamesDescribesAndReplacesItsSearch()
     {
-        var search = await CreateAsync(Name(), AlbumsTitled("Tintin"), [new SearchVariableContent("Titre", TitleLocation)]);
-        var content = new SavedSearchContent(Name(), EntityKind.Series, new SearchCriterion("title", StartsWith, ["A"]), []);
+        var search = await CreateAsync(Name(), AlbumsTitled("Tintin"), [TitleLocation]);
+        var content = new SavedSearchContent(Name(), "Les séries en A", EntityKind.Series, new SearchCriterion("title", StartsWith, ["A"]), []);
 
         var response = await _client.PutAsJsonAsync($"/admin/saved-searches/{search.Id}", new UpdateSavedSearchRequest(content, search.Version));
 
@@ -207,41 +242,61 @@ public sealed class SavedSearchEndpointsTests(ApiWebApplicationFactory factory) 
     [Fact]
     public async Task List_PresentsTheSearchesByName()
     {
-        var b = await CreateAsync($"B {_marker}", AlbumsTitled("Tintin"));
+        var b = await CreateAsync($"B {_marker}", AlbumsTitled("Tintin"), description: "Les albums de Tintin");
         var a = await CreateAsync($"a {_marker}", new SearchCriterion("title", StartsWith, ["A"]), entity: EntityKind.Series);
 
         var page = (await _client.GetFromJsonAsync<Page<SavedSearchListItem>>($"/catalog/saved-searches?q={_marker}"))!;
 
         Assert.Equal(
-            [new SavedSearchListItem(a.Id, a.Content.Name, EntityKind.Series), new SavedSearchListItem(b.Id, b.Content.Name, EntityKind.Album)],
+            [
+                new SavedSearchListItem(a.Id, a.Content.Name, null, EntityKind.Series),
+                new SavedSearchListItem(b.Id, b.Content.Name, "Les albums de Tintin", EntityKind.Album),
+            ],
             page.Items);
     }
 
     [Fact]
-    public async Task Detail_GivesTheCriteriaAndTheVariablesWithTheirDefaultValues()
+    public async Task ListOfTheAdministration_FindsByName_UnderTheEntryOfTheNavigation_ByName()
     {
-        // Its criteria preload the form of a new search, with no link kept to the saved one.
-        var search = await CreateAsync(Name(), AlbumsTitled("Tintin"), [new SearchVariableContent("Titre", TitleLocation)]);
+        var b = await CreateAsync($"Bulles {_marker}", AlbumsTitled("Tintin"), description: "Les albums de Tintin");
+        var a = await CreateAsync($"bandes {_marker}", new SearchCriterion("title", StartsWith, ["A"]), entity: EntityKind.Series);
+        await CreateAsync($"Cases {_marker}", AlbumsTitled("Astérix"));
 
-        var detail = (await _client.GetFromJsonAsync<SavedSearchDetail>($"/catalog/saved-searches/{search.Id}"))!;
+        var page = (await _client.GetFromJsonAsync<Page<SavedSearchAdminListItem>>($"/admin/saved-searches?q={_marker}&entry=B"))!;
 
-        Assert.Equal((search.Id, search.Content.Name, EntityKind.Album), (detail.Id, detail.Name, detail.Entity));
-        AssertSameJson(search.Content.Criteria, detail.Criteria);
-        Assert.Equal([new SavedSearchVariable("Titre", TitleLocation, "Tintin")], detail.Variables);
+        Assert.Equal(
+            [
+                (a.Id, a.Content.Name, (string?)null, EntityKind.Series, a.Version),
+                (b.Id, b.Content.Name, "Les albums de Tintin", EntityKind.Album, b.Version),
+            ],
+            page.Items.Select(s => (s.Id, s.Name, s.Description, s.Entity, s.Version)));
     }
 
     [Fact]
-    public async Task Replay_UsesTheValuesGiven_OrTheDefaultValues()
+    public async Task Detail_GivesTheCriteriaAndTheVariableConditions()
+    {
+        // Its criteria preload the form of a new search, with no link kept to the saved one.
+        var search = await CreateAsync(Name(), AlbumsTitled("Tintin"), [TitleLocation], description: "Un titre");
+
+        var detail = (await _client.GetFromJsonAsync<SavedSearchDetail>($"/catalog/saved-searches/{search.Id}"))!;
+
+        Assert.Equal((search.Id, search.Content.Name, "Un titre", EntityKind.Album), (detail.Id, detail.Name, detail.Description, detail.Entity));
+        AssertSameJson(AlbumsTitled(null), detail.Criteria);
+        Assert.Equal([TitleLocation], detail.Variables);
+    }
+
+    [Fact]
+    public async Task Replay_GivesEachVariableConditionItsValues()
     {
         var tintin = await CreateAlbumAsync($"Tintin {_marker}");
         var asterix = await CreateAlbumAsync($"Astérix {_marker}");
-        var search = await CreateAsync(Name(), AlbumsTitled("Tintin"), [new SearchVariableContent("Titre", TitleLocation)]);
+        var search = await CreateAsync(Name(), AlbumsTitled("Tintin"), [TitleLocation]);
 
-        var byDefault = await ReplayAsync<AlbumCatalogListItem>(search.Id, null);
-        var given = await ReplayAsync<AlbumCatalogListItem>(search.Id, new Dictionary<string, string> { ["Titre"] = "asterix" });
+        var first = await ReplayAsync<AlbumCatalogListItem>(search.Id, Values(TitleLocation, "tintin"));
+        var second = await ReplayAsync<AlbumCatalogListItem>(search.Id, Values(TitleLocation, "asterix"));
 
-        Assert.Equal([tintin.Id], byDefault.Select(a => a.Album.Id));
-        Assert.Equal([asterix.Id], given.Select(a => a.Album.Id));
+        Assert.Equal([tintin.Id], first.Select(a => a.Album.Id));
+        Assert.Equal([asterix.Id], second.Select(a => a.Album.Id));
     }
 
     [Fact]
@@ -251,14 +306,14 @@ public sealed class SavedSearchEndpointsTests(ApiWebApplicationFactory factory) 
         await CreateAlbumAsync($"Le Lotus {_marker}");
         var criteria = new SearchGroup(SearchOperator.And,
         [
-            new SearchCriterion("title", Contains, [_marker]),
+            new SearchCriterion("title", Contains, ["?"]),
             // The sort key moves the article of a title to its end
             // (fonctionnel/presentation/tri-et-navigation-par-initiale.md#titres-séries-et-albums).
             new SearchDataComparison("title", EqualTo, new SearchOperand("sortKey")),
         ]);
-        var search = await CreateAsync(Name(), criteria, [new SearchVariableContent("Repère", "/conditions/0/values/0")]);
+        var search = await CreateAsync(Name(), criteria, ["/conditions/0"]);
 
-        Assert.Equal([withoutArticle.Id], (await ReplayAsync<AlbumCatalogListItem>(search.Id, null)).Select(a => a.Album.Id));
+        Assert.Equal([withoutArticle.Id], (await ReplayAsync<AlbumCatalogListItem>(search.Id, Values("/conditions/0", _marker))).Select(a => a.Album.Id));
     }
 
     [Fact]
@@ -274,7 +329,7 @@ public sealed class SavedSearchEndpointsTests(ApiWebApplicationFactory factory) 
         Assert.Equal([(series.Id, $"Série {_marker}")], results.Select(s => (s.Id, s.Title)));
     }
 
-[Fact]
+    [Fact]
     public async Task Replay_ComparesADateAndTimeByItsDayInTheTimeZoneOfTheBrowser()
     {
         // The criteria hold no time zone: the same search is replayed by visitors of any of them.
@@ -295,33 +350,35 @@ public sealed class SavedSearchEndpointsTests(ApiWebApplicationFactory factory) 
         Assert.Empty(await ReplayAsync<AlbumCatalogListItem>(search.Id, null));
     }
 
-    [Fact]
-    public async Task Replay_WithAValueLeftEmpty_IsABusinessError()
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public async Task Replay_WithAVariableConditionLeftWithoutValue_IsABusinessError(string? value)
     {
-        var search = await CreateAsync(Name(), AlbumsTitled("Tintin"), [new SearchVariableContent("Titre", TitleLocation)]);
+        var search = await CreateAsync(Name(), AlbumsTitled("Tintin"), [TitleLocation]);
 
         var response = await _client.PostAsJsonAsync(
-            $"/catalog/saved-searches/{search.Id}/results", new ReplaySavedSearchRequest(new Dictionary<string, string> { ["Titre"] = "" }));
+            $"/catalog/saved-searches/{search.Id}/results", new ReplaySavedSearchRequest(value is null ? null : Values(TitleLocation, value)));
 
         await ProblemAssert.IsBusinessProblemAsync(response, DomainRules.AdvancedSearchValueMissing);
     }
 
     [Fact]
-    public async Task Replay_WithAVariableTheSearchDoesNotHave_IsATechnicalError()
+    public async Task Replay_WithValuesForAConditionThatIsNotVariable_IsATechnicalError()
     {
-        var search = await CreateAsync(Name(), AlbumsTitled("Tintin"), [new SearchVariableContent("Titre", TitleLocation)]);
+        var search = await CreateAsync(Name(), AlbumsTitled("Tintin"), [TitleLocation]);
 
         var response = await _client.PostAsJsonAsync(
-            $"/catalog/saved-searches/{search.Id}/results", new ReplaySavedSearchRequest(new Dictionary<string, string> { ["Auteur"] = "Hergé" }));
+            $"/catalog/saved-searches/{search.Id}/results", new ReplaySavedSearchRequest(Values("/conditions/0", "Hergé")));
 
         await ProblemAssert.IsProblemAsync(response, HttpStatusCode.InternalServerError, ProblemTypes.Technical);
     }
 
     [Fact]
-    public async Task ChangeLog_RecordsTheCriteriaAndTheVariablesOfAModification()
+    public async Task ChangeLog_RecordsTheDescriptionTheCriteriaAndTheVariablesOfAModification()
     {
-        var search = await CreateAsync(Name(), AlbumsTitled("Tintin"), [new SearchVariableContent("Titre", TitleLocation)]);
-        var content = search.Content with { Criteria = AlbumsTitled("Astérix") };
+        var search = await CreateAsync(Name(), AlbumsTitled("Tintin"));
+        var content = search.Content with { Description = "Un titre", Criteria = AlbumsTitled("Astérix"), Variables = [TitleLocation] };
         (await _client.PutAsJsonAsync($"/admin/saved-searches/{search.Id}", new UpdateSavedSearchRequest(content, search.Version)))
             .EnsureSuccessStatusCode();
 
@@ -330,27 +387,34 @@ public sealed class SavedSearchEndpointsTests(ApiWebApplicationFactory factory) 
         var entry = log.Entries.Items.First(e => e.RecordId == search.Id);
         Assert.Equal((RecordType.SavedSearch, ChangeLogOperation.Modification, new NameLabel(search.Content.Name)),
             (entry.RecordType, entry.Operation, entry.Label));
-        Assert.Equal([ChangeLogAttribute.SearchCriteria, ChangeLogAttribute.SearchVariables], entry.Changes.Select(c => c.Attribute));
-        AssertSameJson(new SearchCriteriaValue(content.Criteria), entry.Changes[0].After);
         Assert.Equal(
-            [new SavedSearchVariable("Titre", TitleLocation, "Astérix")],
-            Assert.IsType<SearchVariablesValue>(entry.Changes[1].After).Variables);
+            [ChangeLogAttribute.Description, ChangeLogAttribute.SearchCriteria, ChangeLogAttribute.SearchVariables],
+            entry.Changes.Select(c => c.Attribute));
+        Assert.Equal(new TextValue("Un titre"), entry.Changes[0].After);
+        AssertSameJson(new SearchCriteriaValue(AlbumsTitled(null)), entry.Changes[1].After);
+        Assert.Equal([TitleLocation], Assert.IsType<SearchVariablesValue>(entry.Changes[2].After).Variables);
     }
 
     private string Name() => $"Recherche {_marker} {Guid.NewGuid():N}";
 
+    private static Dictionary<string, IReadOnlyList<string>> Values(string location, params string[] values) => new() { [location] = values };
+
     private static void AssertSameJson<T>(T expected, T actual) =>
         Assert.Equal(JsonSerializer.Serialize(expected, JsonSerializerOptions.Web), JsonSerializer.Serialize(actual, JsonSerializerOptions.Web));
 
+    private static SavedSearchContent Content(
+        string name, SearchCondition criteria, IReadOnlyList<string>? variables = null, EntityKind entity = EntityKind.Album, string? description = null) =>
+        new(name, description, entity, criteria, variables ?? []);
+
     private Task<SavedSearchForm> CreateAsync(
-        string name, SearchCondition criteria, IReadOnlyList<SearchVariableContent>? variables = null, EntityKind entity = EntityKind.Album) =>
-        PostAsync<SavedSearchForm>("/admin/saved-searches", new SavedSearchContent(name, entity, criteria, variables ?? []));
+        string name, SearchCondition criteria, IReadOnlyList<string>? variables = null, EntityKind entity = EntityKind.Album, string? description = null) =>
+        PostAsync<SavedSearchForm>("/admin/saved-searches", Content(name, criteria, variables, entity, description));
 
     private Task<AlbumForm> CreateAlbumAsync(string title) =>
         PostAsync<AlbumForm>("/admin/albums", new AlbumContent(
             title, null, null, AlbumType.Regular, false, null, null, null, null, null, null, null, null, [], [], []));
 
-    private async Task<IReadOnlyList<T>> ReplayAsync<T>(Guid id, IReadOnlyDictionary<string, string>? values, string? timeZone = null)
+    private async Task<IReadOnlyList<T>> ReplayAsync<T>(Guid id, IReadOnlyDictionary<string, IReadOnlyList<string>>? values, string? timeZone = null)
     {
         var zone = timeZone is null ? "" : $"&{AdvancedSearchQuery.TimeZoneParameter}={Uri.EscapeDataString(timeZone)}";
         var response = await _client.PostAsJsonAsync($"/catalog/saved-searches/{id}/results?pageSize=100{zone}", new ReplaySavedSearchRequest(values));

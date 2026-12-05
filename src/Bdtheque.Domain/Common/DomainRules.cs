@@ -184,14 +184,6 @@ public static class DomainRules
     /// </summary>
     public const string SavedSearchNameAlreadyUsed = "SavedSearch.NameAlreadyUsed";
 
-    public const string SavedSearchVariableNameRequired = "SavedSearch.VariableNameRequired";
-
-    /// <summary>
-    /// Two variables of a saved search named alike, ignoring case and accents: their values, asked by
-    /// their names at replay, could not be told apart.
-    /// </summary>
-    public const string SavedSearchVariableNameAlreadyUsed = "SavedSearch.VariableNameAlreadyUsed";
-
     /// <summary>
     /// A saved search designating a purchase intent (fonctionnel/recherche-avancee/recherches-enregistrees.md): an intent is
     /// only the wish to acquire another record, which a saved search designates instead.

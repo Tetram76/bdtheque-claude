@@ -756,8 +756,13 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         /// <summary>A saved search of the albums that designates one of them.</summary>
         public Task SavedSearchAsync(string name, Guid album) => SavedSearchAsync(name, EntityKind.Album, RecordIs(album));
 
-        private async Task SavedSearchAsync(string name, EntityKind entity, SearchCondition criteria) =>
-            await PostAsync<SavedSearchContent, SavedSearchForm>("/admin/saved-searches", new(name, entity, criteria, []));
+        /// <summary>
+        /// A saved search, described or not, whose <paramref name="variables"/> are the pointers to its variable conditions.
+        /// </summary>
+        public async Task SavedSearchAsync(
+            string name, EntityKind entity, SearchCondition criteria, string? description = null, IReadOnlyList<string>? variables = null) =>
+            await PostAsync<SavedSearchContent, SavedSearchForm>(
+                "/admin/saved-searches", new(name, description, entity, criteria, variables ?? []));
 
         // The criterion of a saved search that designates a record: the record compared to it.
         private static SearchCriterion RecordIs(Guid record) => new("record", SearchComparison.Is, [record.ToString()]);
