@@ -710,7 +710,8 @@ public sealed class CriteriaLink : CriteriaNode
 
 /// <summary>
 /// A number of the records of a link to several that fulfil its conditions (fonctionnel/recherche-avancee/liens-entre-entites.md),
-/// compared as any number, but never so that it says « au moins un », which the link without a number says.
+/// compared as any number, but never so that it says « au moins un », which the link without a number says, nor « aucun », which
+/// the group « aucune des conditions suivantes » around the link says.
 /// </summary>
 public sealed class LinkCount
 {
@@ -733,14 +734,14 @@ public sealed class LinkCount
 
     /// <summary>
     /// The least number the field at <paramref name="position"/> admits: a smaller one would say « au moins un », which the link
-    /// without a number says: « supérieur ou égal à 1 », « supérieur à 0 », « différent de 0 », « non compris entre 0 et 0 ».
+    /// without a number says (« supérieur ou égal à 1 », « supérieur à 0 », « différent de 0 », « non compris entre 0 et 0 »), or
+    /// « aucun », which its NOT says (« égal à 0 », « inférieur à 1 », « inférieur ou égal à 0 », « compris entre 0 et 0 »).
     /// </summary>
     public int Minimum(int position) => (Comparison, position) switch
     {
-        (SearchComparison.GreaterThanOrEqualTo, _) => 2,
-        (SearchComparison.GreaterThan or SearchComparison.NotEqualTo, _) => 1,
-        (SearchComparison.NotBetween, 1) => 1,
-        _ => 0,
+        (SearchComparison.GreaterThanOrEqualTo or SearchComparison.LessThan, _) => 2,
+        (SearchComparison.Between or SearchComparison.NotBetween, 0) => 0,
+        _ => 1,
     };
 
     /// <summary>Whether the number at <paramref name="position"/> is below <see cref="Minimum"/>, which the field shows in error.</summary>

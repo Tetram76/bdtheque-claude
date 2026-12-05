@@ -235,13 +235,13 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
     }
 
     // fonctionnel/recherche-avancee/liens-entre-entites.md: a number that says « au moins un » is not admitted, the field refusing
-    // it (decision of the user): its least value follows the comparison, a smaller one puts it in error; « égal à 0 » is admitted.
+    // it (decision of the user), nor one that says « aucun » (#752): its least value follows the comparison, a smaller one puts it in error.
     [Fact]
-    public async Task TheFieldOfTheNumber_RefusesANumberSayingAtLeastOne()
+    public async Task TheFieldOfTheNumber_RefusesANumberSayingAtLeastOneOrNone()
     {
         var criteria = Open(new SearchLink("editions", null, new SearchQuantifier(SearchQuantifierKind.Any)));
         await criteria.ClickAsync("button[aria-label='Ajouter un nombre de « Éditions »']");
-        Assert.Equal("0", criteria.Find(".criteria-count").GetAttribute("min"));
+        Assert.Equal("1", criteria.Find(".criteria-count").GetAttribute("min"));
 
         await criteria.ChangeAsync(".criteria-count-comparison", nameof(GreaterThanOrEqualTo));
 

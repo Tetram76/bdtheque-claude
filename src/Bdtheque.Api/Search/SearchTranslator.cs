@@ -125,26 +125,28 @@ internal static class SearchTranslator
             ? c
             : throw new ArgumentException($"A number of related records is compared as a number, not by {quantifier.Comparison}.", nameof(quantifier));
         var values = SearchValues.Of(comparison, quantifier.Values);
-        if (SaysAtLeastOne(comparison, values))
+        if (SaidAnotherWay(comparison, values) is { } rule)
             throw new DomainRuleViolationException(
-                DomainRules.AdvancedSearchCountSaysAtLeastOne, $"A number {comparison} {string.Join(", ", values)} says at least one.");
+                rule, $"A number {comparison} {string.Join(", ", values)} says what another condition says.");
         return NumberField.CompareNumber(count, comparison, values);
     }
 
-    // Whether a number compared so says « au moins un », any number but none, which the link without a number says
-    // (fonctionnel/recherche-avancee/liens-entre-entites.md): the very comparison the search translates, false on zero and true on
-    // every number of records there can be. A comparison of numbers changes only at its values: it is evaluated on 1, on each
-    // value and the numbers on either side of it, and past the greatest, the numbers between two of them being compared alike.
-    // Their count follows that of the values, never their size, which no field bounds.
-    private static bool SaysAtLeastOne(SearchComparison comparison, IReadOnlyList<string> values)
+    // The rule a number compared so breaks when it says what another condition says, a same thing being said one way only
+    // (fonctionnel/recherche-avancee/liens-entre-entites.md): « au moins un », false on zero and true on every other number of
+    // records, which the link without a number says; « aucun », true on zero and false on every other, which the NOT of that link
+    // says. The very comparison the search translates is evaluated: a comparison of numbers changes only at its values, so it is
+    // evaluated on 1, on each value and the numbers on either side of it, and past the greatest, the numbers between two of them
+    // being compared alike. Their count follows that of the values, never their size, which no field bounds.
+    private static string? SaidAnotherWay(SearchComparison comparison, IReadOnlyList<string> values)
     {
         var number = Expression.Parameter(typeof(int), "number");
         var holds = Expression.Lambda<Func<int, bool>>(SearchValues.Inlined(NumberField.CompareNumber(number, comparison, values)), number)
             .Compile(preferInterpretation: true);
+        var onZero = holds(0);
         var turns = values.Select(SearchValues.ParseNumber).SelectMany(v => new[] { (long)v - 1, v, (long)v + 1 });
-        return !holds(0) && turns.Append(1)
-            .Where(n => n is >= 1 and <= int.MaxValue)
-            .All(n => holds((int)n));
+        if (!turns.Append(1).Where(n => n is >= 1 and <= int.MaxValue).All(n => holds((int)n) != onZero))
+            return null;
+        return onZero ? DomainRules.AdvancedSearchCountSaysNone : DomainRules.AdvancedSearchCountSaysAtLeastOne;
     }
 
     // Any, All or Count of the related records: those of Queryable on a query (the related records reached

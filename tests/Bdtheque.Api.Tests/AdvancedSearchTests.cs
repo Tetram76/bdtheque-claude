@@ -443,12 +443,11 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
         AssertIds(
             [twoEditions.Id, sameEdition.Id],
             await AlbumIdsAsync(And(Editions(SearchQuantifierKind.Any, atDargaud), Editions(SearchQuantifierKind.Any, in2000))));
-        // « aucune » is a number equal to 0; « toutes », at least one and none that does not.
-        AssertIds([noEdition.Id], await AlbumIdsAsync(EditionCount(EqualTo, null, "0")));
+        // « aucune » is the NOT of at least one; « toutes », at least one and not one that does not.
+        AssertIds([noEdition.Id], await AlbumIdsAsync(new SearchNot(Editions(SearchQuantifierKind.Any, null))));
         AssertIds(
             [sameEdition.Id],
-            await AlbumIdsAsync(And(Editions(SearchQuantifierKind.Any, null), EditionCount(EqualTo, new SearchNot(atDargaud), "0"))));
-        AssertIds([noEdition.Id], await AlbumIdsAsync(new SearchNot(Editions(SearchQuantifierKind.Any, null))));
+            await AlbumIdsAsync(And(Editions(SearchQuantifierKind.Any, null), new SearchNot(Editions(SearchQuantifierKind.Any, new SearchNot(atDargaud))))));
         AssertIds([twoEditions.Id], await AlbumIdsAsync(EditionCount(GreaterThan, null, "1")));
         AssertIds([twoEditions.Id], await AlbumIdsAsync(EditionCount(EqualTo, null, "2")));
         AssertIds([twoEditions.Id, sameEdition.Id], await AlbumIdsAsync(EditionCount(EqualTo, atDargaud, "1")));
@@ -473,7 +472,7 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
         var criteria = And(
             Text("title", Contains, _marker),
             new SearchLink("albums", null, new SearchQuantifier(SearchQuantifierKind.Any)),
-            new SearchLink("albums", new SearchNot(atDargaud), new SearchQuantifier(SearchQuantifierKind.Count, EqualTo, ["0"])));
+            new SearchNot(new SearchLink("albums", new SearchNot(atDargaud), new SearchQuantifier(SearchQuantifierKind.Any))));
 
         AssertIds([allAtDargaud.Id], Ids(await SearchAsync<SeriesCatalogListItem>(EntityKind.Series, criteria)));
     }
@@ -786,11 +785,23 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
         await ProblemAssert.IsBusinessProblemAsync(response, DomainRules.AdvancedSearchCountSaysAtLeastOne);
     }
 
-    // « aucune » among them: a number equal to 0 is the one way to say it.
+    // fonctionnel/recherche-avancee/liens-entre-entites.md: the NOT of the link without a number says « aucune », one way only
+    // (decision of the user, #752).
     [Theory]
     [InlineData(EqualTo, new[] { "0" })]
     [InlineData(LessThan, new[] { "1" })]
+    [InlineData(LessThanOrEqualTo, new[] { "0" })]
     [InlineData(Between, new[] { "0", "0" })]
+    public async Task Count_SayingNone_IsABusinessError(SearchComparison comparison, string[] values)
+    {
+        var response = await PostSearchAsync(
+            EntityKind.Album, new SearchLink("editions", null, new SearchQuantifier(SearchQuantifierKind.Count, comparison, values)));
+
+        await ProblemAssert.IsBusinessProblemAsync(response, DomainRules.AdvancedSearchCountSaysNone);
+    }
+
+    // Neither « au moins une » nor « aucune ».
+    [Theory]
     [InlineData(GreaterThanOrEqualTo, new[] { "2" })]
     [InlineData(GreaterThan, new[] { "1" })]
     [InlineData(EqualTo, new[] { "1" })]

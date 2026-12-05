@@ -201,6 +201,9 @@
   <data name="AdvancedSearch.CountSaysAtLeastOne" xml:space="preserve">
     <value>Un nombre de fiches liées qui revient à « au moins une » se dit en ne donnant pas de nombre.</value>
   </data>
+  <data name="AdvancedSearch.CountSaysNone" xml:space="preserve">
+    <value>Un nombre de fiches liées qui revient à « aucune » se dit par un groupe « aucune des conditions suivantes ».</value>
+  </data>
   <data name="SavedSearch.NameRequired" xml:space="preserve">
     <value>Le nom de la recherche est obligatoire.</value>
   </data>

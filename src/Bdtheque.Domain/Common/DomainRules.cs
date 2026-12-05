@@ -169,6 +169,13 @@ public static class DomainRules
     /// </summary>
     public const string AdvancedSearchCountSaysAtLeastOne = "AdvancedSearch.CountSaysAtLeastOne";
 
+    /// <summary>
+    /// A number of related records compared so that it says « aucun » (e.g. « égal à 0 », « inférieur à 1 »), which the NOT of the
+    /// link without a number says, a same thing being said one way only (fonctionnel/recherche-avancee/liens-entre-entites.md):
+    /// the user puts the link in a group « aucune des conditions suivantes ».
+    /// </summary>
+    public const string AdvancedSearchCountSaysNone = "AdvancedSearch.CountSaysNone";
+
     public const string SavedSearchNameRequired = "SavedSearch.NameRequired";
 
     /// <summary>
