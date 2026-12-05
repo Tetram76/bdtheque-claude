@@ -656,39 +656,54 @@ else if (_schema is not null)
         return @<text>
             @for (var step = 0; step <= steps; step++)
             {
-                var at = step;
-                var entity = operand.EntityAt(at).Entity;
-                var fields = operand.FieldsAt(at).ToList();
-                var links = operand.LinksAt(at).ToList();
-                var selected = rule.Other is null ? string.Empty : at < steps ? LinkValue(operand.Links[at]) : operand.Field.Key;
-                var label = at == 0 ? L["Other", name] : L["Other.Step", Texts.Of(operand.EntityAt(at - 1).Entity, operand.Links[at - 1])];
-                <label class="visually-hidden" for="@($"{id}-other-{at}")" @key="@($"other-label-{at}")">@label</label>
-                <select id="@($"{id}-other-{at}")" class="criteria-other" @key="@($"other-{at}")" @bind:get="selected" @bind:set="key => ChangeOther(rule, scope, at, key ?? string.Empty)">
-                    @if (at == 0)
-                    {
-                        <option value="" selected="@(selected.Length == 0)">@L["Other.Value"]</option>
-                    }
-                    @if (fields.Count > 0)
-                    {
-                        <optgroup label="@L[$"Fields.{entity}"]">
-                            @foreach (var field in fields)
-                            {
-                                <option value="@field.Key" selected="@(field.Key == selected)">@Texts.Of(entity, field)</option>
-                            }
-                        </optgroup>
-                    }
-                    @if (links.Count > 0)
-                    {
-                        <optgroup label="@L["Links"]">
-                            @foreach (var link in links)
-                            {
-                                <option value="@LinkValue(link)" selected="@(LinkValue(link) == selected)">@Texts.Of(entity, link)</option>
-                            }
-                        </optgroup>
-                    }
-                </select>
+                @OtherStep(rule, scope, operand, step, id, name)
             }
         </text>;
+    }
+
+    // The list of one step of the path: after step links, the data of the record they lead to and its links; « une valeur » first.
+    private RenderFragment OtherStep(CriteriaRule rule, Scope scope, CriteriaOperand operand, int step, string id, string name)
+    {
+        var entity = operand.EntityAt(step).Entity;
+        var fields = operand.FieldsAt(step).ToList();
+        var links = operand.LinksAt(step).ToList();
+        var selected = OtherSelected(rule, operand, step);
+        var label = step == 0 ? L["Other", name] : L["Other.Step", Texts.Of(operand.EntityAt(step - 1).Entity, operand.Links[step - 1])];
+        return @<text>
+            <label class="visually-hidden" for="@($"{id}-other-{step}")" @key="@($"other-label-{step}")">@label</label>
+            <select id="@($"{id}-other-{step}")" class="criteria-other" @key="@($"other-{step}")" @bind:get="selected" @bind:set="key => ChangeOther(rule, scope, step, key ?? string.Empty)">
+                @if (step == 0)
+                {
+                    <option value="" selected="@(selected.Length == 0)">@L["Other.Value"]</option>
+                }
+                @if (fields.Count > 0)
+                {
+                    <optgroup label="@L[$"Fields.{entity}"]">
+                        @foreach (var field in fields)
+                        {
+                            <option value="@field.Key" selected="@(field.Key == selected)">@Texts.Of(entity, field)</option>
+                        }
+                    </optgroup>
+                }
+                @if (links.Count > 0)
+                {
+                    <optgroup label="@L["Links"]">
+                        @foreach (var link in links)
+                        {
+                            <option value="@LinkValue(link)" selected="@(LinkValue(link) == selected)">@Texts.Of(entity, link)</option>
+                        }
+                    </optgroup>
+                }
+            </select>
+        </text>;
+    }
+
+    // What the list of a step shows chosen: « une valeur » while values are compared, the link followed there, the data at the end.
+    private static string OtherSelected(CriteriaRule rule, CriteriaOperand operand, int step)
+    {
+        if (rule.Other is null)
+            return string.Empty;
+        return step < operand.Links.Count ? LinkValue(operand.Links[step]) : operand.Field.Key;
     }
 
     // « une valeur » compares to values again; a data of the record reached after step links ends the path there, a link follows it.
