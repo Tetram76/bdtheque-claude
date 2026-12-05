@@ -34,7 +34,8 @@ internal static class AdministrationEndpoints
             await context.PublisherCollections.CountAsync(cancellationToken),
             await context.Genres.CountAsync(cancellationToken),
             await context.Universes.CountAsync(cancellationToken),
-            await context.Universes.CountAsync(u => u.ParentId != null, cancellationToken));
+            await context.Universes.CountAsync(u => u.ParentId != null, cancellationToken),
+            await context.SavedSearches.CountAsync(cancellationToken));
 
     // The errors to correct, counted as their list counts them.
     private static async Task<AdminChecks> GetChecksAsync(BdthequeDbContext context, CancellationToken cancellationToken) =>

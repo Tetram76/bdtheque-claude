@@ -125,6 +125,20 @@ public static class AudienceFunctions
 
     /// <summary>Another page of the results of a search, its criteria kept.</summary>
     public static readonly AudienceFunction AdvancedSearchPage = new("advanced-search.page", AudienceFunctionKind.Action);
+    /// <summary>The criteria optimized, with the entity searched (fonctionnel/recherche-avancee/recherches-enregistrees.md).</summary>
+    public static readonly AudienceFunction AdvancedSearchOptimized = new("advanced-search.optimized", AudienceFunctionKind.Action);
+
+    /// <summary>The panel of the saving of the search opened, from « Enregistrer la recherche… », with the entity searched.</summary>
+    public static readonly AudienceFunction AdvancedSearchSaving = new("advanced-search.saving", AudienceFunctionKind.Action);
+
+    /// <summary>A saved search opened on the screen to be modified, from the « Modifier » of its row, with the search.</summary>
+    public static readonly AudienceFunction AdvancedSearchSavedSearch = new("advanced-search.saved-search", AudienceFunctionKind.Action);
+
+    /// <summary>A new saved search, once created.</summary>
+    public static readonly AudienceFunction AdminSavedSearchCreated = new("admin.saved-search.created", AudienceFunctionKind.Action);
+
+    /// <summary>The change of a saved search, once saved.</summary>
+    public static readonly AudienceFunction AdminSavedSearchSaved = new("admin.saved-search.saved", AudienceFunctionKind.Action);
 
     /// <summary>
     /// The search of a record to modify, from the header of the administration (visuel/administration/en-tete-et-menu.md): the
@@ -475,6 +489,23 @@ public static class AudienceFunctions
 
     /// <summary>The parent of a universe created on the spot from its panel, once created with it, with the parent created.</summary>
     public static readonly AudienceFunction AdminUniverseParentCreated = new("admin.universe.parent-created", AudienceFunctionKind.Action);
+    /// <summary>The list of the saved searches of the administration (visuel/listes/liste-par-liste.md).</summary>
+    public static readonly AudienceFunction AdminSavedSearches = new("admin.saved-searches", AudienceFunctionKind.Screen);
+
+    // The actions of the list, each a request of the list whose parameters are its criteria (Lists/SavedSearchListQuery.cs);
+    // without filters.
+
+    public static readonly AudienceFunction AdminSavedSearchesSearch = new("admin.saved-searches.search", AudienceFunctionKind.Action);
+
+    public static readonly AudienceFunction AdminSavedSearchesInitial = new("admin.saved-searches.initial", AudienceFunctionKind.Action);
+
+    public static readonly AudienceFunction AdminSavedSearchesPage = new("admin.saved-searches.page", AudienceFunctionKind.Action);
+
+    /// <summary>The dialog of the deletion of a saved search, opened from its row.</summary>
+    public static readonly AudienceFunction AdminSavedSearchesDeletion = new("admin.saved-searches.deletion", AudienceFunctionKind.Action);
+
+    /// <summary>The deletion of a saved search, once confirmed and done.</summary>
+    public static readonly AudienceFunction AdminSavedSearchesDeleted = new("admin.saved-searches.deleted", AudienceFunctionKind.Action);
 
     /// <summary>The page of the editions and purchase intents of an album, with the album it presents (visuel/editions-album/contenu.md).</summary>
     public static readonly AudienceFunction AdminAlbumEditions = new("admin.album-editions", AudienceFunctionKind.Screen);
@@ -789,7 +820,7 @@ public static class AudienceFunctions
         SeriesRecord, SeriesList, SeriesListSearch, SeriesListFilter, SeriesListInitial, SeriesListPage, AuthorRecord, UniverseRecord,
         Authors, AuthorsSearch, AuthorsFilter, AuthorsInitial, AuthorsPage,
         PurchaseIntents, PurchaseIntentsSearch, PurchaseIntentsFilter, PurchaseIntentsInitial, PurchaseIntentsPage,
-        Search, SearchQuery, AdvancedSearch, AdvancedSearchQuery, AdvancedSearchPage, AdminSearch, AdminSearchQuery, AdminLogin, AdminSignedIn, AdminSignedOut, AudienceInformation, AudienceOppositionWithdrawn, AdminAlbums,
+        Search, SearchQuery, AdvancedSearch, AdvancedSearchQuery, AdvancedSearchPage, AdvancedSearchOptimized, AdvancedSearchSaving, AdvancedSearchSavedSearch, AdminSavedSearchCreated, AdminSavedSearchSaved, AdminSearch, AdminSearchQuery, AdminLogin, AdminSignedIn, AdminSignedOut, AudienceInformation, AudienceOppositionWithdrawn, AdminAlbums,
         AdminAlbumsSearch, AdminAlbumsFilter, AdminAlbumsInitial, AdminAlbumsPage, AdminAlbumsDeletion, AdminAlbumsDeleted, AdminAlbumsMerge,
         AdminAlbum, AdminNewAlbum, AdminAlbumCreated, AdminAlbumSaved, AdminAlbumAuthorCreated, AdminAlbumGenreCreated, AdminAlbumUniverseCreated, AdminAlbumSeriesCreated,
         AdminAlbumChanges,
@@ -804,7 +835,7 @@ public static class AudienceFunctions
         AdminPurchaseIntentsRemoval, AdminPurchaseIntentsRemoved, AdminPurchaseIntentsConversion, AdminPurchaseIntentsConverted, AdminGenres, AdminGenresSearch, AdminGenresInitial, AdminGenresPage, AdminGenresDeletion,
         AdminGenresDeleted, AdminGenresMerge, AdminGenresEdit, AdminGenresNew, AdminGenreSaved, AdminGenreCreated, AdminUniverses,
         AdminUniversesSearch, AdminUniversesPage, AdminUniversesDeletion, AdminUniversesDeleted, AdminUniversesMerge, AdminUniversesEdit,
-        AdminUniversesNew, AdminUniverseSaved, AdminUniverseCreated, AdminUniverseParentCreated, AdminAlbumEditions, AdminAlbumEditionsEditionDeletion,
+        AdminUniversesNew, AdminUniverseSaved, AdminUniverseCreated, AdminUniverseParentCreated, AdminSavedSearches, AdminSavedSearchesSearch, AdminSavedSearchesInitial, AdminSavedSearchesPage, AdminSavedSearchesDeletion, AdminSavedSearchesDeleted, AdminAlbumEditions, AdminAlbumEditionsEditionDeletion,
         AdminAlbumEditionsEditionDeleted, AdminAlbumEditionsIntentRemoval, AdminAlbumEditionsIntentRemoved, AdminAlbumEditionsIntentConversion,
         AdminAlbumEditionsIntentConverted, AdminAlbumEditionsEditionMove, AdminAlbumEditionsEditionMoved,
         AdminAlbumEditionsAlbumIntentSet, AdminEditionForm, AdminNewEditionForm, AdminEditionCreated, AdminEditionSaved, AdminEditionChanges,

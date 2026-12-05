@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using Bdtheque.Contracts.Admin;
 using Bdtheque.Contracts.Deletion;
 using Bdtheque.Contracts.Enums;
+using Bdtheque.Contracts.Search;
 using frontend::Bdtheque.Frontend.Navigation;
 
 namespace Bdtheque.EndToEnd.Tests;
@@ -209,7 +210,14 @@ public sealed class AdministrationApplication : ApplicationHost
         var deleted = await PostAsync<CreateGenreRequest, GenreForm>(api, "/admin/genres", new("Polar"));
         var universe = await PostAsync<CreateUniverseRequest, UniverseForm>(api, "/admin/universes", new("Spirouverse", null, null));
         await PostAsync<CreateUniverseRequest, UniverseForm>(api, "/admin/universes", new("Champignac", null, universe.Id));
-
+        // The cases of the list of the saved searches: one described, of which a condition is variable, and one without
+        // description (fonctionnel/recherche-avancee/recherches-enregistrees.md).
+        await PostAsync<SavedSearchContent, SavedSearchForm>(api, "/admin/saved-searches", new(
+            "Albums par titre", "Les albums dont le titre contient le texte demandé à chaque lancement.", EntityKind.Album,
+            new SearchGroup(SearchOperator.And, [new SearchCriterion("title", SearchComparison.Contains, ["Marsupilami"])]), ["/conditions/0"]));
+        await PostAsync<SavedSearchContent, SavedSearchForm>(api, "/admin/saved-searches", new(
+            "Séries terminées", null, EntityKind.Series,
+            new SearchGroup(SearchOperator.And, [new SearchCriterion("status", SearchComparison.Is, ["Completed"])]), []));
         // An edition whose ISBN has a check digit that disagrees, then the latest changes: a deletion and a modification.
         var mistyped = await PostAsync<AlbumContent, AlbumForm>(api, "/admin/albums", Album(null, series.Id, 13));
         await PostAsync<CreateEditionRequest, EditionForm>(api, $"/admin/albums/{mistyped.Id}/editions", new(Edition(publisher.Id, "978-2-8001-0013-1"), mistyped.Version));

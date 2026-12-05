@@ -682,16 +682,18 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
     }
 
     // The parameters of an interactive component travel in the message that starts its circuit, whose size the hub bounds: the
-    // schema, read by the component itself, is none of them.
+    // schema, read by the component itself, is none of them; the address gives the variable conditions and the saved search.
     [Fact]
-    public void ItsParameters_AreTheEntityAndTheCriteriaOfTheAddressOnly()
+    public void ItsParameters_AreThoseOfTheAddressOnly()
     {
         var parameters = typeof(AdvancedSearchCriteria).GetProperties()
             .Where(property => property.IsDefined(typeof(ParameterAttribute), inherit: true))
             .Select(property => property.Name)
             .Order();
 
-        Assert.Equal([nameof(AdvancedSearchCriteria.Criteria), nameof(AdvancedSearchCriteria.Entity)], parameters);
+        Assert.Equal(
+            [nameof(AdvancedSearchCriteria.Criteria), nameof(AdvancedSearchCriteria.Entity), nameof(AdvancedSearchCriteria.Saved), nameof(AdvancedSearchCriteria.Variables)],
+            parameters);
     }
 
     [Fact]

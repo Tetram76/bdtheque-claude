@@ -27,4 +27,7 @@
   <data name="Journal" xml:space="preserve">
     <value>Journal</value>
   </data>
+  <data name="Consultation" xml:space="preserve">
+    <value>Consultation</value>
+  </data>
 </root>

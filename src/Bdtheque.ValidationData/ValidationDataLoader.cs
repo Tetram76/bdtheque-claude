@@ -210,6 +210,14 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         var pointZero = await data.AlbumAsync(Album("Point zéro", omega, 1, 2024));
         // Designated by a saved search: the deletion of the album is refused while the search designates it.
         await data.SavedSearchAsync("Albums à suivre", pointZero.Id);
+        // A saved search described, of which a condition is variable: its list shows the description under its name, and the
+        // advanced search, opening it, marks its variable condition (fonctionnel/recherche-avancee/recherches-enregistrees.md).
+        await data.SavedSearchAsync(
+            "Albums d'Ωmega par tome", EntityKind.Album,
+            new SearchGroup(SearchOperator.And,
+                [new SearchLink("series", new SearchCriterion("record", SearchComparison.Is, [omega.ToString()])), new SearchCriterion("volumeNumber", SearchComparison.Between, ["1", "3"])]),
+            "Les albums de la série Ωmega, entre deux tomes demandés à chaque lancement de la recherche.",
+            ["/conditions/1"]);
 
         // A series catalogued only, volume after volume: the list of the albums of the administration counts more than a page.
         var chronicles = await data.SeriesAsync(Series("Chroniques de Port-Grisé", SeriesStatus.InProgress, Template(null, null, null),

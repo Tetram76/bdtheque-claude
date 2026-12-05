@@ -9,6 +9,7 @@
 @inject RecordLabels Records
 @inject NavigationManager Navigation
 @inject ApiClient Api
+@inject AudienceRecorder Recorder
 @implements IHandleEvent
 
 @* The criteria of the advanced search (visuel/recherche-avancee/), in the terms of the business, never in those of a query
@@ -28,7 +29,7 @@
 }
 else if (_schema is not null)
 {
-<form class="criteria" @onsubmit="Search" data-interactive="@(RendererInfo.IsInteractive ? "true" : null)">
+<form class="criteria" @onsubmit="Search" data-interactive="@(RendererInfo.IsInteractive ? "true" : null)" data-variables="@(_administrator ? "true" : null)">
     <div class="criteria-entity">
         <label for="criteria-entity">@L["Entity.Lead"]</label>
         <select id="criteria-entity" @bind:get="_entity" @bind:set="ChangeEntity">
@@ -41,9 +42,20 @@ else if (_schema is not null)
 
     @Group(_root, null, 0, Root)
 
+    @if (_optimizeProblem is not null)
+    {
+        <ErrorMessage Problem="_optimizeProblem" />
+    }
+    @* « Rechercher », then « Optimiser » and, for the administrator, « Enregistrer la recherche… », secondary, then « Tout
+       effacer » (visuel/recherche-avancee/recherche-avancee.md). *@
     <div class="criteria-actions">
         <Button Type="submit" Variant="ButtonVariant.Primary" Icon="IconName.Search" Label="@L["Search"]" />
-        <a class="criteria-clear" href="@(new AdvancedSearchAddress(_entity).Href())">@L["ClearAll"]</a>
+        <Button Label="@L["Optimize"]" Disabled="_optimizing" OnClick="OptimizeAsync" />
+        @if (_administrator)
+        {
+            <Button Label="@L["Save"]" OnClick="Save" />
+        }
+        <a class="criteria-clear" href="@(new AdvancedSearchAddress(_entity, Saved: Saved).Href())">@L["ClearAll"]</a>
     </div>
 </form>
 }
@@ -56,6 +68,23 @@ else if (_schema is not null)
     /// <summary>The criteria of the address; none before any search.</summary>
     [Parameter]
     public SearchCondition? Criteria { get; set; }
+
+    /// <summary>The variable conditions of the criteria, by their JSON pointers: marked for the administrator only.</summary>
+    [Parameter]
+    public IReadOnlyList<string>? Variables { get; set; }
+
+    /// <summary>The saved search the criteria are those of, which « Enregistrer la recherche… » modifies; none for a new one.</summary>
+    [Parameter]
+    public Guid? Saved { get; set; }
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? Authentication { get; set; }
+
+    // The only authenticated user is the administrator (contraintes-techniques/architecture-deploiement/authentification.md), who
+    // alone marks conditions variable and saves a search.
+    private bool _administrator;
+    private bool _optimizing;
+    private ApiProblem? _optimizeProblem;
 
     // What the advanced search queries, of every entity: read by the component itself, in its circuit, rather than received from
     // its page, as the parameters of an interactive component travel in the message that starts its circuit, whose size the hub
@@ -120,10 +149,13 @@ else if (_schema is not null)
             }
         }
 
+        _administrator = Authentication is not null && (await Authentication).User.Identity?.IsAuthenticated == true;
         _entity = Entity;
         _root = CriteriaGroup.From(Criteria, Schema, _entity);
         if (Criteria is null)
             _root.Children.Add(CriteriaRule.On(Root.First));
+        if (_administrator)
+            CriteriaVariables.Mark(_root, Variables);
         await LabelAsync();
     }
 
@@ -159,7 +191,42 @@ else if (_schema is not null)
         _root.Children.Add(CriteriaRule.On(Root.First));
     }
 
-    private void Search() => Navigation.NavigateTo(new AdvancedSearchAddress(_entity, _root.ToCondition()).Href());
+    private void Search() => Navigation.NavigateTo(Address().Href());
+
+    // The panel of the saving opened over the criteria as they are, searched or not.
+    private void Save() => Navigation.NavigateTo((Address() with { Saving = true }).Href());
+
+    // The criteria of the screen, with, for the administrator, their variable conditions and the saved search they modify.
+    private AdvancedSearchAddress Address() =>
+        new(_entity, _root.ToCondition(), Variables: _administrator ? CriteriaVariables.Pointers(_root) : null, Saved: Saved);
+
+    // The criteria presented in their form of the same meaning more efficient on paper, which the API alone knows
+    // (choix-implementation/recherche-avancee/recherches-enregistrees-mise-en-oeuvre.md), each variable condition where it now
+    // stands; criteria it has no such form of come back as they are.
+    private async Task OptimizeAsync()
+    {
+        if (_optimizing)
+            return;
+        _optimizing = true;
+        _optimizeProblem = null;
+        try
+        {
+            var optimized = await Api.PostAsync<OptimizeSearchRequest, OptimizedSearch>(
+                "/catalog/search/optimize", new OptimizeSearchRequest(_entity, _root.ToCondition(), CriteriaVariables.Pointers(_root)));
+            _root = CriteriaGroup.From(optimized.Criteria, Schema, _entity);
+            CriteriaVariables.Mark(_root, optimized.Variables);
+            _fields.Clear();
+            await Recorder.RecordActionAsync(AudienceFunctions.AdvancedSearchOptimized, AdvancedSearchAddress.EntityParameter(_entity));
+        }
+        catch (ApiProblemException exception)
+        {
+            _optimizeProblem = exception.Problem;
+        }
+        finally
+        {
+            _optimizing = false;
+        }
+    }
 
     private static void AddRule(CriteriaGroup group, Scope scope) => group.Children.Add(CriteriaRule.On(scope.First));
 
@@ -404,9 +471,18 @@ else if (_schema is not null)
                 }
             </select>
             <div class="criteria-values">@Values(rule, scope, id, name)</div>
+            @if (rule.TakesValues)
+            {
+                @Variable(rule.IsVariable, () => rule.IsVariable = !rule.IsVariable, name)
+            }
             @RemoveButton(group, rule, name)
         </div>;
     }
+
+    // « Variable », for the administrator, before the cross of a condition that takes a value: outlined while the condition is
+    // constant, filled once variable, its values then asked at each replay of the saved search (visuel/recherche-avancee/recherche-avancee.md).
+    private RenderFragment? Variable(bool variable, Action toggle, string name) => !_administrator ? null
+        : @<button type="button" class="criteria-variable" aria-pressed="@(variable ? "true" : "false")" aria-label="@L["Variable.Label", name]" @onclick="toggle">@L["Variable"]</button>;
 
     // That of the record itself agreed with its entity, « est » rather than « est l'un de » for a single record.
     private string ComparisonText(EntityKind entity, CriteriaRule rule, SearchComparison comparison) =>
@@ -431,6 +507,10 @@ else if (_schema is not null)
                     @Designated(id, link.Target.Entity, link.Records, link.Records.Add, record => link.Records.Remove(record))
                 }
             </div>
+            @if (link.TakesValues)
+            {
+                @Variable(link.IsVariable, () => link.IsVariable = !link.IsVariable, name)
+            }
             @RemoveButton(group, link, name)
         </div>;
     }
@@ -550,6 +630,7 @@ else if (_schema is not null)
                        class="criteria-number criteria-count" aria-invalid="@(count.IsTooSmall(position) ? "true" : null)"
                        @bind:get="count.Values[position]" @bind:set="text => count.Values[position] = text ?? string.Empty" @bind:event="oninput" />
             }
+            @Variable(count.IsVariable, () => count.IsVariable = !count.IsVariable, L["Count.Name", name])
             <button type="button" class="criteria-remove" aria-label="@L["RemoveCount", name]" title="@L["RemoveCount", name]" @onclick="() => link.Counts.Remove(count)">
                 <Icon Name="IconName.Close" />
             </button>

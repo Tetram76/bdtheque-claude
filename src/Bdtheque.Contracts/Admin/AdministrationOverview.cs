@@ -9,6 +9,7 @@ namespace Bdtheque.Contracts.Admin;
 /// </param>
 /// <param name="SeriesWithoutStatus">Series whose status is not set.</param>
 /// <param name="SubUniverses">Universes that have a parent universe.</param>
+/// <param name="SavedSearches">The saved searches, which the menu alone counts, no card of the home presenting them.</param>
 public sealed record RecordCounts(
     int Albums,
     int AlbumsOutsideCollection,
@@ -21,7 +22,8 @@ public sealed record RecordCounts(
     int PublisherCollections,
     int Genres,
     int Universes,
-    int SubUniverses);
+    int SubUniverses,
+    int SavedSearches);
 
 /// <summary>
 /// The checks of the records to correct or complete (visuel/administration/contenu.md, À vérifier): only those the

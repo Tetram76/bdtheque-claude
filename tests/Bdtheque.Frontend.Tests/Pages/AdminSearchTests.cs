@@ -98,7 +98,7 @@ public sealed class AdminSearchTests : BunitContext, IDisposable
             "/admin/series?q=ast&page=1&pageSize=5", "/admin/albums?q=ast&page=1&pageSize=5", "/admin/publishers?q=ast&page=1&pageSize=5",
             "/catalog/publisher-collections?q=ast&pageSize=5", "/admin/editions?q=ast&page=1&pageSize=5",
             "/admin/purchase-intents?q=ast&page=1&pageSize=5", "/admin/authors?q=ast&page=1&pageSize=5", "/admin/genres?q=ast&page=1&pageSize=5",
-            "/admin/universes?q=ast&page=1&pageSize=5", "/catalog/saved-searches?q=ast&pageSize=5",
+            "/admin/universes?q=ast&page=1&pageSize=5", "/admin/saved-searches?q=ast&page=1&pageSize=5",
         ];
         Assert.All(expected, path => Assert.Contains(path, _api.Requested));
     }
@@ -154,7 +154,7 @@ public sealed class AdminSearchTests : BunitContext, IDisposable
                 (AppPaths.AdminEditAuthor(AuthorId), "Modifier «\u00A0Astrid\u00A0»"),
                 (AppPaths.AdminEditGenre(GenreId), "Modifier «\u00A0Aventure astrale\u00A0»"),
                 (AppPaths.AdminEditUniverse(UniverseId), "Modifier «\u00A0Astres\u00A0»"),
-                (AppPaths.AdminSavedSearches, "Modifier «\u00A0Astérix à compléter\u00A0»"),
+                (AppPaths.AdminEditSavedSearch(SavedSearchId), "Modifier «\u00A0Astérix à compléter\u00A0»"),
             ],
             links);
         Assert.All(Open("q=ast").FindAll(".search-hit .row-entry"), entry => Assert.Null(entry.QuerySelector("a")));
@@ -253,7 +253,7 @@ public sealed class AdminSearchTests : BunitContext, IDisposable
         _api.Answers["/admin/authors"] = new Page<AuthorAdminListItem>([], 1, AdminSearch.HitCount, 0);
         _api.Answers["/admin/genres"] = new Page<GenreAdminListItem>([], 1, AdminSearch.HitCount, 0);
         _api.Answers["/admin/universes"] = new Page<UniverseAdminListItem>([], 1, AdminSearch.HitCount, 0);
-        _api.Answers["/catalog/saved-searches"] = new Page<SavedSearchListItem>([], 1, AdminSearch.HitCount, 0);
+        _api.Answers["/admin/saved-searches"] = new Page<SavedSearchAdminListItem>([], 1, AdminSearch.HitCount, 0);
     }
 
     // One record of each type, which its list finds for « ast ».
@@ -284,8 +284,8 @@ public sealed class AdminSearchTests : BunitContext, IDisposable
         _api.Answers["/admin/universes"] = new Page<UniverseAdminListItem>(
             [new(UniverseId, "Astres", Guid.CreateVersion7(), [new(Guid.CreateVersion7(), "Cosmos", null, null), new(Guid.CreateVersion7(), "Galaxies", null, "Cosmos")], 0, 0, 0, Modified, 1)],
             1, AdminSearch.HitCount, 1);
-        _api.Answers["/catalog/saved-searches"] = new Page<SavedSearchListItem>(
-            [new(SavedSearchId, "Astérix à compléter", null, EntityKind.Album)], 1, AdminSearch.HitCount, 1);
+        _api.Answers["/admin/saved-searches"] = new Page<SavedSearchAdminListItem>(
+            [new(SavedSearchId, "Astérix à compléter", "Les albums d'Astérix qui manquent.", EntityKind.Album, Modified, 1)], 1, AdminSearch.HitCount, 1);
     }
 
     private IRenderedComponent<AdminSearch> Open(string criteria, bool recorded = false)

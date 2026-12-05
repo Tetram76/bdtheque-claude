@@ -20412,7 +20412,8 @@
           "publisherCollections",
           "genres",
           "universes",
-          "subUniverses"
+          "subUniverses",
+          "savedSearches"
         ],
         "type": "object",
         "properties": {
@@ -20513,6 +20514,15 @@
               "string"
             ],
             "description": "Universes that have a parent universe.",
+            "format": "int32"
+          },
+          "savedSearches": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The saved searches, which the menu alone counts, no card of the home presenting them.",
             "format": "int32"
           }
         },

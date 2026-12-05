@@ -338,8 +338,20 @@ public static class AppPaths
     /// </summary>
     public const string AdminMergeUniverses = AdminUniverses + MergeSegment;
 
-    /// <summary>The saved searches of the administration (fonctionnel/recherche-avancee/recherches-enregistrees.md).</summary>
-    public const string AdminSavedSearches = NotYetImplemented;
+    /// <summary>
+    /// The list of the saved searches of the administration (fonctionnel/recherche-avancee/recherches-enregistrees.md,
+    /// visuel/listes/liste-par-liste.md), whose criteria are changed on the screen of the advanced search.
+    /// </summary>
+    public const string AdminSavedSearches = "/admin/saved-searches";
+
+    /// <summary>
+    /// The modification of a saved search: the advanced search with its criteria and its variable conditions, which
+    /// « Enregistrer la recherche… » saves again (visuel/listes/liste-par-liste.md, Recherches enregistrées).
+    /// </summary>
+    public static string AdminEditSavedSearch(Guid id) => $"{AdvancedSearch}?saved={id}";
+
+    /// <summary>A new saved search: the advanced search, blank (visuel/listes/liste-par-liste.md, Recherches enregistrées).</summary>
+    public const string AdminNewSavedSearch = AdvancedSearch;
 
     /// <summary>
     /// The entry form of the setting of the application (modele-metier/parametrage-de-l-application.md), a single record
@@ -422,7 +434,7 @@ public static class AppPaths
         RecordType.PublisherCollection => parentId is { } publisher ? AdminEditPublisher(publisher) : NotYetImplemented,
         RecordType.Genre => AdminEditGenre(id),
         RecordType.Universe => AdminEditUniverse(id),
-        RecordType.SavedSearch => AdminSavedSearches,
+        RecordType.SavedSearch => AdminEditSavedSearch(id),
         RecordType.ApplicationSettings => AdminSettings,
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown type of record."),
     };

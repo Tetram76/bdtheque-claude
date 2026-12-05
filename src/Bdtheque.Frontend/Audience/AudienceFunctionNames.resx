@@ -693,4 +693,37 @@
   <data name="admin.universes.merge.suggested" xml:space="preserve">
     <value>Liste des univers · fusion avec un univers pressenti</value>
   </data>
+  <data name="advanced-search.optimized" xml:space="preserve">
+    <value>Recherche avancée · critères optimisés</value>
+  </data>
+  <data name="advanced-search.saving" xml:space="preserve">
+    <value>Recherche avancée · panneau d&apos;enregistrement de la recherche ouvert</value>
+  </data>
+  <data name="advanced-search.saved-search" xml:space="preserve">
+    <value>Recherche avancée · recherche enregistrée ouverte pour modification</value>
+  </data>
+  <data name="admin.saved-search.created" xml:space="preserve">
+    <value>Recherche avancée · recherche enregistrée créée</value>
+  </data>
+  <data name="admin.saved-search.saved" xml:space="preserve">
+    <value>Recherche avancée · recherche enregistrée modifiée</value>
+  </data>
+  <data name="admin.saved-searches" xml:space="preserve">
+    <value>Liste des recherches enregistrées</value>
+  </data>
+  <data name="admin.saved-searches.search" xml:space="preserve">
+    <value>Liste des recherches enregistrées · recherche</value>
+  </data>
+  <data name="admin.saved-searches.initial" xml:space="preserve">
+    <value>Liste des recherches enregistrées · navigation par initiale</value>
+  </data>
+  <data name="admin.saved-searches.page" xml:space="preserve">
+    <value>Liste des recherches enregistrées · changement de page</value>
+  </data>
+  <data name="admin.saved-searches.deletion" xml:space="preserve">
+    <value>Liste des recherches enregistrées · dialogue de suppression ouvert</value>
+  </data>
+  <data name="admin.saved-searches.deleted" xml:space="preserve">
+    <value>Liste des recherches enregistrées · suppression confirmée</value>
+  </data>
 </root>

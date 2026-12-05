@@ -184,6 +184,61 @@ public sealed partial class AdvancedSearchTests(ApplicationHost application) : B
         await Assertions.Expect(Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true }).Nth(1)).ToHaveValueAsync(_marker);
         await Assertions.Expect(Criteria(page).GetByRole(AriaRole.Status)).ToHaveCountAsync(0);
     }
+
+    // fonctionnel/recherche-avancee/recherches-enregistrees.md: the administrator marks a condition variable, saves the search in
+    // the panel « Enregistrer la recherche… » opens, finds it in the list of the administration, and opens it again on the screen,
+    // its criteria and its variable condition as saved.
+    [Theory, InEachTheme]
+    public async Task TheAdministrator_SavesTheSearchWithItsVariableCondition_AndOpensItAgainFromTheList(string theme)
+    {
+        var page = await NewPageAsync(theme);
+        // The advanced search is a page of the consultation, which asks for no login: the administrator signs in on the list.
+        await ApplicationHost.SignInAsync(page, AppPaths.AdminSavedSearches);
+        await page.GetByRole(AriaRole.Link, new() { Name = "Nouvelle recherche enregistrée", Exact = true }).First.ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdvancedSearch));
+        await WaitUntilInteractiveAsync(page);
+        await Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true }).FillAsync(_marker);
+        var variable = Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Rendre variable la condition « Titre »", Exact = true });
+        await variable.ClickAsync();
+        await Assertions.Expect(variable).ToHaveAttributeAsync("aria-pressed", "true");
+
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Enregistrer la recherche…", Exact = true }).ClickAsync();
+        var panel = page.GetByRole(AriaRole.Dialog, new() { Name = "Nouvelle recherche enregistrée" });
+        // Interactive once its circuit has rendered it: what is typed before would be lost.
+        await PageReadiness.WaitUntilEntryPanelInteractiveAsync(page);
+        await panel.GetByRole(AriaRole.Textbox, new() { Name = "Nom" }).FillAsync($"Titres {_marker}");
+        await panel.GetByRole(AriaRole.Textbox, new() { Name = "Description" }).FillAsync("Le titre demandé au lancement.");
+        await panel.GetByRole(AriaRole.Button, new() { Name = "Créer la recherche", Exact = true }).ClickAsync();
+
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex($"{Regex.Escape(AppPaths.AdminSavedSearches)}\\?"));
+        var row = page.GetByRole(AriaRole.Row).Filter(new() { HasText = $"Titres {_marker}" });
+        await Assertions.Expect(row).ToContainTextAsync("Le titre demandé au lancement.");
+        await row.GetByRole(AriaRole.Link, new() { Name = $"Modifier « Titres {_marker} »" }).ClickAsync();
+
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex($"{Regex.Escape(AppPaths.AdvancedSearch)}\\?saved="));
+        await WaitUntilInteractiveAsync(page);
+        await Assertions.Expect(Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Rendre variable la condition « Titre »", Exact = true }))
+            .ToHaveAttributeAsync("aria-pressed", "true");
+    }
+
+    // « Optimiser » is offered to every user: the criteria rewritten by the API take the place of those presented.
+    [Theory, InEachTheme]
+    public async Task Optimiser_RewritesTheCriteriaInPlace(string theme)
+    {
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.AdvancedSearch);
+        await WaitUntilInteractiveAsync(page);
+        await Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true }).FillAsync(_marker);
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Ajouter une condition", Exact = true }).ClickAsync();
+        await Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true }).Nth(1).FillAsync(_marker);
+
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Optimiser", Exact = true }).ClickAsync();
+
+        // The condition repeating another of its group is gone, whose subquery it would repeat: one condition remains.
+        await Assertions.Expect(Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true })).ToHaveCountAsync(1);
+        await Assertions.Expect(Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Rendre variable la condition « Titre »" })).ToHaveCountAsync(0);
+    }
+
     private static ILocator Criteria(IPage page) => page.Locator("form.criteria");
 
     // The class of a group of conditions, among the classes of an element.

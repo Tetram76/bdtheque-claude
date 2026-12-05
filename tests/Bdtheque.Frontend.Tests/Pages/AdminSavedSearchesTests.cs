@@ -1,0 +1,292 @@
+using System.Globalization;
+using System.Net;
+using AngleSharp.Dom;
+using Bdtheque.Contracts.Admin;
+using Bdtheque.Contracts.Catalog;
+using Bdtheque.Contracts.Deletion;
+using Bdtheque.Contracts.Enums;
+using Bdtheque.Contracts.Errors;
+using Bdtheque.Contracts.Search;
+using Bdtheque.Frontend.Components.Pages;
+using Bdtheque.Frontend.Components.Pages.Admin;
+using Bdtheque.Frontend.Lists;
+using Bdtheque.Frontend.Navigation;
+using Bdtheque.Frontend.Search;
+using Bdtheque.Frontend.Tests.Audience;
+using Bdtheque.Frontend.Tests.Search;
+using Bdtheque.Frontend.Visits;
+using Bunit.TestDoubles;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using static Bdtheque.Contracts.Search.SearchComparison;
+
+namespace Bdtheque.Frontend.Tests.Pages;
+
+/// <summary>
+/// The saved searches of the administration (fonctionnel/recherche-avancee/recherches-enregistrees.md): their list
+/// (visuel/listes/liste-par-liste.md), each modified on the screen of the advanced search, which opens it with its criteria and
+/// their variable conditions, and saves it in the panel « Enregistrer la recherche… » opens, told apart by role, link and text,
+/// never by appearance. What the list shares with the others (dialogs, empty list, errors of the list) is pinned by
+/// AdminPublishersTests and AdminGenresTests.
+/// </summary>
+public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
+{
+    private static readonly DateTimeOffset January = new(2026, 1, 12, 9, 30, 0, TimeSpan.Zero);
+
+    private static readonly SavedSearchAdminListItem Pirates = new(
+        Guid.Parse("01900000-0000-7000-8000-000000000091"), "Albums de pirates", "Les albums dont le titre parle de pirates, par tome.",
+        EntityKind.Album, January, 7);
+
+    private static readonly SavedSearchAdminListItem Wishes = new(
+        Guid.Parse("01900000-0000-7000-8000-000000000092"), "Achats prévus", null, EntityKind.PurchaseIntent, January, 3);
+
+    private static readonly SearchCondition Criteria = new SearchGroup(SearchOperator.And,
+    [
+        new SearchCriterion("title", Contains, ["pirate"]),
+        new SearchCriterion("volumeNumber", Between, []),
+    ]);
+
+    private readonly CultureInfo _previous = CultureInfo.CurrentCulture;
+    private readonly FakeAudienceApi _audience = new();
+    private readonly FakeAdminApi _api;
+    private readonly BunitAuthorizationContext _authorization;
+    private readonly TestRequest _request = new(
+        new Dictionary<string, string> { [BrowserVisit.CookieName] = new BrowserVisit(new DateOnly(2026, 11, 3), "planche", new DateOnly(2026, 11, 3)).Format() },
+        authenticated: true);
+
+    public AdminSavedSearchesTests()
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
+        _api = new FakeAdminApi(_audience);
+        _api.AddServices(Services, _request);
+        _authorization = AddAuthorization();
+        _authorization.SetAuthorized("admin");
+        Services.AddSingleton(TimeProvider.System);
+        // The panel of the saving is rendered by its circuit (InteractiveServer).
+        Renderer.SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        _api.Answers["/admin/saved-searches"] = new Page<SavedSearchAdminListItem>([Pirates, Wishes], 1, AdminListQuery.PageSize, 2);
+        _api.Answers["/catalog/search/schema"] = SearchSchemas.Schema;
+        _api.Answers[$"/admin/saved-searches/{Pirates.Id}"] = new SavedSearchForm(
+            Pirates.Id, new SavedSearchContent(Pirates.Name, Pirates.Description, EntityKind.Album, Criteria, ["/conditions/1"]), 7);
+        _api.Write = (_, path, _) => Catalog(path);
+    }
+
+    void IDisposable.Dispose()
+    {
+        CultureInfo.CurrentCulture = _previous;
+        Dispose();
+    }
+
+    [Fact]
+    public void Heading_TheTitleTheNumberOfSavedSearches_AndANewOneOnTheAdvancedSearch()
+    {
+        var page = OpenList("");
+
+        Assert.Equal(("Recherches enregistrées", "5"), (page.Find("h1").FirstChild!.TextContent.Trim(), Text(page.Find(".list-heading-count"))));
+        Assert.Equal(("Nouvelle recherche enregistrée", AppPaths.AdvancedSearch),
+            (Text(page.Find(".list-heading a.button")), page.Find(".list-heading a.button").GetAttribute("href")));
+        Assert.Equal(("2 recherches", "Triées par nom"), (Text(page.Find(".list-summary").Children[0]), Text(page.Find(".list-summary").Children[1])));
+    }
+
+    // The name, its description under it; the entity searched; the last modification.
+    [Fact]
+    public void Rows_TheNameAndItsDescription_TheEntitySearched_AndTheLastModification()
+    {
+        var rows = OpenList("").FindAll(".saved-search-row:not(.saved-search-row-head)").Select(row => (
+            Text(row.QuerySelector(".row-entry")!),
+            row.QuerySelector(".row-entry-detail") is { } detail ? Text(detail) : null,
+            Text(row.QuerySelector(".saved-search-entity")!),
+            Text(row.QuerySelector(".saved-search-modified")!)));
+
+        Assert.Equal(
+            [
+                ("Albums de pirates", "Les albums dont le titre parle de pirates, par tome.", "Albums", "12/01/2026"),
+                ("Achats prévus", null, "Intentions d'acquisition", "12/01/2026"),
+            ],
+            rows);
+    }
+
+    [Fact]
+    public void Rows_AreModifiedOnTheAdvancedSearch_AndDeletedFromTheList()
+    {
+        var row = OpenList("q=a").FindAll(".saved-search-row:not(.saved-search-row-head)")[0];
+
+        var edit = row.QuerySelector(".saved-search-actions a.button")!;
+        Assert.Equal(($"{AppPaths.AdvancedSearch}?saved={Pirates.Id}", "Modifier « Albums de pirates »"), (edit.GetAttribute("href"), edit.GetAttribute("aria-label")));
+        Assert.Equal(
+            [("Supprimer…", $"{AppPaths.AdminSavedSearches}?q=a&delete={Pirates.Id}")],
+            row.QuerySelectorAll(".actions-menu-panel .menu-item").Select(item => (Text(item), item.GetAttribute("href"))));
+    }
+
+    [Fact]
+    public void Deletion_AnnouncedAsDefinitive_AndConfirmedWithItsVersion()
+    {
+        _api.Answers[$"/admin/saved-searches/{Pirates.Id}/deletion-impact"] = new DeletionImpact([], [], [], [], "f1");
+
+        var dialog = OpenList($"delete={Pirates.Id}").Find("dialog");
+
+        Assert.Equal(("Supprimer cette recherche enregistrée ?", "Albums de pirates"),
+            (Text(dialog.QuerySelector(".dialog-title")!), Text(dialog.QuerySelector(".dialog-subject")!)));
+        Assert.Equal(
+            [("Version", "7"), ("Fingerprint", "f1")],
+            dialog.QuerySelectorAll("form[method='post'] input[type='hidden']").Where(input => input.GetAttribute("name") is "Version" or "Fingerprint")
+                .Select(input => (input.GetAttribute("name"), input.GetAttribute("value"))));
+    }
+
+    [Fact]
+    public void Empty_NoSavedSearchYet_OffersToCreateOne()
+    {
+        _api.Answers["/admin/saved-searches"] = new Page<SavedSearchAdminListItem>([], 1, AdminListQuery.PageSize, 0);
+
+        var link = OpenList("").Find(".empty-list a.button[data-variant='primary']");
+
+        Assert.Equal(("Nouvelle recherche enregistrée", AppPaths.AdvancedSearch), (Text(link), link.GetAttribute("href")));
+    }
+
+    [Fact]
+    public void Audience_TheActionOfItsAddress_ThenTheScreen()
+    {
+        OpenList("q=pir", recorded: true);
+
+        Assert.Equal(["admin.saved-searches.search", "admin.saved-searches"], _audience.Functions);
+    }
+
+    // Opened to be modified, the screen presents the criteria of the saved search, its variable conditions marked, and saves it.
+    [Fact]
+    public void ASavedSearchOpened_PresentsItsCriteriaAndItsVariableConditions()
+    {
+        var page = OpenSearch(new AdvancedSearchAddress(Saved: Pirates.Id));
+
+        var rules = page.FindAll(".criteria-rule");
+        Assert.Equal(2, rules.Count);
+        Assert.Equal(["false", "true"], rules.Select(rule => rule.QuerySelector("button.criteria-variable")!.GetAttribute("aria-pressed")));
+        Assert.Empty(page.FindAll(".advanced-search-results"));
+        Assert.Equal($"{AppPaths.AdvancedSearch}?entity=albums&saved={Pirates.Id}", page.Find(".criteria-clear").GetAttribute("href"));
+    }
+
+    // To a visitor, a saved search is no search of the screen: only the administration modifies it.
+    [Fact]
+    public void ASavedSearchOpenedByAVisitor_IsNotPresented()
+    {
+        _authorization.SetNotAuthorized();
+
+        var page = OpenSearch(new AdvancedSearchAddress(Saved: Pirates.Id));
+
+        Assert.Single(page.FindAll(".criteria-rule"));
+        Assert.DoesNotContain(_api.Requested, requested => requested.StartsWith("/admin/saved-searches", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ThePanel_OfANewSavedSearch_ItsNameAndItsDescription()
+    {
+        var panel = OpenSearch(new AdvancedSearchAddress(EntityKind.Album, Criteria, Variables: ["/conditions/1"], Saving: true)).Find("dialog.side-panel");
+
+        Assert.Equal("Nouvelle recherche enregistrée", Text(panel.QuerySelector("h2")!));
+        Assert.Equal(["saved-search-name"], panel.QuerySelectorAll("label:has(.field-note)").Select(label => label.GetAttribute("for")));
+        Assert.Equal(
+            [("Annuler", $"{AppPaths.AdvancedSearch}?entity=albums&criteria={Encoded(Criteria)}&variable=%2Fconditions%2F1"), ("Créer la recherche", null)],
+            panel.QuerySelectorAll(".side-panel-actions .button").Select(button => (Text(button), button.GetAttribute("href"))));
+    }
+
+    [Fact]
+    public async Task ThePanel_CreatesTheSearchWithItsCriteriaAndItsVariableConditions_ThenLeadsToTheList()
+    {
+        _api.Write = (method, path, _) => (method.Method, path) switch
+        {
+            ("POST", "/admin/saved-searches") => FakeAdminApi.Json(_api.Answers[$"/admin/saved-searches/{Pirates.Id}"], HttpStatusCode.Created),
+            _ => Catalog(path),
+        };
+        var page = OpenSearch(new AdvancedSearchAddress(EntityKind.Album, Criteria, Variables: ["/conditions/1"], Saving: true));
+
+        await page.InputAsync("#saved-search-name", "Albums de pirates");
+        await page.InputAsync("#saved-search-description", "Par tome.");
+        await page.SubmitAsync("form.side-panel-form");
+
+        var body = _api.Written.Single(written => written.Path == "/admin/saved-searches").Body;
+        Assert.Equal(("Albums de pirates", "Par tome.", "Album"),
+            (body.GetProperty("name").GetString(), body.GetProperty("description").GetString(), body.GetProperty("entity").GetString()));
+        Assert.Equal(["/conditions/1"], body.GetProperty("variables").EnumerateArray().Select(pointer => pointer.GetString()));
+        Assert.Equal(2, body.GetProperty("criteria").GetProperty("conditions").GetArrayLength());
+        Assert.EndsWith($"{AppPaths.AdminSavedSearches}?saved={Pirates.Id}", Services.GetRequiredService<NavigationManager>().Uri);
+        Assert.Contains("admin.saved-search.created", _audience.Functions);
+    }
+
+    [Fact]
+    public async Task ThePanel_ModifiesTheSavedSearchWithItsVersion()
+    {
+        _api.Write = (method, path, _) => (method.Method, path) switch
+        {
+            ("PUT", _) => FakeAdminApi.Json(_api.Answers[$"/admin/saved-searches/{Pirates.Id}"]),
+            _ => Catalog(path),
+        };
+        var page = OpenSearch(new AdvancedSearchAddress(EntityKind.Album, Criteria, Saved: Pirates.Id, Saving: true));
+        var panel = page.Find("dialog.side-panel");
+        Assert.Equal(("Modifier la recherche enregistrée", "Albums de pirates"),
+            (Text(panel.QuerySelector("h2")!), panel.QuerySelector("#saved-search-name")!.GetAttribute("value")));
+
+        await page.InputAsync("#saved-search-name", "Pirates");
+        await page.SubmitAsync("form.side-panel-form");
+
+        var (method, path, body) = _api.Written.Single(written => written.Method == HttpMethod.Put);
+        Assert.Equal((HttpMethod.Put, $"/admin/saved-searches/{Pirates.Id}", "Pirates", 7u),
+            (method, path, body.GetProperty("content").GetProperty("name").GetString(), body.GetProperty("version").GetUInt32()));
+        Assert.Equal(0, body.GetProperty("content").GetProperty("variables").GetArrayLength());
+        Assert.Contains("admin.saved-search.saved", _audience.Functions);
+    }
+
+    [Fact]
+    public async Task ThePanel_ANameAlreadyTaken_IsRefusedAtTheName()
+    {
+        _api.Write = (method, path, _) => (method.Method, path) switch
+        {
+            ("POST", "/admin/saved-searches") => FakeAdminApi.Problem(ProblemTypes.Business, HttpStatusCode.UnprocessableEntity, "SavedSearch.NameAlreadyUsed", "/name"),
+            _ => Catalog(path),
+        };
+        var page = OpenSearch(new AdvancedSearchAddress(EntityKind.Album, Criteria, Saving: true));
+        await page.InputAsync("#saved-search-name", " albums de pirates ");
+
+        await page.SubmitAsync("form.side-panel-form");
+
+        var name = page.Find("#saved-search-name");
+        Assert.Equal("true", name.GetAttribute("aria-invalid"));
+        Assert.Contains("« albums de pirates »", Text(name.ParentElement!.QuerySelector(".field-error")!));
+    }
+
+    [Fact]
+    public void ThePanel_IsOpenedForTheAdministratorAlone()
+    {
+        _authorization.SetNotAuthorized();
+
+        var page = OpenSearch(new AdvancedSearchAddress(EntityKind.Album, Criteria, Saving: true));
+
+        Assert.Empty(page.FindAll("dialog"));
+    }
+
+    private IRenderedComponent<AdminSavedSearches> OpenList(string criteria, bool recorded = false)
+    {
+        Services.GetRequiredService<NavigationManager>().NavigateTo($"{AppPaths.AdminSavedSearches}?{criteria}");
+        return Render<AdminSavedSearches>(parameters =>
+        {
+            if (recorded)
+                parameters.AddCascadingValue(_request.Context);
+        });
+    }
+
+    private IRenderedComponent<AdvancedSearch> OpenSearch(AdvancedSearchAddress address)
+    {
+        _api.Answers["/catalog/settings"] = new ApplicationSettings(AlbumLabelFormat.TitleSeriesVolume, DisplayCulture.FrenchFrance);
+        Services.GetRequiredService<NavigationManager>().NavigateTo(address.Href());
+        return Render<AdvancedSearch>();
+    }
+
+    // The search of the screen, which finds nothing, and the records its criteria designate, none.
+    private static HttpResponseMessage Catalog(string path) => path == "/catalog/search/designations"
+        ? FakeAdminApi.Json(new List<SearchDesignation>())
+        : FakeAdminApi.Json(new Page<AlbumCatalogListItem>([], 1, AdvancedSearchAddress.PageSize, 0));
+
+    private static string Encoded(SearchCondition criteria) =>
+        new AdvancedSearchAddress(EntityKind.Album, criteria).Href().Split("criteria=")[1];
+
+    private static string Text(IElement element) => string.Join(' ', element.TextContent.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+}

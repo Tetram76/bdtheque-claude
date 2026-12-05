@@ -32,7 +32,7 @@
     else if (_schema is not null)
     {
         <Block Title="@L["Criteria"]" class="advanced-search-criteria">
-            <AdvancedSearchCriteria @rendermode="InteractiveServer" Entity="_address.Entity" Criteria="_address.Criteria" />
+            <AdvancedSearchCriteria @rendermode="InteractiveServer" Entity="_entity" Criteria="_criteria" Variables="_variables" Saved="_address.Saved" />
         </Block>
 
         @if (_address.IsSearched)
@@ -62,6 +62,13 @@
                 }
             </Block>
         }
+
+        @* The panel of the saving of the search, over the screen, for the administrator alone (SavedSearchEntryPanel). *@
+        @if (_address.Saving && _criteria is not null)
+        {
+            <SavedSearchEntryPanel SavedSearchId="_address.Saved" Entity="_entity" Criteria="_criteria" Variables="_variables"
+                                   CloseHref="@_address.WithoutSaving.Href()" />
+        }
     }
 </div>
 
@@ -74,6 +81,15 @@
     private Results? _results;
     private ApiProblem? _problem;
     private ApiProblem? _resultsProblem;
+
+    // What the criteria of the screen are: those of the address, or, for the administrator opening a saved search to modify it,
+    // those of that search, with its variable conditions.
+    private EntityKind _entity;
+    private SearchCondition? _criteria;
+    private IReadOnlyList<string>? _variables;
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? Authentication { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -88,29 +104,55 @@
             return;
         }
 
-        if (_address.Criteria is null)
-            return;
-
+        _entity = _address.Entity;
+        _variables = _address.Variables;
         // The criteria as the screen builds and presents them, what it does not build left out (Search/CriteriaDraft.cs).
-        var criteria = CriteriaGroup.From(_address.Criteria, _schema, _address.Entity).ToCondition();
-        try
+        _criteria = _address.Criteria is null ? null : CriteriaGroup.From(_address.Criteria, _schema, _address.Entity).ToCondition();
+        if (_criteria is null && _address.Saved is { } saved && await IsAdministratorAsync() && await SavedSearchAsync(saved) is { } search)
         {
-            _results = await ResultsAsync(criteria);
-            // A page beyond the last one (an old address) leads to the last page, with the same criteria.
-            if (_results is { Shown: 0, TotalCount: > 0 } results && _address.Page > 1)
-            {
-                Navigation.NavigateTo((_address with { Page = (results.TotalCount + results.Size - 1) / results.Size }).Href());
-                return;
-            }
+            _entity = search.Content.Entity;
+            _criteria = search.Content.Criteria;
+            _variables = search.Content.Variables;
         }
-        catch (ApiProblemException exception)
+
+        if (_address.Criteria is not null)
         {
-            // A value missing is a business error, presented under the criteria the user corrects.
-            _resultsProblem = exception.Problem;
+            try
+            {
+                _results = await ResultsAsync(_criteria!);
+                // A page beyond the last one (an old address) leads to the last page, with the same criteria.
+                if (_results is { Shown: 0, TotalCount: > 0 } results && _address.Page > 1)
+                {
+                    Navigation.NavigateTo((_address with { Page = (results.TotalCount + results.Size - 1) / results.Size }).Href());
+                    return;
+                }
+            }
+            catch (ApiProblemException exception)
+            {
+                // A value missing is a business error, presented under the criteria the user corrects.
+                _resultsProblem = exception.Problem;
+            }
         }
 
         if (HttpContext is { } context && HttpMethods.IsGet(context.Request.Method) && _address.Action is { } action)
             await Recorder.RecordActionAsync(action.Function, action.Parameters, context.RequestAborted);
+    }
+
+    // The only authenticated user is the administrator (contraintes-techniques/architecture-deploiement/authentification.md).
+    private async Task<bool> IsAdministratorAsync() =>
+        Authentication is not null && (await Authentication).User.Identity?.IsAuthenticated == true;
+
+    // The saved search opened to be modified; none when it no longer exists, the screen then blank.
+    private async Task<SavedSearchForm?> SavedSearchAsync(Guid id)
+    {
+        try
+        {
+            return await Api.GetAsync<SavedSearchForm>($"/admin/saved-searches/{id}");
+        }
+        catch (ApiProblemException exception) when (exception.Problem.Status == StatusCodes.Status404NotFound)
+        {
+            return null;
+        }
     }
 
     private async Task<Results> ResultsAsync(SearchCondition criteria)

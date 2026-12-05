@@ -85,4 +85,41 @@ public sealed class AdvancedSearchAddressTests
         Assert.Equal(("advanced-search.query", "entity=albums"), (search.Action!.Value.Function.Key, search.Action.Value.Parameters));
         Assert.Equal("advanced-search.page", (search with { Page = 2 }).Action!.Value.Function.Key);
     }
+
+    private static readonly Guid Saved = Guid.Parse("0b9a4c1e-0000-4000-8000-000000000091");
+
+    // For the administrator, the variable conditions, the saved search modified and the panel of the saving, kept as the criteria.
+    [Fact]
+    public void TheVariableConditions_TheSavedSearch_AndThePanelOfTheSaving_AreReadBackFromTheAddress()
+    {
+        var address = new AdvancedSearchAddress(EntityKind.Album, Criteria, Variables: ["/conditions/0", "/conditions/1/condition/conditions/0"], Saved: Saved, Saving: true);
+
+        var href = address.Href();
+        var read = AdvancedSearchAddress.Parse(new Uri(new Uri("http://frontend"), href).Query);
+
+        Assert.EndsWith(
+            $"&variable=%2Fconditions%2F0&variable=%2Fconditions%2F1%2Fcondition%2Fconditions%2F0&saved={Saved}&save=open", href, StringComparison.Ordinal);
+        Assert.Equal(["/conditions/0", "/conditions/1/condition/conditions/0"], read.Variables!);
+        Assert.Equal((Saved, true), (read.Saved, read.Saving));
+        Assert.Equal(href[..^"&save=open".Length], address.WithoutSaving.Href());
+    }
+
+    [Fact]
+    public void APointerThatIsNone_IsLeftOut()
+    {
+        var read = AdvancedSearchAddress.Parse($"entity=albums&variable=conditions&variable=%2Fconditions%2F0&saved=nothing&save=yes");
+
+        Assert.Equal(["/conditions/0"], read.Variables!);
+        Assert.Equal((null, false), (read.Saved, read.Saving));
+    }
+
+    [Fact]
+    public void Audience_TheSavingWithItsEntity_ASavedSearchOpened_WithItself()
+    {
+        var saving = new AdvancedSearchAddress(EntityKind.Album, Criteria, Saving: true).Action!.Value;
+        Assert.Equal(("advanced-search.saving", "entity=albums"), (saving.Function.Key, saving.Parameters));
+        var opened = new AdvancedSearchAddress(Saved: Saved).Action!.Value;
+        Assert.Equal(("advanced-search.saved-search", $"saved={Saved}"), (opened.Function.Key, opened.Parameters));
+        Assert.Equal("advanced-search.query", new AdvancedSearchAddress(EntityKind.Album, Criteria, Saved: Saved).Action!.Value.Function.Key);
+    }
 }

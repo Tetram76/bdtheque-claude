@@ -234,4 +234,19 @@
   <data name="Restore" xml:space="preserve">
     <value>Rétablir</value>
   </data>
+  <data name="Optimize" xml:space="preserve">
+    <value>Optimiser</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Enregistrer la recherche…</value>
+  </data>
+  <data name="Variable" xml:space="preserve">
+    <value>Variable</value>
+  </data>
+  <data name="Variable.Label" xml:space="preserve">
+    <value>Rendre variable la condition « {0} »</value>
+  </data>
+  <data name="Count.Name" xml:space="preserve">
+    <value>Nombre de {0}</value>
+  </data>
 </root>

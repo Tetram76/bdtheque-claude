@@ -169,11 +169,11 @@ public sealed class LayoutTests : BunitContext, IDisposable
         var layout = Render<AdminLayout>(parameters => parameters.Add(p => p.Body, Body));
 
         var plan = layout.Find("nav[aria-label=\"Plan de l'administration\"]");
-        Assert.Equal(["Accueil", "Collection", "Auteurs et éditeurs", "Référentiels", "Réglages"],
+        Assert.Equal(["Accueil", "Collection", "Auteurs et éditeurs", "Référentiels", "Consultation", "Réglages"],
             plan.QuerySelectorAll(".admin-menu-group-title").Select(title => title.TextContent.Trim()));
         Assert.Equal(
             ["Tableau de bord", "Séries", "Albums", "Éditions", "Intentions d'acquisition", "Auteurs", "Éditeurs",
-                "Genres", "Univers", "Paramétrage", "Statistiques privées", "Journal des modifications"],
+                "Genres", "Univers", "Recherches enregistrées", "Paramétrage", "Statistiques privées", "Journal des modifications"],
             plan.QuerySelectorAll("a > span:first-child").Select(entry => entry.TextContent.Trim()));
         Assert.Equal(AppPaths.AdminHome, plan.QuerySelector("a")?.GetAttribute("href"));
         // The logout last, after a rule: a form posted to its page, never a link that any page could follow.
@@ -192,7 +192,7 @@ public sealed class LayoutTests : BunitContext, IDisposable
             .Select(link => (link.QuerySelector("span")!.TextContent.Trim(), string.Join(" ", link.QuerySelector(".admin-menu-count")!.TextContent.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))));
         Assert.Equal(
             [("Séries", "412"), ("Albums", "2 847"), ("Éditions", "2 913"), ("Intentions d'acquisition", "18"), ("Auteurs", "1 106"),
-                ("Éditeurs", "96"), ("Genres", "24"), ("Univers", "37")],
+                ("Éditeurs", "96"), ("Genres", "24"), ("Univers", "37"), ("Recherches enregistrées", "5")],
             counts.ToList());
     }
 
@@ -204,7 +204,7 @@ public sealed class LayoutTests : BunitContext, IDisposable
         var layout = Render<AdminLayout>(parameters => parameters.Add(p => p.Body, Body));
 
         Assert.Empty(layout.FindAll(".admin-menu-count"));
-        Assert.Equal(12, layout.FindAll("nav[aria-label=\"Plan de l'administration\"] a").Count);
+        Assert.Equal(13, layout.FindAll("nav[aria-label=\"Plan de l'administration\"] a").Count);
     }
 
     [Fact]
