@@ -244,16 +244,23 @@ internal sealed class SearchOptimizer
     // link without number and « none » by its NOT, the only forms the screen admits.
     private Outcome PairOfCounts(SearchEntityDefinition entity, SearchOperator op, SearchLink a, SearchLink b)
     {
-        if (a.Link != b.Link || !entity.Link(a.Link).IsMultiple || HoldsVariable(a) || HoldsVariable(b)
-            || !(a.Condition is null && b.Condition is null || a.Condition is not null && b.Condition is not null && Same(a.Condition, b.Condition))
-            || CountOf(a) is not { } first || CountOf(b) is not { } second)
+        if (!CountsOfOneLink(entity, a, b) || CountOf(a) is not { } first || CountOf(b) is not { } second)
             return Outcome.None;
         if (first.IsWithin(second))
             return op == SearchOperator.And ? Outcome.KeepFirst : Outcome.KeepSecond;
         if (second.IsWithin(first))
             return op == SearchOperator.And ? Outcome.KeepSecond : Outcome.KeepFirst;
+        return Counted(a, op == SearchOperator.And ? first.Intersect(second) : first.Union(second));
+    }
 
-        var region = op == SearchOperator.And ? first.Intersect(second) : first.Union(second);
+    // Two links of a same link to several records, neither variable, whose related records satisfy a same condition, or none.
+    private bool CountsOfOneLink(SearchEntityDefinition entity, SearchLink a, SearchLink b) =>
+        a.Link == b.Link && entity.Link(a.Link).IsMultiple && !HoldsVariable(a) && !HoldsVariable(b)
+        && (a.Condition is null ? b.Condition is null : b.Condition is not null && Same(a.Condition, b.Condition));
+
+    // The link counting the numbers of records of region, in the only forms the screen admits; none when no single number says it.
+    private static Outcome Counted(SearchLink a, SearchRegion region)
+    {
         if (region.Equals(AtLeastOne))
             return Outcome.Replace(a with { Quantifier = new SearchQuantifier(SearchQuantifierKind.Any) });
         if (region.Equals(SearchRegion.Of(new SearchInterval(0, 0))))
