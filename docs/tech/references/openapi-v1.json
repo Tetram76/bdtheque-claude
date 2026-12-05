@@ -9016,22 +9016,24 @@
             }
           },
           {
-            "name": "entry",
+            "name": "Entry",
             "in": "query",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "entity",
+            "name": "Entity",
             "in": "query",
+            "description": "The entity the searches retained search.",
             "schema": {
               "$ref": "#/components/schemas/EntityKind"
             }
           },
           {
-            "name": "parameterized",
+            "name": "Parameterized",
             "in": "query",
+            "description": "Whether the searches retained have variable conditions; all of them without.",
             "schema": {
               "type": "boolean"
             }
