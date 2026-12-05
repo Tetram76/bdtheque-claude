@@ -673,14 +673,19 @@ internal abstract class RegionWriting : IRegionWriting
             [(-unbounded, unbounded)] => (IsSet, []),
             [(-unbounded, var high)] => End(high) is { } end ? (LessThanOrEqualTo, [end]) : null,
             [(var low, unbounded)] => Start(low) is { } start ? (GreaterThanOrEqualTo, [start]) : null,
-            [(var low, var high)] => Period(low, high) is { } period
-                ? (EqualTo, [period])
-                : Bounds(low, high) is { } bounds ? (Between, [bounds.Start, bounds.End]) : null,
-            [(-unbounded, var before), (var after, unbounded)] => Period(before + 1, after - 1) is { } period
-                ? (NotEqualTo, [period])
-                : Bounds(before + 1, after - 1) is { } bounds ? (NotBetween, [bounds.Start, bounds.End]) : null,
+            [(var low, var high)] => Within(low, high, EqualTo, Between),
+            [(-unbounded, var before), (var after, unbounded)] => Within(before + 1, after - 1, NotEqualTo, NotBetween),
             _ => null,
         };
+    }
+
+    // The numbers from first to last, or all others, as a single value when they are one (a period), else as their two bounds.
+    private (SearchComparison Comparison, IReadOnlyList<string> Values)? Within(
+        long first, long last, SearchComparison toPeriod, SearchComparison toBounds)
+    {
+        if (Period(first, last) is { } period)
+            return (toPeriod, [period]);
+        return Bounds(first, last) is { } bounds ? (toBounds, [bounds.Start, bounds.End]) : null;
     }
 
     /// <summary>The two values whose first and last numbers are <paramref name="first"/> and <paramref name="last"/>.</summary>
