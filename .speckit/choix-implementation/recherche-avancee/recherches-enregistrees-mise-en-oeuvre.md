@@ -1,12 +1,12 @@
 ---
 type: Choix d'implémentation
 title: 'Recherches enregistrées : mise en œuvre'
-description: 'Critères stockés en texte, optimisés à la demande sous leur forme la plus performante, variables par pointeur JSON, fiches désignées protégées par clé étrangère, administration et rejeu.'
+description: 'Critères stockés en texte, optimisés à la demande sous leur forme la plus performante, conditions variables par pointeur JSON, fiches désignées protégées par clé étrangère, administration et rejeu.'
 applies_to:
   - 'src/Bdtheque.Domain/Entities/SavedSearch.cs'
   - 'src/Bdtheque.Api/Endpoints/SavedSearchEndpoints.cs'
   - 'src/Bdtheque.Infrastructure/Configurations/SavedSearch*.cs'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T15:59:33Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T16:50:54Z }
 ---
 
 # Recherches enregistrées : mise en œuvre
@@ -29,9 +29,10 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T15:59:33Z }
   - **Alternative écartée (réécriture d'office à l'enregistrement)** : l'administrateur ne retrouverait pas les critères qu'il a construits ; l'optimisation est une action qu'il choisit (décision de l'utilisateur).
   - **Alternative écartée (simplifications de pure forme : double NON, groupe d'un seul élément, groupes imbriqués de même opérateur, lois de De Morgan)** : elles ne retirent rien de la requête, que le planificateur simplifie de lui-même ; elles changeraient la présentation sans rien gagner.
   - **Alternative écartée (plusieurs nombres d'un même lien réunis en un seul comptage)** : le contrat n'a pas de forme qui compare un nombre de fiches liées à plusieurs valeurs autrement que par un groupe OU, et la réécriture ne produit que des formes que l'écran admet ; deux intervalles de nombres qui se chevauchent se réunissent en revanche, comme ceux de toute donnée.
-- **Variables par pointeur JSON** (RFC 6901) : chacune désigne, dans les critères, la constante qu'elle remplace, et cette constante **est** sa valeur par défaut, sans seconde donnée à tenir alignée. Leurs noms se distinguent sans casse ni accents, leur valeur étant demandée par leur nom au rejeu.
-  - **Alternative écartée (variable écrite à la place de sa valeur dans l'arbre)** : le contrat de la recherche avancée devrait accepter une seconde sorte de valeur, que la recherche elle-même n'utilise pas.
+- **Conditions variables par pointeur JSON** (RFC 6901) : chacune désigne, dans les critères, la condition qui prend une valeur (critère, ou nombre de fiches liées d'un lien), sans nom ni valeur par défaut. À l'enregistrement, l'API retire ses valeurs des critères, qui ne servent pas au rejeu, et la vérification des critères admet une condition variable sans valeur, toute autre valeur manquante restant l'erreur métier de la recherche avancée. L'écran de la recherche avancée les marque par la condition elle-même et les transmet avec les critères.
+  - **Alternative écartée (condition variable marquée dans l'arbre du contrat)** : le contrat de la recherche avancée porterait une donnée que la recherche elle-même n'utilise pas, et qu'une recherche ponctuelle devrait refuser.
+  - **Alternative écartée (constante remplacée par une variable nommée, avec valeur par défaut)** : l'utilisateur distingue des conditions variables et constantes, et les valeurs n'ont aucun intérêt à l'enregistrement (décision de l'utilisateur).
 - **Fiches désignées protégées par clé étrangère** ([Suppression des entités](../../fonctionnel/regles-metier/suppression-des-entites.md), « Toute fiche ») : seul le schéma de la recherche avancée dit de quelle entité est une valeur, l'API relève donc les fiches que désignent les critères, et le domaine les enregistre avec eux. Une table de désignations porte une **colonne générée stockée par entité désignable**, avec sa clé étrangère `RESTRICT` (PostgreSQL n'en accepte pas sur une colonne générée virtuelle), et une seule renseignée : la base refuse la suppression d'une fiche désignée, quelle que soit l'écriture qui la supprime (cascade, formulaire de la fiche porteuse, écriture concurrente), et aucune désignation ne peut viser une entité sans clé étrangère (une intention d'acquisition).
   - **Alternative écartée (entité et identifiant seuls, sans clé étrangère)** : la base ne refuserait plus rien, chaque écriture qui supprime une fiche hors du mécanisme de suppression devrait y penser, et une recherche pourrait désigner une fiche disparue.
   - **Alternative écartée (une clé étrangère par entité dans le domaine)** : la sorte de la fiche serait dispersée sur dix propriétés ; les colonnes générées gardent dans le domaine une désignation unique (entité, identifiant).
-- **Rejeu** : la valeur des variables est donnée par leur nom, les autres gardant leur valeur par défaut, et la recherche avancée de l'entité est exécutée telle quelle (résultats, ordre, présentation). Le nom d'une recherche est unique sans casse ni accents, comme le libellé d'un genre ([Collation des colonnes texte](../persistance/collation-des-colonnes-texte.md)).
+- **Rejeu** : la valeur de chaque condition variable est donnée par son pointeur, et toutes en reçoivent une ; la recherche avancée de l'entité est alors exécutée telle quelle (résultats, ordre, présentation). Le nom d'une recherche est unique sans casse ni accents, comme le libellé d'un genre ([Collation des colonnes texte](../persistance/collation-des-colonnes-texte.md)).

@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recherches enregistrées — maquette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&amp;family=Delius&amp;family=Anton&amp;family=Baloo+2:wght@600;700;800&amp;family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&amp;family=DM+Sans:wght@400;500;700&amp;family=DM+Serif+Display:ital@0;1&amp;family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,600&amp;family=Karla:wght@400;500;700&amp;family=Libre+Franklin:ital,wght@0,400;0,600;0,800;1,800&amp;family=Nunito:wght@400;600;700&amp;family=Rubik+Mono+One&amp;family=Space+Grotesk:wght@400;500;700&amp;family=Inter+Tight:wght@400..900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:3px}
+/* Consultation (recherche-avancee/mockup.html). */
+.cons input::placeholder{color:inherit;opacity:.6}
+.cons :focus-visible{outline:3px solid currentColor;outline-offset:2px}
+/* Administration (listes, saisie-serie). */
+.adm input::placeholder,.adm textarea::placeholder{color:var(--placeholder);opacity:1}
+.adm :focus-visible{outline:3px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 2px var(--focus-gap)}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px !important}
+/* The criteria builder of the advanced search; a condition that takes a value has a « Variable » toggle before its cross. */
+.rule{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,12rem) minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.rule>.r-var{grid-column:4}.rule>.r-remove{grid-column:5}
+.values{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.group-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.nested>.group-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+.cols{display:grid;grid-template-columns:7.5rem 6rem 6.5rem;column-gap:12px;align-items:center;flex:none}
+.link-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.link-part{display:flex;flex-direction:column;gap:8px;padding-left:20px}
+.link-conds{display:flex;flex-direction:column;gap:8px;padding-left:20px}
+@media (max-width:767px){
+  .rule{grid-template-columns:minmax(0,1fr) auto auto;padding:8px 0;border-top:var(--rule-line)}
+  .rule>.r-field{grid-column:1;grid-row:1}.rule>.r-var{grid-column:2;grid-row:1}.rule>.r-remove{grid-column:3;grid-row:1}
+  .rule>.r-comparison,.rule>.values{grid-column:1/-1}
+  .link-part,.link-conds{padding-left:8px}
+  .cols{flex:1 1 100%;grid-template-columns:auto auto auto;justify-content:start;margin-left:44px}
+  .cols>.c-head{display:none}
+  .row-head{display:none !important}
+}
+/* Administration header and lists. */
+.adm-search{flex:1 1 260px;max-width:400px;margin-left:auto}
+.lr-row{display:grid;grid-template-columns:var(--desk);align-items:center;column-gap:14px}
+.lr-meta{display:contents}
+.lr-act-label{display:inline}
+@media (max-width: 1080px){
+  .lr-hide-md{display:none !important}
+  .lr-row{grid-template-columns:var(--mid)}
+}
+@media (max-width: 760px){
+  .lr-head{display:none !important}
+  .lr-row{grid-template-columns:var(--phone);row-gap:4px;align-items:start}
+  .lr-main{grid-row:1;align-self:center}
+  .lr-act{grid-row:1;grid-column:-2 / -1;align-self:center}
+  .lr-meta{grid-row:2;grid-column:var(--meta-col);display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+  .lr-hide-sm{display:none !important}
+  .lr-act-label{display:none}
+  .lr-edit{width:34px;padding:0 !important;justify-content:center}
+}
+@media (max-width: 640px){
+  .adm-search{order:3;flex-basis:100%;max-width:none;margin-left:0}
+  .adm-actions{margin-left:auto}
+  .adm-consult-label,.adm-menu-label,.lr-new-label{display:none}
+  .adm-menu{width:38px;padding:0 !important;justify-content:center}
+  .lr-new{width:38px;padding:0 !important;justify-content:center}
+  .adm-tag{padding:2px 8px !important;font-size:11px !important}
+  .sa-status{display:none}
+  .sa-status-sm{display:inline !important}
+  .sa-bar{flex-wrap:nowrap !important}
+}
+</style>
+<script src="../shared/mockup.js"></script>
+<script src="../shared/couverture-theme.js"></script>
+<script src="../shared/comic-skin.js"></script>
+<script src="../shared/comic-bubbles.js"></script>
+<script src="../shared/comic-frames.js"></script>
+</head>
+<body>
+<div id="mockup"></div>
+<template id="view">
+<sc-if value="{{isCons}}">
+<div class="cons" style="min-height: 100vh; background: {{t.bg}}; color: {{t.text}}; font-family: {{t.fb}}; font-size: 15px; line-height: 1.5; --rule-line: {{t.rowB}}">
+
+  <header style="position: sticky; top: 0; z-index: 20; background: {{hintBg}}; color: {{t.hText}}; border-bottom: {{t.hLine}}">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 10px clamp(12px, 3vw, 24px); box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
+      <a href="#" style="display: flex; align-items: center; gap: 10px; color: {{t.hText}}; text-decoration: none">
+        <sc-if value="{{t.lgMark}}"><span aria-hidden="true" style="width: 34px; height: 34px; border-radius: 50%; background: #E8604C; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 19px">B</span></sc-if>
+        <span style="display: inline-block; padding: {{t.lgPad}}; border-radius: {{t.lgR}}; background: {{t.lgBg}}; color: {{t.lgText}}; font: {{t.lgFont}}; line-height: 1.1; text-transform: {{t.lgTT}}; transform: rotate({{t.lgRot}}); box-shadow: {{t.lgSh}}; text-shadow: {{t.lgTSh}}">BDthèque<span style="color: {{t.lgDot}}">.</span></span>
+      </a>
+      <nav aria-label="Navigation principale" data-scroll-hint="" style="flex: 999 1 220px; --hint-bg: {{hintBg}}">
+        <ul data-scroll="" style="margin: 0; padding: 0; list-style: none; display: flex; gap: 4px; white-space: nowrap">
+          <sc-for list="{{nav}}" as="n">
+            <li style="flex: none"><a href="#" aria-current="{{n.current}}" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: {{t.btnR}}; background: {{n.bg}}; color: {{n.fg}}; font-weight: 700; font-size: 14px; text-transform: {{t.navTT}}; text-decoration: {{n.deco}}; text-decoration-color: {{t.navLine}}; text-decoration-thickness: 3px; text-underline-offset: 6px">{{n.label}}</a></li>
+          </sc-for>
+        </ul>
+      </nav>
+      <div style="flex: 1 1 260px; max-width: 380px; min-width: 0; margin-left: auto; display: flex; justify-content: flex-end; align-items: center; gap: 8px">
+        <label for="find" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Rechercher</label>
+        <input id="find" type="search" placeholder="Un album, une série, un auteur…" style="flex: 1 1 220px; max-width: 320px; min-width: 0; height: 38px; padding: 0 14px; box-sizing: border-box; border: {{t.hInB}}; border-radius: {{t.inR}}; background: {{t.hInBg}}; color: {{t.hInText}}; font: inherit">
+        <button type="button" aria-label="Aide sur cette page" style="width: 38px; height: 38px; flex: none; border: {{t.helpB}}; border-radius: {{t.helpR}}; background: {{t.helpBg}}; color: {{t.helpText}}; font-family: {{t.fd}}; font-weight: 700; font-size: 18px; cursor: pointer">?</button>
+      </div>
+    </div>
+  </header>
+
+  <div style="max-width: 1280px; margin: 0 auto; padding: 18px clamp(12px, 3vw, 24px) 32px; box-sizing: border-box">
+    <main style="display: flex; flex-direction: column; gap: 22px">
+      <h1 style="margin: 0; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-size: {{t.h1size}}; line-height: 1.05; text-transform: {{t.fdTT}}; color: {{t.text}}">Recherche avancée</h1>
+
+      <section aria-labelledby="s-criteria" style="position: relative; z-index: 3; margin-top: {{t.cTop}}; padding: {{t.cPad}}; border: {{t.cB}}; border-top: {{t.cBT}}; border-radius: {{t.cR}}; background: {{t.cBg}}; box-shadow: {{t.cSh}}; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="s-criteria" style="position: relative; align-self: flex-start; margin: {{t.h2lift}} 0 0; display: flex; align-items: center; gap: 12px; padding: {{t.h2pad}}; border-radius: {{t.h2r}}; border-bottom: {{t.h2line}}; background: {{t.h2bg}}; color: {{t.h2c}}; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-style: {{t.h2fs}}; font-size: {{t.h2size}}; line-height: 1.15; text-transform: {{t.h2tt}}; text-shadow: {{t.h2sh}}; transform: rotate({{t.h2rot}})"><span aria-hidden="true" style="display: {{t.mkDisp}}; flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 6px solid #1B2350; background: #FFFFFF"></span>Critères<sc-if value="{{t.tail}}"><span aria-hidden="true" data-tail="" style="position: absolute; left: 26px; bottom: -8px; width: 16px; height: 16px; border-radius: 0 0 14px 0; transform: skewX(-25deg); background: {{t.h2bg}}"></span></sc-if></h2>
+
+        <form onSubmit="{{noSubmit}}" style="display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700">
+            <label for="entity">Rechercher des</label>
+            <select id="entity" style="{{ctl}}">
+              <sc-for list="{{entities}}" as="e"><option selected="{{e.selected}}">{{e.label}}</option></sc-for>
+            </select>
+          </div>
+
+          <div role="group" aria-labelledby="g-root" style="display: flex; flex-direction: column; gap: 8px">
+            <div id="g-root" class="group-head" style="font-weight: 700">
+              <span>Albums qui remplissent</span>
+              <select aria-label="Combinaison des conditions" style="{{ctl}}"><option selected>toutes</option><option>au moins une</option><option>aucune</option></select>
+              <span>les conditions suivantes</span>
+            </div>
+
+            <div class="rule">
+              <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Titre</option></select>
+              <select class="r-comparison" aria-label="Comparaison de « Titre »" style="{{ctl}}; width: 100%"><option>contient</option></select>
+              <span class="values">
+                <input aria-label="Valeur de « Titre »" value="pirate" style="{{ctl}}; flex: 1 1 12rem; min-width: 0">
+                <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: {{t.muted}}"><input type="checkbox">Respecter majuscules et accents</label>
+              </span>
+              <button type="button" class="r-var" aria-pressed="true" aria-label="Rendre variable la condition « Titre »" style="{{varOn}}">Variable</button>
+              <button type="button" class="r-remove" aria-label="Retirer la condition « Titre »" style="{{cross}}">×</button>
+            </div>
+
+            <div role="group" aria-labelledby="g-nested" class="nested" style="display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-left: 4px solid {{t.acc}}; border-radius: 0 {{nest.r}} {{nest.r}} 0; background: {{nest.bg}}">
+              <div id="g-nested" class="group-head" style="font-weight: 700">
+                <select aria-label="Combinaison des conditions" style="{{ctl}}"><option>Toutes</option><option selected>Au moins une</option><option>Aucune</option></select>
+                <span>des conditions suivantes</span>
+                <button type="button" aria-label="Retirer le groupe de conditions" style="{{cross}}">×</button>
+              </div>
+              <div class="rule">
+                <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Date de première publication</option></select>
+                <select class="r-comparison" aria-label="Comparaison de « Date de première publication »" style="{{ctl}}; width: 100%"><option>est comprise entre</option></select>
+                <span class="values">
+                  <select aria-label="Précision de « Date de première publication »" style="{{ctl}}"><option selected>à l'année</option><option>au mois</option><option>au jour</option></select>
+                  <input aria-label="Valeur de « Date de première publication », année" value="1990" style="{{ctl}}; width: 5.5rem">
+                  <span style="color: {{t.muted}}">et</span>
+                  <input aria-label="Seconde valeur de « Date de première publication », année" value="2010" style="{{ctl}}; width: 5.5rem">
+                </span>
+                <button type="button" class="r-var" aria-pressed="true" aria-label="Rendre variable la condition « Date de première publication »" style="{{varOn}}">Variable</button>
+                <button type="button" class="r-remove" aria-label="Retirer la condition « Date de première publication »" style="{{cross}}">×</button>
+              </div>
+              <div class="rule">
+                <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Appréciation</option></select>
+                <select class="r-comparison" aria-label="Comparaison de « Appréciation »" style="{{ctl}}; width: 100%"><option>est l'une de</option></select>
+                <span class="values">
+                  <span style="{{chip}}">Très bien<button type="button" aria-label="Retirer Très bien" style="{{chipX}}">×</button></span>
+                  <span style="{{chip}}">Excellent<button type="button" aria-label="Retirer Excellent" style="{{chipX}}">×</button></span>
+                  <select aria-label="Ajouter une valeur à « Appréciation »" style="{{ctl}}"><option selected>Ajouter</option><option>Bien</option><option>Moyen</option></select>
+                </span>
+                <button type="button" class="r-var" aria-pressed="false" aria-label="Rendre variable la condition « Appréciation »" style="{{varOff}}">Variable</button>
+                <button type="button" class="r-remove" aria-label="Retirer la condition « Appréciation »" style="{{cross}}">×</button>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                <button type="button" aria-label="Ajouter une condition" style="{{add}}">+ Condition</button>
+                <button type="button" aria-label="Ajouter un groupe de conditions" style="{{add}}">+ Groupe</button>
+              </div>
+            </div>
+
+            <div class="rule">
+              <span class="r-field" style="position: relative; display: block; min-width: 0">
+                <select aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Série</option></select>
+              </span>
+              <select class="r-comparison" aria-label="Comparaison de « Série »" style="{{ctl}}; width: 100%"><option>est l'une de</option></select>
+              <span class="values">
+                <span style="{{chip}}">Les Veilleurs d'Ombrelune<button type="button" aria-label="Retirer Les Veilleurs d'Ombrelune" style="{{chipX}}">×</button></span>
+                <span style="{{chip}}">Capitaine Brume<button type="button" aria-label="Retirer Capitaine Brume" style="{{chipX}}">×</button></span>
+                <button type="button" aria-label="Ajouter une série" style="{{add}}">+ Ajouter</button>
+              </span>
+              <button type="button" class="r-var" aria-pressed="false" aria-label="Rendre variable la condition « Série »" style="{{varOff}}">Variable</button>
+              <button type="button" class="r-remove" aria-label="Retirer la condition « Série »" style="{{cross}}">×</button>
+            </div>
+
+            <div role="group" aria-labelledby="g-genres" class="nested" style="display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-left: 4px solid {{t.acc}}; border-radius: 0 {{nest.r}} {{nest.r}} 0; background: {{nest.bg}}">
+              <div style="{{path}}"><span>Chemin :</span><b style="{{step}}">Album</b><span aria-hidden="true">›</span><b style="{{step}}">Genres</b></div>
+              <div id="g-genres" class="link-line" style="font-weight: 700"><span style="flex: 1 1 auto">Genres</span><button type="button" aria-label="Retirer la condition « Genres »" style="{{cross}}">×</button></div>
+              <div class="link-part">
+                <div class="link-line" style="font-weight: 700">
+                  <span>Qui remplissent</span>
+                  <select aria-label="Combinaison des conditions sur « Genres »" style="{{ctl}}"><option selected>toutes</option><option>au moins une</option><option>aucune</option></select>
+                  <span style="flex: 1 1 auto">les conditions suivantes</span>
+                  <button type="button" aria-label="Retirer les conditions sur « Genres »" style="{{cross}}">×</button>
+                </div>
+                <div class="link-conds">
+                  <div class="rule">
+                    <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Genre (la fiche elle-même)</option></select>
+                    <select class="r-comparison" aria-label="Comparaison de « Genre (la fiche elle-même) »" style="{{ctl}}; width: 100%"><option>est l'un de</option></select>
+                    <span class="values">
+                      <span style="{{chip}}">Aventure<button type="button" aria-label="Retirer Aventure" style="{{chipX}}">×</button></span>
+                      <span style="{{chip}}">Piraterie<button type="button" aria-label="Retirer Piraterie" style="{{chipX}}">×</button></span>
+                      <button type="button" aria-label="Ajouter un genre" style="{{add}}">+ Ajouter</button>
+                    </span>
+                    <button type="button" class="r-var" aria-pressed="false" aria-label="Rendre variable la condition « Genre (la fiche elle-même) »" style="{{varOff}}">Variable</button>
+                    <button type="button" class="r-remove" aria-label="Retirer la condition « Genre (la fiche elle-même) »" style="{{cross}}">×</button>
+                  </div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                    <button type="button" aria-label="Ajouter une condition" style="{{add}}">+ Condition</button>
+                    <button type="button" aria-label="Ajouter un groupe de conditions" style="{{add}}">+ Groupe</button>
+                  </div>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                  <button type="button" aria-label="Ajouter un nombre de « Genres »" style="{{add}}">+ Nombre</button>
+                </div>
+              </div>
+            </div>
+
+            <div role="group" aria-labelledby="g-editions" class="nested" style="display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-left: 4px solid {{t.acc}}; border-radius: 0 {{nest.r}} {{nest.r}} 0; background: {{nest.bg}}">
+              <div style="{{path}}"><span>Chemin :</span><b style="{{step}}">Album</b><span aria-hidden="true">›</span><b style="{{step}}">Éditions</b></div>
+              <div id="g-editions" class="link-line" style="font-weight: 700"><span style="flex: 1 1 auto">Éditions</span><button type="button" aria-label="Retirer la condition « Éditions »" style="{{cross}}">×</button></div>
+              <div class="link-part">
+                <div class="link-line" style="font-weight: 700">
+                  <span>Qui remplissent</span>
+                  <select aria-label="Combinaison des conditions sur « Éditions »" style="{{ctl}}"><option selected>toutes</option><option>au moins une</option><option>aucune</option></select>
+                  <span style="flex: 1 1 auto">les conditions suivantes</span>
+                  <button type="button" aria-label="Retirer les conditions sur « Éditions »" style="{{cross}}">×</button>
+                </div>
+                <div class="link-conds">
+                  <div class="rule">
+                    <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Éditeur</option></select>
+                    <select class="r-comparison" aria-label="Comparaison de « Éditeur »" style="{{ctl}}; width: 100%"><option>est</option></select>
+                    <span class="values">
+                      <span style="{{chip}}">Dargaud<button type="button" aria-label="Retirer Dargaud" style="{{chipX}}">×</button></span>
+                    </span>
+                    <button type="button" class="r-var" aria-pressed="false" aria-label="Rendre variable la condition « Éditeur »" style="{{varOff}}">Variable</button>
+                    <button type="button" class="r-remove" aria-label="Retirer la condition « Éditeur »" style="{{cross}}">×</button>
+                  </div>
+                  <div class="rule">
+                    <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Année d'édition</option></select>
+                    <select class="r-comparison" aria-label="Comparaison de « Année d'édition »" style="{{ctl}}; width: 100%"><option>est égale à</option></select>
+                    <span class="values">
+                      <input aria-label="Valeur de « Année d'édition », année" value="2000" style="{{ctl}}; width: 5.5rem">
+                    </span>
+                    <button type="button" class="r-var" aria-pressed="false" aria-label="Rendre variable la condition « Année d'édition »" style="{{varOff}}">Variable</button>
+                    <button type="button" class="r-remove" aria-label="Retirer la condition « Année d'édition »" style="{{cross}}">×</button>
+                  </div>
+                  <div class="rule">
+                    <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Année d'édition</option></select>
+                    <select class="r-comparison" aria-label="Comparaison de « Année d'édition »" style="{{ctl}}; width: 100%"><option>est postérieure à</option></select>
+                    <span class="values">
+                      <select aria-label="« Année d'édition » comparée à" style="{{ctl}}"><option>une valeur</option><option selected>Album</option></select>
+                      <select aria-label="Donnée de « Album »" style="{{ctl}}"><option>Date de première publication</option></select>
+                    </span>
+                    <button type="button" class="r-remove" aria-label="Retirer la condition « Année d'édition »" style="{{cross}}">×</button>
+                  </div>
+
+                  <div role="group" aria-labelledby="g-visuals" class="nested" style="display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-left: 4px solid {{t.acc}}; border-radius: 0 {{nest.r}} {{nest.r}} 0; background: {{nest.bg2}}">
+                    <div style="{{path}}"><span>Chemin :</span><b style="{{step}}">Album</b><span aria-hidden="true">›</span><b style="{{step}}">Éditions</b><span aria-hidden="true">›</span><b style="{{step}}">Visuels</b></div>
+                    <div id="g-visuals" class="link-line" style="font-weight: 700"><span style="flex: 1 1 auto">Visuels</span><button type="button" aria-label="Retirer la condition « Visuels »" style="{{cross}}">×</button></div>
+                    <div class="link-part">
+                      <div class="link-line count-line">
+                        <span style="font-weight: 700">Nombre</span>
+                        <select aria-label="Comparaison du nombre de « Visuels »" style="{{ctl}}"><option selected>supérieur ou égal à</option></select>
+                        <input aria-label="Nombre de « Visuels »" type="number" value="3" style="{{ctl}}; width: 4.5rem">
+                        <button type="button" class="r-var" aria-pressed="false" aria-label="Rendre variable la condition « Nombre de Visuels »" style="{{varOff}}; margin-left: auto">Variable</button>
+                        <button type="button" aria-label="Retirer le nombre de « Visuels »" style="{{cross}}">×</button>
+                      </div>
+                      <div class="link-line" style="font-weight: 700">
+                        <span>Qui remplissent</span>
+                        <select aria-label="Combinaison des conditions sur « Visuels »" style="{{ctl}}"><option selected>toutes</option><option>au moins une</option><option>aucune</option></select>
+                        <span style="flex: 1 1 auto">les conditions suivantes</span>
+                        <button type="button" aria-label="Retirer les conditions sur « Visuels »" style="{{cross}}">×</button>
+                      </div>
+                      <div class="link-conds">
+                        <div class="rule">
+                          <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Type</option></select>
+                          <select class="r-comparison" aria-label="Comparaison de « Type »" style="{{ctl}}; width: 100%"><option>est</option></select>
+                          <span class="values">
+                            <select aria-label="Valeur de « Type »" style="{{ctl}}"><option>Planche</option></select>
+                          </span>
+                          <button type="button" class="r-var" aria-pressed="false" aria-label="Rendre variable la condition « Type »" style="{{varOff}}">Variable</button>
+                          <button type="button" class="r-remove" aria-label="Retirer la condition « Type »" style="{{cross}}">×</button>
+                        </div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                          <button type="button" aria-label="Ajouter une condition" style="{{add}}">+ Condition</button>
+                          <button type="button" aria-label="Ajouter un groupe de conditions" style="{{add}}">+ Groupe</button>
+                        </div>
+                      </div>
+                      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                        <button type="button" aria-label="Ajouter un nombre de « Visuels »" style="{{add}}">+ Nombre</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                    <button type="button" aria-label="Ajouter une condition" style="{{add}}">+ Condition</button>
+                    <button type="button" aria-label="Ajouter un groupe de conditions" style="{{add}}">+ Groupe</button>
+                  </div>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                  <button type="button" aria-label="Ajouter un nombre de « Éditions »" style="{{add}}">+ Nombre</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <button type="button" aria-label="Ajouter une condition" style="{{add}}">+ Condition</button>
+              <button type="button" aria-label="Ajouter un groupe de conditions" style="{{add}}">+ Groupe</button>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding-top: 14px; border-top: {{t.rowB}}">
+            <button type="submit" style="display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px; border: 0; border-radius: {{t.btnR}}; background: {{t.acc}}; color: {{t.onAcc}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0M20 20l-4-4"></path></svg>Rechercher</button>
+              <button type="button" style="{{secBtn}}">Optimiser</button>
+              <button type="button" style="{{secBtn}}">Enregistrer la recherche…</button>
+            <a href="#" style="color: {{t.link}}; font-weight: 700; text-decoration: underline">Tout effacer</a>
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="s-results" style="position: relative; margin-top: {{t.cTop}}; padding: {{t.cPad}}; border: {{t.cB}}; border-top: {{t.cBT}}; border-radius: {{t.cR}}; background: {{t.cBg}}; box-shadow: {{t.cSh}}; display: flex; flex-direction: column; gap: 10px">
+        <h2 id="s-results" style="position: relative; align-self: flex-start; margin: {{t.h2lift}} 0 0; display: flex; align-items: center; gap: 12px; padding: {{t.h2pad}}; border-radius: {{t.h2r}}; border-bottom: {{t.h2line}}; background: {{t.h2bg}}; color: {{t.h2c}}; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-style: {{t.h2fs}}; font-size: {{t.h2size}}; line-height: 1.15; text-transform: {{t.h2tt}}; text-shadow: {{t.h2sh}}; transform: rotate({{t.h2rot}})"><span aria-hidden="true" style="display: {{t.mkDisp}}; flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 6px solid #1B2350; background: #FFFFFF"></span>Résultats<sc-if value="{{t.tail}}"><span aria-hidden="true" data-tail="" style="position: absolute; left: 26px; bottom: -8px; width: 16px; height: 16px; border-radius: 0 0 14px 0; transform: skewX(-25deg); background: {{t.h2bg}}"></span></sc-if></h2>
+        <p style="margin: 0; font-weight: 700">3 albums</p>
+        <ul style="margin: 0; padding: 0; list-style: none; border-top: {{t.rowB}}">
+          <li class="row-head" style="display: flex; align-items: center; gap: 2px 10px; padding: 6px 0; border-bottom: {{t.rowB}}; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: {{t.muted}}">
+            <span style="width: 34px; flex: none"></span><span style="flex: 1 1 200px">Album</span>
+            <span class="cols"><span>Parution</span><span>Appréciation</span><span>Possession</span></span>
+          </li>
+          <sc-for list="{{results}}" as="r">
+            <li style="display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 52px; padding: 6px 0; box-sizing: border-box; border-bottom: {{t.rowB}}">
+              <span aria-hidden="true" style="width: 34px; height: 44px; flex: none; border-radius: 3px; background: {{r.cover}}; box-shadow: 0 1px 3px rgba(0,0,0,.3)"></span>
+              <span style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; line-height: 1.3">
+                <a href="#" style="align-self: flex-start; font-weight: 700; color: {{t.text}}; text-decoration: underline">{{r.title}}</a>
+                <span style="font-size: 12px; color: {{t.muted}}">{{r.meta}}</span>
+              </span>
+              <span class="cols">
+                <span>{{r.date}}</span>
+                <span role="img" aria-label="{{r.ratingLabel}}" style="font-size: 13px; letter-spacing: 1px">{{r.stars}}</span>
+                <span><span style="display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; box-sizing: border-box; border: {{r.badgeB}}; border-radius: {{t.btnR}}; background: {{r.badgeBg}}; color: {{r.badgeFg}}; font-weight: 700; font-size: 11px">{{r.badge}}</span></span>
+              </span>
+            </li>
+          </sc-for>
+        </ul>
+        <p style="margin: 0; font-size: 12px; color: {{t.muted}}">albums 1 à 3 sur 3</p>
+      </section>
+    </main>
+  </div>
+
+  <footer style="max-width: 1280px; margin: 0 auto; padding: 12px clamp(12px, 3vw, 24px) 24px; box-sizing: border-box; font-size: 12px; color: {{t.muted}}">
+    <a href="#" style="color: {{t.link}}; text-decoration: underline">Mesure d'audience</a>
+  </footer>
+
+  <sc-if value="{{isForm}}">
+    <div style="position: fixed; inset: 0; z-index: 40; display: flex; justify-content: flex-end; background: rgba(0,0,0,.35)">
+      <button type="button" tabindex="-1" aria-label="Fermer le panneau" style="flex: 1 1 auto; border: 0; background: transparent; cursor: default"></button>
+      <form role="dialog" aria-modal="true" aria-labelledby="p-title" class="pnl" onSubmit="{{noSubmit}}" style="width: min(440px, 100%); height: 100%; overflow-y: auto; padding: 18px 20px; box-sizing: border-box; border-left: {{pnl.b}}; background: {{pnl.bg}}; color: {{t.text}}; box-shadow: -18px 0 40px rgba(0,0,0,.25); display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h2 id="p-title" style="margin: 0; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-size: 20px; text-transform: {{t.fdTT}}">{{pnl.title}}</h2>
+          <button type="button" aria-label="Fermer le panneau" style="width: 34px; height: 34px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: {{t.secB}}; border-radius: {{t.btnR}}; background: transparent; color: {{t.secText}}; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <label for="p-name" style="font-weight: 700; font-size: 13px">Nom <span aria-hidden="true" style="color: {{pnl.del}}">*</span></label>
+          <input id="p-name" type="text" value="Pirates des années 90" style="width: 100%; height: 40px; padding: 0 12px; box-sizing: border-box; border: {{pnl.inB}}; border-radius: {{pnl.inR}}; background: {{pnl.inBg}}; color: {{t.text}}; font: inherit">
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <label for="p-desc" style="font-weight: 700; font-size: 13px">Description</label>
+          <textarea id="p-desc" rows="3" placeholder="Ce que retrouve cette recherche…" style="width: 100%; padding: 10px 12px; box-sizing: border-box; border: {{pnl.inB}}; border-radius: {{pnl.areaR}}; background: {{pnl.inBg}}; color: {{t.text}}; font: inherit; resize: vertical; line-height: 1.5">Albums de pirates parus entre deux années, pour retrouver les lectures d'enfance.</textarea>
+        </div>
+        <div style="margin-top: auto; display: flex; justify-content: flex-end; gap: 8px; padding-top: 12px; border-top: {{t.rowB}}">
+          <button type="button" style="height: 38px; padding: 0 16px; border: {{t.secB}}; border-radius: {{t.btnR}}; background: transparent; color: {{t.secText}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer">Annuler</button>
+          <button type="submit" style="height: 38px; padding: 0 18px; border: 0; border-radius: {{t.btnR}}; background: {{t.acc}}; color: {{t.onAcc}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer">{{pnl.submit}}</button>
+        </div>
+      </form>
+    </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isAdmin}}">
+<div class="adm" style="--placeholder: {{t.muted}}; --focus: {{t.text}}; --focus-gap: {{t.bg}}; --rule-line: {{t.rowB}}; min-height: 100vh; background: {{t.bg}}; color: {{t.text}}; font-family: {{t.fb}}; font-size: 15px; line-height: 1.5">
+
+  <header style="--placeholder: {{hdrMuted}}; --focus: {{t.hText}}; --focus-gap: {{hdrBg}}; position: sticky; top: 0; z-index: 20; background: {{hdrBg}}; color: {{t.hText}}; border-bottom: {{t.hLine}}">
+    <div style="position: relative; max-width: 1280px; margin: 0 auto; padding: 10px clamp(12px, 3vw, 24px); box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
+      <a href="#" style="display: flex; align-items: center; gap: 10px; color: {{t.hText}}; text-decoration: none">
+        <sc-if value="{{t.lgMark}}"><span aria-hidden="true" style="width: 34px; height: 34px; border-radius: 50%; background: #E8604C; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 19px">B</span></sc-if>
+        <span style="display: inline-block; padding: {{t.lgPad}}; border-radius: {{t.lgR}}; background: {{t.lgBg}}; color: {{t.lgText}}; font: {{t.lgFont}}; line-height: 1.1; text-transform: {{t.lgTT}}; transform: rotate({{t.lgRot}}); box-shadow: {{t.lgSh}}; text-shadow: {{t.lgTSh}}">BDthèque<span style="color: {{t.lgDot}}">.</span></span>
+      </a>
+      <span class="adm-tag" style="padding: 4px 12px; border: {{t.tagB}}; border-radius: {{t.tagR}}; background: {{t.tagBg}}; color: {{t.tagText}}; font-weight: 700; font-size: 13px; text-transform: {{t.tagTT}}; letter-spacing: {{t.tagLS}}">Administration</span>
+      <div class="adm-search" style="min-width: 0; display: flex; align-items: center; gap: 8px">
+        <label for="find" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Retrouver une fiche</label>
+        <input id="find" type="search" placeholder="Retrouver une fiche à modifier…" style="flex: 1 1 auto; min-width: 0; height: 38px; padding: 0 14px; box-sizing: border-box; border: {{t.hInB}}; border-radius: {{t.inR}}; background: {{t.hInBg}}; color: {{t.hInText}}; font: inherit">
+        <button type="button" aria-label="Aide sur cette page" style="width: 38px; height: 38px; flex: none; border: {{t.helpB}}; border-radius: {{t.helpR}}; background: {{t.helpBg}}; color: {{t.helpText}}; font-family: {{t.fd}}; font-weight: 700; font-size: 18px; cursor: pointer">?</button>
+      </div>
+      <div class="adm-actions" style="display: flex; align-items: center; gap: 8px">
+      <a href="#" aria-label="Aller à la consultation" style="display: inline-flex; align-items: center; gap: 6px; height: 38px; flex: none; padding: 0 6px; color: {{t.hText}}; font-weight: 700; font-size: 14px"><span class="adm-consult-label">Aller à la consultation</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7 M9 7h8v8"></path></svg></a>
+      <button type="button" aria-label="Menu" aria-expanded="{{menuExpanded}}" aria-controls="admin-menu" onClick="{{toggleMenu}}" class="adm-menu" style="display: inline-flex; align-items: center; gap: 8px; height: 38px; flex: none; padding: 0 12px; border: {{t.hInB}}; border-radius: {{t.btnR}}; background: {{t.hInBg}}; color: {{t.hInText}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span class="adm-menu-label">Menu</span></button>
+      </div>
+
+      <sc-if value="{{menuOpen}}">
+    <button type="button" tabindex="-1" aria-label="Fermer le menu" onClick="{{closeMenu}}" style="position: fixed; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: default"></button>
+    <nav id="admin-menu" aria-label="Plan de l'administration" style="--focus: {{t.text}}; --focus-gap: {{panelBg}}; position: absolute; top: calc(100% + 8px); right: 24px; width: min(340px, calc(100% - 48px)); max-height: 80vh; overflow-y: auto; overscroll-behavior: contain; padding: 14px 14px 12px; border: {{panelB}}; border-radius: {{t.cR}}; background: {{panelBg}}; color: {{t.text}}; box-shadow: {{panelSh}}; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: {{t.rowB}}">
+        <span style="padding-left: 10px; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-size: 16px; text-transform: {{t.fdTT}}">Menu</span>
+        <button type="button" aria-label="Fermer le menu" onClick="{{toggleMenu}}" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: {{t.secB}}; border-radius: {{t.btnR}}; background: transparent; color: {{t.secText}}; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      </div>
+      <sc-for list="{{menu}}" as="g">
+        <div style="display: flex; flex-direction: column; gap: 1px">
+          <span style="padding: 0 10px 2px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: {{t.muted}}">{{g.label}}</span>
+          <sc-for list="{{g.items}}" as="m">
+            <a href="#" aria-current="{{m.current}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; padding: 0 10px; font-size: 14px; border-radius: {{t.btnR}}; background: {{m.bg}}; color: {{m.fg}}; font-weight: {{m.fw}}">
+              <span>{{m.label}}</span>
+              <span style="font-size: 13px; font-variant-numeric: tabular-nums; opacity: .85">{{m.n}}</span>
+            </a>
+          </sc-for>
+        </div>
+      </sc-for>
+      <div style="padding-top: 8px; border-top: {{t.rowB}}">
+        <button type="button" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 32px; padding: 0 10px; border: 0; border-radius: {{t.btnR}}; background: transparent; color: {{t.text}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4 M10 8l-4 4 4 4 M6 12h10"></path></svg>Se déconnecter</button>
+      </div>
+    </nav>
+      </sc-if>
+    </div>
+  </header>
+
+  <sc-if value="{{isList}}">
+  <div style="max-width: 1280px; margin: 0 auto; padding: 14px clamp(12px, 3vw, 24px) 32px; box-sizing: border-box">
+    <main style="display: flex; flex-direction: column; gap: 18px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <nav aria-label="Fil d'Ariane" style="font-size: 13px; color: {{t.muted}}">
+          <a href="#" style="color: {{t.link}}; font-weight: 700">Administration</a>
+          <span aria-hidden="true" style="margin: 0 6px">›</span>
+          <span aria-current="page">Recherches enregistrées</span>
+        </nav>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px">
+          <div style="display: flex; align-items: baseline; gap: 12px; min-width: 0">
+            <h1 style="margin: 0; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-size: {{t.h1size}}; line-height: 1.05; text-transform: {{t.fdTT}}; color: {{t.text}}">Recherches enregistrées</h1>
+            <span style="font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-size: 20px; font-variant-numeric: tabular-nums; color: {{t.muted}}">5</span>
+          </div>
+          <button type="button" class="lr-new" aria-label="Nouvelle recherche enregistrée" style="display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 18px; box-sizing: border-box; border: 0; border-radius: {{t.btnR}}; background: {{t.acc}}; color: {{t.onAcc}}; font-family: {{t.fb}}; font-weight: 700; font-size: 15px; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span class="lr-new-label">Nouvelle recherche enregistrée</span></button>
+        </div>
+      </div>
+
+      <section aria-labelledby="l-list" style="--focus-gap: {{cardBg}}; position: relative; padding: {{t.cPad}}; border: {{t.cB}}; border-top: {{t.cBT}}; border-radius: {{t.cR}}; background: {{t.cBg}}; box-shadow: {{t.cSh}}; display: flex; flex-direction: column; gap: 12px">
+        <span style="display: {{t.kDisp}}; position: {{t.kPos}}; top: {{t.kTop}}; left: {{t.kLeft}}; width: max-content; padding: {{t.kPad}}; border-radius: {{t.kR}}; background: {{t.kBg}}; color: {{t.kText}}; font-family: {{t.kFont}}; font-weight: {{t.kW}}; font-size: {{t.kSize}}; letter-spacing: {{t.kLS}}; text-transform: {{t.kTT}}">{{listKick}}</span>
+        <h2 id="l-list" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Liste : Recherches enregistrées</h2>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+          <label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Rechercher</label>
+          <div style="flex: 1 1 280px; min-width: 0; position: relative">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 14px; top: 12px; color: {{t.muted}}"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4"></path></svg>
+            <input id="q" type="search" placeholder="Nom de la recherche…" style="width: 100%; height: 42px; padding: 0 14px 0 40px; box-sizing: border-box; border: {{t.inB}}; border-radius: {{t.inR}}; background: {{t.inBg}}; color: {{t.text}}; font: inherit">
+          </div>
+        </div>
+
+        <div data-scroll-hint style="--hint-bg: {{cardBg}}; color: {{t.text}}">
+          <nav data-scroll aria-label="Navigation par initiale" style="display: flex; gap: 2px; padding: 2px 0">
+            <sc-for list="{{initials}}" as="n">
+              <a href="#" aria-current="{{n.current}}" style="flex: none; min-width: {{n.w}}; height: 30px; padding: 0 6px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border-radius: {{t.btnR}}; background: {{n.bg}}; color: {{n.fg}}; font-weight: 700; font-size: 13px">{{n.label}}</a>
+            </sc-for>
+          </nav>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; font-size: 13px; color: {{t.muted}}">
+          <span><strong style="color: {{t.text}}">5 recherches</strong></span>
+          <span>Triées par nom</span>
+        </div>
+
+        <div role="table" aria-label="Recherches enregistrées" style="display: flex; flex-direction: column">
+          <div role="row" class="lr-row lr-head" style="--desk: {{grid.desk}}; --mid: {{grid.mid}}; padding: 0 4px 6px; border-bottom: {{headB}}; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: {{t.muted}}">
+            <span role="columnheader">Recherche</span>
+            <span role="columnheader">Recherche des</span>
+            <span role="columnheader" class="lr-hide-md">Modifiée le</span>
+            <span role="columnheader" style="text-align: right"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Actions</span></span>
+          </div>
+          <sc-for list="{{rows}}" as="r">
+            <div role="row" class="lr-row" style="--desk: {{grid.desk}}; --mid: {{grid.mid}}; --phone: {{grid.phone}}; --meta-col: 1 / -1; padding: 8px 4px; border-bottom: {{t.rowB}}; font-size: 14px">
+              <span role="cell" class="lr-main" style="min-width: 0; display: flex; flex-direction: column">
+                <span style="min-width: 0; font-weight: 700; color: {{t.text}}; overflow-wrap: anywhere">{{r.name}}</span>
+                <sc-if value="{{r.desc}}"><span style="font-size: 12px; color: {{t.muted}}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.desc}}</span></sc-if>
+              </span>
+              <span class="lr-meta">
+                <span role="cell" style="min-width: 0; font-size: 13px">{{r.entity}}</span>
+                <span role="cell" class="lr-hide-md lr-hide-sm" style="min-width: 0; font-size: 13px; font-variant-numeric: tabular-nums">{{r.date}}</span>
+              </span>
+              <span role="cell" class="lr-act" style="position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 4px">
+                <button type="button" class="lr-edit" aria-label="Modifier : {{r.name}}" style="display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; box-sizing: border-box; border: {{t.secB}}; border-radius: {{t.btnR}}; background: transparent; color: {{t.secText}}; font-family: {{t.fb}}; font-weight: 700; font-size: 13px; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z M13.5 6.5l4 4"></path></svg><span class="lr-act-label">Modifier</span></button>
+                <button type="button" aria-label="Autres actions : {{r.name}}" aria-haspopup="menu" aria-expanded="{{r.menuExpanded}}" onClick="{{r.toggle}}" style="width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: {{t.btnR}}; background: {{r.moreBg}}; color: {{r.moreFg}}; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg></button>
+                <sc-if value="{{r.menuOpen}}">
+                  <span aria-hidden="true" onClick="{{closeRowMenu}}" style="position: fixed; inset: 0; z-index: 25; cursor: default"></span>
+                  <div role="menu" style="--focus: {{t.text}}; --focus-gap: {{panelBg}}; position: absolute; top: calc(100% + 4px); right: 0; z-index: 26; width: 270px; padding: 6px; box-sizing: border-box; border: {{panelB}}; border-radius: {{t.tR}}; background: {{panelBg}}; box-shadow: {{panelSh}}; display: flex; flex-direction: column; gap: 1px">
+                    <sc-for list="{{rowMenu}}" as="m">
+                      <sc-if value="{{m.sep}}"><span aria-hidden="true" style="margin: 4px 0; border-top: {{t.rowB}}"></span></sc-if>
+                      <button type="button" role="menuitem" style="display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 10px; border: 0; border-radius: {{t.btnR}}; background: transparent; color: {{m.fg}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{m.icon}}"></path></svg>{{m.label}}</button>
+                    </sc-for>
+                  </div>
+                </sc-if>
+              </span>
+            </div>
+          </sc-for>
+        </div>
+
+        <nav aria-label="Pages de la liste" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-top: 4px; font-size: 13px">
+          <span style="color: {{t.muted}}">Recherches 1 à 5 sur 5</span>
+        </nav>
+      </section>
+    </main>
+  </div>
+
+  <footer style="max-width: 1280px; margin: 0 auto; padding: 12px clamp(12px, 3vw, 24px) 24px; box-sizing: border-box; font-size: 12px; color: {{t.muted}}">
+    <span>Espace réservé au compte administrateur.</span>
+  </footer>
+  </sc-if>
+
+</div>
+</sc-if>
+</template>
+<script>
+// ---- Consultation: the tokens of recherche-avancee/mockup.html, for the three themes of the application.
+const BASE_C = {
+  rowAlign: 'center', cTop: '0', h2lift: '0',
+  kDisp: 'none', kPos: 'static', kTop: 'auto', kLeft: 'auto', kBg: 'transparent', kText: 'inherit', kPad: '0', kR: '0',
+  kFont: 'inherit', kW: '700', kSize: '12px', kLS: '0', kTT: 'none', kPre: null,
+  mkDisp: 'none', lgMark: false, lgSh: 'none', lgTSh: 'none', lgRot: '0deg', lgPad: '0', lgR: '0', lgBg: 'transparent',
+  h2fs: 'normal', h2sh: 'none', h2tt: 'none', h2line: '0', h2pad: '0', h2r: '0', h2bg: 'transparent', h2rot: '0deg', tail: false,
+  fdTT: 'none', navTT: 'none', navLine: 'transparent', navUnderline: false, h1size: 'clamp(24px, 3.2vw, 38px)', cSh: 'none',
+  cvPad: '0', cvB: '0', cvR: '0', cvBg: 'transparent', cvSh: 'none', cvRot: '0deg', imgR: '0', tape: false, shelf: false
+};
+const CASES_INKS = ['#4FD1C5', '#FF7A6B', '#B69CFF', '#9BE07A', '#7FB8FF', '#F7A8D0', '#FFD166'];
+const casesC = (c) => ({
+  ...BASE_C,
+  bg: c.bg, text: '#FBF3EA', muted: c.muted, line: c.border,
+  acc: '#FFB547', onAcc: c.bg, link: '#FFB547', colBg: '#9BE07A', colFg: c.bg,
+  fd: 'Fraunces, Georgia, serif', fdw: '800', fb: "'DM Sans', system-ui, sans-serif",
+  cBg: c.panel, cB: '2px solid ' + c.border, cBT: '2px solid ' + c.border, cR: '26px 16px 28px 18px', cPad: 'clamp(14px, 2.2vw, 22px)',
+  tBg: c.bg, tB: '2px solid ' + c.border, tR: '18px 12px 20px 14px', rowB: '1px solid ' + c.border,
+  inR: '999px', btnR: '999px', secB: '2px solid ' + c.soft, secText: '#FBF3EA', chipR: '999px',
+  hBg: 'transparent', hText: '#FBF3EA', hLine: '0', hInBg: c.panel, hInB: '2px solid ' + c.border, hInText: '#FBF3EA',
+  helpBg: '#4FD1C5', helpText: c.bg, helpR: '50% 50% 50% 12%', helpB: '0',
+  lgBg: '#FBF3EA', lgText: c.bg, lgPad: '5px 14px', lgR: '22px 26px 24px 8px', lgRot: '-2deg', lgFont: '800 20px Fraunces, Georgia, serif', lgTT: 'none', lgDot: '#FFB547',
+  h2c: c.bg, h2bg: '#FBF3EA', h2pad: '5px 16px', h2r: '26px 30px 28px 22px', h2size: '18px', h2rot: '-1.5deg', h2lift: 'calc(-1 * clamp(14px, 2.2vw, 22px) - 20px)', cTop: '16px', rowAlign: 'flex-start', tail: true,
+  cvPad: '10px', cvB: '0', cvR: '16px 10px 18px 12px', cvBg: '#4FD1C5', cvRot: '-2.5deg', cvSh: '0 16px 30px rgba(0,0,0,.35)', imgR: '8px 4px 10px 6px',
+  pal: CASES_INKS.map((x) => [x, c.bg])
+});
+const CONS = {
+  planche: {
+    ...casesC({ bg: '#FFFFFF', panel: '#FFFFFF', border: '#111111', soft: '#111111', muted: '#111111' }),
+    text: '#111111', acc: '#111111', onAcc: '#FFFFFF', link: '#111111', warn: '#F2775A', onWarn: '#111111', del: '#B42318', nBg: '#FFFFFF', nFg: '#111111',
+    fb: "Delius, 'DM Sans', system-ui, sans-serif",
+    cB: '3px solid #111111', cBT: '3px solid #111111', cR: '0',
+    tBg: '#FFFFFF', tB: '3px solid #111111', tR: '0', rowB: '1px solid #111111',
+    inBg: '#FFFFFF', inB: '2px solid #111111', secB: '2px solid #111111', secText: '#111111', thR: '0', chipR: '999px',
+    hBg: '#FFFFFF', hText: '#111111', hLine: '3px solid #111111', hInBg: '#FFFFFF', hInB: '2px solid #111111', hInText: '#111111',
+    helpBg: '#FFC93C', helpText: '#111111', helpR: '50%', helpB: '2px solid #111111',
+    lgBg: '#FFFFFF', lgText: '#111111', lgPad: '3px 14px', lgR: '0', lgSh: '0 0 0 3px #111111, 7px 7px 0 #111111', lgFont: '800 22px Fraunces, Georgia, serif', lgDot: 'transparent',
+    tagBg: '#FFFFFF', tagText: '#111111', tagB: '2px solid #111111',
+    h2c: '#111111', h2bg: 'transparent', h2pad: '0', h2r: '0', h2rot: '0deg', h2lift: '0', cTop: '0', tail: false,
+    infoBg: '#4FB0E6', infoFg: '#111111', colBg: '#63C36A', colFg: '#111111',
+    cvB: '3px solid #111111', cvBg: '#FFFFFF', cvR: '0', cvSh: '6px 6px 0 #111111', imgR: '0',
+    pal: [['#FFC93C', '#111111'], ['#4FB0E6', '#111111'], ['#F483AE', '#111111']]
+  },
+  gazette: {
+    ...BASE_C,
+    bg: '#FBF3EA', text: '#2B1030', muted: '#5E3F63', line: '#D9C6CF',
+    acc: '#2B1030', onAcc: '#FBF3EA', link: '#9A3D12', colBg: '#FFB547', colFg: '#2B1030',
+    fd: 'Fraunces, Georgia, serif', fdw: '800', fb: "'DM Sans', system-ui, sans-serif",
+    cBg: 'transparent', cB: '0', cBT: '2px solid #2B1030', cR: '0', cPad: '14px 0 0',
+    tBg: 'transparent', tB: '1px solid #D9C6CF', tR: '0', rowB: '1px solid #D9C6CF',
+    inR: '999px', btnR: '999px', secB: '2px solid #2B1030', secText: '#2B1030', chipR: '0',
+    hBg: 'transparent', hText: '#2B1030', hLine: '4px double #2B1030', hInBg: 'transparent', hInB: '2px solid #2B1030', hInText: '#2B1030',
+    helpBg: '#2B1030', helpText: '#FBF3EA', helpR: '50%', helpB: '0',
+    lgText: '#2B1030', lgFont: '800 26px Fraunces, Georgia, serif', lgTT: 'none', lgDot: '#FFB547',
+    navUnderline: true, navLine: '#FFB547',
+    h2c: '#2B1030', h2size: '22px', h2fs: 'italic',
+    kDisp: 'block', kText: '#5E3F63', kSize: '12px', kLS: '.1em', kTT: 'uppercase',
+    cvPad: '8px', cvB: '1px solid #2B1030', cvBg: '#FFFFFF', cvRot: '-1.5deg', cvSh: '6px 6px 0 #D9C6CF',
+    pal: [['#2B1030', '#FBF3EA'], ['#FFB547', '#2B1030'], ['#9A3D12', '#FBF3EA']]
+  },
+  festival: {
+    ...BASE_C,
+    bg: '#FFF8EC', text: '#1B2350', muted: '#5B6290', line: '#D9CFBB',
+    acc: '#1F3A93', onAcc: '#FFFFFF', link: '#1F3A93', colBg: '#F6C343', colFg: '#1B2350',
+    fd: "'Bricolage Grotesque', system-ui, sans-serif", fdw: '800', fb: "'Bricolage Grotesque', system-ui, sans-serif",
+    cBg: '#FFFFFF', cB: '0', cBT: '0', cR: '24px', cPad: 'clamp(14px, 2.2vw, 22px)', cSh: '0 2px 0 rgba(27,35,80,.08)',
+    tBg: '#FFF8EC', tB: '2px solid #1B2350', tR: '18px', rowB: '1px solid #ECE3D1',
+    inR: '999px', btnR: '999px', secB: '2px solid #1B2350', secText: '#1B2350', chipR: '999px',
+    hBg: 'transparent', hText: '#1B2350', hLine: '0', hInBg: '#FFFFFF', hInB: '2px solid #1B2350', hInText: '#1B2350',
+    helpBg: '#F6C343', helpText: '#1B2350', helpR: '50%', helpB: '0',
+    lgMark: true, lgText: '#1B2350', lgFont: "800 20px 'Bricolage Grotesque', sans-serif", lgTT: 'none', lgDot: 'transparent',
+    h2c: '#1B2350', h2size: '21px', mkDisp: 'inline-block',
+    kDisp: 'block', kText: '#5B6290', kW: '800', kSize: '13px', kLS: '.08em', kTT: 'uppercase', kPre: (i, label) => 'Station ' + label,
+    cvPad: '14px', cvR: '28px', cvBg: '#1F3A93', imgR: '16px',
+    pal: [['#1F3A93', '#FFFFFF'], ['#E8604C', '#FFFFFF'], ['#F6C343', '#1B2350']]
+  }
+};
+CONS.couverture = { ...CONS.festival, ...COUVERTURE_THEME };
+
+// ---- Administration: the tokens of saisie-serie/mockup.html (forms); the lists round their fields as listes/mockup.html does.
+const BASE_A = {
+  kDisp: 'none', kPos: 'static', kTop: 'auto', kLeft: 'auto', kBg: 'transparent', kText: 'inherit', kPad: '0', kR: '0',
+  kFont: 'inherit', kW: '700', kSize: '12px', kLS: '0', kTT: 'none', kPre: null,
+  mkDisp: 'none', lgMark: false, lgSh: 'none', lgTSh: 'none', lgRot: '0deg', lgPad: '0', lgR: '0', lgBg: 'transparent',
+  tagTT: 'none', tagLS: '0', h2fs: 'normal', h2sh: 'none', h2tt: 'none', h2line: '0', h2pad: '0', h2r: '0', h2bg: 'transparent',
+  fdTT: 'none', h1size: 'clamp(24px, 3vw, 36px)', cSh: 'none', hiSh: 'none', thR: '3px'
+};
+const casesA = (c) => ({
+  ...BASE_A,
+  bg: c.bg, text: '#FBF3EA', muted: c.muted, line: c.border,
+  acc: '#FFB547', onAcc: c.bg, link: '#FFB547', warn: '#FF7A6B', onWarn: c.bg, del: '#FF7A6B', nBg: '#FBF3EA', nFg: c.bg,
+  fd: 'Fraunces, Georgia, serif', fdw: '800', fb: "'DM Sans', system-ui, sans-serif",
+  cBg: c.panel, cB: '2px solid ' + c.border, cBT: '2px solid ' + c.border, cR: '26px 16px 28px 18px', cPad: 'clamp(14px, 2.2vw, 22px)',
+  tBg: c.bg, tB: '2px solid ' + c.border, tR: '18px 12px 20px 14px', rowB: '1px solid ' + c.border,
+  inBg: c.bg, inB: '2px solid ' + c.border, inR: '14px', btnR: '999px', secB: '2px solid ' + c.soft, secText: '#FBF3EA', thR: '6px 3px 7px 4px',
+  hBg: 'transparent', hText: '#FBF3EA', hLine: '0', hInBg: c.panel, hInB: '2px solid ' + c.border, hInText: '#FBF3EA',
+  helpBg: '#4FD1C5', helpText: c.bg, helpR: '50% 50% 50% 12%', helpB: '0',
+  lgBg: '#FBF3EA', lgText: c.bg, lgPad: '5px 14px', lgR: '22px 26px 24px 8px', lgRot: '-2deg', lgFont: '800 20px Fraunces, Georgia, serif', lgTT: 'none', lgDot: '#FFB547',
+  tagBg: 'transparent', tagText: c.soft, tagB: '2px solid ' + c.border, tagR: '999px',
+  h2c: c.bg, h2bg: '#FBF3EA', h2pad: '4px 14px', h2r: '999px', h2size: '17px', h2lift: 'calc(-1 * clamp(14px, 2.2vw, 22px) - 20px)', cTop: '16px', tail: true,
+  infoBg: '#4FD1C5', infoFg: c.bg
+});
+const ADMIN = {
+  planche: {
+    ...casesA({ bg: '#FFFFFF', panel: '#FFFFFF', border: '#111111', soft: '#111111', muted: '#111111' }),
+    text: '#111111', acc: '#111111', onAcc: '#FFFFFF', link: '#111111', warn: '#F2775A', onWarn: '#111111', del: '#B42318', nBg: '#FFFFFF', nFg: '#111111',
+    fb: "Delius, 'DM Sans', system-ui, sans-serif",
+    cB: '3px solid #111111', cBT: '3px solid #111111', cR: '0',
+    tBg: '#FFFFFF', tB: '3px solid #111111', tR: '0', rowB: '1px solid #111111',
+    inBg: '#FFFFFF', inB: '2px solid #111111', secB: '2px solid #111111', secText: '#111111', thR: '0', chipR: '999px',
+    hBg: '#FFFFFF', hText: '#111111', hLine: '3px solid #111111', hInBg: '#FFFFFF', hInB: '2px solid #111111', hInText: '#111111',
+    helpBg: '#FFC93C', helpText: '#111111', helpR: '50%', helpB: '2px solid #111111',
+    lgBg: '#FFFFFF', lgText: '#111111', lgPad: '3px 14px', lgR: '0', lgSh: '0 0 0 3px #111111, 7px 7px 0 #111111', lgFont: '800 22px Fraunces, Georgia, serif', lgDot: 'transparent',
+    tagBg: '#FFFFFF', tagText: '#111111', tagB: '2px solid #111111',
+    h2c: '#111111', h2bg: 'transparent', h2pad: '0', h2r: '0', h2rot: '0deg', h2lift: '0', cTop: '0', tail: false,
+    infoBg: '#4FB0E6', infoFg: '#111111', colBg: '#63C36A', colFg: '#111111',
+    pal: [['#FFC93C', '#111111'], ['#4FB0E6', '#111111'], ['#F483AE', '#111111']]
+  },
+  gazette: {
+    ...BASE_A,
+    bg: '#FBF3EA', text: '#2B1030', muted: '#5E3F63', line: '#D9C6CF',
+    acc: '#2B1030', onAcc: '#FBF3EA', link: '#9A3D12', warn: '#9A3D12', onWarn: '#FBF3EA', del: '#9A3D12', nBg: '#F1E3D6', nFg: '#2B1030',
+    fd: 'Fraunces, Georgia, serif', fdw: '800', fb: "'DM Sans', system-ui, sans-serif",
+    cBg: 'transparent', cB: '0', cBT: '2px solid #2B1030', cR: '0', cPad: '14px 0 0',
+    tBg: 'transparent', tB: '1px solid #D9C6CF', tR: '0', rowB: '1px solid #D9C6CF',
+    inBg: '#FFFFFF', inB: '2px solid #2B1030', inR: '0', btnR: '999px', secB: '2px solid #2B1030', secText: '#2B1030', thR: '0',
+    hBg: 'transparent', hText: '#2B1030', hLine: '4px double #2B1030', hInBg: 'transparent', hInB: '2px solid #2B1030', hInText: '#2B1030',
+    helpBg: '#2B1030', helpText: '#FBF3EA', helpR: '50%', helpB: '0',
+    lgText: '#2B1030', lgFont: '800 26px Fraunces, Georgia, serif', lgTT: 'none', lgDot: '#FFB547',
+    tagBg: '#FFB547', tagText: '#2B1030', tagB: '0', tagR: '0', tagTT: 'uppercase', tagLS: '.08em',
+    h2c: '#2B1030', h2size: '21px',
+    kDisp: 'block', kText: '#5E3F63', kSize: '12px', kLS: '.1em', kTT: 'uppercase',
+    infoBg: '#2B1030', infoFg: '#FBF3EA'
+  },
+  festival: {
+    ...BASE_A,
+    bg: '#FFF8EC', text: '#1B2350', muted: '#5B6290', line: '#D9CFBB',
+    acc: '#1F3A93', onAcc: '#FFFFFF', link: '#1F3A93', warn: '#C2412F', onWarn: '#FFFFFF', del: '#C2412F', nBg: '#F6C343', nFg: '#1B2350',
+    fd: "'Bricolage Grotesque', system-ui, sans-serif", fdw: '800', fb: "'Bricolage Grotesque', system-ui, sans-serif",
+    cBg: '#FFFFFF', cB: '0', cBT: '0', cR: '24px', cPad: 'clamp(14px, 2.2vw, 22px)', cSh: '0 2px 0 rgba(27,35,80,.08)',
+    tBg: '#FFF8EC', tB: '2px solid #1B2350', tR: '18px', rowB: '1px solid #ECE3D1',
+    inBg: '#FFFFFF', inB: '2px solid #1B2350', inR: '14px', btnR: '999px', secB: '2px solid #1B2350', secText: '#1B2350', thR: '8px',
+    hBg: 'transparent', hText: '#1B2350', hLine: '0', hInBg: '#FFFFFF', hInB: '2px solid #1B2350', hInText: '#1B2350',
+    helpBg: '#F6C343', helpText: '#1B2350', helpR: '50%', helpB: '0',
+    lgMark: true, lgText: '#1B2350', lgFont: "800 20px 'Bricolage Grotesque', sans-serif", lgTT: 'none', lgDot: 'transparent',
+    tagBg: '#F6C343', tagText: '#1B2350', tagB: '0', tagR: '999px',
+    h2c: '#1B2350', h2size: '21px', mkDisp: 'inline-block',
+    kDisp: 'block', kText: '#5B6290', kW: '800', kSize: '13px', kLS: '.08em', kTT: 'uppercase', kPre: (i, label) => 'Station ' + label,
+    infoBg: '#1F3A93', infoFg: '#FFFFFF'
+  }
+};
+ADMIN.couverture = { ...ADMIN.festival, ...COUVERTURE_THEME };
+// The lists of the administration round every field into a pill (listes/mockup.html), and the gazette leaves them on the page.
+const LIST_FIELDS = { planche: { inR: '999px' }, gazette: { inR: '999px', inBg: 'transparent' }, festival: { inR: '999px' }, couverture: { inR: '999px' } };
+
+const NAV_ACTIVE = { couverture: ['#FFFFFF', '#14295A'] };
+const ENTITIES = ['séries', 'albums', 'éditeurs', 'collections éditeur', 'éditions', "intentions d'acquisition", 'auteurs',
+  'contributions', 'visuels', 'genres', 'univers'];
+const RESULTS = [
+  ['Le Phare des pirates', 'Les Veilleurs d\'Ombrelune - T. 4 · Zoé Quintin', 'novembre 1991', 5, 'own'],
+  ['Les Pirates du lagon', 'Zoé Quintin · Mina Ostrova', '1994', 4, 'own'],
+  ['La Nuit des pirates', 'Capitaine Brume - T. 2 · Adrien Floch', '2006', 4, 'intent']
+];
+// The saved searches, sorted by name: [name, description, entity, modified on].
+const SAVED = [
+  ['Albums à relire cet été', 'Les albums possédés notés « Excellent », à reprendre pendant les vacances.', 'Albums', '12 nov. 2026'],
+  ['Dernières parutions d\'un auteur', 'Les albums d\'un auteur parus depuis une année donnée.', 'Albums', '3 déc. 2026'],
+  ['Éditions originales d\'un éditeur', '', 'Éditions', '28 oct. 2026'],
+  ['Pirates des années 90', 'Albums de pirates parus entre deux années, pour retrouver les lectures d\'enfance.', 'Albums', 'hier'],
+  ['Séries à compléter', 'Les séries en cours dont il manque au moins un album à la collection, tous éditeurs confondus, à surveiller avant les fêtes.', 'Séries', '2 févr. 2026']
+];
+const TRASH = 'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6';
+
+class View extends Mockup {
+  renderVals() {
+    const key = ['planche', 'gazette', 'couverture'].includes(this.props.theme) ? this.props.theme : 'planche';
+    const screen = this.props.ecran;
+    // « Enregistrer la recherche… » of the advanced search opens the side panel of the saved search over its criteria.
+    const isForm = screen === 'saisie';
+    const isCons = screen === 'recherche' || isForm;
+    const isList = !isCons;
+    const t = isCons ? CONS[key] : { ...ADMIN[key], ...LIST_FIELDS[key] };
+
+    // The controls of the criteria builder, as on the screen of the advanced search.
+    const ctlBorder = t.inB ?? t.secB;
+    const ctl = 'min-height: 38px; padding: 0 12px; box-sizing: border-box; border: ' + ctlBorder + '; border-radius: ' + t.inR
+      + '; background-color: ' + (t.inBg ?? 'transparent') + '; color: ' + t.text + '; font: inherit; font-weight: 400';
+    const cross = 'width: 38px; height: 38px; flex: none; padding: 0; border: ' + ctlBorder + '; border-radius: 50%; background: transparent; color: '
+      + t.text + '; font: 700 18px/1 system-ui, sans-serif; cursor: pointer';
+    const add = 'min-height: 34px; padding: 0 14px; border: ' + t.secB + '; border-radius: ' + t.btnR + '; background: transparent; color: '
+      + t.secText + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 13px; cursor: pointer';
+    const onHeader = (t.tagBg ?? '').startsWith('rgba(255,255,255');
+    const pageTag = onHeader ? { bg: t.nBg, fg: t.nFg, b: '0' } : { bg: t.tagBg ?? t.pal[1][0], fg: t.tagText ?? t.pal[1][1], b: t.tagB ?? '0' };
+    const chipBase = 'display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 4px 0 10px; box-sizing: border-box; border-radius: ' + (t.chipR ?? t.btnR) + '; font-weight: 700; font-size: 13px; ';
+    // Every value chip takes the page's tag, which stays readable on the card in every theme.
+    const chip = chipBase + 'border: ' + pageTag.b + '; background: ' + pageTag.bg + '; color: ' + pageTag.fg;
+    const varBtn = 'display: inline-flex; align-items: center; justify-content: center; flex: none; min-height: 30px; padding: 0 10px; box-sizing: border-box; border: ' + t.secB
+      + '; border-radius: ' + t.btnR + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 12px; cursor: pointer; ';
+    const panelBg = t.cBg === 'transparent' ? t.bg : t.cBg;
+    const panelB = t.cB !== '0' ? t.cB : (t.cBT !== '0' ? t.cBT : '2px solid ' + t.line);
+    const panelSh = '0 18px 40px rgba(0,0,0,.28)';
+    const builder = {
+      ctl, cross, add, chip,
+      // A secondary action of the criteria, beside « Rechercher ».
+      secBtn: 'display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; box-sizing: border-box; border: ' + t.secB + '; border-radius: '
+        + t.btnR + '; background: transparent; color: ' + t.secText + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 14px; cursor: pointer',
+      // The « Variable » toggle of a condition: outlined when the condition is constant, filled when it is variable.
+      varOn: varBtn + 'border-color: ' + t.acc + '; background: ' + t.acc + '; color: ' + t.onAcc,
+      varOff: varBtn + 'background: transparent; color: ' + t.secText,
+      chipX: 'width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; font: inherit; cursor: pointer',
+      nest: {
+        bg: t.tBg !== 'transparent' && t.tBg !== t.cBg ? t.tBg : 'rgba(127,127,127,.10)',
+        r: t.tR === '0' ? '0' : '12px',
+        bg2: t.cBg === 'transparent' ? t.bg : t.cBg
+      },
+      path: 'display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; color: ' + t.muted,
+      step: 'color: ' + t.link + '; font-weight: 800',
+      entities: ENTITIES.map((label) => ({ label, selected: label === 'albums' })),
+      noSubmit: (event) => event.preventDefault()
+    };
+
+    if (isCons) {
+      document.documentElement.style.overflow = isForm ? 'hidden' : '';
+      const [navAcc, navOnAcc] = NAV_ACTIVE[key] ?? [t.acc, t.onAcc];
+      const navItem = (label, current) => ({
+        label, current: current ? 'page' : 'false',
+        bg: current && !t.navUnderline ? navAcc : 'transparent',
+        fg: current && !t.navUnderline ? navOnAcc : t.hText,
+        deco: current && t.navUnderline ? 'underline' : 'none'
+      });
+      const badge = (s) => ({
+        badge: s === 'own' ? 'Possédé' : (s === 'intent' ? 'Intention' : 'Catalogué'),
+        badgeBg: s === 'own' ? t.colBg : 'transparent',
+        badgeFg: s === 'own' ? t.colFg : t.text,
+        badgeB: s === 'own' ? '0' : '2px dashed ' + t.line
+      });
+      const inR = t.inR ?? '0';
+      return {
+        t, ...builder, isCons: true, isAdmin: false, isForm,
+        // The side panel of a saved search: its name and description; the same panel creates or modifies it.
+        pnl: {
+          title: this.props.modification ? 'Modifier la recherche enregistrée' : 'Nouvelle recherche enregistrée',
+          submit: this.props.modification ? 'Enregistrer' : 'Créer la recherche',
+          bg: panelBg, b: panelB,
+          inB: t.inB ?? t.secB, inBg: t.inBg ?? panelBg, inR,
+          // A text area keeps a moderate rounding: the pill of a one-line field would cut its corners and its text.
+          areaR: inR === '999px' ? '14px' : inR,
+          del: t.del ?? ADMIN[key].del
+        },
+        hintBg: t.hBg === 'transparent' ? t.bg : t.hBg,
+        nav: [navItem('Accueil', false), navItem('Albums', false), navItem('Séries', false), navItem('Auteurs', false),
+          navItem("Intentions d'acquisition", false), navItem('Recherche avancée', true)],
+        results: RESULTS.map(([title, meta, date, n, s], i) => ({
+          title, meta, date, cover: 'hsl(' + ((i * 67 + 200) % 360) + ', 42%, 36%)',
+          stars: '★'.repeat(n) + '☆'.repeat(5 - n), ratingLabel: 'Appréciation : ' + n + ' sur 5', ...badge(s)
+        }))
+      };
+    }
+
+    const menuOpen = this.state?.menuOpen ?? (screen === 'menu');
+    const rowMenu = this.state?.rowMenu !== undefined ? this.state.rowMenu : (this.props.actions ? 1 : null);
+    document.documentElement.style.overflow = menuOpen ? 'hidden' : '';
+    const hdrBg = t.hBg === 'transparent' ? t.bg : t.hBg;
+    const kick = (i, label) => (t.kPre ? t.kPre(i, label) : label);
+    const menuItem = (label, n) => {
+      const on = label === 'Recherches enregistrées';
+      return { label, n, current: on ? 'page' : 'false', bg: on ? t.acc : 'transparent', fg: on ? t.onAcc : t.text, fw: on ? '700' : '500' };
+    };
+    // The navigation by initial of the lists sorted by name (listes/mockup.html), on « Toutes ».
+    const initial = (label, w) => {
+      const on = label === 'Toutes';
+      return { label, w, current: on ? 'page' : 'false', bg: on ? t.acc : 'transparent', fg: on ? t.onAcc : t.text };
+    };
+    return {
+      t, ...builder, isCons: false, isAdmin: true, isList,
+      hdrBg, hdrMuted: t.hMuted ?? t.muted, cardBg: panelBg,
+      headB: t.rowB.replace(/^1px/, '2px'),
+      menuOpen, menuExpanded: menuOpen ? 'true' : 'false',
+      panelBg, panelB, panelSh,
+      toggleMenu: () => this.setState({ menuOpen: !menuOpen }),
+      closeMenu: () => this.setState({ menuOpen: false }),
+      closeRowMenu: () => this.setState({ rowMenu: null }),
+      listKick: kick(1, 'Consultation'),
+      initials: [initial('Toutes', '58px'), ...'#ABCDEFGHIJKLMNOPQRSTUVWXYZ@'.split('').map((l) => initial(l, '30px'))],
+      grid: {
+        desk: 'minmax(0,1fr) 130px 110px 150px',
+        mid: 'minmax(0,1fr) 130px 150px',
+        phone: 'minmax(0,1fr) auto'
+      },
+      rows: SAVED.map(([name, desc, entity, date], i) => ({
+        name, desc, entity, date,
+        menuOpen: rowMenu === i,
+        menuExpanded: rowMenu === i ? 'true' : 'false',
+        moreBg: rowMenu === i ? t.nBg : 'transparent',
+        moreFg: rowMenu === i ? t.nFg : t.text,
+        toggle: () => this.setState({ rowMenu: rowMenu === i ? null : i })
+      })),
+      // « Modifier » opens the screen of the advanced search on the criteria, whose « Enregistrer la recherche… » opens the side panel.
+      rowMenu: [
+        { label: 'Supprimer…', icon: TRASH, fg: t.del, sep: false }
+      ],
+      menu: [
+        { label: 'Accueil', items: [menuItem('Tableau de bord', '')] },
+        { label: 'Collection', items: [menuItem('Séries', '412'), menuItem('Albums', '2 847'), menuItem('Éditions', '2 913'), menuItem("Intentions d'acquisition", '18')] },
+        { label: 'Auteurs et éditeurs', items: [menuItem('Auteurs', '1 106'), menuItem('Éditeurs', '96')] },
+        { label: 'Référentiels', items: [menuItem('Genres', '24'), menuItem('Univers', '37')] },
+        { label: 'Consultation', items: [menuItem('Recherches enregistrées', '5')] },
+        { label: 'Réglages', items: [menuItem('Paramétrage', ''), menuItem('Statistiques privées', ''), menuItem('Journal des modifications', '')] }
+      ]
+    };
+  }
+}
+
+Mockup.mount(View, {
+  theme: { label: 'Thème', editor: 'enum', options: ['planche', 'gazette', 'couverture'], default: 'planche' },
+  ecran: { label: 'Écran', editor: 'enum', options: ['recherche', 'saisie', 'liste', 'menu'], default: 'recherche' },
+  modification: { label: 'Modification (panneau)', editor: 'boolean', default: false },
+  actions: { label: 'Actions d’une ligne (liste)', editor: 'boolean', default: false }
+});
+</script>
+</body>
+</html>

@@ -6,4 +6,4 @@
 * [Liens entre entités](liens-entre-entites.md) - Critères sur les entités liées, choix du chemin, nombre et état des entités d'un lien vers plusieurs, « aucune » par le NON.
 * [Comparaisons](comparaisons.md) - Comparaisons par type, donnée absente, texte, dates, montants, comparaison entre deux données.
 * [Combinaison des critères](combinaison-des-criteres.md) - ET, OU, NON en groupes imbriqués.
-* [Recherches enregistrées](recherches-enregistrees.md) - Enregistrement avec description, action « Optimiser » des critères, rejeu avec variables, aucune intention désignée, modèle de nouvelle recherche, gestion.
+* [Recherches enregistrées](recherches-enregistrees.md) - Enregistrement avec description, action « Optimiser » des critères, conditions variables demandées au rejeu, aucune intention désignée, modèle de nouvelle recherche, gestion.

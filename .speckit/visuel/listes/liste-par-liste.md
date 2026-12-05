@@ -1,8 +1,8 @@
 ---
 type: Référence visuelle
 title: 'Liste par liste'
-description: 'Visuel, entrée, colonnes et filtres de chaque liste de l''administration.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T11:30:00Z }
+description: 'Visuel, entrée, colonnes et filtres de chaque liste de l''administration, recherches enregistrées comprises.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T16:50:54Z }
 ---
 
 # Liste par liste
@@ -17,6 +17,9 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T11:30:00Z }
 | Éditeurs | — | nom, et ses collections dessous | site web, lien qui fait sortir de l'application ([Liens qui font sortir de l'application](../charte-graphique/liens-qui-font-sortir-de-l-application.md)), sur une seule ligne quelle que soit la longueur de l'adresse : présentée sans `https://` ni `www.`, l'adresse se termine par des points de suspension quand elle ne tient pas dans la colonne (« example.com/planche-n… »), et reste accessible en entier, en infobulle et par le lien (décision de l'utilisateur) ; collections, éditions de la collection et, à part, intentions d'acquisition, une intention n'étant jamais comptée parmi les éditions ([Intention d'acquisition](../../fonctionnel/regles-metier/intention-d-acquisition.md)), en une colonne : « 2 collections · 688 éditions · 3 intentions », « 1 intention » (colonne « Catalogue », décisions de l'utilisateur, #475, #488) ; modification | nom ; navigation par initiale ; par nom |
 | Genres | — | libellé | séries et albums, en une colonne : « 31 séries · 142 albums » (colonne « Œuvres », décision de l'utilisateur, #488), modification | libellé ; navigation par initiale ; par libellé |
 | Univers | — | nom, en retrait sous son parent, chaque univers suivi de ses sous-univers | séries et albums, sous-univers compris, et sous-univers, en une colonne : « 4 séries · 31 albums · 3 sous-univers » (colonne « Contenu », décision de l'utilisateur, #488), modification | nom ; selon la hiérarchie |
+| Recherches enregistrées | — | nom, et sa description dessous, sur une ligne terminée au besoin par des points de suspension | entité recherchée, au pluriel (colonne « Recherche des »), modification | nom ; navigation par initiale ; par nom |
+
+**Recherches enregistrées** (décisions de l'utilisateur, #752) : la liste du groupe « Consultation » du menu ([En-tête et menu](../administration/en-tete-et-menu.md)). Ses critères ne se saisissent que sur l'écran de la recherche avancée ([Recherche avancée](../recherche-avancee/recherche-avancee.md)), dont la structure seule se lit : **Nouvelle recherche enregistrée** ouvre cet écran vierge, et l'action principale **Modifier** l'ouvre sur les critères de la recherche, d'où « Enregistrer la recherche… » l'enregistre ([Saisie selon l'entité](saisie-selon-l-entite.md)). Le menu « ⋯ » ne porte que **Supprimer…** : ni fusion, ni lien vers la consultation.
 
 **ISBN au chiffre de contrôle incohérent** (décisions de l'utilisateur, #613) : la liste du bloc « À vérifier » de l'accueil de l'administration ([Contenu](../administration/contenu.md)), de titre son libellé sur l'accueil, et dont le bloc porte la mention « Contrôles », celle de ce bloc. Rien ne s'y crée : une phrase dit, à la place de la création, que « Corriger » remplace l'ISBN saisi par l'ISBN corrigé.
 
