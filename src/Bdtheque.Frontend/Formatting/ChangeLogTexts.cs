@@ -56,9 +56,13 @@ public sealed class ChangeLogTexts(IStringLocalizer<ChangeLogTexts> texts, Value
         ContributionValue contribution => texts["Contribution", labels.Record(contribution.Author, albumFormat), values.Of(contribution.Role)],
         VisualValue visual => Visual(visual),
         SearchCriteriaValue criteria => Criteria(criteria.Criteria),
-        SearchVariablesValue variables => variables.Variables.Count == 0
-            ? texts["Variables.None"]
-            : string.Join(", ", variables.Variables.Select(v => v.Name)),
+        // By their number, as the criteria: each is a condition of their tree.
+        SearchVariablesValue variables => variables.Variables.Count switch
+        {
+            0 => texts["Variables.None"],
+            1 => texts["Variables.One"],
+            var count => texts["Variables.Other", format.Number(count)],
+        },
         _ => throw new ArgumentOutOfRangeException(nameof(value), value.GetType().Name, "Unknown kind of change log value."),
     };
 

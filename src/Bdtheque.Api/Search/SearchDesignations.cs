@@ -20,7 +20,8 @@ internal static class SearchDesignations
     /// <summary>
     /// The same criteria, every value designating the record <paramref name="merged"/> of <paramref name="kind"/> designating
     /// <paramref name="kept"/> instead, at the same place, as the merge of two records does
-    /// (fonctionnel/regles-metier/fusion-des-fiches.md): the variables of a saved search keep designating their constant.
+    /// (fonctionnel/regles-metier/fusion-des-fiches.md): the pointers to the variable conditions of a saved search keep
+    /// designating them, the tree being unchanged.
     /// </summary>
     public static SearchCondition Replace(SearchEntityDefinition entity, SearchCondition criteria, EntityKind kind, Guid merged, Guid kept) =>
         Rewrite(entity, criteria, kind, merged, kept)!;

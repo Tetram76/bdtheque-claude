@@ -201,17 +201,14 @@
   <data name="AdvancedSearch.CountSaysAtLeastOne" xml:space="preserve">
     <value>Un nombre de fiches liées qui revient à « au moins une » se dit en ne donnant pas de nombre.</value>
   </data>
+  <data name="AdvancedSearch.CountSaysNone" xml:space="preserve">
+    <value>Un nombre de fiches liées qui revient à « aucune » se dit par un groupe « aucune des conditions suivantes ».</value>
+  </data>
   <data name="SavedSearch.NameRequired" xml:space="preserve">
     <value>Le nom de la recherche est obligatoire.</value>
   </data>
   <data name="SavedSearch.NameAlreadyUsed" xml:space="preserve">
     <value>Deux recherches enregistrées ne peuvent pas porter le même nom, sans tenir compte de la casse ni des accents.</value>
-  </data>
-  <data name="SavedSearch.VariableNameRequired" xml:space="preserve">
-    <value>Le nom de la variable est obligatoire.</value>
-  </data>
-  <data name="SavedSearch.VariableNameAlreadyUsed" xml:space="preserve">
-    <value>Cette recherche a déjà une variable de ce nom.</value>
   </data>
   <data name="SavedSearch.PurchaseIntentDesignated" xml:space="preserve">
     <value>Une recherche enregistrée ne peut pas désigner une intention d&apos;acquisition précise.</value>

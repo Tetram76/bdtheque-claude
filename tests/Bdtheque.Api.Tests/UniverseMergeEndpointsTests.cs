@@ -149,7 +149,7 @@ public sealed class UniverseMergeEndpointsTests(ApiWebApplicationFactory factory
         var cloneWars = await CreateAsync("Clone Wars", first.Id);
         var twin = await CreateAsync("Clone wars", second.Id);
         var search = await _client.PostAsJsonAsync("/admin/saved-searches", new SavedSearchContent(
-            $"Recherche {Guid.NewGuid():N}", EntityKind.Album,
+            $"Recherche {Guid.NewGuid():N}", null, EntityKind.Album,
             new SearchLink("universes", new SearchCriterion("record", SearchComparison.Is, [twin.Id.ToString()]), new SearchQuantifier(SearchQuantifierKind.Any)),
             []));
         search.EnsureSuccessStatusCode();

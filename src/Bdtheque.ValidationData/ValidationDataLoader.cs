@@ -210,6 +210,14 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         var pointZero = await data.AlbumAsync(Album("Point zéro", omega, 1, 2024));
         // Designated by a saved search: the deletion of the album is refused while the search designates it.
         await data.SavedSearchAsync("Albums à suivre", pointZero.Id);
+        // A saved search described, of which a condition is variable: its list shows the description under its name, and the
+        // advanced search, opening it, marks its variable condition (fonctionnel/recherche-avancee/recherches-enregistrees.md).
+        await data.SavedSearchAsync(
+            "Albums d'Ωmega par tome", EntityKind.Album,
+            new SearchGroup(SearchOperator.And,
+                [new SearchLink("series", new SearchCriterion("record", SearchComparison.Is, [omega.ToString()])), new SearchCriterion("volumeNumber", SearchComparison.Between, ["1", "3"])]),
+            "Les albums de la série Ωmega, entre deux tomes demandés à chaque lancement de la recherche.",
+            ["/conditions/1"]);
 
         // A series catalogued only, volume after volume: the list of the albums of the administration counts more than a page.
         var chronicles = await data.SeriesAsync(Series("Chroniques de Port-Grisé", SeriesStatus.InProgress, Template(null, null, null),
@@ -756,8 +764,13 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         /// <summary>A saved search of the albums that designates one of them.</summary>
         public Task SavedSearchAsync(string name, Guid album) => SavedSearchAsync(name, EntityKind.Album, RecordIs(album));
 
-        private async Task SavedSearchAsync(string name, EntityKind entity, SearchCondition criteria) =>
-            await PostAsync<SavedSearchContent, SavedSearchForm>("/admin/saved-searches", new(name, entity, criteria, []));
+        /// <summary>
+        /// A saved search, described or not, whose <paramref name="variables"/> are the pointers to its variable conditions.
+        /// </summary>
+        public async Task SavedSearchAsync(
+            string name, EntityKind entity, SearchCondition criteria, string? description = null, IReadOnlyList<string>? variables = null) =>
+            await PostAsync<SavedSearchContent, SavedSearchForm>(
+                "/admin/saved-searches", new(name, description, entity, criteria, variables ?? []));
 
         // The criterion of a saved search that designates a record: the record compared to it.
         private static SearchCriterion RecordIs(Guid record) => new("record", SearchComparison.Is, [record.ToString()]);

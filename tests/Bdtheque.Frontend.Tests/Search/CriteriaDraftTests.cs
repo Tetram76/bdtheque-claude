@@ -230,7 +230,7 @@ public sealed class CriteriaDraftTests
         // To several records: at least one, the records themselves designated in the conditions.
         new SearchLink("genres", new SearchGroup(SearchOperator.And, [new SearchCriterion("record", IsOneOf, [Guid.Empty.ToString(), Guid.AllBitsSet.ToString()])]), Any),
         new SearchLink("editions", null, Any),
-        new SearchLink("genres", new SearchGroup(SearchOperator.And, [new SearchCriterion("record", Is, [Guid.Empty.ToString()])]), Count(EqualTo, "0")),
+        new SearchLink("genres", new SearchGroup(SearchOperator.And, [new SearchCriterion("record", Is, [Guid.Empty.ToString()])]), Count(EqualTo, "1")),
         new SearchLink(
             "editions",
             new SearchGroup(SearchOperator.And,
@@ -323,20 +323,20 @@ public sealed class CriteriaDraftTests
             editions.ToCondition(), ConditionComparer.Instance);
     }
 
-    // The least number of each comparison: one less says « au moins un », which the link without a number says
-    // (fonctionnel/recherche-avancee/liens-entre-entites.md); « égal à 0 » says « aucun », the one way to say it.
+    // The least number of each comparison: one less says « au moins un », which the link without a number says, or « aucun »,
+    // which its NOT says (fonctionnel/recherche-avancee/liens-entre-entites.md, decision of the user, #752).
     [Theory]
-    [InlineData(EqualTo, 0, 0)]
+    [InlineData(EqualTo, 0, 1)]
     [InlineData(NotEqualTo, 0, 1)]
-    [InlineData(LessThan, 0, 0)]
-    [InlineData(LessThanOrEqualTo, 0, 0)]
+    [InlineData(LessThan, 0, 2)]
+    [InlineData(LessThanOrEqualTo, 0, 1)]
     [InlineData(GreaterThan, 0, 1)]
     [InlineData(GreaterThanOrEqualTo, 0, 2)]
     [InlineData(Between, 0, 0)]
-    [InlineData(Between, 1, 0)]
+    [InlineData(Between, 1, 1)]
     [InlineData(NotBetween, 0, 0)]
     [InlineData(NotBetween, 1, 1)]
-    public void ANumberOfLinkedRecords_AdmitsNoNumberSayingAtLeastOne(SearchComparison comparison, int position, int minimum)
+    public void ANumberOfLinkedRecords_AdmitsNoNumberSayingAtLeastOneOrNone(SearchComparison comparison, int position, int minimum)
     {
         var count = new LinkCount();
         count.ChangeComparison(comparison);

@@ -196,8 +196,7 @@ internal static class ChangeLogEndpoints
             Model.VisualValue visual => new Contract.VisualValue(
                 visual.Id, EnumMapping.Map<ContractEnums.VisualType>(visual.Type)!.Value, visual.DisplayOrder),
             Model.SearchCriteriaValue criteria => new Contract.SearchCriteriaValue(SearchCriteriaJson.Deserialize(criteria.Criteria)),
-            Model.SearchVariablesValue variables => new Contract.SearchVariablesValue(
-                [.. variables.Variables.Select(v => new SavedSearchVariable(v.Name, v.Location, v.DefaultValue))]),
+            Model.SearchVariablesValue variables => new Contract.SearchVariablesValue([.. variables.Variables]),
             _ => throw new ArgumentOutOfRangeException(nameof(value), value.GetType().Name, "Unknown kind of change log value."),
         };
 

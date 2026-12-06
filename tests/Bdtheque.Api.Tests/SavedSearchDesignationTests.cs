@@ -14,9 +14,8 @@ using static Bdtheque.Contracts.Search.SearchComparison;
 namespace Bdtheque.Api.Tests;
 
 /// <summary>
-/// The records a saved search designates, by a criterion or by the default value of a variable: their
-/// deletion is refused while a saved search designates them, or one of the records deleted with them
-/// (fonctionnel/regles-metier/suppression-des-entites.md, line « Toute fiche »).
+/// The records a saved search designates, by a constant condition: their deletion is refused while a saved search designates
+/// them, or one of the records deleted with them (fonctionnel/regles-metier/suppression-des-entites.md, line « Toute fiche »).
 /// </summary>
 public sealed class SavedSearchDesignationTests(ApiWebApplicationFactory factory) : IClassFixture<ApiWebApplicationFactory>
 {
@@ -43,15 +42,16 @@ public sealed class SavedSearchDesignationTests(ApiWebApplicationFactory factory
     }
 
     [Fact]
-    public async Task DeleteGenre_DesignatedByTheDefaultValueOfAVariable_IsRefused()
+    public async Task DeleteGenre_ChosenWhenAVariableConditionWasBuilt_IsAllowed()
     {
-        // The default value of a variable is the constant it replaces: the same designation.
+        // The value a variable condition was built with is not kept: the search designates nothing.
         var genre = await CreateGenreAsync();
-        await CreateSearchAsync(EntityKind.Album, AlbumsOfGenre(genre.Id), [new SearchVariableContent("Genre", "/condition/values/0")]);
+        var search = await CreateSearchAsync(EntityKind.Album, AlbumsOfGenre(genre.Id), ["/condition"]);
 
         var impact = await ImpactAsync($"/admin/genres/{genre.Id}");
 
-        Assert.Equal([new ImpactCount(EntityKind.SavedSearch, 1)], impact.BlockedBy);
+        Assert.Empty(impact.BlockedBy);
+        Assert.Equal(new SearchCriterion("record", Is), Assert.IsType<SearchLink>(search.Content.Criteria).Condition);
     }
 
     [Fact]
@@ -127,16 +127,25 @@ public sealed class SavedSearchDesignationTests(ApiWebApplicationFactory factory
     {
         // An intent is only the wish to acquire another record (fonctionnel/recherche-avancee/recherches-enregistrees.md).
         var response = await _client.PostAsJsonAsync("/admin/saved-searches", new SavedSearchContent(
-            Name(), EntityKind.PurchaseIntent, new SearchCriterion("record", Is, [Guid.CreateVersion7().ToString()]), []));
+            Name(), null, EntityKind.PurchaseIntent, new SearchCriterion("record", Is, [Guid.CreateVersion7().ToString()]), []));
 
         await ProblemAssert.IsBusinessProblemAsync(response, DomainRules.SavedSearchPurchaseIntentDesignated);
+    }
+
+    [Fact]
+    public async Task Create_WithAPurchaseIntentAsTheVariableCondition_IsAccepted()
+    {
+        // No constant condition designates it: the replay gives the intents compared.
+        var search = await CreateSearchAsync(EntityKind.PurchaseIntent, new SearchCriterion("record", Is, [Guid.CreateVersion7().ToString()]), [""]);
+
+        Assert.Equal(new SearchCriterion("record", Is), search.Content.Criteria);
     }
 
     [Fact]
     public async Task Create_DesignatingARecordDeletedInTheMeantime_IsAFunctionalError()
     {
         var response = await _client.PostAsJsonAsync("/admin/saved-searches", new SavedSearchContent(
-            Name(), EntityKind.Album, AlbumsOfGenre(Guid.CreateVersion7()), []));
+            Name(), null, EntityKind.Album, AlbumsOfGenre(Guid.CreateVersion7()), []));
 
         await ProblemAssert.IsProblemAsync(response, HttpStatusCode.NotFound, ProblemTypes.Functional);
     }
@@ -146,7 +155,7 @@ public sealed class SavedSearchDesignationTests(ApiWebApplicationFactory factory
     {
         // The saved searches are counted by the impact of a deletion, never searched.
         var response = await _client.PostAsJsonAsync("/admin/saved-searches", new SavedSearchContent(
-            Name(), EntityKind.SavedSearch, new SearchGroup(SearchOperator.And, []), []));
+            Name(), null, EntityKind.SavedSearch, new SearchGroup(SearchOperator.And, []), []));
 
         await ProblemAssert.IsProblemAsync(response, HttpStatusCode.InternalServerError, ProblemTypes.Technical);
     }
@@ -155,8 +164,8 @@ public sealed class SavedSearchDesignationTests(ApiWebApplicationFactory factory
 
     private Task<GenreForm> CreateGenreAsync() => PostAsync<GenreForm>("/admin/genres", new CreateGenreRequest($"Genre {_marker} {Guid.NewGuid():N}"));
 
-    private Task<SavedSearchForm> CreateSearchAsync(EntityKind entity, SearchCondition criteria, IReadOnlyList<SearchVariableContent>? variables = null) =>
-        PostAsync<SavedSearchForm>("/admin/saved-searches", new SavedSearchContent(Name(), entity, criteria, variables ?? []));
+    private Task<SavedSearchForm> CreateSearchAsync(EntityKind entity, SearchCondition criteria, IReadOnlyList<string>? variables = null) =>
+        PostAsync<SavedSearchForm>("/admin/saved-searches", new SavedSearchContent(Name(), null, entity, criteria, variables ?? []));
 
     private AlbumContent AlbumContent(IReadOnlyList<ContributionContent> contributions) =>
         new($"Album {_marker}", null, null, AlbumType.Regular, false, null, null, null, null, null, null, null, null, [], [], contributions);

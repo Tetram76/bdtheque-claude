@@ -1,0 +1,224 @@
+@rendermode InteractiveServer
+@using Bdtheque.Contracts.Admin
+@using Bdtheque.Contracts.Enums
+@using Bdtheque.Contracts.Search
+@using Bdtheque.Frontend.Entries
+@using Bdtheque.Frontend.Search
+@inject IStringLocalizer<SavedSearchPanelForm> L
+@inject IStringLocalizer<FieldMessages> FieldTexts
+@inject Citation Citation
+@inject IStringLocalizer<RuleMessages> Rules
+@inject ApiClient Api
+@inject AudienceRecorder Recorder
+@inject NavigationManager Navigation
+@inject EntryHandover Handover
+
+@* The side panel of a saved search (visuel/listes/saisie-selon-l-entite.md), over the screen of the advanced search: its name
+   and its description, its criteria and their variable conditions being those of the screen
+   (fonctionnel/recherche-avancee/recherches-enregistrees.md). Interactive, as the panel of a universe: each datum changed is
+   marked as it is typed, and the search reloaded after it was modified meanwhile offers again what was typed. Read once, by
+   the prerendering, its state handed to the circuit, from which it is saved; saved, the search leads to the list of the
+   administration, placed on it. Rendered for the administrator alone (SavedSearchEntryPanel), it still saves nothing without
+   the authentication of its circuit. *@
+@if (_administrator && Entry is not null)
+{
+    <EntryPanel @ref="_panel" Saving="_saving" Id="saved-search-panel" Title="@(Entry.Id is null ? L["Panel.New"] : L["Panel.Edit"])" CloseHref="@CloseHref"
+                SaveLabel="@(Entry.Id is null ? L["Create"] : L["Save"])" OnSave="SaveAsync" HasRedo="Tracker.HasRedo" Problem="SaveProblem">
+        <Field Id="saved-search-name" Label="@L["Name"]" Required Error="@Errors.For(NameField)" State="@DatumState(NameField)" Context="control">
+            <input id="@control.Id" type="text" autofocus tabindex="0" aria-describedby="@control.DescribedBy" aria-invalid="@control.Invalid"
+                   @bind="Entry.Name" @bind:event="oninput" />
+        </Field>
+        <Field Id="saved-search-description" Label="@L["Description"]" Error="@Errors.For(DescriptionField)" State="@DatumState(DescriptionField)"
+               Context="control">
+            <textarea id="@control.Id" rows="3" placeholder="@L["Description.Placeholder"]" aria-describedby="@control.DescribedBy"
+                      aria-invalid="@control.Invalid" @bind="Entry.Description" @bind:event="oninput"></textarea>
+        </Field>
+    </EntryPanel>
+}
+
+@code {
+    private bool _administrator;
+    private ApiProblem? _problem;
+    private bool _saving;
+    private bool _revealProblem;
+    private EntryPanel? _panel;
+    private EntryTracker<SavedSearchEntry>? _tracker;
+
+    /// <summary>The saved search modified; none for a new one.</summary>
+    [Parameter]
+    public Guid? SavedSearchId { get; set; }
+
+    /// <summary>
+    /// The version of the saved search its criteria were read at, by the screen under the panel: the saving is written under it,
+    /// so that a search modified since is a conflict rather than overwritten by those criteria. Without it (an address written by
+    /// hand), the version the panel reads.
+    /// </summary>
+    [Parameter]
+    public uint? Version { get; set; }
+
+    /// <summary>The entity the criteria search.</summary>
+    [Parameter]
+    public EntityKind Entity { get; set; }
+
+    /// <summary>The criteria of the screen, as it builds them.</summary>
+    [Parameter, EditorRequired]
+    public SearchCondition Criteria { get; set; } = null!;
+
+    /// <summary>The variable conditions of the criteria, by their JSON pointers.</summary>
+    [Parameter]
+    public IReadOnlyList<string>? Variables { get; set; }
+
+    /// <summary>Where the closing of the panel leads: the advanced search under it.</summary>
+    [Parameter, EditorRequired]
+    public string CloseHref { get; set; } = null!;
+
+    /// <summary>The saved search as the panel holds it, read once, by the prerendering.</summary>
+    [PersistentState]
+    public SavedSearchEntry? Entry { get; set; }
+
+    /// <summary>The saved search as it was read: what the user changed since.</summary>
+    [PersistentState]
+    public SavedSearchEntry? ReadEntry { get; set; }
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? Authentication { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _administrator = await IsAdministratorAsync();
+        if (!_administrator)
+            return;
+
+        if (Entry is null)
+        {
+            if (SavedSearchId is { } edited)
+            {
+                // A saved search deleted meanwhile is saved as a new one, its criteria being those of the screen.
+                Entry = await FindAsync(edited) is { } search ? SavedSearchEntry.Of(search) : SavedSearchEntry.New();
+                if (Entry.Id is not null && Version is { } read)
+                    Entry.Version = read;
+            }
+            else
+                Entry = SavedSearchEntry.New();
+            ReadEntry = Entry.Copy();
+        }
+
+        // Rendered anew by the reload of the panel it replaces, after the search was modified meanwhile: what was typed there is
+        // offered again here.
+        if (Entry.Id is { } id && Handover.Take<SavedSearchEntry>(id) is { } abandoned)
+            Tracker.Resume(abandoned);
+    }
+
+    // The only authenticated user is the administrator (contraintes-techniques/architecture-deploiement/authentification.md).
+    private async Task<bool> IsAdministratorAsync() =>
+        Authentication is not null && (await Authentication).User.Identity?.IsAuthenticated == true;
+
+    private async Task<SavedSearchForm?> FindAsync(Guid id)
+    {
+        try
+        {
+            return await Api.GetAsync<SavedSearchForm>($"/admin/saved-searches/{id}");
+        }
+        catch (ApiProblemException exception) when (exception.Problem.Status == StatusCodes.Status404NotFound)
+        {
+            return null;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        // The API knows no user (docs/tech/mecanismes/authentification-et-appels-internes.md): over a public page, a circuit
+        // whose session ended writes nothing.
+        if (_saving || !await IsAdministratorAsync())
+            return;
+        _saving = true;
+        _problem = null;
+        try
+        {
+            var content = Entry!.ToContent(Entity, Criteria, Variables ?? []);
+            var saved = Entry.Id is { } edited
+                ? await Api.PutAsync<UpdateSavedSearchRequest, SavedSearchForm>($"/admin/saved-searches/{edited}", new UpdateSavedSearchRequest(content, Entry.Version))
+                : await Api.PostAsync<SavedSearchContent, SavedSearchForm>("/admin/saved-searches", content);
+            await Recorder.RecordActionAsync(
+                Entry.Id is null ? AudienceFunctions.AdminSavedSearchCreated : AudienceFunctions.AdminSavedSearchSaved, $"saved={saved.Id}");
+            Navigation.NavigateTo(AdminListQuery.WithSaved(AppPaths.AdminSavedSearches, saved.Id));
+        }
+        catch (ApiProblemException exception)
+        {
+            _problem = exception.Problem;
+            _revealProblem = true;
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    // Once the error of a saving is rendered, what is to correct is brought into view.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_revealProblem && _panel is not null)
+        {
+            _revealProblem = false;
+            await _panel.RevealProblemAsync();
+        }
+    }
+
+    // The search as it is now, read anew within the circuit: the entry left behind offers again, under each datum, what the user
+    // had entered (visuel/saisie-album/contenu.md, #329). The other modification prevails for the criteria too: the screen under
+    // the panel presents those read again, with their variable conditions and their version, which the next saving is written
+    // under; the criteria left behind stay in the history of the browser. That address renders the panel anew, to which the
+    // entry left behind is handed over.
+    private async Task ReloadAsync()
+    {
+        try
+        {
+            var search = await Api.GetAsync<SavedSearchForm>($"/admin/saved-searches/{Entry!.Id!.Value}");
+            var reloaded = SavedSearchEntry.Of(search);
+            Tracker.Abandon();
+            if (Tracker.Abandoned is { } abandoned)
+                Handover.Keep(search.Id, abandoned);
+            Entry = reloaded;
+            ReadEntry = reloaded.Copy();
+            _problem = null;
+            Navigation.NavigateTo(new AdvancedSearchAddress(
+                search.Content.Entity, search.Content.Criteria, Variables: search.Content.Variables, Saved: search.Id, Saving: true,
+                Administration: true, Searched: false, Version: search.Version).Href());
+        }
+        catch (ApiProblemException exception)
+        {
+            // Deleted meanwhile, or unreadable: said as the error of the saving was, what was typed staying as it is.
+            _problem = exception.Problem;
+        }
+    }
+
+    // The three categories told apart at first glance, as on the other panels (visuel/listes/saisie-selon-l-entite.md).
+    private RenderFragment? SaveProblem => _problem is not { } problem ? null
+        : @<SaveError Problem="problem" OffersEntryAgain="true" Conflict="@L["Problem.Functional.Conflict"]" NotFound="@L["Problem.Functional.NotFound"]"
+                      Technical="@L["Problem.Technical.Text"]" CanReload="@(Entry!.Id is not null)" OnReload="ReloadAsync" OnRetry="SaveAsync" />;
+
+    // The fields of the content the panel enters, each the datum the tracker compares; a modification sends its content under
+    // /content, next to its version, where its errors designate them.
+    private const string NameField = "/name";
+    private const string DescriptionField = "/description";
+
+    private string ErrorPath(string field) => Entry!.Id is null ? field : $"/content{field}";
+
+    private EntryTracker<SavedSearchEntry> Tracker => _tracker ??= new(() => ReadEntry, () => Entry,
+    [
+        new(NameField, L["Name"], e => e.Name, e => e.Name, (from, to) => to.Name = from.Name),
+        new(DescriptionField, L["Description"], e => e.Description, e => e.Description, (from, to) => to.Description = from.Description),
+    ]);
+
+    // Nothing is modified on a new search, all of which is new.
+    private EntryDatumState? DatumState(string key) => Entry!.Id is null ? null : Tracker.State(key, this);
+
+    // A name already taken has the text shared by every name unique regardless of case and accents
+    // (modele-metier/recherche-enregistree.md), naming the search as typed.
+    private SavedSearchFieldErrors Errors => new(new FieldErrors(_problem, FieldTexts, Rules, Entry!.Name?.Trim() ?? "", Citation), ErrorPath);
+
+    private sealed record SavedSearchFieldErrors(FieldErrors Errors, Func<string, string> Path)
+    {
+        public string? For(string field) => Errors.For(Path(field));
+    }
+}

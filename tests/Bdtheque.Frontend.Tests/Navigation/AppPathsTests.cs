@@ -25,7 +25,7 @@ public sealed class AppPathsTests
         [RecordType.PublisherCollection] = AppPaths.AdminEditPublisher(Parent),
         [RecordType.Genre] = AppPaths.AdminEditGenre(Record),
         [RecordType.Universe] = AppPaths.AdminEditUniverse(Record),
-        [RecordType.SavedSearch] = AppPaths.AdminSavedSearches,
+        [RecordType.SavedSearch] = AppPaths.AdminEditSavedSearch(Record),
         [RecordType.ApplicationSettings] = AppPaths.AdminSettings,
     };
 

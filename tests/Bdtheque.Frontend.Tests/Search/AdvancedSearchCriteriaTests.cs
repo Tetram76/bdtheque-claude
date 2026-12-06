@@ -235,13 +235,13 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
     }
 
     // fonctionnel/recherche-avancee/liens-entre-entites.md: a number that says « au moins un » is not admitted, the field refusing
-    // it (decision of the user): its least value follows the comparison, a smaller one puts it in error; « égal à 0 » is admitted.
+    // it (decision of the user), nor one that says « aucun » (#752): its least value follows the comparison, a smaller one puts it in error.
     [Fact]
-    public async Task TheFieldOfTheNumber_RefusesANumberSayingAtLeastOne()
+    public async Task TheFieldOfTheNumber_RefusesANumberSayingAtLeastOneOrNone()
     {
         var criteria = Open(new SearchLink("editions", null, new SearchQuantifier(SearchQuantifierKind.Any)));
         await criteria.ClickAsync("button[aria-label='Ajouter un nombre de « Éditions »']");
-        Assert.Equal("0", criteria.Find(".criteria-count").GetAttribute("min"));
+        Assert.Equal("1", criteria.Find(".criteria-count").GetAttribute("min"));
 
         await criteria.ChangeAsync(".criteria-count-comparison", nameof(GreaterThanOrEqualTo));
 
@@ -541,7 +541,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal("Au moins une des conditions suivantes", HeadText(nested.QuerySelector(".criteria-group-head")!));
         Assert.Single(nested.QuerySelectorAll(".criteria-rule"));
 
-        await criteria.ClickAsync(".criteria > .criteria-group > .criteria-group-add button[aria-label='Ajouter une condition']");
+        await criteria.ClickAsync(".criteria-body > .criteria-group > .criteria-group-add button[aria-label='Ajouter une condition']");
         Assert.Equal(3, criteria.FindAll(".criteria-rule").Count);
 
         await RemoveGroupAsync(criteria);
@@ -567,7 +567,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         await RemoveGroupAsync(criteria);
 
         Assert.Empty(criteria.FindAll(".criteria-group[data-nested]"));
-        var removed = criteria.Find(".criteria > .criteria-group > .criteria-removed");
+        var removed = criteria.Find(".criteria-body > .criteria-group > .criteria-removed");
         Assert.Equal("status", removed.GetAttribute("role"));
         Assert.Equal("Groupe retiré (2 conditions) Rétablir", Text(removed));
         Assert.Equal(["criteria-rule", "criteria-removed", "criteria-rule"], RootChildren(criteria));
@@ -662,6 +662,23 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal(new AdvancedSearchAddress(EntityKind.Edition).Href(), criteria.Find(".criteria-clear").GetAttribute("href"));
     }
 
+    // « Tout effacer » begins the criteria again even before any search, when its address is already that of the blank screen, to
+    // which it leads, dropping the results of a last search.
+    [Fact]
+    public async Task ToutEffacer_BeginsTheCriteriaAgain_SearchedOrNot()
+    {
+        var criteria = Open(new SearchGroup(SearchOperator.Or,
+            [new SearchCriterion("title", Contains, ["pirate"]), new SearchCriterion("volumeNumber", GreaterThan, ["3"])]));
+        Services.GetRequiredService<NavigationManager>().NavigateTo(new AdvancedSearchAddress().Href());
+
+        await criteria.ClickAsync(".criteria-clear");
+
+        Assert.Equal("Albums qui remplissent toutes les conditions suivantes", HeadText(criteria.Find(".criteria-group-head")));
+        var rule = Assert.Single(criteria.FindAll(".criteria-rule"));
+        Assert.Equal("Titre", SelectedText(rule.QuerySelector(".criteria-field")!));
+        Assert.EndsWith(new AdvancedSearchAddress().Href(), Services.GetRequiredService<NavigationManager>().Uri, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void AnAmount_IsQueriedForBeingSetOnly()
     {
@@ -682,16 +699,24 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
     }
 
     // The parameters of an interactive component travel in the message that starts its circuit, whose size the hub bounds: the
-    // schema, read by the component itself, is none of them.
+    // schema, read by the component itself, is none of them; the address gives the variable conditions, the saved search, its version and
+    // whether the criteria are those searched, the screen whether it is that of the administration and, there, the address of the
+    // list « Annuler » leads back to.
     [Fact]
-    public void ItsParameters_AreTheEntityAndTheCriteriaOfTheAddressOnly()
+    public void ItsParameters_AreThoseOfTheAddressOnly()
     {
         var parameters = typeof(AdvancedSearchCriteria).GetProperties()
             .Where(property => property.IsDefined(typeof(ParameterAttribute), inherit: true))
             .Select(property => property.Name)
             .Order();
 
-        Assert.Equal([nameof(AdvancedSearchCriteria.Criteria), nameof(AdvancedSearchCriteria.Entity)], parameters);
+        Assert.Equal(
+            [
+                nameof(AdvancedSearchCriteria.Administration), nameof(AdvancedSearchCriteria.Criteria), nameof(AdvancedSearchCriteria.Entity),
+                nameof(AdvancedSearchCriteria.ListHref), nameof(AdvancedSearchCriteria.Saved), nameof(AdvancedSearchCriteria.Searched),
+                nameof(AdvancedSearchCriteria.Variables), nameof(AdvancedSearchCriteria.Version),
+            ],
+            parameters);
     }
 
     [Fact]
@@ -761,7 +786,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
 
     // What the root group holds after its head, by kind: a condition, a nested group, the line of a removal.
     private static string[] RootChildren(IRenderedComponent<AdvancedSearchCriteria> criteria) =>
-        [.. criteria.Find(".criteria > .criteria-group").Children.Skip(1).SkipLast(1).Select(child => child.ClassList[0]!)];
+        [.. criteria.Find(".criteria-body > .criteria-group").Children.Skip(1).SkipLast(1).Select(child => child.ClassList[0]!)];
     // The head of a group as it reads: its texts and the mode chosen, its hidden label left out.
     private static string HeadText(IElement head) =>
         string.Join(' ', head.Children.Where(e => e.LocalName is "span" or "select").Select(e => e.LocalName == "select" ? SelectedText(e) : Text(e)));

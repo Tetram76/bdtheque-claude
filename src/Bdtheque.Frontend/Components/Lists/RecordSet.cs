@@ -22,4 +22,10 @@ public enum RecordSet
 
     /// <summary>The change log: the block « Dernières modifications » and the whole change log.</summary>
     Journal,
+
+    /// <summary>
+    /// What the administration prepares for the consultation: the saved searches, the group « Consultation » of its menu, whose
+    /// name their list bears (visuel/listes/liste-par-liste.md, Recherches enregistrées).
+    /// </summary>
+    Consultation,
 }

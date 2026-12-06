@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Bdtheque.Contracts.Admin;
 using Bdtheque.Contracts.Enums;
 using Bdtheque.Contracts.Errors;
+using Bdtheque.Contracts.Search;
 
 namespace Bdtheque.Api.Tests;
 
@@ -38,6 +39,7 @@ public sealed class AdministrationEndpointsTests(ApiWebApplicationFactory factor
         await PostAsync<CreateGenreRequest, GenreForm>("/admin/genres", new("Humour"));
         var universe = await PostAsync<CreateUniverseRequest, UniverseForm>("/admin/universes", new("Spirouverse", null, null));
         await PostAsync<CreateUniverseRequest, UniverseForm>("/admin/universes", new("Champignac", null, universe.Id));
+        await PostAsync<SavedSearchContent, SavedSearchForm>("/admin/saved-searches", new($"Tous les albums {Guid.NewGuid()}", null, EntityKind.Album, new SearchGroup(SearchOperator.And, []), []));
 
         var counts = await _client.GetFromJsonAsync<RecordCounts>("/admin/record-counts");
 
@@ -48,7 +50,7 @@ public sealed class AdministrationEndpointsTests(ApiWebApplicationFactory factor
             new RecordCounts(
                 before.Albums + 4, before.AlbumsOutsideCollection + 1, before.Editions + 1, before.Series + 2,
                 before.SeriesWithoutStatus + 1, before.PurchaseIntents + 2, before.Authors + 1, before.Publishers + 2,
-                before.PublisherCollections + 1, before.Genres + 1, before.Universes + 2, before.SubUniverses + 1),
+                before.PublisherCollections + 1, before.Genres + 1, before.Universes + 2, before.SubUniverses + 1, before.SavedSearches + 1),
             counts);
     }
 

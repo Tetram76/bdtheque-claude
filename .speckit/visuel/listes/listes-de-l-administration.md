@@ -2,13 +2,13 @@
 type: Référence visuelle
 title: 'Listes de l''administration'
 description: 'Listes de l''administration autres que celle des albums.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T15:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T16:50:54Z }
 ---
 
 # Listes de l'administration
 
 
-Ce dossier décrit la présentation des listes de l'administration autres que celle des albums ([Structure de l'application](../../fonctionnel/structure-de-l-application.md)) : séries, éditions, ISBN au chiffre de contrôle incohérent, intentions d'acquisition, auteurs, éditeurs, genres et univers.
+Ce dossier décrit la présentation des listes de l'administration autres que celle des albums ([Structure de l'application](../../fonctionnel/structure-de-l-application.md)) : séries, éditions, ISBN au chiffre de contrôle incohérent, intentions d'acquisition, auteurs, éditeurs, genres, univers et recherches enregistrées.
 
 Les listes de la consultation, qui suivent les mêmes modèles, n'y ont en propre que leurs colonnes ([Listes de la consultation](listes-de-la-consultation.md)).
 

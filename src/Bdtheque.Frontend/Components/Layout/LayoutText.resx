@@ -162,4 +162,10 @@
   <data name="Reconnect.Resume" xml:space="preserve">
     <value>Reprendre</value>
   </data>
+  <data name="Group.Consultation" xml:space="preserve">
+    <value>Consultation</value>
+  </data>
+  <data name="Admin.SavedSearches" xml:space="preserve">
+    <value>Recherches enregistrées</value>
+  </data>
 </root>

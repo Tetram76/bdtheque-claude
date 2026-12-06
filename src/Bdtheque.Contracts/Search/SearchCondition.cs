@@ -106,7 +106,7 @@ public enum SearchOperator
 
 /// <summary>
 /// How many related records must satisfy the condition of a link (fonctionnel/recherche-avancee/liens-entre-entites.md): « none »
-/// is a number equal to 0, « all » none that does not satisfy it, so that each is said one way only.
+/// is the NOT of at least one, « all » not one that does not satisfy it, so that each is said one way only.
 /// </summary>
 [JsonConverter(typeof(JsonStringEnumConverter<SearchQuantifierKind>))]
 public enum SearchQuantifierKind

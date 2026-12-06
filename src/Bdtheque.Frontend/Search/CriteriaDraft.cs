@@ -122,6 +122,15 @@ public sealed class CriteriaRule : CriteriaNode
     public bool MatchCaseAndAccents { get; set; }
 
     /// <summary>
+    /// Whether its values are asked at each replay of the saved search, rather than saved (fonctionnel/recherche-avancee/recherches-enregistrees.md);
+    /// only for a criterion compared to values (<see cref="TakesValues"/>).
+    /// </summary>
+    public bool IsVariable { get; set; }
+
+    /// <summary>Whether the criterion is compared to values, which a variable condition leaves to its replay: not to another data, nor to none.</summary>
+    public bool TakesValues => Other is null && ValueCount(Comparison).Maximum > 0;
+
+    /// <summary>
     /// For a date: the precision it is compared at, that of its values, or, compared to another date, that of both; each kept apart,
     /// the values and their precision found again when compared to values again.
     /// </summary>
@@ -496,6 +505,12 @@ public sealed class CriteriaLink : CriteriaNode
     /// <summary>For « est l'un de » and « n'est aucun de »: the identifiers of the records designated.</summary>
     public List<Guid> Records { get; } = [];
 
+    /// <summary>For « est l'un de » and « n'est aucun de »: whether the records are asked at each replay of the saved search, rather than saved.</summary>
+    public bool IsVariable { get; set; }
+
+    /// <summary>Whether the condition designates records, which a variable condition leaves to its replay.</summary>
+    public bool TakesValues => !IsMultiple && Test is LinkTest.IsOneOf or LinkTest.IsNoneOf;
+
     /// <summary>For a link to a single record: the conditions on its data, combined by the mode of the test.</summary>
     public CriteriaGroup Block { get; private set; } = new();
 
@@ -710,7 +725,8 @@ public sealed class CriteriaLink : CriteriaNode
 
 /// <summary>
 /// A number of the records of a link to several that fulfil its conditions (fonctionnel/recherche-avancee/liens-entre-entites.md),
-/// compared as any number, but never so that it says « au moins un », which the link without a number says.
+/// compared as any number, but never so that it says « au moins un », which the link without a number says, nor « aucun », which
+/// the group « aucune des conditions suivantes » around the link says.
 /// </summary>
 public sealed class LinkCount
 {
@@ -724,6 +740,9 @@ public sealed class LinkCount
     /// <summary>The number, or the two bounds, it is compared to.</summary>
     public List<string> Values { get; } = [""];
 
+    /// <summary>Whether the number is asked at each replay of the saved search, rather than saved.</summary>
+    public bool IsVariable { get; set; }
+
     /// <summary>How a number of linked records is compared, as any number.</summary>
     public static readonly IReadOnlyList<SearchComparison> Comparisons =
     [
@@ -733,14 +752,14 @@ public sealed class LinkCount
 
     /// <summary>
     /// The least number the field at <paramref name="position"/> admits: a smaller one would say « au moins un », which the link
-    /// without a number says: « supérieur ou égal à 1 », « supérieur à 0 », « différent de 0 », « non compris entre 0 et 0 ».
+    /// without a number says (« supérieur ou égal à 1 », « supérieur à 0 », « différent de 0 », « non compris entre 0 et 0 »), or
+    /// « aucun », which its NOT says (« égal à 0 », « inférieur à 1 », « inférieur ou égal à 0 », « compris entre 0 et 0 »).
     /// </summary>
     public int Minimum(int position) => (Comparison, position) switch
     {
-        (SearchComparison.GreaterThanOrEqualTo, _) => 2,
-        (SearchComparison.GreaterThan or SearchComparison.NotEqualTo, _) => 1,
-        (SearchComparison.NotBetween, 1) => 1,
-        _ => 0,
+        (SearchComparison.GreaterThanOrEqualTo or SearchComparison.LessThan, _) => 2,
+        (SearchComparison.Between or SearchComparison.NotBetween, 0) => 0,
+        _ => 1,
     };
 
     /// <summary>Whether the number at <paramref name="position"/> is below <see cref="Minimum"/>, which the field shows in error.</summary>

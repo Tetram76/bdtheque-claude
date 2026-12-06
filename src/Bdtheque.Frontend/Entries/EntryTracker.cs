@@ -86,6 +86,19 @@ public sealed class EntryTracker<TEntry>(Func<TEntry?> read, Func<TEntry?> entry
     /// <summary>The entry left behind at the reload, if any.</summary>
     public TEntry? Entered => _abandoned?.Entry;
 
+    /// <summary>
+    /// The entry left behind at the reload and the record as it was read then, which a form replaced by its reload hands over
+    /// to the one that takes its place (<see cref="EntryHandover"/>).
+    /// </summary>
+    public (TEntry Read, TEntry Entry)? Abandoned => _abandoned;
+
+    /// <summary>Offers again the entry a form replaced by its reload left behind, as if it had been abandoned here.</summary>
+    public void Resume((TEntry Read, TEntry Entry) abandoned)
+    {
+        _abandoned = abandoned;
+        _settled.Clear();
+    }
+
     /// <summary>What the user had entered in the datum, still to take or reject; <c>null</c> for nothing.</summary>
     public string? Redo(string key) => IsPending(Datum(key)) ? Datum(key).Text(_abandoned!.Value.Entry) ?? "" : null;
 

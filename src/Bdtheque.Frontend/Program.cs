@@ -63,6 +63,7 @@ builder.Services.AddScoped<RecordSearch>();
 builder.Services.AddSingleton(new PageAssemblies([]));
 builder.Services.AddScoped<VisitCookie>();
 builder.Services.AddScoped<ListMemory>();
+builder.Services.AddScoped<Bdtheque.Frontend.Entries.EntryHandover>();
 builder.Services.AddScoped<BrowserWelcome>();
 if (builder.Environment.IsEnvironment(FrontendEnvironments.Validation))
 {

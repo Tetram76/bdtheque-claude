@@ -38,8 +38,8 @@ public sealed class ChangeLogJsonTests
             """{"kind":"searchCriteria","criteria":"{\"kind\":\"group\",\"operator\":\"And\",\"conditions\":[]}"}"""
         },
         {
-            new SearchVariablesValue([new SearchVariableValue("Titre", "/values/0", "Tintin")]),
-            """{"kind":"searchVariables","variables":[{"name":"Titre","location":"/values/0","defaultValue":"Tintin"}]}"""
+            new SearchVariablesValue(["/conditions/0", "/conditions/1/quantifier"]),
+            """{"kind":"searchVariables","variables":["/conditions/0","/conditions/1/quantifier"]}"""
         },
     };
 

@@ -181,6 +181,8 @@ namespace Bdtheque.Infrastructure.Migrations
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     Name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false, collation: "fr_case_accent_insensitive"),
+                    NavigationEntry = table.Column<string>(type: "character varying(1)", maxLength: 1, nullable: false, collation: "fr-FR-x-icu"),
+                    Description = table.Column<string>(type: "text", nullable: true, collation: "fr-FR-x-icu"),
                     Entity = table.Column<int>(type: "integer", nullable: false),
                     Criteria = table.Column<string>(type: "text", nullable: false, collation: "fr-FR-x-icu"),
                     Variables = table.Column<string>(type: "text", nullable: false),
@@ -192,6 +194,7 @@ namespace Bdtheque.Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_SavedSearches", x => x.Id);
                     table.CheckConstraint("CK_SavedSearches_NameNotBlank", "COALESCE(LENGTH(TRIM(\"Name\")), 0) > 0");
+                    table.CheckConstraint("CK_SavedSearches_NavigationEntryValid", "\"NavigationEntry\" IN ('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '#', '@')");
                 });
 
             migrationBuilder.CreateTable(
@@ -980,6 +983,11 @@ namespace Bdtheque.Infrastructure.Migrations
                 table: "SavedSearches",
                 column: "Name",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SavedSearches_NavigationEntry_Name",
+                table: "SavedSearches",
+                columns: new[] { "NavigationEntry", "Name" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_Series_NavigationEntry_SortKey",

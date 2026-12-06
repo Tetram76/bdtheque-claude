@@ -180,7 +180,7 @@ internal static class RecordMerge
 
     /// <summary>
     /// The saved searches designating a record the merge removes designate the one that replaces it instead, at the same places
-    /// of their criteria: their variables keep their constants, and their designations follow.
+    /// of their criteria: their variable conditions, without values, stay where they are, and their designations follow.
     /// </summary>
     public static async Task TransferSavedSearchesAsync(
         BdthequeDbContext context, IReadOnlyList<MergeReplacement> replaced, CancellationToken cancellationToken)

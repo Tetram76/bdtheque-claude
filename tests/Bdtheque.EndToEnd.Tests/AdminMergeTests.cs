@@ -35,7 +35,7 @@ public sealed partial class AdminMergeTests(MergeApplication application) : Brow
             (await seeding.PostAsJsonAsync("/admin/albums", new AlbumContent(
                 $"Dune {_marker}", null, null, AlbumType.Regular, false, null, null, null, null, null, null, null, null, [first.Id], [], []))).EnsureSuccessStatusCode();
             (await seeding.PostAsJsonAsync("/admin/saved-searches", new SavedSearchContent(
-                $"Science-fiction {_marker}", EntityKind.Album,
+                $"Science-fiction {_marker}", null, EntityKind.Album,
                 new SearchLink("genres", new SearchCriterion("record", SearchComparison.Is, [first.Id.ToString()]), new SearchQuantifier(SearchQuantifierKind.Any)),
                 []))).EnsureSuccessStatusCode();
         }
