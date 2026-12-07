@@ -90,7 +90,7 @@ internal sealed class SearchOptimizer
     // conditions it takes. Either hides its conditions from those of the group, with which a rewrite may apply. A block of numbers
     // of the screen keeps its group, which the screen reads as that block; a group still missing a condition is left to the search.
     // A block whose numbers the rewrite reduces to one thereby becomes its link alone, as the screen writes a block of one number.
-    private static bool Flatten(SearchOperator op, List<SearchCondition> conditions)
+    private bool Flatten(SearchOperator op, List<SearchCondition> conditions)
     {
         for (var i = 0; i < conditions.Count; i++)
         {
@@ -112,10 +112,11 @@ internal sealed class SearchOptimizer
     }
 
     // The OR of several links « a number » of a same link, whose related records satisfy a same condition: one block of the screen.
-    private static bool IsBlockOfNumbers(SearchCondition condition) =>
+    // A condition holding a variable condition is the same as no other (decision of the user): its links are blocks apart.
+    private bool IsBlockOfNumbers(SearchCondition condition) =>
         condition is SearchGroup { Operator: SearchOperator.Or, Conditions: [SearchLink first, _, ..] } group
         && group.Conditions.All(c => c is SearchLink { Quantifier.Kind: SearchQuantifierKind.Count } link && link.Link == first.Link
-            && JsonSerializer.Serialize(link.Condition, Json) == JsonSerializer.Serialize(first.Condition, Json));
+            && (link.Condition is null ? first.Condition is null : first.Condition is not null && Same(link.Condition, first.Condition)));
 
     // One rewrite of the conditions of a group, the first that applies: whether one did.
     private bool Simplify(SearchEntityDefinition entity, SearchOperator op, List<SearchCondition> conditions) =>

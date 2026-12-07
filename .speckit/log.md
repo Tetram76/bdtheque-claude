@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2026-12-08
+
+* **Décision de l'utilisateur** (#753) : une condition variable n'est identique à aucune autre, même écrite de la même façon, sa valeur n'étant pas connue ; deux blocs d'un même lien dont les conditions sont variables restent deux blocs au rejeu, chacun demandant ses valeurs ([Recherches enregistrées](fonctionnel/recherche-avancee/recherches-enregistrees.md)).
+
 ## 2026-12-07
 
 * **Exigence de l'utilisateur** (#753) : chaque donnée de validation représente un cas d'usage réel, un état que les écrans de l'application permettent de produire, jamais un état que seule l'API produit ; la recherche enregistrée qui désignait une édition est retirée des données ([Environnement de validation fonctionnelle](choix-implementation/deploiement/environnement-de-validation-fonctionnelle.md)).

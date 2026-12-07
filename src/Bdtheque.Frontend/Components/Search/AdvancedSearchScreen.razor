@@ -92,7 +92,7 @@
         _entity = _address.Entity;
         _variables = _address.Variables;
         // The criteria as the screen builds and presents them, what it does not build left out (Search/CriteriaDraft.cs).
-        _criteria = _address.Criteria is null ? null : CriteriaGroup.From(_address.Criteria, _schema, _address.Entity).ToCondition();
+        _criteria = _address.Criteria is null ? null : CriteriaGroup.From(_address.Criteria, _schema, _address.Entity, _address.Variables).ToCondition();
         if (_address is { Stored: true, Saved: { } saved } && await SavedSearchAsync(saved) is { } search)
         {
             _entity = search.Content.Entity;

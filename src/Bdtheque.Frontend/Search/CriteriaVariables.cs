@@ -68,6 +68,54 @@ public static class CriteriaVariables
         return values;
     }
 
+    /// <summary>
+    /// The conditions of <paramref name="criteria"/> that <paramref name="pointers"/> designate, by reference: two variable
+    /// conditions are never the same, their values unknown (decision of the user, fonctionnel/recherche-avancee/recherches-enregistrees.md),
+    /// even when written alike.
+    /// </summary>
+    public static IReadOnlySet<object> Designated(SearchCondition? criteria, IEnumerable<string>? pointers)
+    {
+        var wanted = (pointers ?? []).ToHashSet(StringComparer.Ordinal);
+        var designated = new HashSet<object>(ReferenceEqualityComparer.Instance);
+
+        void Visit(object? node, string pointer)
+        {
+            if (node is null)
+                return;
+            if (wanted.Contains(pointer))
+                designated.Add(node);
+            switch (node)
+            {
+                case SearchGroup group:
+                    for (var index = 0; index < group.Conditions.Count; index++)
+                        Visit(group.Conditions[index], $"{pointer}/conditions/{Index(index)}");
+                    break;
+                case SearchNot not:
+                    Visit(not.Condition, $"{pointer}/condition");
+                    break;
+                case SearchLink link:
+                    Visit(link.Condition, $"{pointer}/condition");
+                    Visit(link.Quantifier, $"{pointer}/quantifier");
+                    break;
+            }
+        }
+
+        if (wanted.Count > 0)
+            Visit(criteria, "");
+        return designated;
+    }
+
+    /// <summary>Whether <paramref name="condition"/> is, or holds, one of <paramref name="variables"/>.</summary>
+    public static bool Holds(SearchCondition? condition, IReadOnlySet<object> variables) => condition switch
+    {
+        null => false,
+        _ when variables.Contains(condition) => true,
+        SearchGroup group => group.Conditions.Any(c => Holds(c, variables)),
+        SearchNot not => Holds(not.Condition, variables),
+        SearchLink link => link.Quantifier is not null && variables.Contains(link.Quantifier) || Holds(link.Condition, variables),
+        _ => false,
+    };
+
     // The node a JSON pointer designates (RFC 6901), none when a token finds nothing.
     private static JsonNode? At(JsonNode tree, string pointer)
     {

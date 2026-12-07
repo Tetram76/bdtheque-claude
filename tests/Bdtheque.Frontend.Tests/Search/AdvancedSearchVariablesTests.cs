@@ -116,6 +116,28 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
         Assert.Equal(pointers, CriteriaVariables.Pointers(read));
     }
 
+    // Two blocks of a same link, each with its number and a variable condition on the year, saved without their values: a variable
+    // condition is the same as no other, its value unknown (decision of the user), so the blocks stay two, each asking its own year,
+    // never one block of two numbers whose single year both would take.
+    [Fact]
+    public void TwoBlocksOfASameLinkWithVariableConditions_StayTwoBlocks_EachItsOwnValues()
+    {
+        SearchLink Block(string count) =>
+            new("editions", new SearchGroup(SearchOperator.And, [new SearchCriterion("publicationYear", EqualTo)]), new SearchQuantifier(SearchQuantifierKind.Count, EqualTo, [count]));
+        var saved = new SearchGroup(SearchOperator.And, [new SearchGroup(SearchOperator.Or, [Block("2"), Block("3")])]);
+        string[] variables = ["/conditions/0/conditions/0/condition/conditions/0", "/conditions/0/conditions/1/condition/conditions/0"];
+
+        var read = CriteriaGroup.From(saved, SearchSchemas.Schema, EntityKind.Album, variables);
+        CriteriaVariables.Mark(read, variables);
+
+        var either = Assert.IsType<CriteriaGroup>(Assert.Single(read.Children));
+        Assert.Equal(GroupMode.Any, either.Mode);
+        Assert.All(either.Children, block => Assert.Single(Assert.IsType<CriteriaLink>(block).Counts));
+        Assert.Equal(variables, CriteriaVariables.Pointers(read));
+        // Without variable conditions, the same links are one block of two numbers, as the screen builds it.
+        Assert.Equal(2, Assert.IsType<CriteriaLink>(Assert.Single(CriteriaGroup.From(saved, SearchSchemas.Schema, EntityKind.Album).Children)).Counts.Count);
+    }
+
     // A designation of a single record reads « est » or « n'est pas »; variable, the records it was built with are not saved, and its
     // replay may designate several: it stays « est l'un de » or « n'est aucun de », which takes any number of them.
     [Fact]

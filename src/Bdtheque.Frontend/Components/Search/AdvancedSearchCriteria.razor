@@ -260,7 +260,7 @@ else
 
         _administrator = Authentication is not null && (await Authentication).User.Identity?.IsAuthenticated == true;
         _entity = Entity;
-        _root = CriteriaGroup.From(Criteria, Schema, _entity);
+        _root = CriteriaGroup.From(Criteria, Schema, _entity, Variables);
         if (Criteria is null)
             _root.Children.Add(CriteriaRule.On(Root.First));
         if (_administrator)
@@ -284,7 +284,7 @@ else
 
         _entity = search.Entity;
         _replayVariables = search.Variables;
-        _root = CriteriaGroup.From(CriteriaVariables.Fill(search.Criteria, ReplayValues), Schema, _entity);
+        _root = CriteriaGroup.From(CriteriaVariables.Fill(search.Criteria, ReplayValues), Schema, _entity, search.Variables);
         CriteriaVariables.Mark(_root, search.Variables);
         _replayRead = true;
         await LabelAsync();
@@ -447,7 +447,7 @@ else
             var optimized = await Api.PostAsync<OptimizeSearchRequest, OptimizedSearch>("/catalog/search/optimize", request);
             if (!ReferenceEquals(root, _root) || JsonSerializer.Serialize(Optimizing(), JsonSerializerOptions.Web) != sent)
                 return;
-            _root = CriteriaGroup.From(optimized.Criteria, Schema, _entity);
+            _root = CriteriaGroup.From(optimized.Criteria, Schema, _entity, optimized.Variables);
             CriteriaVariables.Mark(_root, optimized.Variables);
             _fields.Clear();
             await Recorder.RecordActionAsync(AudienceFunctions.AdvancedSearchOptimized, AdvancedSearchAddress.EntityParameter(_entity));
