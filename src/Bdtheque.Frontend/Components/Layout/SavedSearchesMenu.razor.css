@@ -3,13 +3,16 @@
    the entries; where it does not, the rule would read as a separator between the menu and the search, and the arrow follows the
    label without it (decision of the user, visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md). */
 .saved-searches-toggle {
+    /* The room around the arrow, beside the rule: none without it, the arrow then right after the label (decision of the user).
+       The width of the frame, multiplied, is 0 or beyond the room: it chooses one or the other. */
+    --saved-searches-room: min(var(--space-xs), calc(var(--border-width-nav-entry) * 1000));
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    inline-size: 1.75rem;
+    inline-size: calc(1rem + 3 * var(--saved-searches-room));
     block-size: 1.375rem;
     margin-inline-end: var(--space-xs);
-    padding: 0 0 0 var(--space-xs);
+    padding: 0 0 0 var(--saved-searches-room);
     border: 0;
     border-inline-start: min(1px, var(--border-width-nav-entry)) solid currentColor;
     background: transparent;
