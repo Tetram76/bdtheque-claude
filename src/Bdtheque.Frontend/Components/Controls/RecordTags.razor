@@ -4,6 +4,9 @@
    visuel/saisie-album/contenu.md): each a removable tag, then « Ajouter », which opens the choice of a record by typing
    its name, and may offer to create it (RecordPicker); nothing stands for no record. A record the saving refused (created on
    the spot) is designated by its tag, in error, its message under the tags, as a field's under it. Interactive. *@
+@{
+    var errors = Errors();
+}
 <div class="record-tags-field">
     <div class="record-tags">
         @foreach (var item in Items)
@@ -12,7 +15,7 @@
             var added = Read is not null && Read.All(r => r.Id != item.Id);
             <Tag Text="@item.Label" OnRemove="() => OnRemove.InvokeAsync(item)" RemoveLabel="@RemoveLabel?.Invoke(item)"
                  Variant="@(added ? TagVariant.Added : TagVariant.Filled)" Note="@(added ? L["Added"].Value : null)"
-                 Invalid="@(error is not null)" DescribedBy="@(error is null ? null : ErrorId(error))" />
+                 Invalid="@(error is not null)" DescribedBy="@(error is null ? null : ErrorId(errors, error))" />
         }
         @foreach (var item in Removed)
         {
@@ -30,9 +33,9 @@
             <button type="button" class="record-tags-add" aria-label="@AddLabel" @onclick="Open"><Icon Name="IconName.Add" /><span>@AddText</span></button>
         }
     </div>
-    @foreach (var error in Errors)
+    @foreach (var error in errors)
     {
-        <FieldError Id="@ErrorId(error)" Text="@error" />
+        <FieldError Id="@ErrorId(errors, error)" Text="@error" />
     }
 </div>
 
@@ -53,10 +56,10 @@
     [Parameter]
     public Func<RecordOption, string?>? ErrorOf { get; set; }
 
-    // Each message once, though it may designate several tags.
-    private List<string> Errors => [.. Items.Select(item => ErrorOf?.Invoke(item)).OfType<string>().Distinct()];
+    // Each message once, though it may designate several tags; built once a rendering, which reads it for each of them.
+    private List<string> Errors() => [.. Items.Select(item => ErrorOf?.Invoke(item)).OfType<string>().Distinct()];
 
-    private string ErrorId(string error) => $"{Id}-error-{Errors.IndexOf(error)}";
+    private string ErrorId(List<string> errors, string error) => $"{Id}-error-{errors.IndexOf(error)}";
 
     /// <summary>The identifier of the field of the choice, unique in the page.</summary>
     [Parameter, EditorRequired]

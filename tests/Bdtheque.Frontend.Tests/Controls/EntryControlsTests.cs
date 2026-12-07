@@ -80,6 +80,27 @@ public sealed class EntryControlsTests : BunitContext, IDisposable
     }
 
     [Fact]
+    public void RecordTags_InError_EachMessageOnce_DescribingItsTags()
+    {
+        var taken = "« Hergé » existe déjà.";
+        var empty = "Au moins le nom ou le pseudonyme.";
+        RecordOption[] items = [new(Guid.NewGuid(), "Hergé", null), new(Guid.NewGuid(), "Jacobs", null), new(Guid.NewGuid(), "Hergé ", null)];
+        var tags = Render<RecordTags>(parameters => parameters
+            .Add(p => p.Id, "add-scenarist")
+            .Add(p => p.Kind, RecordKind.Author)
+            .Add(p => p.Items, items)
+            .Add(p => p.AddText, "Ajouter")
+            .Add(p => p.AddLabel, "Ajouter un auteur au scénario")
+            .Add(p => p.ErrorOf, option => option == items[1] ? empty : option.Label.StartsWith("Hergé", StringComparison.Ordinal) ? taken : null));
+
+        Assert.Equal([taken, empty], tags.FindAll(".field-error").Select(error => error.TextContent));
+        Assert.Equal(
+            ["add-scenarist-error-0", "add-scenarist-error-1", "add-scenarist-error-0"],
+            tags.FindAll(".tag-remove").Select(remove => remove.GetAttribute("aria-describedby")));
+        Assert.Equal(["add-scenarist-error-0", "add-scenarist-error-1"], tags.FindAll(".field-error").Select(error => error.Id));
+    }
+
+    [Fact]
     public void RecordTags_WithoutAny_OnlyTheAddition()
     {
         var tags = Render<RecordTags>(parameters => parameters

@@ -61,7 +61,7 @@ else
         <Dialog Id="merge-confirmation" Title="@L["Confirm.Title"]" Tone="DialogTone.Merge" OnClose="() => _confirming = false">
             <ChildContent>
                 <MergeConfirmation Kept="@KeptTitle" Links="Preview.Links"
-                                   Removals="Removals" />
+                                   Removals="Removals()" />
             </ChildContent>
             <Actions>
                 <Button Variant="ButtonVariant.Delete" Label="@Merge.ConfirmLabel" OnClick="MergeAsync" Disabled="_merging" />
@@ -354,7 +354,7 @@ else
 
     // What the merge will delete, set apart in the confirmation (fonctionnel/regles-metier/fusion-des-fiches.md): each element
     // of a list discarded, by type in the order of the entity types, and by the series that held it.
-    private IReadOnlyList<string> Removals =>
+    private IReadOnlyList<string> Removals() =>
     [
         .. Merge.Discarded(
             Rows.Where(r => r.Element is not null && Choices![r.Key] != r.Holder)
