@@ -1,11 +1,11 @@
 ---
 type: Gouvernance
 title: 'Contrôle qualité hebdomadaire'
-description: 'Contrôle hebdomadaire du code global de main (SonarQube Cloud, règles de style, tests de mutation), rien de bloquant, ticket de suivi de la dette qualité par urgence (critique, prioritaire, au fil de l''eau, hors délai après un mois, reportée explicitement), point à corriger ou non pertinent, réécriture examinée avant tout rejet, traitement borné à une Pull Request par semaine, en session dédiée pour les entrées hors délai ; à lire quand le traitement est dû ou pour modifier le contrôle.'
+description: 'Contrôle hebdomadaire du code global de main (SonarQube Cloud, règles de style, tests de mutation), sans blocage, ticket de suivi de la dette par urgence, point à corriger ou non pertinent, traitement d''une Pull Request par semaine, en session dédiée pour les entrées hors délai ; à lire quand le traitement est dû ou pour modifier le contrôle.'
 applies_to:
   - '.github/workflows/quality-audit.yml'
   - '.github/scripts/Format-DebtAlongTheWay.ps1'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T18:10:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T21:00:00Z }
 ---
 
 # Contrôle qualité hebdomadaire

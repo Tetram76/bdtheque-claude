@@ -5,8 +5,9 @@
 
 .DESCRIPTION
     First step of .github/workflows/documentation-audit.yml (gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md).
-    The agent reads AGENTS.md, the map (every index.md) and the socle at every conversation, then the concepts of its
-    chantier: what each costs is measured by its size in bytes, which the tokens of its reading follow. The run writes
+    The agent reads AGENTS.md, the map (the index.md of the root, of its folders and of gestion-projet/) and the socle at
+    every conversation, then the maps of the other subfolders and the concepts that its chantier touches: what each costs
+    is measured by its size in bytes, which the tokens of its reading follow. The run writes
     one entry per point to fix, its kind then its file, never a size, which changes with every edit: an entry stays
     the same from week to week.
 
@@ -40,6 +41,22 @@ param(
 # are an estimate from it.
 $bytesPerToken = 2.5
 
+# Entries a treatment rejected as not relevant (controle-documentaire-hebdomadaire.md, rejet), each with its reason; one
+# judged at a size is to judge again once its file outgrows it.
+$rejected = @{
+    'size .speckit/log.md' = @{
+        Reason = 'A journal, read by its head only, where an entry is added (maintenance-du-speckit.md): its size costs no session.'
+    }
+    'socle .speckit/gestion-projet/gouvernance/regles-de-travail-de-l-agent.md' = @{
+        UpTo = 10000
+        Reason = 'Every session applies all of it (checking before asserting, resources and duration of a command, handover, language).'
+    }
+    'socle .speckit/gestion-projet/gouvernance/gouvernance-documentaire.md' = @{
+        UpTo = 9000
+        Reason = 'Every session applies all of it (primacy of the .speckit, role of the agent, who decides on the content).'
+    }
+}
+
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
@@ -68,6 +85,9 @@ $files = foreach ($path in $paths) {
         Path = [IO.Path]::GetRelativePath($Root, $path).Replace('\', '/')
         Markdown = $markdown
         Map = [IO.Path]::GetFileName($path) -eq 'index.md'
+        # The map read at every conversation: that of the root, of its folders and of gestion-projet/, which rules every
+        # chantier; the map of another subfolder is read when the chantier touches its subject (AGENTS.md).
+        Mandatory = [IO.Path]::GetRelativePath($speckit, [IO.Path]::GetDirectoryName($path)).Replace('\', '/') -match '^(\.|[^/]+|gestion-projet/.+)$'
         Socle = $header.Socle
         Description = $header.Description
         # On disk: the bytes a reading takes in, whatever the encoding of the file.
@@ -76,7 +96,7 @@ $files = foreach ($path in $paths) {
 }
 
 $agents = @($files | Where-Object Path -EQ 'AGENTS.md')
-$map = @($files | Where-Object Map)
+$map = @($files | Where-Object { $_.Map -and $_.Mandatory })
 $socle = @($files | Where-Object Socle)
 $markdown = @($files | Where-Object Markdown)
 $others = @($files | Where-Object { -not $_.Markdown })
@@ -88,10 +108,14 @@ $startup = (Get-Sum $agents) + (Get-Sum $map) + (Get-Sum $socle)
 $entries = [Collections.Generic.List[string]]::new()
 if ($startup -gt $StartupBudget) { $entries.Add('startup') }
 foreach ($file in $files | Where-Object Markdown) {
-    # A map and a concept of the socle are read at every conversation: both have the budget of the socle.
-    if ($file.Map -and $file.Bytes -gt $SocleBudget) { $entries.Add("map $($file.Path)") }
-    elseif ($file.Socle -and $file.Bytes -gt $SocleBudget -and $file.Bytes -le $ConceptBudget) { $entries.Add("socle $($file.Path)") }
-    elseif ($file.Bytes -gt $ConceptBudget) { $entries.Add("size $($file.Path)") }
+    # A map and a concept of the socle are read at every conversation: both have the budget of the socle, which any
+    # map keeps, being a list of descriptions only.
+    $entry = if ($file.Map -and $file.Bytes -gt $SocleBudget) { "map $($file.Path)" }
+    elseif ($file.Socle -and $file.Bytes -gt $SocleBudget -and $file.Bytes -le $ConceptBudget) { "socle $($file.Path)" }
+    elseif ($file.Bytes -gt $ConceptBudget) { "size $($file.Path)" }
+    $rejection = if ($entry) { $rejected[$entry] }
+    $stillRejected = $rejection -and (-not $rejection.ContainsKey('UpTo') -or $file.Bytes -le $rejection.UpTo)
+    if ($entry -and -not $stillRejected) { $entries.Add($entry) }
     if ($file.Description.Length -gt $DescriptionLimit) { $entries.Add("description $($file.Path)") }
 }
 $sorted = [string[]] $entries.ToArray()

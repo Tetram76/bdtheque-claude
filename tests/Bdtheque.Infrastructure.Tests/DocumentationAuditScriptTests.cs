@@ -81,6 +81,53 @@ public sealed class DocumentationAuditScriptTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task MapOfASubfolder_IsNotPartOfTheMandatoryReading_ButUnderGestionProjet()
+    {
+        // The map of a subfolder is read when the chantier touches the subject its parent map gives it (AGENTS.md);
+        // those of gestion-projet/, which rules every chantier, are read at every conversation.
+        await WriteAsync(".speckit/gestion/ecran/index.md", Text(400));
+        await WriteAsync(".speckit/gestion-projet/index.md", Text(50));
+        await WriteAsync(".speckit/gestion-projet/gouvernance/index.md", Text(60));
+
+        var result = await MeasureAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Empty(await FindingsAsync());
+        var startup = 100 + 50 + 50 + 50 + 60 + Bytes(".speckit/gestion/socle.md");
+        Assert.Contains($"| Lecture imposée | {startup} | ", await File.ReadAllTextAsync(Summary));
+    }
+
+    [Fact]
+    public async Task Log_IsNeverAnEntryForItsSize()
+    {
+        // A journal, read by its head only, where an entry is added (maintenance-du-speckit.md): its size costs no
+        // session (controle-documentaire-hebdomadaire.md, rejet).
+        await WriteAsync(".speckit/log.md", Text(1200));
+
+        var result = await MeasureAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Empty(await FindingsAsync());
+    }
+
+    [Fact]
+    public async Task RejectedSocleConcept_IsNoEntry_UntilItOutgrowsTheSizeItWasJudgedAt()
+    {
+        // Rejected because every session uses all of it: judged at a size, beyond which it is to judge again.
+        const string path = ".speckit/gestion-projet/gouvernance/regles-de-travail-de-l-agent.md";
+        await WriteAsync(path, Concept("Règles", "Lu à chaque conversation.", socle: true, 9900));
+
+        var within = await MeasureAsync(startupBudget: 100_000, socleBudget: 8000, conceptBudget: 20_000);
+        Assert.True(within.Succeeded, within.Output);
+        Assert.Empty(await FindingsAsync());
+
+        await WriteAsync(path, Concept("Règles", "Lu à chaque conversation.", socle: true, 10_100));
+        var beyond = await MeasureAsync(startupBudget: 100_000, socleBudget: 8000, conceptBudget: 20_000);
+        Assert.True(beyond.Succeeded, beyond.Output);
+        Assert.Equal([$"socle {path}"], await FindingsAsync());
+    }
+
+    [Fact]
     public async Task FileOtherThanAConcept_IsMeasured_WithoutBudgetNorTokens()
     {
         // A mockup is content the user decides on, which the treatment cannot shrink, and the ratio of bytes per
@@ -246,12 +293,14 @@ public sealed class DocumentationAuditScriptTests : IAsyncLifetime
         Path.Combine(_work, "gh", "issue.md"),
         $"Optimisation du `.speckit/`.\n\nDernier contrôle : 2026-11-23\nDernière prise en compte : 2026-11-24\n\n<!-- list -->\n```text\n{entries}\n```\n<!-- end -->\n");
 
-    // Budgets small enough for the files of the tests, in bytes; the description in characters.
-    private Task<ProcessResult> MeasureAsync() => Processes.PowerShellAsync(
-        Path.Combine(RepositoryFiles.Root, ".github", "scripts", "Measure-Speckit.ps1"),
-        ["-Root", _work, "-Findings", Findings, "-Summary", Summary,
-            "-StartupBudget", "800", "-ConceptBudget", "1000", "-SocleBudget", "500", "-DescriptionLimit", "80"],
-        _work, TimeSpan.FromMinutes(1));
+    // By default, budgets small enough for the files of the tests, in bytes; the description in characters.
+    private Task<ProcessResult> MeasureAsync(int startupBudget = 800, int socleBudget = 500, int conceptBudget = 1000) =>
+        Processes.PowerShellAsync(
+            Path.Combine(RepositoryFiles.Root, ".github", "scripts", "Measure-Speckit.ps1"),
+            ["-Root", _work, "-Findings", Findings, "-Summary", Summary,
+                "-StartupBudget", $"{startupBudget}", "-ConceptBudget", $"{conceptBudget}", "-SocleBudget", $"{socleBudget}",
+                "-DescriptionLimit", "80"],
+            _work, TimeSpan.FromMinutes(1));
 
     private Task<ProcessResult> UpdateAsync() => Processes.PowerShellAsync(
         Path.Combine(RepositoryFiles.Root, ".github", "scripts", "Update-DocumentationAudit.ps1"),

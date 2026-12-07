@@ -7,7 +7,7 @@ applies_to:
   - '.github/scripts/Measure-Speckit.ps1'
   - '.github/scripts/Update-DocumentationAudit.ps1'
   - '.github/scripts/GitHub.psm1'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T18:10:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T21:00:00Z }
 ---
 
 # Contrôle documentaire hebdomadaire
@@ -18,12 +18,12 @@ L'agent est le principal lecteur du `.speckit/` et d'`AGENTS.md`, qu'il lit en p
 
 ## Ce qui est relevé
 
-Chaque semaine, et à la demande, sur `main`, la taille en octets de chaque fichier du périmètre, et celle de la **lecture imposée** à chaque conversation : `AGENTS.md`, la carte (tous les `index.md`) et le socle. Les budgets ne portent que sur les fichiers Markdown (concepts, cartes, journaux), que le traitement peut restructurer. Les autres fichiers, les maquettes et leurs scripts, sont mesurés dans le résumé, pour que leur poids et sa croissance restent visibles, mais n'ont ni budget ni entrée : ils sont du contenu dont l'utilisateur est seul décisionnaire ([Qui décide du contenu](gouvernance-documentaire.md#qui-décide-du-contenu)), qu'aucune restructuration de la forme ne réduit. Une entrée est un point à corriger, désigné par sa nature et son fichier, jamais par un nombre, qui change à chaque modification : une entrée reste la même d'une semaine à l'autre.
+Chaque semaine, et à la demande, sur `main`, la taille en octets de chaque fichier du périmètre, et celle de la **lecture imposée** à chaque conversation : `AGENTS.md`, la carte qu'elle lit (l'`index.md` de la racine, ceux de ses dossiers et ceux de `gestion-projet/`) et le socle. Les budgets ne portent que sur les fichiers Markdown (concepts, cartes, journaux), que le traitement peut restructurer. Les autres fichiers, les maquettes et leurs scripts, sont mesurés dans le résumé, pour que leur poids et sa croissance restent visibles, mais n'ont ni budget ni entrée : ils sont du contenu dont l'utilisateur est seul décisionnaire ([Qui décide du contenu](gouvernance-documentaire.md#qui-décide-du-contenu)), qu'aucune restructuration de la forme ne réduit. Une entrée est un point à corriger, désigné par sa nature et son fichier, jamais par un nombre, qui change à chaque modification : une entrée reste la même d'une semaine à l'autre.
 
 | Entrée | Point à corriger | Budget |
 | --- | --- | --- |
 | `startup` | la lecture imposée dépasse son budget | 150 000 octets |
-| `map <fichier>` | une carte, lue à chaque conversation comme le socle, dépasse le budget du socle | 8 000 octets |
+| `map <fichier>` | une carte, simple liste de descriptions, dépasse le budget du socle | 8 000 octets |
 | `socle <fichier>` | un concept du socle, lu à chaque conversation, dépasse son budget | 8 000 octets |
 | `size <fichier>` | tout autre fichier dépasse le budget d'un concept | 20 000 octets |
 | `description <fichier>` | la description d'un concept, la ligne de la carte qui le présente, est trop longue | 400 caractères |
@@ -53,7 +53,7 @@ Au moment que fixe [Harnais à la reprise du travail](harnais-a-la-reprise-du-tr
 - **Correction de la forme** : la cause d'un coût est presque toujours la forme du bundle, que l'agent restructure sans validation préalable ([Maintenance du .speckit](maintenance-du-speckit.md)). C'est le cas d'un concept qui traite plusieurs sujets, découpé, d'une carte trop longue, restructurée selon les règles de la carte, d'un concept au socle qui ne vaut qu'à un moment du travail, désigné par la table des moments d'`AGENTS.md`, d'une description raccourcie à ce qui dit quand le concept s'applique, d'une redite remplacée par un renvoi. Rien de ce dont l'utilisateur est seul décisionnaire n'est modifié, ajouté ni retiré ([Qui décide du contenu](gouvernance-documentaire.md#qui-décide-du-contenu)) : un concept de `fonctionnel/`, `visuel/` ou `contraintes-techniques/` peut être découpé ou déplacé, mais son texte n'est réduit que sur la décision de l'utilisateur.
 - **Volume borné** : un traitement par exécution du contrôle au plus, en une seule Pull Request de l'agent, qui suit le cycle de toute Pull Request ; ce qu'il ne couvre pas reste au traitement suivant.
 - **Report** : seulement pour une entrée que la Pull Request du traitement ne peut vraiment pas corriger (décision de l'utilisateur, dépendance), par un ticket étiqueté `documentation-audit` dès sa création ([Issues](../revue-tickets/issues.md#tickets-de-suivi-des-harnais), tickets ouverts par un harnais).
-- **Rejet** : une entrée non pertinente est exclue par `Measure-Speckit.ps1`, où l'exclusion est ajoutée avec sa raison, pour que le contrôle suivant ne la relève plus.
+- **Rejet** : une entrée non pertinente est exclue par `Measure-Speckit.ps1`, où l'exclusion est ajoutée avec sa raison, pour que le contrôle suivant ne la relève plus. Une entrée jugée sur un contenu qui sert y garde la taille à laquelle elle a été jugée : au-delà, elle est de nouveau relevée, et jugée de nouveau.
 
 ## Outillage
 

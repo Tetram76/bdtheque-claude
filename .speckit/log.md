@@ -2,6 +2,8 @@
 
 ## 2026-12-07
 
+* **Traitement du contrôle documentaire** (#697, #777) : chaque conversation ne lit plus que les cartes de la racine, de ses dossiers et de `gestion-projet/` ; celle d'un autre sous-dossier l'est pour un chantier qui touche son sujet, que dit son entrée, qui porte toujours une description ; la table des dossiers d'`AGENTS.md`, redite de la carte, est retirée ; descriptions raccourcies de deux concepts ; `log.md` et deux concepts du socle, lus en entier par toute session, rejetés jusqu'à la taille à laquelle ils ont été jugés (`AGENTS.md`, [Maintenance du .speckit](gestion-projet/gouvernance/maintenance-du-speckit.md), [Contrôle documentaire hebdomadaire](gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md), [Contrôle qualité hebdomadaire](gestion-projet/depot/controle-qualite-hebdomadaire.md), [Recherche avancée](visuel/recherche-avancee/recherche-avancee.md)).
+
 * **Exigence de l'utilisateur** (#773) : la notification d'un harnais distingue au premier coup d'œil un échec technique d'un rapport de points à traiter ; seul un job dédié, `Findings to treat` (workflow réutilisable `harness-notification.yml`), échoue pour notifier, tout autre job en échec étant un problème technique ([Intégration continue (CI)](gestion-projet/depot/integration-continue-ci.md), [Contrôle qualité hebdomadaire](gestion-projet/depot/controle-qualite-hebdomadaire.md), [Contrôle documentaire hebdomadaire](gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md), [Test d'intrusion hebdomadaire](gestion-projet/depot/test-d-intrusion-hebdomadaire.md), [Mises à jour des dépendances](gestion-projet/depot/mises-a-jour-des-dependances.md)).
 
 ## 2026-12-05
