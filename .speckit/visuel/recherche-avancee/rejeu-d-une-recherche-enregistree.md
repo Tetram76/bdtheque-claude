@@ -1,7 +1,7 @@
 ---
 type: Référence visuelle
 title: 'Rejeu d''une recherche enregistrée'
-description: 'Menu des recherches enregistrées sous « Recherche avancée », écran du rejeu sans les critères, valeurs des conditions variables demandées avant tout lancement, « Partir de cette recherche », smartphone ; à lire pour tout rejeu d''une recherche enregistrée dans la consultation.'
+description: 'Menu des recherches enregistrées sous « Recherche avancée », écran du rejeu sans les critères, valeurs des conditions variables demandées avant tout lancement, « Utiliser comme modèle », smartphone ; à lire pour tout rejeu d''une recherche enregistrée dans la consultation.'
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T21:00:00Z }
 ---
 
@@ -28,15 +28,15 @@ Page à part, de haut en bas :
 - **Avec des conditions variables**, un bloc **« Valeurs de la recherche »** :
   - une ligne par condition variable, dans l'ordre des critères : sa phrase, c'est-à-dire la donnée et la comparaison, précédées du nom du lien pour une condition sur une fiche liée (« Éditions » puis « Éditeur est l'un de »), puis ses champs de valeur, tels que sur l'écran de la recherche avancée (la précision d'une date comprise) ;
   - les champs commencent vides, une condition variable n'ayant ni valeur enregistrée ni valeur par défaut ;
-  - puis **« Rechercher »**, bouton principal, et **« Partir de cette recherche »**, bouton secondaire, à sa droite.
+  - puis **« Rechercher »**, bouton principal, et **« Utiliser comme modèle »**, bouton secondaire, à sa droite.
   - **Les valeurs sont demandées avant tout lancement** : la recherche n'est jamais lancée sans elles. Une valeur manquante met son champ en erreur, et la recherche ne part pas.
-- **Sans condition variable**, la recherche est lancée à l'ouverture de l'écran : ses résultats suivent la description, et le seul bouton est **« Partir de cette recherche »**.
+- **Sans condition variable**, la recherche est lancée à l'ouverture de l'écran : ses résultats suivent la description, et le seul bouton est **« Utiliser comme modèle »**.
 - **Bloc « Résultats »**, une fois la recherche lancée, présenté comme celui de l'écran de la recherche avancée : leur nombre, les fiches présentées comme dans la consultation, la pagination, « Aucune fiche ne remplit ces critères. » sans résultat.
 - **Smartphone** : chaque condition variable sur plusieurs lignes, sa phrase, puis ses champs ; les boutons l'un sous l'autre ; les résultats comme dans leur liste au smartphone.
 
-## Partir de cette recherche
+## Utiliser comme modèle
 
-« Partir de cette recherche » ouvre l'écran de la recherche avancée, ses critères pré-chargés, avec les valeurs saisies des conditions variables s'il y en a. Aucun lien n'est conservé avec la recherche enregistrée : ce qui y est fait ne la modifie pas.
+« Utiliser comme modèle » ouvre l'écran de la recherche avancée, ses critères pré-chargés, avec les valeurs saisies des conditions variables s'il y en a. Aucun lien n'est conservé avec la recherche enregistrée : ce qui y est fait ne la modifie pas.
 
 ## Déclinaison par thème
 
