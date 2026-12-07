@@ -345,7 +345,7 @@ internal sealed class SearchOptimizer
 
     // The conditions combined by op, a group of the same operator spliced: the same group as the screen builds.
     private static SearchGroup Combined(SearchOperator op, IEnumerable<SearchCondition> conditions) =>
-        new(op, [.. conditions.SelectMany(c => c is SearchGroup group && group.Operator == op ? group.Conditions : new[] { c })]);
+        new(op, [.. conditions.SelectMany(c => c is SearchGroup group && group.Operator == op ? group.Conditions : [c])]);
 
     // The link « at least one » a NOT says « none » of, directly or as the single condition of a group, as the screen writes it.
     private static SearchLink? NoneOf(SearchEntityDefinition entity, SearchCondition condition) =>
@@ -627,16 +627,10 @@ internal sealed class SearchOptimizer
     /// into a single « is one of »; in AND, « is not » and « is none of » into a single « is none of »: a single comparison to an
     /// array parameter, the same query whatever the number of values.
     /// </summary>
-    private sealed class IdentityMeaning : Meaning
+    private sealed class IdentityMeaning(IdentityField field, SearchCriterion criterion, IReadOnlyList<string> values) : Meaning(field, criterion)
     {
-        private readonly bool _isOneOf;
-        private readonly IReadOnlyList<(object Value, string Written)> _values;
-
-        public IdentityMeaning(IdentityField field, SearchCriterion criterion, IReadOnlyList<string> values) : base(field, criterion)
-        {
-            _isOneOf = criterion.Comparison is Is or IsOneOf;
-            _values = [.. values.Select(v => (field.ValueOf(v), v)).DistinctBy(v => v.Item1)];
-        }
+        private readonly bool _isOneOf = criterion.Comparison is Is or IsOneOf;
+        private readonly IReadOnlyList<(object Value, string Written)> _values = [.. values.Select(v => (field.ValueOf(v), v)).DistinctBy(v => v.Item1)];
 
         private IEnumerable<object> Values => _values.Select(v => v.Value);
 
