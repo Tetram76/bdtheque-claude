@@ -1,5 +1,6 @@
 @using Bdtheque.Contracts.Catalog
 @using Bdtheque.Contracts.Search
+@using System.Globalization
 @inject IStringLocalizer<LayoutText> L
 @inject ValueLabels Values
 @inject ApiClient Api
@@ -36,8 +37,8 @@
     /// <summary>The identifier of the menu, unique in the page.</summary>
     public const string MenuId = "saved-searches-menu";
 
-    // The largest page the API gives: a menu of the saved searches is read whole, far beyond what a collection has.
-    private const int MenuSize = 100;
+    // The largest page the API gives; the menu has an entry per search, read page after page up to their number.
+    private const int PageSize = 100;
 
     private IReadOnlyList<SavedSearchListItem>? _searches;
 
@@ -46,7 +47,19 @@
     {
         try
         {
-            _searches = (await Api.GetAsync<Page<SavedSearchListItem>>($"/catalog/saved-searches?pageSize={MenuSize}")).Items;
+            var searches = new List<SavedSearchListItem>();
+            Page<SavedSearchListItem> page;
+            var number = 1;
+            do
+            {
+                page = await Api.GetAsync<Page<SavedSearchListItem>>(
+                    $"/catalog/saved-searches?page={number.ToString(CultureInfo.InvariantCulture)}&pageSize={PageSize.ToString(CultureInfo.InvariantCulture)}");
+                searches.AddRange(page.Items);
+                number++;
+            }
+            // A page without items ends the reading, should searches be deleted meanwhile.
+            while (page.Items.Count > 0 && searches.Count < page.TotalCount);
+            _searches = searches;
         }
         catch (ApiProblemException exception)
         {

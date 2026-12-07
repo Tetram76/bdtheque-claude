@@ -83,7 +83,7 @@ public sealed class LayoutTests : BunitContext, IDisposable
     {
         var first = Guid.Parse("01a247da-1ce4-79f5-ac77-6854bb3dd1e0");
         var second = Guid.Parse("01a247da-1ce4-79f5-ac77-6854bb3dd1e1");
-        _api.Answers["/catalog/saved-searches?pageSize=100"] = new Bdtheque.Contracts.Catalog.Page<Bdtheque.Contracts.Search.SavedSearchListItem>(
+        _api.Answers["/catalog/saved-searches?page=1&pageSize=100"] = new Bdtheque.Contracts.Catalog.Page<Bdtheque.Contracts.Search.SavedSearchListItem>(
         [
             new(first, "Albums de Gaule par tome", null, Bdtheque.Contracts.Enums.EntityKind.Album),
             new(second, "Séries à compléter", null, Bdtheque.Contracts.Enums.EntityKind.Series),
@@ -103,12 +103,30 @@ public sealed class LayoutTests : BunitContext, IDisposable
                 link.QuerySelector(".saved-searches-entity")!.TextContent.Trim())));
     }
 
+    // An entry per saved search, read page after page beyond the largest page the API gives.
+    [Fact]
+    public void ConsultationMenu_PresentsEverySavedSearch_BeyondASinglePage()
+    {
+        Bdtheque.Contracts.Search.SavedSearchListItem Search(int index) =>
+            new(Guid.Parse($"01a247da-1ce4-79f5-ac77-{index:000000000000}"), $"Recherche {index:000}", null, Bdtheque.Contracts.Enums.EntityKind.Album);
+        _api.Answers["/catalog/saved-searches?page=1&pageSize=100"] = new Bdtheque.Contracts.Catalog.Page<Bdtheque.Contracts.Search.SavedSearchListItem>(
+            [.. Enumerable.Range(1, 100).Select(Search)], 1, 100, 102);
+        _api.Answers["/catalog/saved-searches?page=2&pageSize=100"] = new Bdtheque.Contracts.Catalog.Page<Bdtheque.Contracts.Search.SavedSearchListItem>(
+            [.. Enumerable.Range(101, 2).Select(Search)], 2, 100, 102);
+
+        var layout = Render<PublicLayout>(parameters => parameters.Add(p => p.Body, Body));
+
+        var names = layout.FindAll(".saved-searches-menu .saved-searches-name").Select(name => name.TextContent.Trim()).ToList();
+        Assert.Equal(102, names.Count);
+        Assert.Equal("Recherche 102", names[^1]);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void ConsultationMenu_WithoutSavedSearch_OrWithoutTheirList_HasNoArrow_TheEntryStillLeadingToTheAdvancedSearch(bool failing)
     {
-        _api.Answers["/catalog/saved-searches?pageSize=100"] = new Bdtheque.Contracts.Catalog.Page<Bdtheque.Contracts.Search.SavedSearchListItem>([], 1, 100, 0);
+        _api.Answers["/catalog/saved-searches?page=1&pageSize=100"] = new Bdtheque.Contracts.Catalog.Page<Bdtheque.Contracts.Search.SavedSearchListItem>([], 1, 100, 0);
         if (failing)
             _api.Failures["/catalog/saved-searches"] = System.Net.HttpStatusCode.ServiceUnavailable;
 
