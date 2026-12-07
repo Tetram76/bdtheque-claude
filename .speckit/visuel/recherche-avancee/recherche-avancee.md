@@ -1,8 +1,8 @@
 ---
 type: Référence visuelle
 title: 'Recherche avancée'
-description: 'Écran de la recherche avancée de la consultation : entrée du menu, entité recherchée, conditions en phrases du métier, groupes imbriqués, conditions sur les fiches liées et leur chemin, valeurs selon leur type, comparaison à une autre donnée, conditions variables, « Optimiser » et enregistrement, résultats présentés comme dans leur liste, erreurs, smartphone ; à lire pour tout écran de recherche avancée.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T22:00:00Z }
+description: 'Écran de la recherche avancée de la consultation : entité recherchée, conditions en phrases du métier, groupes, fiches liées, valeurs, comparaison à une autre donnée, conditions variables, enregistrement, résultats, erreurs, smartphone ; à lire pour tout écran de recherche avancée.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T21:00:00Z }
 ---
 
 # Recherche avancée

@@ -16,14 +16,14 @@ Il en va de même de tout ce que demande l'environnement de l'agent (consignes d
 
 - **Mettre le dépôt à jour avant de lire le `.speckit/`** (exigence de l'utilisateur) : avant de lire la carte et le socle, l'agent s'assure que sa copie de travail est à jour du dépôt distant, pour être sûr de lire la dernière version du `.speckit/`. Sur `main`, c'est un `git pull --ff-only` ; sur une branche de travail, l'intégration de sa branche de destination à jour ([Stratégie de branches](.speckit/gestion-projet/depot/strategie-de-branches.md), branche tenue à jour). Une lecture faite sur une copie en retard est une lecture d'un `.speckit/` périmé, à refaire après la mise à jour.
 - **Lire la carte et le socle est la première action de chaque conversation, juste après cette mise à jour** — avant toute autre lecture de fichier, recherche dans le code, réponse à l'utilisateur (y compris une simple question ou une clarification) ou action de quelque nature que ce soit. Cette lecture n'est ni différable ni conditionnée à la nature apparente de la demande : elle a lieu même si la demande semble triviale, hors-sujet par rapport au `.speckit`, ou déjà couverte par le contexte de conversation. Elle comprend, dans cet ordre :
-  1. le listage de tous les `index.md` (`Glob` sur `.speckit/**/index.md`), seule opération permise, avec la mise à jour du dépôt, avant la première lecture, et la lecture de chacun : la **carte** ;
+  1. la lecture de la **carte** : l'`index.md` de la racine, ceux des dossiers qu'il présente, et ceux de `gestion-projet/`, qui régit tout chantier ; la carte d'un autre sous-dossier (ex. `visuel/fiche-album/`) n'est lue que pour un chantier qui touche le sujet que lui donne son entrée (ci-dessous) ;
   2. le relevé des concepts marqués `socle` (`Grep` de `tags: [socle]` dans `.speckit/`), et la lecture de chacun : le **socle**, qui s'applique quel que soit le chantier.
 - **Lire ce qu'exige le chantier** : dès que l'objet de la demande est connu, et avant d'y répondre ou d'agir, chaque concept qu'elle touche est lu en entier :
-  - les concepts que la carte désigne pour ce sujet, d'après leur titre et leur description ;
+  - la carte de chaque sous-dossier dont l'entrée, dans la carte de son dossier parent, touche ce sujet, puis les concepts que les cartes désignent pour ce sujet, d'après leur titre et leur description ;
   - les concepts qui régissent les fichiers que le chantier modifiera (`applies_to`, que liste `scripts/Get-SpeckitConcepts.ps1`) ;
   - les concepts auxquels renvoie un passage lu, quand ce passage s'appuie sur eux.
 
-  **En cas de doute sur l'utilité d'un concept, il est lu.** Au début d'un chantier, l'agent annonce à l'utilisateur la liste des concepts lus au-delà de la carte et du socle.
+  **En cas de doute sur l'utilité d'une carte ou d'un concept, il est lu.** Au début d'un chantier, l'agent annonce à l'utilisateur la liste des concepts lus au-delà de la carte et du socle.
 - **Le `.speckit/`, jamais le seul ticket** : il est **absolument interdit** de se dispenser de lire le `.speckit/`, et un ticket ne le remplace **jamais**. Avant toute question à l'utilisateur, toute proposition et toute implémentation, ce que demande le ticket est confronté à tout ce que le `.speckit/` prévoit déjà sur le sujet (concepts de l'écran, des données, de l'API, de la recherche…), dont chaque concept concerné est lu en entier ; seul ce que le `.speckit/` ne tranche pas est demandé à l'utilisateur. Travailler d'après le seul ticket est un manquement ([Gouvernance documentaire](.speckit/gestion-projet/gouvernance/gouvernance-documentaire.md)).
 - **« Lire » un concept du `.speckit/` signifie en prendre connaissance en entier : chaque ligne, de la première à la dernière, et chaque ligne en entier.** C'est une obligation de résultat, quel que soit l'outil employé. Est **interdit**, sans exception, tout moyen de se dispenser d'en lire une partie : limiter le nombre de lignes lues, sauter des lignes, s'arrêter avant la fin, ou remplacer la lecture par un extrait (`head`, `tail`, `sed -n`, `grep`…), un résumé ou un souvenir du contenu. Aucune autorisation implicite n'existe : seul l'utilisateur peut déroger à cette règle, explicitement, dans le message concerné.
 - **Par l'outil de lecture de fichiers** (exigence de l'utilisateur) : chaque fichier du `.speckit/` est lu par l'outil de lecture de fichiers de l'agent, un fichier par appel, les lectures d'un même moment lancées en appels parallèles ; jamais par une commande (`cat`, `Get-Content`…) ni par une copie concaténée dans le scratchpad. Les appels parallèles d'un même message forment un seul lot, donc une seule requête au modèle ; une concaténation, elle, est coupée au-delà de la taille de sortie de l'outil, puis relue. Seul l'outil de lecture rattache chaque lecture à son concept dans le relevé de consommation ([Relevé de consommation d'une session](.speckit/gestion-projet/gouvernance/releve-de-consommation.md)), et ses début et longueur rendent la complétude vérifiable.
@@ -74,19 +74,3 @@ Les écarts de style et les mutants survivants que relève le contrôle qualité
 - **Lecture** : dès que les fichiers que modifie le chantier sont connus, les sections « Hors délai » et « Au fil de l'eau » du ticket de suivi du harnais qualité (étiquettes `quality-audit` et `harness`) sont lues ; chaque entrée qui porte sur l'un d'eux est traitée dans la même Pull Request. Une entrée de la section « Reportées », écartée explicitement avec son ticket, ne l'est pas.
 - **Description** : la description de la Pull Request dit le traitement de chacune (`fixed`, `rejected` ou `deferred #<ticket>`), entre les marqueurs `<!-- quality-debt -->` et `<!-- end-quality-debt -->` ; le check requis `Quality debt along the way` échoue tant qu'il en manque une, et donne les lignes à ajouter.
 - **Retrait** : à la fusion, le CI retire lui-même du ticket de suivi les entrées corrigées ou rejetées.
-
-## Dossiers
-
-Le périmètre détaillé de chaque dossier est exposé dans son concept `perimetre.md` lorsqu'il en a un, et son contenu dans son `index.md`, qui fait foi face au tableau ci-dessous.
-
-| Dossier ou fichier | Contenu |
-| --- | --- |
-| `gestion-projet/` | Gouvernance du projet (documentaire, branches, commits, outillage, CI/CD), hors application elle-même. |
-| `fonctionnel/` | Fonctionnalités et règles métier de l'application. |
-| `modele-metier/` | Modèle du domaine : entités, attributs, relations, contraintes d'intégrité, glossaire. |
-| `contraintes-techniques/` | Contraintes techniques **imposées** (et non-contraintes explicites). |
-| `choix-implementation/` | Choix techniques de l'agent, de sa propre initiative. |
-| `journal-evenements.md` | Journal des évènements externes au repo (règles propres, documentées dans le fichier). |
-| `log.md` | Journal des changements du `.speckit/` (règles propres : `gestion-projet/gouvernance/maintenance-du-speckit.md`). |
-| `suivi-implementation/` | Avancement du plan d'implémentation. |
-| `visuel/` | Charte graphique, présentation des écrans et maquettes de référence. |

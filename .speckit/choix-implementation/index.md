@@ -14,4 +14,4 @@
 * [Persistance](persistance/index.md) - Conventions EF Core, identifiants, cohérence entre tables, collation, migrations, concurrence d'accès, dates renseignées automatiquement et collections de navigation du domaine.
 * [Recherche avancée](recherche-avancee/index.md) - Mise en œuvre de la recherche avancée et des recherches enregistrées.
 * [Reprise des données](reprise-donnees/index.md) - Accès à la base existante (Firebird) et reprise des prix antérieurs à l'euro.
-* [Socle applicatif](socle/index.md)
+* [Socle applicatif](socle/index.md) - Frontend (un concept par sujet), thèmes et services transverses (internationalisation, authentification, documentation de l'API, journalisation) ; à lire pour tout écran.

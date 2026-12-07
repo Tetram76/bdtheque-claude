@@ -103,12 +103,12 @@ Les scripts de ce workflow, du contrôle documentaire et du test d'intrusion pas
 
 Ce contrôle s'exécute chaque lundi à 4 h 41 en temps universel. Il ne suit pas le déroulement commun aux deux autres : un seul job, `Documentation audit`, fait la mesure puis met à jour le ticket, car il n'a qu'une source. Ses règles sont celles de [Contrôle documentaire hebdomadaire](../../../.speckit/gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md).
 
-Le job ne récupère du dépôt que le `.speckit/`, `AGENTS.md` et les scripts du CI. [`Measure-Speckit.ps1`](../../../.github/scripts/Measure-Speckit.ps1) mesure la taille en octets de chacun de ces fichiers, sans appeler aucun service. Il lit aussi l'en-tête de chaque fichier Markdown, pour savoir s'il est au socle et quelle est sa description. Seuls les fichiers Markdown ont un budget et des tokens estimés : les maquettes et leurs scripts, que l'utilisateur décide, sont mesurés dans le résumé sans jamais donner d'entrée. Il additionne ensuite ce que lit toute conversation, `AGENTS.md`, les cartes et les concepts du socle, et compare chaque mesure à son budget. Les tailles vont dans le résumé de l'exécution, et les dépassements dans un fichier d'entrées :
+Le job ne récupère du dépôt que le `.speckit/`, `AGENTS.md` et les scripts du CI. [`Measure-Speckit.ps1`](../../../.github/scripts/Measure-Speckit.ps1) mesure la taille en octets de chacun de ces fichiers, sans appeler aucun service. Il lit aussi l'en-tête de chaque fichier Markdown, pour savoir s'il est au socle et quelle est sa description. Seuls les fichiers Markdown ont un budget et des tokens estimés : les maquettes et leurs scripts, que l'utilisateur décide, sont mesurés dans le résumé sans jamais donner d'entrée. Il additionne ensuite ce que lit toute conversation, `AGENTS.md`, les cartes de la racine, de ses dossiers et de `gestion-projet/`, et les concepts du socle, et compare chaque mesure à son budget. Une entrée rejetée par un traitement n'est plus écrite : le script en garde la liste, avec la raison de chaque rejet, et, pour un concept du socle, la taille jusqu'à laquelle le rejet vaut ; au-delà, l'entrée revient. Les tailles vont dans le résumé de l'exécution, et les dépassements dans un fichier d'entrées :
 
 | Entrée | Ce qu'elle signale |
 | --- | --- |
 | `startup` | La lecture imposée à chaque conversation dépasse son budget. |
-| `map <fichier>` | Une carte, que lit toute conversation, dépasse le budget du socle. |
+| `map <fichier>` | Une carte dépasse le budget du socle. |
 | `socle <fichier>` | Un concept du socle dépasse le budget du socle. |
 | `size <fichier>` | Un autre fichier dépasse le budget d'un concept. |
 | `description <fichier>` | La description d'un concept, reprise par la carte, est trop longue. |

@@ -75,10 +75,14 @@ public sealed partial class SpeckitStructureTests
                     violations.Add($"{Relative(index)}: the entry of {name} does not give its description");
             }
 
-            violations.AddRange(Directory.GetDirectories(folder).Where(ContainsMarkdown)
-                .Select(sub => $"{Path.GetFileName(sub)}/index.md")
-                .Where(sub => !entries.ContainsKey(sub))
-                .Select(sub => $"{Relative(index)}: {sub} is not listed"));
+            // The map of a subfolder is read only when the chantier touches the subject its entry gives (AGENTS.md).
+            foreach (var sub in Directory.GetDirectories(folder).Where(ContainsMarkdown).Select(sub => $"{Path.GetFileName(sub)}/index.md"))
+            {
+                if (!entries.TryGetValue(sub, out var description))
+                    violations.Add($"{Relative(index)}: {sub} is not listed");
+                else if (string.IsNullOrWhiteSpace(description))
+                    violations.Add($"{Relative(index)}: the entry of {sub} gives no description");
+            }
             violations.AddRange(entries.Keys.Where(path => !File.Exists(Path.Combine(folder, path)))
                 .Select(path => $"{Relative(index)}: lists {path}, which does not exist"));
         }
