@@ -251,7 +251,7 @@
                 <FilterSelect Id="@control.Id" Name="@ChangeLogQuery.RecordTypeName" Selected="@(_query.RecordType?.ToString() ?? "")" Options="@RecordTypeOptions()" />
             </Field>
             <Field Id="filter-operation" Label="@L["Filter.Operation"]" Context="control">
-                <FilterSelect Id="@control.Id" Name="@ChangeLogQuery.OperationName" Selected="@(_query.Operation?.ToString() ?? "")" Options="@OperationOptions" />
+                <FilterSelect Id="@control.Id" Name="@ChangeLogQuery.OperationName" Selected="@(_query.Operation?.ToString() ?? "")" Options="@OperationOptions()" />
             </Field>
             <Field Id="filter-from" Label="@L["Filter.From"]" Context="control">
                 <input id="@control.Id" type="date" name="@ChangeLogQuery.FromName" value="@ChangeLogQuery.Day(_query.From)" />
@@ -264,7 +264,7 @@
     private IReadOnlyList<FilterSelect.FilterOption> RecordTypeOptions() =>
         [new("", L["Filter.Any.RecordType"]), .. Enum.GetValues<RecordType>().Select(t => new FilterSelect.FilterOption(t.ToString(), Texts.Of(t)))];
 
-    private IReadOnlyList<FilterSelect.FilterOption> OperationOptions =>
+    private IReadOnlyList<FilterSelect.FilterOption> OperationOptions() =>
         [new("", L["Filter.Any.Operation"]), .. Enum.GetValues<ChangeLogOperation>().Select(o => new FilterSelect.FilterOption(o.ToString(), Texts.Of(o)))];
 
     // The filters chosen, kept by the search while their panel is folded.
