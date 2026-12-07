@@ -413,8 +413,6 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
             Isbn = Isbn("978290512302"), Category = EditionCategory.FirstEdition, PageCount = 64, Condition = EditionCondition.Good,
             PersonalReference = TwinEditionReference,
         });
-        // A saved search of that edition, which passes to the edition that remains.
-        await data.SavedSearchOfEditionAsync("Première édition du phare", lighthouseFirstTwin);
         await data.VisualAsync(lighthouseTwin, lighthouseFirstTwin, VisualType.Cover, Images.Portrait(0.56));
         await data.VisualAsync(lighthouseTwin, lighthouseFirstTwin, VisualType.Plate, Images.Landscape(0.42));
         // An album wished for as a whole, saved again outside its series: to merge with « Le Récif d'argent », which has an
@@ -757,9 +755,6 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         /// <summary>A saved search of the albums classed under a genre, which designates it.</summary>
         public Task SavedSearchOfGenreAsync(string name, Guid genre) =>
             SavedSearchAsync(name, EntityKind.Album, new SearchLink("genres", RecordIs(genre), new SearchQuantifier(SearchQuantifierKind.Any)));
-
-        /// <summary>A saved search of the editions that designates one of them.</summary>
-        public Task SavedSearchOfEditionAsync(string name, Guid edition) => SavedSearchAsync(name, EntityKind.Edition, RecordIs(edition));
 
         /// <summary>A saved search of the albums that designates one of them.</summary>
         public Task SavedSearchAsync(string name, Guid album) => SavedSearchAsync(name, EntityKind.Album, RecordIs(album));
