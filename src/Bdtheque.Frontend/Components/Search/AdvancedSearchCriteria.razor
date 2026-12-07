@@ -286,40 +286,31 @@ else
     private sealed record ReplayVariable(object Condition, Scope Scope, IReadOnlyList<string> Links);
 
     // The variable conditions of a group, in the order of the criteria, at every level.
-    private IEnumerable<ReplayVariable> VariablesOf(CriteriaGroup group, Scope scope, IReadOnlyList<string> links)
-    {
-        foreach (var child in group.Children)
+    private IEnumerable<ReplayVariable> VariablesOf(CriteriaGroup group, Scope scope, IReadOnlyList<string> links) =>
+        group.Children.SelectMany<CriteriaNode, ReplayVariable>(child => child switch
         {
-            switch (child)
-            {
-                case CriteriaGroup nested:
-                    foreach (var variable in VariablesOf(nested, scope, links))
-                        yield return variable;
-                    break;
-                case CriteriaRule { IsVariable: true } rule:
-                    yield return new ReplayVariable(rule, scope, links);
-                    break;
-                case CriteriaLink { IsMultiple: true } link:
-                    IReadOnlyList<string> into = [.. links, Texts.Of(scope.Entity.Entity, link.Link)];
-                    foreach (var count in link.Counts.Where(c => c.IsVariable))
-                        yield return new ReplayVariable(count, scope, into);
-                    if (link.Conditions is { } conditions)
-                    {
-                        foreach (var variable in VariablesOf(conditions, Into(scope, link), into))
-                            yield return variable;
-                    }
-                    break;
-                case CriteriaLink link:
-                    if (link.IsVariable)
-                        yield return new ReplayVariable(link, scope, links);
-                    if (link.IsBlock)
-                    {
-                        foreach (var variable in VariablesOf(link.Block, Into(scope, link), [.. links, Texts.Of(scope.Entity.Entity, link.Link)]))
-                            yield return variable;
-                    }
-                    break;
-            }
-        }
+            CriteriaGroup nested => VariablesOf(nested, scope, links),
+            CriteriaRule { IsVariable: true } rule => [new ReplayVariable(rule, scope, links)],
+            CriteriaLink { IsMultiple: true } link => VariablesOfMultiple(link, scope, links),
+            CriteriaLink link => VariablesOfSingle(link, scope, links),
+            _ => [],
+        });
+
+    // A link to several records: its numbers marked variable, then the variable conditions on the linked records, each led by it.
+    private IEnumerable<ReplayVariable> VariablesOfMultiple(CriteriaLink link, Scope scope, IReadOnlyList<string> links)
+    {
+        IReadOnlyList<string> into = [.. links, Texts.Of(scope.Entity.Entity, link.Link)];
+        var counts = link.Counts.Where(c => c.IsVariable).Select(count => new ReplayVariable(count, scope, into));
+        return link.Conditions is { } conditions ? counts.Concat(VariablesOf(conditions, Into(scope, link), into)) : counts;
+    }
+
+    // A link to a single record: the records it designates, when variable, then the variable conditions of its block, led by it.
+    private IEnumerable<ReplayVariable> VariablesOfSingle(CriteriaLink link, Scope scope, IReadOnlyList<string> links)
+    {
+        IEnumerable<ReplayVariable> designated = link.IsVariable ? [new ReplayVariable(link, scope, links)] : [];
+        return link.IsBlock
+            ? designated.Concat(VariablesOf(link.Block, Into(scope, link), [.. links, Texts.Of(scope.Entity.Entity, link.Link)]))
+            : designated;
     }
 
     // The line of a variable condition: the links that lead to it, its sentence, then the fields of its values, as this screen enters
