@@ -17,7 +17,7 @@ namespace Bdtheque.EndToEnd.Tests;
 /// from leaving; its results; « Utiliser comme modèle » leads to the screen of the advanced search, its criteria loaded.
 /// </summary>
 [Collection(ApplicationCollection.Name)]
-public sealed class SavedSearchReplayTests(ApplicationHost application) : BrowserTest<ApplicationHost>(application)
+public sealed partial class SavedSearchReplayTests(ApplicationHost application) : BrowserTest<ApplicationHost>(application)
 {
     private readonly string _marker = Guid.NewGuid().ToString("N")[..8];
 
@@ -43,12 +43,12 @@ public sealed class SavedSearchReplayTests(ApplicationHost application) : Browse
 
         // Without its value, the search does not leave.
         await Values(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true }).ClickAsync();
-        await Assertions.Expect(page).ToHaveURLAsync(new Regex($"/saved/[0-9a-f-]{{36}}$"));
+        await Assertions.Expect(page).ToHaveURLAsync(ReplayWithoutValues());
 
         await value.FillAsync($"{_marker} un");
         await Values(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true }).ClickAsync();
 
-        await Assertions.Expect(page).ToHaveURLAsync(new Regex($"/saved/[0-9a-f-]{{36}}\\?values="));
+        await Assertions.Expect(page).ToHaveURLAsync(ReplayWithValues());
         await Assertions.Expect(page.Locator(".advanced-search-count")).ToHaveTextAsync("1 genre");
         await Assertions.Expect(page.Locator(".advanced-search-results").GetByRole(AriaRole.Link, new() { Name = $"Genre {_marker} un" })).ToBeVisibleAsync();
         // The value presented again, as searched.
@@ -79,7 +79,7 @@ public sealed class SavedSearchReplayTests(ApplicationHost application) : Browse
         await WaitUntilInteractiveAsync(page);
         await Values(page).GetByLabel("Valeur de « Libellé »", new() { Exact = true }).FillAsync(_marker);
         await Values(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true }).ClickAsync();
-        await Assertions.Expect(page).ToHaveURLAsync(new Regex("\\?values="));
+        await Assertions.Expect(page).ToHaveURLAsync(ReplayWithValues());
         // The page of the replay launched, whose link carries the values: the address changes before the enhanced navigation
         // replaces the page.
         await Assertions.Expect(page.Locator(".advanced-search-results")).ToBeVisibleAsync();
@@ -91,6 +91,12 @@ public sealed class SavedSearchReplayTests(ApplicationHost application) : Browse
         await Assertions.Expect(page.Locator("form.criteria").GetByLabel("Valeur de « Libellé »", new() { Exact = true })).ToHaveValueAsync(_marker);
         await Assertions.Expect(page.Locator(".advanced-search-results")).ToHaveCountAsync(0);
     }
+
+    [GeneratedRegex("/saved/[0-9a-f-]{36}$")]
+    private static partial Regex ReplayWithoutValues();
+
+    [GeneratedRegex(@"/saved/[0-9a-f-]{36}\?values=")]
+    private static partial Regex ReplayWithValues();
 
     private static ILocator Values(IPage page) => page.Locator("form.criteria-replay");
 
