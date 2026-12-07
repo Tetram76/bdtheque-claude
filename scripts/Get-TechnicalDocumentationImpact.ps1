@@ -10,7 +10,8 @@
     their links to the files of the repository, a link to a folder covering what it holds.
 
     -Check is the check of the CI: a page that describes a changed file and is not changed itself requires a commit of
-    the range to carry the Git trailer `Documentation-technique: <reason>`, which says why no page has to change. The
+    the range to carry the trailer `Documentation-technique: <reason>`, which says why no page has to change, on a line
+    of its own, in any paragraph of the message. The
     changed files that no page describes are only reported: the documentation is partial
     (docs/tech/documentation/couverture.md).
 
@@ -152,7 +153,11 @@ if (-not $unchanged) {
     return
 }
 
-$reasons = @(git -C $Root log --format="%(trailers:key=$trailer,valueonly,separator=%x0A)" $Commits | Where-Object { $_.Trim() })
+# The reason is a line of the message that starts with the key, in whichever paragraph: Git reads as trailers the last
+# paragraph only, and a reason written before a paragraph of co-authors would be lost although the commit gives it.
+$reasons = @(git -C $Root log --format=%B $Commits | ForEach-Object {
+        if ($_ -match "^$trailer\s*:\s*(?<reason>\S.*?)\s*$") { $Matches['reason'] }
+    })
 if ($reasons) {
     Write-Host "Unchanged pages justified by the trailer '$($trailer):':"
     $reasons | ForEach-Object { Write-Host "  $_" }

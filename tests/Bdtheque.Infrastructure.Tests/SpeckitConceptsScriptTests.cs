@@ -22,6 +22,8 @@ public sealed class SpeckitConceptsScriptTests : IAsyncLifetime
             "---\ntype: Choix d'implémentation\ntitle: 'Frontend'\ndescription: 'Le frontend.'\napplies_to:\n  - 'src/Bdtheque.Frontend/**'\n---\n\n# Frontend\n");
         _git.Write(".speckit/outillage.md",
             "---\ntype: Choix d'implémentation\ntitle: 'Outillage'\ndescription: 'Les tests.'\napplies_to:\n  - 'tests/**'\n---\n\n# Outillage\n");
+        _git.Write(".speckit/maintenance.md",
+            "---\ntype: Gouvernance\ntitle: 'Maintenance'\ndescription: 'Le .speckit.'\napplies_to:\n  - '.speckit/**'\n---\n\n# Maintenance\n");
         _git.Write("src/Bdtheque.Frontend/App.razor", "<p>App</p>\n");
         _git.Write("README.md", "# Projet\n");
         await _git.CommitAsync("base");
@@ -50,6 +52,26 @@ public sealed class SpeckitConceptsScriptTests : IAsyncLifetime
                 $"  {LongPath}",
                 "outillage.md",
                 "  tests/Bdtheque.Frontend.Tests/AppTests.cs",
+            ],
+            Lines(result.Output));
+    }
+
+    // A concept of the .speckit is a file of the repository like any other: the concept whose applies_to covers it governs it.
+    [Fact]
+    public async Task ChangedConcept_IsListedUnderTheConceptThatGovernsTheSpeckit()
+    {
+        _git.Write(".speckit/frontend.md",
+            "---\ntype: Choix d'implémentation\ntitle: 'Frontend'\ndescription: 'Le frontend, modifié.'\napplies_to:\n  - 'src/Bdtheque.Frontend/**'\n---\n\n# Frontend\n");
+        await _git.CommitAsync("change a concept");
+
+        var result = await RunAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Equal(
+            [
+                "Concepts that govern a changed file (each to read before pushing):",
+                "maintenance.md",
+                "  .speckit/frontend.md",
             ],
             Lines(result.Output));
     }

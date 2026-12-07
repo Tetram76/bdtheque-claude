@@ -97,7 +97,7 @@ Quand le job échoue, il publie le relevé des changements du réseau, ainsi que
 
 Ce job vérifie la documentation technique ; ses contrôles sont expliqués en détail dans [Consulter, construire, vérifier et maintenir](../documentation/consulter-et-maintenir.md#contrôles).
 
-Sur une Pull Request, il récupère tout l'historique de la branche, puis vérifie l'impact des changements (`Get-TechnicalDocumentationImpact.ps1 -Check`) : chaque page qui décrit un fichier modifié doit avoir été mise à jour, ou un commit de la Pull Request doit porter le *trailer* `Documentation-technique:`, une ligne de la forme `Clé: valeur` en fin de message de commit, qui dit pourquoi elle n'a pas à l'être. L'historique complet est nécessaire pour lire ces messages.
+Sur une Pull Request, il récupère tout l'historique de la branche, puis vérifie l'impact des changements (`Get-TechnicalDocumentationImpact.ps1 -Check`) : chaque page qui décrit un fichier modifié doit avoir été mise à jour, ou un commit de la Pull Request doit porter une ligne `Documentation-technique: <raison>`, de la forme d'un *trailer* Git, dans n'importe quel paragraphe de son message, qui dit pourquoi elle n'a pas à l'être. L'historique complet est nécessaire pour lire ces messages.
 
 Il compare toujours les références générées à leurs sources (`Update-TechnicalReferences.ps1 -Check`). Deux références font exception, parce qu'elles exigent une base PostgreSQL : le contrat OpenAPI, que comparent les tests de l'API ([Contrat HTTP de l'API](../references/api-http.md#contrat-versionné)), et le [schéma de la base](../references/schema-de-la-base.md), que comparent ceux de l'infrastructure.
 

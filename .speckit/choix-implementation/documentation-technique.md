@@ -13,7 +13,7 @@ applies_to:
   - 'tests/Bdtheque.Documentation.Tests/**'
   - 'tests/Bdtheque.Api.Tests/OpenApiContractTests.cs'
   - 'tests/Bdtheque.Infrastructure.Tests/DatabaseSchemaReference*.cs'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T15:34:57Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T12:00:00Z }
 ---
 
 # Documentation technique : mise en œuvre
@@ -69,7 +69,8 @@ Mise en œuvre de [Documentation technique](../gestion-projet/gouvernance/docume
 ## Contrôles
 
 - **Structure, dans les tests du dépôt** (`Bdtheque.Infrastructure.Tests`, catégorie `Repository`), qui s'exécutent à chaque Pull Request : un fichier de code supprimé ou renommé par n'importe quel changement fait échouer le lien ou le motif qui le désigne.
-- **Impact d'un changement par un *trailer* Git** : le CI liste les pages qui décrivent un fichier modifié par la Pull Request ; l'une d'elles inchangée, il exige qu'un commit de la Pull Request porte `Documentation-technique:` avec sa raison. La trace vit dans l'historique de la branche, avec le changement, et ne coûte aucune exécution de plus.
+- **Impact d'un changement par un *trailer* Git** : le CI liste les pages qui décrivent un fichier modifié par la Pull Request ; l'une d'elles inchangée, il exige qu'un commit de la Pull Request porte `Documentation-technique:` avec sa raison, sur une ligne à elle, dans n'importe quel paragraphe du message. La trace vit dans l'historique de la branche, avec le changement, et ne coûte aucune exécution de plus.
+  - **Alternative écartée (*trailer* au sens strict de Git, lu dans le dernier paragraphe du message seulement)** : une raison écrite dans un paragraphe à part, avant celui des co-auteurs, est la raison que donne le commit, mais Git ne la lit pas comme un *trailer* ; le contrôle échouait, et chaque fois un push et une exécution du CI de plus (constaté dans les relevés de consommation, une douzaine de sessions).
   - **Alternative écartée (toute Pull Request modifie `docs/tech/`)** : une contrainte artificielle, contournée par des modifications de pure forme.
   - **Alternative écartée (mention dans la description de la Pull Request)** : la modifier ne relance pas le CI, sauf à le déclencher à chaque modification de la description, chaque fois en entier ([Intégration continue (CI)](../gestion-projet/depot/integration-continue-ci.md), quotas).
 - **Références générées** par un script, versionnées, et vérifiées par sa régénération comparée au dossier lui-même, fichiers non suivis compris. Générées aujourd'hui : les références entre projets, depuis les fichiers de projet, le contrat OpenAPI de l'API et le schéma de la base.

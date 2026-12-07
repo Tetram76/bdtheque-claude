@@ -91,7 +91,7 @@ La commande `./scripts/Start-Validation.ps1 -PullRequest <numéro>` construit et
 La documentation change dans la même Pull Request que ce qu'elle décrit. Concrètement, chaque changement suit ces étapes :
 
 1. Avant d'écrire du code, on lit les pages du sujet, puis le code qu'elles désignent.
-2. Avant de pousser, on lance `./scripts/Get-TechnicalDocumentationImpact.ps1`. Le script liste les pages que le changement peut rendre fausses, ainsi que les fichiers modifiés qu'aucune page ne décrit. Chaque page listée est relue et mise à jour, diagrammes compris. Si aucune ne doit changer, un commit de la Pull Request le dit par un *trailer* Git, une ligne `Clé: valeur` placée en fin de message de commit, qui donne la raison :
+2. Avant de pousser, on lance `./scripts/Get-TechnicalDocumentationImpact.ps1`. Le script liste les pages que le changement peut rendre fausses, ainsi que les fichiers modifiés qu'aucune page ne décrit. Chaque page listée est relue et mise à jour, diagrammes compris. Si aucune ne doit changer, un commit de la Pull Request le dit par une ligne `Documentation-technique: <raison>`, de la forme d'un *trailer* Git (`Clé: valeur`). Le contrôle la reconnaît dans n'importe quel paragraphe du message, et pas seulement dans le dernier comme le fait Git : une raison écrite dans un paragraphe à part, avant les lignes `Co-Authored-By`, compte aussi. Seule une ligne qui commence par la clé compte, pas la clé citée au milieu d'une phrase :
 
    ```text
    Documentation-technique: sans effet sur les pages listées, renommage interne de variables.

@@ -7,7 +7,8 @@
     The .speckit is read through its map, never in full (AGENTS.md, reading rules): before each push, the concepts
     whose applies_to covers a changed file must have been read. This script lists them, from the files changed since
     the branch left the base branch, uncommitted and untracked changes included, each with the changed files it
-    governs.
+    governs. A changed concept is a changed file like any other: the concept whose applies_to covers the .speckit
+    (gestion-projet/gouvernance/maintenance-du-speckit.md) governs it.
 
     The listing is text, a concept per line followed by its files, one per line: it is read by agents, whose output is
     never a console, and a table left to the formatting of the host is cut to the width of a console, or not written
@@ -36,7 +37,7 @@ $mergeBase = git -C $root merge-base $Base HEAD
 $changed = @(
     git -C $root diff --name-only $mergeBase
     git -C $root ls-files --others --exclude-standard
-) | Where-Object { $_ -and $_ -notlike '.speckit/*' } | Sort-Object -Unique
+) | Where-Object { $_ } | Sort-Object -Unique
 
 # applies_to patterns: '**' crosses folders, '*' does not.
 function ConvertTo-GlobRegex([string] $pattern) {

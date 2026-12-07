@@ -2,6 +2,7 @@
 
 ## 2026-12-07
 
+* **Choix** (traitement des relevés de consommation, #720) : la raison `Documentation-technique:` d'un commit se lit sur une ligne à elle dans n'importe quel paragraphe du message, et non plus dans le seul dernier paragraphe, où Git cherche ses *trailers* ([Documentation technique : mise en œuvre](choix-implementation/documentation-technique.md)) ; `scripts/Get-SpeckitConcepts.ps1` compte aussi les fichiers modifiés du `.speckit/`, que régit [Maintenance du .speckit](gestion-projet/gouvernance/maintenance-du-speckit.md).
 * **Exigence de l'utilisateur** (#773) : la notification d'un harnais distingue au premier coup d'œil un échec technique d'un rapport de points à traiter ; seul un job dédié, `Findings to treat` (workflow réutilisable `harness-notification.yml`), échoue pour notifier, tout autre job en échec étant un problème technique ([Intégration continue (CI)](gestion-projet/depot/integration-continue-ci.md), [Contrôle qualité hebdomadaire](gestion-projet/depot/controle-qualite-hebdomadaire.md), [Contrôle documentaire hebdomadaire](gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md), [Test d'intrusion hebdomadaire](gestion-projet/depot/test-d-intrusion-hebdomadaire.md), [Mises à jour des dépendances](gestion-projet/depot/mises-a-jour-des-dependances.md)).
 
 ## 2026-12-05
