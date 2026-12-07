@@ -7,7 +7,7 @@ applies_to:
   - '.github/scripts/Measure-Speckit.ps1'
   - '.github/scripts/Update-DocumentationAudit.ps1'
   - '.github/scripts/GitHub.psm1'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T12:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T18:10:00Z }
 ---
 
 # Contrôle documentaire hebdomadaire
@@ -34,7 +34,7 @@ La mesure n'est pas au token près, mais elle doit rester suffisamment fiable (e
 
 ## Rien ne bloque
 
-- Le contrôle n'est **pas un check requis**. Il n'échoue que pour notifier l'utilisateur qui a créé le workflow : une fois pour une entrée nouvelle, absente de la liste précédente. La première exécution pose la référence, sans rien de nouveau.
+- Le contrôle n'est **pas un check requis**. Son job de notification n'échoue que pour notifier l'utilisateur qui a créé le workflow : une fois pour une entrée nouvelle, absente de la liste précédente ; son job de mesure, que sur un problème technique ([Intégration continue (CI)](../depot/integration-continue-ci.md), notification d'un harnais). La première exécution pose la référence, sans rien de nouveau.
 - **Aucun outil n'écrit dans le dépôt ni n'ouvre de Pull Request** ([Budget IA](budget-ia.md)) : le contrôle ne tient qu'un ticket ; une correction est une Pull Request de l'agent.
 
 ## Ticket de suivi

@@ -1,0 +1,55 @@
+name: Harness notification
+
+# The notification of a harness, alone in its job (gestion-projet/gouvernance/harnais-a-la-reprise-du-travail.md). The
+# jobs that audit and keep the tracking issue fail on a technical problem only, and this one on findings to treat
+# only: the notification that GitHub sends for a failed run names the failed jobs, which tells one from the other at
+# a glance, its body carrying no text of the run. Called by the workflow of each harness when it has findings to notify.
+on:
+  workflow_call:
+    inputs:
+      title:
+        description: What the findings are, the title of the annotation, without comma nor colon.
+        required: true
+        type: string
+      findings:
+        description: The findings to notify, one per line.
+        required: true
+        type: string
+      label:
+        description: The label of the harness, which finds its tracking issue with the label harness.
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  notify:
+    name: Notify
+    runs-on: ubuntu-26.04
+    steps:
+      # A single annotation, at the head of the run page, rather than the bare exit code of a failed step; the summary
+      # lists the findings with the link to the tracking issue. The findings come through the environment, never into
+      # the script itself.
+      - name: Notify the findings
+        env:
+          TITLE: ${{ inputs.title }}
+          FINDINGS: ${{ inputs.findings }}
+          ISSUES: ${{ github.server_url }}/${{ github.repository }}/issues?q=is%3Aissue+label%3A${{ inputs.label }}+label%3Aharness
+        run: |
+          count=$(grep -c . <<< "$FINDINGS" || true)
+          {
+            echo "## $TITLE"
+            echo
+            echo "$count to treat, listed in the [tracking issue]($ISSUES):"
+            echo
+            echo '```text'
+            echo "$FINDINGS"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          # The data of a workflow command escapes %, CR and LF.
+          message="$count to treat, see the tracking issue $ISSUES"$'\n'"$FINDINGS"
+          message=${message//'%'/'%25'}
+          message=${message//$'\r'/'%0D'}
+          message=${message//$'\n'/'%0A'}
+          echo "::error title=$TITLE::$message"
+          exit 1

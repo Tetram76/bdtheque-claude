@@ -92,7 +92,9 @@ function Update-HarnessIssue {
     Initialize-HarnessLabels $Label $Color $LabelDescription
 
     $issues = @(Invoke-Gh issue list --label $Label --label harness --state all --limit 1 --json 'number,body,state' | ConvertFrom-Json)
-    $new = if ($issues) { @($Entries | Where-Object { $_ -cnotin (Get-ListedEntries $issues[0].body) }) } else { @() }
+    # Always an array: an if statement unrolls its output, which would turn an empty list into $null. The array is then
+    # returned whole (, $new), never unrolled by the pipeline: the caller gets a string[], empty when nothing is new.
+    [string[]] $new = @(if ($issues) { $Entries | Where-Object { $_ -cnotin (Get-ListedEntries $issues[0].body) } })
 
     $body = Join-Path ([IO.Path]::GetTempPath()) "$Label-$([guid]::NewGuid().ToString('N')).md"
     @(
