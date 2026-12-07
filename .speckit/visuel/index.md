@@ -13,7 +13,7 @@
 * [Journal des modifications](journal/index.md) - Écran du journal des modifications dans l'administration et ses maquettes.
 * [Liste des albums](liste-albums/index.md) - Liste des albums de l'administration, modèle des autres listes : contenu, contrôles des zones de recherche, déclinaison par thème, maquettes ; à lire pour toute liste.
 * [Listes de l'administration et de la consultation](listes/index.md) - Autres listes de l'administration et listes de la consultation : principes communs, saisie selon l'entité, liste par liste, déclinaison par thème, maquettes ; à lire pour toute liste.
-* [Recherche avancée](recherche-avancee/index.md) - Écran de la recherche avancée et de l'enregistrement d'une recherche, et leurs maquettes.
+* [Recherche avancée](recherche-avancee/index.md) - Écran de la recherche avancée, enregistrement et rejeu d'une recherche, et leurs maquettes.
 * [Saisie d'un album](saisie-album/index.md) - Fiche de saisie d'un album, modèle des autres saisies : contenu, contrôles, déclinaison par thème des fiches de saisie, maquettes ; à lire pour toute fiche de saisie.
 * [Saisie d'un auteur](saisie-auteur/index.md) - Panneau de saisie d'un auteur par-dessus la liste des auteurs : contenu, contrôles, déclinaison par thème, maquettes.
 * [Saisie d'un éditeur](saisie-editeur/index.md) - Fiche de saisie d'un éditeur et de ses collections : contenu, contrôles, déclinaison par thème, maquettes.
