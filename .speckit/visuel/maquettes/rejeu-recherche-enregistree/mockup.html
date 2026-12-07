@@ -59,7 +59,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
       <nav aria-label="Navigation principale" data-scroll-hint="" style="flex: 999 1 220px; --hint-bg: {{hintBg}}">
         <ul data-scroll="" style="margin: 0; padding: 0; list-style: none; display: flex; gap: 4px; white-space: nowrap">
           <sc-for list="{{nav}}" as="n" hint-placeholder-count="6">
-            <li style="flex: none; display: inline-flex; align-items: center; border-radius: {{t.btnR}}; background: {{n.bg}}; color: {{n.fg}}" data-anchor="{{n.anchor}}"><a href="#" aria-current="{{n.current}}" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 {{n.padEnd}} 0 12px; color: inherit; font-weight: 700; font-size: 14px; text-transform: {{t.navTT}}; text-decoration: {{n.deco}}; text-decoration-color: {{t.navLine}}; text-decoration-thickness: 3px; text-underline-offset: 6px">{{n.label}}</a><sc-if value="{{n.popup}}" hint-placeholder-val="{{false}}"><button type="button" aria-label="Recherches enregistrées" aria-haspopup="menu" aria-expanded="{{n.expanded}}" style="display: inline-flex; align-items: center; justify-content: center; width: 24px; min-height: 22px; margin-right: 4px; padding: 0 0 0 4px; border: 0; border-left: 1px solid currentColor; border-radius: 0; background: transparent; color: inherit; font-size: 10px; cursor: pointer">▼</button></sc-if></li>
+            <li style="flex: none; display: inline-flex; align-items: center; border-radius: {{t.btnR}}; background: {{n.bg}}; color: {{n.fg}}" data-anchor="{{n.anchor}}"><a href="#" aria-current="{{n.current}}" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 {{n.padEnd}} 0 12px; color: inherit; font-weight: 700; font-size: 14px; text-transform: {{t.navTT}}; text-decoration: {{n.deco}}; text-decoration-color: {{t.navLine}}; text-decoration-thickness: 3px; text-underline-offset: 6px">{{n.label}}</a><sc-if value="{{n.popup}}" hint-placeholder-val="{{false}}"><button type="button" aria-label="Recherches enregistrées" aria-haspopup="menu" aria-expanded="{{n.expanded}}" style="display: inline-flex; align-items: center; justify-content: center; width: 24px; min-height: 22px; margin-right: 4px; padding: 0 0 0 4px; border: 0; border-left: {{n.rule}}; border-radius: 0; background: transparent; color: inherit; font-size: 10px; cursor: pointer">▼</button></sc-if></li>
           </sc-for>
         </ul>
       </nav>
@@ -490,6 +490,8 @@ const cases = (c) => ({
 // « La planche encrée »: a comic page, white outside its blocks, black ink throughout. Its blocks become
 // cases of their own colours, with hand-drawn edges and balloon titles (comic-skin.js).
 const planche = {
+  // The entries of the menu framed in ink, as the buttons: the arrow of the saved searches parted from its label by a rule.
+  navFramed: true,
   ...cases({ bg: '#FFFFFF', panel: '#FFFFFF', border: '#111111', soft: '#111111', muted: '#111111' }),
   text: '#111111', acc: '#111111', onAcc: '#FFFFFF', link: '#111111', warn: '#F2775A', onWarn: '#111111', del: '#B42318', nBg: '#FFFFFF', nFg: '#111111',
   fb: "Delius, 'DM Sans', system-ui, sans-serif",
@@ -684,6 +686,8 @@ class View extends Mockup {
       expanded: popup ? String(this.props.ecran === 'menu') : null,
       anchor: popup ? 'advanced' : null,
       padEnd: popup ? '6px' : '12px',
+      // The thin rule between the label and the arrow, only where the theme frames the entries of the menu.
+      rule: t.navFramed ? '1px solid currentColor' : '0',
       current: current ? 'page' : 'false',
       bg: current && !t.navUnderline ? navAcc : 'transparent',
       fg: current && !t.navUnderline ? navOnAcc : t.hText,

@@ -1,5 +1,7 @@
 /* Built on the contracts of the theme only (choix-implementation/socle/themes.md). */
-/* The arrow, after a thin rule, in the entry « Recherche avancée », whose color it takes. */
+/* The arrow in the entry « Recherche avancée », whose color it takes. A thin rule parts it from the label where the theme frames
+   the entries; where it does not, the rule would read as a separator between the menu and the search, and the arrow follows the
+   label without it (decision of the user, visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md). */
 .saved-searches-toggle {
     display: inline-flex;
     align-items: center;
@@ -9,7 +11,7 @@
     margin-inline-end: var(--space-xs);
     padding: 0 0 0 var(--space-xs);
     border: 0;
-    border-inline-start: 1px solid currentColor;
+    border-inline-start: min(1px, var(--border-width-nav-entry)) solid currentColor;
     background: transparent;
     color: inherit;
     cursor: pointer;

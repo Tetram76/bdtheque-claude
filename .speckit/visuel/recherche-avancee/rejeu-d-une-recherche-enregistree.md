@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Rejeu d''une recherche enregistrée'
 description: 'Menu des recherches enregistrées sous « Recherche avancée », écran du rejeu sans les critères, valeurs des conditions variables demandées avant tout lancement, « Utiliser comme modèle », smartphone ; à lire pour tout rejeu d''une recherche enregistrée dans la consultation.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T21:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T22:00:00Z }
 ---
 
 # Rejeu d'une recherche enregistrée
@@ -12,7 +12,7 @@ Rejeu d'une recherche enregistrée dans la consultation ([Recherches enregistré
 ## Choix d'une recherche enregistrée
 
 - L'entrée **« Recherche avancée »** du menu de la consultation reste un lien vers l'écran de la recherche avancée ([Recherche avancée](recherche-avancee.md)), où se définissent les critères.
-- Une **flèche** (▼), bouton distinct, ouvre seule le menu des recherches enregistrées, sous l'entrée (décision de l'utilisateur). Elle est accolée au libellé, dans l'entrée elle-même, dont un mince filet vertical la sépare : le lien et la flèche se lisent comme une seule entrée, la marque de l'entrée courante les couvrant tous deux (décision de l'utilisateur). Elle n'est présente que s'il existe au moins une recherche enregistrée.
+- Une **flèche** (▼), bouton distinct, ouvre seule le menu des recherches enregistrées, sous l'entrée (décision de l'utilisateur). Elle est accolée au libellé, dans l'entrée elle-même : le lien et la flèche se lisent comme une seule entrée, la marque de l'entrée courante les couvrant tous deux (décision de l'utilisateur). Un mince filet vertical la sépare du libellé dans un thème qui encadre les entrées du menu ; dans un thème qui ne les encadre pas, il se lirait comme un séparateur entre le menu et la recherche simple, et la flèche suit le libellé sans filet (décision de l'utilisateur). Elle n'est présente que s'il existe au moins une recherche enregistrée.
 - Le menu présente l'intitulé **« Recherches enregistrées »**, puis une entrée par recherche, dans l'ordre de leur nom : son nom, et l'entité recherchée à droite en texte atténué (« Albums », « Séries »). Choisir une entrée ouvre l'écran de son rejeu.
 - Le menu n'a pas d'entrée « Nouvelle recherche » : le lien « Recherche avancée » y mène déjà, et une même chose ne se fait que d'une seule façon ([Convivialité et efficacité](../charte-graphique/convivialite-et-efficacite.md)).
 - Le menu se ferme par la touche Échap, par un clic en dehors de lui ou par un nouveau clic sur la flèche.
