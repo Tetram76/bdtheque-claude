@@ -62,8 +62,9 @@
     private SavedSearchDetail? _search;
     private ApiProblem? _problem;
 
-    // Launched at the opening of the screen without variable conditions; with them, once their values are given.
-    private bool Launched => _search is not null && (_search.Variables.Count == 0 || _address.Values is not null);
+    // Launched at the opening of the screen without variable conditions; with them, once their values are given; never as a
+    // template, which leads on to the screen of the advanced search.
+    private bool Launched => _search is not null && !_address.Template && (_search.Variables.Count == 0 || _address.Values is not null);
 
     protected override async Task OnInitializedAsync()
     {
