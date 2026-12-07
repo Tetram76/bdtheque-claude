@@ -91,6 +91,28 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
         }
     }
 
+    // A designation of a single record reads « est » or « n'est pas »; variable, the records it was built with are not saved, and its
+    // replay may designate several: it stays « est l'un de » or « n'est aucun de », which takes any number of them.
+    [Fact]
+    public void AVariableDesignation_IsWrittenOpenToAnyNumberOfRecords()
+    {
+        var designations = new SearchGroup(SearchOperator.And,
+        [
+            new SearchLink("series", new SearchCriterion("record", Is, [SeriesOne.ToString()])),
+            new SearchCriterion("record", IsNot, [SeriesOne.ToString()]),
+            new SearchLink("series", new SearchCriterion("record", IsNot, [SeriesOne.ToString()])),
+        ]);
+        var root = CriteriaGroup.From(designations, SearchSchemas.Schema, EntityKind.Album);
+
+        CriteriaVariables.Mark(root, ["/conditions/0/condition", "/conditions/1"]);
+
+        var written = (SearchGroup)root.ToCondition();
+        Assert.Equal(IsOneOf, ((SearchCriterion)((SearchLink)written.Conditions[0]).Condition!).Comparison);
+        Assert.Equal(IsNoneOf, ((SearchCriterion)written.Conditions[1]).Comparison);
+        // A constant designation of a single record still reads « n'est pas ».
+        Assert.Equal(IsNot, ((SearchCriterion)((SearchLink)written.Conditions[2]).Condition!).Comparison);
+    }
+
     // A condition on the records of a link counted several times is one on the screen: marked, it is variable at each pointer.
     [Fact]
     public void AConditionOnTheRecordsOfALinkCountedSeveralTimes_IsMarkedByAnyOfItsPointers()

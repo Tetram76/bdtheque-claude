@@ -242,7 +242,7 @@ public sealed class CriteriaRule : CriteriaNode
     public override SearchCondition ToCondition()
     {
         if (Field.Type == SearchDataType.Record)
-            return CriteriaRecords.Criterion(Comparison, Values);
+            return CriteriaRecords.Criterion(Comparison, Values, IsVariable);
         if (Other is { } other)
         {
             return new SearchDataComparison(
@@ -608,7 +608,7 @@ public sealed class CriteriaLink : CriteriaNode
             LinkTest.IsNotSet => new SearchNot(new SearchLink(Link.Key)),
             LinkTest.IsOneOf or LinkTest.IsNoneOf => new SearchLink(
                 Link.Key,
-                CriteriaRecords.Criterion(Test == LinkTest.IsOneOf ? SearchComparison.IsOneOf : SearchComparison.IsNoneOf, [.. Records.Select(r => r.ToString())])),
+                CriteriaRecords.Criterion(Test == LinkTest.IsOneOf ? SearchComparison.IsOneOf : SearchComparison.IsNoneOf, [.. Records.Select(r => r.ToString())], IsVariable)),
             // A block without condition, satisfied by whatever linked record.
             _ => new SearchLink(Link.Key, Block.Children.Count == 0 ? null : Block.ToCondition()),
         };
@@ -811,9 +811,13 @@ public static class CriteriaRecords
 
     public static bool AreDesignated(EntityKind entity) => Designated.Contains(entity);
 
-    /// <summary>The criterion on the record itself, written « est » or « n'est pas » for a single record.</summary>
-    public static SearchCriterion Criterion(SearchComparison comparison, IReadOnlyList<string> records) =>
-        new(CriteriaFields.Record, Written(comparison, records.Count), records.Count == 0 ? null : records);
+    /// <summary>
+    /// The criterion on the record itself, written « est » or « n'est pas » for a single record. A variable one stays « est l'un
+    /// de » or « n'est aucun de », whatever the records it was built with: they are not saved, and its replay designates as many as
+    /// it chooses (fonctionnel/recherche-avancee/recherches-enregistrees.md, Conditions variables).
+    /// </summary>
+    public static SearchCriterion Criterion(SearchComparison comparison, IReadOnlyList<string> records, bool variable = false) =>
+        new(CriteriaFields.Record, variable ? comparison : Written(comparison, records.Count), records.Count == 0 ? null : records);
 
     /// <summary>
     /// « est l'un de » or « n'est aucun de » as written for a number of records, by the criterion as by the screen: « est » or
