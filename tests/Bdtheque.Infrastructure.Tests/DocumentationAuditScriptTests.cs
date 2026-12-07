@@ -159,7 +159,20 @@ public sealed class DocumentationAuditScriptTests : IAsyncLifetime
 
         Assert.True(result.Succeeded, result.Output);
         Assert.Contains("<!-- list -->\n```text\nstartup\n```\n<!-- end -->", await File.ReadAllTextAsync(Path.Combine(_work, "gh", "edited.md")));
-        Assert.Empty(await File.ReadAllLinesAsync(New));
+        // Not even an empty line: the notification job counts the lines of this file.
+        Assert.Equal("", await File.ReadAllTextAsync(New));
+    }
+
+    [Fact]
+    public async Task SeveralNewEntries_AreListedOnePerLine()
+    {
+        await IssueAsync("startup");
+        await File.WriteAllTextAsync(Findings, "size .speckit/a.md\nstartup\nmap .speckit/index.md\n");
+
+        var result = await UpdateAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Equal(["size .speckit/a.md", "map .speckit/index.md"], await File.ReadAllLinesAsync(New));
     }
 
     [Fact]
