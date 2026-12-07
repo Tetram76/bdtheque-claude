@@ -65,7 +65,7 @@ else
                                Error="@(Errors.For("/publisherId") ?? (Entry.Publisher is { } chosen ? AddedError(chosen.Id) : null))" Context="control">
                             <RecordPicker Id="@control.Id" Kind="RecordKind.Publisher" Value="Entry.Publisher" ValueChanged="ChoosePublisherAsync"
                                           Placeholder="@L["Publisher.Placeholder"]" OnCreate="text => _publisherCreation = text"
-                                          CreateLabel="@(text => L["Publisher.Create", Citation.Of(text)].Value)" Pending="PendingPublishers"
+                                          CreateLabel="@(text => L["Publisher.Create", Citation.Of(text)].Value)" Pending="PendingPublishers()"
                                           aria-describedby="@control.DescribedBy" aria-invalid="@control.Invalid" />
                         </Field>
                         @* One of the collections of the publisher, in the list of them all, which ends with the creation of a new
@@ -601,7 +601,7 @@ else
     }
 
     // Suggested again once replaced, rather than created twice, as the search does not know them.
-    private IReadOnlyList<RecordOption> PendingPublishers => [.. Entry!.NewPublishers.Select(p => new RecordOption(p.Key, p.Name, null))];
+    private IReadOnlyList<RecordOption> PendingPublishers() => [.. Entry!.NewPublishers.Select(p => new RecordOption(p.Key, p.Name, null))];
 
     // The collections of a publisher, by name; none, with the error met, if they cannot be read.
     private async Task<(List<RecordOption> Collections, ApiProblem? Problem)> CollectionsOfAsync(Guid publisherId)
