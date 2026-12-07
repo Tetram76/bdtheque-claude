@@ -1,0 +1,31 @@
+/* Built on the contracts of the theme only (choix-implementation/socle/themes.md): the heading, the block of the values, then that
+   of the results (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md). */
+.saved-search-replay {
+    display: grid;
+    gap: var(--admin-gap);
+}
+
+/* The name and the description, « Utiliser comme modèle » at their right; under the description on a smartphone. */
+.saved-search-replay-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-s) var(--space-l);
+}
+
+.saved-search-replay-title {
+    display: grid;
+    flex: 1 1 20rem;
+    gap: var(--space-xs);
+    min-inline-size: 0;
+}
+
+.saved-search-replay-title h1 {
+    margin: 0;
+}
+
+.saved-search-replay-description {
+    margin: 0;
+    color: var(--color-text-muted);
+}

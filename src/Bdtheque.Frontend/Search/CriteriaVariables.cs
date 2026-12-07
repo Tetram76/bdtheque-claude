@@ -1,4 +1,7 @@
 using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Bdtheque.Contracts.Search;
 
 namespace Bdtheque.Frontend.Search;
 
@@ -25,6 +28,64 @@ public static class CriteriaVariables
             SetVariable(place.Condition, false);
         foreach (var place in Places(root, "").Where(p => designated.Contains(p.Pointer)))
             SetVariable(place.Condition, true);
+    }
+
+    /// <summary>
+    /// The criteria of a saved search, each variable condition given its values, by its pointer, as the API replays it
+    /// (choix-implementation/recherche-avancee/recherches-enregistrees-mise-en-oeuvre.md, Rejeu): the model of a new search
+    /// (fonctionnel/recherche-avancee/recherches-enregistrees.md). A pointer that designates no condition is left out.
+    /// </summary>
+    public static SearchCondition Fill(SearchCondition criteria, IReadOnlyDictionary<string, IReadOnlyList<string>>? values)
+    {
+        if (values is null || values.Count == 0)
+            return criteria;
+
+        var tree = JsonSerializer.SerializeToNode(criteria, JsonSerializerOptions.Web)!;
+        foreach (var (pointer, given) in values)
+        {
+            if (At(tree, pointer) is JsonObject condition)
+                condition["values"] = new JsonArray([.. given.Select(v => (JsonNode?)JsonValue.Create(v))]);
+        }
+
+        return tree.Deserialize<SearchCondition>(JsonSerializerOptions.Web)!;
+    }
+
+    /// <summary>
+    /// The values of the conditions of <paramref name="criteria"/> that <paramref name="pointers"/> designate, as the replay of a
+    /// saved search sends them: none for a pointer that designates no condition.
+    /// </summary>
+    public static IReadOnlyDictionary<string, IReadOnlyList<string>> ValuesAt(SearchCondition criteria, IEnumerable<string> pointers)
+    {
+        var tree = JsonSerializer.SerializeToNode(criteria, JsonSerializerOptions.Web)!;
+        var values = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+        foreach (var pointer in pointers)
+        {
+            values[pointer] = At(tree, pointer) is JsonObject { } condition && condition["values"] is JsonArray array
+                ? [.. array.Select(v => v?.GetValue<string>() ?? string.Empty)]
+                : [];
+        }
+
+        return values;
+    }
+
+    // The node a JSON pointer designates (RFC 6901), none when a token finds nothing.
+    private static JsonNode? At(JsonNode tree, string pointer)
+    {
+        if (!pointer.StartsWith('/'))
+            return null;
+
+        JsonNode? node = tree;
+        foreach (var token in pointer[1..].Split('/').Select(t => t.Replace("~1", "/", StringComparison.Ordinal).Replace("~0", "~", StringComparison.Ordinal)))
+        {
+            node = node switch
+            {
+                JsonObject obj => obj[token],
+                JsonArray array when int.TryParse(token, NumberStyles.None, CultureInfo.InvariantCulture, out var index) && index < array.Count => array[index],
+                _ => null,
+            };
+        }
+
+        return node;
     }
 
     private static bool IsVariable(object condition) => condition switch

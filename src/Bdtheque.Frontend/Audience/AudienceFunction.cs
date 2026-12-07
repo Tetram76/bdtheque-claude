@@ -134,6 +134,24 @@ public static class AudienceFunctions
     /// <summary>A saved search opened on the screen to be modified, from the « Modifier » of its row, with the search.</summary>
     public static readonly AudienceFunction AdvancedSearchSavedSearch = new("advanced-search.saved-search", AudienceFunctionKind.Action);
 
+    /// <summary>
+    /// The replay of a saved search in the consultation (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md), with the
+    /// saved search it presents.
+    /// </summary>
+    public static readonly AudienceFunction SavedSearchReplay = new("saved-search", AudienceFunctionKind.Screen);
+
+    /// <summary>
+    /// A saved search replayed: at the opening of its screen without variable conditions, or from « Rechercher », with the search and
+    /// the values of its variables (fonctionnel/mesure-audience.md, variables du rejeu d'une recherche enregistrée).
+    /// </summary>
+    public static readonly AudienceFunction SavedSearchReplayQuery = new("saved-search.replay", AudienceFunctionKind.Action);
+
+    /// <summary>Another page of the results of a replay, its values kept.</summary>
+    public static readonly AudienceFunction SavedSearchReplayPage = new("saved-search.page", AudienceFunctionKind.Action);
+
+    /// <summary>« Utiliser comme modèle »: the screen of the advanced search opened with the criteria of the saved search.</summary>
+    public static readonly AudienceFunction SavedSearchTemplate = new("saved-search.template", AudienceFunctionKind.Action);
+
     /// <summary>The screen of the advanced search in the administration, where a saved search is created or modified.</summary>
     public static readonly AudienceFunction AdminSavedSearch = new("admin.saved-search", AudienceFunctionKind.Screen);
 
@@ -824,7 +842,8 @@ public static class AudienceFunctions
         SeriesRecord, SeriesList, SeriesListSearch, SeriesListFilter, SeriesListInitial, SeriesListPage, AuthorRecord, UniverseRecord,
         Authors, AuthorsSearch, AuthorsFilter, AuthorsInitial, AuthorsPage,
         PurchaseIntents, PurchaseIntentsSearch, PurchaseIntentsFilter, PurchaseIntentsInitial, PurchaseIntentsPage,
-        Search, SearchQuery, AdvancedSearch, AdvancedSearchQuery, AdvancedSearchPage, AdvancedSearchOptimized, AdvancedSearchSaving, AdvancedSearchSavedSearch, AdminSavedSearch, AdminSavedSearchCreated, AdminSavedSearchSaved, AdminSearch, AdminSearchQuery, AdminLogin, AdminSignedIn, AdminSignedOut, AudienceInformation, AudienceOppositionWithdrawn, AdminAlbums,
+        Search, SearchQuery, AdvancedSearch, AdvancedSearchQuery, AdvancedSearchPage, AdvancedSearchOptimized, AdvancedSearchSaving, AdvancedSearchSavedSearch,
+        SavedSearchReplay, SavedSearchReplayQuery, SavedSearchReplayPage, SavedSearchTemplate, AdminSavedSearch, AdminSavedSearchCreated, AdminSavedSearchSaved, AdminSearch, AdminSearchQuery, AdminLogin, AdminSignedIn, AdminSignedOut, AudienceInformation, AudienceOppositionWithdrawn, AdminAlbums,
         AdminAlbumsSearch, AdminAlbumsFilter, AdminAlbumsInitial, AdminAlbumsPage, AdminAlbumsDeletion, AdminAlbumsDeleted, AdminAlbumsMerge,
         AdminAlbum, AdminNewAlbum, AdminAlbumCreated, AdminAlbumSaved, AdminAlbumAuthorCreated, AdminAlbumGenreCreated, AdminAlbumUniverseCreated, AdminAlbumSeriesCreated,
         AdminAlbumChanges,

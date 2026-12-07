@@ -1,0 +1,145 @@
+@using Bdtheque.Contracts.Admin
+@using Bdtheque.Contracts.Catalog
+@using Bdtheque.Contracts.Enums
+@using Bdtheque.Frontend.Components.Pages
+@inject IStringLocalizer<AdvancedSearch> L
+@inject IStringLocalizer<EntityNames> Entities
+@inject ApiClient Api
+@inject RecordLabels Labels
+@inject ValueLabels Values
+@inject DisplayFormatter Format
+@inject BrowserTimeZone TimeZone
+@inject NavigationManager Navigation
+
+@* The block of the results of an advanced search (visuel/recherche-avancee/recherche-avancee.md), on its screen as on the replay of
+   a saved search (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md): the records of the entity searched that satisfy
+   the criteria, owned or not, presented as the consultation presents them, in its order, each leading where the consultation
+   leads it (fonctionnel/recherche-avancee/entites-recherchees.md); their number, their pages, or why there are none. *@
+<Block Title="@L["Results"]" class="advanced-search-results">
+    @if (_problem is not null)
+    {
+        <ErrorMessage Problem="_problem" />
+    }
+    else if (_results is not null)
+    {
+        @* Which records a date and time compared by its day satisfies depends on the time zone of the browser: marked
+           for the script that renders the page again once it knows it (wwwroot/browser-time-zone.js). *@
+        <div class="advanced-search-found" data-local>
+            @if (_results.TotalCount == 0)
+            {
+                <EmptyList Message="@L["None"]" />
+            }
+            else
+            {
+                <p class="advanced-search-count">@Counted(_results.TotalCount)</p>
+                @_results.Rows
+                <Pagination Number="_results.Number" Size="_results.Size" TotalCount="_results.TotalCount"
+                            ItemsLabel="@Lowered(Values.Of(Entity))" PageHref="PageHref" />
+            }
+        </div>
+    }
+</Block>
+
+@code {
+    /// <summary>The entity searched, which the rows of the results present.</summary>
+    [Parameter, EditorRequired]
+    public EntityKind Entity { get; set; }
+
+    /// <summary>The page of the results, from 1.</summary>
+    [Parameter]
+    public int Page { get; set; } = 1;
+
+    /// <summary>
+    /// The route of the search in the API at <see cref="Page"/>, given the IANA name of the time zone of the browser, or none as
+    /// long as the browser has not given it.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public Func<string?, string> ApiPath { get; set; } = null!;
+
+    /// <summary>What the search sends to <see cref="ApiPath"/>: its criteria, or the values of the variables of a saved search.</summary>
+    [Parameter, EditorRequired]
+    public object Request { get; set; } = null!;
+
+    /// <summary>The address of another page of the results, the search kept.</summary>
+    [Parameter, EditorRequired]
+    public Func<int, string> PageHref { get; set; } = null!;
+
+    private Results? _results;
+    private ApiProblem? _problem;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _results = await ResultsAsync();
+            // A page beyond the last one (an old address) leads to the last page, with the same search.
+            if (_results is { Shown: 0, TotalCount: > 0 } results && Page > 1)
+                Navigation.NavigateTo(PageHref((results.TotalCount + results.Size - 1) / results.Size));
+        }
+        catch (ApiProblemException exception)
+        {
+            // A value missing is a business error, presented under the criteria the user corrects.
+            _problem = exception.Problem;
+        }
+    }
+
+    private async Task<Results> ResultsAsync()
+    {
+        var format = (await Api.GetAsync<ApplicationSettings>("/catalog/settings")).AlbumLabelFormat;
+        var label = Values.Of(Entity);
+        return Entity switch
+        {
+            EntityKind.Album => await PageAsync<AlbumCatalogListItem>(rows => @<CatalogAlbumRows Rows="rows" Label="@label" LabelFormat="format" />),
+            EntityKind.Series => await PageAsync<SeriesCatalogListItem>(rows => @<CatalogSeriesRows Rows="rows" Label="@label" />),
+            EntityKind.Author => await PageAsync<AuthorCatalogListItem>(rows => @<CatalogAuthorRows Rows="rows" Label="@label" />),
+            EntityKind.PurchaseIntent => await PageAsync<PurchaseIntentListItem>(rows => @<CatalogPurchaseIntentRows Rows="rows" Label="@label" LabelFormat="format" />),
+            // An edition leads to the record of its album, named with it.
+            EntityKind.Edition => await HitsAsync<EditionListItem>(row =>
+                @<RowEntry Detail="@Labels.Album(row.Album, format)"><a href="@AppPaths.Album(row.Album.Id)"><LabelText Text="@Labels.Edition(row.Edition)" /></a></RowEntry>),
+            // A visual leads to the record of the album of its edition, named with both.
+            EntityKind.EditionVisual => await HitsAsync<EditionVisualListItem>(row =>
+                @<RowEntry Detail="@($"{Labels.Album(row.Album, format)} · {Labels.Edition(row.Edition)}")"><a href="@AppPaths.Album(row.Album.Id)">@Values.Of(row.Type)</a></RowEntry>),
+            // A publisher leads to its website when it is known, as everywhere; a collection nowhere, named with its publisher.
+            EntityKind.Publisher => await HitsAsync<PublisherListItem>(publisher =>
+                @<RowEntry><PublisherName Name="@publisher.Name" Website="@publisher.Website" /></RowEntry>),
+            EntityKind.PublisherCollection => await HitsAsync<PublisherCollectionListItem>(collection =>
+                @<RowEntry Detail="@collection.PublisherName">@collection.Name</RowEntry>),
+            EntityKind.Genre => await HitsAsync<GenreListItem>(genre =>
+                @<RowEntry><a href="@AppPaths.AlbumsOfGenre(genre.Id)">@genre.Label</a></RowEntry>),
+            EntityKind.Universe => await HitsAsync<UniverseListItem>(universe =>
+                @<RowEntry Detail="@universe.ParentName"><a href="@AppPaths.UniverseRecord(universe.Id)">@universe.Name</a></RowEntry>),
+            // A contribution leads to the record of the album or of the series it is a contribution to, its author and role under it.
+            _ => await HitsAsync<ContributionListItem>(contribution =>
+                @<RowEntry Detail="@($"{Labels.Author(contribution.Author)} · {Values.Of(contribution.Role)}")">
+                    @if (contribution.Album is { } album)
+                    {
+                        <a href="@AppPaths.Album(album.Id)"><LabelText Text="@Labels.Album(album, format)" /></a>
+                    }
+                    else if (contribution.Series is { } series)
+                    {
+                        <a href="@AppPaths.SeriesRecord(series.Id)">@series.Title</a>
+                    }
+                </RowEntry>),
+        };
+    }
+
+    private async Task<Results> PageAsync<T>(Func<IReadOnlyList<T>, RenderFragment> rows)
+    {
+        var page = await Api.PostAsync<object, Page<T>>(ApiPath(TimeZone.Zone.HasIanaId ? TimeZone.Zone.Id : null), Request);
+        return new Results(page.TotalCount, page.Number, page.Size, page.Items.Count, rows(page.Items));
+    }
+
+    // The records of an entity without a list of the consultation, one per line.
+    private Task<Results> HitsAsync<T>(Func<T, RenderFragment> entry) =>
+        PageAsync<T>(items => @<RecordHits TItem="T" Items="items" Entry="item => entry(item)" />);
+
+    // « 3 albums », « 1 collection éditeur »: the names of the entity types, that the impact of a deletion counts with too.
+    private string Counted(int count) =>
+        Entities[count == 1 ? $"{Entity}.One" : $"{Entity}.Other", Format.Number(count)];
+
+    private static string Lowered(string text) => CultureInfo.CurrentCulture.TextInfo.ToLower(text[0]) + text[1..];
+
+    /// <param name="TotalCount">The records that satisfy the criteria.</param>
+    /// <param name="Shown">The records of the page.</param>
+    private sealed record Results(int TotalCount, int Number, int Size, int Shown, RenderFragment Rows);
+}

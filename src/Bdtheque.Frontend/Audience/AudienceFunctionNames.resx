@@ -702,6 +702,18 @@
   <data name="advanced-search.saved-search" xml:space="preserve">
     <value>Recherche avancée · recherche enregistrée ouverte pour modification</value>
   </data>
+  <data name="saved-search" xml:space="preserve">
+    <value>Rejeu d'une recherche enregistrée</value>
+  </data>
+  <data name="saved-search.replay" xml:space="preserve">
+    <value>Rejeu d'une recherche enregistrée · recherche lancée</value>
+  </data>
+  <data name="saved-search.page" xml:space="preserve">
+    <value>Rejeu d'une recherche enregistrée · changement de page</value>
+  </data>
+  <data name="saved-search.template" xml:space="preserve">
+    <value>Rejeu d'une recherche enregistrée · utilisée comme modèle</value>
+  </data>
   <data name="admin.saved-search.created" xml:space="preserve">
     <value>Recherche avancée · recherche enregistrée créée</value>
   </data>

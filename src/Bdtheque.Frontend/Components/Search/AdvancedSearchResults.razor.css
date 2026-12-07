@@ -1,0 +1,12 @@
+/* Built on the contracts of the theme only (choix-implementation/socle/themes.md): the rows are those of the list of the entity
+   (Components/Lists). */
+.advanced-search-found {
+    display: grid;
+    gap: var(--space-s);
+}
+
+.advanced-search-count {
+    margin: 0;
+    padding-inline: var(--space-xs);
+    font-weight: var(--font-weight-strong);
+}

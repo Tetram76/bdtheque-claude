@@ -168,4 +168,7 @@
   <data name="Admin.SavedSearches" xml:space="preserve">
     <value>Recherches enregistrées</value>
   </data>
+  <data name="SavedSearches" xml:space="preserve">
+    <value>Recherches enregistrées</value>
+  </data>
 </root>
