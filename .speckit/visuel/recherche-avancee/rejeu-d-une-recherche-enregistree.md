@@ -23,16 +23,16 @@ Page à part, de haut en bas :
 
 - **En-tête et menu** de la consultation, « Recherche avancée » étant l'entrée courante.
 - **Fil d'Ariane** « Recherche avancée › [nom de la recherche] », dont le premier élément mène à l'écran de la recherche avancée.
-- **Titre** : le nom de la recherche ; sa **description** dessous, quand elle en a une.
+- **Titre** : le nom de la recherche ; sa **description** dessous, quand elle en a une. À leur droite, **« Utiliser comme modèle »**, bouton secondaire, présenté de la même façon que la recherche ait des conditions variables ou non, et qu'elle ait été lancée ou non (décision de l'utilisateur) ; sur smartphone, sous la description.
 - **Les critères ne sont pas montrés** (décision de l'utilisateur) : la recherche se présente par sa description, à laquelle s'ajoutera l'explication en clair de ce que retiennent ses critères (#763).
 - **Avec des conditions variables**, un bloc **« Valeurs de la recherche »** :
   - une ligne par condition variable, dans l'ordre des critères : sa phrase, c'est-à-dire la donnée et la comparaison, précédées du nom du lien pour une condition sur une fiche liée (« Éditions » puis « Éditeur est l'un de »), puis ses champs de valeur, tels que sur l'écran de la recherche avancée (la précision d'une date comprise) ;
   - les champs commencent vides, une condition variable n'ayant ni valeur enregistrée ni valeur par défaut ;
-  - puis **« Rechercher »**, bouton principal, et **« Utiliser comme modèle »**, bouton secondaire, à sa droite.
+  - puis **« Rechercher »**, bouton principal.
   - **Les valeurs sont demandées avant tout lancement** : la recherche n'est jamais lancée sans elles. Une valeur manquante met son champ en erreur, et la recherche ne part pas.
-- **Sans condition variable**, la recherche est lancée à l'ouverture de l'écran : ses résultats suivent la description, et le seul bouton est **« Utiliser comme modèle »**.
+- **Sans condition variable**, la recherche est lancée à l'ouverture de l'écran : ses résultats suivent la description.
 - **Bloc « Résultats »**, une fois la recherche lancée, présenté comme celui de l'écran de la recherche avancée : leur nombre, les fiches présentées comme dans la consultation, la pagination, « Aucune fiche ne remplit ces critères. » sans résultat.
-- **Smartphone** : chaque condition variable sur plusieurs lignes, sa phrase, puis ses champs ; les boutons l'un sous l'autre ; les résultats comme dans leur liste au smartphone.
+- **Smartphone** : chaque condition variable sur plusieurs lignes, sa phrase, puis ses champs ; les résultats comme dans leur liste au smartphone.
 
 ## Utiliser comme modèle
 
