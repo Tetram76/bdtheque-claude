@@ -76,6 +76,30 @@ public sealed class ImpactScriptTests : IAsyncLifetime
         Assert.Contains("fin de fichier seule, rien de décrit ne change.", result.Output, StringComparison.Ordinal);
     }
 
+    // Git reads trailers in the last paragraph of a message only: a reason written in a paragraph of its own, before the
+    // co-authors, is still the reason the commit gives.
+    [Fact]
+    public async Task FileChanged_WithTheReasonInAParagraphBeforeOtherTrailers_Succeeds()
+    {
+        _git.Write("src/Gates/Gate.cs", "class Gate { }\n");
+        await _git.CommitAsync(
+            "style: final newline\n\nDocumentation-technique: fin de fichier seule, rien de décrit ne change.\n\nCo-Authored-By: Agent <agent@example.com>");
+
+        var result = await CheckAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("fin de fichier seule, rien de décrit ne change.", result.Output, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FileChanged_WithTheKeyQuotedInsideALine_Fails()
+    {
+        _git.Write("src/Gates/Gate.cs", "class Gate { }\n");
+        await _git.CommitAsync("style: final newline\n\nSans ligne Documentation-technique: rien n'est justifié.");
+
+        Assert.False((await CheckAsync()).Succeeded);
+    }
+
     [Fact]
     public async Task FileMoved_CountsAtItsFormerPath()
     {
