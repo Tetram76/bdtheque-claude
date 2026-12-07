@@ -9,7 +9,7 @@ applies_to:
   - '.github/scripts/Get-PentestCoverage.ps1'
   - '.github/scripts/Update-PentestAudit.ps1'
   - '.github/scripts/GitHub.psm1'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T18:10:00Z }
 ---
 
 # Test d'intrusion hebdomadaire
@@ -34,13 +34,13 @@ Décisions de l'utilisateur, sur le modèle du [Contrôle qualité hebdomadaire]
 - **À corriger ou non pertinente**, comme pour tout harnais : une faille réelle se corrige dans l'application, à sa cause ; un faux positif est écarté dans la configuration du test (filtre d'alerte de `.github/pentest/zap.yaml`, qui le marque faux positif), avec sa raison en commentaire, pour que le contrôle suivant ne le relève plus. Le rapport complet garde le faux positif, marqué comme tel.
 - **Ordre et volume** : les risques élevés en tête, au même titre qu'une vulnérabilité connue ([Mises à jour des dépendances](mises-a-jour-des-dependances.md)), puis les moyens, puis les faibles ; un traitement par semaine au plus, en une seule Pull Request, ce qu'elle ne couvre pas attendant le traitement suivant.
 - **Risque faible, aussi au passage** : une Pull Request en cours qui touche la page d'une faille de risque faible peut la corriger, si la correction y entre ; ce n'est ni une obligation ni un check.
-- **Notification** : le contrôle échoue, et GitHub le notifie à l'utilisateur, quand il trouve une faille absente de la liste, une seule fois par faille.
+- **Notification** : le job de notification du contrôle échoue, et GitHub le notifie à l'utilisateur, quand il trouve une faille absente de la liste, une seule fois par faille ([Intégration continue (CI)](integration-continue-ci.md), notification d'un harnais).
 - **Dû à la reprise du travail** (décision de l'utilisateur) : quand le ticket de suivi liste au moins une faille et que sa description ne porte pas la ligne `Dernière prise en compte` ; deuxième harnais lu, juste après le relevé des versions, les deux harnais de la sécurité passant en tête ([Harnais à la reprise du travail](../gouvernance/harnais-a-la-reprise-du-travail.md)). Dans un lot, son traitement a sa propre session, son traitement pouvant modifier le dépôt ([Chantiers en parallèle](../gouvernance/chantiers-en-parallele.md#harnais)).
 - **Report** : seulement pour une faille que la Pull Request du traitement ne peut vraiment pas corriger (décision de l'utilisateur, dépendance), par un ticket étiqueté `pentest-audit` dès sa création ([Issues](../revue-tickets/issues.md#tickets-de-suivi-des-harnais), tickets ouverts par un harnais).
 
 ## Rien ne bloque
 
-- Le contrôle (`.github/workflows/pentest-audit.yml`) n'est **pas un check requis**, et ne s'exécute pas sur une Pull Request : chaque semaine, et à la demande. Il n'échoue que pour notifier : une fois pour une faille nouvelle, absente de la liste précédente, et quand l'attaque n'a pas pu se faire (application qui ne démarre pas, connexion refusée, rapport sans le site). La première exécution pose la référence, sans rien de nouveau.
+- Le contrôle (`.github/workflows/pentest-audit.yml`) n'est **pas un check requis**, et ne s'exécute pas sur une Pull Request : chaque semaine, et à la demande. Son job de notification n'échoue qu'une fois pour une faille nouvelle, absente de la liste précédente ; son job d'attaque, que sur un problème technique, quand l'attaque n'a pas pu se faire (application qui ne démarre pas, connexion refusée, rapport sans le site). La première exécution pose la référence, sans rien de nouveau.
 - **Aucun outil n'écrit dans le dépôt ni n'ouvre de Pull Request** ([Budget IA](../gouvernance/budget-ia.md)) : le contrôle ne tient qu'un ticket ; une correction est une Pull Request de l'agent.
 
 ## Ticket de suivi

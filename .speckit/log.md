@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2026-12-07
+
+* **Exigence de l'utilisateur** (#773) : la notification d'un harnais distingue au premier coup d'œil un échec technique d'un rapport de points à traiter ; seul un job dédié, `Findings to treat` (workflow réutilisable `harness-notification.yml`), échoue pour notifier, tout autre job en échec étant un problème technique ([Intégration continue (CI)](gestion-projet/depot/integration-continue-ci.md), [Contrôle qualité hebdomadaire](gestion-projet/depot/controle-qualite-hebdomadaire.md), [Contrôle documentaire hebdomadaire](gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md), [Test d'intrusion hebdomadaire](gestion-projet/depot/test-d-intrusion-hebdomadaire.md), [Mises à jour des dépendances](gestion-projet/depot/mises-a-jour-des-dependances.md)).
+
 ## 2026-12-05
 
 * **Décisions de l'utilisateur** (validation fonctionnelle de #752) : la liste des recherches enregistrées a deux filtres, sur l'entité recherchée (« Recherche des ») et sur la présence de conditions variables (« Paramétrable » : « Oui » ou « Non ») ([Liste par liste](visuel/listes/liste-par-liste.md)).

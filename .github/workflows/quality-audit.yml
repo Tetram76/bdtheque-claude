@@ -3,9 +3,10 @@ name: Quality audit
 # Weekly check of the quality of the code of main as a whole (gestion-projet/depot/controle-qualite-hebdomadaire.md):
 # the open problems of its SonarQube Cloud analysis, whose quality gate only judges the new code; the deviations
 # from the style rules that the build does not enforce; the mutants that the tests let survive. The current list is
-# kept in the harness's tracking issue; the run only fails, hence only notifies the user who created the workflow,
-# while a critical entry remains, at each run even when known, or when a priority entry absent from that list shows
-# up, once. It is no required check and blocks nothing. The issue lists the points to fix only, by urgency, each once:
+# kept in the harness's tracking issue; its notification job (harness-notification.yml) only fails, hence only
+# notifies the user who created the workflow, while a critical entry remains, at each run even when known, or when a
+# priority entry absent from that list shows up, once, the other jobs failing on a technical problem only. It is no
+# required check and blocks nothing. The issue lists the points to fix only, by urgency, each once:
 # critical (what makes a condition of the quality gate fail, a problem of a blocker or high severity), priority
 # (every other problem of SonarQube Cloud), and the rest, style and mutants, fixed along the way even when new, which
 # never fail the run; the first run sets the reference, nothing new. An entry along the way that no chantier fixed within
@@ -204,6 +205,8 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+    outputs:
+      findings: ${{ steps.update.outputs.findings }}
     steps:
       # The script that sorts the debt along the way, alone.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -224,6 +227,7 @@ jobs:
       # that an entry no chantier fixed within a month is overdue, treated in a session dedicated to it, and a deferred
       # one goes on with its ticket, set aside explicitly (Format-DebtAlongTheWay.ps1).
       - name: Update the known entries
+        id: update
         run: |
           export LC_ALL=C
           cat findings-*.txt | sort -u > current.txt
@@ -296,18 +300,19 @@ jobs:
           fi
           # Open while an entry is known; reopening an open issue or closing a closed one fails harmlessly.
           if [ -s current.txt ]; then gh issue reopen "$issue" || true; else gh issue close "$issue" || true; fi
-          # A new priority entry fails the run once; a critical one at each run, as long as it stays critical; an entry
-          # fixed along the way never, even new.
-          failed=0
+          # A new priority entry is notified once; a critical one at each run, as long as it stays critical; an entry
+          # fixed along the way never, even new. The notification job fails on them, this one on a technical problem only.
           comm -12 new.txt to-treat.txt > new-priority.txt
-          if [ -s new-priority.txt ]; then
-            echo "New priority entries:"
-            cat new-priority.txt
-            failed=1
-          fi
-          if [ -s critical.txt ]; then
-            echo "Critical entries:"
-            cat critical.txt
-            failed=1
-          fi
-          exit "$failed"
+          { sed 's/^/critical: /' critical.txt; sed 's/^/new priority: /' new-priority.txt; } | tee notify.txt
+          delimiter="findings-$(cat /proc/sys/kernel/random/uuid)"
+          { echo "findings<<$delimiter"; cat notify.txt; echo "$delimiter"; } >> "$GITHUB_OUTPUT"
+
+  notify:
+    name: Findings to treat
+    needs: report
+    if: ${{ !cancelled() && needs.report.outputs.findings != '' }}
+    uses: ./.github/workflows/harness-notification.yml
+    with:
+      title: Critical or new priority debt
+      findings: ${{ needs.report.outputs.findings }}
+      label: quality-audit

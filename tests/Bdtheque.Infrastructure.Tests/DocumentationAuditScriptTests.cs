@@ -132,15 +132,17 @@ public sealed class DocumentationAuditScriptTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task NewEntry_RewritesTheIssue_AndFailsToNotify()
+    public async Task NewEntry_RewritesTheIssue_AndListsItToNotify_WithoutFailing()
     {
+        // The run's own job notifies a new entry; this step fails only on a technical problem, which the user tells
+        // apart from findings to treat at a glance.
         await IssueAsync("size .speckit/a.md");
         await File.WriteAllTextAsync(Findings, "size .speckit/a.md\nstartup\n");
 
         var result = await UpdateAsync();
 
-        Assert.False(result.Succeeded, result.Output);
-        Assert.Contains("startup", result.Output);
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Equal(["startup"], await File.ReadAllLinesAsync(New));
         var edited = await File.ReadAllTextAsync(Path.Combine(_work, "gh", "edited.md"));
         Assert.Contains("<!-- list -->\n```text\nsize .speckit/a.md\nstartup\n```\n<!-- end -->", edited);
         // The rewrite drops the date of the last treatment, which makes the next one due.
@@ -157,6 +159,7 @@ public sealed class DocumentationAuditScriptTests : IAsyncLifetime
 
         Assert.True(result.Succeeded, result.Output);
         Assert.Contains("<!-- list -->\n```text\nstartup\n```\n<!-- end -->", await File.ReadAllTextAsync(Path.Combine(_work, "gh", "edited.md")));
+        Assert.Empty(await File.ReadAllLinesAsync(New));
     }
 
     [Fact]
@@ -203,6 +206,8 @@ public sealed class DocumentationAuditScriptTests : IAsyncLifetime
 
     private string Summary => Path.Combine(_work, "summary.md");
 
+    private string New => Path.Combine(_work, "new.txt");
+
     private static string Text(int length) => new('x', length);
 
     // A concept of the given size in bytes, its header in UTF-8 included.
@@ -237,7 +242,7 @@ public sealed class DocumentationAuditScriptTests : IAsyncLifetime
 
     private Task<ProcessResult> UpdateAsync() => Processes.PowerShellAsync(
         Path.Combine(RepositoryFiles.Root, ".github", "scripts", "Update-DocumentationAudit.ps1"),
-        ["-Findings", Findings], _work, TimeSpan.FromMinutes(1),
+        ["-Findings", Findings, "-New", New], _work, TimeSpan.FromMinutes(1),
         new Dictionary<string, string>
         {
             ["PATH"] = Path.Combine(_work, "gh") + Path.PathSeparator + System.Environment.GetEnvironmentVariable("PATH"),

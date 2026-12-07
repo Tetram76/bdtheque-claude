@@ -2,9 +2,10 @@ name: Security audit
 
 # Daily check of the known vulnerabilities of every technology in use, whether or not the repository is
 # being worked on (contraintes-techniques/suivi-des-versions-et-des-vulnerabilites.md). The
-# current list is kept in the harness's tracking issue; the run only fails, hence only notifies
-# the user who created the workflow, when a vulnerability absent from that list shows up: a known one
-# does not repeat the notification every day. It is no required check: a vulnerability that no
+# current list is kept in the harness's tracking issue; its notification job (harness-notification.yml) only
+# fails, hence only notifies the user who created the workflow, when a vulnerability absent from that list
+# shows up, the other jobs failing on a technical problem only: a known one does not repeat the
+# notification every day. It is no required check: a vulnerability that no
 # correction fixes yet never blocks a pull request. The agent reads the issue in its version watch, once
 # per run of this audit, and records the date of that watch in the issue body: rewriting the whole body
 # here removes it, which makes the next watch due (gestion-projet/revue-tickets/issues.md).
@@ -151,6 +152,8 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+    outputs:
+      findings: ${{ steps.update.outputs.findings }}
     steps:
       - name: Download the findings
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -162,6 +165,7 @@ jobs:
       # names the component (package, or image of the matrix) and the advisory, not the version: an
       # upgrade that leaves a known vulnerability in place does not report it again.
       - name: Update the known vulnerabilities
+        id: update
         run: |
           export LC_ALL=C
           cat vulnerabilities-*.txt | sort -u > current.txt
@@ -203,8 +207,17 @@ jobs:
           fi
           # Open while a vulnerability is known; reopening an open issue or closing a closed one fails harmlessly.
           if [ -s current.txt ]; then gh issue reopen "$issue" || true; else gh issue close "$issue" || true; fi
-          if [ -s new.txt ]; then
-            echo "New vulnerabilities:"
-            cat new.txt
-            exit 1
-          fi
+          # The notification job fails on a new vulnerability, this one on a technical problem only.
+          cat new.txt
+          delimiter="findings-$(cat /proc/sys/kernel/random/uuid)"
+          { echo "findings<<$delimiter"; cat new.txt; echo "$delimiter"; } >> "$GITHUB_OUTPUT"
+
+  notify:
+    name: Findings to treat
+    needs: report
+    if: ${{ !cancelled() && needs.report.outputs.findings != '' }}
+    uses: ./.github/workflows/harness-notification.yml
+    with:
+      title: New known vulnerabilities
+      findings: ${{ needs.report.outputs.findings }}
+      label: security-audit

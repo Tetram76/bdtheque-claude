@@ -3,9 +3,10 @@ name: Documentation audit
 # Weekly check of what the .speckit and AGENTS.md cost the agent, their main reader
 # (gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md): the size of the reading every conversation makes
 # (AGENTS.md, the map, the socle) and of each file, which the tokens of their reading follow. What exceeds its budget
-# is kept in the harness's tracking issue, a state, not a history; the sizes go to the summary of the run. The run
-# fails, hence notifies the user who created the workflow, when an entry absent from that list shows up, once. It is
-# no required check and blocks nothing.
+# is kept in the harness's tracking issue, a state, not a history; the sizes go to the summary of the run. Its
+# notification job (harness-notification.yml) fails, hence notifies the user who created the workflow, when an entry
+# absent from that list shows up, once, the audit job failing on a technical problem only. It is no required check
+# and blocks nothing.
 on:
   schedule:
     - cron: "41 4 * * 1"
@@ -25,6 +26,8 @@ jobs:
     permissions:
       contents: read
       issues: write
+    outputs:
+      findings: ${{ steps.update.outputs.findings }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,10 +44,26 @@ jobs:
 
       # Only a run on main updates the tracking issue: a run dispatched on another branch, to try a change of this
       # workflow or of the .speckit, leaves its findings in its log and summary only.
+      # The new entries go to the notification job, which fails on them, this one on a technical problem only.
       - name: Update the tracking issue
+        id: update
         if: github.ref == 'refs/heads/main'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: ./.github/scripts/Update-DocumentationAudit.ps1 -Findings findings.txt
+        run: |
+          ./.github/scripts/Update-DocumentationAudit.ps1 -Findings findings.txt -New new.txt
+          Get-Content new.txt
+          $delimiter = "findings-$(New-Guid)"
+          @("findings<<$delimiter"; Get-Content new.txt; $delimiter) | Add-Content $env:GITHUB_OUTPUT
+
+  notify:
+    name: Findings to treat
+    needs: audit
+    if: ${{ !cancelled() && needs.audit.outputs.findings != '' }}
+    uses: ./.github/workflows/harness-notification.yml
+    with:
+      title: New documentation entries
+      findings: ${{ needs.audit.outputs.findings }}
+      label: documentation-audit
