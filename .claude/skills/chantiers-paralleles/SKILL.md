@@ -53,7 +53,11 @@ user gave in this conversation; only the tickets within it are candidates.
   by choice: **3 at once at most**, the harness sessions included (below),
   fewer only when the resources (step 2.3)
   or a dependency between chantiers require it. Never ask the user how many
-  at once.
+  at once. Keeping that maximum is **your** responsibility, however a
+  session starts (launched by you, or by the user from one of your
+  proposals): never propose more sessions than there are free places, and
+  as soon as you find the limit exceeded, bring the batch back within it
+  yourself.
 - The user gives the **number of chantiers** of the batch. It is not fixed:
   take the latest the user gave in this conversation; never assume it. If
   never given, ask for it **only after** step 2.2: once every candidate is
