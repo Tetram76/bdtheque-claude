@@ -10,9 +10,9 @@
 @* The replay of a saved search in the consultation (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md): its name, its
    description, never its criteria; the values of its variable conditions, asked before any launch by the interactive component
    of the criteria, which alone builds their fields; then its results, as those of the advanced search. A search without variable
-   conditions is launched at the opening of the screen. « Utiliser comme modèle » leads to the screen of the advanced search, its
-   criteria loaded, with the values given (fonctionnel/recherche-avancee/recherches-enregistrees.md). Rendered statically from its
-   address (Search/SavedSearchReplayAddress.cs). *@
+   conditions is launched at the opening of the screen. « Utiliser comme modèle » leads, through the address of the template, to the
+   screen of the advanced search, its criteria loaded, with the values entered (fonctionnel/recherche-avancee/recherches-enregistrees.md).
+   Rendered statically from its address (Search/SavedSearchReplayAddress.cs). *@
 <PageTitle>@(_search?.Name ?? L["Title"])</PageTitle>
 @if (!_address.Template)
 {
@@ -27,20 +27,17 @@
     else if (_search is not null)
     {
         <Breadcrumb Items="@([new BreadcrumbItem(L["Title"], AppPaths.AdvancedSearch), new BreadcrumbItem(_search.Name)])" />
-        <div class="saved-search-replay-heading">
-            <div class="saved-search-replay-title">
-                <h1>@_search.Name</h1>
-                @if (_search.Description is { } description)
-                {
-                    <p class="saved-search-replay-description">@description</p>
-                }
-            </div>
-            <Button Href="@((_address with { Template = true, Page = 1 }).Href())" Label="@L["Template"]" />
-        </div>
-
         @if (_search.Variables.Count > 0)
         {
-            <AdvancedSearchCriteria @rendermode="InteractiveServer" Replay="Id" ReplayValues="_address.Values" />
+            @* The heading with the values asked, whose criteria alone know the values entered, which « Utiliser comme modèle »
+               takes; its name and description given, so that the heading is there before the circuit has read the search. *@
+            <AdvancedSearchCriteria @rendermode="InteractiveServer" Replay="Id" ReplayValues="_address.Values"
+                                    ReplayName="@_search.Name" ReplayDescription="@_search.Description" />
+        }
+        else
+        {
+            <SavedSearchReplayHeading Name="@_search.Name" Description="@_search.Description"
+                                      TemplateHref="@(new SavedSearchReplayAddress(Id, Template: true).Href())" />
         }
 
         @if (Launched)

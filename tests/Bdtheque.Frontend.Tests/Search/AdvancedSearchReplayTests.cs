@@ -51,7 +51,8 @@ public sealed class AdvancedSearchReplayTests : BunitContext, IDisposable
 
         Assert.Equal("Tome est compris entre", Text(Assert.Single(criteria.FindAll(".criteria-replay-line .criteria-replay-sentence"))));
         Assert.Empty(criteria.FindAll(".criteria-field, .criteria-comparison, #criteria-entity, .criteria-match-case, input[type=checkbox]"));
-        Assert.DoesNotContain("Gaule", criteria.Markup, StringComparison.Ordinal);
+        // The constant criterion « Titre contient Gaule », which only the name of the search heading the screen recalls.
+        Assert.DoesNotContain("Gaule", criteria.Find("form.criteria").OuterHtml, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -84,8 +85,40 @@ public sealed class AdvancedSearchReplayTests : BunitContext, IDisposable
         Assert.Equal((1, false), (address.Page, address.Template));
     }
 
-    private IRenderedComponent<AdvancedSearchCriteria> Open() =>
-        Render<AdvancedSearchCriteria>(parameters => parameters.Add(c => c.Replay, Saved));
+    // « Utiliser comme modèle » takes the values entered, the search launched or not, a value missing included: the model of a new
+    // search (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md).
+    [Fact]
+    public async Task UtiliserCommeModele_LeadsToTheTemplate_WithTheValuesEntered()
+    {
+        var criteria = Open(new Dictionary<string, IReadOnlyList<string>> { ["/conditions/1"] = ["2", "5"] });
+
+        await criteria.InputAsync(() => criteria.FindAll(".criteria-replay-line input[type=number]")[0], "4", "the first tome");
+        await criteria.InputAsync(() => criteria.FindAll(".criteria-replay-line input[type=number]")[1], "", "the last tome");
+        await criteria.ClickAsync(() => criteria.Find(".saved-search-replay-heading button"));
+
+        var address = SavedSearchReplayAddress.Parse(Saved, new Uri(Services.GetRequiredService<NavigationManager>().Uri).Query);
+        Assert.True(address.Template);
+        Assert.Equal(["4", ""], address.Values!["/conditions/1"]);
+    }
+
+    // Until the circuit has read the search, a link to the template with the values of the address, as the page renders it.
+    [Fact]
+    public void BeforeTheCircuit_UtiliserCommeModele_IsALinkToTheTemplateWithTheValuesOfTheAddress()
+    {
+        Renderer.SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+        var values = new Dictionary<string, IReadOnlyList<string>> { ["/conditions/1"] = ["2", "5"] };
+
+        var criteria = Open(values);
+
+        Assert.Equal("Albums de Gaule par tome", Text(criteria.Find(".saved-search-replay-heading h1")));
+        Assert.Equal(new SavedSearchReplayAddress(Saved, values, Template: true).Href(), criteria.Find(".saved-search-replay-heading a").GetAttribute("href"));
+    }
+
+    private IRenderedComponent<AdvancedSearchCriteria> Open(IReadOnlyDictionary<string, IReadOnlyList<string>>? values = null) =>
+        Render<AdvancedSearchCriteria>(parameters => parameters
+            .Add(c => c.Replay, Saved)
+            .Add(c => c.ReplayValues, values)
+            .Add(c => c.ReplayName, "Albums de Gaule par tome"));
 
     private static string Text(IElement element) => string.Join(' ', element.TextContent.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 }

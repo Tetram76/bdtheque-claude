@@ -24,6 +24,13 @@
    Interactive: each choice changes what follows it (the comparisons of a data, the values of a comparison, the block of a
    link). The search leads to the address of its criteria (Search/AdvancedSearchAddress.cs), whose page renders the results
    statically: the criteria built here are only ever those of the address the user sees. *@
+@if (Replay is { } replayed && ReplayName is not null)
+{
+    @* The heading of the replay, whose « Utiliser comme modèle » takes the values entered, which only these criteria know: a link
+       to the template with the values of the address until the circuit has read the search, then a button. *@
+    <SavedSearchReplayHeading Name="@ReplayName" Description="@ReplayDescription" OnTemplate="UseAsTemplate"
+                              TemplateHref="@(RendererInfo.IsInteractive && _replayRead ? null : new SavedSearchReplayAddress(replayed, ReplayValues, Template: true).Href())" />
+}
 @if (_problem is not null)
 {
     <Block Title="@L["Title"]" class="advanced-search-criteria">
@@ -154,12 +161,23 @@ else
     [Parameter]
     public IReadOnlyDictionary<string, IReadOnlyList<string>>? ReplayValues { get; set; }
 
+    /// <summary>The name of <see cref="Replay"/>, which heads the screen of the replay; read by its page.</summary>
+    [Parameter]
+    public string? ReplayName { get; set; }
+
+    /// <summary>The description of <see cref="Replay"/>, under its name; none without one.</summary>
+    [Parameter]
+    public string? ReplayDescription { get; set; }
+
     [CascadingParameter]
     private Task<AuthenticationState>? Authentication { get; set; }
 
     // The variable conditions of the saved search replayed, by their pointers, and whether a value was missing at the search.
     private IReadOnlyList<string> _replayVariables = [];
     private bool _replayMissing;
+
+    // Whether the saved search replayed is read, the values entered then those of its criteria.
+    private bool _replayRead;
 
     // The only authenticated user is the administrator (contraintes-techniques/architecture-deploiement/authentification.md), who
     // alone marks conditions variable and saves a search.
@@ -268,6 +286,7 @@ else
         _replayVariables = search.Variables;
         _root = CriteriaGroup.From(CriteriaVariables.Fill(search.Criteria, ReplayValues), Schema, _entity);
         CriteriaVariables.Mark(_root, search.Variables);
+        _replayRead = true;
         await LabelAsync();
     }
 
@@ -280,6 +299,11 @@ else
         if (!_replayMissing)
             Navigation.NavigateTo(new SavedSearchReplayAddress(Replay!.Value, values).Href());
     }
+
+    // « Utiliser comme modèle »: the address of the template with the values entered, launched or not, a value missing included, the
+    // model of a new search (fonctionnel/recherche-avancee/recherches-enregistrees.md), whose page leads on to the advanced search.
+    private void UseAsTemplate() =>
+        Navigation.NavigateTo(new SavedSearchReplayAddress(Replay!.Value, CriteriaVariables.ValuesAt(_root.ToCondition(), _replayVariables), Template: true).Href());
 
     /// <summary>A variable condition of a replay: a criterion, the records a link designates, or a number of linked records.</summary>
     /// <param name="Links">The names of the links that lead to it from the entity searched, which its sentence begins with.</param>

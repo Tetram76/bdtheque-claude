@@ -68,10 +68,10 @@ public sealed partial class SavedSearchReplayTests(ApplicationHost application) 
         await Assertions.Expect(page.Locator(".advanced-search-count")).ToHaveTextAsync("1 genre");
     }
 
-    // « Utiliser comme modèle »: the screen of the advanced search, its criteria those of the saved search with the values given,
-    // not searched.
+    // « Utiliser comme modèle »: the screen of the advanced search, its criteria those of the saved search with the values entered,
+    // even changed since the search was launched, not searched.
     [Theory, InEachTheme]
-    public async Task UtiliserCommeModele_LeadsToTheAdvancedSearch_ItsCriteriaLoadedWithTheValues(string theme)
+    public async Task UtiliserCommeModele_LeadsToTheAdvancedSearch_ItsCriteriaLoadedWithTheValuesEntered(string theme)
     {
         var saved = await PostSavedSearchAsync($"Genres {_marker}", [new SearchCriterion("label", SearchComparison.Contains, [])], ["/conditions/0"]);
         var page = await NewPageAsync(theme);
@@ -80,15 +80,18 @@ public sealed partial class SavedSearchReplayTests(ApplicationHost application) 
         await Values(page).GetByLabel("Valeur de « Libellé »", new() { Exact = true }).FillAsync(_marker);
         await Values(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(ReplayWithValues());
-        // The page of the replay launched, whose link carries the values: the address changes before the enhanced navigation
-        // replaces the page.
+        // The page of the replay launched: the address changes before the enhanced navigation replaces the page.
         await Assertions.Expect(page.Locator(".advanced-search-results")).ToBeVisibleAsync();
+        await WaitUntilInteractiveAsync(page);
+        var value = Values(page).GetByLabel("Valeur de « Libellé »", new() { Exact = true });
+        await Assertions.Expect(value).ToHaveValueAsync(_marker);
+        await value.FillAsync($"{_marker} changé");
 
-        await page.GetByRole(AriaRole.Link, new() { Name = "Utiliser comme modèle", Exact = true }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Utiliser comme modèle", Exact = true }).ClickAsync();
 
         await Assertions.Expect(page).ToHaveURLAsync(new Regex($"{Regex.Escape(AppPaths.AdvancedSearch)}\\?entity=genres&criteria="));
         await WaitUntilInteractiveAsync(page);
-        await Assertions.Expect(page.Locator("form.criteria").GetByLabel("Valeur de « Libellé »", new() { Exact = true })).ToHaveValueAsync(_marker);
+        await Assertions.Expect(page.Locator("form.criteria").GetByLabel("Valeur de « Libellé »", new() { Exact = true })).ToHaveValueAsync($"{_marker} changé");
         await Assertions.Expect(page.Locator(".advanced-search-results")).ToHaveCountAsync(0);
     }
 

@@ -700,8 +700,8 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
     // The parameters of an interactive component travel in the message that starts its circuit, whose size the hub bounds: the
     // schema, read by the component itself, is none of them; the address gives the variable conditions, the saved search, its version and
     // whether the criteria are those searched, the screen whether it is that of the administration and, there, the address of the
-    // list « Annuler » leads back to; that of a replay, the saved search replayed, read by the component itself, and the values of its
-    // variable conditions.
+    // list « Annuler » leads back to; that of a replay, the saved search replayed, read by the component itself, the values of its
+    // variable conditions, and its name and description, which head the screen of the replay before the circuit has read it.
     [Fact]
     public void ItsParameters_AreThoseOfTheAddressOnly()
     {
@@ -713,7 +713,8 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal(
             [
                 nameof(AdvancedSearchCriteria.Administration), nameof(AdvancedSearchCriteria.Criteria), nameof(AdvancedSearchCriteria.Entity),
-                nameof(AdvancedSearchCriteria.ListHref), nameof(AdvancedSearchCriteria.Replay), nameof(AdvancedSearchCriteria.ReplayValues), nameof(AdvancedSearchCriteria.Saved), nameof(AdvancedSearchCriteria.Searched),
+                nameof(AdvancedSearchCriteria.ListHref), nameof(AdvancedSearchCriteria.Replay), nameof(AdvancedSearchCriteria.ReplayDescription),
+                nameof(AdvancedSearchCriteria.ReplayName), nameof(AdvancedSearchCriteria.ReplayValues), nameof(AdvancedSearchCriteria.Saved), nameof(AdvancedSearchCriteria.Searched),
                 nameof(AdvancedSearchCriteria.Variables), nameof(AdvancedSearchCriteria.Version),
             ],
             parameters);
