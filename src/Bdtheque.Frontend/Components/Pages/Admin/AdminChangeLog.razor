@@ -248,7 +248,7 @@
                 <input type="hidden" name="@ChangeLogQuery.RecordName" value="@record" />
             }
             <Field Id="filter-record-type" Label="@L["Filter.RecordType"]" Context="control">
-                <FilterSelect Id="@control.Id" Name="@ChangeLogQuery.RecordTypeName" Selected="@(_query.RecordType?.ToString() ?? "")" Options="@RecordTypeOptions" />
+                <FilterSelect Id="@control.Id" Name="@ChangeLogQuery.RecordTypeName" Selected="@(_query.RecordType?.ToString() ?? "")" Options="@RecordTypeOptions()" />
             </Field>
             <Field Id="filter-operation" Label="@L["Filter.Operation"]" Context="control">
                 <FilterSelect Id="@control.Id" Name="@ChangeLogQuery.OperationName" Selected="@(_query.Operation?.ToString() ?? "")" Options="@OperationOptions" />
@@ -261,7 +261,7 @@
             </Field>
         </ListFilters>;
 
-    private IReadOnlyList<FilterSelect.FilterOption> RecordTypeOptions =>
+    private IReadOnlyList<FilterSelect.FilterOption> RecordTypeOptions() =>
         [new("", L["Filter.Any.RecordType"]), .. Enum.GetValues<RecordType>().Select(t => new FilterSelect.FilterOption(t.ToString(), Texts.Of(t)))];
 
     private IReadOnlyList<FilterSelect.FilterOption> OperationOptions =>
