@@ -10,7 +10,8 @@ description: >-
   resources of the machine before each
   launch, starts a session per chantier and starts the next one each time a
   pull request of the batch is merged. Use when the user asks to run the next
-  chantiers « en parallèle » / « en // », to launch a batch of chantiers, or
+  chantiers « en parallèle » / « en // », to launch a batch of chantiers, asks
+  for the next chantier (« chantier suivant », a batch of one chantier), or
   when a session of a running batch reports a merge.
 ---
 
@@ -24,7 +25,13 @@ chooses, measures, launches and reports. That is essentially its role: in
 principle it does not do what belongs to a chantier's session (code, heavy
 runs, actions on the chantier's pull request: review, merge, closing), and it
 forwards to that session a question of the user about the chantier
-(`SendMessage`).
+(`SendMessage`). It **never** runs the treatment of a harness itself,
+whichever harnesses are due (below).
+
+A request for **the next chantier**, singular (« chantier suivant »), is a
+**batch of one chantier**: this session is its orchestrator, the number of
+chantiers of the batch is one (never ask it), and every other rule of a
+batch applies, harnesses included.
 
 The orchestrator **never commits**, so it has **no branch and no worktree**:
 it works from the main checkout, read-only (`gh`, `git fetch`,
@@ -46,7 +53,11 @@ user gave in this conversation; only the tickets within it are candidates.
   by choice: **3 at once at most**, the harness sessions included (below),
   fewer only when the resources (step 2.3)
   or a dependency between chantiers require it. Never ask the user how many
-  at once.
+  at once. Keeping that maximum is **your** responsibility, however a
+  session starts (launched by you, or by the user from one of your
+  proposals): never propose more sessions than there are free places, and
+  as soon as you find the limit exceeded, bring the batch back within it
+  yourself.
 - The user gives the **number of chantiers** of the batch. It is not fixed:
   take the latest the user gave in this conversation; never assume it. If
   never given, ask for it **only after** step 2.2: once every candidate is
@@ -81,7 +92,9 @@ chantier's.
   read each tracking ticket (labels `security-audit`, `quality-audit`,
   `ergonomy-audit`, `documentation-audit`, `consumption-audit`, each with
   `harness`) and decide from `harnais-a-la-reprise-du-travail.md` which are
-  due. **Never group them all in one session**:
+  due. **Never run a harness treatment yourself**, even for a batch of one
+  chantier, and all the less when harnesses of different natures are due.
+  **Never group them all in one session**:
   - **one session per harness that may have to modify the repository**,
     through the pull request it opens itself (below: version survey,
     quality, documentation and consumption treatments), even if its
