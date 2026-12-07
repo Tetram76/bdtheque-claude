@@ -8,7 +8,7 @@
    it, which only the list knows. Outside the list of the albums, each option names the albums it holds to, « dont des albums
    sont » in the state chosen: the possession is never that of the element listed. *@
 <Field Id="filter-state" Label="@L["Label"]" Context="control">
-    <FilterSelect Id="@control.Id" Name="@Name" Selected="@(State?.ToString() ?? "")" Options="@Options" />
+    <FilterSelect Id="@control.Id" Name="@Name" Selected="@(State?.ToString() ?? "")" Options="@Options()" />
 </Field>
 
 @code {
@@ -34,7 +34,7 @@
     private string StateLabel(AlbumCollectionState state) =>
         OfAlbums ? L[$"OfAlbums.{state}"] : States[state.ToString()];
 
-    private IReadOnlyList<FilterSelect.FilterOption> Options =>
+    private IReadOnlyList<FilterSelect.FilterOption> Options() =>
     [
         new("", AllLabel),
         .. Enum.GetValues<AlbumCollectionState>().Select(state => new FilterSelect.FilterOption(state.ToString(), StateLabel(state))),

@@ -22,7 +22,7 @@
 }
 else if (_universe is { } universe)
 {
-    <RecordBreadcrumb Items="BreadcrumbItems" EditHref="@AppPaths.UniverseRecordWithEntry(Id)" EditLabel="@L["Edit"]" />
+    <RecordBreadcrumb Items="BreadcrumbItems()" EditHref="@AppPaths.UniverseRecordWithEntry(Id)" EditLabel="@L["Edit"]" />
 
     <div class="universe-record">
         <div class="universe-head">
@@ -193,7 +193,7 @@ else if (_universe is { } universe)
 
     // The parents of the universe, from the top down, each leading to its record, then the universe itself: a universe has no
     // list to lead back to.
-    private IReadOnlyList<BreadcrumbItem> BreadcrumbItems =>
+    private IReadOnlyList<BreadcrumbItem> BreadcrumbItems() =>
     [
         // « Univers » leads nowhere, the universes having no list in the consultation, but says from the first level what the
         // record presents, as « Albums » opens the breadcrumb of an album (visuel/fiche-univers/contenu.md).

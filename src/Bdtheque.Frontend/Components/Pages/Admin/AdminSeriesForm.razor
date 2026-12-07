@@ -100,7 +100,7 @@ else
                            Context="control">
                         <RecordPicker Id="@control.Id" Kind="RecordKind.Publisher" Value="Entry.Publisher" ValueChanged="ChoosePublisherAsync"
                                       Placeholder="@L["Publisher.Placeholder"]" OnCreate="text => _publisherCreation = text"
-                                      CreateLabel="@(text => L["Publisher.Create", Citation.Of(text)].Value)" Pending="PendingPublishers"
+                                      CreateLabel="@(text => L["Publisher.Create", Citation.Of(text)].Value)" Pending="PendingPublishers()"
                                       aria-describedby="@(control.DescribedBy is { } described ? $"{described} series-publisher-help" : "series-publisher-help")"
                                       aria-invalid="@control.Invalid" />
                     </Field>
@@ -329,7 +329,7 @@ else
     }
 
     // Suggested again once replaced, rather than created twice, as the search does not know them.
-    private IReadOnlyList<RecordOption> PendingPublishers => [.. Entry!.NewPublishers.Select(p => new RecordOption(p.Key, p.Name, null))];
+    private IReadOnlyList<RecordOption> PendingPublishers() => [.. Entry!.NewPublishers.Select(p => new RecordOption(p.Key, p.Name, null))];
 
     // The collections of a publisher, by name; none, with the error met, if they cannot be read.
     private async Task<(List<RecordOption> Collections, ApiProblem? Problem)> CollectionsOfAsync(Guid publisherId)

@@ -28,7 +28,8 @@ internal abstract class SearchField(string key, LambdaExpression selector, bool 
     /// <summary>The comparisons of the type, without "is set" and "is not set".</summary>
     protected abstract IReadOnlyList<SearchComparison> TypeComparisons { get; }
 
-    public IReadOnlyList<SearchComparison> Comparisons => isOptional ? [.. TypeComparisons, IsSet, IsNotSet] : TypeComparisons;
+    // Built once: read at each criterion checked and in the loops of the optimizer, they never change for a data.
+    public IReadOnlyList<SearchComparison> Comparisons => field ??= isOptional ? [.. TypeComparisons, IsSet, IsNotSet] : TypeComparisons;
 
     /// <summary>The comparisons of the type to another data, those taking a single value (fonctionnel/recherche-avancee/comparaisons.md).</summary>
     public virtual IReadOnlyList<SearchComparison> DataComparisons => [];
