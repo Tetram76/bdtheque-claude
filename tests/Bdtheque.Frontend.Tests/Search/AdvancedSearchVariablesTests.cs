@@ -91,6 +91,31 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
         }
     }
 
+    // A root « au moins une » of two blocks of a same link, each with a number and no condition, is written as the OR of two links
+    // « un nombre », which the screen reads back as that root, not as one block of two numbers: the pointers of the numbers hold.
+    [Fact]
+    public void ARootOfTwoBlocksOfASameLink_IsReadBackAsWritten_ItsPointersHolding()
+    {
+        var root = new CriteriaGroup { Mode = GroupMode.Any };
+        var editions = SearchSchemas.Schema.Entities.Single(e => e.Entity == EntityKind.Album).Links.Single(l => l.Key == "editions");
+        foreach (var _ in new[] { 1, 2 })
+        {
+            var link = CriteriaLink.On(editions, SearchSchemas.Schema);
+            link.AddCount();
+            link.Counts[0].IsVariable = true;
+            root.Children.Add(link);
+        }
+        var written = root.ToCondition();
+        var pointers = CriteriaVariables.Pointers(root);
+
+        var read = CriteriaGroup.From(written, SearchSchemas.Schema, EntityKind.Album);
+        CriteriaVariables.Mark(read, pointers);
+
+        Assert.Equal(["/conditions/0/quantifier", "/conditions/1/quantifier"], pointers);
+        Assert.Equal(JsonSerializer.Serialize(written, Json), JsonSerializer.Serialize(read.ToCondition(), Json));
+        Assert.Equal(pointers, CriteriaVariables.Pointers(read));
+    }
+
     // A designation of a single record reads « est » or « n'est pas »; variable, the records it was built with are not saved, and its
     // replay may designate several: it stays « est l'un de » or « n'est aucun de », which takes any number of them.
     [Fact]

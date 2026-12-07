@@ -60,10 +60,16 @@ public sealed class CriteriaGroup : CriteriaNode
     public static CriteriaGroup From(SearchCondition? condition, SearchSchema schema, EntityKind entity) =>
         From(condition, new Context(schema, Describe(schema, entity), Designates: true));
 
+    // A group at the root is the group the screen wrote there, never the numbers of a link it joins by OR: the screen writes its
+    // root « au moins une » of two blocks of a same link that way, each block its own condition, whose pointers the variable
+    // conditions of a saved search keep (CriteriaVariables).
     private static CriteriaGroup From(SearchCondition? condition, Context context) =>
-        condition is null
-            ? new CriteriaGroup()
-            : NodeOf(condition, context) as CriteriaGroup ?? With(GroupMode.All, NodeOf(condition, context));
+        condition switch
+        {
+            null => new CriteriaGroup(),
+            SearchGroup group => GroupOf(group, context),
+            _ => NodeOf(condition, context) as CriteriaGroup ?? With(GroupMode.All, NodeOf(condition, context)),
+        };
 
     // The conditions on the data of a linked record: the record itself designated there for a link to several records, never for a
     // link to a single one, which designates it already.
@@ -75,7 +81,7 @@ public sealed class CriteriaGroup : CriteriaNode
         {
             // The numbers of a link to several records, joined by OR: a single condition on that link.
             SearchGroup group when CriteriaLink.Counted(group, context.Schema, context.Entity) is { } counted => counted,
-            SearchGroup group => With(group.Operator == SearchOperator.And ? GroupMode.All : GroupMode.Any, [.. group.Conditions.Select(c => NodeOf(c, context))]),
+            SearchGroup group => GroupOf(group, context),
             // The NOT of an OR is « none »; that of a link, « n'est pas renseigné »; of anything else, « none » of that single condition.
             SearchNot { Condition: SearchGroup { Operator: SearchOperator.Or } group } => With(GroupMode.None, [.. group.Conditions.Select(c => NodeOf(c, context))]),
             SearchNot { Condition: SearchLink link } => (CriteriaNode?)CriteriaLink.NotSet(link, context.Schema, context.Entity) ?? With(GroupMode.None, NodeOf(link, context)),
@@ -85,6 +91,9 @@ public sealed class CriteriaGroup : CriteriaNode
             SearchLink link => CriteriaLink.From(link, context.Schema, context.Entity),
             _ => null,
         };
+
+    private static CriteriaGroup GroupOf(SearchGroup group, Context context) =>
+        With(group.Operator == SearchOperator.And ? GroupMode.All : GroupMode.Any, [.. group.Conditions.Select(c => NodeOf(c, context))]);
 
     internal static SearchEntityDescription Describe(SearchSchema schema, EntityKind entity) => schema.Entities.Single(e => e.Entity == entity);
 

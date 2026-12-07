@@ -257,8 +257,9 @@ public sealed class CriteriaDraftTests
     public void TheNumbersOfALink_AreASingleCondition_OnlyForTheSameLinkAndTheSameConditions()
     {
         var other = new SearchGroup(SearchOperator.And, [new SearchCriterion("publicationYear", LessThan, ["1990"])]);
-        var link = Assert.IsType<CriteriaLink>(Assert.Single(From(new SearchGroup(
-            SearchOperator.Or, [new SearchLink("editions", Recent, Count(EqualTo, "2")), new SearchLink("editions", Recent, Count(Between, "4", "6"))])).Children));
+        // A block of the screen, in the group of the root: the root itself is always read as the group written there.
+        var link = Assert.IsType<CriteriaLink>(Assert.Single(From(new SearchGroup(SearchOperator.And, [new SearchGroup(
+            SearchOperator.Or, [new SearchLink("editions", Recent, Count(EqualTo, "2")), new SearchLink("editions", Recent, Count(Between, "4", "6"))])])).Children));
 
         Assert.Equal([(EqualTo, "2"), (Between, "4")], link.Counts.Select(c => (c.Comparison, c.Values[0])));
         var apart = From(new SearchGroup(
