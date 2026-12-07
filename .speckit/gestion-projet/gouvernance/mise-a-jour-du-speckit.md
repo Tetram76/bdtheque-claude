@@ -1,14 +1,14 @@
 ---
 type: Gouvernance
 title: 'Mise à jour du .speckit'
-description: 'Information de l''utilisateur consignée sans attendre dans le concept concerné ; le sens, pas la formulation : mots au sens exact, subtilités conservées, reformulation soumise à l''utilisateur.'
+description: 'Information de l''utilisateur consignée sans attendre dans le concept concerné, jamais dans la seule mémoire de l''agent ; le sens, pas la formulation : mots au sens exact, subtilités conservées, reformulation soumise à l''utilisateur.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T18:00:49Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T19:45:00Z }
 ---
 
 # Mise à jour du .speckit
 
-Mettre à jour le concept concerné **immédiatement et sans attendre** dès que l'utilisateur fournit une exigence, une contrainte, une règle ou toute information relevant du périmètre d'un des concepts. Ne jamais laisser une information pertinente uniquement dans le fil de conversation.
+Mettre à jour le concept concerné **immédiatement et sans attendre** dès que l'utilisateur fournit une exigence, une contrainte, une règle ou toute information relevant du périmètre d'un des concepts. Ne jamais laisser une information pertinente uniquement dans le fil de conversation, ni dans la mémoire de l'agent, qui ne fait jamais office de source de vérité ([Gouvernance documentaire](gouvernance-documentaire.md)).
 
 **Le sens, pas la formulation** (exigence de l'utilisateur) : l'utilisateur emploie des mots, des termes et des expressions précis, au sens précis, que l'agent retient exactement, sans l'élargir à un sens voisin (un mot qui désigne une couleur ne désigne pas aussi la couleur d'à côté). Ses phrases s'adressent toutefois à l'agent, dans la conversation, et non au document qui en garde la trace. Ce que l'agent consigne, dans le `.speckit/` comme dans une *rule*, un *skill* ou une mémoire, est donc le sens de ce que l'utilisateur a exprimé, les idées, les concepts et les règles qu'il porte, **sans perdre aucune des subtilités des mots et des expressions employés** :
 

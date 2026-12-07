@@ -1,7 +1,7 @@
 # Gouvernance
 
-* [Gouvernance documentaire](gouvernance-documentaire.md) - Développement piloté par la spécification, primauté du .speckit (sur l'environnement de l'agent comme sur un ticket), rôle de l'agent, qui décide du contenu, renvoi à la mise à jour du .speckit.
-* [Mise à jour du .speckit](mise-a-jour-du-speckit.md) - Information de l'utilisateur consignée sans attendre dans le concept concerné ; le sens, pas la formulation : mots au sens exact, subtilités conservées, reformulation soumise à l'utilisateur.
+* [Gouvernance documentaire](gouvernance-documentaire.md) - Développement piloté par la spécification, primauté du .speckit (sur l'environnement de l'agent, sa mémoire comme un ticket), rôle de l'agent, qui décide du contenu, renvoi à la mise à jour du .speckit.
+* [Mise à jour du .speckit](mise-a-jour-du-speckit.md) - Information de l'utilisateur consignée sans attendre dans le concept concerné, jamais dans la seule mémoire de l'agent ; le sens, pas la formulation : mots au sens exact, subtilités conservées, reformulation soumise à l'utilisateur.
 * [Objectifs du projet](objectifs-du-projet.md) - Les deux objectifs du projet : réécriture de l'application, évaluation de l'agent en autonomie gouvernée.
 * [Périmètre de l'agent](perimetre-de-l-agent.md) - Livrables que produit l'agent, aide contextuelle comprise.
 * [Maintenance du .speckit](maintenance-du-speckit.md) - Format OKF des concepts (en-tête, socle, applies_to), carte, log.md, contrôles du bundle, forme des renvois, y compris dans les tickets ouverts, nature des documents (référence ou journal) ; à suivre pour toute modification du .speckit.
