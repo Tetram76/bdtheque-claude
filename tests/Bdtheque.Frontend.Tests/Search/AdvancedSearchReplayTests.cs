@@ -4,7 +4,6 @@ using Bdtheque.Contracts.Enums;
 using Bdtheque.Contracts.Search;
 using Bdtheque.Frontend.Components.Search;
 using Bdtheque.Frontend.Search;
-using Bdtheque.Frontend.Tests.Controls;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using static Bdtheque.Contracts.Search.SearchComparison;

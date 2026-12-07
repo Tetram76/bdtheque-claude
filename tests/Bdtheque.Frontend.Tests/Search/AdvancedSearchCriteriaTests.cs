@@ -5,7 +5,6 @@ using Bdtheque.Contracts.Admin;
 using Bdtheque.Contracts.Enums;
 using Bdtheque.Contracts.Search;
 using Bdtheque.Frontend.Components.Search;
-using Bdtheque.Frontend.Formatting;
 using Bdtheque.Frontend.Search;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
