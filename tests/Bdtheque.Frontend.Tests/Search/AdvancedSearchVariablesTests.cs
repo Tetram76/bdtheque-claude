@@ -91,6 +91,75 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
         }
     }
 
+    // A root « au moins une » of two blocks of a same link, each with a number and no condition, is written as the OR of two links
+    // « un nombre », which the screen reads back as that root, not as one block of two numbers: the pointers of the numbers hold.
+    [Fact]
+    public void ARootOfTwoBlocksOfASameLink_IsReadBackAsWritten_ItsPointersHolding()
+    {
+        var root = new CriteriaGroup { Mode = GroupMode.Any };
+        var editions = SearchSchemas.Schema.Entities.Single(e => e.Entity == EntityKind.Album).Links.Single(l => l.Key == "editions");
+        foreach (var _ in new[] { 1, 2 })
+        {
+            var link = CriteriaLink.On(editions, SearchSchemas.Schema);
+            link.AddCount();
+            link.Counts[0].IsVariable = true;
+            root.Children.Add(link);
+        }
+        var written = root.ToCondition();
+        var pointers = CriteriaVariables.Pointers(root);
+
+        var read = CriteriaGroup.From(written, SearchSchemas.Schema, EntityKind.Album);
+        CriteriaVariables.Mark(read, pointers);
+
+        Assert.Equal(["/conditions/0/quantifier", "/conditions/1/quantifier"], pointers);
+        Assert.Equal(JsonSerializer.Serialize(written, Json), JsonSerializer.Serialize(read.ToCondition(), Json));
+        Assert.Equal(pointers, CriteriaVariables.Pointers(read));
+    }
+
+    // Two blocks of a same link, each with its number and a variable condition on the year, saved without their values: a variable
+    // condition is the same as no other, its value unknown (decision of the user), so the blocks stay two, each asking its own year,
+    // never one block of two numbers whose single year both would take.
+    [Fact]
+    public void TwoBlocksOfASameLinkWithVariableConditions_StayTwoBlocks_EachItsOwnValues()
+    {
+        SearchLink Block(string count) =>
+            new("editions", new SearchGroup(SearchOperator.And, [new SearchCriterion("publicationYear", EqualTo)]), new SearchQuantifier(SearchQuantifierKind.Count, EqualTo, [count]));
+        var saved = new SearchGroup(SearchOperator.And, [new SearchGroup(SearchOperator.Or, [Block("2"), Block("3")])]);
+        string[] variables = ["/conditions/0/conditions/0/condition/conditions/0", "/conditions/0/conditions/1/condition/conditions/0"];
+
+        var read = CriteriaGroup.From(saved, SearchSchemas.Schema, EntityKind.Album, variables);
+        CriteriaVariables.Mark(read, variables);
+
+        var either = Assert.IsType<CriteriaGroup>(Assert.Single(read.Children));
+        Assert.Equal(GroupMode.Any, either.Mode);
+        Assert.All(either.Children, block => Assert.Single(Assert.IsType<CriteriaLink>(block).Counts));
+        Assert.Equal(variables, CriteriaVariables.Pointers(read));
+        // Without variable conditions, the same links are one block of two numbers, as the screen builds it.
+        Assert.Equal(2, Assert.IsType<CriteriaLink>(Assert.Single(CriteriaGroup.From(saved, SearchSchemas.Schema, EntityKind.Album).Children)).Counts.Count);
+    }
+
+    // A designation of a single record reads « est » or « n'est pas »; variable, the records it was built with are not saved, and its
+    // replay may designate several: it stays « est l'un de » or « n'est aucun de », which takes any number of them.
+    [Fact]
+    public void AVariableDesignation_IsWrittenOpenToAnyNumberOfRecords()
+    {
+        var designations = new SearchGroup(SearchOperator.And,
+        [
+            new SearchLink("series", new SearchCriterion("record", Is, [SeriesOne.ToString()])),
+            new SearchCriterion("record", IsNot, [SeriesOne.ToString()]),
+            new SearchLink("series", new SearchCriterion("record", IsNot, [SeriesOne.ToString()])),
+        ]);
+        var root = CriteriaGroup.From(designations, SearchSchemas.Schema, EntityKind.Album);
+
+        CriteriaVariables.Mark(root, ["/conditions/0/condition", "/conditions/1"]);
+
+        var written = (SearchGroup)root.ToCondition();
+        Assert.Equal(IsOneOf, ((SearchCriterion)((SearchLink)written.Conditions[0]).Condition!).Comparison);
+        Assert.Equal(IsNoneOf, ((SearchCriterion)written.Conditions[1]).Comparison);
+        // A constant designation of a single record still reads « n'est pas ».
+        Assert.Equal(IsNot, ((SearchCriterion)((SearchLink)written.Conditions[2]).Condition!).Comparison);
+    }
+
     // A condition on the records of a link counted several times is one on the screen: marked, it is variable at each pointer.
     [Fact]
     public void AConditionOnTheRecordsOfALinkCountedSeveralTimes_IsMarkedByAnyOfItsPointers()

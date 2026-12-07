@@ -1,0 +1,69 @@
+@using Bdtheque.Contracts.Catalog
+@using Bdtheque.Contracts.Search
+@using System.Globalization
+@inject IStringLocalizer<LayoutText> L
+@inject ValueLabels Values
+@inject ApiClient Api
+@inject ILogger<SavedSearchesMenu> Logger
+
+@* The arrow beside the entry « Recherche avancée » of the menu of the consultation, which alone opens the menu of the saved searches,
+   the entry staying a link to the screen of the criteria (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md): under the
+   heading « Recherches enregistrées », an entry per search, its name, the entity searched at its right, each leading to its
+   replay. Present only when there is a saved search. The menu is a popover of the browser, anchored to the entry, in the top layer
+   so that the menu, which scrolls sideways, never clips it: a click outside it, Escape or the arrow close it, without any
+   interactivity nor script (choix-implementation/socle/frontend/controles.md). *@
+@if (_searches is { Count: > 0 } searches)
+{
+    <button type="button" class="saved-searches-toggle" popovertarget="@MenuId" aria-label="@L["SavedSearches"]">
+        <Icon Name="IconName.ChevronDown" />
+    </button>
+    <div id="@MenuId" class="saved-searches-menu" popover="auto">
+        <p class="saved-searches-heading" id="saved-searches-heading">@L["SavedSearches"]</p>
+        <ul aria-labelledby="saved-searches-heading">
+            @foreach (var search in searches)
+            {
+                <li>
+                    <a href="@AppPaths.SavedSearchReplay(search.Id)">
+                        <span class="saved-searches-name">@search.Name</span>
+                        <span class="saved-searches-entity">@Values.Of(search.Entity)</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
+}
+
+@code {
+    /// <summary>The identifier of the menu, unique in the page.</summary>
+    public const string MenuId = "saved-searches-menu";
+
+    // The largest page the API gives; the menu has an entry per search, read page after page up to their number.
+    private const int PageSize = 100;
+
+    private IReadOnlyList<SavedSearchListItem>? _searches;
+
+    // Without them, the menu still leads to the screen of the advanced search: the arrow is left out.
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var searches = new List<SavedSearchListItem>();
+            Page<SavedSearchListItem> page;
+            var number = 1;
+            do
+            {
+                page = await Api.GetAsync<Page<SavedSearchListItem>>(
+                    $"/catalog/saved-searches?page={number.ToString(CultureInfo.InvariantCulture)}&pageSize={PageSize.ToString(CultureInfo.InvariantCulture)}");
+                searches.AddRange(page.Items);
+                number++;
+            }
+            // A page without items ends the reading, should searches be deleted meanwhile.
+            while (page.Items.Count > 0 && searches.Count < page.TotalCount);
+            _searches = searches;
+        }
+        catch (ApiProblemException exception)
+        {
+            Logger.LogWarning(exception, "The menu of the consultation is presented without the saved searches.");
+        }
+    }
+}

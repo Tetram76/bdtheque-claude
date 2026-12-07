@@ -48,6 +48,35 @@
     background: var(--nav-entry-current-rule);
 }
 
+/* The entry « Recherche avancée » with the arrow of the saved searches (SavedSearchesMenu): the link and the arrow read as one
+   entry, which carries the frame and the mark of the current entry, a thin rule between them where the theme frames the entries
+   (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md); the menu is anchored to it. */
+.consultation-header li:has(.saved-searches-toggle) {
+    display: inline-flex;
+    align-items: center;
+    border: var(--border-width-nav-entry) solid var(--color-control-border);
+    border-radius: var(--radius-control);
+    anchor-name: --saved-searches;
+}
+
+.consultation-header li:has(.saved-searches-toggle) > a {
+    padding-inline-end: var(--space-xs);
+    border: 0;
+}
+
+.consultation-header li:has(.saved-searches-toggle):has(> a[aria-current="page"]) {
+    background: var(--nav-entry-current-fill);
+    color: var(--nav-entry-current-text);
+}
+
+.consultation-header li:has(.saved-searches-toggle) > a[aria-current="page"] {
+    background: transparent;
+}
+
+.consultation-header li:has(.saved-searches-toggle) > a[aria-current="page"]::after {
+    inset-inline-end: var(--space-xs);
+}
+
 .header-tools {
     display: flex;
     flex: 1 1 12rem;

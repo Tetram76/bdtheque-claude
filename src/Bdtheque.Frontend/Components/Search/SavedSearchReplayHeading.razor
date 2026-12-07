@@ -1,0 +1,34 @@
+@inject IStringLocalizer<SavedSearchReplayHeading> L
+
+@* The heading of the replay of a saved search (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md): its name, its
+   description, and « Utiliser comme modèle » at their right, presented the same way whether the search has variable conditions or
+   not, and whether it was launched or not. With variable conditions, the criteria that ask their values render it, as they alone
+   know the values entered, which the model takes (Search/AdvancedSearchCriteria.razor); without, the page of the replay. *@
+<div class="saved-search-replay-heading">
+    <div class="saved-search-replay-title">
+        <h1>@Name</h1>
+        @if (Description is { } description)
+        {
+            <p class="saved-search-replay-description">@description</p>
+        }
+    </div>
+    <Button Href="@TemplateHref" Label="@L["Template"]" OnClick="OnTemplate" />
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = null!;
+
+    [Parameter]
+    public string? Description { get; set; }
+
+    /// <summary>
+    /// The address of « Utiliser comme modèle », with the values of the address: a link, which leads there before any circuit;
+    /// <c>null</c> for a button, whose <see cref="OnTemplate"/> takes the values entered.
+    /// </summary>
+    [Parameter]
+    public string? TemplateHref { get; set; }
+
+    [Parameter]
+    public EventCallback OnTemplate { get; set; }
+}

@@ -1,0 +1,87 @@
+@attribute [Route(AppPaths.SavedSearchReplayRoute)]
+@using Bdtheque.Contracts.Enums
+@using Bdtheque.Contracts.Search
+@using Bdtheque.Frontend.Search
+@inject IStringLocalizer<SavedSearchReplay> L
+@inject ApiClient Api
+@inject AudienceRecorder Recorder
+@inject NavigationManager Navigation
+
+@* The replay of a saved search in the consultation (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md): its name, its
+   description, never its criteria; the values of its variable conditions, asked before any launch by the interactive component
+   of the criteria, which alone builds their fields; then its results, as those of the advanced search. A search without variable
+   conditions is launched at the opening of the screen. « Utiliser comme modèle » leads, through the address of the template, to the
+   screen of the advanced search, its criteria loaded, with the values entered (fonctionnel/recherche-avancee/recherches-enregistrees.md).
+   Rendered statically from its address (Search/SavedSearchReplayAddress.cs). *@
+<PageTitle>@(_search?.Name ?? L["Title"])</PageTitle>
+@if (!_address.Template)
+{
+    <AudienceScreen Function="AudienceFunctions.SavedSearchReplay" Record="new PresentedRecord(RecordType.SavedSearch, Id)" />
+}
+
+<div class="saved-search-replay">
+    @if (_problem is not null)
+    {
+        <ErrorMessage Problem="_problem" />
+    }
+    else if (_search is not null)
+    {
+        <Breadcrumb Items="@([new BreadcrumbItem(L["Title"], AppPaths.AdvancedSearch), new BreadcrumbItem(_search.Name)])" />
+        @if (_search.Variables.Count > 0)
+        {
+            @* The heading with the values asked, whose criteria alone know the values entered, which « Utiliser comme modèle »
+               takes; its name and description given, so that the heading is there before the circuit has read the search. *@
+            <AdvancedSearchCriteria @rendermode="InteractiveServer" Replay="Id" ReplayValues="_address.Values"
+                                    ReplayName="@_search.Name" ReplayDescription="@_search.Description" />
+        }
+        else
+        {
+            <SavedSearchReplayHeading Name="@_search.Name" Description="@_search.Description"
+                                      TemplateHref="@(new SavedSearchReplayAddress(Id, Template: true).Href())" />
+        }
+
+        @if (Launched)
+        {
+            <AdvancedSearchResults Entity="_search.Entity" Page="_address.Page" ApiPath="_address.ApiPath"
+                                   Request="new ReplaySavedSearchRequest(_address.Values)" PageHref="@(page => (_address with { Page = page }).Href())" />
+        }
+    }
+</div>
+
+@code {
+    [Parameter]
+    public Guid Id { get; set; }
+
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private SavedSearchReplayAddress _address = null!;
+    private SavedSearchDetail? _search;
+    private ApiProblem? _problem;
+
+    // Launched at the opening of the screen without variable conditions; with them, once their values are given; never as a
+    // template, which leads on to the screen of the advanced search.
+    private bool Launched => _search is not null && !_address.Template && (_search.Variables.Count == 0 || _address.Values is not null);
+
+    protected override async Task OnInitializedAsync()
+    {
+        _address = SavedSearchReplayAddress.Parse(Id, new Uri(Navigation.Uri).Query);
+        try
+        {
+            _search = await Api.GetAsync<SavedSearchDetail>($"/catalog/saved-searches/{Id}");
+        }
+        catch (ApiProblemException exception)
+        {
+            _problem = exception.Problem;
+            return;
+        }
+
+        if (HttpContext is { } context && HttpMethods.IsGet(context.Request.Method) && _address.Action(Launched) is { } action)
+            await Recorder.RecordActionAsync(action.Function, action.Parameters, context.RequestAborted);
+
+        // « Utiliser comme modèle », recorded, leads on to the screen of the advanced search, its criteria presented without being
+        // searched: a variable condition may have no value.
+        if (_address.Template)
+            Navigation.NavigateTo(new AdvancedSearchAddress(_search.Entity, CriteriaVariables.Fill(_search.Criteria, _address.Values), Searched: false).Href());
+    }
+}

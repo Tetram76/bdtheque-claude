@@ -1,8 +1,8 @@
 ---
 type: Référence visuelle
 title: 'Maquettes'
-description: 'Maquettes de l''écran de la recherche avancée et de l''enregistrement d''une recherche, et leurs réglages.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T16:55:50Z }
+description: 'Maquettes de l''écran de la recherche avancée, de l''enregistrement d''une recherche et de son rejeu dans la consultation, et leurs réglages.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T21:08:09Z }
 ---
 
 # Maquettes
@@ -23,5 +23,11 @@ L'enregistrement d'une recherche a sa propre visionneuse, [`maquettes/recherches
 | `ecran` | `recherche` (par défaut) : l'écran de la recherche avancée, administrateur connecté, avec ses conditions variables, « Optimiser » et « Enregistrer la recherche… » ; `saisie` : le panneau de la recherche enregistrée, ouvert par-dessus cet écran ; `liste` : la liste de l'administration « Recherches enregistrées » ; `menu` : le menu de l'administration ouvert |
 | `modification` | le panneau en modification d'une recherche enregistrée, plutôt qu'en création |
 | `actions` | le menu « ⋯ » d'une ligne de la liste, ouvert |
+
+Le rejeu d'une recherche enregistrée dans la consultation a sa propre visionneuse, [`maquettes/rejeu-recherche-enregistree/`](../maquettes/rejeu-recherche-enregistree/index.html), de même paramètre `theme`, décliné dans chaque thème. La flèche de l'entrée « Recherche avancée » figure aussi, menu fermé, dans les maquettes de l'écran de la recherche avancée.
+
+| Réglage | Valeurs |
+| --- | --- |
+| `ecran` | `valeurs` (par défaut) : le rejeu d'une recherche à conditions variables, avant que ses valeurs soient données ; `resultats` : le même rejeu, ses valeurs données, avec ses résultats ; `sans-variable` : le rejeu d'une recherche sans condition variable, ses résultats présentés aussitôt ; `menu` : le menu des recherches enregistrées, ouvert sous l'entrée « Recherche avancée » de l'écran de la recherche avancée |
 
 Les données sont fictives.

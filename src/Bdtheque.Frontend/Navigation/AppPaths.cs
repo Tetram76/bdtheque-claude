@@ -58,6 +58,15 @@ public static class AppPaths
     /// </summary>
     public const string AdvancedSearch = "/advanced-search";
 
+    /// <summary>
+    /// The replay of a saved search in the consultation (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md), the values
+    /// of its variable conditions and the page of its results carried by its address (Search/SavedSearchReplayAddress.cs).
+    /// </summary>
+    public const string SavedSearchReplayRoute = AdvancedSearch + "/saved/{Id:guid}";
+
+    /// <inheritdoc cref="SavedSearchReplayRoute"/>
+    public static string SavedSearchReplay(Guid id) => $"{AdvancedSearch}/saved/{id}";
+
     /// <summary>The path of the list of the albums, under which the record of an album is: where the entry « Albums » of the menu is current.</summary>
     public const string AlbumsSection = "/albums";
 

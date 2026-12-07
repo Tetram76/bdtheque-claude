@@ -199,6 +199,23 @@ public sealed class SearchOptimizerTests(ApiWebApplicationFactory factory) : ICl
         Assert.Equal(JsonOf(optimized), JsonOf(SearchOptimizer.Optimize(AdvancedSearchSchema.Of(entity), criteria, new HashSet<object>())));
     }
 
+    // Two links « a number » whose conditions hold a variable condition are no block of numbers: a variable condition is the same
+    // as no other (decision of the user), so their group, of the operator of its own, is spliced into it as any other.
+    [Fact]
+    public void LinksCountingWithVariableConditions_AreNoBlockOfNumbers()
+    {
+        var two = EditionCount(EqualTo, And(Text("publicationYear", EqualTo, "1990")), "2");
+        var three = EditionCount(EqualTo, And(Text("publicationYear", EqualTo, "1990")), "3");
+        var variables = new HashSet<object>(ReferenceEqualityComparer.Instance)
+        {
+            ((SearchGroup)two.Condition!).Conditions[0], ((SearchGroup)three.Condition!).Conditions[0],
+        };
+
+        var optimized = SearchOptimizer.Optimize(AdvancedSearchSchema.Of(EntityKind.Album), Or(Text("title", Contains, "Tintin"), Or(two, three)), variables);
+
+        Assert.Equal(JsonOf(Or(Text("title", Contains, "Tintin"), two, three)), JsonOf(optimized));
+    }
+
     [Fact]
     public async Task Endpoint_MovesTheVariableConditions_WithoutMergingThem()
     {

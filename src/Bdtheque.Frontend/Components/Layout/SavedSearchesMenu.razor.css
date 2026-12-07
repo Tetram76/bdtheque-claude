@@ -1,0 +1,97 @@
+/* Built on the contracts of the theme only (choix-implementation/socle/themes.md). */
+/* The arrow in the entry « Recherche avancée », whose color it takes. A thin rule parts it from the label where the theme frames
+   the entries; where it does not, the rule would read as a separator between the menu and the search, and the arrow follows the
+   label without it (decision of the user, visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md). */
+.saved-searches-toggle {
+    /* The room around the arrow, beside the rule: none without it, the arrow then right after the label (decision of the user).
+       The width of the frame, multiplied, is 0 or beyond the room: it chooses one or the other. */
+    --saved-searches-room: min(var(--space-xs), calc(var(--border-width-nav-entry) * 1000));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: calc(1rem + 3 * var(--saved-searches-room));
+    block-size: 1.375rem;
+    margin-inline-end: var(--space-xs);
+    padding: 0 0 0 var(--saved-searches-room);
+    border: 0;
+    border-inline-start: min(1px, var(--border-width-nav-entry)) solid currentColor;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.saved-searches-toggle ::deep .icon {
+    inline-size: 1rem;
+    block-size: 1rem;
+}
+
+/* In the top layer, under the entry, aligned with its start; on the other side when the screen lacks room. Always opaque,
+   bordered and shadowed, as the menus of the actions (Controls/ActionsMenu.razor.css). */
+.saved-searches-menu {
+    --focus-gap: var(--color-surface-raised);
+    position-anchor: --saved-searches;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-inline;
+    inset: auto;
+    margin: var(--space-xs) 0;
+    inline-size: max-content;
+    min-inline-size: 16rem;
+    max-inline-size: min(24rem, calc(100vw - 2 * var(--page-gutter)));
+    max-block-size: calc(100dvh - 6rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-xs);
+    border: var(--border-floating);
+    border-radius: var(--radius-block);
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+    box-shadow: var(--shadow-floating);
+    font-weight: normal;
+    white-space: normal;
+}
+
+.saved-searches-heading {
+    margin: 0;
+    padding: var(--space-xs) var(--space-s) 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-strong);
+}
+
+.saved-searches-menu ul {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.saved-searches-menu a {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-m);
+    min-block-size: var(--control-height);
+    padding: var(--space-xs) var(--space-s);
+    box-sizing: border-box;
+    border-radius: var(--radius-control);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.saved-searches-menu a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+}
+
+.saved-searches-name {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+}
+
+.saved-searches-entity {
+    flex: none;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}

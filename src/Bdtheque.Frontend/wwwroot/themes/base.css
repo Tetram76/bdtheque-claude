@@ -221,7 +221,8 @@
     --border-width-control: 1px;
     /* The ring of ink around a state dot, none by default. */
     --border-width-state-dot: 0;
-    --border-width-nav-entry: 0;
+    /* A length, which the rule of the arrow of the saved searches compares (SavedSearchesMenu.razor.css). */
+    --border-width-nav-entry: 0px;
     /* The help button, a control by default. */
     --border-width-help: var(--border-width-control);
     --radius-help: var(--radius-control);

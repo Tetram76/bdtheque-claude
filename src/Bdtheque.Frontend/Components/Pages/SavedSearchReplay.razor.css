@@ -1,0 +1,6 @@
+/* Built on the contracts of the theme only (choix-implementation/socle/themes.md): the heading (Search/SavedSearchReplayHeading.razor),
+   the block of the values, then that of the results (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md). */
+.saved-search-replay {
+    display: grid;
+    gap: var(--admin-gap);
+}

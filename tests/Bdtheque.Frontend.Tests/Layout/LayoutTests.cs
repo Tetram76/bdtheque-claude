@@ -76,6 +76,66 @@ public sealed class LayoutTests : BunitContext, IDisposable
         Assert.Equal([entry], layout.FindAll("nav a[aria-current='page']").Select(link => link.TextContent.Trim()));
     }
 
+    // visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md: an arrow in the entry « Recherche avancée », which stays a link to
+    // the screen of the criteria, opens the menu of the saved searches, each leading to its replay, the entity searched at its right.
+    [Fact]
+    public void ConsultationMenu_TheArrowOfTheAdvancedSearch_OpensTheSavedSearches_EachLeadingToItsReplay()
+    {
+        var first = Guid.Parse("01a247da-1ce4-79f5-ac77-6854bb3dd1e0");
+        var second = Guid.Parse("01a247da-1ce4-79f5-ac77-6854bb3dd1e1");
+        _api.Answers["/catalog/saved-searches?page=1&pageSize=100"] = new Bdtheque.Contracts.Catalog.Page<Bdtheque.Contracts.Search.SavedSearchListItem>(
+        [
+            new(first, "Albums de Gaule par tome", null, Bdtheque.Contracts.Enums.EntityKind.Album),
+            new(second, "Séries à compléter", null, Bdtheque.Contracts.Enums.EntityKind.Series),
+        ], 1, 100, 2);
+
+        var layout = Render<PublicLayout>(parameters => parameters.Add(p => p.Body, Body));
+
+        var entry = layout.Find($"nav li:has(> a[href='{AppPaths.AdvancedSearch}'])");
+        var toggle = entry.QuerySelector("button.saved-searches-toggle")!;
+        Assert.Equal("Recherches enregistrées", toggle.GetAttribute("aria-label"));
+        var menu = layout.Find($"#{toggle.GetAttribute("popovertarget")}");
+        Assert.Equal("auto", menu.GetAttribute("popover"));
+        Assert.Equal("Recherches enregistrées", menu.QuerySelector(".saved-searches-heading")?.TextContent.Trim());
+        Assert.Equal(
+            [(AppPaths.SavedSearchReplay(first), "Albums de Gaule par tome", "Albums"), (AppPaths.SavedSearchReplay(second), "Séries à compléter", "Séries")],
+            menu.QuerySelectorAll("a").Select(link => (link.GetAttribute("href"), link.QuerySelector(".saved-searches-name")!.TextContent.Trim(),
+                link.QuerySelector(".saved-searches-entity")!.TextContent.Trim())));
+    }
+
+    // An entry per saved search, read page after page beyond the largest page the API gives.
+    [Fact]
+    public void ConsultationMenu_PresentsEverySavedSearch_BeyondASinglePage()
+    {
+        Bdtheque.Contracts.Search.SavedSearchListItem Search(int index) =>
+            new(Guid.Parse($"01a247da-1ce4-79f5-ac77-{index:000000000000}"), $"Recherche {index:000}", null, Bdtheque.Contracts.Enums.EntityKind.Album);
+        _api.Answers["/catalog/saved-searches?page=1&pageSize=100"] = new Bdtheque.Contracts.Catalog.Page<Bdtheque.Contracts.Search.SavedSearchListItem>(
+            [.. Enumerable.Range(1, 100).Select(Search)], 1, 100, 102);
+        _api.Answers["/catalog/saved-searches?page=2&pageSize=100"] = new Bdtheque.Contracts.Catalog.Page<Bdtheque.Contracts.Search.SavedSearchListItem>(
+            [.. Enumerable.Range(101, 2).Select(Search)], 2, 100, 102);
+
+        var layout = Render<PublicLayout>(parameters => parameters.Add(p => p.Body, Body));
+
+        var names = layout.FindAll(".saved-searches-menu .saved-searches-name").Select(name => name.TextContent.Trim()).ToList();
+        Assert.Equal(102, names.Count);
+        Assert.Equal("Recherche 102", names[^1]);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ConsultationMenu_WithoutSavedSearch_OrWithoutTheirList_HasNoArrow_TheEntryStillLeadingToTheAdvancedSearch(bool failing)
+    {
+        _api.Answers["/catalog/saved-searches?page=1&pageSize=100"] = new Bdtheque.Contracts.Catalog.Page<Bdtheque.Contracts.Search.SavedSearchListItem>([], 1, 100, 0);
+        if (failing)
+            _api.Failures["/catalog/saved-searches"] = System.Net.HttpStatusCode.ServiceUnavailable;
+
+        var layout = Render<PublicLayout>(parameters => parameters.Add(p => p.Body, Body));
+
+        Assert.Empty(layout.FindAll(".saved-searches-toggle, [popover] a[href^='/advanced-search/saved/']"));
+        Assert.NotNull(layout.Find($"nav a[href='{AppPaths.AdvancedSearch}']"));
+    }
+
     [Fact]
     public void ConsultationHeader_SearchesFromAnyPage()
     {

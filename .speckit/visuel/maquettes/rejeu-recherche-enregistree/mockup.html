@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rejeu d'une recherche enregistrée</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&amp;family=Delius&amp;family=Anton&amp;family=Baloo+2:wght@600;700;800&amp;family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&amp;family=DM+Sans:wght@400;500;700&amp;family=DM+Serif+Display:ital@0;1&amp;family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,600&amp;family=Karla:wght@400;500;700&amp;family=Libre+Franklin:ital,wght@0,400;0,600;0,800;1,800&amp;family=Nunito:wght@400;600;700&amp;family=Rubik+Mono+One&amp;family=Space+Grotesk:wght@400;500;700&amp;family=Inter+Tight:wght@400..900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:3px}
+input::placeholder{color:inherit;opacity:.6}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px !important}
+/* A condition on one line: its data, its comparison, its values, its cross. */
+.rule{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,12rem) minmax(0,1fr) auto;gap:8px;align-items:center}
+.values{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.group-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.nested>.group-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+.cols{display:grid;grid-template-columns:7.5rem 6rem 6.5rem;column-gap:12px;align-items:center;flex:none}
+/* A link to several records: its name, then its numbers and its conditions, set in by one step. */
+.link-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.link-part{display:flex;flex-direction:column;gap:8px;padding-left:20px}
+.link-conds{display:flex;flex-direction:column;gap:8px;padding-left:20px}
+/* A variable condition of a replay: its sentence, then its values. A saved search: its name, its entity, its action. */
+.var{display:grid;grid-template-columns:minmax(0,22rem) minmax(0,1fr);gap:8px 12px;align-items:center}
+.s-entity{flex:0 0 10rem}.s-action{flex:0 0 auto}
+/* On a smartphone, each condition stacked: its data and its cross, then its comparison, then its values. */
+@media (max-width:767px){
+  .rule{grid-template-columns:minmax(0,1fr) auto;padding:8px 0;border-top:var(--rule-line)}
+  .rule>.r-field{grid-column:1;grid-row:1}.rule>.r-remove{grid-column:2;grid-row:1}
+  .rule>.r-comparison,.rule>.values{grid-column:1/-1}
+  .link-part,.link-conds{padding-left:8px}
+  .count-line>select{flex:1 1 0;min-width:0}
+  .cols{flex:1 1 100%;grid-template-columns:auto auto auto;justify-content:start;margin-left:44px}
+  .cols>.c-head{display:none}
+  .row-head{display:none !important}
+  .var{grid-template-columns:minmax(0,1fr)}
+  .s-entity{flex:1 1 auto;font-size:13px}
+}
+</style>
+<script src="../shared/mockup.js"></script>
+<script src="../shared/couverture-theme.js"></script>
+<script src="../shared/comic-skin.js"></script>
+<script src="../shared/comic-bubbles.js"></script>
+<script src="../shared/comic-frames.js"></script>
+</head>
+<body>
+<div id="mockup"></div>
+<template id="view">
+<div style="min-height: 100vh; background: {{t.bg}}; color: {{t.text}}; font-family: {{t.fb}}; font-size: 15px; line-height: 1.5; --rule-line: {{t.rowB}}">
+
+  <header style="position: sticky; top: 0; z-index: 20; background: {{hintBg}}; color: {{t.hText}}; border-bottom: {{t.hLine}}">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 10px clamp(12px, 3vw, 24px); box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
+      <a href="#" style="display: flex; align-items: center; gap: 10px; color: {{t.hText}}; text-decoration: none">
+        <sc-if value="{{t.lgMark}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="width: 34px; height: 34px; border-radius: 50%; background: #E8604C; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 19px">B</span></sc-if>
+        <span style="display: inline-block; padding: {{t.lgPad}}; border-radius: {{t.lgR}}; background: {{t.lgBg}}; color: {{t.lgText}}; font: {{t.lgFont}}; line-height: 1.1; text-transform: {{t.lgTT}}; transform: rotate({{t.lgRot}}); box-shadow: {{t.lgSh}}; text-shadow: {{t.lgTSh}}">BDthèque<span style="color: {{t.lgDot}}">.</span></span>
+      </a>
+      <nav aria-label="Navigation principale" data-scroll-hint="" style="flex: 999 1 220px; --hint-bg: {{hintBg}}">
+        <ul data-scroll="" style="margin: 0; padding: 0; list-style: none; display: flex; gap: 4px; white-space: nowrap">
+          <sc-for list="{{nav}}" as="n" hint-placeholder-count="6">
+            <li style="flex: none; display: inline-flex; align-items: center; border-radius: {{t.btnR}}; background: {{n.bg}}; color: {{n.fg}}" data-anchor="{{n.anchor}}"><a href="#" aria-current="{{n.current}}" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 {{n.padEnd}} 0 12px; color: inherit; font-weight: 700; font-size: 14px; text-transform: {{t.navTT}}; text-decoration: {{n.deco}}; text-decoration-color: {{t.navLine}}; text-decoration-thickness: 3px; text-underline-offset: 6px">{{n.label}}</a><sc-if value="{{n.popup}}" hint-placeholder-val="{{false}}"><button type="button" aria-label="Recherches enregistrées" aria-haspopup="menu" aria-expanded="{{n.expanded}}" style="display: inline-flex; align-items: center; justify-content: center; width: {{n.arrowW}}; min-height: 22px; margin-right: 4px; padding: 0 0 0 {{n.arrowPad}}; border: 0; border-left: {{n.rule}}; border-radius: 0; background: transparent; color: inherit; font-size: 10px; cursor: pointer">▼</button></sc-if></li>
+          </sc-for>
+        </ul>
+      </nav>
+      <div style="flex: 1 1 260px; max-width: 380px; min-width: 0; margin-left: auto; display: flex; justify-content: flex-end; align-items: center; gap: 8px">
+        <label for="find" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Rechercher</label>
+        <input id="find" type="search" placeholder="Un album, une série, un auteur…" style="flex: 1 1 220px; max-width: 320px; min-width: 0; height: 38px; padding: 0 14px; box-sizing: border-box; border: {{t.hInB}}; border-radius: {{t.inR}}; background: {{t.hInBg}}; color: {{t.hInText}}; font: inherit">
+        <button type="button" aria-label="Aide sur cette page" style="width: 38px; height: 38px; flex: none; border: {{t.helpB}}; border-radius: {{t.helpR}}; background: {{t.helpBg}}; color: {{t.helpText}}; font-family: {{t.fd}}; font-weight: 700; font-size: 18px; cursor: pointer">?</button>
+      </div>
+    </div>
+    <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+      <div role="menu" aria-label="Recherches enregistrées" data-popover="" style="position: absolute; z-index: 30; top: 0; left: 0; width: 19rem; max-width: calc(100vw - 24px); box-sizing: border-box; padding: 6px 0; border: {{ctlBorder}}; border-radius: 8px; background: {{popBg}}; color: {{t.text}}; box-shadow: 0 12px 28px -8px rgba(0,0,0,.35); font-size: 14px; text-transform: none">
+        <div role="presentation" style="padding: 4px 14px 2px; font-size: 12px; font-weight: 800; color: {{t.muted}}">Recherches enregistrées</div>
+        <sc-for list="{{saved}}" as="s" hint-placeholder-count="4">
+          <a role="menuitem" href="#" style="display: flex; align-items: baseline; gap: 12px; padding: 6px 14px; color: {{t.text}}"><span style="flex: 1 1 auto; min-width: 0">{{s.name}}</span><span style="flex: none; font-size: 12px; color: {{t.muted}}">{{s.entity}}</span></a>
+        </sc-for>
+      </div>
+    </sc-if>
+  </header>
+
+  <div style="max-width: 1280px; margin: 0 auto; padding: 18px clamp(12px, 3vw, 24px) 32px; box-sizing: border-box">
+    <main style="display: flex; flex-direction: column; gap: 22px">
+      <sc-if value="{{isReplay}}" hint-placeholder-val="{{false}}">
+      <nav aria-label="Fil d'Ariane" style="font-size: 13px; color: {{t.muted}}">
+        <a href="#" style="color: {{t.link}}; font-weight: 700">Recherche avancée</a> <span aria-hidden="true">›</span> <span>{{replay.name}}</span>
+      </nav>
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px">
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+          <h1 style="margin: 0; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-size: {{t.h1size}}; line-height: 1.05; text-transform: {{t.fdTT}}; color: {{t.text}}">{{replay.name}}</h1>
+          <p style="margin: 0; color: {{t.muted}}">{{replay.description}}</p>
+        </div>
+        <a href="#" style="{{secondary}}; flex: none">Utiliser comme modèle</a>
+      </div>
+
+      <sc-if value="{{replay.hasVariables}}" hint-placeholder-val="{{true}}">
+      <section aria-labelledby="s-values" style="position: relative; z-index: 3; margin-top: {{t.cTop}}; padding: {{t.cPad}}; border: {{t.cB}}; border-top: {{t.cBT}}; border-radius: {{t.cR}}; background: {{t.cBg}}; box-shadow: {{t.cSh}}; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="s-values" style="position: relative; align-self: flex-start; margin: {{t.h2lift}} 0 0; display: flex; align-items: center; gap: 12px; padding: {{t.h2pad}}; border-radius: {{t.h2r}}; border-bottom: {{t.h2line}}; background: {{t.h2bg}}; color: {{t.h2c}}; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-style: {{t.h2fs}}; font-size: {{t.h2size}}; line-height: 1.15; text-transform: {{t.h2tt}}; text-shadow: {{t.h2sh}}; transform: rotate({{t.h2rot}})"><span aria-hidden="true" style="display: {{t.mkDisp}}; flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 6px solid #1B2350; background: #FFFFFF"></span>Valeurs de la recherche<sc-if value="{{t.tail}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" data-tail="" style="position: absolute; left: 26px; bottom: -8px; width: 16px; height: 16px; border-radius: 0 0 14px 0; transform: skewX(-25deg); background: {{t.h2bg}}"></span></sc-if></h2>
+        <form onSubmit="{{noSubmit}}" style="display: flex; flex-direction: column; gap: 12px">
+          <div class="var">
+            <span class="v-label" style="font-weight: 700">Date de première publication est comprise entre</span>
+            <span class="values">
+              <select aria-label="Précision de « Date de première publication »" style="{{ctl}}"><option selected>à l'année</option><option>au mois</option><option>au jour</option></select>
+              <input aria-label="Valeur de « Date de première publication », année" value="{{replay.from}}" style="{{ctl}}; width: 5.5rem">
+              <span style="color: {{t.muted}}">et</span>
+              <input aria-label="Seconde valeur de « Date de première publication », année" value="{{replay.to}}" style="{{ctl}}; width: 5.5rem">
+            </span>
+          </div>
+          <div class="var">
+            <span class="v-label" style="display: flex; flex-direction: column; line-height: 1.3"><span style="font-size: 13px; color: {{t.muted}}">Éditions</span><span style="font-weight: 700">Éditeur est l'un de</span></span>
+            <span class="values">
+              <sc-for list="{{replay.publishers}}" as="p" hint-placeholder-count="1">
+                <span style="{{chip}}">{{p}}<button type="button" aria-label="Retirer {{p}}" style="{{chipX}}">×</button></span>
+              </sc-for>
+              <button type="button" aria-label="Ajouter un éditeur" style="{{add}}">+ Ajouter</button>
+            </span>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding-top: 14px; border-top: {{t.rowB}}">
+            <button type="submit" style="{{primary}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0M20 20l-4-4"></path></svg>Rechercher</button>
+          </div>
+        </form>
+      </section>
+      </sc-if>
+
+      <sc-if value="{{replay.searched}}" hint-placeholder-val="{{true}}">
+        <section aria-labelledby="s-replay-results" style="position: relative; margin-top: {{t.cTop}}; padding: {{t.cPad}}; border: {{t.cB}}; border-top: {{t.cBT}}; border-radius: {{t.cR}}; background: {{t.cBg}}; box-shadow: {{t.cSh}}; display: flex; flex-direction: column; gap: 10px">
+          <h2 id="s-replay-results" style="position: relative; align-self: flex-start; margin: {{t.h2lift}} 0 0; display: flex; align-items: center; gap: 12px; padding: {{t.h2pad}}; border-radius: {{t.h2r}}; border-bottom: {{t.h2line}}; background: {{t.h2bg}}; color: {{t.h2c}}; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-style: {{t.h2fs}}; font-size: {{t.h2size}}; line-height: 1.15; text-transform: {{t.h2tt}}; text-shadow: {{t.h2sh}}; transform: rotate({{t.h2rot}})"><span aria-hidden="true" style="display: {{t.mkDisp}}; flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 6px solid #1B2350; background: #FFFFFF"></span>Résultats<sc-if value="{{t.tail}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" data-tail="" style="position: absolute; left: 26px; bottom: -8px; width: 16px; height: 16px; border-radius: 0 0 14px 0; transform: skewX(-25deg); background: {{t.h2bg}}"></span></sc-if></h2>
+          <p style="margin: 0; font-weight: 700">{{replay.count}}</p>
+          <ul style="margin: 0; padding: 0; list-style: none; border-top: {{t.rowB}}">
+            <li class="row-head" style="display: flex; align-items: center; gap: 2px 10px; padding: 6px 0; border-bottom: {{t.rowB}}; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: {{t.muted}}">
+              <span style="width: 34px; flex: none"></span><span style="flex: 1 1 200px">Album</span>
+              <span class="cols"><span>Parution</span><span>Appréciation</span><span>Possession</span></span>
+            </li>
+            <sc-for list="{{replay.rows}}" as="r" hint-placeholder-count="3">
+              <li style="display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 52px; padding: 6px 0; box-sizing: border-box; border-bottom: {{t.rowB}}">
+                <span aria-hidden="true" style="width: 34px; height: 44px; flex: none; border-radius: 3px; background: {{r.cover}}; box-shadow: 0 1px 3px rgba(0,0,0,.3)"></span>
+                <span style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; line-height: 1.3">
+                  <a href="#" style="align-self: flex-start; font-weight: 700; color: {{t.text}}; text-decoration: underline">{{r.title}}</a>
+                  <span style="font-size: 12px; color: {{t.muted}}">{{r.meta}}</span>
+                </span>
+                <span class="cols">
+                  <span>{{r.date}}</span>
+                  <span role="img" aria-label="{{r.ratingLabel}}" style="font-size: 13px; letter-spacing: 1px">{{r.stars}}</span>
+                  <span><span style="display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; box-sizing: border-box; border: {{r.badgeB}}; border-radius: {{t.btnR}}; background: {{r.badgeBg}}; color: {{r.badgeFg}}; font-weight: 700; font-size: 11px">{{r.badge}}</span></span>
+                </span>
+              </li>
+            </sc-for>
+          </ul>
+          <p style="margin: 0; font-size: 12px; color: {{t.muted}}">{{replay.range}}</p>
+        </section>
+      </sc-if>
+      </sc-if>
+
+      <sc-if value="{{isSearchPage}}" hint-placeholder-val="{{true}}">
+      <h1 style="margin: 0; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-size: {{t.h1size}}; line-height: 1.05; text-transform: {{t.fdTT}}; color: {{t.text}}">Recherche avancée</h1>
+
+      <sc-if value="{{withSaved}}" hint-placeholder-val="{{true}}">
+      <section aria-labelledby="s-saved" style="position: relative; margin-top: {{t.cTop}}; padding: {{t.cPad}}; border: {{t.cB}}; border-top: {{t.cBT}}; border-radius: {{t.cR}}; background: {{t.cBg}}; box-shadow: {{t.cSh}}; display: flex; flex-direction: column; gap: 10px">
+        <h2 id="s-saved" style="position: relative; align-self: flex-start; margin: {{t.h2lift}} 0 0; display: flex; align-items: center; gap: 12px; padding: {{t.h2pad}}; border-radius: {{t.h2r}}; border-bottom: {{t.h2line}}; background: {{t.h2bg}}; color: {{t.h2c}}; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-style: {{t.h2fs}}; font-size: {{t.h2size}}; line-height: 1.15; text-transform: {{t.h2tt}}; text-shadow: {{t.h2sh}}; transform: rotate({{t.h2rot}})"><span aria-hidden="true" style="display: {{t.mkDisp}}; flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 6px solid #1B2350; background: #FFFFFF"></span>Recherches enregistrées<sc-if value="{{t.tail}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" data-tail="" style="position: absolute; left: 26px; bottom: -8px; width: 16px; height: 16px; border-radius: 0 0 14px 0; transform: skewX(-25deg); background: {{t.h2bg}}"></span></sc-if></h2>
+        <ul style="margin: 0; padding: 0; list-style: none; border-top: {{t.rowB}}">
+          <li class="row-head" style="display: flex; align-items: center; gap: 2px 12px; padding: 6px 0; border-bottom: {{t.rowB}}; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: {{t.muted}}">
+            <span style="flex: 1 1 260px">Recherche</span><span class="s-entity">Recherche des</span><span class="s-action"></span>
+          </li>
+          <sc-for list="{{saved}}" as="s" hint-placeholder-count="4">
+            <li class="saved-row" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 52px; padding: 6px 0; box-sizing: border-box; border-bottom: {{t.rowB}}">
+              <span style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; line-height: 1.3">
+                <a href="#" style="align-self: flex-start; font-weight: 700; color: {{t.text}}; text-decoration: underline">{{s.name}}</a>
+                <span style="font-size: 12px; color: {{t.muted}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{s.description}}</span>
+              </span>
+              <span class="s-entity">{{s.entity}}</span>
+              <span class="s-action"><a href="#" style="{{secondary}}">Utiliser comme modèle</a></span>
+            </li>
+          </sc-for>
+        </ul>
+      </section>
+      </sc-if>
+
+      <section aria-labelledby="s-criteria" style="position: relative; z-index: 3; margin-top: {{t.cTop}}; padding: {{t.cPad}}; border: {{t.cB}}; border-top: {{t.cBT}}; border-radius: {{t.cR}}; background: {{t.cBg}}; box-shadow: {{t.cSh}}; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="s-criteria" style="position: relative; align-self: flex-start; margin: {{t.h2lift}} 0 0; display: flex; align-items: center; gap: 12px; padding: {{t.h2pad}}; border-radius: {{t.h2r}}; border-bottom: {{t.h2line}}; background: {{t.h2bg}}; color: {{t.h2c}}; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-style: {{t.h2fs}}; font-size: {{t.h2size}}; line-height: 1.15; text-transform: {{t.h2tt}}; text-shadow: {{t.h2sh}}; transform: rotate({{t.h2rot}})"><span aria-hidden="true" style="display: {{t.mkDisp}}; flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 6px solid #1B2350; background: #FFFFFF"></span>Critères<sc-if value="{{t.tail}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" data-tail="" style="position: absolute; left: 26px; bottom: -8px; width: 16px; height: 16px; border-radius: 0 0 14px 0; transform: skewX(-25deg); background: {{t.h2bg}}"></span></sc-if></h2>
+
+        <form onSubmit="{{noSubmit}}" style="display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700">
+            <label for="entity">Rechercher des</label>
+            <select id="entity" style="{{ctl}}">
+              <sc-for list="{{entities}}" as="e" hint-placeholder-count="11"><option selected="{{e.selected}}">{{e.label}}</option></sc-for>
+            </select>
+          </div>
+
+          <div role="group" aria-labelledby="g-root" style="display: flex; flex-direction: column; gap: 8px">
+            <div id="g-root" class="group-head" style="font-weight: 700">
+              <span>Albums qui remplissent</span>
+              <select aria-label="Combinaison des conditions" style="{{ctl}}"><option selected>toutes</option><option>au moins une</option><option>aucune</option></select>
+              <span>les conditions suivantes</span>
+            </div>
+
+            <sc-for list="{{rootRules}}" as="r" hint-placeholder-count="1">
+              <div class="rule">
+                <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>{{r.field}}</option></select>
+                <select class="r-comparison" aria-label="Comparaison de « {{r.field}} »" style="{{ctl}}; width: 100%"><option>{{r.comparison}}</option></select>
+                <span class="values">
+                  <input aria-label="Valeur de « {{r.field}} »" value="{{r.value}}" style="{{ctl}}; flex: 1 1 12rem; min-width: 0">
+                  <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: {{t.muted}}"><input type="checkbox">Respecter majuscules et accents</label>
+                </span>
+                <button type="button" class="r-remove" aria-label="Retirer la condition « {{r.field}} »" style="{{cross}}">×</button>
+              </div>
+            </sc-for>
+
+            <sc-if value="{{withGroup}}" hint-placeholder-val="{{true}}">
+              <div role="group" aria-labelledby="g-nested" class="nested" style="display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-left: 4px solid {{t.acc}}; border-radius: 0 {{nest.r}} {{nest.r}} 0; background: {{nest.bg}}">
+                <div id="g-nested" class="group-head" style="font-weight: 700">
+                  <select aria-label="Combinaison des conditions" style="{{ctl}}"><option>Toutes</option><option selected>Au moins une</option><option>Aucune</option></select>
+                  <span>des conditions suivantes</span>
+                  <button type="button" aria-label="Retirer le groupe de conditions" style="{{cross}}">×</button>
+                </div>
+                <div class="rule">
+                  <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Date de première publication</option></select>
+                  <select class="r-comparison" aria-label="Comparaison de « Date de première publication »" style="{{ctl}}; width: 100%"><option>est comprise entre</option></select>
+                  <span class="values">
+                    <select aria-label="Précision de « Date de première publication »" style="{{ctl}}"><option selected>à l'année</option><option>au mois</option><option>au jour</option></select>
+                    <input aria-label="Valeur de « Date de première publication », année" value="1990" style="{{ctl}}; width: 5.5rem">
+                    <span style="color: {{t.muted}}">et</span>
+                    <input aria-label="Seconde valeur de « Date de première publication », année" value="2010" style="{{ctl}}; width: 5.5rem">
+                  </span>
+                  <button type="button" class="r-remove" aria-label="Retirer la condition « Date de première publication »" style="{{cross}}">×</button>
+                </div>
+                <div class="rule">
+                  <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Appréciation</option></select>
+                  <select class="r-comparison" aria-label="Comparaison de « Appréciation »" style="{{ctl}}; width: 100%"><option>est l'une de</option></select>
+                  <span class="values">
+                    <sc-for list="{{chips}}" as="c" hint-placeholder-count="2">
+                      <span style="display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 4px 0 10px; box-sizing: border-box; border: {{tag.b}}; border-radius: {{t.chipR}}; background: {{tag.bg}}; color: {{tag.fg}}; font-weight: 700; font-size: 13px">{{c}}<button type="button" aria-label="Retirer {{c}}" style="width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; font: inherit; cursor: pointer">×</button></span>
+                    </sc-for>
+                    <select aria-label="Ajouter une valeur à « Appréciation »" style="{{ctl}}"><option selected>Ajouter</option><option>Bien</option><option>Moyen</option></select>
+                  </span>
+                  <button type="button" class="r-remove" aria-label="Retirer la condition « Appréciation »" style="{{cross}}">×</button>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                  <button type="button" aria-label="Ajouter une condition" style="{{add}}">+ Condition</button>
+                  <button type="button" aria-label="Ajouter un groupe de conditions" style="{{add}}">+ Groupe</button>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{withGroup}}" hint-placeholder-val="{{true}}">
+              <div class="rule">
+                <span class="r-field" style="position: relative; display: block; min-width: 0">
+                  <select aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Série</option></select>
+                  <sc-if value="{{listOpen}}" hint-placeholder-val="{{true}}">
+                  <div role="listbox" aria-label="Donnée" style="{{list}}">
+                    <div role="presentation" style="{{listHead}}">Données de l'album</div>
+                    <div role="option" style="{{listItem}}">Album (la fiche elle-même)</div>
+                    <div role="option" style="{{listItem}}">Titre</div>
+                    <div role="option" style="{{listItem}}">Tome</div>
+                    <div role="option" style="{{listItem}}">Année de parution</div>
+                    <div role="option" style="{{listItem}}">Appréciation</div>
+                    <div role="option" style="{{listItem}}">Possession</div>
+                    <div role="presentation" style="{{listHead}}">Fiches liées</div>
+                    <div role="option" style="{{listSelected}}">Série</div>
+                    <div role="option" style="{{listItem}}">Éditions</div>
+                    <div role="option" style="{{listItem}}">Contributions</div>
+                    <div role="option" style="{{listItem}}">Genres</div>
+                    <div role="option" style="{{listItem}}">Genres propres à l'album</div>
+                    <div role="option" style="{{listItem}}">Univers</div>
+                    <div role="option" style="{{listItem}}">Univers propres à l'album</div>
+                    <div role="option" style="{{listItem}}">Intention d'acquisition</div>
+                  </div>
+                  </sc-if>
+                </span>
+                <select class="r-comparison" aria-label="Comparaison de « Série »" style="{{ctl}}; width: 100%"><option>est l'une de</option></select>
+                <span class="values">
+                  <span style="{{chip}}">Les Veilleurs d'Ombrelune<button type="button" aria-label="Retirer Les Veilleurs d'Ombrelune" style="{{chipX}}">×</button></span>
+                  <span style="{{chip}}">Capitaine Brume<button type="button" aria-label="Retirer Capitaine Brume" style="{{chipX}}">×</button></span>
+                  <button type="button" aria-label="Ajouter une série" style="{{add}}">+ Ajouter</button>
+                </span>
+                <button type="button" class="r-remove" aria-label="Retirer la condition « Série »" style="{{cross}}">×</button>
+              </div>
+
+              <div role="group" aria-labelledby="g-genres" class="nested" style="display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-left: 4px solid {{t.acc}}; border-radius: 0 {{nest.r}} {{nest.r}} 0; background: {{nest.bg}}">
+                <div style="{{path}}"><span>{{pathLead}}</span><b style="{{step}}">Album</b><span aria-hidden="true">›</span><b style="{{step}}">Genres</b></div>
+                <div id="g-genres" class="link-line" style="font-weight: 700"><span style="flex: 1 1 auto">Genres</span><button type="button" aria-label="Retirer la condition « Genres »" style="{{cross}}">×</button></div>
+                <div class="link-part">
+                  <div class="link-line" style="font-weight: 700">
+                    <span>Qui remplissent</span>
+                    <select aria-label="Combinaison des conditions sur « Genres »" style="{{ctl}}"><option selected>toutes</option><option>au moins une</option><option>aucune</option></select>
+                    <span style="flex: 1 1 auto">les conditions suivantes</span>
+                    <button type="button" aria-label="Retirer les conditions sur « Genres »" style="{{cross}}">×</button>
+                  </div>
+                  <div class="link-conds">
+                    <div class="rule">
+                      <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Genre (la fiche elle-même)</option></select>
+                      <select class="r-comparison" aria-label="Comparaison de « Genre (la fiche elle-même) »" style="{{ctl}}; width: 100%"><option>est l'un de</option></select>
+                      <span class="values">
+                        <span style="{{chip}}">Aventure<button type="button" aria-label="Retirer Aventure" style="{{chipX}}">×</button></span>
+                        <span style="{{chip}}">Piraterie<button type="button" aria-label="Retirer Piraterie" style="{{chipX}}">×</button></span>
+                        <button type="button" aria-label="Ajouter un genre" style="{{add}}">+ Ajouter</button>
+                      </span>
+                      <button type="button" class="r-remove" aria-label="Retirer la condition « Genre (la fiche elle-même) »" style="{{cross}}">×</button>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                      <button type="button" aria-label="Ajouter une condition" style="{{add}}">+ Condition</button>
+                      <button type="button" aria-label="Ajouter un groupe de conditions" style="{{add}}">+ Groupe</button>
+                    </div>
+                  </div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                    <button type="button" aria-label="Ajouter un nombre de « Genres »" style="{{add}}">+ Nombre</button>
+                  </div>
+                </div>
+              </div>
+
+              <div role="group" aria-labelledby="g-editions" class="nested" style="display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-left: 4px solid {{t.acc}}; border-radius: 0 {{nest.r}} {{nest.r}} 0; background: {{nest.bg}}">
+                <div style="{{path}}"><span>{{pathLead}}</span><b style="{{step}}">Album</b><span aria-hidden="true">›</span><b style="{{step}}">Éditions</b></div>
+                <div id="g-editions" class="link-line" style="font-weight: 700"><span style="flex: 1 1 auto">Éditions</span><button type="button" aria-label="Retirer la condition « Éditions »" style="{{cross}}">×</button></div>
+                <div class="link-part">
+                  <div class="link-line" style="font-weight: 700">
+                    <span>Qui remplissent</span>
+                    <select aria-label="Combinaison des conditions sur « Éditions »" style="{{ctl}}"><option selected>toutes</option><option>au moins une</option><option>aucune</option></select>
+                    <span style="flex: 1 1 auto">les conditions suivantes</span>
+                    <button type="button" aria-label="Retirer les conditions sur « Éditions »" style="{{cross}}">×</button>
+                  </div>
+                  <div class="link-conds">
+                    <div class="rule">
+                      <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Éditeur</option></select>
+                      <select class="r-comparison" aria-label="Comparaison de « Éditeur »" style="{{ctl}}; width: 100%"><option>est</option></select>
+                      <span class="values">
+                        <span style="{{chip}}">Dargaud<button type="button" aria-label="Retirer Dargaud" style="{{chipX}}">×</button></span>
+                      </span>
+                      <button type="button" class="r-remove" aria-label="Retirer la condition « Éditeur »" style="{{cross}}">×</button>
+                    </div>
+                    <div class="rule">
+                      <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Année d'édition</option></select>
+                      <select class="r-comparison" aria-label="Comparaison de « Année d'édition »" style="{{ctl}}; width: 100%"><option>est égale à</option></select>
+                      <span class="values">
+                        <input aria-label="Valeur de « Année d'édition », année" value="2000" style="{{ctl}}; width: 5.5rem">
+                      </span>
+                      <button type="button" class="r-remove" aria-label="Retirer la condition « Année d'édition »" style="{{cross}}">×</button>
+                    </div>
+                    <div class="rule">
+                      <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Année d'édition</option></select>
+                      <select class="r-comparison" aria-label="Comparaison de « Année d'édition »" style="{{ctl}}; width: 100%"><option>est postérieure à</option></select>
+                      <span class="values">
+                        <select aria-label="« Année d'édition » comparée à" style="{{ctl}}"><option>une valeur</option><option selected>Album</option></select>
+                        <select aria-label="Donnée de « Album »" style="{{ctl}}"><option>Date de première publication</option></select>
+                      </span>
+                      <button type="button" class="r-remove" aria-label="Retirer la condition « Année d'édition »" style="{{cross}}">×</button>
+                    </div>
+
+                    <div role="group" aria-labelledby="g-visuals" class="nested" style="display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-left: 4px solid {{t.acc}}; border-radius: 0 {{nest.r}} {{nest.r}} 0; background: {{nest.bg2}}">
+                      <div style="{{path}}"><span>{{pathLead}}</span><b style="{{step}}">Album</b><span aria-hidden="true">›</span><b style="{{step}}">Éditions</b><span aria-hidden="true">›</span><b style="{{step}}">Visuels</b></div>
+                      <div id="g-visuals" class="link-line" style="font-weight: 700"><span style="flex: 1 1 auto">Visuels</span><button type="button" aria-label="Retirer la condition « Visuels »" style="{{cross}}">×</button></div>
+                      <div class="link-part">
+                        <div class="link-line count-line">
+                          <span style="font-weight: 700">Nombre</span>
+                          <select aria-label="Comparaison du nombre de « Visuels »" style="{{ctl}}"><option selected>supérieur ou égal à</option></select>
+                          <input aria-label="Nombre de « Visuels »" type="number" value="3" style="{{ctl}}; width: 4.5rem">
+                          <button type="button" aria-label="Retirer le nombre de « Visuels »" style="{{cross}}; margin-left: auto">×</button>
+                        </div>
+                        <div class="link-line" style="font-weight: 700">
+                          <span>Qui remplissent</span>
+                          <select aria-label="Combinaison des conditions sur « Visuels »" style="{{ctl}}"><option selected>toutes</option><option>au moins une</option><option>aucune</option></select>
+                          <span style="flex: 1 1 auto">les conditions suivantes</span>
+                          <button type="button" aria-label="Retirer les conditions sur « Visuels »" style="{{cross}}">×</button>
+                        </div>
+                        <div class="link-conds">
+                          <div class="rule">
+                            <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Type</option></select>
+                            <select class="r-comparison" aria-label="Comparaison de « Type »" style="{{ctl}}; width: 100%"><option>est</option></select>
+                            <span class="values">
+                              <select aria-label="Valeur de « Type »" style="{{ctl}}"><option>Planche</option></select>
+                            </span>
+                            <button type="button" class="r-remove" aria-label="Retirer la condition « Type »" style="{{cross}}">×</button>
+                          </div>
+                          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                            <button type="button" aria-label="Ajouter une condition" style="{{add}}">+ Condition</button>
+                            <button type="button" aria-label="Ajouter un groupe de conditions" style="{{add}}">+ Groupe</button>
+                          </div>
+                        </div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                          <button type="button" aria-label="Ajouter un nombre de « Visuels »" style="{{add}}">+ Nombre</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                      <button type="button" aria-label="Ajouter une condition" style="{{add}}">+ Condition</button>
+                      <button type="button" aria-label="Ajouter un groupe de conditions" style="{{add}}">+ Groupe</button>
+                    </div>
+                  </div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                    <button type="button" aria-label="Ajouter un nombre de « Éditions »" style="{{add}}">+ Nombre</button>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <button type="button" aria-label="Ajouter une condition" style="{{add}}">+ Condition</button>
+              <button type="button" aria-label="Ajouter un groupe de conditions" style="{{add}}">+ Groupe</button>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding-top: 14px; border-top: {{t.rowB}}">
+            <button type="submit" style="display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px; border: 0; border-radius: {{t.btnR}}; background: {{t.acc}}; color: {{t.onAcc}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0M20 20l-4-4"></path></svg>Rechercher</button>
+            <a href="#" style="color: {{t.link}}; font-weight: 700; text-decoration: underline">Tout effacer</a>
+          </div>
+        </form>
+      </section>
+
+      <sc-if value="{{searched}}" hint-placeholder-val="{{true}}">
+        <section aria-labelledby="s-results" style="position: relative; margin-top: {{t.cTop}}; padding: {{t.cPad}}; border: {{t.cB}}; border-top: {{t.cBT}}; border-radius: {{t.cR}}; background: {{t.cBg}}; box-shadow: {{t.cSh}}; display: flex; flex-direction: column; gap: 10px">
+          <h2 id="s-results" style="position: relative; align-self: flex-start; margin: {{t.h2lift}} 0 0; display: flex; align-items: center; gap: 12px; padding: {{t.h2pad}}; border-radius: {{t.h2r}}; border-bottom: {{t.h2line}}; background: {{t.h2bg}}; color: {{t.h2c}}; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-style: {{t.h2fs}}; font-size: {{t.h2size}}; line-height: 1.15; text-transform: {{t.h2tt}}; text-shadow: {{t.h2sh}}; transform: rotate({{t.h2rot}})"><span aria-hidden="true" style="display: {{t.mkDisp}}; flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 6px solid #1B2350; background: #FFFFFF"></span>Résultats<sc-if value="{{t.tail}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" data-tail="" style="position: absolute; left: 26px; bottom: -8px; width: 16px; height: 16px; border-radius: 0 0 14px 0; transform: skewX(-25deg); background: {{t.h2bg}}"></span></sc-if></h2>
+
+          <sc-if value="{{isError}}" hint-placeholder-val="{{false}}">
+            <div role="alert" style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 2px solid {{t.warnLine}}; border-radius: {{nest.r}}; background: {{nest.bg}}">
+              <span aria-hidden="true" style="width: 26px; height: 26px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: {{t.warnLine}}; color: #FFFFFF; font-weight: 800">!</span>
+              <span style="display: flex; flex-direction: column"><strong style="font-size: 13px; text-transform: uppercase; letter-spacing: .04em">Action refusée</strong><span>Un critère de la recherche n'a pas de valeur.</span></span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{isEmpty}}" hint-placeholder-val="{{false}}">
+            <p role="status" style="margin: 0; padding: 18px; text-align: center; color: {{t.muted}}"><strong style="color: {{t.text}}">Aucune fiche ne remplit ces critères.</strong></p>
+          </sc-if>
+
+          <sc-if value="{{hasRows}}" hint-placeholder-val="{{true}}">
+            <p style="margin: 0; font-weight: 700">3 albums</p>
+            <ul style="margin: 0; padding: 0; list-style: none; border-top: {{t.rowB}}">
+              <li class="row-head" style="display: flex; align-items: center; gap: 2px 10px; padding: 6px 0; border-bottom: {{t.rowB}}; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: {{t.muted}}">
+                <span style="width: 34px; flex: none"></span><span style="flex: 1 1 200px">Album</span>
+                <span class="cols"><span>Parution</span><span>Appréciation</span><span>Possession</span></span>
+              </li>
+              <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+                <li style="display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 52px; padding: 6px 0; box-sizing: border-box; border-bottom: {{t.rowB}}">
+                  <span aria-hidden="true" style="width: 34px; height: 44px; flex: none; border-radius: 3px; background: {{r.cover}}; box-shadow: 0 1px 3px rgba(0,0,0,.3)"></span>
+                  <span style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; line-height: 1.3">
+                    <a href="#" style="align-self: flex-start; font-weight: 700; color: {{t.text}}; text-decoration: underline">{{r.title}}</a>
+                    <span style="font-size: 12px; color: {{t.muted}}">{{r.meta}}</span>
+                  </span>
+                  <span class="cols">
+                    <span>{{r.date}}</span>
+                    <span role="img" aria-label="{{r.ratingLabel}}" style="font-size: 13px; letter-spacing: 1px">{{r.stars}}</span>
+                    <span><span style="display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; box-sizing: border-box; border: {{r.badgeB}}; border-radius: {{t.btnR}}; background: {{r.badgeBg}}; color: {{r.badgeFg}}; font-weight: 700; font-size: 11px">{{r.badge}}</span></span>
+                  </span>
+                </li>
+              </sc-for>
+            </ul>
+            <p style="margin: 0; font-size: 12px; color: {{t.muted}}">albums 1 à 3 sur 3</p>
+          </sc-if>
+        </section>
+      </sc-if>
+      </sc-if>
+    </main>
+  </div>
+
+  <footer style="max-width: 1280px; margin: 0 auto; padding: 12px clamp(12px, 3vw, 24px) 24px; box-sizing: border-box; font-size: 12px; color: {{t.muted}}">
+    <a href="#" style="color: {{t.link}}; text-decoration: underline">Mesure d'audience</a>
+  </footer>
+</div>
+</template>
+<script>
+// Shared defaults: each theme only states what its identity changes (as in the other mockups of the consultation).
+const BASE = {
+  rowAlign: 'center',
+  cTop: '0',
+  h2lift: '0',
+  kDisp: 'none', kPos: 'static', kTop: 'auto', kLeft: 'auto', kBg: 'transparent', kText: 'inherit', kPad: '0', kR: '0',
+  kFont: 'inherit', kW: '700', kSize: '12px', kLS: '0', kTT: 'none', kPre: null,
+  mkDisp: 'none', lgMark: false, lgSh: 'none', lgTSh: 'none', lgRot: '0deg', lgPad: '0', lgR: '0', lgBg: 'transparent',
+  h2fs: 'normal', h2sh: 'none', h2tt: 'none', h2line: '0', h2pad: '0', h2r: '0', h2bg: 'transparent', h2rot: '0deg', tail: false,
+  fdTT: 'none', navTT: 'none', navLine: 'transparent', navUnderline: false, h1size: 'clamp(24px, 3.2vw, 38px)', cSh: 'none',
+  cvPad: '0', cvB: '0', cvR: '0', cvBg: 'transparent', cvSh: 'none', cvRot: '0deg', imgR: '0', tape: false, shelf: false
+};
+
+// Tokens of a theme drawn in cases, from its page, panel and border colours: « La planche encrée » starts from them.
+const CASES_INKS = ['#4FD1C5', '#FF7A6B', '#B69CFF', '#9BE07A', '#7FB8FF', '#F7A8D0', '#FFD166'];
+const cases = (c) => ({
+  ...BASE,
+  bg: c.bg, text: '#FBF3EA', muted: c.muted, line: c.border,
+  acc: '#FFB547', onAcc: c.bg, link: '#FFB547', colBg: '#9BE07A', colFg: c.bg,
+  fd: 'Fraunces, Georgia, serif', fdw: '800', fb: "'DM Sans', system-ui, sans-serif",
+  cBg: c.panel, cB: '2px solid ' + c.border, cBT: '2px solid ' + c.border, cR: '26px 16px 28px 18px', cPad: 'clamp(14px, 2.2vw, 22px)',
+  tBg: c.bg, tB: '2px solid ' + c.border, tR: '18px 12px 20px 14px', rowB: '1px solid ' + c.border,
+  inR: '999px', btnR: '999px', secB: '2px solid ' + c.soft, secText: '#FBF3EA', chipR: '999px',
+  hBg: 'transparent', hText: '#FBF3EA', hLine: '0', hInBg: c.panel, hInB: '2px solid ' + c.border, hInText: '#FBF3EA',
+  helpBg: '#4FD1C5', helpText: c.bg, helpR: '50% 50% 50% 12%', helpB: '0',
+  lgBg: '#FBF3EA', lgText: c.bg, lgPad: '5px 14px', lgR: '22px 26px 24px 8px', lgRot: '-2deg', lgFont: '800 20px Fraunces, Georgia, serif', lgTT: 'none', lgDot: '#FFB547',
+  h2c: c.bg, h2bg: '#FBF3EA', h2pad: '5px 16px', h2r: '26px 30px 28px 22px', h2size: '18px', h2rot: '-1.5deg', h2lift: 'calc(-1 * clamp(14px, 2.2vw, 22px) - 20px)', cTop: '16px', rowAlign: 'flex-start', tail: true,
+  cvPad: '10px', cvB: '0', cvR: '16px 10px 18px 12px', cvBg: '#4FD1C5', cvRot: '-2.5deg', cvSh: '0 16px 30px rgba(0,0,0,.35)', imgR: '8px 4px 10px 6px',
+  pal: CASES_INKS.map((x) => [x, c.bg])
+});
+
+// « La planche encrée »: a comic page, white outside its blocks, black ink throughout. Its blocks become
+// cases of their own colours, with hand-drawn edges and balloon titles (comic-skin.js).
+const planche = {
+  // The entries of the menu framed in ink, as the buttons: the arrow of the saved searches parted from its label by a rule.
+  navFramed: true,
+  ...cases({ bg: '#FFFFFF', panel: '#FFFFFF', border: '#111111', soft: '#111111', muted: '#111111' }),
+  text: '#111111', acc: '#111111', onAcc: '#FFFFFF', link: '#111111', warn: '#F2775A', onWarn: '#111111', del: '#B42318', nBg: '#FFFFFF', nFg: '#111111',
+  fb: "Delius, 'DM Sans', system-ui, sans-serif",
+  cB: '3px solid #111111', cBT: '3px solid #111111', cR: '0',
+  tBg: '#FFFFFF', tB: '3px solid #111111', tR: '0', rowB: '1px solid #111111',
+  inBg: '#FFFFFF', inB: '2px solid #111111', secB: '2px solid #111111', secText: '#111111', thR: '0', chipR: '999px',
+  hBg: '#FFFFFF', hText: '#111111', hLine: '3px solid #111111', hInBg: '#FFFFFF', hInB: '2px solid #111111', hInText: '#111111',
+  helpBg: '#FFC93C', helpText: '#111111', helpR: '50%', helpB: '2px solid #111111',
+  lgBg: '#FFFFFF', lgText: '#111111', lgPad: '3px 14px', lgR: '0', lgSh: '0 0 0 3px #111111, 7px 7px 0 #111111', lgFont: '800 22px Fraunces, Georgia, serif', lgDot: 'transparent',
+  tagBg: '#FFFFFF', tagText: '#111111', tagB: '2px solid #111111',
+  h2c: '#111111', h2bg: 'transparent', h2pad: '0', h2r: '0', h2rot: '0deg', h2lift: '0', cTop: '0', tail: false,
+  infoBg: '#4FB0E6', infoFg: '#111111', colBg: '#63C36A', colFg: '#111111',
+  cvB: '3px solid #111111', cvBg: '#FFFFFF', cvR: '0', cvSh: '6px 6px 0 #111111', imgR: '0',
+  pal: [['#FFC93C', '#111111'], ['#4FB0E6', '#111111'], ['#F483AE', '#111111']]
+};
+
+// Text set on a coloured fill keeps a 4.5:1 contrast: where a theme's own ink would not reach it,
+// another ink of the same theme carries the text or the fill.
+const THEMES = {
+  planche,
+  gazette: {
+    ...BASE,
+    bg: '#FBF3EA', text: '#2B1030', muted: '#5E3F63', line: '#D9C6CF',
+    acc: '#2B1030', onAcc: '#FBF3EA', link: '#9A3D12', colBg: '#FFB547', colFg: '#2B1030',
+    fd: 'Fraunces, Georgia, serif', fdw: '800', fb: "'DM Sans', system-ui, sans-serif",
+    cBg: 'transparent', cB: '0', cBT: '2px solid #2B1030', cR: '0', cPad: '14px 0 0',
+    tBg: 'transparent', tB: '1px solid #D9C6CF', tR: '0', rowB: '1px solid #D9C6CF',
+    inR: '999px', btnR: '999px', secB: '2px solid #2B1030', secText: '#2B1030', chipR: '0',
+    hBg: 'transparent', hText: '#2B1030', hLine: '4px double #2B1030', hInBg: 'transparent', hInB: '2px solid #2B1030', hInText: '#2B1030',
+    helpBg: '#2B1030', helpText: '#FBF3EA', helpR: '50%', helpB: '0',
+    lgText: '#2B1030', lgFont: '800 26px Fraunces, Georgia, serif', lgTT: 'none', lgDot: '#FFB547',
+    navUnderline: true, navLine: '#FFB547',
+    h2c: '#2B1030', h2size: '22px', h2fs: 'italic',
+    kDisp: 'block', kText: '#5E3F63', kSize: '12px', kLS: '.1em', kTT: 'uppercase',
+    cvPad: '8px', cvB: '1px solid #2B1030', cvBg: '#FFFFFF', cvRot: '-1.5deg', cvSh: '6px 6px 0 #D9C6CF',
+    pal: [['#2B1030', '#FBF3EA'], ['#FFB547', '#2B1030'], ['#9A3D12', '#FBF3EA']]
+  },
+  sommaire: {
+    ...BASE,
+    bg: '#FAF7F0', text: '#111111', muted: '#5C5C5C', line: '#111111',
+    acc: '#E63946', onAcc: '#FFFFFF', link: '#1D4ED8', colBg: '#FFD60A', colFg: '#111111',
+    fd: 'Anton, Impact, sans-serif', fdw: '400', fdTT: 'uppercase', fb: "'Libre Franklin', system-ui, sans-serif", h1size: 'clamp(30px, 4vw, 50px)', navTT: 'uppercase',
+    cBg: '#FFFFFF', cB: '3px solid #111111', cBT: '3px solid #111111', cR: '0', cPad: 'clamp(14px, 2.2vw, 22px)',
+    tBg: '#FAF7F0', tB: '2px solid #111111', tR: '0', rowB: '1px solid #111111',
+    inR: '0', btnR: '0', secB: '2px solid #111111', secText: '#111111', chipR: '0',
+    hBg: 'transparent', hText: '#111111', hLine: '4px solid #111111', hInBg: 'transparent', hInB: '2px solid #111111', hInText: '#111111',
+    helpBg: '#FFD60A', helpText: '#111111', helpR: '0', helpB: '0',
+    lgBg: '#E63946', lgText: '#FFFFFF', lgPad: '4px 14px', lgRot: '-1.5deg', lgSh: '5px 5px 0 #111111', lgFont: '400 24px Anton, Impact, sans-serif', lgTT: 'uppercase', lgDot: '#FFD60A',
+    h2c: '#111111', h2size: '24px', h2tt: 'uppercase', h2line: '4px solid #111111', h2pad: '0 0 6px',
+    cvPad: '12px', cvB: '3px solid #111111', cvBg: '#E63946', cvRot: '2deg', cvSh: '10px 10px 0 #111111',
+    pal: [['#E63946', '#FFFFFF'], ['#1D4ED8', '#FFFFFF'], ['#FFD60A', '#111111']]
+  },
+  festival: {
+    ...BASE,
+    bg: '#FFF8EC', text: '#1B2350', muted: '#5B6290', line: '#D9CFBB',
+    acc: '#1F3A93', onAcc: '#FFFFFF', link: '#1F3A93', colBg: '#F6C343', colFg: '#1B2350',
+    fd: "'Bricolage Grotesque', system-ui, sans-serif", fdw: '800', fb: "'Bricolage Grotesque', system-ui, sans-serif",
+    cBg: '#FFFFFF', cB: '0', cBT: '0', cR: '24px', cPad: 'clamp(14px, 2.2vw, 22px)', cSh: '0 2px 0 rgba(27,35,80,.08)',
+    tBg: '#FFF8EC', tB: '2px solid #1B2350', tR: '18px', rowB: '1px solid #ECE3D1',
+    inR: '999px', btnR: '999px', secB: '2px solid #1B2350', secText: '#1B2350', chipR: '999px',
+    hBg: 'transparent', hText: '#1B2350', hLine: '0', hInBg: '#FFFFFF', hInB: '2px solid #1B2350', hInText: '#1B2350',
+    helpBg: '#F6C343', helpText: '#1B2350', helpR: '50%', helpB: '0',
+    lgMark: true, lgText: '#1B2350', lgFont: "800 20px 'Bricolage Grotesque', sans-serif", lgTT: 'none', lgDot: 'transparent',
+    h2c: '#1B2350', h2size: '21px', mkDisp: 'inline-block',
+    kDisp: 'block', kText: '#5B6290', kW: '800', kSize: '13px', kLS: '.08em', kTT: 'uppercase', kPre: (i, label) => 'Station ' + label,
+    cvPad: '14px', cvR: '28px', cvBg: '#1F3A93', imgR: '16px',
+    pal: [['#1F3A93', '#FFFFFF'], ['#E8604C', '#FFFFFF'], ['#F6C343', '#1B2350']]
+  },
+  riso: {
+    ...BASE,
+    bg: '#F4EFE4', text: '#0078BF', muted: '#0078BF', line: '#0078BF',
+    acc: '#FF48B0', onAcc: '#002284', link: '#0078BF', colBg: '#FFE800', colFg: '#002284',
+    fd: "'Rubik Mono One', sans-serif", fdw: '400', fdTT: 'uppercase', fb: "'Space Grotesk', system-ui, sans-serif", h1size: 'clamp(20px, 2.6vw, 30px)',
+    cBg: 'transparent', cB: '2px dashed #0078BF', cBT: '2px dashed #0078BF', cR: '0', cPad: 'clamp(14px, 2.2vw, 22px)',
+    tBg: 'rgba(0,120,191,.07)', tB: '0', tR: '0', rowB: '2px dotted #FF48B0',
+    inR: '0', btnR: '0', secB: '2px solid #0078BF', secText: '#0078BF', chipR: '0',
+    hBg: 'transparent', hText: '#0078BF', hLine: '2px dashed #0078BF', hInBg: 'transparent', hInB: '2px dashed #0078BF', hInText: '#0078BF',
+    helpBg: '#0078BF', helpText: '#F4EFE4', helpR: '50%', helpB: '0',
+    lgText: '#0078BF', lgTSh: '3px 2px 0 rgba(255,72,176,.85)', lgFont: "400 20px 'Rubik Mono One', sans-serif", lgTT: 'uppercase', lgDot: '#FF48B0',
+    h2c: '#0078BF', h2size: '16px', h2tt: 'uppercase', h2sh: '3px 2px 0 rgba(255,72,176,.7)',
+    cvPad: '0', cvRot: '-2deg', cvSh: '8px 7px 0 rgba(255,72,176,.85)', tape: true,
+    pal: [['#0078BF', '#F4EFE4'], ['#FF48B0', '#002284'], ['#FFE800', '#002284']]
+  },
+  librairie: {
+    ...BASE,
+    bg: '#F5EEDF', text: '#2A2420', muted: '#76654F', line: '#B8924A',
+    acc: '#1E3B2F', onAcc: '#F5EEDF', link: '#A3472F', colBg: '#1E3B2F', colFg: '#F5EEDF',
+    fd: "'DM Serif Display', Georgia, serif", fdw: '400', fb: 'Karla, system-ui, sans-serif',
+    cBg: '#FBF7EE', cB: '1px solid #B8924A', cBT: '1px solid #B8924A', cR: '2px', cPad: 'clamp(14px, 2.2vw, 22px)', cSh: '0 1px 4px rgba(42,36,32,.12)',
+    tBg: '#F5EEDF', tB: '1px solid #E2D6BC', tR: '2px', rowB: '1px solid #E2D6BC',
+    inR: '22px', btnR: '22px', secB: '1px solid #1E3B2F', secText: '#1E3B2F', chipR: '2px',
+    hBg: '#16291F', hText: '#F5EEDF', hLine: '3px solid #B8924A', hInBg: 'transparent', hInB: '1px solid #B8924A', hInText: '#F5EEDF',
+    helpBg: 'transparent', helpText: '#D8B972', helpR: '50%', helpB: '1px solid #B8924A',
+    lgText: '#D8B972', lgFont: "400 24px 'DM Serif Display', serif", lgTT: 'none', lgDot: 'transparent',
+    navUnderline: true, navLine: '#B8924A',
+    h2c: '#1E3B2F', h2size: '23px', h2fs: 'italic',
+    cvPad: '0', cvSh: '0 10px 18px rgba(42,36,32,.35)', shelf: true,
+    pal: [['#1E3B2F', '#F5EEDF'], ['#B8924A', '#2A2420'], ['#B5523B', '#FBF7EE']]
+  },
+  vignettes: {
+    ...BASE,
+    bg: '#FFF4D6', text: '#23323A', muted: '#5B6B72', line: '#9DB8BD',
+    acc: '#0F7C8C', onAcc: '#FFFFFF', link: '#0F7C8C', colBg: '#6BBF59', colFg: '#23323A',
+    fd: "'Baloo 2', sans-serif", fdw: '800', fb: 'Nunito, system-ui, sans-serif',
+    cBg: '#FFFBEF', cB: '3px solid #0F7C8C', cBT: '3px solid #0F7C8C', cR: '20px', cPad: '26px clamp(14px, 2.2vw, 22px) clamp(14px, 2.2vw, 22px)',
+    tBg: '#FFFFFF', tB: '2px dashed #9DB8BD', tR: '14px', rowB: '2px dotted #9DB8BD',
+    inR: '999px', btnR: '999px', secB: '2px solid #0F7C8C', secText: '#0F7C8C', chipR: '999px',
+    hBg: '#0F7C8C', hText: '#FFFFFF', hLine: '0', hInBg: '#FFFFFF', hInB: '0', hInText: '#23323A',
+    helpBg: '#FFD23F', helpText: '#23323A', helpR: '50%', helpB: '0',
+    lgText: '#FFFFFF', lgFont: "800 22px 'Baloo 2', sans-serif", lgTT: 'none', lgDot: '#FFD23F',
+    h2c: '#23323A', h2size: '21px',
+    kDisp: 'block', kPos: 'absolute', kTop: '-13px', kLeft: '20px', kBg: '#0F7C8C', kText: '#FFFFFF', kPad: '1px 12px', kR: '999px',
+    kFont: "'Baloo 2', sans-serif", kSize: '13px', kPre: (i, label) => 'Page ' + i + ' · ' + label,
+    cvPad: '10px', cvR: '14px', cvBg: '#FFFFFF', cvRot: '-2deg', cvSh: '0 6px 16px rgba(35,50,58,.25)', imgR: '6px',
+    pal: [['#0F7C8C', '#FFFFFF'], ['#FFD23F', '#23323A'], ['#E0457B', '#FFFFFF']]
+  }
+};
+
+// « La couverture du jour »: the colours of the day's featured cover, on the festival's rounded forms
+// (shared/couverture-theme.js).
+THEMES.couverture = { ...THEMES.festival, ...COUVERTURE_THEME };
+
+// On a coloured header, the active entry takes the header's own highlight rather than the page accent.
+const NAV_ACTIVE = { vignettes: ['#FFD23F', '#23323A'], couverture: ['#FFFFFF', '#14295A'] };
+
+// The entities, in the single order of the types of record (fonctionnel/presentation/ordre-des-types-de-fiche.md).
+const ENTITIES = ['séries', 'albums', 'éditeurs', 'collections éditeur', 'éditions', "intentions d'acquisition", 'auteurs',
+  'contributions', 'visuels', 'genres', 'univers'];
+
+// The albums found, as their list presents them: [title, series and authors, publication, rating, state].
+const ROWS = [
+  ['Le Phare des pirates', 'Les Veilleurs d\'Ombrelune - T. 4 · Zoé Quintin', 'novembre 1991', 5, 'own'],
+  ['Les Pirates du lagon', 'Zoé Quintin · Mina Ostrova', '1994', 4, 'own'],
+  ['La Nuit des pirates', 'Capitaine Brume - T. 2 · Adrien Floch', '2006', 4, 'intent']
+];
+
+// The saved searches the consultation offers, in the order of their names: [name, description, entity].
+const SAVED = [
+  ['Albums parus entre deux années', 'Les albums de la collection parus dans la période demandée, chez les éditeurs choisis.', 'Albums'],
+  ['Pirates de ma collection', 'Les albums dont le titre parle de pirates, possédés ou visés par une intention d\'acquisition.', 'Albums'],
+  ['Séries à compléter', 'Les séries en cours dont il manque des albums à la collection.', 'Séries'],
+  ['Visuels de planches', '', 'Visuels']
+];
+
+// A replay: the search with variable conditions, before its values are given or with its results, or the search
+// without any, its results at once.
+function replayOf(screen, t, badge) {
+  const rows = (list) => list.map(([title, meta, date, n, s], i) => ({
+    title, meta, date, cover: 'hsl(' + ((i * 67 + 200) % 360) + ', 42%, 36%)',
+    stars: '★'.repeat(n) + '☆'.repeat(5 - n), ratingLabel: 'Appréciation : ' + n + ' sur 5', ...badge(s)
+  }));
+  if (screen === 'sans-variable') {
+    return {
+      name: 'Pirates de ma collection', description: SAVED[1][1], hasVariables: false, withoutVariables: true, searched: true,
+      count: '3 albums', range: 'albums 1 à 3 sur 3', rows: rows(ROWS), from: '', to: '', publishers: []
+    };
+  }
+  const filled = screen === 'resultats';
+  return {
+    name: 'Albums parus entre deux années', description: SAVED[0][1], hasVariables: true, withoutVariables: false, searched: filled,
+    from: filled ? '1990' : '', to: filled ? '2000' : '', publishers: filled ? ['Dargaud'] : [],
+    count: '2 albums', range: 'albums 1 à 2 sur 2', rows: rows(ROWS.slice(0, 2))
+  };
+}
+
+class View extends Mockup {
+  // The menu of « Recherche avancée » opens under its entry, aligned on it while it fits the page.
+  componentDidMount() {
+    const place = () => {
+      const anchor = document.querySelector('[data-anchor="advanced"]');
+      const popover = document.querySelector('[data-popover]');
+      if (!anchor || !popover) return;
+      const header = popover.offsetParent.getBoundingClientRect();
+      const box = anchor.getBoundingClientRect();
+      const left = Math.min(box.left - header.left, document.documentElement.clientWidth - popover.offsetWidth - 12);
+      popover.style.left = Math.max(12, left) + 'px';
+      popover.style.top = (box.bottom - header.top + 6) + 'px';
+    };
+    place();
+    document.fonts?.ready.then(place);
+    window.addEventListener('resize', place);
+    document.querySelector('[data-scroll]')?.addEventListener('scroll', place, { passive: true });
+  }
+
+  renderVals() {
+    const key = this.props.theme ?? 'planche';
+    const t = THEMES[key] ?? THEMES.planche;
+    const [navAcc, navOnAcc] = NAV_ACTIVE[key] ?? [t.acc, t.onAcc];
+    const navItem = (label, current, popup = false) => ({
+      label,
+      popup: popup ? 'menu' : null,
+      expanded: popup ? String(this.props.ecran === 'menu') : null,
+      anchor: popup ? 'advanced' : null,
+      padEnd: popup ? (t.navFramed ? '6px' : '4px') : '12px',
+      // The arrow right after the label where no rule parts them.
+      arrowW: t.navFramed ? '24px' : '12px',
+      arrowPad: t.navFramed ? '4px' : '0',
+      // The thin rule between the label and the arrow, only where the theme frames the entries of the menu.
+      rule: t.navFramed ? '1px solid currentColor' : '0',
+      current: current ? 'page' : 'false',
+      bg: current && !t.navUnderline ? navAcc : 'transparent',
+      fg: current && !t.navUnderline ? navOnAcc : t.hText,
+      deco: current && t.navUnderline ? 'underline' : 'none'
+    });
+    const screen = this.props.ecran;
+    const isReplay = screen !== 'menu';
+    // The screen of the advanced search, before any search.
+    const state = 'vierge';
+    const searched = false;
+    // A control of the criteria: the field of the theme, on the page or its block.
+    const ctlBorder = t.inB ?? t.secB;
+    const ctl = 'min-height: 38px; padding: 0 12px; box-sizing: border-box; border: ' + ctlBorder + '; border-radius: ' + t.inR
+      + '; background-color: ' + (t.inBg ?? 'transparent') + '; color: ' + t.text + '; font: inherit; font-weight: 400';
+    const cross = 'width: 38px; height: 38px; flex: none; padding: 0; border: ' + ctlBorder + '; border-radius: 50%; background: transparent; color: '
+      + t.text + '; font: 700 18px/1 system-ui, sans-serif; cursor: pointer';
+    const add = 'min-height: 34px; padding: 0 14px; border: ' + t.secB + '; border-radius: ' + t.btnR + '; background: transparent; color: '
+      + t.secText + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 13px; cursor: pointer';
+    const badge = (s) => ({
+      badge: s === 'own' ? 'Possédé' : (s === 'intent' ? 'Intention' : 'Catalogué'),
+      badgeBg: s === 'own' ? t.colBg : 'transparent',
+      badgeFg: s === 'own' ? t.colFg : t.text,
+      badgeB: s === 'own' ? '0' : '2px dashed ' + t.line
+    });
+    // A record tag on the page: the couverture's tag tokens are its header's, translucent on its deep blue; on the page,
+    // the application sets its tags in the tint of the day (themes/couverture.css).
+    const onHeader = (t.tagBg ?? '').startsWith('rgba(255,255,255');
+    const pageTag = onHeader ? { bg: t.nBg, fg: t.nFg, b: '0' } : { bg: t.tagBg ?? t.pal[1][0], fg: t.tagText ?? t.pal[1][1], b: t.tagB ?? '0' };
+    return {
+      t,
+      ctl, cross, add,
+      hintBg: t.hBg === 'transparent' ? t.bg : t.hBg,
+      nav: [navItem('Accueil', false), navItem('Albums', false), navItem('Séries', false), navItem('Auteurs', false),
+        navItem("Intentions d'acquisition", false), navItem('Recherche avancée', true, true)],
+      ctlBorder: t.inB ?? t.secB,
+      popBg: t.cBg === 'transparent' ? t.bg : t.cBg,
+      menuOpen: screen === 'menu',
+      // A nested group sits in a tinted box with a rule of the accent on its side, as the albums of an unfolded series.
+      nest: {
+        bg: t.tBg !== 'transparent' && t.tBg !== t.cBg ? t.tBg : 'rgba(127,127,127,.10)',
+        r: t.tR === '0' ? '0' : '12px',
+        bg2: t.cBg === 'transparent' ? t.bg : t.cBg
+      },
+      tag: { bg: t.tagBg ?? t.pal[1][0], fg: t.tagText ?? t.pal[1][1], b: t.tagB ?? '0' },
+      chip: 'display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 4px 0 10px; box-sizing: border-box; border: '
+        + (pageTag.b) + '; border-radius: ' + t.chipR + '; background: ' + pageTag.bg + '; color: ' + pageTag.fg
+        + '; font-weight: 700; font-size: 13px',
+      chipX: 'width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; font: inherit; cursor: pointer',
+      // The path a linked group follows, from the entity searched: its steps in the accent, joined by « › ».
+      list: 'position: absolute; z-index: 100; top: calc(100% + 4px); left: 0; width: max(100%, 19rem); max-width: 90vw; box-sizing: border-box; padding: 6px 0; border: ' + ctlBorder + '; border-radius: 8px; background: ' + (t.cBg === 'transparent' ? t.bg : t.cBg) + '; color: ' + t.text + '; box-shadow: 0 12px 28px -8px rgba(0,0,0,.35); font-size: 14px; font-weight: 400',
+      listHead: 'padding: 8px 12px 2px; font-size: 12px; font-weight: 800; color: ' + t.muted,
+      listItem: 'padding: 5px 12px 5px 22px',
+      listSelected: 'padding: 5px 12px 5px 22px; background: ' + t.acc + '; color: ' + t.onAcc + '; font-weight: 700',
+      pathLead: 'Chemin :',
+      path: 'display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; color: ' + t.muted,
+      step: 'color: ' + t.link + '; font-weight: 800',
+      entities: ENTITIES.map((label) => ({ label, selected: label === 'albums' })),
+      // Before any search, a first condition to fill, on the first data of the entity.
+      rootRules: [{ field: 'Titre', comparison: 'contient', value: state === 'vierge' || state === 'erreur' ? '' : 'pirate' }],
+      withGroup: state !== 'vierge' && state !== 'erreur',
+      // The list of the data of a condition, open: the data of the entity, the records it is linked to, then the links
+      // whose data a group of conditions queries.
+      listOpen: this.props.liste === 'ouverte',
+      chips: ['Très bien', 'Excellent'],
+      searched,
+      isError: state === 'erreur',
+      isEmpty: state === 'aucun',
+      hasRows: state === 'resultats',
+      rows: ROWS.map(([title, meta, date, n, s], i) => ({
+        title, meta, date, cover: 'hsl(' + ((i * 67 + 200) % 360) + ', 42%, 36%)',
+        stars: '★'.repeat(n) + '☆'.repeat(5 - n), ratingLabel: 'Appréciation : ' + n + ' sur 5', ...badge(s)
+      })),
+      noSubmit: (event) => event.preventDefault(),
+      isReplay,
+      isSearchPage: !isReplay,
+      withSaved: false,
+      primary: 'display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px; border: 0; border-radius: ' + t.btnR
+        + '; background: ' + t.acc + '; color: ' + t.onAcc + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 14px; cursor: pointer',
+      secondary: 'display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; box-sizing: border-box; border: ' + t.secB
+        + '; border-radius: ' + t.btnR + '; background: transparent; color: ' + t.secText + '; font-family: ' + t.fb
+        + '; font-weight: 700; font-size: 14px; white-space: nowrap; text-decoration: none',
+      saved: SAVED.map(([name, description, entity]) => ({ name, description, entity })),
+      replay: replayOf(screen, t, badge)
+    };
+  }
+}
+
+Mockup.mount(View, {"theme": {"label": "Thème", "editor": "enum", "options": ["planche", "gazette", "sommaire", "festival", "riso", "librairie", "vignettes", "couverture"], "default": "planche"}, "ecran": {"label": "Écran", "editor": "enum", "options": ["menu", "valeurs", "resultats", "sans-variable"], "default": "valeurs"}});
+</script>
+</body>
+</html>

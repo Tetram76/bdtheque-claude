@@ -24,6 +24,13 @@
    Interactive: each choice changes what follows it (the comparisons of a data, the values of a comparison, the block of a
    link). The search leads to the address of its criteria (Search/AdvancedSearchAddress.cs), whose page renders the results
    statically: the criteria built here are only ever those of the address the user sees. *@
+@if (Replay is { } replayed && ReplayName is not null)
+{
+    @* The heading of the replay, whose « Utiliser comme modèle » takes the values entered, which only these criteria know: a link
+       to the template with the values of the address until the circuit has read the search, then a button. *@
+    <SavedSearchReplayHeading Name="@ReplayName" Description="@ReplayDescription" OnTemplate="UseAsTemplate"
+                              TemplateHref="@(RendererInfo.IsInteractive && _replayRead ? null : new SavedSearchReplayAddress(replayed, ReplayValues, Template: true).Href())" />
+}
 @if (_problem is not null)
 {
     <Block Title="@L["Title"]" class="advanced-search-criteria">
@@ -32,7 +39,31 @@
 }
 else if (_schema is null)
 {
-    <Block Title="@L["Title"]" class="advanced-search-criteria" />
+    <Block Title="@L[Replay is null ? "Title" : "Replay.Title"]" class="advanced-search-criteria" />
+}
+else if (Replay is not null)
+{
+    @* The replay of a saved search (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md): its criteria are not shown, only
+       its variable conditions, each its sentence and the fields of its values, as this screen enters them, then « Rechercher ».
+       The values are asked before any launch: a value missing keeps the search from leaving. *@
+    <form class="criteria criteria-replay" @onsubmit="ReplaySearch" data-interactive="@(RendererInfo.IsInteractive ? "true" : null)">
+        <Block Title="@L["Replay.Title"]" class="advanced-search-criteria">
+            <div class="criteria-body">
+                @foreach (var variable in VariablesOf(_root, Root, []))
+                {
+                    @ReplayLine(variable)
+                }
+                @if (_replayMissing)
+                {
+                    @* A business error the screen finds itself, as the API would report a value missing. *@
+                    <ErrorMessage Problem="@(new ApiProblem(ProblemCategory.Business, null, null, null))" Message="@L["Replay.Missing"]" />
+                }
+                <div class="criteria-replay-actions">
+                    <Button Type="submit" Variant="ButtonVariant.Primary" Icon="IconName.Search" Label="@L["Search"]" />
+                </div>
+            </div>
+        </Block>
+    </form>
 }
 else
 {
@@ -119,8 +150,34 @@ else
     [Parameter]
     public string? ListHref { get; set; }
 
+    /// <summary>
+    /// The saved search replayed (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md), whose variable conditions alone
+    /// are presented, to be given their values; read by the component itself, as the schema.
+    /// </summary>
+    [Parameter]
+    public Guid? Replay { get; set; }
+
+    /// <summary>The values of the variable conditions of <see cref="Replay"/> of its address, by their pointers, which the fields present.</summary>
+    [Parameter]
+    public IReadOnlyDictionary<string, IReadOnlyList<string>>? ReplayValues { get; set; }
+
+    /// <summary>The name of <see cref="Replay"/>, which heads the screen of the replay; read by its page.</summary>
+    [Parameter]
+    public string? ReplayName { get; set; }
+
+    /// <summary>The description of <see cref="Replay"/>, under its name; none without one.</summary>
+    [Parameter]
+    public string? ReplayDescription { get; set; }
+
     [CascadingParameter]
     private Task<AuthenticationState>? Authentication { get; set; }
+
+    // The variable conditions of the saved search replayed, by their pointers, and whether a value was missing at the search.
+    private IReadOnlyList<string> _replayVariables = [];
+    private bool _replayMissing;
+
+    // Whether the saved search replayed is read, the values entered then those of its criteria.
+    private bool _replayRead;
 
     // The only authenticated user is the administrator (contraintes-techniques/architecture-deploiement/authentification.md), who
     // alone marks conditions variable and saves a search.
@@ -195,14 +252,116 @@ else
             }
         }
 
+        if (Replay is { } replayed)
+        {
+            await ReplayedAsync(replayed);
+            return;
+        }
+
         _administrator = Authentication is not null && (await Authentication).User.Identity?.IsAuthenticated == true;
         _entity = Entity;
-        _root = CriteriaGroup.From(Criteria, Schema, _entity);
+        _root = CriteriaGroup.From(Criteria, Schema, _entity, Variables);
         if (Criteria is null)
             _root.Children.Add(CriteriaRule.On(Root.First));
         if (_administrator)
             CriteriaVariables.Mark(_root, Variables);
         await LabelAsync();
+    }
+
+    // The criteria of the saved search replayed, as the screen builds them, its variable conditions given the values of the address.
+    private async Task ReplayedAsync(Guid replayed)
+    {
+        SavedSearchDetail search;
+        try
+        {
+            search = await Api.GetAsync<SavedSearchDetail>($"/catalog/saved-searches/{replayed}");
+        }
+        catch (ApiProblemException exception)
+        {
+            _problem = exception.Problem;
+            return;
+        }
+
+        _entity = search.Entity;
+        _replayVariables = search.Variables;
+        _root = CriteriaGroup.From(CriteriaVariables.Fill(search.Criteria, ReplayValues), Schema, _entity, search.Variables);
+        CriteriaVariables.Mark(_root, search.Variables);
+        _replayRead = true;
+        await LabelAsync();
+    }
+
+    // « Rechercher » of a replay: the values of its variable conditions, all given, carried by the address of the replay, whose page
+    // presents the results; a value missing keeps the search from leaving (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md).
+    private void ReplaySearch()
+    {
+        var values = CriteriaVariables.ValuesAt(_root.ToCondition(), _replayVariables);
+        _replayMissing = values.Values.Any(given => given.Count == 0 || given.Any(string.IsNullOrWhiteSpace));
+        if (!_replayMissing)
+            Navigation.NavigateTo(new SavedSearchReplayAddress(Replay!.Value, values).Href());
+    }
+
+    // « Utiliser comme modèle »: the address of the template with the values entered, launched or not, a value missing included, the
+    // model of a new search (fonctionnel/recherche-avancee/recherches-enregistrees.md), whose page leads on to the advanced search.
+    private void UseAsTemplate() =>
+        Navigation.NavigateTo(new SavedSearchReplayAddress(Replay!.Value, CriteriaVariables.ValuesAt(_root.ToCondition(), _replayVariables), Template: true).Href());
+
+    /// <summary>A variable condition of a replay: a criterion, the records a link designates, or a number of linked records.</summary>
+    /// <param name="Links">The names of the links that lead to it from the entity searched, which its sentence begins with.</param>
+    private sealed record ReplayVariable(object Condition, Scope Scope, IReadOnlyList<string> Links);
+
+    // The variable conditions of a group, in the order of the criteria, at every level.
+    private IEnumerable<ReplayVariable> VariablesOf(CriteriaGroup group, Scope scope, IReadOnlyList<string> links) =>
+        group.Children.SelectMany<CriteriaNode, ReplayVariable>(child => child switch
+        {
+            CriteriaGroup nested => VariablesOf(nested, scope, links),
+            CriteriaRule { IsVariable: true } rule => [new ReplayVariable(rule, scope, links)],
+            CriteriaLink { IsMultiple: true } link => VariablesOfMultiple(link, scope, links),
+            CriteriaLink link => VariablesOfSingle(link, scope, links),
+            _ => [],
+        });
+
+    // A link to several records: its numbers marked variable, then the variable conditions on the linked records, each led by it.
+    private IEnumerable<ReplayVariable> VariablesOfMultiple(CriteriaLink link, Scope scope, IReadOnlyList<string> links)
+    {
+        IReadOnlyList<string> into = [.. links, Texts.Of(scope.Entity.Entity, link.Link)];
+        var counts = link.Counts.Where(c => c.IsVariable).Select(count => new ReplayVariable(count, scope, into));
+        return link.Conditions is { } conditions ? counts.Concat(VariablesOf(conditions, Into(scope, link), into)) : counts;
+    }
+
+    // A link to a single record: the records it designates, when variable, then the variable conditions of its block, led by it.
+    private IEnumerable<ReplayVariable> VariablesOfSingle(CriteriaLink link, Scope scope, IReadOnlyList<string> links)
+    {
+        IEnumerable<ReplayVariable> designated = link.IsVariable ? [new ReplayVariable(link, scope, links)] : [];
+        return link.IsBlock
+            ? designated.Concat(VariablesOf(link.Block, Into(scope, link), [.. links, Texts.Of(scope.Entity.Entity, link.Link)]))
+            : designated;
+    }
+
+    // The line of a variable condition: the links that lead to it, its sentence, then the fields of its values, as this screen enters
+    // them; never what makes it constant (another data compared, the case and accents of a text).
+    private RenderFragment ReplayLine(ReplayVariable variable)
+    {
+        var entity = variable.Scope.Entity.Entity;
+        var (key, sentence, values) = variable.Condition switch
+        {
+            CriteriaRule rule => (rule.Key, $"{Texts.Of(entity, rule.Field)} {ComparisonText(entity, rule, rule.Comparison)}",
+                Values(rule, variable.Scope, $"criterion-{rule.Key}", Texts.Of(entity, rule.Field))),
+            CriteriaLink link => (link.Key, $"{Texts.Of(entity, link.Link)} {Texts.Of(entity, link.Link, link.Test, link.Records.Count)}",
+                Designated($"criterion-{link.Key}", link.Target.Entity, link.Records, link.Records.Add, record => link.Records.Remove(record))),
+            LinkCount count => (count.Key, $"{L["Count.Lead"]} {Texts.Count(count.Comparison)}",
+                CountValues(count, $"criterion-count-{count.Key}", variable.Links[^1])),
+            _ => throw new UnreachableException(),
+        };
+        return @<div class="criteria-replay-line" @key="key">
+            <p class="criteria-replay-sentence">
+                @if (variable.Links.Count > 0)
+                {
+                    <span class="criteria-replay-links">@string.Join(" › ", variable.Links)</span>
+                }
+                <span>@sentence</span>
+            </p>
+            <div class="criteria-values">@values</div>
+        </div>;
     }
 
     // The labels of the records the criteria designate, asked with the conditions that designate them only; a record that no longer
@@ -288,7 +447,7 @@ else
             var optimized = await Api.PostAsync<OptimizeSearchRequest, OptimizedSearch>("/catalog/search/optimize", request);
             if (!ReferenceEquals(root, _root) || JsonSerializer.Serialize(Optimizing(), JsonSerializerOptions.Web) != sent)
                 return;
-            _root = CriteriaGroup.From(optimized.Criteria, Schema, _entity);
+            _root = CriteriaGroup.From(optimized.Criteria, Schema, _entity, optimized.Variables);
             CriteriaVariables.Mark(_root, optimized.Variables);
             _fields.Clear();
             await Recorder.RecordActionAsync(AudienceFunctions.AdvancedSearchOptimized, AdvancedSearchAddress.EntityParameter(_entity));
@@ -695,25 +854,33 @@ else
                     <option value="@comparison" selected="@(comparison == count.Comparison)">@Texts.Count(comparison)</option>
                 }
             </select>
-            @for (var value = 0; value < count.Values.Count; value++)
-            {
-                var position = value;
-                @if (position > 0)
-                {
-                    <span class="criteria-and">@L["And"]</span>
-                }
-                <label class="visually-hidden" for="@($"{countId}-{position}")">@L[position == 0 ? "Count" : "Count.Second", name]</label>
-                @* The least number the comparison admits: below, the field is in error and the browser keeps the search from leaving. *@
-                <input id="@($"{countId}-{position}")" type="number" step="1" min="@count.Minimum(position)" inputmode="numeric"
-                       class="criteria-number criteria-count" aria-invalid="@(count.IsTooSmall(position) ? "true" : null)"
-                       @bind:get="count.Values[position]" @bind:set="text => count.Values[position] = text ?? string.Empty" @bind:event="oninput" />
-            }
+            @CountValues(count, countId, name)
             @Variable(count.IsVariable, () => count.IsVariable = !count.IsVariable, L["Count.Name", name])
             <button type="button" class="criteria-remove" aria-label="@L["RemoveCount", name]" title="@L["RemoveCount", name]" @onclick="() => link.Counts.Remove(count)">
                 <Icon Name="IconName.Close" />
             </button>
         </div>;
     }
+
+    // The number of the records of a link, or the two bounds joined by « et ».
+    private RenderFragment CountValues(LinkCount count, string countId, string name) => @<text>
+        @for (var value = 0; value < count.Values.Count; value++)
+        {
+            var position = value;
+            @if (position > 0)
+            {
+                <span class="criteria-and">@L["And"]</span>
+            }
+            <label class="visually-hidden" for="@($"{countId}-{position}")">@L[position == 0 ? "Count" : "Count.Second", name]</label>
+            @* The least number the comparison admits: below, the field is in error and the browser keeps the search from leaving. *@
+            <input id="@($"{countId}-{position}")" type="number" step="1" min="@count.Minimum(position)" inputmode="numeric" required="@Replaying"
+                   class="criteria-number criteria-count" aria-invalid="@(count.IsTooSmall(position) ? "true" : null)"
+                   @bind:get="count.Values[position]" @bind:set="text => count.Values[position] = text ?? string.Empty" @bind:event="oninput" />
+        }
+    </text>;
+
+    // In a replay, every value is asked before the search leaves.
+    private bool Replaying => Replay is not null;
 
     // « Qui remplissent [toutes] les conditions suivantes », then its cross, which removes them all, restorable as a group.
     private RenderFragment ConditionsHead(CriteriaLink link, CriteriaGroup conditions, string name) =>
@@ -762,7 +929,7 @@ else
         if (CriteriaRule.ValueCount(rule.Comparison).Maximum == 0)
             return null;
 
-        var compared = rule.ComparesToData(Schema, scope.Entity) ? Compared(rule, scope, id, name) : null;
+        var compared = !Replaying && rule.ComparesToData(Schema, scope.Entity) ? Compared(rule, scope, id, name) : null;
         if (rule.Other is not null)
         {
             return rule.Field.Type switch
@@ -778,7 +945,7 @@ else
             SearchDataType.Text => @<text>
                 @compared
                 <label class="visually-hidden" for="@($"{id}-value-0")">@L["Value", name]</label>
-                <input id="@($"{id}-value-0")" type="text" class="criteria-text" @bind:get="rule.Values[0]" @bind:set="value => rule.Values[0] = value ?? string.Empty" @bind:event="oninput" />
+                <input id="@($"{id}-value-0")" type="text" class="criteria-text" required="@Replaying" @bind:get="rule.Values[0]" @bind:set="value => rule.Values[0] = value ?? string.Empty" @bind:event="oninput" />
                 @MatchCase(rule)
             </text>,
             SearchDataType.Date => @<text>
@@ -797,12 +964,12 @@ else
     private RenderFragment Numbers(CriteriaRule rule, string id, string name) =>
         Between(rule, index => @<text>
             <label class="visually-hidden" for="@($"{id}-value-{index}")">@L[index == 0 ? "Value" : "Value.Second", name]</label>
-            <input id="@($"{id}-value-{index}")" type="number" step="1" inputmode="numeric" class="criteria-number"
+            <input id="@($"{id}-value-{index}")" type="number" step="1" inputmode="numeric" class="criteria-number" required="@Replaying"
                    @bind:get="rule.Values[index]" @bind:set="value => rule.Values[index] = value ?? string.Empty" @bind:event="oninput" />
         </text>);
 
-    private RenderFragment MatchCase(CriteriaRule rule) =>
-        @<label class="criteria-check"><input type="checkbox" @bind="rule.MatchCaseAndAccents" />@L["MatchCaseAndAccents"]</label>;
+    private RenderFragment? MatchCase(CriteriaRule rule) => Replaying ? null
+        : @<label class="criteria-check"><input type="checkbox" @bind="rule.MatchCaseAndAccents" />@L["MatchCaseAndAccents"]</label>;
 
     // The list « comparée à »: « une valeur », then the data of the record it can be compared to, then its links to a single record
     // that lead to some; a link chosen, a list more, of the data and the links of the record it leads to, the path chosen step by
@@ -920,11 +1087,11 @@ else
         {
             SearchDatePrecision.Day => @<text>
                 <label class="visually-hidden" for="@id">@label</label>
-                <input id="@id" type="date" class="criteria-day" value="@rule.Values[index]" @onchange="args => rule.Values[index] = args.Value as string ?? string.Empty" />
+                <input id="@id" type="date" class="criteria-day" required="@Replaying" value="@rule.Values[index]" @onchange="args => rule.Values[index] = args.Value as string ?? string.Empty" />
             </text>,
             SearchDatePrecision.Month => @<span class="criteria-month">
                 <label class="visually-hidden" for="@($"{id}-month")">@L["Month", label]</label>
-                <select id="@($"{id}-month")" @bind:get="month" @bind:set="value => rule.Values[index] = DateValue.Of(year, value ?? string.Empty)">
+                <select id="@($"{id}-month")" required="@Replaying" @bind:get="month" @bind:set="value => rule.Values[index] = DateValue.Of(year, value ?? string.Empty)">
                     <option value="" selected="@(month.Length == 0)">@L["Month.Choose"]</option>
                     @for (var number = 1; number <= 12; number++)
                     {
@@ -940,7 +1107,7 @@ else
 
     private RenderFragment Year(string id, string label, string year, Action<string?> set) => @<text>
         <label class="visually-hidden" for="@($"{id}-year")">@L["Year", label]</label>
-        <input id="@($"{id}-year")" type="text" inputmode="numeric" maxlength="4" class="criteria-year" placeholder="@L["Year.Placeholder"]"
+        <input id="@($"{id}-year")" type="text" inputmode="numeric" maxlength="4" class="criteria-year" required="@Replaying" placeholder="@L["Year.Placeholder"]"
                @bind:get="year" @bind:set="set" @bind:event="oninput" />
     </text>;
 
@@ -953,7 +1120,7 @@ else
         {
             return @<text>
                 <label class="visually-hidden" for="@($"{id}-value-0")">@L["Value", name]</label>
-                <select id="@($"{id}-value-0")" class="criteria-member" @bind:get="rule.Values[0]" @bind:set="value => rule.Values[0] = value ?? string.Empty">
+                <select id="@($"{id}-value-0")" class="criteria-member" required="@Replaying" @bind:get="rule.Values[0]" @bind:set="value => rule.Values[0] = value ?? string.Empty">
                     <option value="" selected="@(rule.Values[0].Length == 0)">@L["Member.Choose"]</option>
                     @foreach (var member in members)
                     {

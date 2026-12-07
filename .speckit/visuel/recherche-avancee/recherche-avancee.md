@@ -7,7 +7,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T21:00:00Z }
 
 # Recherche avancée
 
-Écran de la recherche avancée de la consultation ([Recherche avancée](../../fonctionnel/recherche-avancee/recherche-avancee.md)), accessible depuis toute page de la consultation par l'entrée **« Recherche avancée »**, la dernière de son menu ([Structure de l'application](../../fonctionnel/structure-de-l-application.md)). Maquettes : [Maquettes](maquettes.md). Présentation validée par l'utilisateur (#749, puis #750 pour les fiches liées, #751 pour la comparaison à une autre donnée et #752 pour l'enregistrement d'une recherche).
+Écran de la recherche avancée de la consultation ([Recherche avancée](../../fonctionnel/recherche-avancee/recherche-avancee.md)), accessible depuis toute page de la consultation par l'entrée **« Recherche avancée »**, la dernière de son menu ([Structure de l'application](../../fonctionnel/structure-de-l-application.md)) ; la flèche à côté d'elle ouvre le menu des recherches enregistrées ([Rejeu d'une recherche enregistrée](rejeu-d-une-recherche-enregistree.md)). Maquettes : [Maquettes](maquettes.md). Présentation validée par l'utilisateur (#749, puis #750 pour les fiches liées, #751 pour la comparaison à une autre donnée et #752 pour l'enregistrement d'une recherche).
 
 Il se construit **en phrases du métier**, jamais en termes d'un langage de requête : l'écran se lit comme ce qu'il cherche (« Rechercher des albums », « Albums qui remplissent toutes les conditions suivantes », « Titre contient pirate »).
 

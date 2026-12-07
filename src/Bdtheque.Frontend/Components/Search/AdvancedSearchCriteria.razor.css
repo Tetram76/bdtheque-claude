@@ -425,3 +425,40 @@
         min-inline-size: 0;
     }
 }
+
+/* The replay of a saved search (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md): a line per variable condition, its
+   sentence then its values, the names of the links that lead to it above the sentence; « Rechercher » after a rule. */
+.criteria-replay-line {
+    display: grid;
+    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+    gap: var(--space-s) var(--space-m);
+    align-items: center;
+}
+
+.criteria-replay-sentence {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    font-weight: var(--font-weight-strong);
+}
+
+.criteria-replay-links {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    font-weight: normal;
+}
+
+.criteria-replay-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    padding-block-start: var(--space-m);
+    border-block-start: 1px solid var(--color-rule);
+}
+
+/* On a smartphone, the sentence, then its values. */
+@media (max-width: 47.99rem) {
+    .criteria-replay-line {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

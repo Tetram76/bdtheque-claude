@@ -15,7 +15,14 @@
             <ul>
                 @foreach (var entry in Entries)
                 {
-                    <li><a href="@Memory.MenuHref(entry.Path)" aria-current="@(entry.IsCurrent(CurrentPath) ? "page" : null)">@L[entry.Name]</a></li>
+                    <li>
+                        <a href="@Memory.MenuHref(entry.Path)" aria-current="@(entry.IsCurrent(CurrentPath) ? "page" : null)">@L[entry.Name]</a>
+                        @if (entry.Path == AppPaths.AdvancedSearch)
+                        {
+                            @* The arrow of the saved searches, in the entry itself (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md). *@
+                            <SavedSearchesMenu />
+                        }
+                    </li>
                 }
             </ul>
         </nav>

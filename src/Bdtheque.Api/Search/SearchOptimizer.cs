@@ -90,7 +90,7 @@ internal sealed class SearchOptimizer
     // conditions it takes. Either hides its conditions from those of the group, with which a rewrite may apply. A block of numbers
     // of the screen keeps its group, which the screen reads as that block; a group still missing a condition is left to the search.
     // A block whose numbers the rewrite reduces to one thereby becomes its link alone, as the screen writes a block of one number.
-    private static bool Flatten(SearchOperator op, List<SearchCondition> conditions)
+    private bool Flatten(SearchOperator op, List<SearchCondition> conditions)
     {
         for (var i = 0; i < conditions.Count; i++)
         {
@@ -112,10 +112,11 @@ internal sealed class SearchOptimizer
     }
 
     // The OR of several links « a number » of a same link, whose related records satisfy a same condition: one block of the screen.
-    private static bool IsBlockOfNumbers(SearchCondition condition) =>
+    // A condition holding a variable condition is the same as no other (decision of the user): its links are blocks apart.
+    private bool IsBlockOfNumbers(SearchCondition condition) =>
         condition is SearchGroup { Operator: SearchOperator.Or, Conditions: [SearchLink first, _, ..] } group
         && group.Conditions.All(c => c is SearchLink { Quantifier.Kind: SearchQuantifierKind.Count } link && link.Link == first.Link
-            && JsonSerializer.Serialize(link.Condition, Json) == JsonSerializer.Serialize(first.Condition, Json));
+            && (link.Condition is null ? first.Condition is null : first.Condition is not null && Same(link.Condition, first.Condition)));
 
     // One rewrite of the conditions of a group, the first that applies: whether one did.
     private bool Simplify(SearchEntityDefinition entity, SearchOperator op, List<SearchCondition> conditions) =>
@@ -344,7 +345,7 @@ internal sealed class SearchOptimizer
 
     // The conditions combined by op, a group of the same operator spliced: the same group as the screen builds.
     private static SearchGroup Combined(SearchOperator op, IEnumerable<SearchCondition> conditions) =>
-        new(op, [.. conditions.SelectMany(c => c is SearchGroup group && group.Operator == op ? group.Conditions : new[] { c })]);
+        new(op, [.. conditions.SelectMany(c => c is SearchGroup group && group.Operator == op ? group.Conditions : [c])]);
 
     // The link « at least one » a NOT says « none » of, directly or as the single condition of a group, as the screen writes it.
     private static SearchLink? NoneOf(SearchEntityDefinition entity, SearchCondition condition) =>
@@ -626,16 +627,10 @@ internal sealed class SearchOptimizer
     /// into a single « is one of »; in AND, « is not » and « is none of » into a single « is none of »: a single comparison to an
     /// array parameter, the same query whatever the number of values.
     /// </summary>
-    private sealed class IdentityMeaning : Meaning
+    private sealed class IdentityMeaning(IdentityField field, SearchCriterion criterion, IReadOnlyList<string> values) : Meaning(field, criterion)
     {
-        private readonly bool _isOneOf;
-        private readonly IReadOnlyList<(object Value, string Written)> _values;
-
-        public IdentityMeaning(IdentityField field, SearchCriterion criterion, IReadOnlyList<string> values) : base(field, criterion)
-        {
-            _isOneOf = criterion.Comparison is Is or IsOneOf;
-            _values = [.. values.Select(v => (field.ValueOf(v), v)).DistinctBy(v => v.Item1)];
-        }
+        private readonly bool _isOneOf = criterion.Comparison is Is or IsOneOf;
+        private readonly IReadOnlyList<(object Value, string Written)> _values = [.. values.Select(v => (field.ValueOf(v), v)).DistinctBy(v => v.Item1)];
 
         private IEnumerable<object> Values => _values.Select(v => v.Value);
 
