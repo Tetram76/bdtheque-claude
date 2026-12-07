@@ -25,7 +25,7 @@
                             OnRemove="author => UncreditAsync(role, author)"
                             RemoveLabel="@(author => L["Remove", Citation.Of(author.Label), Values.Of(role)].Value)"
                             OnCreate="text => _creation = (role, text)" CreateLabel="@(text => L["Create", Citation.Of(text)].Value)"
-                            Pending="Pending" ErrorOf="author => ErrorOf(author.Id)" />
+                            Pending="Pending()" ErrorOf="author => ErrorOf(author.Id)" />
                 @if (state is not null)
                 {
                     <RedoLine Id="@($"{Id}-redo-{role}")" State="state" />
@@ -86,7 +86,7 @@
     public Func<Guid, string?> ErrorOf { get; set; } = null!;
 
     // The authors added on the spot, created with the record only: another role credits them under the same key.
-    private IReadOnlyList<RecordOption> Pending =>
+    private IReadOnlyList<RecordOption> Pending() =>
         [.. Records.NewAuthors.Select(a => new RecordOption(a.Key, RecordSearch.AuthorName(a.LastName, a.FirstName, a.Pseudonym), L["Pending"]))];
 
     private async Task CreditAsync(ContributionRole role, RecordOption author)

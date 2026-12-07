@@ -45,7 +45,7 @@ else
                        Error="@(Entry.Series is { } chosen ? AddedError(chosen.Id) : null)" Context="control">
                     <RecordPicker Id="@control.Id" Kind="RecordKind.Series" Value="Entry.Series" ValueChanged="ChooseSeriesAsync"
                                   Placeholder="@L["Series.Placeholder"]" OnCreate="text => _seriesCreation = text"
-                                  CreateLabel="@(text => L["Series.Create", Citation.Of(text)].Value)" Pending="PendingSeries"
+                                  CreateLabel="@(text => L["Series.Create", Citation.Of(text)].Value)" Pending="PendingSeries()"
                                   aria-describedby="@control.DescribedBy" aria-invalid="@control.Invalid" />
                 </Field>
                 <Field Id="album-title" Label="@L["Title"]" Required="@(Entry.Series is null)" State="@DatumState("title")"
@@ -333,7 +333,7 @@ else
     }
 
     // Suggested again once replaced, rather than created twice, as the search does not know them.
-    private IReadOnlyList<RecordOption> PendingSeries => [.. Entry!.NewSeries.Select(s => new RecordOption(s.Key, s.Title, null))];
+    private IReadOnlyList<RecordOption> PendingSeries() => [.. Entry!.NewSeries.Select(s => new RecordOption(s.Key, s.Title, null))];
 
     // Authors changed are personalized: the notice of those taken from the series no longer applies
     // (fonctionnel/regles-metier/initialisation-des-contributions-depuis-la-serie.md).
