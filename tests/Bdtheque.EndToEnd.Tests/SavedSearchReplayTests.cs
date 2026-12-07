@@ -1,0 +1,117 @@
+extern alias frontend;
+
+using System.Net.Http.Json;
+using System.Text.RegularExpressions;
+using Bdtheque.Contracts.Admin;
+using Bdtheque.Contracts.Enums;
+using Bdtheque.Contracts.Search;
+using frontend::Bdtheque.Frontend.Navigation;
+
+namespace Bdtheque.EndToEnd.Tests;
+
+/// <summary>
+/// The replay of a saved search in the consultation (fonctionnel/recherche-avancee/recherches-enregistrees.md,
+/// visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md), on the application shared by the tests, each test naming its
+/// records with a marker of its own: the arrow of the entry « Recherche avancée » opens the menu of the saved searches, each
+/// leading to its replay; the values of its variable conditions are asked before any launch, a missing one keeping the search
+/// from leaving; its results; « Utiliser comme modèle » leads to the screen of the advanced search, its criteria loaded.
+/// </summary>
+[Collection(ApplicationCollection.Name)]
+public sealed class SavedSearchReplayTests(ApplicationHost application) : BrowserTest<ApplicationHost>(application)
+{
+    private readonly string _marker = Guid.NewGuid().ToString("N")[..8];
+
+    [Theory, InEachTheme]
+    public async Task TheArrowOfTheMenu_LeadsToTheReplay_WhoseValuesAreAskedBeforeItsResults(string theme)
+    {
+        await PostGenreAsync($"Genre {_marker} un");
+        await PostGenreAsync($"Genre {_marker} deux");
+        await PostSavedSearchAsync($"Genres {_marker}", [new SearchCriterion("label", SearchComparison.Contains, [])], ["/conditions/0"]);
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.Albums);
+
+        await page.GetByRole(AriaRole.Navigation, new() { Name = "Menu de la consultation" })
+            .GetByRole(AriaRole.Button, new() { Name = "Recherches enregistrées", Exact = true }).ClickAsync();
+        await page.Locator("#saved-searches-menu").GetByRole(AriaRole.Link, new() { NameRegex = new Regex($"^Genres {_marker}") }).ClickAsync();
+
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex($"{Regex.Escape(AppPaths.AdvancedSearch)}/saved/[0-9a-f-]{{36}}$"));
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync($"Genres {_marker}");
+        await Assertions.Expect(page.Locator(".advanced-search-results")).ToHaveCountAsync(0);
+        await WaitUntilInteractiveAsync(page);
+        var value = Values(page).GetByLabel("Valeur de « Libellé »", new() { Exact = true });
+        await Assertions.Expect(value).ToHaveValueAsync("");
+
+        // Without its value, the search does not leave.
+        await Values(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true }).ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex($"/saved/[0-9a-f-]{{36}}$"));
+
+        await value.FillAsync($"{_marker} un");
+        await Values(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true }).ClickAsync();
+
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex($"/saved/[0-9a-f-]{{36}}\\?values="));
+        await Assertions.Expect(page.Locator(".advanced-search-count")).ToHaveTextAsync("1 genre");
+        await Assertions.Expect(page.Locator(".advanced-search-results").GetByRole(AriaRole.Link, new() { Name = $"Genre {_marker} un" })).ToBeVisibleAsync();
+        // The value presented again, as searched.
+        await Assertions.Expect(Values(page).GetByLabel("Valeur de « Libellé »", new() { Exact = true })).ToHaveValueAsync($"{_marker} un");
+    }
+
+    [Theory, InEachTheme]
+    public async Task ASearchWithoutVariableConditions_IsLaunchedAtOnce(string theme)
+    {
+        await PostGenreAsync($"Genre {_marker}");
+        var saved = await PostSavedSearchAsync($"Genres {_marker}", [new SearchCriterion("label", SearchComparison.Contains, [_marker])], []);
+        var page = await NewPageAsync(theme);
+
+        await PageReadiness.GotoAsync(page, AppPaths.SavedSearchReplay(saved.Id));
+
+        await Assertions.Expect(page.Locator("form.criteria")).ToHaveCountAsync(0);
+        await Assertions.Expect(page.Locator(".advanced-search-count")).ToHaveTextAsync("1 genre");
+    }
+
+    // « Utiliser comme modèle »: the screen of the advanced search, its criteria those of the saved search with the values given,
+    // not searched.
+    [Theory, InEachTheme]
+    public async Task UtiliserCommeModele_LeadsToTheAdvancedSearch_ItsCriteriaLoadedWithTheValues(string theme)
+    {
+        var saved = await PostSavedSearchAsync($"Genres {_marker}", [new SearchCriterion("label", SearchComparison.Contains, [])], ["/conditions/0"]);
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.SavedSearchReplay(saved.Id));
+        await WaitUntilInteractiveAsync(page);
+        await Values(page).GetByLabel("Valeur de « Libellé »", new() { Exact = true }).FillAsync(_marker);
+        await Values(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true }).ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex("\\?values="));
+        // The page of the replay launched, whose link carries the values: the address changes before the enhanced navigation
+        // replaces the page.
+        await Assertions.Expect(page.Locator(".advanced-search-results")).ToBeVisibleAsync();
+
+        await page.GetByRole(AriaRole.Link, new() { Name = "Utiliser comme modèle", Exact = true }).ClickAsync();
+
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex($"{Regex.Escape(AppPaths.AdvancedSearch)}\\?entity=genres&criteria="));
+        await WaitUntilInteractiveAsync(page);
+        await Assertions.Expect(page.Locator("form.criteria").GetByLabel("Valeur de « Libellé »", new() { Exact = true })).ToHaveValueAsync(_marker);
+        await Assertions.Expect(page.Locator(".advanced-search-results")).ToHaveCountAsync(0);
+    }
+
+    private static ILocator Values(IPage page) => page.Locator("form.criteria-replay");
+
+    // Until its circuit renders it, the prerendered form of the criteria answers neither choices nor clicks.
+    private static async Task WaitUntilInteractiveAsync(IPage page) =>
+        // The handle of the value the wait returns, of no use.
+        await (await page.WaitForFunctionAsync("() => document.querySelector('form.criteria[data-interactive]') !== null")).DisposeAsync();
+
+    private async Task<SavedSearchForm> PostSavedSearchAsync(string name, IReadOnlyList<SearchCondition> conditions, IReadOnlyList<string> variables)
+    {
+        using var api = Application.CreateApiClient();
+        using var response = await api.PostAsJsonAsync("/admin/saved-searches", new SavedSearchContent(
+            name, null, EntityKind.Genre, new SearchGroup(SearchOperator.And, conditions), variables));
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<SavedSearchForm>())!;
+    }
+
+    private async Task PostGenreAsync(string label)
+    {
+        using var api = Application.CreateApiClient();
+        using var response = await api.PostAsJsonAsync("/admin/genres", new CreateGenreRequest(label));
+        response.EnsureSuccessStatusCode();
+    }
+}
