@@ -178,6 +178,21 @@ public sealed class SavedSearchReplayTests : BunitContext, IDisposable
             && use.GetProperty("parameters").GetString()!.StartsWith($"saved={Saved}&values=", StringComparison.Ordinal));
     }
 
+    // Until the criteria have read the search, which the page has read before them, nothing of its values is presented: a render
+    // that comes in between, once the schema read, has no entity to present them on (an exception ended the circuit, #787).
+    [Fact]
+    public void UntilTheCriteriaHaveReadTheSearch_TheirBlockIsPresentedEmpty()
+    {
+        var read = 0;
+        var never = new TaskCompletionSource();
+        _api.Hold = (path, _) => path == $"/catalog/saved-searches/{Saved}" && ++read == 2 ? never.Task : Task.CompletedTask;
+
+        var page = Open(new SavedSearchReplayAddress(Saved));
+
+        Assert.Equal("Valeurs de la recherche", Text(page.Find(".advanced-search-criteria h2")));
+        Assert.Empty(page.FindAll("form.criteria"));
+    }
+
     [Fact]
     public void Audience_BeforeTheValuesAreGiven_TheScreenOnly()
     {

@@ -45,8 +45,10 @@
         <ErrorMessage Problem="_problem" />
     </Block>
 }
-else if (_schema is null)
+else if (_schema is null || (Replay is not null && !_replayRead))
 {
+    @* Until the schema is read, or, in a replay, the search whose entity and criteria its values are presented on: a render that
+       comes in between has nothing to present them on. *@
     <Block Title="@L[Replay is null ? "Title" : "Replay.Title"]" class="advanced-search-criteria" />
 }
 else if (Replay is not null)
