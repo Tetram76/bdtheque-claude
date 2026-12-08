@@ -32,10 +32,10 @@
     <SavedSearchReplayHeading Name="@ReplayName" Description="@ReplayDescription" OnTemplate="UseAsTemplate"
                               TemplateHref="@(RendererInfo.IsInteractive && _replayRead ? null : new SavedSearchReplayAddress(replayed, ReplayValues, Template: true).Href())" />
     @* What the search retains, after its description (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md). *@
-    @if (_replayExplanation is not null)
+    @if (ReplayExplanation is not null)
     {
         <Block Title="@L["Explanation"]" class="advanced-search-explanation">
-            <CriteriaClear Explanation="_replayExplanation" />
+            <CriteriaClear Explanation="ReplayExplanation" />
         </Block>
     }
 }
@@ -198,8 +198,13 @@ else
     // Whether the saved search replayed is read, the values entered then those of its criteria.
     private bool _replayRead;
 
-    // What the saved search replayed retains, its variable conditions asked until it is launched with their values.
-    private ClearExplanation? _replayExplanation;
+    /// <summary>
+    /// What the saved search replayed retains, its variable conditions asked until it is launched with their values; read by the
+    /// prerendering and kept by the circuit, whose first render, before it has read the search again, presents it the same: the
+    /// blocks of the page neither move nor change (the theme « La planche encrée » keeps their drawing by their place).
+    /// </summary>
+    [PersistentState]
+    public ClearExplanation? ReplayExplanation { get; set; }
 
     // Whether the panel « En clair » is open over the criteria.
     private bool _explaining;
@@ -314,7 +319,7 @@ else
         _replayRead = true;
         await LabelAsync();
         // Said once, from the values of the address, those of the search launched, never from the values typed since.
-        _replayExplanation = Explanations.Explain(_root, _entity, LabelOf, askVariables: ReplayValues is null);
+        ReplayExplanation = Explanations.Explain(_root, _entity, LabelOf, askVariables: ReplayValues is null);
     }
 
     // « Rechercher » of a replay: the values of its variable conditions, all given, carried by the address of the replay, whose page
