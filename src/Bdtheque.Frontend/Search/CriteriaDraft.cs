@@ -59,7 +59,7 @@ public sealed class CriteriaGroup : CriteriaNode
     /// <paramref name="variables"/>, are never one condition: a variable condition is the same as no other (CriteriaVariables.Designated).
     /// </summary>
     public static CriteriaGroup From(SearchCondition? condition, SearchSchema schema, EntityKind entity, IReadOnlyList<string>? variables = null) =>
-        From(condition, new Context(schema, Describe(schema, entity), Designates: true, CriteriaVariables.Designated(condition, variables)));
+        From(condition, new Context(schema, CriteriaFields.Searched(schema, entity), Designates: true, CriteriaVariables.Designated(condition, variables)));
 
     // A group at the root is the group the screen wrote there, never the numbers of a link it joins by OR: the screen writes its
     // root « au moins une » of two blocks of a same link that way, each block its own condition, whose pointers the variable
@@ -932,6 +932,24 @@ public static class CriteriaFields
 
     // The data every entity has, after its own.
     private static readonly HashSet<string> Common = ["createdAt", "modifiedAt"];
+
+    /// <summary>
+    /// The entity searched, as the criteria at its level query it: an edition searched is one in the collection
+    /// (fonctionnel/recherche-avancee/entites-recherchees.md), whose possession, and the purchase intent that would target it, then
+    /// say nothing, and are not offered, a choice that does nothing having no place on the screen
+    /// (visuel/charte-graphique/convivialite-et-efficacite.md); within a linked record, they remain.
+    /// </summary>
+    public static SearchEntityDescription Searched(SearchSchema schema, EntityKind entity)
+    {
+        var description = CriteriaGroup.Describe(schema, entity);
+        return entity != EntityKind.Edition
+            ? description
+            : description with
+            {
+                Fields = [.. description.Fields.Where(f => f.Key != "possession")],
+                Links = [.. description.Links.Where(l => l.Key != "purchaseIntent")],
+            };
+    }
 
     /// <summary>
     /// Those of the schema, those every entity has last; first, the record itself, where it is <paramref name="designates"/>d: for

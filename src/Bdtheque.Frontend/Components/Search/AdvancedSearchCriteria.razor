@@ -230,7 +230,7 @@ else
 
     private SearchSchema Schema => _schema!;
 
-    private Scope Root => new(Schema.Entities.Single(e => e.Entity == _entity), true, [Texts.Entity(_entity)]);
+    private Scope Root => new(CriteriaFields.Searched(Schema, _entity), true, [Texts.Entity(_entity)]);
 
     // The block of a linked record: the data of that record, the path one step longer.
     private Scope Into(Scope scope, CriteriaLink link) =>
