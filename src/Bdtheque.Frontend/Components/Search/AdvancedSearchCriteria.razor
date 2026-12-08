@@ -11,6 +11,7 @@
 @inject NavigationManager Navigation
 @inject ApiClient Api
 @inject AudienceRecorder Recorder
+@inject CriteriaExplanation Explanations
 @implements IHandleEvent
 
 @* The criteria of the advanced search (visuel/recherche-avancee/), in the terms of the business, never in those of a query
@@ -30,6 +31,13 @@
        to the template with the values of the address until the circuit has read the search, then a button. *@
     <SavedSearchReplayHeading Name="@ReplayName" Description="@ReplayDescription" OnTemplate="UseAsTemplate"
                               TemplateHref="@(RendererInfo.IsInteractive && _replayRead ? null : new SavedSearchReplayAddress(replayed, ReplayValues, Template: true).Href())" />
+    @* What the search retains, after its description (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md). *@
+    @if (_replayExplanation is not null)
+    {
+        <Block Title="@L["Explanation"]" class="advanced-search-explanation">
+            <CriteriaClear Explanation="_replayExplanation" />
+        </Block>
+    }
 }
 @if (_problem is not null)
 {
@@ -90,14 +98,15 @@ else
                 }
             </div>
         </Block>
-        @* « Rechercher », « Optimiser », « Tout effacer », in a bar held at the bottom of the screen while the criteria are in view,
+        @* « Rechercher », « Optimiser », « En clair », « Tout effacer », in a bar held at the bottom of the screen while the criteria are in view,
            as the bar of an entry (Controls/SaveBar.razor) (visuel/recherche-avancee/recherche-avancee.md). In the administration,
            the bar ends as that of an entry: « Annuler », then « Enregistrer la recherche… », the action of the screen, as its
            save, « Rechercher » then secondary; in the consultation, the administrator's « Enregistrer la recherche… », secondary,
-           after « Optimiser ». *@
+           after « En clair ». *@
         <div class="criteria-actions">
             <Button Type="submit" Variant="@(Entry ? ButtonVariant.Secondary : ButtonVariant.Primary)" Icon="IconName.Search" Label="@L["Search"]" />
             <Button Label="@L["Optimize"]" Disabled="_optimizing" OnClick="OptimizeAsync" />
+            <Button Label="@L["Explanation"]" OnClick="() => _explaining = true" />
             @if (_administrator && !Entry)
             {
                 <Button Label="@L["Save"]" OnClick="Save" />
@@ -112,6 +121,14 @@ else
             }
         </div>
     </form>
+    @* « En clair »: what the criteria presented retain, read on demand in a panel over them, which leaves them as they are
+       (visuel/recherche-avancee/recherche-avancee.md); the conditions variable for the administrator said asked at the replay. *@
+    @if (_explaining)
+    {
+        <SidePanel Id="criteria-explanation" Title="@L["Explanation"]" CloseLabel="@L["Explanation.Close"]" OnClose="() => _explaining = false">
+            <CriteriaClear Explanation="@Explanations.Explain(_root, _entity, LabelOf, askVariables: _administrator)" />
+        </SidePanel>
+    }
 }
 
 @code {
@@ -178,6 +195,12 @@ else
 
     // Whether the saved search replayed is read, the values entered then those of its criteria.
     private bool _replayRead;
+
+    // What the saved search replayed retains, its variable conditions asked until it is launched with their values.
+    private ClearExplanation? _replayExplanation;
+
+    // Whether the panel « En clair » is open over the criteria.
+    private bool _explaining;
 
     // The only authenticated user is the administrator (contraintes-techniques/architecture-deploiement/authentification.md), who
     // alone marks conditions variable and saves a search.
@@ -288,6 +311,8 @@ else
         CriteriaVariables.Mark(_root, search.Variables);
         _replayRead = true;
         await LabelAsync();
+        // Said once, from the values of the address, those of the search launched, never from the values typed since.
+        _replayExplanation = Explanations.Explain(_root, _entity, LabelOf, askVariables: ReplayValues is null);
     }
 
     // « Rechercher » of a replay: the values of its variable conditions, all given, carried by the address of the replay, whose page
@@ -368,16 +393,10 @@ else
     // exists is no longer designated, as the search finds nothing it would designate.
     private async Task LabelAsync()
     {
-        if (CriteriaDesignations.Of(_root) is not { } designating)
-            return;
-
         try
         {
-            var format = (await Api.GetAsync<ApplicationSettings>("/catalog/settings")).AlbumLabelFormat;
-            var designations = await Api.PostAsync<SearchDesignationsRequest, List<SearchDesignation>>(
-                "/catalog/search/designations", new SearchDesignationsRequest(_entity, designating));
-            foreach (var designation in designations)
-                _labels[designation.Id] = Records.Record(designation.Label, format);
+            foreach (var (id, label) in await DesignationLabels.OfAsync(Api, Records, _entity, _root))
+                _labels[id] = label;
         }
         catch (ApiProblemException exception)
         {

@@ -261,4 +261,10 @@
   <data name="Replay.Missing" xml:space="preserve">
     <value>Donnez une valeur à chaque condition de la recherche.</value>
   </data>
+  <data name="Explanation" xml:space="preserve">
+    <value>En clair</value>
+  </data>
+  <data name="Explanation.Close" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
 </root>

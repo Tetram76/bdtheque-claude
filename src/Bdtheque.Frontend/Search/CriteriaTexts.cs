@@ -73,6 +73,12 @@ public sealed class CriteriaTexts(IStringLocalizer<CriteriaTexts> texts, ValueLa
         return keys.Select(key => texts[key]).First(text => !text.ResourceNotFound);
     }
 
+    /// <summary>Whether the name of a data is feminine, which the words that agree with it follow (« la date »).</summary>
+    public bool IsFeminine(EntityKind entity, SearchFieldDescription field) => IsFeminine(FieldKey(entity, field.Key));
+
+    /// <summary>Whether the name of a link is feminine (« la série », « une édition »).</summary>
+    public bool IsFeminine(EntityKind entity, SearchLinkDescription link) => IsFeminine(LinkKey(entity, link));
+
     /// <summary>An entity, in the singular, as a step of the path of a linked record names it (« Album »).</summary>
     public string Entity(EntityKind entity) => texts[$"Entity.{entity}"];
 

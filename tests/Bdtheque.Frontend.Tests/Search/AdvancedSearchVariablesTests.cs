@@ -197,7 +197,7 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
         var criteria = Open(Everything, EveryPointer);
 
         Assert.Empty(criteria.FindAll("button.criteria-variable"));
-        Assert.Equal(["Rechercher", "Optimiser"], criteria.FindAll(".criteria-actions .button").Select(b => b.TextContent.Trim()));
+        Assert.Equal(["Rechercher", "Optimiser", "En clair"], criteria.FindAll(".criteria-actions .button").Select(b => b.TextContent.Trim()));
     }
 
     [Fact]

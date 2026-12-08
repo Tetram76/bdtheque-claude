@@ -42,4 +42,7 @@
   <data name="Problem.Technical.Text" xml:space="preserve">
     <value>L&apos;application n&apos;a pas pu enregistrer la recherche. Vos changements sont toujours là, dans le panneau : réessayez dans quelques instants.</value>
   </data>
+  <data name="Explanation" xml:space="preserve">
+    <value>En clair</value>
+  </data>
 </root>
