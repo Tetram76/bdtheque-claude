@@ -14,12 +14,15 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server.Circuits;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
+    // Tells the circuit which messages of the browser are an action of the administrator, which keeps its session alive.
+    .AddHubOptions(options => options.AddFilter(new AdminCircuitActionFilter()))
     // An interactive component keeps the time zone of the request that opened its circuit, which brings no cookie.
     .RegisterPersistentService<BrowserTimeZone>(RenderMode.InteractiveServer)
     // Nor does it bring the visit of the audience measurement, in which it records its actions.

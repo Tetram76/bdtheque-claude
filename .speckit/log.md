@@ -2,6 +2,7 @@
 
 ## 2026-12-08
 
+* **Choix** (#772) : seuls les messages que le navigateur envoie de lui-même (évènement de l'interface, navigation) comptent comme activité d'un circuit de l'administration, jamais ses réponses au serveur, que distingue un filtre du hub de Blazor ([Authentification : mise en œuvre](choix-implementation/socle/transverse/authentification-mise-en-oeuvre.md)).
 * **Décision de l'utilisateur** (#753) : une condition variable n'est identique à aucune autre, même écrite de la même façon, sa valeur n'étant pas connue ; deux blocs d'un même lien dont les conditions sont variables restent deux blocs au rejeu, chacun demandant ses valeurs ([Recherches enregistrées](fonctionnel/recherche-avancee/recherches-enregistrees.md)).
 
 ## 2026-12-07

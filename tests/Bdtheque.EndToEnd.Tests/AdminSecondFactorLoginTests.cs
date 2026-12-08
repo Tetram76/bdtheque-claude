@@ -27,8 +27,10 @@ public sealed class SecondFactorApplication : ApplicationHost
 
     protected override string? TotpSecret => Secret;
 
-    // An interactive page sees its session end within a test, not a minute later.
-    protected override TimeSpan? CircuitRevalidationInterval => TimeSpan.FromMilliseconds(500);
+    /// <summary>How often an interactive page checks its session: it sees its session end within a test, not a minute later.</summary>
+    public static readonly TimeSpan RevalidationInterval = TimeSpan.FromMilliseconds(500);
+
+    protected override TimeSpan? CircuitRevalidationInterval => RevalidationInterval;
 
     /// <summary>
     /// Moves the clock of the application to a step of the code that no sign-in has used yet, and gives its code, computed
@@ -158,14 +160,44 @@ public sealed class AdminSecondFactorLoginTests(SecondFactorApplication applicat
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminHome));
         var signedIn = Application.Clock.UtcNow!.Value;
         await PageReadiness.GotoAsync(page, AppPaths.AdminSettings);
-        // Arrived, its first field focused (#716): the answer of the browser to that call is activity of the circuit, which
-        // would otherwise reach it after the clock moved, as an activity past the timeout.
+        // Its circuit opened before the clock moves, or it would start its idle time past the timeout. The answers of the
+        // browser still on their way, such as that to the focus set on arrival (#716), are no activity: they come without
+        // any action of the administrator (#772).
         await PageReadiness.WaitUntilEntryFormArrivedAsync(page);
 
         // Past the timeout, for the cookie as for the circuit.
         Application.Clock.UtcNow = signedIn + frontend::Bdtheque.Frontend.Security.AdminSessions.IdleTimeout + TimeSpan.FromSeconds(1);
 
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Connexion à l'administration");
+    }
+
+    // An action of the administrator on an interactive page keeps the session of its circuit alive, as a request slides the
+    // cookie: still in use an hour later, the page outlives the idle timeout counted from its opening
+    // (choix-implementation/socle/transverse/authentification-mise-en-oeuvre.md).
+    [Theory, InEachTheme]
+    public async Task InteractivePage_InUse_KeepsTheSession_PastTheIdleTimeoutOfItsOpening(string theme)
+    {
+        var page = await NewPageAsync(theme);
+        await SignInAsync(page, Application.NextCode());
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminHome));
+        var signedIn = Application.Clock.UtcNow!.Value;
+        await PageReadiness.GotoAsync(page, AppPaths.AdminSettings);
+        await PageReadiness.WaitUntilEntryFormArrivedAsync(page);
+        var format = page.GetByLabel("Libellé des albums");
+        var example = page.Locator(".settings-example");
+        var exampleBefore = await example.TextContentAsync();
+
+        Application.Clock.UtcNow = signedIn + TimeSpan.FromHours(1);
+        var other = await format.InputValueAsync() == "TitleSeriesVolume" ? "VolumeTitleSeries" : "TitleSeriesVolume";
+        await format.SelectOptionAsync(other);
+        // Received by the circuit, which renders the example in the format chosen.
+        await Assertions.Expect(example).Not.ToHaveTextAsync(exampleBefore!);
+
+        Application.Clock.UtcNow = signedIn + frontend::Bdtheque.Frontend.Security.AdminSessions.IdleTimeout + TimeSpan.FromSeconds(1);
+
+        // Nothing tells when the circuit checks its session again but time: a few of its checks, and the page is still there.
+        await Task.Delay(SecondFactorApplication.RevalidationInterval * 4);
+        await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Modifier le paramétrage");
     }
 
     private static async Task SignInAsync(IPage page, string code)
