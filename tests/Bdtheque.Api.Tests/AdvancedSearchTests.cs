@@ -790,17 +790,20 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
     // A nested group left without condition, in the criteria or in the conditions of a linked record, is refused as a value left
     // missing (decision of the user, #763); the root without condition runs, on every record, as the conditions of a linked
     // record left without any, a link without condition.
-    public static TheoryData<SearchCondition> EmptyGroups => new()
-    {
-        new SearchGroup(SearchOperator.And, [new SearchCriterion("title", Contains, ["pirate"]), new SearchGroup(SearchOperator.Or, [])]),
-        new SearchGroup(SearchOperator.Or, [new SearchCriterion("title", Contains, ["pirate"]), new SearchNot(new SearchGroup(SearchOperator.Or, []))]),
-        new SearchLink("series", new SearchGroup(SearchOperator.And, [new SearchGroup(SearchOperator.Or, [])])),
-    };
-
     [Theory]
-    [MemberData(nameof(EmptyGroups))]
-    public async Task AGroupWithoutCondition_IsABusinessError(SearchCondition criteria)
+    [InlineData("any, among all")]
+    [InlineData("none, among any")]
+    [InlineData("any, in the conditions of a linked record")]
+    public async Task AGroupWithoutCondition_IsABusinessError(string place)
     {
+        SearchGroup empty = new(SearchOperator.Or, []);
+        SearchCondition criteria = place switch
+        {
+            "any, among all" => new SearchGroup(SearchOperator.And, [new SearchCriterion("title", Contains, ["pirate"]), empty]),
+            "none, among any" => new SearchGroup(SearchOperator.Or, [new SearchCriterion("title", Contains, ["pirate"]), new SearchNot(empty)]),
+            _ => new SearchLink("series", new SearchGroup(SearchOperator.And, [empty])),
+        };
+
         var response = await PostSearchAsync(EntityKind.Album, criteria);
 
         await ProblemAssert.IsBusinessProblemAsync(response, DomainRules.AdvancedSearchGroupEmpty);
