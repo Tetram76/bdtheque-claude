@@ -106,7 +106,7 @@ Le critère de la possession d'un album reçoit d'abord ses trois états nommés
 | ~~#751~~ | Recherche avancée : comparaison entre deux données |
 | ~~#752~~ | Recherches enregistrées : enregistrement avec variables et page de l'administration |
 | ~~#753~~ | Recherches enregistrées dans la consultation : rejeu avec ses variables et modèle d'une nouvelle recherche |
-| #763 | Recherche avancée : explication en clair de ce que retiennent les critères |
+| ~~#763~~ | Recherche avancée : explication en clair de ce que retiennent les critères |
 
 ## Parties suivantes
 
