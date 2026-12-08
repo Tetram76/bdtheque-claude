@@ -281,7 +281,8 @@ public sealed class CriteriaExplanation(
         if (rule.Field.Type == SearchDataType.Text && rule.MatchCaseAndAccents)
             text += texts["MatchCaseAndAccents"];
         var feminine = criteria.IsFeminine(entity, rule.Field);
-        if (rule.Field.IsOptional || other.Field.IsOptional)
+        // The other data is absent with the record of an optional link that leads to it (the search reaches each linked record first).
+        if (rule.Field.IsOptional || other.Field.IsOptional || other.Links.Any(link => link.IsOptional))
             text += texts[(negated ? "EitherNotSet" : "BothSet") + (feminine ? ".Feminine" : "")];
         return [new ClearPart(text)];
     }

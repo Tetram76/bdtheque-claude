@@ -300,6 +300,17 @@ public sealed class CriteriaExplanationTests : IDisposable
             Lines(edition));
     }
 
+    // Both data required: the other one, though required on its record, is absent with the record of the optional link that leads to
+    // it, whose absence the opposite therefore retains.
+    [Fact]
+    public void ADataComparedThroughAnOptionalLink_SaysThatTheOtherMustBeSet()
+    {
+        var after = new SearchDataComparison("createdAt", GreaterThan, new SearchOperand("createdAt", ["series"]), DatePrecision: SearchDatePrecision.Day);
+
+        Assert.EndsWith(", les deux étant renseignées.", Assert.Single(Lines(Explain(after))), StringComparison.Ordinal);
+        Assert.EndsWith(", ou l'une des deux n'est pas renseignée.", Assert.Single(Lines(Explain(None(after)))), StringComparison.Ordinal);
+    }
+
     // The record of a link to a single one being absent satisfies the opposite of each condition on it.
     [Fact]
     public void InAGroupNone_ALinkToASingleRecord_IsAlsoSatisfiedByItsAbsence()
