@@ -1,9 +1,9 @@
 ---
 type: Gouvernance
 title: 'Prise de décision'
-description: 'Ce que l''agent décide seul (technique, actes de gestion) et ce qui revient à l''utilisateur (fonctionnel, métier) ; l''expérience de l''utilisateur, qui se sert de l''application ou l''installe, avant les optimisations du code ; traitement d''une question de l''utilisateur.'
+description: 'Ce que l''agent décide seul (technique, actes de gestion) et ce qui revient à l''utilisateur (fonctionnel, métier) ; texte soumis à l''utilisateur cité tel que rédigé ; l''expérience de l''utilisateur, qui se sert de l''application ou l''installe, avant les optimisations du code ; traitement d''une question de l''utilisateur.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T23:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T18:30:00Z }
 ---
 
 # Prise de décision
@@ -14,6 +14,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T23:00:00Z }
   - **Point fonctionnel ou métier** (règle métier, comportement attendu, contenu applicatif — y compris le contenu de `fonctionnel/`/[`modele-metier/`](../../modele-metier/index.md)) :
     - Si le `.speckit` existant **permet déjà de trancher** (application d'une exigence déjà documentée, sans changement de règle) : l'agent décide en autonomie, en s'appuyant explicitement sur le passage du `.speckit` qui tranche.
     - Si le point constitue un **véritable changement d'exigence**, ou reste **ambigu** au regard du `.speckit` existant : décision **explicite de l'utilisateur**. L'agent effectue la contre-vérification (pertinence, faits vérifiés) mais **ne tranche pas seul** — il soumet le point à l'utilisateur, **un point à la fois**, et applique la décision reçue avant de passer au point suivant.
+    - **Un texte soumis est le texte rédigé** (exigence de l'utilisateur, #790) : quand l'agent demande à l'utilisateur de valider un texte (formulation présentée, passage du `.speckit/`, description, message…), il lui soumet ce texte **tel qu'il est rédigé**, cité mot pour mot, jamais un résumé, une reformulation ou une interprétation : l'utilisateur valide ce qui sera écrit, et rien d'autre.
     - **Une question sans réponse n'est jamais une décision** (exigence de l'utilisateur, #658) : une question refusée, laissée sans réponse ou close sans choix (ex. « pas de préférence » d'un dialogue fermé) ne tranche rien ; l'agent ne la prend ni pour un accord, ni pour un refus, ni pour l'option qu'il recommandait, et n'agit pas sur le point tant que l'utilisateur n'a pas répondu.
   - **Acte de gestion du projet** (tickets et leur contenu, suivi d'implémentation, Pull Requests, réponses, réactions et résolutions de revue, configuration du dépôt et du Ruleset, paramétrage des services externes rattachés au dépôt, [Repository](../depot/repository.md)) : lorsqu'une règle du `.speckit/` le prescrit, ou qu'il découle d'une décision qui revient à l'agent, l'agent l'accomplit **sans solliciter l'utilisateur**, puis l'en informe. Être visible sur GitHub n'en fait pas une décision de l'utilisateur : le `.speckit/` vaut autorisation durable. Seuls lui restent soumis les actes qu'une règle lui réserve (ex. validation fonctionnelle, [Validation fonctionnelle](../revue-tickets/validation-fonctionnelle.md) ; entrée du journal, [`journal-evenements.md`](../../journal-evenements.md) ; publication d'une version, [Versions et releases](../depot/versions-et-releases.md)).
   - Cette règle s'applique aussi bien au traitement des retours de revue de PR (cf. « Revue de code ») qu'à toute évolution du contenu fonctionnel/métier du `.speckit/` proposée à l'initiative de l'agent.

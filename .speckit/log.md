@@ -2,6 +2,8 @@
 
 ## 2026-12-08
 
+* **Exigence de l'utilisateur** (#790) : un texte soumis à la validation de l'utilisateur est cité tel qu'il est rédigé, jamais résumé, reformulé ni interprété ([Prise de décision](gestion-projet/gouvernance/prise-de-decision.md)).
+* **Exigence de l'utilisateur** (#790) : un retour de revue (Codex, SonarQube Cloud) dont la correction changerait le fonctionnel est soumis à l'utilisateur avant toute correction, en disant s'il modifie un comportement déjà validé, et sa décision est inscrite dans le `.speckit/` ([Revue Codex (bloquante)](gestion-projet/revue-tickets/revue-codex-bloquante.md), [Analyse SonarQube Cloud](gestion-projet/revue-tickets/analyse-sonarqube-cloud.md), [Validation fonctionnelle](gestion-projet/revue-tickets/validation-fonctionnelle.md)).
 * **Choix** (#772) : seuls les messages que le navigateur envoie de lui-même (évènement de l'interface, navigation) comptent comme activité d'un circuit de l'administration, jamais ses réponses au serveur, que distingue un filtre du hub de Blazor ([Authentification : mise en œuvre](choix-implementation/socle/transverse/authentification-mise-en-oeuvre.md)).
 * **Décision de l'utilisateur** (#753) : une condition variable n'est identique à aucune autre, même écrite de la même façon, sa valeur n'étant pas connue ; deux blocs d'un même lien dont les conditions sont variables restent deux blocs au rejeu, chacun demandant ses valeurs ([Recherches enregistrées](fonctionnel/recherche-avancee/recherches-enregistrees.md)).
 
