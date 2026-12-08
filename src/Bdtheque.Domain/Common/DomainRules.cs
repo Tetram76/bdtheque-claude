@@ -165,7 +165,8 @@ public static class DomainRules
     /// <summary>
     /// A nested group of the advanced search left without condition (fonctionnel/recherche-avancee/combinaison-des-criteres.md), e.g. a
     /// group « au moins une » whose last condition was removed: the user adds a condition to it or removes it, as a value left missing
-    /// (decision of the user, #763). The root without condition remains, the search then running on every record.
+    /// (decision of the user, #763). The root without condition remains, the search then running on every record, as the conditions of
+    /// a linked record left without any, a link without condition.
     /// </summary>
     public const string AdvancedSearchGroupEmpty = "AdvancedSearch.GroupEmpty";
 

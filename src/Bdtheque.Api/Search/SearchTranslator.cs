@@ -51,7 +51,8 @@ internal static class SearchTranslator
         };
 
     // A nested group without condition is a business error, as a value left missing (decision of the user, #763): it leaves nothing
-    // to combine, and would decide its enclosing group in silence, a group « au moins une » without condition being false.
+    // to combine, and would decide its enclosing group in silence, a group « au moins une » without condition being false. The
+    // conditions of a linked record left without any are a link without condition (Follow).
     private static Expression Build(SearchEntityDefinition entity, Expression record, SearchCondition condition, SearchScope scope) =>
         condition switch
         {
@@ -108,7 +109,11 @@ internal static class SearchTranslator
     {
         var (target, related) = Related(definition, record, scope);
         var relatedRecord = Expression.Parameter(target.ClrType, "related");
-        var condition = link.Condition is null ? null : Expression.Lambda(Build(target, relatedRecord, link.Condition, scope), relatedRecord);
+        // The conditions of the linked record left without any, as the screen sends them, a link without condition: the query runs,
+        // on every linked record (decision of the user, #763).
+        var condition = link.Condition is null or SearchGroup { Conditions.Count: 0 }
+            ? null
+            : Expression.Lambda(Build(target, relatedRecord, link.Condition, scope), relatedRecord);
 
         if (!definition.IsMultiple)
         {

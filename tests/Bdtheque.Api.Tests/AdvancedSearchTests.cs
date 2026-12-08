@@ -787,14 +787,14 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
         await ProblemAssert.IsBusinessProblemAsync(response, DomainRules.AdvancedSearchValueMissing);
     }
 
-    // A group left without condition, nested or in the block of a link, is refused as a value left missing (decision of the user,
-    // #763); the root without condition runs, on every record.
+    // A nested group left without condition, in the criteria or in the conditions of a linked record, is refused as a value left
+    // missing (decision of the user, #763); the root without condition runs, on every record, as the conditions of a linked
+    // record left without any, a link without condition.
     public static TheoryData<SearchCondition> EmptyGroups => new()
     {
         new SearchGroup(SearchOperator.And, [new SearchCriterion("title", Contains, ["pirate"]), new SearchGroup(SearchOperator.Or, [])]),
         new SearchGroup(SearchOperator.Or, [new SearchCriterion("title", Contains, ["pirate"]), new SearchNot(new SearchGroup(SearchOperator.Or, []))]),
-        new SearchLink("series", new SearchGroup(SearchOperator.And, [])),
-        new SearchLink("editions", new SearchGroup(SearchOperator.And, []), new SearchQuantifier(SearchQuantifierKind.Any)),
+        new SearchLink("series", new SearchGroup(SearchOperator.And, [new SearchGroup(SearchOperator.Or, [])])),
     };
 
     [Theory]
@@ -804,6 +804,17 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
         var response = await PostSearchAsync(EntityKind.Album, criteria);
 
         await ProblemAssert.IsBusinessProblemAsync(response, DomainRules.AdvancedSearchGroupEmpty);
+    }
+
+    [Fact]
+    public async Task TheConditionsOfALinkedRecordLeftWithoutAny_AreALinkWithoutCondition()
+    {
+        var withSeries = await CreateAlbumAsync($"Avec série {_marker}", (await CreateSeriesAsync($"Série vide {_marker}")).Id);
+
+        AssertIds(
+            await AlbumIdsAsync(new SearchLink("series")),
+            await AlbumIdsAsync(new SearchLink("series", new SearchGroup(SearchOperator.And, []))));
+        Assert.Contains(withSeries.Id, await AlbumIdsAsync(new SearchLink("series", new SearchGroup(SearchOperator.And, []))));
     }
 
     [Fact]
