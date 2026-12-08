@@ -228,16 +228,22 @@ public sealed class CriteriaExplanation(
         };
     }
 
+    // A date at its precision; a value that is not a whole date yet (a year 0, a month 13), which the search reports as a value
+    // missing, is said missing (DateValue.Written).
     private string DateOf(string value)
     {
-        var (year, month, day) = DateValue.Parts(value);
-        if (!int.TryParse(year, NumberStyles.None, CultureInfo.InvariantCulture, out var y))
-            return value;
-        if (!int.TryParse(month, NumberStyles.None, CultureInfo.InvariantCulture, out var m))
-            return format.PartialDate(y, null);
-        return int.TryParse(day, NumberStyles.None, CultureInfo.InvariantCulture, out var d) && DateValue.Written(value, SearchDatePrecision.Day).Length > 0
-            ? format.Date(new DateOnly(y, m, d))
-            : format.PartialDate(y, m);
+        var precision = DateValue.PrecisionOf(value);
+        var written = DateValue.Written(value, precision);
+        if (written.Length == 0)
+            return Missing;
+        var (year, month, _) = DateValue.Parts(written);
+        var y = int.Parse(year, CultureInfo.InvariantCulture);
+        return precision switch
+        {
+            SearchDatePrecision.Year => format.PartialDate(y, null),
+            SearchDatePrecision.Month => format.PartialDate(y, int.Parse(month, CultureInfo.InvariantCulture)),
+            _ => format.Date(DateOnly.ParseExact(written, "yyyy-MM-dd", CultureInfo.InvariantCulture)),
+        };
     }
 
     // « dont l'année d'édition est postérieure à la date de première publication de son album (à l'année), les deux étant renseignées ».

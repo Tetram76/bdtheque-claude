@@ -256,11 +256,17 @@ public sealed class CriteriaExplanationTests : IDisposable
         Assert.Equal(["dont l'appréciation est renseignée et n'est aucune des [valeurs demandées au rejeu]."], Lines(explanation));
     }
 
-    // A value the screen holds as typed, not yet a date, is said as typed.
-    [Fact]
-    public void ADateNotYetADate_IsSaidAsTyped()
+    // A value the screen holds as typed, not yet a whole date, which the search reports as a value missing, is said missing.
+    [Theory]
+    [InlineData("createdAt", "bientôt")]
+    [InlineData("firstPublicationDate", "0000-03")]
+    [InlineData("firstPublicationDate", "2020-13")]
+    [InlineData("createdAt", "2020-02-30")]
+    public void ADateNotYetWhole_IsSaidMissing(string field, string value)
     {
-        Assert.Equal(["dont la date de création est bientôt."], Lines(Explain(new SearchCriterion("createdAt", EqualTo, ["bientôt"]))));
+        var said = Lines(Explain(new SearchCriterion(field, EqualTo, [value])));
+
+        Assert.Contains(" est …", Assert.Single(said), StringComparison.Ordinal);
     }
 
     [Fact]
