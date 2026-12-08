@@ -159,32 +159,10 @@ public sealed class CriteriaExplanation(
         return parts;
     }
 
-    // What the precision of a date and the absent data decide (fonctionnel/recherche-avancee/comparaisons.md): compared to the month,
-    // a date known to the year only satisfies a comparison when its whole year does — « est » never, which only a date known to the
-    // month at least satisfies; the opposite of a comparison retains it as soon as a part of its year satisfies that opposite —
-    // the opposite of « est » always —, and retains the data absent.
-    private IEnumerable<ClearPart> Undetermined(CriteriaRule rule, bool negated, EntityKind entity)
-    {
-        var field = rule.Field;
-        var imprecise = field is { Type: SearchDataType.Date, DatePrecision: SearchDatePrecision.Month } && rule.Precision == SearchDatePrecision.Month;
-        var equality = rule.Comparison == SearchComparison.EqualTo;
-        var feminine = criteria.IsFeminine(entity, field);
-        if (!negated && !imprecise)
-            return [];
-        if (!negated && equality)
-            return [new ClearPart(texts[feminine ? "Precise.Feminine" : "Precise"])];
-        if (!negated)
-            return [new ClearPart(texts["Partial.Whole"])];
-
-        List<ClearPart> parts = imprecise && !equality ? [new ClearPart(texts["Partial.Some"])] : [];
-        List<string> otherwise = [];
-        if (imprecise && equality)
-            otherwise.Add(texts[feminine ? "Imprecise.Feminine" : "Imprecise"]);
-        if (field.IsOptional)
-            otherwise.Add(criteria.Of(entity, field, SearchComparison.IsNotSet));
-        parts.AddRange(otherwise.Select((text, index) => new ClearPart(texts[index == otherwise.Count - 1 ? "Otherwise.Last" : "Otherwise", text])));
-        return parts;
-    }
+    // What the absent data decides: the opposite of a comparison retains it (fonctionnel/recherche-avancee/comparaisons.md). What a
+    // date known less precisely satisfies is never said, a reader seeing it (decision of the user, #763).
+    private IEnumerable<ClearPart> Undetermined(CriteriaRule rule, bool negated, EntityKind entity) =>
+        negated && rule.Field.IsOptional ? [new ClearPart(texts["Otherwise.Last", criteria.Of(entity, rule.Field, SearchComparison.IsNotSet)])] : [];
 
     // The comparison and its values: « contient « pirate » », « est Très bien ou Bien », « n'est ni … ni … », « est comprise entre
     // 1990 et 2010 »; for a variable condition, the value asked at the replay.

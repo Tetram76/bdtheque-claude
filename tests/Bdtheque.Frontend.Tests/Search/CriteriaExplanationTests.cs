@@ -70,31 +70,25 @@ public sealed class CriteriaExplanationTests : IDisposable
         Assert.Equal(
         [
             "dont l'appréciation est renseignée et n'est pas Moyen ;",
-            "et dont la date de première publication n'est pas mars 2020, n'est connue qu'à l'année, ou n'est pas renseignée ;",
+            "et dont la date de première publication n'est pas mars 2020, ou n'est pas renseignée ;",
             "et qui ont une série.",
         ], Lines(explanation));
     }
 
+    // What a date known to the year only satisfies is never said: « est mars 2020 », « antérieure à mars 2020 », and their opposites,
+    // are said alone (decision of the user, #763).
     [Fact]
-    public void ADateComparedToTheMonth_SaysThatItIsKnownToTheMonth()
-    {
-        var explanation = Explain(new SearchCriterion("firstPublicationDate", EqualTo, ["2020-03"]));
-
-        Assert.Equal(["dont la date de première publication est mars 2020, connue au moins au mois."], Lines(explanation));
-    }
-
-    // Before March 2020, a date known to the year only is retained when its whole year is (2019, not 2020); under « aucune », as soon
-    // as a part of its year is not (2020, not 2019), as the API compares them (fonctionnel/recherche-avancee/comparaisons.md).
-    [Fact]
-    public void ADateKnownToTheYearOnly_IsSaidRetainedByItsWholeYear_OrUnderNoneByAPartOfIt()
+    public void ADateComparedToTheMonth_IsSaidAlone()
     {
         var before = new SearchCriterion("firstPublicationDate", LessThan, ["2020-03"]);
 
+        Assert.Equal(["dont la date de première publication est mars 2020."], Lines(Explain(new SearchCriterion("firstPublicationDate", EqualTo, ["2020-03"]))));
+
         Assert.Equal(
-            ["dont la date de première publication est antérieure à mars 2020 (une date connue à l'année seulement ne la remplissant que si toute son année la remplit)."],
+            ["dont la date de première publication est antérieure à mars 2020."],
             Lines(Explain(before)));
         Assert.Equal(
-            ["dont la date de première publication est postérieure ou égale à mars 2020 (une date connue à l'année seulement la remplissant dès qu'une partie de son année la remplit), ou n'est pas renseignée."],
+            ["dont la date de première publication est postérieure ou égale à mars 2020, ou n'est pas renseignée."],
             Lines(Explain(None(before))));
     }
 
@@ -281,7 +275,7 @@ public sealed class CriteriaExplanationTests : IDisposable
     {
         var said = Lines(Explain(new SearchCriterion(field, EqualTo, [value])));
 
-        Assert.Contains(" est …", Assert.Single(said), StringComparison.Ordinal);
+        Assert.EndsWith(" est ….", Assert.Single(said), StringComparison.Ordinal);
     }
 
     [Fact]
