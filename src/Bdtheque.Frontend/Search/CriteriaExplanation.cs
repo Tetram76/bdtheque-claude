@@ -159,24 +159,31 @@ public sealed class CriteriaExplanation(
         return parts;
     }
 
-    // What the precision of a date and the absent data decide: a comparison to the month requires a date known to the month at
-    // least (fonctionnel/recherche-avancee/comparaisons.md); its opposite retains a date known less precisely, and the data absent.
+    // What the precision of a date and the absent data decide (fonctionnel/recherche-avancee/comparaisons.md): compared to the month,
+    // a date known to the year only satisfies a comparison when its whole year does — « est » never, which only a date known to the
+    // month at least satisfies; the opposite of a comparison retains it as soon as a part of its year satisfies that opposite —
+    // the opposite of « est » always —, and retains the data absent.
     private IEnumerable<ClearPart> Undetermined(CriteriaRule rule, bool negated, EntityKind entity)
     {
         var field = rule.Field;
         var imprecise = field is { Type: SearchDataType.Date, DatePrecision: SearchDatePrecision.Month } && rule.Precision == SearchDatePrecision.Month;
+        var equality = rule.Comparison == SearchComparison.EqualTo;
         var feminine = criteria.IsFeminine(entity, field);
         if (!negated && !imprecise)
             return [];
-        if (!negated)
+        if (!negated && equality)
             return [new ClearPart(texts[feminine ? "Precise.Feminine" : "Precise"])];
+        if (!negated)
+            return [new ClearPart(texts["Partial.Whole"])];
 
+        List<ClearPart> parts = imprecise && !equality ? [new ClearPart(texts["Partial.Some"])] : [];
         List<string> otherwise = [];
-        if (imprecise)
+        if (imprecise && equality)
             otherwise.Add(texts[feminine ? "Imprecise.Feminine" : "Imprecise"]);
         if (field.IsOptional)
             otherwise.Add(criteria.Of(entity, field, SearchComparison.IsNotSet));
-        return otherwise.Select((text, index) => new ClearPart(texts[index == otherwise.Count - 1 ? "Otherwise.Last" : "Otherwise", text]));
+        parts.AddRange(otherwise.Select((text, index) => new ClearPart(texts[index == otherwise.Count - 1 ? "Otherwise.Last" : "Otherwise", text])));
+        return parts;
     }
 
     // The comparison and its values: « contient « pirate » », « est Très bien ou Bien », « n'est ni … ni … », « est comprise entre

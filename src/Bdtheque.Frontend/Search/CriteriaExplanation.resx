@@ -81,6 +81,12 @@
   <data name="Precise.Feminine" xml:space="preserve">
     <value>, connue au moins au mois</value>
   </data>
+  <data name="Partial.Whole" xml:space="preserve">
+    <value> (une date connue à l'année seulement ne la remplissant que si toute son année la remplit)</value>
+  </data>
+  <data name="Partial.Some" xml:space="preserve">
+    <value> (une date connue à l'année seulement la remplissant dès qu'une partie de son année la remplit)</value>
+  </data>
   <data name="Imprecise" xml:space="preserve">
     <value>n'est connu qu'à l'année</value>
   </data>

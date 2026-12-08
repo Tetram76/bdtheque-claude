@@ -83,6 +83,21 @@ public sealed class CriteriaExplanationTests : IDisposable
         Assert.Equal(["dont la date de première publication est mars 2020, connue au moins au mois."], Lines(explanation));
     }
 
+    // Before March 2020, a date known to the year only is retained when its whole year is (2019, not 2020); under « aucune », as soon
+    // as a part of its year is not (2020, not 2019), as the API compares them (fonctionnel/recherche-avancee/comparaisons.md).
+    [Fact]
+    public void ADateKnownToTheYearOnly_IsSaidRetainedByItsWholeYear_OrUnderNoneByAPartOfIt()
+    {
+        var before = new SearchCriterion("firstPublicationDate", LessThan, ["2020-03"]);
+
+        Assert.Equal(
+            ["dont la date de première publication est antérieure à mars 2020 (une date connue à l'année seulement ne la remplissant que si toute son année la remplit)."],
+            Lines(Explain(before)));
+        Assert.Equal(
+            ["dont la date de première publication est postérieure ou égale à mars 2020 (une date connue à l'année seulement la remplissant dès qu'une partie de son année la remplit), ou n'est pas renseignée."],
+            Lines(Explain(None(before))));
+    }
+
     [Fact]
     public void ANestedGroup_IsSetIn_TheLinksSayTheNumberOfTheRecordsLinked()
     {
