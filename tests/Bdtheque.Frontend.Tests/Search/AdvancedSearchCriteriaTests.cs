@@ -631,6 +631,22 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Empty(criteria.FindAll(".criteria-removed"));
     }
 
+    // « En clair » opened and closed is a reading, no change of the criteria: the last removal is still restored.
+    [Fact]
+    public async Task TheExplanation_OpenedThenClosed_LeavesTheLastRemovalToRestore()
+    {
+        var criteria = Open(new SearchGroup(SearchOperator.And, [new SearchCriterion("title", Contains, ["pirate"]), new SearchCriterion("rating", IsSet)]));
+        await criteria.ClickAsync("button[aria-label='Retirer la condition « Titre »']");
+
+        await criteria.ClickAsync(() => criteria.FindAll(".criteria-actions .button").Single(button => Text(button) == "En clair"));
+        Assert.Single(criteria.FindAll(".criteria-removed"));
+        await criteria.ClickAsync(() => criteria.FindAll(".side-panel-actions .button").Single(button => Text(button) == "Fermer"));
+
+        Assert.Single(criteria.FindAll(".criteria-removed"));
+        await criteria.ClickAsync(".criteria-removed button");
+        Assert.Equal("pirate", criteria.Find(".criteria-text").GetAttribute("value"));
+    }
+
     // A nested group tinted every other level, the others on the surface of the block: a condition after a nested group reads
     // on the ground of its own group.
     [Fact]

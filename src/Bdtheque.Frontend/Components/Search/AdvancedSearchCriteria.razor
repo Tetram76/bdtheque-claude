@@ -108,7 +108,7 @@ else
         <div class="criteria-actions">
             <Button Type="submit" Variant="@(Entry ? ButtonVariant.Secondary : ButtonVariant.Primary)" Icon="IconName.Search" Label="@L["Search"]" />
             <Button Label="@L["Optimize"]" Disabled="_optimizing" OnClick="OptimizeAsync" />
-            <Button Label="@L["Explanation"]" OnClick="() => _explaining = true" />
+            <Button Label="@L["Explanation"]" OnClick="() => Explain(true)" />
             @if (_administrator && !Entry)
             {
                 <Button Label="@L["Save"]" OnClick="Save" />
@@ -127,7 +127,7 @@ else
        (visuel/recherche-avancee/recherche-avancee.md); the conditions variable for the administrator said asked at the replay. *@
     @if (_explaining)
     {
-        <SidePanel Id="criteria-explanation" Title="@L["Explanation"]" CloseLabel="@L["Explanation.Close"]" OnClose="() => _explaining = false">
+        <SidePanel Id="criteria-explanation" Title="@L["Explanation"]" CloseLabel="@L["Explanation.Close"]" OnClose="() => Explain(false)">
             <CriteriaClear Explanation="@Explanations.Explain(_root, _entity, LabelOf, askVariables: _administrator)" />
         </SidePanel>
     }
@@ -208,6 +208,9 @@ else
 
     // Whether the panel « En clair » is open over the criteria.
     private bool _explaining;
+
+    // Whether the event being handled only reads the criteria, without changing them (HandleEventAsync).
+    private bool _reading;
 
     // The only authenticated user is the administrator (contraintes-techniques/architecture-deploiement/authentification.md), who
     // alone marks conditions variable and saves a search.
@@ -572,13 +575,22 @@ else
         _removed = null;
     }
 
-    // Every event of the criteria but a removal or a restoring changes them otherwise (a choice, a value typed, a condition added):
-    // the last removal is no longer restored. Here, rather than in each handler, so that none forgets it.
+    // « En clair » opened or closed: a reading, which leaves the criteria, and the last removal to restore, as they are
+    // (visuel/recherche-avancee/recherche-avancee.md).
+    private void Explain(bool open)
+    {
+        _explaining = open;
+        _reading = true;
+    }
+
+    // Every event of the criteria but a removal, a restoring or a reading changes them otherwise (a choice, a value typed, a
+    // condition added): the last removal is no longer restored. Here, rather than in each handler, so that none forgets it.
     async Task IHandleEvent.HandleEventAsync(EventCallbackWorkItem item, object? arg)
     {
         var removed = _removed;
+        _reading = false;
         await item.InvokeAsync(arg);
-        if (ReferenceEquals(_removed, removed))
+        if (!_reading && ReferenceEquals(_removed, removed))
             _removed = null;
         StateHasChanged();
     }
