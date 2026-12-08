@@ -670,7 +670,7 @@ function replayOf(screen, t, badge) {
       filled ? line(0, 'et dont la date de première publication est comprise entre 1990 et 2000 ;')
         : line(0, 'et dont la date de première publication est comprise entre ', 'valeurs demandées au rejeu', ' ;'),
       filled ? line(0, 'et qui ont au moins une édition dont l\'éditeur est Dargaud.')
-        : line(0, 'et qui ont au moins une édition dont l\'éditeur est ', 'valeur demandée au rejeu', '.')
+        : line(0, 'et qui ont au moins une édition dont l\'éditeur est l\'une des ', 'valeurs demandées au rejeu', '.')
     ],
     name: 'Albums parus entre deux années', description: SAVED[0][1], hasVariables: true, withoutVariables: false, searched: filled,
     from: filled ? '1990' : '', to: filled ? '2000' : '', publishers: filled ? ['Dargaud'] : [],

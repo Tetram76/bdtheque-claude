@@ -70,7 +70,7 @@ public sealed class CriteriaExplanationTests : IDisposable
         Assert.Equal(
         [
             "dont l'appréciation est renseignée et n'est pas Moyen ;",
-            "et dont la date de première publication est différente de mars 2020, n'est connue qu'à l'année, ou n'est pas renseignée ;",
+            "et dont la date de première publication n'est pas mars 2020, n'est connue qu'à l'année, ou n'est pas renseignée ;",
             "et qui ont une série.",
         ], Lines(explanation));
     }
@@ -80,7 +80,7 @@ public sealed class CriteriaExplanationTests : IDisposable
     {
         var explanation = Explain(new SearchCriterion("firstPublicationDate", EqualTo, ["2020-03"]));
 
-        Assert.Equal(["dont la date de première publication est égale à mars 2020, connue au moins au mois."], Lines(explanation));
+        Assert.Equal(["dont la date de première publication est mars 2020, connue au moins au mois."], Lines(explanation));
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public sealed class CriteriaExplanationTests : IDisposable
             "qui remplissent au moins l'une de ces conditions :",
             "  dont le tome est inférieur à 3 ;",
             "  dont « Hors-série » est Oui ;",
-            "et qui ont au moins une édition dont l'année d'édition est égale à 2000 ;",
+            "et qui ont au moins une édition dont l'année d'édition est 2000 ;",
             "et qui ont au moins 2 genres.",
         ], Lines(explanation));
     }
@@ -164,7 +164,7 @@ public sealed class CriteriaExplanationTests : IDisposable
             "firstPublicationDate", GreaterThan, new SearchOperand("createdAt"), DatePrecision: SearchDatePrecision.Month));
 
         Assert.Equal(
-            ["dont la date de première publication est postérieure à leur date de création (au mois), les deux étant renseignées."],
+            ["dont la date de première publication est postérieure au mois de leur date de création, les deux étant renseignées."],
             Lines(explanation));
     }
 

@@ -121,10 +121,10 @@
     <value>de {0}</value>
   </data>
   <data name="Precision.Year" xml:space="preserve">
-    <value> (à l'année)</value>
+    <value>l'année de </value>
   </data>
   <data name="Precision.Month" xml:space="preserve">
-    <value> (au mois)</value>
+    <value>le mois de </value>
   </data>
   <data name="BothSet" xml:space="preserve">
     <value>, les deux étant renseignés</value>

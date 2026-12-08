@@ -548,15 +548,15 @@ const line = (lvl, text) => ({ pad: lvl * 22 + 'px', mark: lvl === 0 ? '•' : '
 const CLEAR = [
   line(0, 'dont le titre contient « pirate » ;'),
   line(0, 'et qui remplissent au moins l\'une de ces conditions :'),
-  line(1, 'leur date de première publication est comprise entre 1990 et 2010 ;'),
-  line(1, 'leur appréciation est Très bien ou Excellent ;'),
+  line(1, 'dont la date de première publication est comprise entre 1990 et 2010 ;'),
+  line(1, 'dont l\'appréciation est Très bien ou Excellent ;'),
   line(0, 'et dont la série est Les Veilleurs d\'Ombrelune ou Capitaine Brume ;'),
-  line(0, 'et qui ont au moins un genre parmi Aventure et Piraterie ;'),
+  line(0, 'et qui ont au moins un genre qui est Aventure ou Piraterie ;'),
   line(0, 'et qui ont au moins une édition qui remplit toutes ces conditions :'),
-  line(1, 'son éditeur est Dargaud ;'),
-  line(1, 'son année d\'édition est 2000 ;'),
-  line(1, 'son année d\'édition est postérieure à l\'année de la date de première publication de son album, les deux étant renseignées ;'),
-  line(1, 'elle a au moins 3 visuels dont le type est Planche.')
+  line(1, 'dont l\'éditeur est Dargaud ;'),
+  line(1, 'dont l\'année d\'édition est 2000 ;'),
+  line(1, 'dont l\'année d\'édition est postérieure à l\'année de la date de première publication de son album, les deux étant renseignées ;'),
+  line(1, 'qui a au moins 3 visuels dont le type est Planche.')
 ];
 
 class View extends Mockup {

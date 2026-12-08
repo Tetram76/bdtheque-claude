@@ -188,6 +188,9 @@ public sealed class CriteriaExplanation(
             (SearchComparison.IsNoneOf, _) => $"{criteria.Of(entity, rule.Field, SearchComparison.IsNot)} {Or(written)}",
             (SearchComparison.Between or SearchComparison.NotBetween, _) =>
                 $"{ComparisonText(entity, rule.Field, comparison)} {string.Join(texts["Word.And"], written.DefaultIfEmpty(texts["Missing"]))}",
+            // An equality reads as what the data is (« dont l'année d'édition est 2000 », « n'est pas mars 2020 »).
+            (SearchComparison.EqualTo or SearchComparison.NotEqualTo, _) =>
+                $"{criteria.Of(entity, rule.Field, comparison == SearchComparison.EqualTo ? SearchComparison.Is : SearchComparison.IsNot)} {written.FirstOrDefault() ?? texts["Missing"]}",
             _ => $"{ComparisonText(entity, rule.Field, comparison)} {written.FirstOrDefault() ?? texts["Missing"]}",
         };
         return [new ClearPart(text)];
@@ -242,9 +245,10 @@ public sealed class CriteriaExplanation(
                 : " " + Contracted(texts["Word.Of"], Definite(criteria.Of(from, link), criteria.IsFeminine(from, link)));
         }
 
-        var text = texts["Whose", Named(entity, rule.Field)] + Contracted(ComparisonText(entity, rule.Field, comparison), compared);
+        // Two dates compared at the year or the month: « l'année de la date de première publication ».
         if (rule.Field.Type == SearchDataType.Date && rule.Precision != SearchDatePrecision.Day)
-            text += texts[$"Precision.{rule.Precision}"];
+            compared = texts[$"Precision.{rule.Precision}"] + compared;
+        var text = texts["Whose", Named(entity, rule.Field)] + Contracted(ComparisonText(entity, rule.Field, comparison), compared);
         if (rule.Field.Type == SearchDataType.Text && rule.MatchCaseAndAccents)
             text += texts["MatchCaseAndAccents"];
         var feminine = criteria.IsFeminine(entity, rule.Field);
