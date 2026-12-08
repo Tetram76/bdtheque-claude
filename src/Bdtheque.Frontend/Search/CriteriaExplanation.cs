@@ -166,8 +166,10 @@ public sealed class CriteriaExplanation(
         var field = rule.Field;
         var imprecise = field is { Type: SearchDataType.Date, DatePrecision: SearchDatePrecision.Month } && rule.Precision == SearchDatePrecision.Month;
         var feminine = criteria.IsFeminine(entity, field);
+        if (!negated && !imprecise)
+            return [];
         if (!negated)
-            return imprecise ? [new ClearPart(texts[feminine ? "Precise.Feminine" : "Precise"])] : [];
+            return [new ClearPart(texts[feminine ? "Precise.Feminine" : "Precise"])];
 
         List<string> otherwise = [];
         if (imprecise)
