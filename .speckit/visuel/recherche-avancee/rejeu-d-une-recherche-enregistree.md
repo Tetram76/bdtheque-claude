@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Rejeu d''une recherche enregistrée'
 description: 'Menu des recherches enregistrées sous « Recherche avancée », écran du rejeu sans les critères, valeurs des conditions variables demandées avant tout lancement, « Utiliser comme modèle », smartphone ; à lire pour tout rejeu d''une recherche enregistrée dans la consultation.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T22:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T13:30:00Z }
 ---
 
 # Rejeu d'une recherche enregistrée
@@ -24,7 +24,7 @@ Page à part, de haut en bas :
 - **En-tête et menu** de la consultation, « Recherche avancée » étant l'entrée courante.
 - **Fil d'Ariane** « Recherche avancée › [nom de la recherche] », dont le premier élément mène à l'écran de la recherche avancée.
 - **Titre** : le nom de la recherche ; sa **description** dessous, quand elle en a une. À leur droite, **« Utiliser comme modèle »**, bouton secondaire, présenté de la même façon que la recherche ait des conditions variables ou non, et qu'elle ait été lancée ou non (décision de l'utilisateur) ; sur smartphone, sous la description.
-- **Les critères ne sont pas montrés** (décision de l'utilisateur) : la recherche se présente par sa description, à laquelle s'ajoutera l'explication en clair de ce que retiennent ses critères (#763).
+- **Les critères ne sont pas montrés** (décision de l'utilisateur) : la recherche se présente par sa description, puis par un bloc **« En clair »**, l'explication en clair de ce que retiennent ses critères ([Explication en clair](../../fonctionnel/recherche-avancee/explication-en-clair.md)), une condition variable y étant dite « valeur demandée au rejeu », puis, la recherche lancée, avec les valeurs données (décision de l'utilisateur, #763).
 - **Avec des conditions variables**, un bloc **« Valeurs de la recherche »** :
   - une ligne par condition variable, dans l'ordre des critères : sa phrase, c'est-à-dire la donnée et la comparaison, précédées du nom du lien pour une condition sur une fiche liée (« Éditions » puis « Éditeur est l'un de »), puis ses champs de valeur, tels que sur l'écran de la recherche avancée (la précision d'une date comprise) ;
   - les champs commencent vides, une condition variable n'ayant ni valeur enregistrée ni valeur par défaut ;
