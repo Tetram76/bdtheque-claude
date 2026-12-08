@@ -93,6 +93,16 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
         <a href="#" style="{{secondary}}; flex: none">Utiliser comme modèle</a>
       </div>
 
+      <section aria-labelledby="s-clear" style="position: relative; margin-top: {{t.cTop}}; padding: {{t.cPad}}; border: {{t.cB}}; border-top: {{t.cBT}}; border-radius: {{t.cR}}; background: {{t.cBg}}; box-shadow: {{t.cSh}}; display: flex; flex-direction: column; gap: 8px">
+        <h2 id="s-clear" style="position: relative; align-self: flex-start; margin: {{t.h2lift}} 0 0; display: flex; align-items: center; gap: 12px; padding: {{t.h2pad}}; border-radius: {{t.h2r}}; border-bottom: {{t.h2line}}; background: {{t.h2bg}}; color: {{t.h2c}}; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-style: {{t.h2fs}}; font-size: {{t.h2size}}; line-height: 1.15; text-transform: {{t.h2tt}}; text-shadow: {{t.h2sh}}; transform: rotate({{t.h2rot}})"><span aria-hidden="true" style="display: {{t.mkDisp}}; flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 6px solid #1B2350; background: #FFFFFF"></span>En clair<sc-if value="{{t.tail}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" data-tail="" style="position: absolute; left: 26px; bottom: -8px; width: 16px; height: 16px; border-radius: 0 0 14px 0; transform: skewX(-25deg); background: {{t.h2bg}}"></span></sc-if></h2>
+        <p style="margin: 0; font-weight: 700">Cette recherche retient les albums :</p>
+        <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px">
+          <sc-for list="{{replay.clear}}" as="l" hint-placeholder-count="3">
+            <li style="display: flex; gap: 8px; padding-left: {{l.pad}}"><span aria-hidden="true" style="flex: none; color: {{t.muted}}">{{l.mark}}</span><span>{{l.text}}<sc-if value="{{l.v}}" hint-placeholder-val="{{false}}"><i style="{{varText}}">{{l.v}}</i></sc-if>{{l.after}}</span></li>
+          </sc-for>
+        </ul>
+      </section>
+
       <sc-if value="{{replay.hasVariables}}" hint-placeholder-val="{{true}}">
       <section aria-labelledby="s-values" style="position: relative; z-index: 3; margin-top: {{t.cTop}}; padding: {{t.cPad}}; border: {{t.cB}}; border-top: {{t.cBT}}; border-radius: {{t.cR}}; background: {{t.cBg}}; box-shadow: {{t.cSh}}; display: flex; flex-direction: column; gap: 14px">
         <h2 id="s-values" style="position: relative; align-self: flex-start; margin: {{t.h2lift}} 0 0; display: flex; align-items: center; gap: 12px; padding: {{t.h2pad}}; border-radius: {{t.h2r}}; border-bottom: {{t.h2line}}; background: {{t.h2bg}}; color: {{t.h2c}}; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-style: {{t.h2fs}}; font-size: {{t.h2size}}; line-height: 1.15; text-transform: {{t.h2tt}}; text-shadow: {{t.h2sh}}; transform: rotate({{t.h2rot}})"><span aria-hidden="true" style="display: {{t.mkDisp}}; flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 6px solid #1B2350; background: #FFFFFF"></span>Valeurs de la recherche<sc-if value="{{t.tail}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" data-tail="" style="position: absolute; left: 26px; bottom: -8px; width: 16px; height: 16px; border-radius: 0 0 14px 0; transform: skewX(-25deg); background: {{t.h2bg}}"></span></sc-if></h2>
@@ -643,14 +653,25 @@ function replayOf(screen, t, badge) {
     title, meta, date, cover: 'hsl(' + ((i * 67 + 200) % 360) + ', 42%, 36%)',
     stars: '★'.repeat(n) + '☆'.repeat(5 - n), ratingLabel: 'Appréciation : ' + n + ' sur 5', ...badge(s)
   }));
+  // A line of the explanation in plain words: its text, the value of a variable condition, then what follows it.
+  const line = (lvl, text, v = '', after = '') => ({ pad: lvl * 22 + 'px', mark: lvl === 0 ? '•' : '–', text, v, after });
   if (screen === 'sans-variable') {
     return {
+      clear: [line(0, 'dont le titre contient « pirate » ;'), line(0, 'et dont la possession est Possédé ou Intention.')],
       name: 'Pirates de ma collection', description: SAVED[1][1], hasVariables: false, withoutVariables: true, searched: true,
       count: '3 albums', range: 'albums 1 à 3 sur 3', rows: rows(ROWS), from: '', to: '', publishers: []
     };
   }
   const filled = screen === 'resultats';
+  // A variable condition reads « valeur demandée au rejeu » until the search is launched with its values.
   return {
+    clear: [
+      line(0, 'dont la possession est Possédé ;'),
+      filled ? line(0, 'et dont la date de première publication est comprise entre 1990 et 2000 ;')
+        : line(0, 'et dont la date de première publication est comprise entre ', 'valeurs demandées au rejeu', ' ;'),
+      filled ? line(0, 'et qui ont au moins une édition dont l\'éditeur est Dargaud.')
+        : line(0, 'et qui ont au moins une édition dont l\'éditeur est l\'une des ', 'valeurs demandées au rejeu', '.')
+    ],
     name: 'Albums parus entre deux années', description: SAVED[0][1], hasVariables: true, withoutVariables: false, searched: filled,
     from: filled ? '1990' : '', to: filled ? '2000' : '', publishers: filled ? ['Dargaud'] : [],
     count: '2 albums', range: 'albums 1 à 2 sur 2', rows: rows(ROWS.slice(0, 2))
@@ -772,6 +793,8 @@ class View extends Mockup {
       secondary: 'display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; box-sizing: border-box; border: ' + t.secB
         + '; border-radius: ' + t.btnR + '; background: transparent; color: ' + t.secText + '; font-family: ' + t.fb
         + '; font-weight: 700; font-size: 14px; white-space: nowrap; text-decoration: none',
+      // The value of a variable condition in the explanation in plain words, waiting to be given.
+      varText: 'color: ' + t.muted + '; text-decoration: underline dashed; text-underline-offset: 3px',
       saved: SAVED.map(([name, description, entity]) => ({ name, description, entity })),
       replay: replayOf(screen, t, badge)
     };

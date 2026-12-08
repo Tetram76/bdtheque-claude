@@ -190,6 +190,36 @@ public sealed class CriteriaDraftTests
         Assert.DoesNotContain(CriteriaFields.Of(SearchSchemas.Albums, designates: false), field => field.Type == SearchDataType.Record);
     }
 
+    // The search of the editions retains those in the collection only (fonctionnel/recherche-avancee/entites-recherchees.md): their
+    // possession, and the purchase intent that would target one, say nothing there, which the screen does not offer, one choice doing
+    // nothing (visuel/charte-graphique/convivialite-et-efficacite.md); within the editions of an album, both remain.
+    [Fact]
+    public void TheEditionsSearched_AreOffered_NeitherTheirPossessionNorTheirPurchaseIntent()
+    {
+        var possession = SearchSchemas.Possession with { Enumeration = nameof(EditionCollectionState), Members = Enum.GetNames<EditionCollectionState>() };
+        var editions = SearchSchemas.Editions with
+        {
+            Fields = [.. SearchSchemas.Editions.Fields, possession],
+            Links = [.. SearchSchemas.Editions.Links, new("purchaseIntent", EntityKind.PurchaseIntent, false, IsOptional: true)],
+        };
+        var schema = new SearchSchema([SearchSchemas.Albums, editions]);
+
+        var searched = CriteriaFields.Searched(schema, EntityKind.Edition);
+
+        Assert.DoesNotContain(searched.Fields, f => f.Key == "possession");
+        Assert.DoesNotContain(searched.Links, l => l.Key == "purchaseIntent");
+        Assert.Equal(SearchSchemas.Albums, CriteriaFields.Searched(schema, EntityKind.Album));
+        SearchCondition criteria = new SearchGroup(SearchOperator.And,
+        [
+            new SearchCriterion("possession", Is, [nameof(EditionCollectionState.PurchaseIntent)]),
+            new SearchLink("purchaseIntent"),
+            new SearchCriterion("publicationYear", LessThan, ["2000"]),
+        ]);
+        Assert.Equal(
+            new SearchGroup(SearchOperator.And, [new SearchCriterion("publicationYear", LessThan, ["2000"])]),
+            CriteriaGroup.From(criteria, schema, EntityKind.Edition).ToCondition(), ConditionComparer.Instance);
+    }
+
     // Designated by « est l'un de » or « n'est aucun de », written « est » or « n'est pas » for a single one.
     [Theory]
     [InlineData(IsOneOf, 2, IsOneOf)]

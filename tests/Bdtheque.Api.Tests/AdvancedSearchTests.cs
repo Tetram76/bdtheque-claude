@@ -414,13 +414,15 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
     public async Task OtherData_IsReachedThroughALinkToAtMostOneRecordWithoutNavigation()
     {
         var publisher = await CreatePublisherAsync($"Éditeur {_marker}");
-        await CreateIntentAsync((await CreateAlbumAsync($"Intention {_marker}")).Id, publisher.Id);
+        var intended = await CreateAlbumAsync($"Intention {_marker}");
+        await CreateIntentAsync(intended.Id, publisher.Id);
         var album = await CreateAlbumAsync($"Sans intention {_marker}");
         await CreateEditionAsync(album.Id, publisher.Id);
-        var mine = new SearchLink("publisher", Text("name", Contains, _marker));
-        var intended = Assert.Single(await EditionIdsAsync(And(mine, new SearchLink("purchaseIntent"))));
 
-        AssertIds([intended], await EditionIdsAsync(And(mine, Data("record", Is, new SearchOperand("record", ["purchaseIntent", "edition"])))));
+        // Through the editions of an album, the search of the editions being limited to those in the collection, which no intent targets.
+        AssertIds(
+            [intended.Id],
+            await AlbumIdsAsync(Editions(SearchQuantifierKind.Any, Data("record", Is, new SearchOperand("record", ["purchaseIntent", "edition"])))));
     }
 
     [Fact]
@@ -645,12 +647,29 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
             [owned.Id, catalogued.Id],
             await AlbumIdsAsync(Text("possession", IsNoneOf, nameof(AlbumCollectionState.PurchaseIntent))));
 
-        async Task<IEnumerable<Guid>> AlbumsOfEditionsAsync(EditionCollectionState state) =>
-            (await SearchAsync<EditionListItem>(
-                EntityKind.Edition, And(new SearchLink("publisher", Text("name", Contains, _marker)), Text("possession", Is, state.ToString()))))
-            .Select(e => e.Album.Id);
+        // The possession of an edition is queried through the editions of an album, the search of the editions being limited to
+        // those in the collection (EditionSearch_RetainsTheEditionsInTheCollectionOnly).
+        Task<IEnumerable<Guid>> AlbumsOfEditionsAsync(EditionCollectionState state) =>
+            AlbumIdsAsync(Editions(SearchQuantifierKind.Any, Text("possession", Is, state.ToString())));
         AssertIds([owned.Id], await AlbumsOfEditionsAsync(EditionCollectionState.InCollection));
         AssertIds([owned.Id, intentOnEdition.Id], await AlbumsOfEditionsAsync(EditionCollectionState.PurchaseIntent));
+    }
+
+    /// <summary>
+    /// The advanced search of the editions is limited to the editions in the collection: an edition targeted by a purchase intent never
+    /// comes out of it, and is searched through the purchase intents (fonctionnel/recherche-avancee/entites-recherchees.md).
+    /// </summary>
+    [Fact]
+    public async Task EditionSearch_RetainsTheEditionsInTheCollectionOnly()
+    {
+        var publisher = await CreatePublisherAsync($"Éditeur {_marker}");
+        var album = await CreateAlbumAsync($"Album {_marker}");
+        var owned = await CreateEditionAsync(album.Id, publisher.Id);
+        await CreateIntentAsync(album.Id, publisher.Id);
+
+        AssertIds([owned.Id], await EditionIdsAsync(new SearchLink("publisher", Text("name", Contains, _marker))));
+        Assert.Empty(await EditionIdsAsync(And(
+            new SearchLink("publisher", Text("name", Contains, _marker)), Text("possession", Is, nameof(EditionCollectionState.PurchaseIntent)))));
     }
 
     /// <summary>
@@ -713,8 +732,7 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
         AssertIds(
             [c.Id],
             await AlbumIdsAsync(And(Text("firstPublicationDate", EqualTo, "2000"), new SearchNot(Text("rating", IsSet)))));
-        AssertIds([a.Id, b.Id, c.Id], await AlbumIdsAsync(new SearchGroup(SearchOperator.And, [])));
-        Assert.Empty(await AlbumIdsAsync(new SearchGroup(SearchOperator.Or, [])));
+        AssertIds([a.Id, b.Id], await AlbumIdsAsync(new SearchNot(new SearchGroup(SearchOperator.Or, [Text("title", StartsWith, "gamma")]))));
     }
 
     [Fact]
@@ -767,6 +785,48 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
         var response = await PostSearchAsync(EntityKind.Album, new SearchCriterion("title", Contains, [""]));
 
         await ProblemAssert.IsBusinessProblemAsync(response, DomainRules.AdvancedSearchValueMissing);
+    }
+
+    // A nested group left without condition, in the criteria or in the conditions of a linked record, is refused as a value left
+    // missing (decision of the user, #763); the root without condition runs, on every record, as the conditions of a linked
+    // record left without any, a link without condition.
+    [Theory]
+    [InlineData("any, among all")]
+    [InlineData("none, among any")]
+    [InlineData("any, in the conditions of a linked record")]
+    public async Task AGroupWithoutCondition_IsABusinessError(string place)
+    {
+        SearchGroup empty = new(SearchOperator.Or, []);
+        SearchCondition criteria = place switch
+        {
+            "any, among all" => new SearchGroup(SearchOperator.And, [new SearchCriterion("title", Contains, ["pirate"]), empty]),
+            "none, among any" => new SearchGroup(SearchOperator.Or, [new SearchCriterion("title", Contains, ["pirate"]), new SearchNot(empty)]),
+            _ => new SearchLink("series", new SearchGroup(SearchOperator.And, [empty])),
+        };
+
+        var response = await PostSearchAsync(EntityKind.Album, criteria);
+
+        await ProblemAssert.IsBusinessProblemAsync(response, DomainRules.AdvancedSearchGroupEmpty);
+    }
+
+    [Fact]
+    public async Task TheConditionsOfALinkedRecordLeftWithoutAny_AreALinkWithoutCondition()
+    {
+        var withSeries = await CreateAlbumAsync($"Avec série {_marker}", (await CreateSeriesAsync($"Série vide {_marker}")).Id);
+
+        AssertIds(
+            await AlbumIdsAsync(new SearchLink("series")),
+            await AlbumIdsAsync(new SearchLink("series", new SearchGroup(SearchOperator.And, []))));
+        Assert.Contains(withSeries.Id, await AlbumIdsAsync(new SearchLink("series", new SearchGroup(SearchOperator.And, []))));
+    }
+
+    [Fact]
+    public async Task TheRootWithoutCondition_RetainsEveryRecord()
+    {
+        await CreateAlbumAsync($"Racine {_marker}");
+
+        Assert.NotEmpty(await SearchAsync<AlbumCatalogListItem>(EntityKind.Album, new SearchGroup(SearchOperator.And, [])));
+        Assert.NotEmpty(await SearchAsync<AlbumCatalogListItem>(EntityKind.Album, new SearchNot(new SearchGroup(SearchOperator.Or, []))));
     }
 
     // fonctionnel/recherche-avancee/liens-entre-entites.md: the link without a number says « au moins une », one way only.

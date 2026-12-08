@@ -40,6 +40,9 @@ public sealed partial class SavedSearchReplayTests(ApplicationHost application) 
         await WaitUntilInteractiveAsync(page);
         var value = Values(page).GetByLabel("Valeur de « Libellé »", new() { Exact = true });
         await Assertions.Expect(value).ToHaveValueAsync("");
+        // Said in plain words, the value asked at the replay until it is launched (#763).
+        var explanation = page.Locator(".advanced-search-explanation");
+        await Assertions.Expect(explanation).ToContainTextAsync("valeur demandée au rejeu");
 
         // Without its value, the search does not leave.
         await Values(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true }).ClickAsync();
@@ -51,8 +54,9 @@ public sealed partial class SavedSearchReplayTests(ApplicationHost application) 
         await Assertions.Expect(page).ToHaveURLAsync(ReplayWithValues());
         await Assertions.Expect(page.Locator(".advanced-search-count")).ToHaveTextAsync("1 genre");
         await Assertions.Expect(page.Locator(".advanced-search-results").GetByRole(AriaRole.Link, new() { Name = $"Genre {_marker} un" })).ToBeVisibleAsync();
-        // The value presented again, as searched.
+        // The value presented again, as searched, and said with the value of the launch.
         await Assertions.Expect(Values(page).GetByLabel("Valeur de « Libellé »", new() { Exact = true })).ToHaveValueAsync($"{_marker} un");
+        await Assertions.Expect(explanation).ToContainTextAsync($"« {_marker} un »");
     }
 
     [Theory, InEachTheme]
@@ -66,6 +70,7 @@ public sealed partial class SavedSearchReplayTests(ApplicationHost application) 
 
         await Assertions.Expect(page.Locator("form.criteria")).ToHaveCountAsync(0);
         await Assertions.Expect(page.Locator(".advanced-search-count")).ToHaveTextAsync("1 genre");
+        await Assertions.Expect(page.Locator(".advanced-search-explanation")).ToContainTextAsync($"dont le libellé contient « {_marker} »");
     }
 
     // « Utiliser comme modèle »: the screen of the advanced search, its criteria those of the saved search with the values entered,

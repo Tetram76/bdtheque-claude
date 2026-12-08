@@ -1,0 +1,29 @@
+/* Built on the contracts of the theme only (choix-implementation/socle/themes.md). */
+/* A line per condition, those of a group set in under the line that heads them (visuel/recherche-avancee/recherche-avancee.md). */
+.criteria-clear {
+    display: grid;
+    gap: var(--space-xs);
+}
+
+.criteria-clear-lead {
+    margin: 0;
+    font-weight: var(--font-weight-strong);
+}
+
+.criteria-clear-lines {
+    display: grid;
+    gap: var(--space-xs);
+    margin: 0;
+    padding-inline-start: var(--space-l);
+}
+
+.criteria-clear-lines .criteria-clear-lines {
+    margin-block-start: var(--space-xs);
+}
+
+/* The value a variable condition asks at each replay, which the explanation cannot give. */
+.criteria-clear-asked {
+    color: var(--color-text-muted);
+    text-decoration: underline dashed;
+    text-underline-offset: 3px;
+}

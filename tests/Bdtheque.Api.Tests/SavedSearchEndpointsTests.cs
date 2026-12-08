@@ -72,6 +72,16 @@ public sealed class SavedSearchEndpointsTests(ApiWebApplicationFactory factory) 
     }
 
     [Fact]
+    public async Task Create_WithAGroupLeftWithoutCondition_IsABusinessError()
+    {
+        var criteria = new SearchGroup(SearchOperator.And, [new SearchCriterion("title", SearchComparison.Contains, ["Tintin"]), new SearchGroup(SearchOperator.Or, [])]);
+
+        var response = await _client.PostAsJsonAsync("/admin/saved-searches", Content(Name(), criteria));
+
+        await ProblemAssert.IsBusinessProblemAsync(response, DomainRules.AdvancedSearchGroupEmpty);
+    }
+
+    [Fact]
     public async Task Create_WithAConstantValueLeftEmpty_IsABusinessError()
     {
         var response = await _client.PostAsJsonAsync("/admin/saved-searches", Content(Name(), AlbumsTitled("")));
@@ -266,7 +276,7 @@ public sealed class SavedSearchEndpointsTests(ApiWebApplicationFactory factory) 
 
         Assert.Equal(
             [
-                (a.Id, a.Content.Name, (string?)null, EntityKind.Series, a.Version),
+                (a.Id, a.Content.Name, null, EntityKind.Series, a.Version),
                 (b.Id, b.Content.Name, "Les albums de Tintin", EntityKind.Album, b.Version),
             ],
             page.Items.Select(s => (s.Id, s.Name, s.Description, s.Entity, s.Version)));

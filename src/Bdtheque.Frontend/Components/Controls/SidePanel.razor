@@ -12,7 +12,7 @@
             @ChildContent
         </div>
         <div class="side-panel-actions">
-            <Button Label="@L["Cancel"]" Href="@CloseHref" data-dialog-close="@true" />
+            <Button Label="@(CloseLabel ?? L["Cancel"])" Href="@CloseHref" OnClick="OnClose" data-dialog-close="@true" />
             @Actions
         </div>
     </dialog>
@@ -26,9 +26,20 @@
     [Parameter, EditorRequired]
     public string Title { get; set; } = null!;
 
-    /// <summary>The page without the panel, that closing and cancelling lead to.</summary>
-    [Parameter, EditorRequired]
-    public string CloseHref { get; set; } = null!;
+    /// <summary>
+    /// The page without the panel, that closing and cancelling lead to; none in an interactive component, which closes it by
+    /// <see cref="OnClose"/>.
+    /// </summary>
+    [Parameter]
+    public string? CloseHref { get; set; }
+
+    /// <summary>Closes the panel in place, in an interactive component.</summary>
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    /// <summary>The label of the closing: « Annuler » by default, « Fermer » for a panel that only presents.</summary>
+    [Parameter]
+    public string? CloseLabel { get; set; }
 
     /// <summary>The fields of the entry.</summary>
     [Parameter]

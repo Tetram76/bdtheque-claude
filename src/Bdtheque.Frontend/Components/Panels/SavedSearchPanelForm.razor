@@ -12,6 +12,9 @@
 @inject AudienceRecorder Recorder
 @inject NavigationManager Navigation
 @inject EntryHandover Handover
+@inject CriteriaExplanation Explanations
+@inject RecordLabels Records
+@inject ILogger<SavedSearchPanelForm> Logger
 
 @* The side panel of a saved search (visuel/listes/saisie-selon-l-entite.md), over the screen of the advanced search: its name
    and its description, its criteria and their variable conditions being those of the screen
@@ -33,12 +36,21 @@
             <textarea id="@control.Id" rows="3" placeholder="@L["Description.Placeholder"]" aria-describedby="@control.DescribedBy"
                       aria-invalid="@control.Invalid" @bind="Entry.Description" @bind:event="oninput"></textarea>
         </Field>
+        @* What the criteria retain, read only, to check that the description is true to them (visuel/listes/saisie-selon-l-entite.md). *@
+        @if (_explanation is not null)
+        {
+            <section class="saved-search-explanation" aria-labelledby="saved-search-explanation-title">
+                <h3 id="saved-search-explanation-title" class="saved-search-explanation-title">@L["Explanation"]</h3>
+                <CriteriaClear Explanation="_explanation" />
+            </section>
+        }
     </EntryPanel>
 }
 
 @code {
     private bool _administrator;
     private ApiProblem? _problem;
+    private ClearExplanation? _explanation;
     private bool _saving;
     private bool _revealProblem;
     private EntryPanel? _panel;
@@ -107,6 +119,17 @@
         // offered again here.
         if (Entry.Id is { } id && Handover.Take<SavedSearchEntry>(id) is { } abandoned)
             Tracker.Resume(abandoned);
+
+        // The criteria are those of the screen under the panel, which they cannot change: said once. An explanation that cannot be
+        // read keeps nothing from being saved.
+        try
+        {
+            _explanation = await Explanations.ExplainAsync(Api, Records, Entity, Criteria, Variables, askVariables: true);
+        }
+        catch (ApiProblemException exception)
+        {
+            Logger.LogWarning(exception, "The panel of a saved search is presented without the explanation of its criteria.");
+        }
     }
 
     // The only authenticated user is the administrator (contraintes-techniques/architecture-deploiement/authentification.md).

@@ -295,6 +295,8 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
 
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding-top: 14px; border-top: {{t.rowB}}">
             <button type="submit" style="display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px; border: 0; border-radius: {{t.btnR}}; background: {{t.acc}}; color: {{t.onAcc}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0M20 20l-4-4"></path></svg>Rechercher</button>
+            <button type="button" style="{{secBtn}}">Optimiser</button>
+            <button type="button" style="{{secBtn}}">En clair</button>
             <a href="#" style="color: {{t.link}}; font-weight: 700; text-decoration: underline">Tout effacer</a>
           </div>
         </form>
@@ -347,6 +349,24 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
   <footer style="max-width: 1280px; margin: 0 auto; padding: 12px clamp(12px, 3vw, 24px) 24px; box-sizing: border-box; font-size: 12px; color: {{t.muted}}">
     <a href="#" style="color: {{t.link}}; text-decoration: underline">Mesure d'audience</a>
   </footer>
+
+  <sc-if value="{{clearOpen}}" hint-placeholder-val="{{false}}">
+    <div style="position: fixed; inset: 0; z-index: 40; display: flex; justify-content: flex-end; background: rgba(0,0,0,.35)">
+      <button type="button" tabindex="-1" aria-label="Fermer le panneau" style="flex: 1 1 auto; border: 0; background: transparent; cursor: default"></button>
+      <div role="dialog" aria-modal="true" aria-labelledby="c-title" style="width: min(440px, 100%); height: 100%; overflow-y: auto; padding: 18px 20px; box-sizing: border-box; border-left: {{pnl.b}}; background: {{pnl.bg}}; color: {{t.text}}; box-shadow: -18px 0 40px rgba(0,0,0,.25); display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h2 id="c-title" style="margin: 0; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-size: 20px; text-transform: {{t.fdTT}}">En clair</h2>
+          <button type="button" aria-label="Fermer le panneau" style="width: 34px; height: 34px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: {{t.secB}}; border-radius: {{t.btnR}}; background: transparent; color: {{t.secText}}; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <p style="margin: 0; font-weight: 700">Cette recherche retient les albums :</p>
+        <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px">
+          <sc-for list="{{clear}}" as="l" hint-placeholder-count="6">
+            <li style="display: flex; gap: 8px; padding-left: {{l.pad}}"><span aria-hidden="true" style="flex: none; color: {{t.muted}}">{{l.mark}}</span><span>{{l.text}}</span></li>
+          </sc-for>
+        </ul>
+      </div>
+    </div>
+  </sc-if>
 </div>
 </template>
 <script>
@@ -522,6 +542,23 @@ const ROWS = [
   ['La Nuit des pirates', 'Capitaine Brume - T. 2 · Adrien Floch', '2006', 4, 'intent']
 ];
 
+// The explanation in plain words of the criteria (fonctionnel/recherche-avancee/explication-en-clair.md): a line per condition,
+// those of a group set in.
+const line = (lvl, text) => ({ pad: lvl * 22 + 'px', mark: lvl === 0 ? '•' : '–', text });
+const CLEAR = [
+  line(0, 'dont le titre contient « pirate » ;'),
+  line(0, 'et qui remplissent au moins l\'une de ces conditions :'),
+  line(1, 'dont la date de première publication est comprise entre 1990 et 2010 ;'),
+  line(1, 'dont l\'appréciation est Très bien ou Excellent ;'),
+  line(0, 'et dont la série est Les Veilleurs d\'Ombrelune ou Capitaine Brume ;'),
+  line(0, 'et qui ont au moins un genre qui est Aventure ou Piraterie ;'),
+  line(0, 'et qui ont au moins une édition qui remplit toutes ces conditions :'),
+  line(1, 'dont l\'éditeur est Dargaud ;'),
+  line(1, 'dont l\'année d\'édition est 2000 ;'),
+  line(1, 'dont l\'année d\'édition est postérieure à l\'année de la date de première publication de son album, les deux étant renseignées ;'),
+  line(1, 'qui a au moins 3 visuels dont le type est Planche.')
+];
+
 class View extends Mockup {
   renderVals() {
     const key = this.props.theme ?? 'planche';
@@ -565,9 +602,19 @@ class View extends Mockup {
     // the application sets its tags in the tint of the day (themes/couverture.css).
     const onHeader = (t.tagBg ?? '').startsWith('rgba(255,255,255');
     const pageTag = onHeader ? { bg: t.nBg, fg: t.nFg, b: '0' } : { bg: t.tagBg ?? t.pal[1][0], fg: t.tagText ?? t.pal[1][1], b: t.tagB ?? '0' };
+    // « En clair » opens the explanation in plain words of the criteria in a side panel over the screen, as the panel of the saving.
+    const clearOpen = this.props.panneau === 'en-clair';
+    document.documentElement.style.overflow = clearOpen ? 'hidden' : '';
     return {
       t,
       ctl, cross, add,
+      secBtn: 'display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; box-sizing: border-box; border: ' + t.secB + '; border-radius: '
+        + t.btnR + '; background: transparent; color: ' + t.secText + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 14px; cursor: pointer',
+      clearOpen, clear: CLEAR,
+      pnl: {
+        bg: t.cBg === 'transparent' ? t.bg : t.cBg,
+        b: t.cB !== '0' ? t.cB : (t.cBT !== '0' ? t.cBT : '2px solid ' + t.line)
+      },
       hintBg: t.hBg === 'transparent' ? t.bg : t.hBg,
       nav: [navItem('Accueil', false), navItem('Albums', false), navItem('Séries', false), navItem('Auteurs', false),
         navItem("Intentions d'acquisition", false), navItem('Recherche avancée', true, true)],
@@ -611,7 +658,7 @@ class View extends Mockup {
   }
 }
 
-Mockup.mount(View, {"theme": {"label": "Thème", "editor": "enum", "options": ["planche", "gazette", "sommaire", "festival", "riso", "librairie", "vignettes", "couverture"], "default": "planche"}, "etat": {"label": "État", "editor": "enum", "options": ["resultats", "vierge", "aucun", "erreur"], "default": "resultats"}, "liste": {"label": "Liste des données", "editor": "enum", "options": ["fermee", "ouverte"], "default": "fermee"}});
+Mockup.mount(View, {"theme": {"label": "Thème", "editor": "enum", "options": ["planche", "gazette", "sommaire", "festival", "riso", "librairie", "vignettes", "couverture"], "default": "planche"}, "etat": {"label": "État", "editor": "enum", "options": ["resultats", "vierge", "aucun", "erreur"], "default": "resultats"}, "liste": {"label": "Liste des données", "editor": "enum", "options": ["fermee", "ouverte"], "default": "fermee"}, "panneau": {"label": "Panneau", "editor": "enum", "options": ["ferme", "en-clair"], "default": "ferme"}});
 </script>
 </body>
 </html>

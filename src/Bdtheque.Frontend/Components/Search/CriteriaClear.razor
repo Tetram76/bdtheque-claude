@@ -1,0 +1,36 @@
+@using Bdtheque.Frontend.Search
+
+@* The explanation in plain words of what criteria retain (fonctionnel/recherche-avancee/explication-en-clair.md): its lead, then a
+   line per condition, those of a group set in under the line that heads them; a value asked at the replay of a saved search marked
+   as such. Presented by the panel « En clair » of the advanced search, the replay of a saved search and the panel of its saving
+   (visuel/recherche-avancee/recherche-avancee.md). *@
+<div class="criteria-clear">
+    <p class="criteria-clear-lead">@Explanation.Lead</p>
+    @Lines(Explanation.Lines)
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public ClearExplanation Explanation { get; set; } = null!;
+
+    private RenderFragment? Lines(IReadOnlyList<ClearLine> lines) => lines.Count == 0 ? null
+        : @<ul class="criteria-clear-lines">
+            @foreach (var line in lines)
+            {
+                <li>
+                    @foreach (var part in line.Sentence)
+                    {
+                        @if (part.IsAsked)
+                        {
+                            <em class="criteria-clear-asked">@part.Text</em>
+                        }
+                        else
+                        {
+                            @part.Text
+                        }
+                    }
+                    @Lines(line.Lines)
+                </li>
+            }
+        </ul>;
+}

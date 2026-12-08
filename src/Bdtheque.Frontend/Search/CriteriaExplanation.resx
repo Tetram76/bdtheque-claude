@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Lead" xml:space="preserve">
+    <value>Cette recherche retient les {0} :</value>
+  </data>
+  <data name="Lead.Every" xml:space="preserve">
+    <value>Cette recherche retient l'ensemble des {0}.</value>
+  </data>
+  <data name="Lead.None" xml:space="preserve">
+    <value>Cette recherche ne retient aucune fiche.</value>
+  </data>
+  <data name="Join.And" xml:space="preserve">
+    <value>et </value>
+  </data>
+  <data name="Join.Or" xml:space="preserve">
+    <value>ou </value>
+  </data>
+  <data name="Fulfils.And.Plural" xml:space="preserve">
+    <value>qui remplissent toutes ces conditions :</value>
+  </data>
+  <data name="Fulfils.And.One" xml:space="preserve">
+    <value>qui remplit toutes ces conditions :</value>
+  </data>
+  <data name="Fulfils.Or.Plural" xml:space="preserve">
+    <value>qui remplissent au moins l'une de ces conditions :</value>
+  </data>
+  <data name="Fulfils.Or.One" xml:space="preserve">
+    <value>qui remplit au moins l'une de ces conditions :</value>
+  </data>
+  <data name="Block.And" xml:space="preserve">
+    <value>remplit toutes ces conditions :</value>
+  </data>
+  <data name="Block.Or" xml:space="preserve">
+    <value>remplit au moins l'une de ces conditions :</value>
+  </data>
+  <data name="Block.This" xml:space="preserve">
+    <value>remplit cette condition :</value>
+  </data>
+  <data name="Record.Is.Plural" xml:space="preserve">
+    <value>qui sont {0}</value>
+  </data>
+  <data name="Record.Is.One" xml:space="preserve">
+    <value>qui est {0}</value>
+  </data>
+  <data name="Record.IsNot.Plural" xml:space="preserve">
+    <value>qui ne sont pas {0}</value>
+  </data>
+  <data name="Record.IsNot.One" xml:space="preserve">
+    <value>qui n'est pas {0}</value>
+  </data>
+  <data name="Record.Neither.Plural" xml:space="preserve">
+    <value>qui ne sont ni {0}</value>
+  </data>
+  <data name="Record.Neither.One" xml:space="preserve">
+    <value>qui n'est ni {0}</value>
+  </data>
+  <data name="Whose" xml:space="preserve">
+    <value>dont {0} </value>
+  </data>
+  <data name="Set" xml:space="preserve">
+    <value>{0} et </value>
+  </data>
+  <data name="MatchCaseAndAccents" xml:space="preserve">
+    <value> (majuscules et accents respectés)</value>
+  </data>
+  <data name="Otherwise.Last" xml:space="preserve">
+    <value>, ou {0}</value>
+  </data>
+  <data name="Neither" xml:space="preserve">
+    <value>n'est ni {0}</value>
+  </data>
+  <data name="Word.And" xml:space="preserve">
+    <value> et </value>
+  </data>
+  <data name="Word.Or" xml:space="preserve">
+    <value> ou </value>
+  </data>
+  <data name="Word.Neither" xml:space="preserve">
+    <value> ni </value>
+  </data>
+  <data name="Word.Of" xml:space="preserve">
+    <value>de</value>
+  </data>
+  <data name="NotStartsWith" xml:space="preserve">
+    <value>ne commence pas par</value>
+  </data>
+  <data name="Missing" xml:space="preserve">
+    <value>…</value>
+  </data>
+  <data name="Quoted" xml:space="preserve">
+    <value>« {0} »</value>
+  </data>
+  <data name="Of" xml:space="preserve">
+    <value>de {0}</value>
+  </data>
+  <data name="Precision.Year" xml:space="preserve">
+    <value>l'année de </value>
+  </data>
+  <data name="Precision.Month" xml:space="preserve">
+    <value>le mois de </value>
+  </data>
+  <data name="BothSet" xml:space="preserve">
+    <value>, les deux étant renseignés</value>
+  </data>
+  <data name="BothSet.Feminine" xml:space="preserve">
+    <value>, les deux étant renseignées</value>
+  </data>
+  <data name="EitherNotSet" xml:space="preserve">
+    <value>, ou l'un des deux n'est pas renseigné</value>
+  </data>
+  <data name="EitherNotSet.Feminine" xml:space="preserve">
+    <value>, ou l'une des deux n'est pas renseignée</value>
+  </data>
+  <data name="Has.Plural" xml:space="preserve">
+    <value>qui ont {0}</value>
+  </data>
+  <data name="Has.One" xml:space="preserve">
+    <value>qui a {0}</value>
+  </data>
+  <data name="HasNot.Plural" xml:space="preserve">
+    <value>qui n'ont pas {0}</value>
+  </data>
+  <data name="HasNot.One" xml:space="preserve">
+    <value>qui n'a pas {0}</value>
+  </data>
+  <data name="HasNone.Plural" xml:space="preserve">
+    <value>qui n'ont {0}</value>
+  </data>
+  <data name="HasNone.One" xml:space="preserve">
+    <value>qui n'a {0}</value>
+  </data>
+  <data name="OrAbsent" xml:space="preserve">
+    <value>{0}, ou </value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>aucun {0}</value>
+  </data>
+  <data name="None.Feminine" xml:space="preserve">
+    <value>aucune {0}</value>
+  </data>
+  <data name="AtLeastOne" xml:space="preserve">
+    <value>au moins un {0}</value>
+  </data>
+  <data name="AtLeastOne.Feminine" xml:space="preserve">
+    <value>au moins une {0}</value>
+  </data>
+  <data name="Count.EqualTo" xml:space="preserve">
+    <value>exactement {0} {1}</value>
+  </data>
+  <data name="Count.NotEqualTo" xml:space="preserve">
+    <value>un nombre {1} autre que {0}</value>
+  </data>
+  <data name="Count.LessThan" xml:space="preserve">
+    <value>moins de {0} {1}</value>
+  </data>
+  <data name="Count.LessThanOrEqualTo" xml:space="preserve">
+    <value>au plus {0} {1}</value>
+  </data>
+  <data name="Count.GreaterThan" xml:space="preserve">
+    <value>plus de {0} {1}</value>
+  </data>
+  <data name="Count.GreaterThanOrEqualTo" xml:space="preserve">
+    <value>au moins {0} {1}</value>
+  </data>
+  <data name="Count.Between" xml:space="preserve">
+    <value>entre {0} et {1} {2}</value>
+  </data>
+  <data name="Count.NotBetween" xml:space="preserve">
+    <value>moins de {0} ou plus de {1} {2}</value>
+  </data>
+  <data name="Asked" xml:space="preserve">
+    <value>valeur demandée au rejeu</value>
+  </data>
+  <data name="Asked.Plural" xml:space="preserve">
+    <value>valeurs demandées au rejeu</value>
+  </data>
+  <data name="Article" xml:space="preserve">
+    <value>le </value>
+  </data>
+  <data name="Article.Feminine" xml:space="preserve">
+    <value>la </value>
+  </data>
+  <data name="Article.Elided" xml:space="preserve">
+    <value>l'</value>
+  </data>
+  <data name="Indefinite" xml:space="preserve">
+    <value>un </value>
+  </data>
+  <data name="Indefinite.Feminine" xml:space="preserve">
+    <value>une </value>
+  </data>
+  <data name="Partitive" xml:space="preserve">
+    <value>de </value>
+  </data>
+  <data name="Partitive.Elided" xml:space="preserve">
+    <value>d'</value>
+  </data>
+  <data name="Possessive" xml:space="preserve">
+    <value>son </value>
+  </data>
+  <data name="Possessive.Feminine" xml:space="preserve">
+    <value>sa </value>
+  </data>
+  <data name="Possessive.Plural" xml:space="preserve">
+    <value>leur </value>
+  </data>
+  <data name="Contracted.à.le" xml:space="preserve">
+    <value>au</value>
+  </data>
+  <data name="Contracted.à.les" xml:space="preserve">
+    <value>aux</value>
+  </data>
+  <data name="Contracted.de.le" xml:space="preserve">
+    <value>du</value>
+  </data>
+  <data name="Contracted.de.les" xml:space="preserve">
+    <value>des</value>
+  </data>
+  <data name="One.Album.editions" xml:space="preserve">
+    <value>édition</value>
+  </data>
+  <data name="One.Album.contributions" xml:space="preserve">
+    <value>contribution</value>
+  </data>
+  <data name="One.Album.genres" xml:space="preserve">
+    <value>genre</value>
+  </data>
+  <data name="One.Album.ownGenres" xml:space="preserve">
+    <value>genre propre à l'album</value>
+  </data>
+  <data name="One.Album.universes" xml:space="preserve">
+    <value>univers</value>
+  </data>
+  <data name="One.Album.ownUniverses" xml:space="preserve">
+    <value>univers propre à l'album</value>
+  </data>
+  <data name="One.Series.albums" xml:space="preserve">
+    <value>album</value>
+  </data>
+  <data name="One.Series.contributions" xml:space="preserve">
+    <value>contribution</value>
+  </data>
+  <data name="One.Series.genres" xml:space="preserve">
+    <value>genre</value>
+  </data>
+  <data name="One.Series.universes" xml:space="preserve">
+    <value>univers</value>
+  </data>
+  <data name="One.Edition.visuals" xml:space="preserve">
+    <value>visuel</value>
+  </data>
+  <data name="One.Author.contributions" xml:space="preserve">
+    <value>contribution</value>
+  </data>
+  <data name="One.Publisher.collections" xml:space="preserve">
+    <value>collection</value>
+  </data>
+  <data name="One.Publisher.editions" xml:space="preserve">
+    <value>édition</value>
+  </data>
+  <data name="One.Publisher.series" xml:space="preserve">
+    <value>série</value>
+  </data>
+  <data name="One.PublisherCollection.editions" xml:space="preserve">
+    <value>édition</value>
+  </data>
+  <data name="One.PublisherCollection.series" xml:space="preserve">
+    <value>série</value>
+  </data>
+  <data name="One.Genre.albums" xml:space="preserve">
+    <value>album</value>
+  </data>
+  <data name="One.Genre.series" xml:space="preserve">
+    <value>série</value>
+  </data>
+  <data name="One.Universe.children" xml:space="preserve">
+    <value>sous-univers</value>
+  </data>
+  <data name="One.Universe.albums" xml:space="preserve">
+    <value>album</value>
+  </data>
+  <data name="One.Universe.series" xml:space="preserve">
+    <value>série</value>
+  </data>
+  <data name="Plural.Album.personalNotes" xml:space="preserve">
+    <value>true</value>
+  </data>
+  <data name="Plural.Series.personalNotes" xml:space="preserve">
+    <value>true</value>
+  </data>
+  <data name="Plural.Edition.personalNotes" xml:space="preserve">
+    <value>true</value>
+  </data>
+  <data name="Plural.Series.theoreticalVolumeCount" xml:space="preserve">
+    <value>true</value>
+  </data>
+  <data name="Asked.OneOf" xml:space="preserve">
+    <value>est l'une des </value>
+  </data>
+  <data name="Asked.NoneOf" xml:space="preserve">
+    <value>n'est aucune des </value>
+  </data>
+  <data name="Record.Among.Plural" xml:space="preserve">
+    <value>qui sont parmi les </value>
+  </data>
+  <data name="Record.Among.One" xml:space="preserve">
+    <value>qui est parmi les </value>
+  </data>
+  <data name="Record.NotAmong.Plural" xml:space="preserve">
+    <value>qui ne sont pas parmi les </value>
+  </data>
+  <data name="Record.NotAmong.One" xml:space="preserve">
+    <value>qui n'est pas parmi les </value>
+  </data>
+</root>

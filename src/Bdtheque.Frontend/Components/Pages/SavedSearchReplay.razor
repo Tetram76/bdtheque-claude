@@ -6,6 +6,8 @@
 @inject ApiClient Api
 @inject AudienceRecorder Recorder
 @inject NavigationManager Navigation
+@inject CriteriaExplanation Explanations
+@inject RecordLabels Records
 
 @* The replay of a saved search in the consultation (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md): its name, its
    description, never its criteria; the values of its variable conditions, asked before any launch by the interactive component
@@ -38,6 +40,12 @@
         {
             <SavedSearchReplayHeading Name="@_search.Name" Description="@_search.Description"
                                       TemplateHref="@(new SavedSearchReplayAddress(Id, Template: true).Href())" />
+            @if (_explanation is not null)
+            {
+                <Block Title="@L["Explanation"]" class="advanced-search-explanation">
+                    <CriteriaClear Explanation="_explanation" />
+                </Block>
+            }
         }
 
         @if (Launched)
@@ -59,6 +67,9 @@
     private SavedSearchDetail? _search;
     private ApiProblem? _problem;
 
+    // What the search retains, after its description; with variable conditions, the component of its criteria says it.
+    private ClearExplanation? _explanation;
+
     // Launched at the opening of the screen without variable conditions; with them, once their values are given; never as a
     // template, which leads on to the screen of the advanced search.
     private bool Launched => _search is not null && !_address.Template && (_search.Variables.Count == 0 || _address.Values is not null);
@@ -69,6 +80,8 @@
         try
         {
             _search = await Api.GetAsync<SavedSearchDetail>($"/catalog/saved-searches/{Id}");
+            if (_search.Variables.Count == 0 && !_address.Template)
+                _explanation = await Explanations.ExplainAsync(Api, Records, _search.Entity, _search.Criteria, [], askVariables: false);
         }
         catch (ApiProblemException exception)
         {

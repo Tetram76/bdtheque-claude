@@ -49,6 +49,25 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal(("Titre", "contient"), (SelectedText(rule.QuerySelector(".criteria-field")!), SelectedText(rule.QuerySelector(".criteria-comparison")!)));
     }
 
+    // « En clair » opens what the criteria presented retain, built or not searched, in a panel over them that leaves them as they
+    // are (visuel/recherche-avancee/recherche-avancee.md); « Fermer » closes it.
+    [Fact]
+    public async Task EnClair_OpensTheExplanationOfTheCriteriaPresented_InAPanelOverThem()
+    {
+        var criteria = Open(new SearchGroup(SearchOperator.And, [new SearchCriterion("title", SearchComparison.Contains, ["pirate"])]));
+        Assert.Empty(criteria.FindAll(".side-panel"));
+        await criteria.ClickAsync(() => criteria.FindAll(".criteria-actions .button").Single(button => Text(button) == "En clair"));
+
+        var panel = criteria.Find("dialog.side-panel");
+        Assert.Equal("En clair", Text(panel.QuerySelector(".side-panel-title")!));
+        Assert.Equal("Cette recherche retient les albums :", Text(panel.QuerySelector(".criteria-clear-lead")!));
+        Assert.Equal(["dont le titre contient « pirate »."], panel.QuerySelectorAll(".criteria-clear-lines > li").Select(Text));
+        Assert.Single(criteria.FindAll(".criteria-rule"));
+
+        await criteria.ClickAsync(() => criteria.FindAll(".side-panel-actions .button").Single(button => Text(button) == "Fermer"));
+        Assert.Empty(criteria.FindAll(".side-panel"));
+    }
+
     [Fact]
     public void TheEntities_ThoseOfTheSchema_InTheSingleOrderOfTheTypes()
     {
@@ -610,6 +629,22 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         await criteria.ChangeAsync(".criteria-group-head select", nameof(GroupMode.Any));
 
         Assert.Empty(criteria.FindAll(".criteria-removed"));
+    }
+
+    // « En clair » opened and closed is a reading, no change of the criteria: the last removal is still restored.
+    [Fact]
+    public async Task TheExplanation_OpenedThenClosed_LeavesTheLastRemovalToRestore()
+    {
+        var criteria = Open(new SearchGroup(SearchOperator.And, [new SearchCriterion("title", Contains, ["pirate"]), new SearchCriterion("rating", IsSet)]));
+        await criteria.ClickAsync("button[aria-label='Retirer la condition « Titre »']");
+
+        await criteria.ClickAsync(() => criteria.FindAll(".criteria-actions .button").Single(button => Text(button) == "En clair"));
+        Assert.Single(criteria.FindAll(".criteria-removed"));
+        await criteria.ClickAsync(() => criteria.FindAll(".side-panel-actions .button").Single(button => Text(button) == "Fermer"));
+
+        Assert.Single(criteria.FindAll(".criteria-removed"));
+        await criteria.ClickAsync(".criteria-removed button");
+        Assert.Equal("pirate", criteria.Find(".criteria-text").GetAttribute("value"));
     }
 
     // A nested group tinted every other level, the others on the surface of the block: a condition after a nested group reads

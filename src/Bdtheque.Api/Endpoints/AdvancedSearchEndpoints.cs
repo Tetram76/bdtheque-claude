@@ -78,8 +78,13 @@ internal static class AdvancedSearchEndpoints
             (_, albums, page, pageSize, cancellationToken) => AlbumEndpoints.CatalogPageAsync(albums, page, pageSize, cancellationToken)),
         new EntitySearch<Series, SeriesCatalogListItem>("series", EntityKind.Series, SeriesEndpoints.InListOrder,
             (context, series, page, pageSize, cancellationToken) => SeriesEndpoints.CatalogPageAsync(context, series, page, pageSize, cancellationToken)),
+        // The editions in the collection only: an edition targeted by a purchase intent is searched through the purchase intents
+        // (fonctionnel/recherche-avancee/entites-recherchees.md).
         new EntitySearch<Edition, EditionListItem>("editions", EntityKind.Edition,
-            editions => editions.OrderByAlbum(e => e.Album).ThenBy(e => e.PublicationYear).ThenBy(e => e.Id), Rows(EditionEndpoints.ListItem)),
+            editions => editions.OrderByAlbum(e => e.Album).ThenBy(e => e.PublicationYear).ThenBy(e => e.Id), Rows(EditionEndpoints.ListItem))
+        {
+            Among = CatalogExpressions.Expand((Edition e) => e.IsOwned()),
+        },
         new EntitySearch<Author, AuthorCatalogListItem>("authors", EntityKind.Author, AuthorEndpoints.InListOrder, AuthorEndpoints.CatalogPageAsync),
         new EntitySearch<Publisher, PublisherListItem>("publishers", EntityKind.Publisher,
             publishers => publishers.OrderByEntry(p => p.NavigationEntry).ThenBy(p => p.Name).ThenBy(p => p.Id), Rows((Publisher p) => new PublisherListItem(p.Id, p.Name, p.Website))),
@@ -132,6 +137,9 @@ internal static class AdvancedSearchEndpoints
         : EntitySearch(Route, Entity)
         where T : class
     {
+        /// <summary>The records the search looks among, before its criteria; all of them when <c>null</c>.</summary>
+        public Expression<Func<T, bool>>? Among { get; init; }
+
         public override void Map(RouteGroupBuilder search) =>
             search.MapPost(
                 $"/{Route}",
@@ -158,7 +166,10 @@ internal static class AdvancedSearchEndpoints
             var universeLevels = followsUniverses ? (await UniverseTree.LoadAsync(context, cancellationToken)).MaxAncestorCount : 0;
             var condition = SearchTranslator.Translate<T>(definition, criteria, new SearchScope(context, universeLevels, timeZone));
 
-            return await Read(context, Order(context.Set<T>().AsNoTracking().Where(condition)), page, pageSize, cancellationToken);
+            var records = context.Set<T>().AsNoTracking();
+            if (Among is not null)
+                records = records.Where(Among);
+            return await Read(context, Order(records.Where(condition)), page, pageSize, cancellationToken);
         }
     }
 }

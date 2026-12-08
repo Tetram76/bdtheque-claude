@@ -54,11 +54,15 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         new Dictionary<string, string> { [BrowserVisit.CookieName] = new BrowserVisit(new DateOnly(2026, 11, 3), "planche", new DateOnly(2026, 11, 3)).Format() },
         authenticated: true);
 
+    // What the panel of the saving logs.
+    private readonly CapturingLogger _panelLogger = new();
+
     public AdminSavedSearchesTests()
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
         _api = new FakeAdminApi(_audience);
         _api.AddServices(Services, _request);
+        Services.AddSingleton<Microsoft.Extensions.Logging.ILogger<Bdtheque.Frontend.Components.Panels.SavedSearchPanelForm>>(_panelLogger);
         _authorization = AddAuthorization();
         _authorization.SetAuthorized("admin");
         Services.AddSingleton(TimeProvider.System);
@@ -209,14 +213,14 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         // The bar ends as that of an entry: « Annuler », back to the list, nothing saved (the list itself, none having been left
         // in this visit), then the save, the only main action of the screen, at its end.
         Assert.Equal(
-            [("Rechercher", null, "secondary"), ("Optimiser", null, "secondary")],
+            [("Rechercher", null, "secondary"), ("Optimiser", null, "secondary"), ("En clair", null, "secondary")],
             page.FindAll(".criteria-actions > .button").Select(button => (Text(button), button.GetAttribute("href"), button.GetAttribute("data-variant"))));
         Assert.Equal(
             [("Annuler", AppPaths.AdminSavedSearches, "secondary"), ("Enregistrer la recherche…", null, "primary")],
             page.FindAll(".criteria-actions > .criteria-entry-actions > .button").Select(button => (Text(button), button.GetAttribute("href"), button.GetAttribute("data-variant"))));
     }
 
-    // In the consultation, the administrator's « Enregistrer la recherche… » stays secondary, after « Optimiser », « Rechercher »
+    // In the consultation, the administrator's « Enregistrer la recherche… » stays secondary, after « En clair », « Rechercher »
     // the main action: no entry is open, nothing to cancel.
     [Fact]
     public void TheConsultation_KeepsRechercherAsItsMainAction()
@@ -224,7 +228,7 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         var page = OpenSearch(new AdvancedSearchAddress(EntityKind.Album, Criteria));
 
         Assert.Equal(
-            [("Rechercher", "primary"), ("Optimiser", "secondary"), ("Enregistrer la recherche…", "secondary")],
+            [("Rechercher", "primary"), ("Optimiser", "secondary"), ("En clair", "secondary"), ("Enregistrer la recherche…", "secondary")],
             page.FindAll(".criteria-actions > .button").Select(button => (Text(button), button.GetAttribute("data-variant"))));
         Assert.Empty(page.FindAll(".criteria-entry-actions"));
     }
@@ -312,6 +316,55 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         Assert.Equal(
             [("Annuler", $"{AppPaths.AdvancedSearch}?entity=albums&criteria={Encoded(Criteria)}&variable=%2Fconditions%2F1"), ("Créer la recherche", null)],
             panel.QuerySelectorAll(".side-panel-actions .button").Select(button => (Text(button), button.GetAttribute("href"))));
+    }
+
+    // Under the description, what the criteria retain, to check that it is true to them, a variable condition asked at the replay
+    // (visuel/listes/saisie-selon-l-entite.md).
+    [Fact]
+    public void ThePanel_SaysTheCriteriaInPlainWords_UnderTheDescription()
+    {
+        var panel = OpenSearch(new AdvancedSearchAddress(EntityKind.Album, Criteria, Variables: ["/conditions/1"], Saving: true)).Find("dialog.side-panel");
+
+        var explanation = panel.QuerySelector(".saved-search-explanation")!;
+        Assert.Equal("En clair", Text(explanation.QuerySelector("h3")!));
+        Assert.Equal(
+            ["dont le titre contient « pirate » ;", "et dont le tome est compris entre valeurs demandées au rejeu."],
+            explanation.QuerySelectorAll(".criteria-clear-lines > li").Select(Text));
+    }
+
+    // The explanation that cannot be read keeps nothing from being saved: the panel is presented without it, and the failure logged.
+    [Fact]
+    public void ThePanel_WhoseExplanationCannotBeRead_IsPresentedWithoutIt_TheFailureLogged()
+    {
+        // The schema read by the criteria, then, failing, by the panel.
+        var read = 0;
+        _api.Hold = (path, _) =>
+        {
+            if (path == "/catalog/search/schema" && ++read == 2)
+                _api.Failures[path] = HttpStatusCode.ServiceUnavailable;
+            return Task.CompletedTask;
+        };
+
+        var panel = OpenSearch(new AdvancedSearchAddress(EntityKind.Album, Criteria, Variables: ["/conditions/1"], Saving: true)).Find("dialog.side-panel");
+
+        Assert.Empty(panel.QuerySelectorAll(".saved-search-explanation"));
+        Assert.NotNull(panel.QuerySelector("#saved-search-name"));
+        var warning = Assert.Single(_panelLogger.Entries);
+        Assert.Equal(Microsoft.Extensions.Logging.LogLevel.Warning, warning.Level);
+        Assert.IsType<Bdtheque.Frontend.Api.ApiProblemException>(warning.Exception);
+    }
+
+    private sealed class CapturingLogger : Microsoft.Extensions.Logging.ILogger<Bdtheque.Frontend.Components.Panels.SavedSearchPanelForm>
+    {
+        public List<(Microsoft.Extensions.Logging.LogLevel Level, Exception? Exception)> Entries { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(Microsoft.Extensions.Logging.LogLevel logLevel) => true;
+
+        public void Log<TState>(
+            Microsoft.Extensions.Logging.LogLevel logLevel, Microsoft.Extensions.Logging.EventId eventId, TState state, Exception? exception,
+            Func<TState, Exception?, string> formatter) => Entries.Add((logLevel, exception));
     }
 
     [Fact]
