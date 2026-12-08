@@ -1,8 +1,8 @@
 ---
 type: Gouvernance
 title: 'Revue Codex (bloquante)'
-description: 'Revue Codex, condition du merge : ouverture de la PR, budget épuisé, statut et traitement des retours, cycle et surveillance.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-19T21:00:00Z }
+description: 'Revue Codex, condition du merge : ouverture de la PR, budget épuisé, statut et traitement des retours, retour qui touche le fonctionnel soumis à l''utilisateur avant correction, cycle et surveillance.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T18:20:00Z }
 ---
 
 # Revue Codex (bloquante)
@@ -37,6 +37,8 @@ La PR sur laquelle Codex a signalé son budget épuisé est en outre **suspendue
 Codex ne connaît **ni le contexte du projet** (`.speckit/`, architecture, conventions, choix déjà statués), **ni l'objectif de la PR** : il se contente de relire les diffs. L'agent qui traite les retours est le **seul à connaître ces contextes**, donc le seul à pouvoir décider ; et, comme pour toute décision technique (cf. [Prise de décision](../gouvernance/prise-de-decision.md)), il en est le **seul décisionnaire**. Il est donc primordial de **confronter chaque retour** au contexte du projet et à l'objectif de la PR. Dans tous les cas, les retours de Codex ne sont que des **indications**, à intégrer à sa réflexion — jamais des consignes à suivre à la lettre.
 
 ## Traiter un retour
+
+**Retour qui touche le fonctionnel, soumis à l'utilisateur avant toute correction** (exigence de l'utilisateur, #790) : l'utilisateur est le seul décisionnaire du fonctionnel ([Qui décide du contenu](../gouvernance/gouvernance-documentaire.md#qui-décide-du-contenu)). Un retour dont la correction changerait ce qu'il voit ou utilise de l'application (écran, comportement, texte présenté : ce que décrivent `fonctionnel/` et `visuel/`) lui est donc soumis dès que le retour est contre-vérifié (étape 1 ci-dessous), avant tout commit : ce que la correction change, avant et après, sur un cas concret, et si elle modifie un comportement qu'il a **déjà validé** ([Validation fonctionnelle](validation-fonctionnelle.md)). Aucune correction n'est faite, ni poussée, tant qu'il n'a pas tranché ; sa décision est inscrite dans le `.speckit/` comme toute décision de l'utilisateur ([Mise à jour du .speckit](../gouvernance/mise-a-jour-du-speckit.md)). Un retour purement technique, sans effet sur ce que l'utilisateur voit, reste de la seule décision de l'agent.
 
 1. **Contre-vérifier la pertinence**, toujours et sans exception : au regard du contenu du `.speckit/` et des bonnes pratiques applicables, faisabilité du scénario dans le contexte réel de l'application, critère « à l'épreuve de l'utilisateur » (cf. règles générales ci-dessus). Un retour non vérifié n'est ni appliqué, ni différé, ni rejeté.
 2. **Établir la cause racine** d'un retour jugé pertinent : le problème est analysé dans sa globalité, au-delà du passage relevé. La cause peut se trouver hors du diff, et hors de l'objectif de la PR. Elle est **nommée avant toute correction** : aucun commit de correction n'est fait tant qu'elle ne l'est pas.
