@@ -207,6 +207,8 @@ public sealed partial class AdvancedSearchTests(ApplicationHost application) : B
         var panel = page.GetByRole(AriaRole.Dialog, new() { Name = "Nouvelle recherche enregistrée" });
         // Interactive once its circuit has rendered it: what is typed before would be lost.
         await PageReadiness.WaitUntilEntryPanelInteractiveAsync(page);
+        // The criteria said in plain words under the description, the variable condition as a value asked at the replay (#763).
+        await Assertions.Expect(panel.Locator(".saved-search-explanation")).ToContainTextAsync("valeur demandée au rejeu");
         await panel.GetByRole(AriaRole.Textbox, new() { Name = "Nom" }).FillAsync($"Titres {_marker}");
         await panel.GetByRole(AriaRole.Textbox, new() { Name = "Description" }).FillAsync("Le titre demandé au lancement.");
         await panel.GetByRole(AriaRole.Button, new() { Name = "Créer la recherche", Exact = true }).ClickAsync();
@@ -276,6 +278,26 @@ public sealed partial class AdvancedSearchTests(ApplicationHost application) : B
         // The condition repeating another of its group is gone, whose subquery it would repeat: one condition remains.
         await Assertions.Expect(Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true })).ToHaveCountAsync(1);
         await Assertions.Expect(Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Rendre variable la condition « Titre »" })).ToHaveCountAsync(0);
+    }
+
+    // « En clair » (fonctionnel/recherche-avancee/explication-en-clair.md, #763): the criteria presented, said in plain words in a
+    // side panel over them, which Échap closes, the criteria left intact.
+    [Theory, InEachTheme]
+    public async Task EnClair_SaysTheCriteriaInPlainWords_InAPanelClosedByEscape(string theme)
+    {
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.AdvancedSearch);
+        await WaitUntilInteractiveAsync(page);
+        await Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true }).FillAsync(_marker);
+
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "En clair", Exact = true }).ClickAsync();
+
+        var panel = page.GetByRole(AriaRole.Dialog, new() { Name = "En clair" });
+        await Assertions.Expect(panel.Locator(".criteria-clear-lead")).ToHaveTextAsync("Cette recherche retient les albums :");
+        await Assertions.Expect(panel.Locator(".criteria-clear")).ToContainTextAsync($"dont le titre contient « {_marker} »");
+        await page.Keyboard.PressAsync("Escape");
+        await Assertions.Expect(panel).ToHaveCountAsync(0);
+        await Assertions.Expect(Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true })).ToHaveValueAsync(_marker);
     }
 
     private static ILocator Criteria(IPage page) => page.Locator("form.criteria");
