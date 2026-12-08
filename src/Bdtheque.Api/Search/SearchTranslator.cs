@@ -18,7 +18,7 @@ internal static class SearchTranslator
     public static Expression<Func<T, bool>> Translate<T>(SearchEntityDefinition entity, SearchCondition? criteria, SearchScope scope)
     {
         var record = Expression.Parameter(typeof(T), "record");
-        return Expression.Lambda<Func<T, bool>>(criteria is null ? Expression.Constant(true) : Build(entity, record, criteria, scope), record);
+        return Expression.Lambda<Func<T, bool>>(criteria is null ? Expression.Constant(true) : BuildRoot(entity, record, criteria, scope), record);
     }
 
     /// <summary>
@@ -27,7 +27,7 @@ internal static class SearchTranslator
     /// </summary>
     /// <exception cref="ArgumentException">Criteria the schema does not describe.</exception>
     public static void Check(SearchEntityDefinition entity, SearchCondition criteria, SearchScope scope) =>
-        _ = Build(entity, Expression.Parameter(entity.ClrType, "record"), criteria, scope);
+        _ = BuildRoot(entity, Expression.Parameter(entity.ClrType, "record"), criteria, scope);
 
     /// <summary>Whether the criteria follow a link to or from the universes, which needs the depth of their hierarchy.</summary>
     public static bool FollowsUniverseHierarchy(SearchEntityDefinition entity, SearchCondition? criteria) => criteria switch
@@ -40,9 +40,22 @@ internal static class SearchTranslator
         _ => false,
     };
 
+    // The root of the criteria, a group (or the NOT of one, « aucune ») that may be without condition: the query runs, on every record
+    // (or none for « au moins une »), as the screen presents it before any condition.
+    private static Expression BuildRoot(SearchEntityDefinition entity, Expression record, SearchCondition criteria, SearchScope scope) =>
+        criteria switch
+        {
+            SearchGroup { Conditions.Count: 0 } group => Combine(group, []),
+            SearchNot { Condition: SearchGroup { Conditions.Count: 0 } group } => Expression.Not(Combine(group, [])),
+            _ => Build(entity, record, criteria, scope),
+        };
+
+    // A nested group without condition is a business error, as a value left missing (decision of the user, #763): it leaves nothing
+    // to combine, and would decide its enclosing group in silence, a group « au moins une » without condition being false.
     private static Expression Build(SearchEntityDefinition entity, Expression record, SearchCondition condition, SearchScope scope) =>
         condition switch
         {
+            SearchGroup { Conditions.Count: 0 } => throw new DomainRuleViolationException(DomainRules.AdvancedSearchGroupEmpty, "A group of the criteria has no condition."),
             SearchGroup group => Combine(group, [.. group.Conditions.Select(c => Build(entity, record, Required(c), scope))]),
             SearchNot not => Expression.Not(Build(entity, record, Required(not.Condition), scope)),
             SearchCriterion criterion => entity.Field(criterion.Field).Build(record, criterion, scope),

@@ -732,8 +732,7 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
         AssertIds(
             [c.Id],
             await AlbumIdsAsync(And(Text("firstPublicationDate", EqualTo, "2000"), new SearchNot(Text("rating", IsSet)))));
-        AssertIds([a.Id, b.Id, c.Id], await AlbumIdsAsync(new SearchGroup(SearchOperator.And, [])));
-        Assert.Empty(await AlbumIdsAsync(new SearchGroup(SearchOperator.Or, [])));
+        AssertIds([a.Id, b.Id], await AlbumIdsAsync(new SearchNot(new SearchGroup(SearchOperator.Or, [Text("title", StartsWith, "gamma")]))));
     }
 
     [Fact]
@@ -786,6 +785,34 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
         var response = await PostSearchAsync(EntityKind.Album, new SearchCriterion("title", Contains, [""]));
 
         await ProblemAssert.IsBusinessProblemAsync(response, DomainRules.AdvancedSearchValueMissing);
+    }
+
+    // A group left without condition, nested or in the block of a link, is refused as a value left missing (decision of the user,
+    // #763); the root without condition runs, on every record.
+    public static TheoryData<SearchCondition> EmptyGroups => new()
+    {
+        new SearchGroup(SearchOperator.And, [new SearchCriterion("title", Contains, ["pirate"]), new SearchGroup(SearchOperator.Or, [])]),
+        new SearchGroup(SearchOperator.Or, [new SearchCriterion("title", Contains, ["pirate"]), new SearchNot(new SearchGroup(SearchOperator.Or, []))]),
+        new SearchLink("series", new SearchGroup(SearchOperator.And, [])),
+        new SearchLink("editions", new SearchGroup(SearchOperator.And, []), new SearchQuantifier(SearchQuantifierKind.Any)),
+    };
+
+    [Theory]
+    [MemberData(nameof(EmptyGroups))]
+    public async Task AGroupWithoutCondition_IsABusinessError(SearchCondition criteria)
+    {
+        var response = await PostSearchAsync(EntityKind.Album, criteria);
+
+        await ProblemAssert.IsBusinessProblemAsync(response, DomainRules.AdvancedSearchGroupEmpty);
+    }
+
+    [Fact]
+    public async Task TheRootWithoutCondition_RetainsEveryRecord()
+    {
+        await CreateAlbumAsync($"Racine {_marker}");
+
+        Assert.NotEmpty(await SearchAsync<AlbumCatalogListItem>(EntityKind.Album, new SearchGroup(SearchOperator.And, [])));
+        Assert.NotEmpty(await SearchAsync<AlbumCatalogListItem>(EntityKind.Album, new SearchNot(new SearchGroup(SearchOperator.Or, []))));
     }
 
     // fonctionnel/recherche-avancee/liens-entre-entites.md: the link without a number says « au moins une », one way only.

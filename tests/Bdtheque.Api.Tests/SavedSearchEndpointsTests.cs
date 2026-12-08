@@ -72,6 +72,16 @@ public sealed class SavedSearchEndpointsTests(ApiWebApplicationFactory factory) 
     }
 
     [Fact]
+    public async Task Create_WithAGroupLeftWithoutCondition_IsABusinessError()
+    {
+        var criteria = new SearchGroup(SearchOperator.And, [new SearchCriterion("title", SearchComparison.Contains, ["Tintin"]), new SearchGroup(SearchOperator.Or, [])]);
+
+        var response = await _client.PostAsJsonAsync("/admin/saved-searches", Content(Name(), criteria));
+
+        await ProblemAssert.IsBusinessProblemAsync(response, DomainRules.AdvancedSearchGroupEmpty);
+    }
+
+    [Fact]
     public async Task Create_WithAConstantValueLeftEmpty_IsABusinessError()
     {
         var response = await _client.PostAsJsonAsync("/admin/saved-searches", Content(Name(), AlbumsTitled("")));

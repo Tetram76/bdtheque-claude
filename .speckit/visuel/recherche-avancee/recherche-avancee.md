@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Recherche avancée'
 description: 'Écran de la recherche avancée de la consultation : entité recherchée, conditions en phrases du métier, groupes, fiches liées, valeurs, comparaison à une autre donnée, conditions variables, enregistrement, résultats, erreurs, smartphone ; à lire pour tout écran de recherche avancée.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T13:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T18:10:00Z }
 ---
 
 # Recherche avancée
@@ -50,7 +50,7 @@ De haut en bas :
   - les fiches qui remplissent les critères, **présentées comme dans la consultation** : les albums, les séries, les auteurs et les intentions d'acquisition dans les lignes et colonnes de leur liste ; les autres entités une par ligne, leur nom en lien et ce qui les situe dessous (l'album d'une édition, l'éditeur d'une collection, l'auteur et le rôle d'une contribution) ; chacune menant où la consultation la mène ([Entités recherchées](../../fonctionnel/recherche-avancee/entites-recherchees.md)) ;
   - la pagination des listes, sous elles ;
   - sans résultat : « Aucune fiche ne remplit ces critères. » ;
-  - une **valeur manquante** est une erreur métier, présentée dans ce bloc comme toute action refusée (« Un critère de la recherche n'a pas de valeur. »), les critères restant au-dessus, à corriger ; de même un **nombre de fiches liées qui revient à « au moins une » ou à « aucune »** venu d'une adresse que l'écran n'a pas construite, son champ le refusant à la saisie (« Un nombre de fiches liées qui revient à « au moins une » se dit en ne donnant pas de nombre. », « Un nombre de fiches liées qui revient à « aucune » se dit par un groupe « aucune des conditions suivantes ». »).
+  - une **valeur manquante** est une erreur métier, présentée dans ce bloc comme toute action refusée (« Un critère de la recherche n'a pas de valeur. »), les critères restant au-dessus, à corriger ; de même un **groupe imbriqué laissé sans condition** (« Un groupe de la recherche n'a pas de condition. ») ([Combinaison des critères](../../fonctionnel/recherche-avancee/combinaison-des-criteres.md)) ; de même un **nombre de fiches liées qui revient à « au moins une » ou à « aucune »** venu d'une adresse que l'écran n'a pas construite, son champ le refusant à la saisie (« Un nombre de fiches liées qui revient à « au moins une » se dit en ne donnant pas de nombre. », « Un nombre de fiches liées qui revient à « aucune » se dit par un groupe « aucune des conditions suivantes ». »).
 - **Les critères présentés sont ceux recherchés** : l'adresse de la page porte l'entité et les critères, que l'écran présente à nouveau au-dessus des résultats .
 - **Smartphone** : chaque condition sur plusieurs lignes, la donnée et sa croix, puis la comparaison, puis les valeurs, les listes d'une donnée comparée comprises ; une ligne « Nombre » de même, « Nombre » et sa croix, puis la comparaison, puis le nombre ; les résultats comme dans leur liste au smartphone.
 
