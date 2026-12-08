@@ -54,11 +54,15 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         new Dictionary<string, string> { [BrowserVisit.CookieName] = new BrowserVisit(new DateOnly(2026, 11, 3), "planche", new DateOnly(2026, 11, 3)).Format() },
         authenticated: true);
 
+    // What the panel of the saving logs.
+    private readonly CapturingLogger _panelLogger = new();
+
     public AdminSavedSearchesTests()
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
         _api = new FakeAdminApi(_audience);
         _api.AddServices(Services, _request);
+        Services.AddSingleton<Microsoft.Extensions.Logging.ILogger<Bdtheque.Frontend.Components.Panels.SavedSearchPanelForm>>(_panelLogger);
         _authorization = AddAuthorization();
         _authorization.SetAuthorized("admin");
         Services.AddSingleton(TimeProvider.System);
@@ -326,6 +330,41 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         Assert.Equal(
             ["dont le titre contient « pirate » ;", "et dont le tome est compris entre valeurs demandées au rejeu."],
             explanation.QuerySelectorAll(".criteria-clear-lines > li").Select(Text));
+    }
+
+    // The explanation that cannot be read keeps nothing from being saved: the panel is presented without it, and the failure logged.
+    [Fact]
+    public void ThePanel_WhoseExplanationCannotBeRead_IsPresentedWithoutIt_TheFailureLogged()
+    {
+        // The schema read by the criteria, then, failing, by the panel.
+        var read = 0;
+        _api.Hold = (path, _) =>
+        {
+            if (path == "/catalog/search/schema" && ++read == 2)
+                _api.Failures[path] = HttpStatusCode.ServiceUnavailable;
+            return Task.CompletedTask;
+        };
+
+        var panel = OpenSearch(new AdvancedSearchAddress(EntityKind.Album, Criteria, Variables: ["/conditions/1"], Saving: true)).Find("dialog.side-panel");
+
+        Assert.Empty(panel.QuerySelectorAll(".saved-search-explanation"));
+        Assert.NotNull(panel.QuerySelector("#saved-search-name"));
+        var warning = Assert.Single(_panelLogger.Entries);
+        Assert.Equal(Microsoft.Extensions.Logging.LogLevel.Warning, warning.Level);
+        Assert.IsType<Bdtheque.Frontend.Api.ApiProblemException>(warning.Exception);
+    }
+
+    private sealed class CapturingLogger : Microsoft.Extensions.Logging.ILogger<Bdtheque.Frontend.Components.Panels.SavedSearchPanelForm>
+    {
+        public List<(Microsoft.Extensions.Logging.LogLevel Level, Exception? Exception)> Entries { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(Microsoft.Extensions.Logging.LogLevel logLevel) => true;
+
+        public void Log<TState>(
+            Microsoft.Extensions.Logging.LogLevel logLevel, Microsoft.Extensions.Logging.EventId eventId, TState state, Exception? exception,
+            Func<TState, Exception?, string> formatter) => Entries.Add((logLevel, exception));
     }
 
     [Fact]

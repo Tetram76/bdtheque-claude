@@ -184,6 +184,149 @@ public sealed class CriteriaExplanationTests : IDisposable
         Assert.Equal(["dont la série remplit cette condition :", "  dont le titre contient « brume »."], Lines(explanation));
     }
 
+    // Each comparison said by its exact opposite in a group « aucune »: « ne commence pas par », which no comparison of the screen
+    // says, for « commence par ».
+    [Theory]
+    [InlineData("title", Contains, new[] { "pirate" }, "dont le titre ne contient pas « pirate », ou n'est pas renseigné.")]
+    [InlineData("title", DoesNotContain, new[] { "pirate" }, "dont le titre contient « pirate », ou n'est pas renseigné.")]
+    [InlineData("title", StartsWith, new[] { "Le" }, "dont le titre ne commence pas par « Le », ou n'est pas renseigné.")]
+    [InlineData("volumeNumber", NotEqualTo, new[] { "3" }, "dont le tome est 3.")]
+    [InlineData("volumeNumber", LessThan, new[] { "3" }, "dont le tome est supérieur ou égal à 3.")]
+    [InlineData("volumeNumber", GreaterThanOrEqualTo, new[] { "3" }, "dont le tome est inférieur à 3.")]
+    [InlineData("volumeNumber", LessThanOrEqualTo, new[] { "3" }, "dont le tome est supérieur à 3.")]
+    [InlineData("volumeNumber", Between, new[] { "2", "4" }, "dont le tome n'est pas compris entre 2 et 4.")]
+    [InlineData("volumeNumber", NotBetween, new[] { "2", "4" }, "dont le tome est compris entre 2 et 4.")]
+    [InlineData("rating", Is, new[] { "Good" }, "dont l'appréciation n'est pas Bien, ou n'est pas renseignée.")]
+    [InlineData("rating", IsNot, new[] { "Good" }, "dont l'appréciation est Bien, ou n'est pas renseignée.")]
+    [InlineData("rating", IsOneOf, new[] { "Good", "VeryGood" }, "dont l'appréciation n'est ni Bien ni Très bien, ou n'est pas renseignée.")]
+    [InlineData("rating", IsNoneOf, new[] { "Good" }, "dont l'appréciation est Bien, ou n'est pas renseignée.")]
+    public void InAGroupNone_EachComparisonIsSaidByItsExactOpposite(string field, SearchComparison comparison, string[] values, string expected)
+    {
+        var explanation = Explain(None(new SearchCriterion(field, comparison, values)));
+
+        Assert.Equal([expected], Lines(explanation));
+    }
+
+    [Theory]
+    [InlineData(new[] { "Good", "VeryGood" }, "dont l'appréciation est renseignée et n'est ni Bien ni Très bien.")]
+    [InlineData(new[] { "Good" }, "dont l'appréciation est renseignée et n'est pas Bien.")]
+    public void NoneOfTheMembers_IsSaid_ItsDataRequiredSet(string[] members, string expected)
+    {
+        Assert.Equal([expected], Lines(Explain(new SearchCriterion("rating", IsNoneOf, members))));
+    }
+
+    // In a group « aucune », a group « toutes » is said « au moins l'une » of the opposites, a group « au moins une » all of them,
+    // and a group « aucune » its conditions themselves.
+    [Fact]
+    public void TheGroupsOfAGroupNone_AreSaidByTheirOpposite()
+    {
+        var explanation = Explain(None(
+            new SearchGroup(SearchOperator.And, [new SearchCriterion("volumeNumber", LessThan, ["3"]), new SearchCriterion("volumeNumber", GreaterThan, ["1"])]),
+            new SearchGroup(SearchOperator.Or, [new SearchCriterion("volumeNumber", EqualTo, ["7"]), new SearchCriterion("volumeNumber", EqualTo, ["9"])]),
+            None(new SearchCriterion("volumeNumber", EqualTo, ["5"]), new SearchCriterion("volumeNumber", EqualTo, ["6"]))));
+
+        Assert.Equal(
+        [
+            "qui remplissent au moins l'une de ces conditions :",
+            "  dont le tome est supérieur ou égal à 3 ;",
+            "  dont le tome est inférieur ou égal à 1 ;",
+            "et dont le tome n'est pas 7 ;",
+            "et dont le tome n'est pas 9 ;",
+            "et qui remplissent au moins l'une de ces conditions :",
+            "  dont le tome est 5 ;",
+            "  dont le tome est 6.",
+        ], Lines(explanation));
+    }
+
+    [Fact]
+    public void TheRecordsNotDesignated_AreNamed()
+    {
+        var explanation = Explain(And(
+            None(new SearchCriterion("record", Is, [Pirates.ToString()])),
+            None(new SearchCriterion("record", IsOneOf, [Pirates.ToString(), Brume.ToString()]))));
+
+        Assert.Equal(["qui ne sont pas Les Pirates ;", "et qui ne sont ni Les Pirates ni Capitaine Brume."], Lines(explanation));
+    }
+
+    [Fact]
+    public void AVariableNoneOf_ReadsAsNoneOfTheValuesAskedAtTheReplay()
+    {
+        var explanation = Explain(And(new SearchCriterion("rating", IsNoneOf, null)), ["/conditions/0"]);
+
+        Assert.Equal(["dont l'appréciation est renseignée et n'est aucune des [valeurs demandées au rejeu]."], Lines(explanation));
+    }
+
+    // A value the screen holds as typed, not yet a date, is said as typed.
+    [Fact]
+    public void ADateNotYetADate_IsSaidAsTyped()
+    {
+        Assert.Equal(["dont la date de création est bientôt."], Lines(Explain(new SearchCriterion("createdAt", EqualTo, ["bientôt"]))));
+    }
+
+    [Fact]
+    public void ADataComparedToThatOfALinkedRecord_NamesItsPath()
+    {
+        var album = Explain(new SearchDataComparison("title", StartsWith, new SearchOperand("title", ["series"]), MatchCaseAndAccents: true));
+        var edition = Explain(
+            new SearchDataComparison("publicationYear", GreaterThan, new SearchOperand("createdAt", ["album", "series"]), DatePrecision: SearchDatePrecision.Year),
+            entity: EntityKind.Edition);
+
+        Assert.Equal(
+            ["dont le titre commence par le titre de leur série (majuscules et accents respectés), les deux étant renseignés."],
+            Lines(album));
+        Assert.Equal(
+            ["dont l'année d'édition est postérieure à l'année de la date de création de la série de leur album, les deux étant renseignées."],
+            Lines(edition));
+    }
+
+    // The record of a link to a single one being absent satisfies the opposite of each condition on it.
+    [Fact]
+    public void InAGroupNone_ALinkToASingleRecord_IsAlsoSatisfiedByItsAbsence()
+    {
+        var explanation = Explain(And(
+            None(new SearchLink("series", new SearchCriterion("record", Is, [Brume.ToString()]))),
+            None(new SearchLink("series", new SearchGroup(SearchOperator.And, [new SearchCriterion("title", Contains, ["brume"])])))));
+
+        Assert.Equal(
+        [
+            "qui n'ont pas de série, ou dont la série n'est pas Capitaine Brume ;",
+            "et qui n'ont pas de série, ou dont la série remplit cette condition :",
+            "  dont le titre ne contient pas « brume ».",
+        ], Lines(explanation));
+    }
+
+    // A block whose conditions the screen has all removed, but a group left empty.
+    [Fact]
+    public void ABlockWithoutCondition_SaysThatThereIsALinkedRecord()
+    {
+        SearchGroup empty = new(SearchOperator.And, [new SearchGroup(SearchOperator.Or, [])]);
+        var explanation = Explain(And(
+            new SearchLink("series", empty),
+            new SearchLink("editions", empty, new SearchQuantifier(SearchQuantifierKind.Any))));
+
+        Assert.Equal(["qui ont une série ;", "et qui ont au moins une édition."], Lines(explanation));
+    }
+
+    [Fact]
+    public void TheConditionsOnSeveralLinkedRecords_AreSetIn_AndTheirNumbersSaid()
+    {
+        var explanation = Explain(And(
+            new SearchLink("editions", new SearchGroup(SearchOperator.And,
+                [new SearchCriterion("publicationYear", EqualTo, ["2000"]), new SearchCriterion("acquisitionPrice", IsSet)]),
+                new SearchQuantifier(SearchQuantifierKind.Any)),
+            new SearchLink("genres", null, new SearchQuantifier(SearchQuantifierKind.Count, Between, ["2", "4"])),
+            new SearchLink("genres", null, new SearchQuantifier(SearchQuantifierKind.Count, NotEqualTo, ["3"]))));
+
+        Assert.Equal(
+        [
+            "qui ont au moins une édition qui remplit toutes ces conditions :",
+            "  dont l'année d'édition est 2000 ;",
+            "  dont le prix d'acquisition est renseigné ;",
+            "et qui ont entre 2 et 4 genres ;",
+            "et qui ont un nombre de genres autre que 3.",
+        ], Lines(explanation));
+    }
+
     [Fact]
     public void CriteriaWithoutCondition_RetainEveryRecord()
     {
@@ -193,14 +336,17 @@ public sealed class CriteriaExplanationTests : IDisposable
         Assert.Empty(explanation.Lines);
     }
 
-    private ClearExplanation Explain(SearchCondition criteria, IReadOnlyList<string>? variables = null, bool askVariables = true)
+    private ClearExplanation Explain(
+        SearchCondition criteria, IReadOnlyList<string>? variables = null, bool askVariables = true, EntityKind entity = EntityKind.Album)
     {
-        var root = CriteriaGroup.From(criteria, SearchSchemas.Schema, EntityKind.Album, variables);
+        var root = CriteriaGroup.From(criteria, SearchSchemas.Schema, entity, variables);
         CriteriaVariables.Mark(root, variables);
         var labels = new Dictionary<Guid, string> { [Pirates] = "Les Pirates", [Brume] = "Capitaine Brume" };
         return _services.CreateScope().ServiceProvider.GetRequiredService<CriteriaExplanation>()
-            .Explain(root, EntityKind.Album, id => labels[id], askVariables);
+            .Explain(root, entity, id => labels[id], askVariables);
     }
+
+    private static SearchNot None(params SearchCondition[] conditions) => new(new SearchGroup(SearchOperator.Or, conditions));
 
     private static SearchGroup And(params SearchCondition[] conditions) => new(SearchOperator.And, conditions);
 
