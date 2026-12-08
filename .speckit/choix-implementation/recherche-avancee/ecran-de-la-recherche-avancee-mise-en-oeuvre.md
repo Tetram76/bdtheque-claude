@@ -1,7 +1,7 @@
 ---
 type: Choix d'implémentation
 title: 'Écran de la recherche avancée : mise en œuvre'
-description: 'Critères construits par un îlot interactif qui lit lui-même le schéma, adresse portant l''entité et les critères, résultats rendus statiquement, groupes, valeurs écrites à l''envoi, conditions sur les fiches liées, comparaison à une autre donnée, fiches désignées présentées par leur libellé, rejeu d''une recherche enregistrée dans la consultation.'
+description: 'Critères construits par un îlot interactif qui lit lui-même le schéma, adresse portant l''entité et les critères, résultats rendus statiquement, groupes, valeurs écrites à l''envoi, conditions sur les fiches liées, comparaison à une autre donnée, fiches désignées présentées par leur libellé, rejeu d''une recherche enregistrée dans la consultation, racine d''une recherche d''éditions, explication en clair.'
 applies_to:
   - 'src/Bdtheque.Frontend/Search/**'
   - 'src/Bdtheque.Frontend/Components/Search/**'
@@ -9,7 +9,7 @@ applies_to:
   - 'src/Bdtheque.Frontend/Components/Pages/Admin/AdminSavedSearch.razor'
   - 'src/Bdtheque.Frontend/Components/Pages/SavedSearchReplay.razor'
   - 'src/Bdtheque.Frontend/Components/Layout/SavedSearchesMenu.razor'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T21:28:39Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T14:30:00Z }
 ---
 
 # Écran de la recherche avancée : mise en œuvre
@@ -44,6 +44,12 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T21:28:39Z }
   - **Précision de deux dates** : proposée jusqu'à celle de la moins précise des deux, une précision plus fine étant ramenée à elle quand l'autre donnée change. Elle est tenue à part de celle des valeurs saisies : ni les valeurs ni leur précision ne changent, et « une valeur » les retrouve telles quelles.
 - **Fiches désignées par leur libellé** : le contrat ne porte que leurs identifiants. À l'ouverture de l'écran, leurs libellés sont demandés à l'API (`POST /catalog/search/designations`) avec les seules conditions qui désignent des fiches, aux liens qui y mènent : une valeur encore manquante ailleurs dans les critères, que l'API refuserait, ne les empêche pas d'être présentés. Un album est libellé au format du paramétrage, une collection avec son éditeur, comme le sélecteur de fiches les propose ; une fiche choisie prend le libellé de sa proposition. Une fiche qui n'existe plus, que l'API ne libelle pas, n'est plus désignée : la recherche ne trouvait rien qu'elle désigne.
   - **Alternative écartée (critères de l'adresse envoyés tels quels)** : une valeur manquante, erreur métier présentée sous les critères, ferait échouer la demande des libellés et masquerait les critères à corriger.
+- **Racine d'une recherche d'éditions sans possession ni intention d'acquisition** : la recherche ne retient que les éditions de la collection ([Recherche avancée : mise en œuvre](recherche-avancee-mise-en-oeuvre.md)), dont la possession et l'intention qui les viserait n'y diraient rien ; l'entité recherchée, telle que l'écran la présente à sa racine (`CriteriaFields.Searched`), ne les porte pas, à la construction comme à la relecture d'une adresse, qui les laisse de côté. Sous les éditions d'une autre fiche, elles restent.
+- **Explication en clair écrite par le frontend** ([Explication en clair](../../fonctionnel/recherche-avancee/explication-en-clair.md), `CriteriaExplanation`), d'après les critères tels que l'écran les construit : groupes, liens et leur cardinalité, conditions variables, fiches désignées et leurs libellés y sont déjà, si bien que l'explication dit ce que l'écran présente. Un groupe « aucune » ou le contraire d'une condition est porté jusqu'à chaque condition, dite par son contraire exact ; ses textes sont ceux de l'écran (noms des données et des liens, comparaisons accordées), complétés des siens.
+  - **Alternative écartée (explication écrite par l'API)** : elle relève de la présentation, dans la culture d'affichage du frontend ([Internationalisation](../socle/transverse/internationalisation.md)), comme les libellés et le résumé d'une édition visée ([Organisation de l'API](../api/organisation-de-l-api.md)) ; l'API ne connaît ni les noms des données ni ceux des liens.
+  - **Panneau « En clair » rendu par l'îlot des critères**, ouvert et fermé sur place : il présente les critères tels qu'ils sont à l'écran, recherchés ou non, que seul le circuit connaît.
+    - **Alternative écartée (panneau ouvert par l'adresse, comme celui de l'enregistrement)** : un aller-retour de page pour une lecture, et des critères non recherchés écrits dans l'adresse ; le panneau de l'enregistrement en a besoin pour enregistrer, pas celui-ci.
+  - **Rejeu et panneau de l'enregistrement : explication dite une fois**, d'après les critères enregistrés ou ceux de l'écran sous le panneau, qui ne changent pas pendant qu'elle est lue ; sur le rejeu, avec les valeurs de l'adresse, celles de la recherche lancée, jamais celles tapées depuis. Une explication du panneau qui ne peut être lue ne l'empêche pas d'enregistrer, et est journalisée.
 - **Fuseau horaire** : celui du navigateur, paramètre de la requête, jamais des critères ; les résultats sont marqués pour le rendu local qui recharge la page une fois le fuseau connu.
 - **Mesure d'audience** : l'écran, puis la recherche lancée et le changement de page, avec l'entité pour seul paramètre, jamais les critères ([Mesure d'audience](../../fonctionnel/mesure-audience.md)). Le rejeu d'une recherche enregistrée est un écran à part, relevé avec la recherche pour fiche présentée ; sa recherche lancée a pour paramètres la recherche et les valeurs de ses conditions variables, telles que l'adresse les porte, son changement de page et son usage comme modèle la recherche seule.
 - **Résultats sans liste propre** (éditions, visuels, éditeurs, collections, genres, univers, contributions) : une fiche par ligne, par le composant que partage la recherche simple de la consultation (`RecordHits`).
