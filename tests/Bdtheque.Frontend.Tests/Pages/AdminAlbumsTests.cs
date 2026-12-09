@@ -164,17 +164,18 @@ public sealed class AdminAlbumsTests : BunitContext, IDisposable
         Assert.Equal("Triés par titre, la série tenant lieu de titre aux albums qui n'en ont pas", Text(summary.Children[1]));
     }
 
+    // The entry of the navigation by initial is no criterion but a navigation (visuel/liste-albums/contenu.md): the form of
+    // the search and of the filters keeps it, and says it is the form, which a link of the navigation is not.
     [Fact]
-    public void Search_AFormThatLeadsToTheListWithoutItsEntry_KeepingItsFilters()
+    public void Search_AFormThatLeadsToTheListKeepingItsEntryAndItsFilters()
     {
         var form = Open($"q=tintin&entry=T&genreId={Genre}&state=InCollection").Find("form.list-search");
 
         Assert.Equal(("get", AppPaths.AdminAlbums), (form.GetAttribute("method"), form.GetAttribute("action")));
         Assert.Equal("tintin", form.QuerySelector("input[name='q']")!.GetAttribute("value"));
         Assert.Equal(
-            [("genreId", Genre.ToString()), ("state", "InCollection")],
+            [("entry", "T"), ("form", "search"), ("genreId", Genre.ToString()), ("state", "InCollection")],
             form.QuerySelectorAll("input[type='hidden']").Select(input => (input.GetAttribute("name"), input.GetAttribute("value"))));
-        Assert.Null(form.QuerySelector("input[name='entry']"));
         var filters = form.QuerySelector("button[aria-controls]")!;
         Assert.Equal(("false", "open", "2"), (filters.GetAttribute("aria-expanded"), filters.GetAttribute("value"), Text(filters.QuerySelector(".list-search-count")!)));
     }
@@ -192,6 +193,24 @@ public sealed class AdminAlbumsTests : BunitContext, IDisposable
         Assert.Equal(
             [("a", null), ("button", "-1"), ("button", null)],
             form.QuerySelectorAll(".list-search-bar a, .list-search-bar button").Select(control => (control.LocalName, control.GetAttribute("tabindex"))));
+    }
+
+    [Fact]
+    public void Filters_Unfolded_TheFormKeepsTheEntry()
+    {
+        var form = Open("filters=open&entry=T").Find("form.list-search");
+
+        Assert.Equal(
+            [("entry", "T"), ("form", "search")],
+            form.Children.Where(child => child.LocalName == "input").Select(input => (input.GetAttribute("name"), input.GetAttribute("value"))));
+    }
+
+    [Fact]
+    public void Search_UnderAllTheEntries_NeitherEntryNorMarker()
+    {
+        var form = Open("q=tintin").Find("form.list-search");
+
+        Assert.Empty(form.QuerySelectorAll("input[type='hidden']"));
     }
 
     [Fact]

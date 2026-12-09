@@ -76,6 +76,8 @@ public sealed class AlbumListQueryTests
     [InlineData("q=lotus", "admin.albums.search", "q=lotus")]
     [InlineData("q=lotus&genreId=01900000-0000-7000-8000-000000000002", "admin.albums.filter", "q=lotus&genreId=01900000-0000-7000-8000-000000000002")]
     [InlineData("q=lotus&entry=L", "admin.albums.initial", "q=lotus&entry=L")]
+    [InlineData("q=lotus&entry=L&form=search", "admin.albums.search", "q=lotus&entry=L")]
+    [InlineData("entry=L&genreId=01900000-0000-7000-8000-000000000002&form=search", "admin.albums.filter", "entry=L&genreId=01900000-0000-7000-8000-000000000002")]
     [InlineData("entry=L&page=2", "admin.albums.page", "entry=L&page=2")]
     public void Action_IsThatOfTheLastControlUsed_WithTheCriteriaOfTheList(string criteria, string function, string parameters)
     {

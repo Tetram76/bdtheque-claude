@@ -3,6 +3,7 @@ extern alias frontend;
 using System.Globalization;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.RegularExpressions;
 using Bdtheque.Contracts.Admin;
 using Bdtheque.Contracts.Enums;
 using Bdtheque.EndToEnd.Tests.Controls;
@@ -50,6 +51,26 @@ public sealed class AdminAlbumsTests(ApplicationHost application) : BrowserTest<
         await page.GetByRole(AriaRole.Navigation, new() { Name = "Navigation par initiale" }).GetByRole(AriaRole.Link, new() { Name = "L", Exact = true }).ClickAsync();
         await Assertions.Expect(Labels(page)).ToHaveTextAsync([$"Le Lotus bleu {_marker}"]);
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbums, $"?q={_marker}&entry=L"));
+    }
+
+    // The entry of the navigation by initial is no criterion but a navigation (visuel/liste-albums/contenu.md): a search, as
+    // the filters applied from their panel, keeps it.
+    [Theory, InEachTheme]
+    public async Task Search_ThenTheFilters_UnderAnEntry_KeepIt(string theme)
+    {
+        await CreateAlbumAsync($"Astérix {_marker}");
+        await CreateAlbumAsync($"Le Lotus bleu {_marker}");
+        var page = await OpenAsync(theme, $"{AppPaths.AdminAlbums}?entry=L");
+
+        await page.GetByRole(AriaRole.Searchbox, new() { Name = "Rechercher un album" }).FillAsync(_marker);
+        await page.GetByRole(AriaRole.Searchbox, new() { Name = "Rechercher un album" }).PressAsync("Enter");
+
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbums, $"?q={_marker}&entry=L&form=search"));
+        await Assertions.Expect(Labels(page)).ToHaveTextAsync([$"Le Lotus bleu {_marker}"]);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Filtres" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Filtrer" }).ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex($@"\?q={_marker}&entry=L&form=search&"));
+        await Assertions.Expect(Labels(page)).ToHaveTextAsync([$"Le Lotus bleu {_marker}"]);
     }
 
     [Theory, InEachTheme]

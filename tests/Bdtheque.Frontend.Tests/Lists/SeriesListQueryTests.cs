@@ -60,6 +60,7 @@ public sealed class SeriesListQueryTests
     [InlineData("authorId=01900000-0000-7000-8000-000000000001", "admin.series.filter", "authorId=01900000-0000-7000-8000-000000000001")]
     [InlineData("state=PurchaseIntent", "admin.series.filter", "state=PurchaseIntent")]
     [InlineData("q=barra&entry=B", "admin.series.initial", "q=barra&entry=B")]
+    [InlineData("q=barra&entry=B&form=search", "admin.series.search", "q=barra&entry=B")]
     [InlineData("entry=B&page=2", "admin.series.page", "entry=B&page=2")]
     [InlineData("delete=01900000-0000-7000-8000-000000000003", "admin.series.deletion", "series=01900000-0000-7000-8000-000000000003")]
     [InlineData("merge=01900000-0000-7000-8000-000000000003&mergeQ=bl", "admin.series.merge", "series=01900000-0000-7000-8000-000000000003&q=bl")]

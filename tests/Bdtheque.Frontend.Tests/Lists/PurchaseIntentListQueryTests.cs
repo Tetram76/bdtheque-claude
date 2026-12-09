@@ -58,6 +58,7 @@ public sealed class PurchaseIntentListQueryTests
     [InlineData("q=Tintin", "admin.purchase-intents.search", "q=Tintin")]
     [InlineData("seriesId=01900000-0000-7000-8000-000000000003", "admin.purchase-intents.filter", "seriesId=01900000-0000-7000-8000-000000000003")]
     [InlineData("q=Tintin&entry=B", "admin.purchase-intents.initial", "q=Tintin&entry=B")]
+    [InlineData("q=Tintin&entry=B&form=search", "admin.purchase-intents.search", "q=Tintin&entry=B")]
     [InlineData("q=Tintin&page=2", "admin.purchase-intents.page", "q=Tintin&page=2")]
     [InlineData("delete=01900000-0000-7000-8000-000000000003", "admin.purchase-intents.removal", "intent=01900000-0000-7000-8000-000000000003")]
     public void Action_IsThatOfTheListOfTheIntents(string address, string function, string parameters)

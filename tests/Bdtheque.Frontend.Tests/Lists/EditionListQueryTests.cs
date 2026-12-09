@@ -50,6 +50,7 @@ public sealed class EditionListQueryTests
     [Theory]
     [InlineData("q=978-2", "admin.editions.search", "q=978-2")]
     [InlineData("q=978-2&entry=L", "admin.editions.initial", "q=978-2&entry=L")]
+    [InlineData("q=978-2&entry=L&form=search", "admin.editions.search", "q=978-2&entry=L")]
     [InlineData("albumId=01900000-0000-7000-8000-000000000001", "admin.editions.filter", "albumId=01900000-0000-7000-8000-000000000001")]
     [InlineData("q=978&page=2", "admin.editions.page", "q=978&page=2")]
     [InlineData("delete=01900000-0000-7000-8000-000000000003", "admin.editions.deletion", "edition=01900000-0000-7000-8000-000000000003")]

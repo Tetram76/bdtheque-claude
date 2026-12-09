@@ -34,7 +34,7 @@
             <ErrorMessage Problem="_actionProblem" />
         }
 
-        <ListSearch Action="@AppPaths.AdminInvalidIsbns" FieldId="invalid-isbns-search" TextName="@ListQuery.TextName" Text="@_query.Text"
+        <ListSearch Action="@AppPaths.AdminInvalidIsbns" FieldId="invalid-isbns-search" TextName="@ListQuery.TextName" Text="@_query.Text" Entry="@_query.Entry"
                     SearchLabel="@L["Search.Label"]" Placeholder="@L["Search.Placeholder"]" ClearHref="@_query.WithoutSearchHref()" PanelId="invalid-isbns-filters"
                     FiltersName="@ListQuery.FiltersName" FiltersOpenValue="@ListQuery.FiltersOpenValue"
                     FiltersOpen="_query.FiltersOpen" FilterCount="_query.ActiveFilterCount" Panel="FiltersPanel" HiddenFilters="KeptFilters" />
@@ -379,5 +379,5 @@
     private static RecordOption? Option<T>(T? item, Func<T, RecordOption> option) where T : class => item is null ? null : option(item);
 
     // The filters chosen, kept by the search while their panel is folded.
-    private RenderFragment KeptFilters => @<QueryFields Parameters="@((_query with { Text = null, Page = 1 }).Parameters())" />;
+    private RenderFragment KeptFilters => @<QueryFields Parameters="@((_query with { Text = null, Entry = null, Page = 1 }).Parameters())" />;
 }
