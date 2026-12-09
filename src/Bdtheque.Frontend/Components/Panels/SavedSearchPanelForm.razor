@@ -114,47 +114,13 @@ else if (_administrator && Entry is not null)
         if (!_administrator)
             return;
 
-        // The schema, which the criteria are compared and explained by. One that cannot be read keeps nothing from being saved:
-        // the criteria are then neither explained nor offered again.
-        try
-        {
-            _schema = await Api.GetAsync<SearchSchema>("/catalog/search/schema");
-        }
-        catch (ApiProblemException exception)
-        {
-            Logger.LogWarning(exception, "The panel of a saved search is presented without the explanation of its criteria.");
-        }
-
-        if (Entry is null)
-        {
-            if (SavedSearchId is { } edited)
-            {
-                // Deleted meanwhile, or unreadable: said so, as any entry; never saved as a new one (#778).
-                try
-                {
-                    var search = await Api.GetAsync<SavedSearchForm>($"/admin/saved-searches/{edited}");
-                    Entry = SavedSearchEntry.Of(search);
-                    if (Version is { } read)
-                        Entry.Version = read;
-                    ReadEntry = Entry.Copy();
-                    ReadEntry.Search = _schema is { } schema ? SavedSearchCriteria.Built(search.Content, schema) : null;
-                }
-                catch (ApiProblemException exception)
-                {
-                    _loadProblem = exception.Problem;
-                    return;
-                }
-            }
-            else
-            {
-                Entry = SavedSearchEntry.New();
-                ReadEntry = Entry.Copy();
-            }
-        }
+        _schema = await SchemaAsync();
+        if (Entry is null && !await ReadAsync())
+            return;
 
         // Rendered anew by an action of the panel it replaces (the reload of the search modified meanwhile, the criteria entered
         // taken again): the panel goes on from it, offering again what was typed there.
-        if (Entry.Id is { } id && Handover.Take<SavedSearchPanelState>(id) is { } handed)
+        if (Entry!.Id is { } id && Handover.Take<SavedSearchPanelState>(id) is { } handed)
         {
             Entry = handed.Entry;
             ReadEntry = handed.Read;
@@ -166,17 +132,66 @@ else if (_administrator && Entry is not null)
         Entry.Search = new SavedSearchCriteria(Entity, Criteria, Variables ?? []);
         ReadEntry!.Search ??= Entry.Search;
 
-        // The criteria are those of the screen under the panel, which they cannot change: said once. An explanation that cannot be
-        // read keeps nothing from being saved.
-        if (_schema is null)
-            return;
+        _explanation = await ExplanationAsync();
+    }
+
+    // The schema, which the criteria are compared and explained by. One that cannot be read keeps nothing from being saved: the
+    // criteria are then neither explained nor offered again.
+    private async Task<SearchSchema?> SchemaAsync()
+    {
         try
         {
-            _explanation = await Explanations.ExplainAsync(Api, Records, _schema, Entity, Criteria, Variables, askVariables: true);
+            return await Api.GetAsync<SearchSchema>("/catalog/search/schema");
         }
         catch (ApiProblemException exception)
         {
             Logger.LogWarning(exception, "The panel of a saved search is presented without the explanation of its criteria.");
+            return null;
+        }
+    }
+
+    // The search the panel enters, new or read, by the prerendering; false when it cannot be read, deleted meanwhile or
+    // unreadable: said so, as any entry, never saved as a new one (#778).
+    private async Task<bool> ReadAsync()
+    {
+        if (SavedSearchId is not { } edited)
+        {
+            Entry = SavedSearchEntry.New();
+            ReadEntry = Entry.Copy();
+            return true;
+        }
+
+        try
+        {
+            var search = await Api.GetAsync<SavedSearchForm>($"/admin/saved-searches/{edited}");
+            Entry = SavedSearchEntry.Of(search);
+            if (Version is { } read)
+                Entry.Version = read;
+            ReadEntry = Entry.Copy();
+            ReadEntry.Search = _schema is { } schema ? SavedSearchCriteria.Built(search.Content, schema) : null;
+            return true;
+        }
+        catch (ApiProblemException exception)
+        {
+            _loadProblem = exception.Problem;
+            return false;
+        }
+    }
+
+    // The criteria are those of the screen under the panel, which they cannot change: said once. An explanation that cannot be
+    // read keeps nothing from being saved.
+    private async Task<ClearExplanation?> ExplanationAsync()
+    {
+        if (_schema is null)
+            return null;
+        try
+        {
+            return await Explanations.ExplainAsync(Api, Records, _schema, Entity, Criteria, Variables, askVariables: true);
+        }
+        catch (ApiProblemException exception)
+        {
+            Logger.LogWarning(exception, "The panel of a saved search is presented without the explanation of its criteria.");
+            return null;
         }
     }
 
@@ -261,7 +276,7 @@ else if (_administrator && Entry is not null)
     // The screen of the criteria given, under the panel, nothing searched: the panel it renders anew goes on from this one.
     private void LeadTo(SavedSearchCriteria criteria)
     {
-        Handover.Keep(Entry!.Id!.Value, new SavedSearchPanelState(ReadEntry!, Entry, Tracker.Abandoned, Tracker.Settled));
+        Handover.Keep(Entry!.Id!.Value, new SavedSearchPanelState(ReadEntry!, Entry, Tracker.Abandoned, Tracker.Settled()));
         Navigation.NavigateTo(new AdvancedSearchAddress(
             criteria.Entity, criteria.Criteria, Variables: criteria.Variables, Saved: Entry.Id, Saving: true, Administration: true,
             Searched: false, Version: Entry.Version).Href());
