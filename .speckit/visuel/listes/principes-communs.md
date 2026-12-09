@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Principes communs'
 description: 'Ligne, entrée en texte simple, actions, liste placée sur la fiche enregistrée et son signalement, création, données absentes, nombres regroupés en une colonne, partie « dont… » à la ligne et nombres nuls des listes de l''administration.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-09T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-09T09:02:00Z }
 ---
 
 # Principes communs

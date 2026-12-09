@@ -70,6 +70,20 @@ public sealed class AdminSeriesTests : BunitContext, IDisposable
         Dispose();
     }
 
+    // The entry of the navigation by initial is no criterion but a navigation (visuel/liste-albums/contenu.md): the search keeps
+    // it, its panel folded or unfolded, with the mark of the form (Components/Lists/ListSearch.razor).
+    [Theory]
+    [InlineData("q=b&entry=B")]
+    [InlineData("q=b&entry=B&filters=open")]
+    public void Search_KeepsTheEntry(string address)
+    {
+        var form = Open(address).Find("form.list-search");
+
+        Assert.Equal(
+            [("entry", "B"), ("form", "search")],
+            form.Children.Where(child => child.LocalName == "input").Select(input => (input.GetAttribute("name"), input.GetAttribute("value"))));
+    }
+
     [Fact]
     public void Heading_TheTitleTheNumberOfSeriesAndTheCreation()
     {

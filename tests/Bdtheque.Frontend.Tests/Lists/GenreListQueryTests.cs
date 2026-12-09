@@ -54,6 +54,7 @@ public sealed class GenreListQueryTests
     [InlineData("q=ave", "admin.genres.search", "q=ave")]
     [InlineData("q=ave&entry=A", "admin.genres.initial", "q=ave&entry=A")]
     [InlineData("entry=A&page=2", "admin.genres.page", "entry=A&page=2")]
+    [InlineData("q=ave&entry=A&form=search", "admin.genres.search", "q=ave&entry=A")]
     [InlineData("q=ave&page=2", "admin.genres.page", "q=ave&page=2")]
     [InlineData("delete=01900000-0000-7000-8000-000000000003", "admin.genres.deletion", "genre=01900000-0000-7000-8000-000000000003")]
     [InlineData("merge=01900000-0000-7000-8000-000000000003&mergeQ=pol", "admin.genres.merge", "genre=01900000-0000-7000-8000-000000000003&q=pol")]

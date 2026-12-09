@@ -41,6 +41,6 @@ public sealed record CatalogAuthorListQuery(
     public static CatalogAuthorListQuery Parse(string query)
     {
         var address = new Address(query);
-        return new CatalogAuthorListQuery(address.Search, address.Entry, address.Enum<AlbumCollectionState>(StateName), address.Page, address.FiltersOpen);
+        return new CatalogAuthorListQuery(address.Search, address.Entry, address.Enum<AlbumCollectionState>(StateName), address.Page, address.FiltersOpen) { Submitted = address.Submitted };
     }
 }

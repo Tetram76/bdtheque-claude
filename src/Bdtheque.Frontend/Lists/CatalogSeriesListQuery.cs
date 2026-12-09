@@ -65,6 +65,6 @@ public sealed record CatalogSeriesListQuery(
             address.Id(UniverseName),
             address.Enum<AlbumCollectionState>(StateName),
             address.Page,
-            address.FiltersOpen);
+            address.FiltersOpen) { Submitted = address.Submitted };
     }
 }

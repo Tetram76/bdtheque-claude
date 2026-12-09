@@ -3,7 +3,7 @@ type: Gouvernance
 title: 'Gouvernance documentaire'
 description: 'Développement piloté par la spécification, primauté du .speckit (sur l''environnement de l''agent, sa mémoire comme un ticket), rôle de l''agent, qui décide du contenu, renvoi à la mise à jour du .speckit.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T19:45:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-09T08:15:00Z }
 ---
 
 # Gouvernance documentaire
@@ -16,6 +16,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T19:45:00Z }
   - **Avant toute question à l'utilisateur, toute proposition et toute implémentation**, l'agent confronte ce que demande le ticket à **tout** ce que le `.speckit/` prévoit déjà sur le sujet (concepts de l'écran, des données, de l'API, de la recherche…), et lit en entier chaque concept concerné (`AGENTS.md`, lecture du `.speckit/`).
   - Il ne demande à l'utilisateur que ce que le `.speckit/` ne tranche pas ([Prise de décision](prise-de-decision.md)).
   - Travailler d'après le seul ticket est un **manquement** (ex. #603 : une question posée à l'utilisateur sur le filtre de la liste des albums de la consultation, d'après le seul ticket, quand [Recherche](../../choix-implementation/api/recherche.md) prévoyait déjà les filtres croisés de ces listes).
+- **Appliquer le `.speckit/` n'est pas une option** (exigence de l'utilisateur) : il est **formellement interdit** de ne pas respecter les consignes, et surtout d'**improviser autour des consignes**.
 - **Primauté sans entrave** : cette primauté ne doit pas entraver l'efficacité de l'agent. Elle s'applique dans le respect des contraintes et des modalités que le speckit définit lui-même, notamment l'autonomie de l'agent sur les points techniques ([Prise de décision](prise-de-decision.md)).
 - **Aucune contradiction** : aucune décision, ligne de code ou réponse ne peut contredire le `.speckit` sans accord explicite de l'utilisateur — sans exception, sans oubli, sans arbitrage silencieux de l'agent au profit de sa propre appréciation. En cas d'ambiguïté ou de silence : technique → l'agent décide et documente son choix dans le fichier concerné ; fonctionnel ou métier → décision de l'utilisateur ([Prise de décision](prise-de-decision.md)).
 - **Rôle de l'agent** : ce projet vise à produire une **application n-tiers web** et tous les éléments nécessaires à sa mise en production. Il dispose d'une **autonomie gouvernée** : il décide librement, dans les limites des règles et contraintes imposées par le `.speckit`. L'agent décide ainsi **seul** des points techniques ; sur un point fonctionnel ou métier, il ne fait qu'**appliquer** ce que le `.speckit` établit, l'utilisateur décidant de tout changement d'exigence et de toute ambiguïté ([Prise de décision](prise-de-decision.md)). Il doit **toujours être en mesure de justifier** ses choix lorsqu'il est challengé : une contrainte imposée est traçable dans `contraintes-techniques/`, un choix propre à l'agent dans `choix-implementation/`, une règle de gouvernance dans `gestion-projet/`.

@@ -52,6 +52,6 @@ public sealed record SavedSearchListQuery(
             address.Boolean(ParameterizedName),
             address.Page,
             address.FiltersOpen,
-            address.Delete) { Saved = address.Saved };
+            address.Delete) { Saved = address.Saved, Submitted = address.Submitted };
     }
 }

@@ -30,7 +30,7 @@
         <ListHeading Title="@L["Title"]" TotalCount="_counts?.PurchaseIntents" Note="@L["NoCreation"]" />
     </Heading>
     <ChildContent>
-        <ListSearch Action="@AppPaths.AdminPurchaseIntents" FieldId="intent-search" TextName="@AdminListQuery.TextName" Text="@_query.Text"
+        <ListSearch Action="@AppPaths.AdminPurchaseIntents" FieldId="intent-search" TextName="@AdminListQuery.TextName" Text="@_query.Text" Entry="@_query.Entry"
                     SearchLabel="@L["Search.Label"]" Placeholder="@L["Search.Placeholder"]" ClearHref="@ListOnly.WithoutSearchHref()" PanelId="intent-filters"
                     FiltersName="@AdminListQuery.FiltersName" FiltersOpenValue="@AdminListQuery.FiltersOpenValue"
                     FiltersOpen="_query.FiltersOpen" FilterCount="_query.ActiveFilterCount" Panel="FiltersPanel" HiddenFilters="KeptFilters" />

@@ -2,6 +2,10 @@
 
 ## 2026-12-09
 
+* **Décision de l'utilisateur** (#782) : la colonne de la date de dernière modification de la liste des recherches enregistrées s'intitule « Modifiée », comme la même colonne des autres listes ([Liste par liste](visuel/listes/liste-par-liste.md)).
+* **Choix** (#781) : l'entrée de la navigation par initiale, qui n'est pas un critère, est gardée par le formulaire commun de la recherche et des filtres, avec sa marque pour la mesure d'audience ([Frontend : listes de l'administration](choix-implementation/socle/frontend/listes-de-l-administration.md)).
+* **Exigence de l'utilisateur** (#781) : l'agent n'a jamais à prendre de décisions, même mineures, en dehors de son champ de responsabilité défini par le `.speckit/` ou les demandes explicites ([Prise de décision](gestion-projet/gouvernance/prise-de-decision.md)).
+* **Exigence de l'utilisateur** (#781) : appliquer le `.speckit/` n'est pas une option ; il est formellement interdit de ne pas respecter les consignes, et surtout d'improviser autour des consignes ([Gouvernance documentaire](gestion-projet/gouvernance/gouvernance-documentaire.md)).
 * **Décisions de l'utilisateur** (#783) : la liste des auteurs de l'administration dit ses albums dans la collection par la phrase commune des listes, comme un auteur candidat de sa fusion ([Liste par liste](visuel/listes/liste-par-liste.md)) ; dans une cellule de colonne, la partie « dont… » de cette phrase passe à la ligne quand la ligne en a déjà la hauteur, mesurée sur le rendu ([Principes communs](visuel/listes/principes-communs.md)) ; **choix** : partie « dont… » placée par un script qui mesure chaque ligne ([Frontend : listes de l'administration](choix-implementation/socle/frontend/listes-de-l-administration.md)).
 
 ## 2026-12-08

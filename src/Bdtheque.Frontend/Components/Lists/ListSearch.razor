@@ -5,7 +5,9 @@
    button of the form, which the browser submits then, is the search itself, read by assistive technologies only and out
    of the keyboard path, where it would hold an invisible focus. The cross of the field, right after it, leads to the list
    without its search (visuel/liste-albums/controles.md). The button of the filters submits the form too, folding or
-   unfolding their panel, so that a text typed is never lost. *@
+   unfolding their panel, so that a text typed is never lost. The entry of the navigation by initial, no criterion but a
+   navigation (visuel/liste-albums/contenu.md), is kept by the form whether the panel is folded or not, with the mark of the
+   form, which tells a search under an entry from an entry chosen under a search (Lists/ListQuery.cs, Action). *@
 <form class="list-search" method="get" action="@Action" role="search">
     <div class="list-search-bar">
         <label class="visually-hidden" for="@FieldId">@SearchLabel</label>
@@ -27,6 +29,11 @@
             </Button>
         }
     </div>
+    @if (Entry is not null)
+    {
+        <input type="hidden" name="@ListQuery.EntryName" value="@Entry" />
+        <input type="hidden" name="@ListQuery.FormName" value="@ListQuery.FormValue" />
+    }
     @if (FiltersOpen && Panel is not null)
     {
         <div id="@PanelId" class="list-search-panel">
@@ -68,6 +75,13 @@
     /// <summary>The list without its search, which the cross of the field leads to.</summary>
     [Parameter, EditorRequired]
     public string ClearHref { get; set; } = null!;
+
+    /// <summary>
+    /// The entry of the navigation by initial the list is under, which the form keeps; none under « Toutes », or for a list
+    /// without navigation. The filters kept (<see cref="HiddenFilters"/>) leave it out.
+    /// </summary>
+    [Parameter]
+    public string? Entry { get; set; }
 
     /// <summary>The identifier of the panel of the filters; none for a list without filters.</summary>
     [Parameter]

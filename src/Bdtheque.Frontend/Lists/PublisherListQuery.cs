@@ -32,6 +32,6 @@ public sealed record PublisherListQuery(
     public static PublisherListQuery Parse(string query)
     {
         var address = new Address(query);
-        return new PublisherListQuery(address.Search, address.Entry, address.Page, address.Delete, address.Merge, address.MergeText) { Saved = address.Saved };
+        return new PublisherListQuery(address.Search, address.Entry, address.Page, address.Delete, address.Merge, address.MergeText) { Saved = address.Saved, Submitted = address.Submitted };
     }
 }

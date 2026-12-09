@@ -87,6 +87,7 @@ public sealed class InvalidIsbnListQueryTests
     [Theory]
     [InlineData("q=978-2", "admin.invalid-isbns.search", "q=978-2")]
     [InlineData("q=978-2&entry=L", "admin.invalid-isbns.initial", "q=978-2&entry=L")]
+    [InlineData("q=978-2&entry=L&form=search", "admin.invalid-isbns.search", "q=978-2&entry=L")]
     [InlineData("state=All", "admin.invalid-isbns.filter", "state=All")]
     [InlineData("q=978&page=2", "admin.invalid-isbns.page", "q=978&page=2")]
     public void Action_IsThatOfTheListOfTheIsbnToCheck(string address, string function, string parameters)

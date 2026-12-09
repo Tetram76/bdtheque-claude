@@ -26,7 +26,7 @@
         <ListHeading Title="@L["Title"]" TotalCount="_counts?.Albums" NewHref="@AppPaths.AdminNewAlbum" NewLabel="@L["New"]" />
     </Heading>
     <ChildContent>
-        <ListSearch Action="@AppPaths.AdminAlbums" FieldId="albums-search" TextName="@AlbumListQuery.TextName" Text="@_query.Text"
+        <ListSearch Action="@AppPaths.AdminAlbums" FieldId="albums-search" TextName="@AlbumListQuery.TextName" Text="@_query.Text" Entry="@_query.Entry"
                     SearchLabel="@L["Search.Label"]" Placeholder="@L["Search.Placeholder"]" ClearHref="@ListOnly.WithoutSearchHref()" PanelId="albums-filters"
                     FiltersName="@AlbumListQuery.FiltersName" FiltersOpenValue="@AlbumListQuery.FiltersOpenValue"
                     FiltersOpen="_query.FiltersOpen" FilterCount="_query.ActiveFilterCount" Panel="FiltersPanel"

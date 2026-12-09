@@ -43,6 +43,7 @@ public sealed class PublisherListQueryTests
     [Theory]
     [InlineData("q=dar", "admin.publishers.search", "q=dar")]
     [InlineData("q=dar&entry=D", "admin.publishers.initial", "q=dar&entry=D")]
+    [InlineData("q=dar&entry=D&form=search", "admin.publishers.search", "q=dar&entry=D")]
     [InlineData("entry=D&page=2", "admin.publishers.page", "entry=D&page=2")]
     [InlineData("q=dar&page=2", "admin.publishers.page", "q=dar&page=2")]
     [InlineData("delete=01900000-0000-7000-8000-000000000003", "admin.publishers.deletion", "publisher=01900000-0000-7000-8000-000000000003")]

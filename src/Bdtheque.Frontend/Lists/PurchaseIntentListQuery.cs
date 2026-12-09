@@ -69,6 +69,6 @@ public sealed record PurchaseIntentListQuery(
             address.Page,
             address.FiltersOpen,
             address.Delete,
-            address.Id(ToAlbumName)) { Saved = address.Saved };
+            address.Id(ToAlbumName)) { Saved = address.Saved, Submitted = address.Submitted };
     }
 }

@@ -67,6 +67,6 @@ public sealed record EditionListQuery(
             address.Delete,
             address.Merge,
             address.MergeText,
-            EditionMove.Of(address.Id(EditionMove.EditionName), address.Text(EditionMove.TextName), address.Id(EditionMove.ToName))) { Saved = address.Saved };
+            EditionMove.Of(address.Id(EditionMove.EditionName), address.Text(EditionMove.TextName), address.Id(EditionMove.ToName))) { Saved = address.Saved, Submitted = address.Submitted };
     }
 }
