@@ -93,7 +93,7 @@ public sealed class EntryTracker<TEntry>(Func<TEntry?> read, Func<TEntry?> entry
     public (TEntry Read, TEntry Entry)? Abandoned => _abandoned;
 
     /// <summary>The data whose entry left behind was taken or rejected, which a form handed over keeps settled.</summary>
-    public IReadOnlyCollection<string> Settled => [.. _settled];
+    public IReadOnlyCollection<string> Settled() => [.. _settled];
 
     /// <summary>
     /// Offers again the entry a form replaced by its reload left behind, as if it had been abandoned here, but for the data it

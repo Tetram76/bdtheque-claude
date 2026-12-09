@@ -198,7 +198,7 @@ public sealed class EntryTrackerTests
         tracker.Reject("title");
 
         var resumed = Tracker();
-        resumed.Resume(tracker.Abandoned!.Value, tracker.Settled);
+        resumed.Resume(tracker.Abandoned!.Value, tracker.Settled());
 
         Assert.Equal((null, "1964"), (resumed.Redo("title"), resumed.Redo("year")));
     }
