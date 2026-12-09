@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2026-12-09
+
+* **Décisions de l'utilisateur** (#783) : la liste des auteurs de l'administration dit ses albums dans la collection par la phrase commune des listes, comme un auteur candidat de sa fusion ([Liste par liste](visuel/listes/liste-par-liste.md)) ; dans une cellule de colonne, la partie « dont… » de cette phrase passe à la ligne quand la ligne en a déjà la hauteur, mesurée sur le rendu ([Principes communs](visuel/listes/principes-communs.md)) ; **choix** : partie « dont… » placée par un script qui mesure chaque ligne ([Frontend : listes de l'administration](choix-implementation/socle/frontend/listes-de-l-administration.md)).
+
 ## 2026-12-08
 
 * **Exigence de l'utilisateur** (#790) : un texte soumis à la validation de l'utilisateur est cité tel qu'il est rédigé, jamais résumé, reformulé ni interprété ([Prise de décision](gestion-projet/gouvernance/prise-de-decision.md)).

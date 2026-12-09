@@ -1,8 +1,8 @@
 ---
 type: Référence visuelle
 title: 'Principes communs'
-description: 'Ligne, entrée en texte simple, actions, liste placée sur la fiche enregistrée et son signalement, création, données absentes, nombres regroupés en une colonne et nombres nuls des listes de l''administration.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T19:55:00Z }
+description: 'Ligne, entrée en texte simple, actions, liste placée sur la fiche enregistrée et son signalement, création, données absentes, nombres regroupés en une colonne, partie « dont… » à la ligne et nombres nuls des listes de l''administration.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-09T12:00:00Z }
 ---
 
 # Principes communs
@@ -18,5 +18,6 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T19:55:00Z }
 - **Création** : un bouton « Nouvel… » en tête de page, sauf pour les éditions et les intentions d'acquisition, qui se saisissent depuis la page des éditions et intentions d'acquisition de leur album ([`editions-album/`](../editions-album/index.md)) : une mention le dit à sa place, en tête de page comme dans la liste vide ; ni le menu de l'administration ni la carte de leur type sur son accueil ne les créent davantage ([En-tête et menu](../administration/en-tete-et-menu.md), [Contenu](../administration/contenu.md)) (décision de l'utilisateur, #419).
 - **Données absentes** : un tiret en texte atténué dans une colonne, comme dans toute liste à colonnes ; rien sous l'entrée, colonne de carte ([Convivialité et efficacité](../charte-graphique/convivialite-et-efficacite.md), décision de l'utilisateur, #476).
 - **Nombres** : les nombres d'une ligne sont regroupés en une seule colonne, chacun suivi de ce qu'il compte, dans l'ordre des types de fiche ([Ordre des types de fiche](../../fonctionnel/presentation/ordre-des-types-de-fiche.md)) : « 9 albums dont 4 dans la collection », « 2 éditions · 1 intention », « 31 séries · 142 albums » ; jamais une colonne par nombre, au nombre nu (décision de l'utilisateur, #488). Un retour à la ligne ne sépare jamais un nombre de ce qu'il compte : la colonne ne passe à la ligne qu'entre deux nombres (décision de l'utilisateur, #488).
+- **Partie « dont… » à la ligne** (décisions de l'utilisateur, #783) : dans une cellule de colonne, la partie « dont… » de la phrase qui dit des albums et ceux d'entre eux qui sont dans la collection (« 9 albums dont 4 dans la collection », listes des séries et des auteurs, de l'administration comme de la consultation) passe à la ligne quand la ligne a **déjà** une hauteur suffisante pour les deux lignes du texte de la cellule, quoi qui la lui donne (bouton, visuel, précision sous l'entrée…) : cette hauteur se mesure sur le rendu, elle ne se suppose jamais d'après le contenu de la ligne. Sinon, et hors d'une cellule de colonne (colonnes passées sous l'entrée sur smartphone, candidat d'une fusion), la phrase reste sur une ligne.
 - **Nombre nul** : ni « 0 » ni « Aucun… » ; le tiret d'une donnée absente, seul dans sa colonne, omis à côté d'un autre nombre, retiré sur smartphone ([Convivialité et efficacité](../charte-graphique/convivialite-et-efficacite.md)).
 - **Zone de texte** (ex. description d'un univers) : un arrondi modéré, même dans un thème dont les champs d'une ligne sont en pilule, dont l'arrondi rognerait ses coins et son texte.

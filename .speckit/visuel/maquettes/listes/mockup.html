@@ -20,6 +20,9 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
 .lr-row{display:grid;grid-template-columns:var(--desk);align-items:center;column-gap:14px}
 .lr-meta{display:contents}
 .lr-cap{display:none}
+/* The part « dont… » of the albums in the collection, on its own line where the row is already high enough for it, as the
+   application measures it (principes-communs.md): a series, whose pile of covers gives its row that height. */
+.lr-share{display:block}
 .lr-act-label{display:inline}
 @media (max-width: 1080px){
   .lr-hide-md{display:none !important}
@@ -32,6 +35,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
   .lr-main{grid-row:1;align-self:center}
   .lr-act{grid-row:1;grid-column:-2 / -1;align-self:center}
   .lr-cap{display:inline !important}
+  .lr-share{display:inline}
   .lr-meta{grid-row:2;grid-column:var(--meta-col);padding-left:var(--indent,0);display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
   .lr-hide-sm{display:none !important}
   .lr-act-label{display:none}
@@ -205,7 +209,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
                     <sc-if value="{{c.badge}}"><span style="display: inline-flex; align-items: center; gap: 5px; padding: 1px 9px; border: {{c.badgeB}}; border-radius: {{t.btnR}}; background: {{c.badgeBg}}; color: {{c.badgeFg}}; font-weight: 700; font-size: 12px; white-space: nowrap"><sc-if value="{{c.intent}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3z"></path></svg></sc-if>{{c.badge}}</span></sc-if>
                     <sc-if value="{{c.target}}"><span style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0"><span style="display: inline-flex; align-items: center; gap: 5px; padding: 1px 9px; border: {{c.targetB}}; border-radius: {{t.btnR}}; background: {{c.targetBg}}; color: {{c.targetFg}}; font-weight: 800; font-size: 12px; white-space: nowrap"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.targetIcon}}"></path></svg>{{c.target}}</span><span style="color: {{c.targetTextFg}}; font-weight: {{c.targetTextW}}; overflow-wrap: anywhere">{{c.targetText}}</span></span></sc-if>
                     <sc-if value="{{c.link}}"><a href="#" style="color: {{t.link}}; font-weight: 700; overflow-wrap: anywhere">{{c.link}}</a></sc-if>
-                    <sc-if value="{{c.text}}"><span><sc-if value="{{c.cap}}"><span class="lr-cap" style="color: {{t.muted}}">{{c.cap}} </span></sc-if>{{c.text}}</span></sc-if>
+                    <sc-if value="{{c.text}}"><span><sc-if value="{{c.cap}}"><span class="lr-cap" style="color: {{t.muted}}">{{c.cap}} </span></sc-if>{{c.text}}<sc-if value="{{c.share}}"> <span class="lr-share">{{c.share}}</span></sc-if></span></sc-if>
                   </span>
                 </sc-for>
               </span>
@@ -458,12 +462,12 @@ const ENTITIES = {
     rowMenu: menuOf(VIEW('Voir dans la consultation'), MERGE('Fusionner avec une autre série…'), DELETE),
     rows: [
       ['Barracuda', '', ['Terminée', '6 albums dans la collection', { badge: 'Complète', full: true }, '3 sept. 2026']],
-      ['Bécassine', '', ['Terminée', '27 albums dont 3 dans la collection', { text: 'À compléter', hideSm: true }, '21 juil. 2026']],
-      ['Blacksad', '', ['En cours', '9 albums dont 8 dans la collection', { text: 'À compléter', hideSm: true }, '8 oct. 2026']],
-      ['Blake et Mortimer', '', ['En cours', '31 albums dont 12 dans la collection', { text: 'À compléter', hideSm: true }, '2 févr. 2026']],
+      ['Bécassine', '', ['Terminée', { text: '27 albums', share: 'dont 3 dans la collection' }, { text: 'À compléter', hideSm: true }, '21 juil. 2026']],
+      ['Blacksad', '', ['En cours', { text: '9 albums', share: 'dont 8 dans la collection' }, { text: 'À compléter', hideSm: true }, '8 oct. 2026']],
+      ['Blake et Mortimer', '', ['En cours', { text: '31 albums', share: 'dont 12 dans la collection' }, { text: 'À compléter', hideSm: true }, '2 févr. 2026']],
       ['Bone', '', [{ text: 'Non renseigné', muted: true }, '9 albums', { text: 'À compléter', hideSm: true }, '19 mai 2026']],
-      ['Bouncer', '', ['Abandonnée', '10 albums dont 4 dans la collection', { text: 'À compléter', hideSm: true }, '30 juin 2026']],
-      ['Buddy Longway', '', ['Terminée', '20 albums dont 11 dans la collection', { text: 'À compléter', hideSm: true }, '9 oct. 2026']],
+      ['Bouncer', '', ['Abandonnée', { text: '10 albums', share: 'dont 4 dans la collection' }, { text: 'À compléter', hideSm: true }, '30 juin 2026']],
+      ['Buddy Longway', '', ['Terminée', { text: '20 albums', share: 'dont 11 dans la collection' }, { text: 'À compléter', hideSm: true }, '9 oct. 2026']],
       ['Le Bureau des prolongations', '', [{ text: 'Non renseigné', muted: true }, { text: '—', muted: true }, { text: 'À compléter', hideSm: true }, "aujourd'hui"]]
     ]
   },
@@ -536,17 +540,17 @@ const ENTITIES = {
     count: '38 auteurs', countDetail: 'sous la lettre G', order: 'Triés par nom, le pseudonyme tenant lieu de nom',
     page: 'Auteurs 1 à 38 sur 38', pages: [],
     thumb: 'monogram', mainHead: 'Auteur',
-    cols: [col('Nationalité', '110px', { hideMd: true }), col('Crédité sur', '120px'), col('Rôles', '190px'), col('Modifié', '104px', { hideMd: true })],
+    cols: [col('Nationalité', '110px', { hideMd: true }), col('Crédité sur', '230px'), col('Rôles', '190px'), col('Modifié', '104px', { hideMd: true })],
     primary: ['Modifier', ICON.edit],
     rowMenu: menuOf(VIEW('Voir dans la consultation'), MERGE('Fusionner avec un autre auteur…'), DELETE),
     rows: [
-      ['Christophe Gibelin', '', ['Française', '14 albums', 'Scénario', '2 mai 2026'], { mono: 'CG' }],
-      ['Jean-Pierre Gibrat', '', ['Française', '9 albums', 'Scénario · Dessin · Couleurs', '19 avr. 2026'], { mono: 'JG' }],
-      ['Jean Giraud', '', ['Française', '61 albums', 'Scénario · Dessin', '3 sept. 2026'], { mono: 'JG' }],
+      ['Christophe Gibelin', '', ['Française', '14 albums dont 6 dans la collection', 'Scénario', '2 mai 2026'], { mono: 'CG' }],
+      ['Jean-Pierre Gibrat', '', ['Française', '9 albums dans la collection', 'Scénario · Dessin · Couleurs', '19 avr. 2026'], { mono: 'JG' }],
+      ['Jean Giraud', '', ['Française', '61 albums dont 18 dans la collection', 'Scénario · Dessin', '3 sept. 2026'], { mono: 'JG' }],
       ['Alain Gomez', '', [{ text: 'Non renseignée', muted: true }, { text: '—', muted: true }, { text: '—', muted: true }, "aujourd'hui"], { mono: 'AG' }],
-      ['René Goscinny', '', ['Française', '83 albums', 'Scénario', '12 févr. 2026'], { mono: 'RG' }],
+      ['René Goscinny', '', ['Française', '83 albums dont 41 dans la collection', 'Scénario', '12 févr. 2026'], { mono: 'RG' }],
       ['Gotlib', 'Marcel Gotlieb', ['Française', '22 albums', 'Scénario · Dessin', '30 mars 2026'], { mono: 'G' }],
-      ['Juanjo Guarnido', '', ['Espagnole', '9 albums', 'Dessin · Couleurs', '8 oct. 2026'], { mono: 'JG' }]
+      ['Juanjo Guarnido', '', ['Espagnole', '9 albums dans la collection', 'Dessin · Couleurs', '8 oct. 2026'], { mono: 'JG' }]
     ]
   },
   editeurs: {
@@ -665,7 +669,7 @@ class View extends Mockup {
         cls: c.hideMd ? 'lr-hide-md lr-hide-sm' : (v.hideSm ? 'lr-hide-sm' : ''),
         // On a phone a bare number loses its column header: it carries the column's name instead.
         cap: v.text && /^[0-9][0-9 ]*$/.test(v.text) ? c.label : null,
-        text: v.text ?? null, link: v.link ?? null, badge: v.badge ?? null, intent: Boolean(v.intent),
+        text: v.text ?? null, share: v.share ?? null, link: v.link ?? null, badge: v.badge ?? null, intent: Boolean(v.intent),
         fg: v.alert ? t.del : (v.muted ? t.muted : t.text),
         fw: v.alert ? '700' : '400',
         badgeBg: v.full ? t.nBg : 'transparent',
