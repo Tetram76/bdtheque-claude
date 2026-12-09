@@ -42,6 +42,21 @@
   <data name="Problem.Technical.Text" xml:space="preserve">
     <value>L&apos;application n&apos;a pas pu enregistrer la recherche. Vos changements sont toujours là, dans le panneau : réessayez dans quelques instants.</value>
   </data>
+  <data name="Close" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="Criteria" xml:space="preserve">
+    <value>Critères</value>
+  </data>
+  <data name="Criteria.Changed" xml:space="preserve">
+    <value>critères modifiés</value>
+  </data>
+  <data name="Dates.Created" xml:space="preserve">
+    <value>Recherche créée le</value>
+  </data>
+  <data name="Dates.Modified" xml:space="preserve">
+    <value>, modifiée le</value>
+  </data>
   <data name="Explanation" xml:space="preserve">
     <value>En clair</value>
   </data>

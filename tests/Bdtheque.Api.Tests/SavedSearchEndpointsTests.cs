@@ -42,6 +42,9 @@ public sealed class SavedSearchEndpointsTests(ApiWebApplicationFactory factory) 
         AssertSameJson(
             content with { Name = content.Name.Trim(), Description = "Les albums de Tintin", Criteria = AlbumsTitled(null) },
             created.Content);
+        // The dates of the record, which its panel presents (#780).
+        Assert.NotEqual(default, created.CreatedAt);
+        Assert.Equal(created.CreatedAt, created.ModifiedAt);
         AssertSameJson(created, await _client.GetFromJsonAsync<SavedSearchForm>($"/admin/saved-searches/{created.Id}"));
     }
 

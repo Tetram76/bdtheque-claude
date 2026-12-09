@@ -92,11 +92,18 @@ public sealed class EntryTracker<TEntry>(Func<TEntry?> read, Func<TEntry?> entry
     /// </summary>
     public (TEntry Read, TEntry Entry)? Abandoned => _abandoned;
 
-    /// <summary>Offers again the entry a form replaced by its reload left behind, as if it had been abandoned here.</summary>
-    public void Resume((TEntry Read, TEntry Entry) abandoned)
+    /// <summary>The data whose entry left behind was taken or rejected, which a form handed over keeps settled.</summary>
+    public IReadOnlyCollection<string> Settled => [.. _settled];
+
+    /// <summary>
+    /// Offers again the entry a form replaced by its reload left behind, as if it had been abandoned here, but for the data it
+    /// had already settled.
+    /// </summary>
+    public void Resume((TEntry Read, TEntry Entry) abandoned, IEnumerable<string>? settled = null)
     {
         _abandoned = abandoned;
         _settled.Clear();
+        _settled.UnionWith(settled ?? []);
     }
 
     /// <summary>What the user had entered in the datum, still to take or reject; <c>null</c> for nothing.</summary>

@@ -21,12 +21,18 @@
    (fonctionnel/recherche-avancee/recherches-enregistrees.md). Interactive, as the panel of a universe: each datum changed is
    marked as it is typed, and the search reloaded after it was modified meanwhile offers again what was typed. Read once, by
    the prerendering, its state handed to the circuit, from which it is saved; saved, the search leads to the list of the
-   administration, placed on it. Rendered for the administrator alone (SavedSearchEntryPanel), it still saves nothing without
-   the authentication of its circuit. *@
-@if (_administrator && Entry is not null)
+   administration, placed on it. A search deleted meanwhile is said so, as any entry, never saved as a new one (#778). Rendered
+   for the administrator alone (SavedSearchEntryPanel), it still saves nothing without the authentication of its circuit. *@
+@if (_administrator && _loadProblem is not null)
+{
+    <SidePanel Id="saved-search-panel" Title="@L["Panel.Edit"]" CloseHref="@CloseHref" CloseLabel="@L["Close"]">
+        <ErrorMessage Problem="_loadProblem" />
+    </SidePanel>
+}
+else if (_administrator && Entry is not null)
 {
     <EntryPanel @ref="_panel" Saving="_saving" Id="saved-search-panel" Title="@(Entry.Id is null ? L["Panel.New"] : L["Panel.Edit"])" CloseHref="@CloseHref"
-                SaveLabel="@(Entry.Id is null ? L["Create"] : L["Save"])" OnSave="SaveAsync" HasRedo="Tracker.HasRedo" Problem="SaveProblem">
+                SaveLabel="@(Entry.Id is null ? L["Create"] : L["Save"])" OnSave="SaveAsync" HasRedo="Tracker.HasRedo" Problem="SaveProblem" Dates="Dates">
         <Field Id="saved-search-name" Label="@L["Name"]" Required Error="@Errors.For(NameField)" State="@DatumState(NameField)" Context="control">
             <input id="@control.Id" type="text" autofocus tabindex="0" aria-describedby="@control.DescribedBy" aria-invalid="@control.Invalid"
                    @bind="Entry.Name" @bind:event="oninput" />
@@ -42,6 +48,11 @@
             <section class="saved-search-explanation" aria-labelledby="saved-search-explanation-title">
                 <h3 id="saved-search-explanation-title" class="saved-search-explanation-title">@L["Explanation"]</h3>
                 <CriteriaClear Explanation="_explanation" />
+                @* The criteria built on the screen before the search was reloaded, offered again as any datum (#779). *@
+                @if (Entry.Id is not null)
+                {
+                    <RedoLine Id="saved-search-criteria-redo" State="CriteriaState" />
+                }
             </section>
         }
     </EntryPanel>
@@ -49,6 +60,8 @@
 
 @code {
     private bool _administrator;
+    private ApiProblem? _loadProblem;
+    private SearchSchema? _schema;
     private ApiProblem? _problem;
     private ClearExplanation? _explanation;
     private bool _saving;
@@ -101,30 +114,65 @@
         if (!_administrator)
             return;
 
+        // The schema, which the criteria are compared and explained by. One that cannot be read keeps nothing from being saved:
+        // the criteria are then neither explained nor offered again.
+        try
+        {
+            _schema = await Api.GetAsync<SearchSchema>("/catalog/search/schema");
+        }
+        catch (ApiProblemException exception)
+        {
+            Logger.LogWarning(exception, "The panel of a saved search is presented without the explanation of its criteria.");
+        }
+
         if (Entry is null)
         {
             if (SavedSearchId is { } edited)
             {
-                // A saved search deleted meanwhile is saved as a new one, its criteria being those of the screen.
-                Entry = await FindAsync(edited) is { } search ? SavedSearchEntry.Of(search) : SavedSearchEntry.New();
-                if (Entry.Id is not null && Version is { } read)
-                    Entry.Version = read;
+                // Deleted meanwhile, or unreadable: said so, as any entry; never saved as a new one (#778).
+                try
+                {
+                    var search = await Api.GetAsync<SavedSearchForm>($"/admin/saved-searches/{edited}");
+                    Entry = SavedSearchEntry.Of(search);
+                    if (Version is { } read)
+                        Entry.Version = read;
+                    ReadEntry = Entry.Copy();
+                    ReadEntry.Search = _schema is { } schema ? SavedSearchCriteria.Built(search.Content, schema) : null;
+                }
+                catch (ApiProblemException exception)
+                {
+                    _loadProblem = exception.Problem;
+                    return;
+                }
             }
             else
+            {
                 Entry = SavedSearchEntry.New();
-            ReadEntry = Entry.Copy();
+                ReadEntry = Entry.Copy();
+            }
         }
 
-        // Rendered anew by the reload of the panel it replaces, after the search was modified meanwhile: what was typed there is
-        // offered again here.
-        if (Entry.Id is { } id && Handover.Take<SavedSearchEntry>(id) is { } abandoned)
-            Tracker.Resume(abandoned);
+        // Rendered anew by an action of the panel it replaces (the reload of the search modified meanwhile, the criteria entered
+        // taken again): the panel goes on from it, offering again what was typed there.
+        if (Entry.Id is { } id && Handover.Take<SavedSearchPanelState>(id) is { } handed)
+        {
+            Entry = handed.Entry;
+            ReadEntry = handed.Read;
+            if (handed.Abandoned is { } abandoned)
+                Tracker.Resume(abandoned, handed.Settled);
+        }
+
+        // The criteria entered are those of the screen under the panel; those read, unknown without the schema, taken for them.
+        Entry.Search = new SavedSearchCriteria(Entity, Criteria, Variables ?? []);
+        ReadEntry!.Search ??= Entry.Search;
 
         // The criteria are those of the screen under the panel, which they cannot change: said once. An explanation that cannot be
         // read keeps nothing from being saved.
+        if (_schema is null)
+            return;
         try
         {
-            _explanation = await Explanations.ExplainAsync(Api, Records, Entity, Criteria, Variables, askVariables: true);
+            _explanation = await Explanations.ExplainAsync(Api, Records, _schema, Entity, Criteria, Variables, askVariables: true);
         }
         catch (ApiProblemException exception)
         {
@@ -135,18 +183,6 @@
     // The only authenticated user is the administrator (contraintes-techniques/architecture-deploiement/authentification.md).
     private async Task<bool> IsAdministratorAsync() =>
         Authentication is not null && (await Authentication).User.Identity?.IsAuthenticated == true;
-
-    private async Task<SavedSearchForm?> FindAsync(Guid id)
-    {
-        try
-        {
-            return await Api.GetAsync<SavedSearchForm>($"/admin/saved-searches/{id}");
-        }
-        catch (ApiProblemException exception) when (exception.Problem.Status == StatusCodes.Status404NotFound)
-        {
-            return null;
-        }
-    }
 
     private async Task SaveAsync()
     {
@@ -188,25 +224,24 @@
     }
 
     // The search as it is now, read anew within the circuit: the entry left behind offers again, under each datum, what the user
-    // had entered (visuel/saisie-album/contenu.md, #329). The other modification prevails for the criteria too: the screen under
-    // the panel presents those read again, with their variable conditions and their version, which the next saving is written
-    // under; the criteria left behind stay in the history of the browser. That address renders the panel anew, to which the
-    // entry left behind is handed over.
+    // had entered (visuel/saisie-album/contenu.md, #329), the criteria built on the screen included (#779). The other modification
+    // prevails for the criteria too: the screen under the panel presents those read again, with their variable conditions and
+    // their version, which the next saving is written under. That address renders the panel anew, to which the entry is handed
+    // over.
     private async Task ReloadAsync()
     {
         try
         {
             var search = await Api.GetAsync<SavedSearchForm>($"/admin/saved-searches/{Entry!.Id!.Value}");
             var reloaded = SavedSearchEntry.Of(search);
+            reloaded.Search = _schema is { } schema
+                ? SavedSearchCriteria.Built(search.Content, schema)
+                : new SavedSearchCriteria(search.Content.Entity, search.Content.Criteria, search.Content.Variables);
             Tracker.Abandon();
-            if (Tracker.Abandoned is { } abandoned)
-                Handover.Keep(search.Id, abandoned);
             Entry = reloaded;
             ReadEntry = reloaded.Copy();
             _problem = null;
-            Navigation.NavigateTo(new AdvancedSearchAddress(
-                search.Content.Entity, search.Content.Criteria, Variables: search.Content.Variables, Saved: search.Id, Saving: true,
-                Administration: true, Searched: false, Version: search.Version).Href());
+            LeadTo(reloaded.Search);
         }
         catch (ApiProblemException exception)
         {
@@ -214,6 +249,33 @@
             _problem = exception.Problem;
         }
     }
+
+    // « Reprendre » of the criteria built before the reload: the screen under the panel leads back to them, under the version read
+    // again, the panel rendered anew going on with what else was typed (#779).
+    private void TakeCriteria()
+    {
+        Tracker.Take(CriteriaField);
+        LeadTo(Entry!.Search!);
+    }
+
+    // The screen of the criteria given, under the panel, nothing searched: the panel it renders anew goes on from this one.
+    private void LeadTo(SavedSearchCriteria criteria)
+    {
+        Handover.Keep(Entry!.Id!.Value, new SavedSearchPanelState(ReadEntry!, Entry, Tracker.Abandoned, Tracker.Settled));
+        Navigation.NavigateTo(new AdvancedSearchAddress(
+            criteria.Entity, criteria.Criteria, Variables: criteria.Variables, Saved: Entry.Id, Saving: true, Administration: true,
+            Searched: false, Version: Entry.Version).Href());
+    }
+
+    // What the panel rendered anew by its address goes on from.
+    private sealed record SavedSearchPanelState(
+        SavedSearchEntry Read, SavedSearchEntry Entry, (SavedSearchEntry Read, SavedSearchEntry Entry)? Abandoned, IReadOnlyCollection<string> Settled);
+
+    private EntryDatumState CriteriaState => Tracker.State(CriteriaField, this) with { Take = EventCallback.Factory.Create(this, TakeCriteria) };
+
+    private RenderFragment? Dates => Entry is { CreatedAt: { } created, ModifiedAt: { } modified }
+        ? @<text>@L["Dates.Created"] <LocalDateTime Value="created" />@L["Dates.Modified"] <LocalDateTime Value="modified" />.</text>
+        : null;
 
     // The three categories told apart at first glance, as on the other panels (visuel/listes/saisie-selon-l-entite.md).
     private RenderFragment? SaveProblem => _problem is not { } problem ? null
@@ -225,12 +287,16 @@
     private const string NameField = "/name";
     private const string DescriptionField = "/description";
 
+    // The criteria and their variable conditions, entered on the screen, never in the panel: a datum without field.
+    private const string CriteriaField = "criteria";
+
     private string ErrorPath(string field) => Entry!.Id is null ? field : $"/content{field}";
 
     private EntryTracker<SavedSearchEntry> Tracker => _tracker ??= new(() => ReadEntry, () => Entry,
     [
         new(NameField, L["Name"], e => e.Name, e => e.Name, (from, to) => to.Name = from.Name),
         new(DescriptionField, L["Description"], e => e.Description, e => e.Description, (from, to) => to.Description = from.Description),
+        new(CriteriaField, L["Criteria"], e => e.Search?.Key, _ => L["Criteria.Changed"], (from, to) => to.Search = from.Search),
     ]);
 
     // Nothing is modified on a new search, all of which is new.

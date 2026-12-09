@@ -1,7 +1,9 @@
 using System.Globalization;
 using System.Net;
+using System.Text.Json;
 using AngleSharp.Dom;
 using Bdtheque.Contracts.Admin;
+using Bdtheque.Contracts.Audience;
 using Bdtheque.Contracts.Catalog;
 using Bdtheque.Contracts.Deletion;
 using Bdtheque.Contracts.Enums;
@@ -32,6 +34,8 @@ namespace Bdtheque.Frontend.Tests.Pages;
 public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
 {
     private static readonly DateTimeOffset January = new(2026, 1, 12, 9, 30, 0, TimeSpan.Zero);
+
+    private static readonly DateTimeOffset Created = new(2025, 11, 3, 18, 5, 0, TimeSpan.Zero);
 
     private static readonly SavedSearchAdminListItem Pirates = new(
         Guid.Parse("01900000-0000-7000-8000-000000000091"), "Albums de pirates", "Les albums dont le titre parle de pirates, par tome.",
@@ -72,7 +76,7 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         _api.Answers["/admin/saved-searches"] = new Page<SavedSearchAdminListItem>([Pirates, Wishes], 1, AdminListQuery.PageSize, 2);
         _api.Answers["/catalog/search/schema"] = SearchSchemas.Schema;
         _api.Answers[$"/admin/saved-searches/{Pirates.Id}"] = new SavedSearchForm(
-            Pirates.Id, new SavedSearchContent(Pirates.Name, Pirates.Description, EntityKind.Album, Criteria, ["/conditions/1"]), 7);
+            Pirates.Id, new SavedSearchContent(Pirates.Name, Pirates.Description, EntityKind.Album, Criteria, ["/conditions/1"]), Created, January, 7);
         _api.Write = (_, path, _) => Catalog(path);
     }
 
@@ -467,7 +471,7 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         var saving = Services.GetRequiredService<NavigationManager>().Uri;
         Assert.Contains("&version=7", saving, StringComparison.Ordinal);
         _api.Answers[$"/admin/saved-searches/{Pirates.Id}"] = new SavedSearchForm(
-            Pirates.Id, new SavedSearchContent(Pirates.Name, Pirates.Description, EntityKind.Album, Criteria, []), 9);
+            Pirates.Id, new SavedSearchContent(Pirates.Name, Pirates.Description, EntityKind.Album, Criteria, []), Created, January, 9);
 
         var panel = OpenSaved(saving);
         await panel.SubmitAsync("form.side-panel-form");
@@ -490,7 +494,7 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         await page.SubmitAsync("form.side-panel-form");
         SearchCondition others = new SearchGroup(SearchOperator.And, [new SearchCriterion("title", SearchComparison.Contains, ["Corsaires"])]);
         _api.Answers[$"/admin/saved-searches/{Pirates.Id}"] = new SavedSearchForm(
-            Pirates.Id, new SavedSearchContent("Corsaires", Pirates.Description, EntityKind.Album, others, ["/conditions/0"]), 9);
+            Pirates.Id, new SavedSearchContent("Corsaires", Pirates.Description, EntityKind.Album, others, ["/conditions/0"]), Created, January, 9);
 
         await page.ClickAsync(() => page.FindAll(".error-actions .button").Single(button => Text(button) == "Recharger la fiche"));
 
@@ -501,7 +505,7 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         // The address renders the panel anew, which offers what was typed in the one it replaces, under the name read again.
         var panel = OpenSaved(address).Find("dialog.side-panel");
         Assert.Equal("Corsaires", panel.QuerySelector("#saved-search-name")!.GetAttribute("value"));
-        Assert.Contains("Votre saisie : Mes pirates", Text(Assert.Single(panel.QuerySelectorAll(".redo-line"))), StringComparison.Ordinal);
+        Assert.Contains(panel.QuerySelectorAll(".redo-line").Select(Text), line => line.Contains("Votre saisie : Mes pirates", StringComparison.Ordinal));
     }
 
     private static string Json(SearchCondition criteria) => System.Text.Json.JsonSerializer.Serialize(criteria, System.Text.Json.JsonSerializerOptions.Web);
@@ -534,6 +538,178 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         Assert.Empty(page.FindAll("dialog"));
     }
 
+    // ---- The saved search as any entry: deleted meanwhile, reloaded, its panel, its audience (#778, #779, #780, #785).
+
+    // Deleted meanwhile, from another tab, the saved search the list opens is said deleted, as any entry, under the title of the
+    // screen: never a blank screen taken for it.
+    [Fact]
+    public void TheScreenOfASavedSearchDeletedMeanwhile_SaysSo()
+    {
+        _api.Deleted.Add($"/admin/saved-searches/{Pirates.Id}");
+
+        var page = OpenSaved(AppPaths.AdminEditSavedSearch(Pirates.Id));
+
+        Assert.Equal("Modifier la recherche enregistrée", Text(page.Find("h1")));
+        Assert.Contains("Fiche supprimée entre-temps", Text(page.Find("[role=alert]")), StringComparison.Ordinal);
+        Assert.Empty(page.FindAll(".criteria-rule"));
+    }
+
+    // Deleted while its criteria were built, the saved search the panel opens on is said deleted in the panel, the criteria staying
+    // on the screen under it: the panel never turns into a creation by itself.
+    [Fact]
+    public void ThePanelOfASavedSearchDeletedMeanwhile_SaysSo_NeverACreation()
+    {
+        _api.Deleted.Add($"/admin/saved-searches/{Pirates.Id}");
+
+        var page = OpenSearch(new AdvancedSearchAddress(EntityKind.Album, Criteria, Saved: Pirates.Id, Saving: true, Administration: true, Version: 7));
+
+        var panel = page.Find("dialog.side-panel");
+        Assert.Equal("Modifier la recherche enregistrée", Text(panel.QuerySelector("h2")!));
+        Assert.Contains("Fiche supprimée entre-temps", Text(panel.QuerySelector("[role=alert]")!), StringComparison.Ordinal);
+        Assert.Null(panel.QuerySelector("#saved-search-name"));
+        Assert.Equal(["Fermer"], panel.QuerySelectorAll(".side-panel-actions .button").Select(Text));
+        Assert.Equal(2, page.FindAll(".criteria-rule").Count);
+    }
+
+    // Modified, the panel presents the dates of the record at its top, as the panels of an author and a universe.
+    [Fact]
+    public void ThePanel_OfASavedSearchModified_PresentsTheDatesOfTheRecord()
+    {
+        var panel = OpenSearch(new AdvancedSearchAddress(EntityKind.Album, Criteria, Saved: Pirates.Id, Saving: true, Administration: true))
+            .Find("dialog.side-panel");
+
+        Assert.Equal("Recherche créée le 03/11/2025 19:05, modifiée le 12/01/2026 10:30.", Text(panel.QuerySelector(".side-panel-dates")!));
+    }
+
+    [Fact]
+    public void ThePanel_OfANewSavedSearch_HasNoDates()
+    {
+        var panel = OpenSearch(new AdvancedSearchAddress(EntityKind.Album, Criteria, Saving: true)).Find("dialog.side-panel");
+
+        Assert.Null(panel.QuerySelector(".side-panel-dates"));
+    }
+
+    // A name left blank: the rule at the top of the panel, « Obligatoire. » under the name, as under any name or title required.
+    [Fact]
+    public async Task ThePanel_ANameLeftBlank_IsSaidObligatoireUnderTheName()
+    {
+        _api.Write = (method, path, _) => (method.Method, path) switch
+        {
+            ("POST", "/admin/saved-searches") => FakeAdminApi.Problem(ProblemTypes.Business, HttpStatusCode.UnprocessableEntity, "SavedSearch.NameRequired", "/name"),
+            _ => Catalog(path),
+        };
+        var page = OpenSearch(new AdvancedSearchAddress(EntityKind.Album, Criteria, Saving: true));
+
+        await page.SubmitAsync("form.side-panel-form");
+
+        var name = page.Find("#saved-search-name");
+        Assert.Equal("true", name.GetAttribute("aria-invalid"));
+        Assert.Equal("Obligatoire.", Text(name.ParentElement!.QuerySelector(".field-error")!));
+    }
+
+    // Modified meanwhile, the search reloaded offers again the criteria built on the screen, as any datum changed: « Reprendre » leads
+    // the screen back to them, under the version read again, the panel still open with what else was typed; « Rejeter » keeps
+    // the criteria read again.
+    [Fact]
+    public async Task ThePanel_ReloadedAfterAConflict_OffersTheCriteriaBuiltAgain()
+    {
+        var (_, reloadedAddress) = await ReloadedAfterAConflictAsync("Mes pirates");
+        var panel = OpenSaved(reloadedAddress);
+
+        var line = panel.FindAll(".saved-search-explanation .redo-line").Single();
+        Assert.Contains("Votre saisie : critères modifiés", Text(line), StringComparison.Ordinal);
+        await panel.ClickAsync(() => panel.FindAll(".saved-search-explanation .redo-line-action").Single(button => Text(button) == "Reprendre"));
+
+        var taken = AdvancedSearchAddress.Parse(new Uri(Services.GetRequiredService<NavigationManager>().Uri).Query);
+        // The criteria built, as the screen writes them (an empty bound, a value to fill).
+        var built = CriteriaGroup.From(Built, SearchSchemas.Schema, EntityKind.Album, ["/conditions/1"]).ToCondition();
+        Assert.Equal((Json(built), 9u, true, false), (Json(taken.Criteria!), taken.Version, taken.Saving, taken.Searched));
+        Assert.Equal(["/conditions/1"], taken.Variables!);
+        // The name typed is still offered, under the criteria taken again.
+        var again = OpenSaved(Services.GetRequiredService<NavigationManager>().Uri).Find("dialog.side-panel");
+        Assert.Contains("Votre saisie : Mes pirates", Text(Assert.Single(again.QuerySelectorAll(".redo-line"))), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ThePanel_ReloadedAfterAConflict_RejectsTheCriteriaBuilt()
+    {
+        var (_, reloadedAddress) = await ReloadedAfterAConflictAsync("Mes pirates");
+        var panel = OpenSaved(reloadedAddress);
+
+        await panel.ClickAsync(() => panel.FindAll(".saved-search-explanation .redo-line-action").Single(button => Text(button) == "Rejeter"));
+
+        Assert.Empty(panel.FindAll(".saved-search-explanation .redo-line"));
+        Assert.Equal(reloadedAddress, Services.GetRequiredService<NavigationManager>().Uri);
+    }
+
+    // The criteria read again equal to those built: nothing to offer.
+    [Fact]
+    public async Task ThePanel_ReloadedAfterAConflict_OffersNoCriteria_WhenTheyAreTheSame()
+    {
+        var (_, reloadedAddress) = await ReloadedAfterAConflictAsync("Mes pirates", Built, ["/conditions/1"]);
+
+        Assert.Empty(OpenSaved(reloadedAddress).FindAll(".saved-search-explanation .redo-line"));
+    }
+
+    // The criteria built on the screen, other than those saved: a condition added, the bounds of the volume still variable.
+    private static readonly SearchCondition Built = new SearchGroup(SearchOperator.And,
+    [
+        new SearchCriterion("title", Contains, ["pirate"]),
+        new SearchCriterion("volumeNumber", Between, []),
+        new SearchCriterion("title", Contains, ["lagon"]),
+    ]);
+
+    // The search, its criteria built on the screen and its name typed, saved under a version the API refuses as a conflict, then
+    // reloaded: the address the reload leads to.
+    private async Task<(IRenderedComponent<IComponent> Page, string Address)> ReloadedAfterAConflictAsync(
+        string name, SearchCondition? others = null, IReadOnlyList<string>? otherVariables = null)
+    {
+        _api.Write = (method, path, _) => (method.Method, path) switch
+        {
+            ("PUT", _) => FakeAdminApi.Problem(ProblemTypes.Functional, HttpStatusCode.Conflict),
+            _ => Catalog(path),
+        };
+        var page = OpenSearch(new AdvancedSearchAddress(
+            EntityKind.Album, Built, Variables: ["/conditions/1"], Saved: Pirates.Id, Saving: true, Administration: true, Version: 7));
+        await page.InputAsync("#saved-search-name", name);
+        await page.SubmitAsync("form.side-panel-form");
+        others ??= new SearchGroup(SearchOperator.And, [new SearchCriterion("title", SearchComparison.Contains, ["Corsaires"])]);
+        _api.Answers[$"/admin/saved-searches/{Pirates.Id}"] = new SavedSearchForm(
+            Pirates.Id, new SavedSearchContent("Corsaires", Pirates.Description, EntityKind.Album, others, otherVariables ?? []), Created, January, 9);
+
+        await page.ClickAsync(() => page.FindAll(".error-actions .button").Single(button => Text(button) == "Recharger la fiche"));
+
+        return (page, Services.GetRequiredService<NavigationManager>().Uri);
+    }
+
+    // The screen of a saved search designates it; that of a new one is a screen of its own (fonctionnel/mesure-audience.md), after
+    // the action of the opening from the list, if any.
+    [Fact]
+    public void Audience_TheScreenOfASavedSearch_DesignatesIt()
+    {
+        OpenSaved(AppPaths.AdminEditSavedSearch(Pirates.Id), recorded: true);
+
+        Assert.Equal(
+            [
+                new FunctionUse("advanced-search.saved-search", null, $"saved={Pirates.Id}"),
+                new FunctionUse("admin.saved-search", new PresentedRecord(RecordType.SavedSearch, Pirates.Id), null),
+            ],
+            Uses());
+    }
+
+    [Fact]
+    public void Audience_TheScreenOfANewSavedSearch_IsAScreenOfItsOwn()
+    {
+        OpenSaved(AppPaths.AdminNewSavedSearch, recorded: true);
+
+        Assert.Equal([new FunctionUse("admin.saved-search.new", null, null)], Uses());
+    }
+
+    // The uses sent, the first opening the visit.
+    private IEnumerable<FunctionUse> Uses() => _audience.Sent.Select(sent => sent.Path == "/audience/visits"
+        ? sent.Content.Deserialize<OpenVisitRequest>(JsonSerializerOptions.Web)!.FirstUse
+        : sent.Content.Deserialize<FunctionUse>(JsonSerializerOptions.Web)!);
+
     private IRenderedComponent<AdminSavedSearches> OpenList(string criteria, bool recorded = false)
     {
         Services.GetRequiredService<NavigationManager>().NavigateTo($"{AppPaths.AdminSavedSearches}?{criteria}");
@@ -549,11 +725,16 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         address.Administration ? OpenSaved(address.Href()) : Opened<AdvancedSearch>(address.Href(), _ => { });
 
     // The screen of the administration at its address, the saved search modified given by its path.
-    private IRenderedComponent<AdminSavedSearch> OpenSaved(string address)
+    private IRenderedComponent<AdminSavedSearch> OpenSaved(string address, bool recorded = false)
     {
         var path = new Uri(new Uri("http://frontend"), address).AbsolutePath;
         var id = path == AppPaths.AdminNewSavedSearch ? (Guid?)null : Guid.Parse(path[(AppPaths.AdminSavedSearches.Length + 1)..]);
-        return Opened<AdminSavedSearch>(address, parameters => parameters.Add(p => p.Id, id));
+        return Opened<AdminSavedSearch>(address, parameters =>
+        {
+            parameters.Add(p => p.Id, id);
+            if (recorded)
+                parameters.AddCascadingValue(_request.Context);
+        });
     }
 
     private IRenderedComponent<TPage> Opened<TPage>(string address, Action<ComponentParameterCollectionBuilder<TPage>> parameters)

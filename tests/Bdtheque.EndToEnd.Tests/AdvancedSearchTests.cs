@@ -259,6 +259,47 @@ public sealed partial class AdvancedSearchTests(ApplicationHost application) : B
         await Assertions.Expect(panel.Locator(".redo-line")).ToContainTextAsync("Votre saisie : Ma description");
     }
 
+    // The criteria built on the screen before the reload, offered again as any datum (#779): « Reprendre » leads the screen back to
+    // them, the panel still open with what else was typed, which the saving then writes under the version read again.
+    [Theory, InEachTheme]
+    public async Task TheSavedSearchChangedMeanwhile_OffersTheCriteriaBuiltAgain_AndTakesThemBack(string theme)
+    {
+        using var api = Application.CreateApiClient();
+        var content = new SavedSearchContent($"Reprise {_marker}", "Lue", EntityKind.Album, Title(_marker), []);
+        using var created = await api.PostAsJsonAsync("/admin/saved-searches", content);
+        var saved = (await created.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<SavedSearchForm>())!;
+        var page = await NewPageAsync(theme);
+        await ApplicationHost.SignInAsync(page, AppPaths.AdminEditSavedSearch(saved.Id));
+        await WaitUntilInteractiveAsync(page);
+        await Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true }).FillAsync($"mien {_marker}");
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Enregistrer la recherche…", Exact = true }).ClickAsync();
+        var panel = page.GetByRole(AriaRole.Dialog, new() { Name = "Modifier la recherche enregistrée" });
+        await PageReadiness.WaitUntilEntryPanelInteractiveAsync(page);
+        using (var changed = await api.PutAsJsonAsync($"/admin/saved-searches/{saved.Id}", new UpdateSavedSearchRequest(
+                   content with { Description = "Modifiée ailleurs", Criteria = Title($"autre {_marker}") }, saved.Version)))
+            changed.EnsureSuccessStatusCode();
+        await panel.GetByRole(AriaRole.Textbox, new() { Name = "Description" }).FillAsync("Ma description");
+        await panel.GetByRole(AriaRole.Button, new() { Name = "Enregistrer", Exact = true }).ClickAsync();
+        await panel.GetByRole(AriaRole.Button, new() { Name = "Recharger la fiche" }).ClickAsync();
+        await Assertions.Expect(Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true })).ToHaveValueAsync($"autre {_marker}");
+        var criteria = panel.Locator(".saved-search-explanation .redo-line");
+        await Assertions.Expect(criteria).ToContainTextAsync("Votre saisie : critères modifiés");
+
+        await criteria.GetByRole(AriaRole.Button, new() { Name = "Reprendre" }).ClickAsync();
+
+        await Assertions.Expect(Criteria(page).GetByLabel("Valeur de « Titre »", new() { Exact = true })).ToHaveValueAsync($"mien {_marker}");
+        await Assertions.Expect(criteria).ToHaveCountAsync(0);
+        await Assertions.Expect(panel.Locator(".redo-line")).ToContainTextAsync("Votre saisie : Ma description");
+        await PageReadiness.WaitUntilEntryPanelInteractiveAsync(page);
+        await panel.Locator(".redo-line").GetByRole(AriaRole.Button, new() { Name = "Reprendre" }).ClickAsync();
+        await panel.GetByRole(AriaRole.Button, new() { Name = "Enregistrer", Exact = true }).ClickAsync();
+
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex($"{Regex.Escape(AppPaths.AdminSavedSearches)}\\?"));
+        var stored = (await api.GetFromJsonAsync<SavedSearchForm>($"/admin/saved-searches/{saved.Id}"))!;
+        Assert.Equal(("Ma description", $"mien {_marker}"),
+            (stored.Content.Description, ((SearchCriterion)((SearchGroup)stored.Content.Criteria).Conditions[0]).Values![0]));
+    }
+
     private static SearchGroup Title(string text) =>
         new(SearchOperator.And, [new SearchCriterion("title", SearchComparison.Contains, [text])]);
 

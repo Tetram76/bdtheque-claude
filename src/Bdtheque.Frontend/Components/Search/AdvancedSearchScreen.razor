@@ -19,7 +19,9 @@
    (Search/AdvancedSearchAddress.cs), which the search of the criteria leads to: the criteria presented are those searched,
    unless the address says they are not, those the saving of the search carried to its panel. *@
 <PageTitle>@Title</PageTitle>
-<AudienceScreen Function="@(Administration ? AudienceFunctions.AdminSavedSearch : AudienceFunctions.AdvancedSearch)" />
+@* In the administration, the screen of a saved search designates it, that of a new one being a screen of its own
+   (fonctionnel/mesure-audience.md, #785). *@
+<AudienceScreen Function="@AudienceFunction" Record="@(Administration && Saved is { } saved ? new PresentedRecord(RecordType.SavedSearch, saved) : null)" />
 
 <div class="advanced-search-page">
     @if (Administration)
@@ -93,31 +95,35 @@
         _variables = _address.Variables;
         // The criteria as the screen builds and presents them, what it does not build left out (Search/CriteriaDraft.cs).
         _criteria = _address.Criteria is null ? null : CriteriaGroup.From(_address.Criteria, _schema, _address.Entity, _address.Variables).ToCondition();
-        if (_address is { Stored: true, Saved: { } saved } && await SavedSearchAsync(saved) is { } search)
+        if (_address is { Stored: true, Saved: { } saved })
         {
-            _entity = search.Content.Entity;
-            _criteria = search.Content.Criteria;
-            _variables = search.Content.Variables;
-            // Read with its criteria: what their saving is written under, whatever the search becomes meanwhile.
-            _address = _address with { Version = search.Version };
+            // Deleted meanwhile, or unreadable: said so, as any entry, never a blank screen taken for the search (#778).
+            try
+            {
+                var search = await Api.GetAsync<SavedSearchForm>($"/admin/saved-searches/{saved}");
+                _entity = search.Content.Entity;
+                _criteria = search.Content.Criteria;
+                _variables = search.Content.Variables;
+                // Read with its criteria: what their saving is written under, whatever the search becomes meanwhile.
+                _address = _address with { Version = search.Version };
+            }
+            catch (ApiProblemException exception)
+            {
+                _problem = exception.Problem;
+                return;
+            }
         }
 
         if (HttpContext is { } context && HttpMethods.IsGet(context.Request.Method) && _address.Action is { } action)
             await Recorder.RecordActionAsync(action.Function, action.Parameters, context.RequestAborted);
     }
 
-    // The saved search opened to be modified; none when it no longer exists, the screen then blank.
-    private async Task<SavedSearchForm?> SavedSearchAsync(Guid id)
+    private AudienceFunction AudienceFunction => (Administration, Saved) switch
     {
-        try
-        {
-            return await Api.GetAsync<SavedSearchForm>($"/admin/saved-searches/{id}");
-        }
-        catch (ApiProblemException exception) when (exception.Problem.Status == StatusCodes.Status404NotFound)
-        {
-            return null;
-        }
-    }
+        (false, _) => AudienceFunctions.AdvancedSearch,
+        (true, null) => AudienceFunctions.AdminNewSavedSearch,
+        _ => AudienceFunctions.AdminSavedSearch,
+    };
 
     private string Title => (Administration, _address.Saved) switch
     {
