@@ -27,19 +27,19 @@ namespace Bdtheque.Frontend.Tests.Pages;
 public sealed class AdminAuthorsTests : BunitContext, IDisposable
 {
     private static readonly AuthorAdminListItem Gibelin = new(
-        Guid.Parse("01900000-0000-7000-8000-000000000001"), "Gibelin", "Christophe", null, "Française", 14, [ContributionRole.Scenarist],
+        Guid.Parse("01900000-0000-7000-8000-000000000001"), "Gibelin", "Christophe", null, "Française", 14, 6, [ContributionRole.Scenarist],
         new DateTimeOffset(2026, 5, 2, 8, 0, 0, TimeSpan.Zero), 41);
 
     private static readonly AuthorAdminListItem Gibrat = new(
-        Guid.Parse("01900000-0000-7000-8000-000000000002"), "Gibrat", "Jean-Pierre", null, "Française", 1,
+        Guid.Parse("01900000-0000-7000-8000-000000000002"), "Gibrat", "Jean-Pierre", null, "Française", 1, 1,
         [ContributionRole.Scenarist, ContributionRole.Illustrator, ContributionRole.Colorist], new DateTimeOffset(2026, 4, 19, 8, 0, 0, TimeSpan.Zero), 42);
 
     private static readonly AuthorAdminListItem Gomez = new(
-        Guid.Parse("01900000-0000-7000-8000-000000000003"), "Gomez", "Alain", null, null, 0, [],
+        Guid.Parse("01900000-0000-7000-8000-000000000003"), "Gomez", "Alain", null, null, 0, 0, [],
         new DateTimeOffset(2026, 11, 2, 8, 0, 0, TimeSpan.Zero), 43);
 
     private static readonly AuthorAdminListItem Gotlib = new(
-        Guid.Parse("01900000-0000-7000-8000-000000000004"), "Gotlieb", "Marcel", "Gotlib", "Française", 22,
+        Guid.Parse("01900000-0000-7000-8000-000000000004"), "Gotlieb", "Marcel", "Gotlib", "Française", 22, 0,
         [ContributionRole.Scenarist, ContributionRole.Illustrator], new DateTimeOffset(2026, 3, 30, 8, 0, 0, TimeSpan.Zero), 44);
 
     private static readonly DateTimeOffset January = new(2026, 1, 12, 9, 30, 0, TimeSpan.Zero);
@@ -113,7 +113,7 @@ public sealed class AdminAuthorsTests : BunitContext, IDisposable
     }
 
     [Fact]
-    public void Rows_TheAuthorItsNationalityItsAlbumsAndItsRoles()
+    public void Rows_TheAuthorItsNationalityItsAlbumsThoseInTheCollectionAndItsRoles()
     {
         var rows = Open("").FindAll(".author-row:not(.author-row-head)").Select(row => (
             Text(row.QuerySelector(".row-entry")!),
@@ -124,8 +124,10 @@ public sealed class AdminAuthorsTests : BunitContext, IDisposable
 
         Assert.Equal(
             [
-                ("Christophe Gibelin", null, "Française", "14 albums", "Scénario"),
-                ("Jean-Pierre Gibrat", null, "Française", "1 album", "Scénario · Dessin · Couleurs"),
+                // The phrase of every list (visuel/listes/liste-par-liste.md, auteurs): part of the albums in the collection,
+                // all of them, or none.
+                ("Christophe Gibelin", null, "Française", "14 albums dont 6 dans la collection", "Scénario"),
+                ("Jean-Pierre Gibrat", null, "Française", "1 album dans la collection", "Scénario · Dessin · Couleurs"),
                 // No album credited: a dash, said in full to a screen reader.
                 ("Alain Gomez", null, "—Non renseignée", "—Aucun album", "—Aucun rôle"),
                 // Under a pseudonym, the first name and the last name below it.
@@ -153,6 +155,17 @@ public sealed class AdminAuthorsTests : BunitContext, IDisposable
         var rows = Open("").FindAll(".author-row:not(.author-row-head)").Select(row => row.QuerySelector(".author-albums")!.HasAttribute("data-zero"));
 
         Assert.Equal([false, false, true, false], rows);
+    }
+
+    [Fact]
+    public void Rows_MarkADataAbsent_ByThePresenceOfTheAttribute()
+    {
+        // On two lines, a card, a data absent is withdrawn as a zero is (visuel/listes/principes-communs.md, ligne, #783):
+        // Gomez has neither nationality nor role.
+        var rows = Open("").FindAll(".author-row:not(.author-row-head)").Select(row =>
+            (row.QuerySelector(".author-nationality")!.HasAttribute("data-none"), row.QuerySelector(".author-roles")!.HasAttribute("data-none")));
+
+        Assert.Equal([(false, false), (false, false), (true, true), (false, false)], rows);
     }
 
     // What the eye reads in a cell of a row, then what a screen reader reads of it: each skips what is hidden from it.
@@ -319,8 +332,9 @@ public sealed class AdminAuthorsTests : BunitContext, IDisposable
         Assert.Equal(("Fusionner deux auteurs", "Gotlib"), (Text(dialog.QuerySelector(".dialog-title")!), Text(dialog.QuerySelector(".dialog-subject")!)));
         Assert.Equal(
             [
-                ("Christophe Gibelin", "Française · 14 albums · Scénario"),
-                ("Jean-Pierre Gibrat", "Française · 1 album · Scénario · Dessin · Couleurs"),
+                // The phrase of the lists, as for a series (visuel/listes/liste-par-liste.md, auteurs).
+                ("Christophe Gibelin", "Française · 14 albums dont 6 dans la collection · Scénario"),
+                ("Jean-Pierre Gibrat", "Française · 1 album dans la collection · Scénario · Dessin · Couleurs"),
                 ("Alain Gomez", "Aucun album"),
             ],
             dialog.QuerySelectorAll(".merge-candidate").Select(c => (Text(c.QuerySelector("strong")!), Text(c.QuerySelector("strong + span")!))));

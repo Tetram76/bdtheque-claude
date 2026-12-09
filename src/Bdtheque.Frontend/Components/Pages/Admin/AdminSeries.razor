@@ -93,7 +93,7 @@
                             <RowEntry Saved="@(row.Id == _query.Saved)">@row.Title</RowEntry>
                         </span>
                         <span class="series-meta">
-                            <span class="series-status" role="cell">
+                            <span class="series-status" role="cell" data-none="@(row.Status is null)">
                                 @if (row.Status is { } status)
                                 {
                                     @Values.Of(status)

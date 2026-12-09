@@ -197,8 +197,8 @@ internal static class AuthorEndpoints
     /// <summary>
     /// The list of the authors of the administration (visuel/listes/liste-par-liste.md): the search and navigation of the list
     /// of the consultation, in the same order. Each row carries the identity and the nationality of the author, the albums it
-    /// is credited on, the roles it holds on albums and series, its modification and its version, which its deletion sends
-    /// back.
+    /// is credited on and those of them in the collection, the roles it holds on albums and series, its modification and its
+    /// version, which its deletion sends back.
     /// </summary>
     /// <param name="resembling">An author whose merge proposes the authors that resemble them (<see cref="MergeSuggestions"/>):
     /// the list is then restricted to them, the closest first.</param>
@@ -210,7 +210,8 @@ internal static class AuthorEndpoints
         var rows = await RowsAsync(context, Search(context, q, entry, state: null, ranked), page, pageSize, cancellationToken);
         return new Page<AuthorAdminListItem>(
             MergeSuggestions.InRankOrder(rows.Items.Select(r => new AuthorAdminListItem(
-                r.Id, r.LastName, r.FirstName, r.Pseudonym, r.Nationality, r.CreditedAlbumCount, r.Roles, r.ModifiedAt, r.Version)), ranked, a => a.Id),
+                r.Id, r.LastName, r.FirstName, r.Pseudonym, r.Nationality, r.CreditedAlbumCount, r.CreditedAlbumsInCollectionCount, r.Roles,
+                r.ModifiedAt, r.Version)), ranked, a => a.Id),
             rows.Number, rows.Size, rows.TotalCount);
     }
 

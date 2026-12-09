@@ -96,6 +96,12 @@
     .series-row:not(.series-row-head) .series-complete:not([data-complete]) {
         display: block;
     }
+
+    /* A column cell: the part « dont… » of its phrase on its own line where the row is already high enough for it
+       (Components/Lists/CollectionAlbumCount.razor). */
+    .series-albums {
+        --collection-count-column: 1;
+    }
 }
 
 /* On two lines, the row has no columns any more: a zero, which its dash stands for in a table, says nothing and is withdrawn
