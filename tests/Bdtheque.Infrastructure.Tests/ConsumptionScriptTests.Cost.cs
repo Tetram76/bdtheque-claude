@@ -279,6 +279,25 @@ public sealed partial class ConsumptionScriptTests
     }
 
     [Fact]
+    public async Task Summary_TakesTheRequestThatStartedTheReport_EvenWithoutAPrice()
+    {
+        // The request that ran the summary is of a model without a price: it is still the one that started the
+        // report, and the last priced request before it stays a request of the work.
+        await RecordAsync("SessionStart", source: "startup", model: "claude-opus-5-5", transcript: Transcript);
+        await File.WriteAllTextAsync(ReportStart, "2026-11-29T10:05:00.0000000Z");
+        await TranscriptAsync(Transcript,
+            Usage("m1", "claude-opus-5-5", input: 1_000_000, at: "2026-11-29T10:00:00.000Z"),
+            Usage("m2", "claude-future-9", input: 250_000, at: "2026-11-29T10:04:59.000Z"),
+            Usage("m3", "claude-opus-5-5", input: 250_000, at: "2026-11-29T10:06:00.000Z"));
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("Coût du relevé : 1.00 USD, pour 2 requête(s) au modèle", result.Output);
+        Assert.Contains("coût du travail : 4.00 USD ; surcoût du relevé : 25 % du coût du travail.", result.Output);
+    }
+
+    [Fact]
     public async Task Summary_WithoutAStartOfTheReport_StartsItWithItsOwnRequest()
     {
         // The first summary of a report marks its start: the request that ran it is the last of the session so far.

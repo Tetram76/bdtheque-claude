@@ -395,16 +395,17 @@ else {
         }
     }
     # The requests of the report itself: that which ran its first summary, the last of the session before its start,
-    # and all those after, a subagent's included. A request that the transcript does not date leaves the part unknown.
-    $pricedMessages = @($messages | Where-Object { $null -ne $_.Cost })
+    # and all those after, a subagent's included, whatever their price: a request without a known price is still the
+    # one that started the report, and only the pricing leaves it out. A request that the transcript does not date
+    # leaves the part unknown.
     ''
-    if (-not $pricedMessages -or @($pricedMessages | Where-Object { $null -eq $_.At })) {
+    if (-not $messages -or @($messages | Where-Object { $null -eq $_.At })) {
         'Coût du relevé indisponible : la transcription ne date pas chaque requête au modèle.'
     }
     else {
-        $launching = $pricedMessages | Where-Object { -not $_.Subagent -and $_.At -lt $startedAt } | Sort-Object At | Select-Object -Last 1
-        $ofReport = @($pricedMessages | Where-Object { $_.At -ge $startedAt -or $_ -eq $launching })
-        $reportCost = Get-Total $ofReport Cost
+        $launching = $messages | Where-Object { -not $_.Subagent -and $_.At -lt $startedAt } | Sort-Object At | Select-Object -Last 1
+        $ofReport = @($messages | Where-Object { $_.At -ge $startedAt -or $_ -eq $launching })
+        $reportCost = Get-Total @($ofReport | Where-Object { $null -ne $_.Cost }) Cost
         $workCost = $cost - $reportCost
         $overhead = if ($workCost -gt 0) { "surcoût du relevé : $(($reportCost / $workCost * 100).ToString('0', $invariant)) % du coût du travail" }
         else { 'surcoût du relevé non calculable, le travail n''ayant rien coûté' }
