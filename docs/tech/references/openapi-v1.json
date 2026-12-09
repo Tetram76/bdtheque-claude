@@ -14232,6 +14232,7 @@
           "pseudonym",
           "nationality",
           "creditedAlbumCount",
+          "creditedAlbumsInCollectionCount",
           "roles",
           "modifiedAt",
           "version"
@@ -14273,6 +14274,15 @@
               "string"
             ],
             "description": "The albums the author is credited on, each once whatever its roles.",
+            "format": "int32"
+          },
+          "creditedAlbumsInCollectionCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Those of CreditedAlbumCount that are in the collection.",
             "format": "int32"
           },
           "roles": {

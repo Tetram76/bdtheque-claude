@@ -15,7 +15,7 @@
 .series-row {
     display: grid;
     grid-template-columns: 2.75rem minmax(0, 1fr) auto;
-    grid-template-areas: "pile main actions" "pile meta meta";
+    grid-template-areas: "pile main actions" "pile meta actions";
     align-items: start;
     column-gap: var(--space-m);
     row-gap: var(--space-xs);
@@ -36,6 +36,7 @@
 
 .series-meta {
     grid-area: meta;
+    align-self: start;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -51,7 +52,9 @@
 
 .series-main {
     grid-area: main;
-    align-self: center;
+    /* On two lines, the entry and what goes under it close to each other, the actions centred on the whole card
+       (visuel/listes/principes-communs.md, ligne, #783); in a table, the entry is centred on its row. */
+    align-self: end;
     display: flex;
     flex-direction: column;
     min-inline-size: 0;
@@ -88,6 +91,7 @@
 
 .series-actions {
     grid-area: actions;
+    align-self: center;
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -95,6 +99,10 @@
 }
 
 @container series-rows (min-width: 60rem) {
+    .series-main {
+        align-self: center;
+    }
+
     .series-row {
         grid-template-columns: 2.75rem minmax(0, 1fr) 6.5rem 14.5rem 7.75rem var(--series-actions-width);
         grid-template-areas: "pile main status albums complete actions";
@@ -113,6 +121,12 @@
     .series-row:not(.series-row-head) .series-complete:not([data-complete]) {
         display: block;
     }
+
+    /* A column cell: the part « dont… » of its phrase on its own line where the row is already high enough for it
+       (Components/Lists/CollectionAlbumCount.razor). */
+    .series-albums {
+        --collection-count-column: 1;
+    }
 }
 
 @container series-rows (min-width: 68rem) {
@@ -126,10 +140,24 @@
     }
 }
 
-/* On two lines, the row has no columns any more: a zero, which its dash stands for in a table, says nothing and is withdrawn
-   (visuel/charte-graphique/convivialite-et-efficacite.md, nombre nul). */
+/* On two lines, the row has no columns any more: a zero or a data absent, which its dash stands for in a table, says
+   nothing and is withdrawn, as from a list of cards (visuel/listes/principes-communs.md, ligne, #783). */
 @container series-rows (width < 60rem) {
-    .series-meta [data-zero] {
+    .series-meta [data-zero],
+    .series-meta [data-none] {
         display: none;
+    }
+}
+
+/* On two lines, a list too narrow for what goes under the entry beside the actions: the actions go up on the line of the
+   entry, and what goes under it spans the card under them (visuel/listes/principes-communs.md, ligne, #783). The width is
+   that of the widest cell under the entry, measured on the rendering of the three themes, plus 1rem for a longer value. */
+@container series-rows (width < 20.5rem) {
+    .series-row {
+        grid-template-areas: "pile main actions" "pile meta meta";
+    }
+
+    .series-main {
+        align-self: center;
     }
 }

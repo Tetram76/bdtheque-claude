@@ -117,7 +117,7 @@
                                     }
                                 </span>
                             }
-                            <span class="isbn-corrected" role="cell">
+                            <span class="isbn-corrected" role="cell" data-none="@(row.CorrectedIsbn is null)">
                                 @if (row.CorrectedIsbn is { } corrected)
                                 {
                                     <span class="isbn-caption">@($"{L["Column.Corrected"]} ")</span>

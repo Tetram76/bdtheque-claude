@@ -93,7 +93,7 @@
                             <RowEntry Saved="@(row.Edition.Id == _query.Saved)" Detail="@AlbumLabel(row.Album)"><LabelText Text="@label" /></RowEntry>
                         </span>
                         <span class="edition-meta">
-                            <span class="edition-year" role="cell">
+                            <span class="edition-year" role="cell" data-none="@(row.Edition.PublicationYear is null)">
                                 @* The space after the name of the column, which Razor would trim before a block of code. *@
                                 <span class="edition-caption">@($"{L["Column.Year"]} ")</span>
                                 @if (row.Edition.PublicationYear is { } year)
@@ -105,7 +105,7 @@
                                     <NotSet Gender="GrammaticalGender.Feminine" Brief="true" />
                                 }
                             </span>
-                            <span class="edition-category" role="cell">
+                            <span class="edition-category" role="cell" data-none="@(row.Category is null)">
                                 @if (row.Category is { } category)
                                 {
                                     @Values.Of(category)

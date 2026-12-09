@@ -2,12 +2,23 @@
 @inject DisplayFormatter Format
 
 @* Albums, and those of them in the collection, in one phrase, as every list says them (visuel/listes/liste-par-liste.md,
-   #416, #711): « 7 albums dans la collection » when all are, « 9 albums dont 4 dans la collection » when part of them are,
-   « 9 albums » when none is, a zero saying nothing; « N sur M » is the wording of the records
-   (visuel/charte-graphique/convivialite-et-efficacite.md). Written once for the lists of the series, of the administration
-   and of the consultation, and that of the authors of the consultation, whose phrases can no longer diverge; the column only
-   writes it, its cell marking a zero. *@
-<ListCount Value="AlbumCount" None="@L["None"]">@Text(L, Format, AlbumCount, InCollectionCount)</ListCount>
+   #416, #711, #783): « 7 albums dans la collection » when all are, « 9 albums dont 4 dans la collection » when part of them
+   are, « 9 albums » when none is, a zero saying nothing; « N sur M » is the wording of the records
+   (visuel/charte-graphique/convivialite-et-efficacite.md). Written once for the lists of the series and of the authors, of
+   the administration and of the consultation, whose phrases can no longer diverge; the column only writes it, its cell
+   marking a zero. The part « dont… » is a box of its own, on its own line in a column cell whose row is already high enough
+   for it (visuel/listes/principes-communs.md, partie « dont… » à la ligne), which the browser alone measures
+   (wwwroot/collection-share.js): the phrase holds on one line otherwise. Each part holds on one line: where the phrase does
+   not fit its width, it breaks before « dont… » only, never between a number and what it counts
+   (visuel/listes/principes-communs.md, nombres). *@
+<ListCount Value="AlbumCount" None="@L["None"]">@if (Share(L, Format, AlbumCount, InCollectionCount) is { } share)
+{
+    <app-collection-count><span class="collection-albums">@Albums(L, Format, AlbumCount, InCollectionCount)</span>@(" ")<span class="collection-share">@share</span></app-collection-count>
+}
+else
+{
+    <span class="collection-albums">@Albums(L, Format, AlbumCount, InCollectionCount)</span>
+}</ListCount>
 
 @code {
     /// <summary>The albums counted: those of a series, or those an author is credited on.</summary>
@@ -23,11 +34,18 @@
     {
         if (albumCount == 0)
             return texts["None"];
-        var albums = albumCount == 1 ? texts["One"].Value : texts["Other", format.Number(albumCount)].Value;
-        if (inCollectionCount == 0)
-            return albums;
-        return inCollectionCount == albumCount
-            ? texts["AllInCollection", albums]
-            : texts["InCollection", albums, format.Number(inCollectionCount)];
+        var albums = Albums(texts, format, albumCount, inCollectionCount);
+        return Share(texts, format, albumCount, inCollectionCount) is { } share ? texts["WithShare", albums, share] : albums;
     }
+
+    // The albums, with « dans la collection » when all of them are; a zero is the ListCount's.
+    private static string Albums(IStringLocalizer<CollectionAlbumCount> texts, DisplayFormatter format, int albumCount, int inCollectionCount)
+    {
+        var albums = albumCount == 1 ? texts["One"].Value : texts["Other", format.Number(albumCount)].Value;
+        return albumCount > 0 && inCollectionCount == albumCount ? texts["AllInCollection", albums] : albums;
+    }
+
+    // « dont 4 dans la collection », when only part of the albums are; nothing otherwise.
+    private static string? Share(IStringLocalizer<CollectionAlbumCount> texts, DisplayFormatter format, int albumCount, int inCollectionCount) =>
+        inCollectionCount > 0 && inCollectionCount < albumCount ? texts["Share", format.Number(inCollectionCount)].Value : null;
 }

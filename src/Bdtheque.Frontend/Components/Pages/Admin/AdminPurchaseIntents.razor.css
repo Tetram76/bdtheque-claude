@@ -17,7 +17,7 @@
 .intent-row {
     display: grid;
     grid-template-columns: 2.25rem minmax(0, 1fr) auto;
-    grid-template-areas: "cover main actions" "cover meta meta";
+    grid-template-areas: "cover main actions" "cover meta actions";
     align-items: start;
     column-gap: var(--space-m);
     row-gap: var(--space-xs);
@@ -38,6 +38,7 @@
 
 .intent-meta {
     grid-area: meta;
+    align-self: start;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -52,7 +53,9 @@
 
 .intent-main {
     grid-area: main;
-    align-self: center;
+    /* On two lines, the entry and what goes under it close to each other, the actions centred on the whole card
+       (visuel/listes/principes-communs.md, ligne, #783); in a table, the entry is centred on its row. */
+    align-self: end;
     min-inline-size: 0;
 }
 
@@ -108,6 +111,7 @@
 
 .intent-actions {
     grid-area: actions;
+    align-self: center;
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -115,6 +119,10 @@
 }
 
 @container intent-rows (min-width: 52rem) {
+    .intent-main {
+        align-self: center;
+    }
+
     .intent-row {
         grid-template-columns: 2.25rem minmax(12rem, 1fr) minmax(13rem, 1.4fr) 6.75rem var(--intent-actions-width);
         grid-template-areas: "cover main target created actions";
@@ -148,5 +156,18 @@
 
     .intent-collection {
         display: block;
+    }
+}
+
+/* On two lines, a list too narrow for what goes under the entry beside the actions: the actions go up on the line of the
+   entry, and what goes under it spans the card under them (visuel/listes/principes-communs.md, ligne, #783). The width is
+   that of the widest cell under the entry, measured on the rendering of the three themes, plus 1rem for a longer value. */
+@container intent-rows (width < 16rem) {
+    .intent-row {
+        grid-template-areas: "cover main actions" "cover meta meta";
+    }
+
+    .intent-main {
+        align-self: center;
     }
 }

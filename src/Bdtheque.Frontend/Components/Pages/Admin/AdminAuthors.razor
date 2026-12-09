@@ -4,6 +4,7 @@
 @using Bdtheque.Contracts.Deletion
 @using Bdtheque.Contracts.Enums
 @inject IStringLocalizer<AdminAuthors> L
+@inject IStringLocalizer<CollectionAlbumCount> AlbumCounts
 @inject Citation Citation
 @inject ApiClient Api
 @inject AdminRecordCounts RecordCounts
@@ -85,7 +86,7 @@
                             <RowEntry Saved="@(row.Id == _query.Saved)" Detail="@Identity(row)">@name</RowEntry>
                         </span>
                         <span class="author-meta">
-                            <span class="author-nationality" role="cell">
+                            <span class="author-nationality" role="cell" data-none="@(row.Nationality is null)">
                                 @if (row.Nationality is { } nationality)
                                 {
                                     @nationality
@@ -95,12 +96,14 @@
                                     <NotSet Gender="GrammaticalGender.Feminine" Brief="true" />
                                 }
                             </span>
-                            @* No album credited: a zero, which says nothing (visuel/charte-graphique/convivialite-et-efficacite.md,
-                               nombre nul); hence no role, a datum missing from the row. *@
+                            @* The albums credited and those of them in the collection, in the phrase of every list
+                               (visuel/listes/liste-par-liste.md, auteurs). No album credited: a zero, which says nothing
+                               (visuel/charte-graphique/convivialite-et-efficacite.md, nombre nul); hence no role, a datum missing
+                               from the row. *@
                             <span class="author-albums" role="cell" data-zero="@(row.CreditedAlbumCount == 0)">
-                                <ListCount Value="row.CreditedAlbumCount" None="@L["Albums.None"]">@AlbumsText(row)</ListCount>
+                                <CollectionAlbumCount AlbumCount="row.CreditedAlbumCount" InCollectionCount="row.CreditedAlbumsInCollectionCount" />
                             </span>
-                            <span class="author-roles" role="cell">
+                            <span class="author-roles" role="cell" data-none="@(row.Roles.Count == 0)">
                                 @if (row.Roles.Count == 0)
                                 {
                                     <NotSet Brief="true" Mention="@L["Roles.None"]" />
@@ -323,20 +326,14 @@
     // Under a pseudonym, the first name and the last name, if any, below it (visuel/listes/liste-par-liste.md).
     private static string? Identity(AuthorAdminListItem row) => RecordSearch.AuthorIdentity(row.LastName, row.FirstName, row.Pseudonym);
 
-    private string AlbumsText(AuthorAdminListItem row) => row.CreditedAlbumCount switch
-    {
-        0 => L["Albums.None"],
-        1 => L["Albums.One"],
-        var count => L["Albums.Other", Format.Number(count)],
-    };
-
     // « Scénario · Dessin », in role order.
     private string RolesText(AuthorAdminListItem row) => string.Join(" · ", row.Roles.Select(role => L[$"Role.{role}"].Value));
 
     private string CandidateDetail(AuthorAdminListItem candidate) => string.Join(" · ", new[]
     {
         candidate.Nationality,
-        AlbumsText(candidate),
+        // The phrase of the lists, as a candidate of the merge of two series says it (visuel/listes/liste-par-liste.md, auteurs).
+        CollectionAlbumCount.Text(AlbumCounts, Format, candidate.CreditedAlbumCount, candidate.CreditedAlbumsInCollectionCount),
         candidate.Roles.Count == 0 ? null : RolesText(candidate),
     }.Where(part => part is not null));
 }
