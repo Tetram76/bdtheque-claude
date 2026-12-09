@@ -145,3 +145,16 @@
         display: none;
     }
 }
+
+/* On two lines, a list too narrow for what goes under the entry beside the actions: the actions go up on the line of the
+   entry, and what goes under it spans the card under them (visuel/listes/principes-communs.md, ligne, #783). The width is
+   that of the widest cell under the entry, measured on the rendering of the three themes, plus 1rem for a longer value. */
+@container publisher-rows (width < 12.5rem) {
+    .publisher-row {
+        grid-template-areas: "main actions" "meta meta";
+    }
+
+    .publisher-main {
+        align-self: center;
+    }
+}

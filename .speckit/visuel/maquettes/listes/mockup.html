@@ -45,6 +45,13 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
   .lr-edit{width:34px;padding:0 !important;justify-content:center}
   .lr-filters{grid-template-columns:repeat(2, minmax(0, 1fr)) !important}
 }
+/* On a screen too narrow for what goes under the entry beside the actions, the actions go up on the line of the entry and
+   what goes under it spans the card under them (principes-communs.md, ligne). */
+@media (max-width: 380px){
+  .lr-main{align-self:center}
+  .lr-act{grid-row:1}
+  .lr-meta{grid-column-end:-1 !important}
+}
 @media (max-width: 640px){
   .adm-search{order:3;flex-basis:100%;max-width:none;margin-left:0}
   .adm-actions{margin-left:auto}

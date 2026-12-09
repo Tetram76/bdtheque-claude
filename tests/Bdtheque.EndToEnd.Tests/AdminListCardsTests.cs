@@ -7,8 +7,9 @@ namespace Bdtheque.EndToEnd.Tests;
 /// <summary>
 /// The rows of the lists of the administration as cards, on a smartphone (visuel/listes/principes-communs.md, ligne): the actions
 /// centred on the height of the card, the entry and what goes under it close to each other, without going under the actions,
-/// and neither a zero nor a data absent shown, which only a column has a dash for. On the application of the administration
-/// (<see cref="AdministrationApplication"/>), whose lists all have rows, absent data included.
+/// and neither a zero nor a data absent shown, which only a column has a dash for; on a screen too narrow for what goes under
+/// the entry beside the actions, the actions on the line of the entry and what goes under it under them. On the application of
+/// the administration (<see cref="AdministrationApplication"/>), whose lists all have rows, absent data included.
 /// </summary>
 [Collection(AdministrationApplication.Name)]
 public sealed class AdminListCardsTests(AdministrationApplication application) : BrowserTest<AdministrationApplication>(application)
@@ -25,12 +26,17 @@ public sealed class AdminListCardsTests(AdministrationApplication application) :
                 const meta = shown.length > 0 ? shown.map(box) : [];
                 const actions = box(row.querySelector(':scope > [class$="-actions"]'));
                 const top = main.top;
+                // What goes under the entry passed under the actions, which went up on the line of the entry.
+                const below = getComputedStyle(row).gridTemplateAreas.includes('meta meta');
                 const bottom = Math.max(main.bottom, ...meta.map(cell => cell.bottom));
                 return {
                     entry: row.querySelector('.row-entry')?.textContent.trim() ?? '',
-                    gap: meta.length > 0 ? Math.min(...meta.map(cell => cell.top)) - main.bottom : 0,
-                    offCentre: Math.abs((actions.top + actions.bottom) / 2 - (Math.min(top, actions.top) + Math.max(bottom, actions.bottom)) / 2),
-                    underActions: meta.some(cell => cell.right > actions.left),
+                    gap: meta.length > 0 ? Math.min(...meta.map(cell => cell.top)) - Math.max(main.bottom, below ? actions.bottom : 0) : 0,
+                    offCentre: below
+                        ? Math.abs((actions.top + actions.bottom) / 2 - (main.top + main.bottom) / 2)
+                        : Math.abs((actions.top + actions.bottom) / 2 - (Math.min(top, actions.top) + Math.max(bottom, actions.bottom)) / 2),
+                    below,
+                    underActions: meta.some(cell => cell.right > actions.left && cell.top < actions.bottom),
                     dashes: [...row.querySelectorAll('.not-set')].filter(dash => dash.getClientRects().length > 0).length,
                 };
             })
@@ -42,6 +48,7 @@ public sealed class AdminListCardsTests(AdministrationApplication application) :
         public string Entry { get; set; } = "";
         public double Gap { get; set; }
         public double OffCentre { get; set; }
+        public bool Below { get; set; }
         public bool UnderActions { get; set; }
         public int Dashes { get; set; }
     }
@@ -57,9 +64,27 @@ public sealed class AdminListCardsTests(AdministrationApplication application) :
     [InEachTheme(AppPaths.AdminGenres)]
     [InEachTheme(AppPaths.AdminUniverses)]
     [InEachTheme(AppPaths.AdminSavedSearches)]
-    public async Task Cards_ActionsCentredOnTheCard_TheEntryCloseToWhatGoesUnderIt_AndNoDash(string theme, string path)
+    public Task Cards_ActionsCentredOnTheCard_TheEntryCloseToWhatGoesUnderIt_AndNoDash(string theme, string path) =>
+        AssertCardsAsync(theme, path, 414, expectBelow: false);
+
+    // A small smartphone: in the lists whose cells under the entry would not hold beside the actions, they go under them.
+    [Theory]
+    [InEachTheme(AppPaths.AdminAlbums)]
+    [InEachTheme(AppPaths.AdminSeries)]
+    [InEachTheme(AppPaths.AdminEditions)]
+    [InEachTheme(AppPaths.AdminInvalidIsbns + "?state=All")]
+    [InEachTheme(AppPaths.AdminPurchaseIntents)]
+    [InEachTheme(AppPaths.AdminAuthors)]
+    [InEachTheme(AppPaths.AdminPublishers)]
+    [InEachTheme(AppPaths.AdminGenres)]
+    [InEachTheme(AppPaths.AdminUniverses)]
+    [InEachTheme(AppPaths.AdminSavedSearches)]
+    public Task Cards_OnASmallSmartphone_NothingRunsUnderTheActions(string theme, string path) =>
+        AssertCardsAsync(theme, path, 320, expectBelow: null);
+
+    private async Task AssertCardsAsync(string theme, string path, int width, bool? expectBelow)
     {
-        var page = await NewPageInThemeAsync(theme, new ViewportSize { Width = 414, Height = 900 });
+        var page = await NewPageInThemeAsync(theme, new ViewportSize { Width = width, Height = 900 });
         await ApplicationHost.SignInAsync(page, path);
         await PageReadiness.WaitAsync(page);
 
@@ -68,9 +93,15 @@ public sealed class AdminListCardsTests(AdministrationApplication application) :
         Assert.NotEmpty(cards);
         foreach (var card in cards)
         {
-            var where = $"{theme}, {path}, « {card.Entry} »";
-            // The actions centred on the card, to within the rounding of a pixel.
-            Assert.True(card.OffCentre <= 1, $"{where}: the actions are {card.OffCentre}px off the centre of the card.");
+            var where = $"{theme}, {path}, {width}px, « {card.Entry} »";
+            if (expectBelow is { } below)
+            {
+                Assert.Equal(below, card.Below);
+            }
+
+            // The actions centred on the card, or on the entry when what goes under it is under them, to within the rounding
+            // of a pixel.
+            Assert.True(card.OffCentre <= 1, $"{where}: the actions are {card.OffCentre}px off centre.");
             // Close: no more than the gap between two lines of a card, the actions taking no height from them.
             Assert.True(card.Gap <= 12, $"{where}: {card.Gap}px between the entry and what goes under it.");
             Assert.False(card.UnderActions, $"{where}: what goes under the entry runs under the actions.");
