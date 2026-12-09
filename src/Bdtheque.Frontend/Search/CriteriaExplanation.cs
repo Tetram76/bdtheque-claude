@@ -49,9 +49,15 @@ public sealed class CriteriaExplanation(
     /// </summary>
     /// <exception cref="Api.ApiProblemException">The API could not answer.</exception>
     public async Task<ClearExplanation> ExplainAsync(
-        Api.ApiClient api, RecordLabels records, EntityKind entity, SearchCondition? saved, IReadOnlyList<string>? variables, bool askVariables)
+        Api.ApiClient api, RecordLabels records, EntityKind entity, SearchCondition? saved, IReadOnlyList<string>? variables, bool askVariables) =>
+        await ExplainAsync(api, records, await api.GetAsync<SearchSchema>("/catalog/search/schema"), entity, saved, variables, askVariables);
+
+    /// <inheritdoc cref="ExplainAsync(Api.ApiClient, RecordLabels, EntityKind, SearchCondition?, IReadOnlyList{string}?, bool)"/>
+    /// <param name="schema">The schema of the search, already read.</param>
+    public async Task<ClearExplanation> ExplainAsync(
+        Api.ApiClient api, RecordLabels records, SearchSchema schema, EntityKind entity, SearchCondition? saved, IReadOnlyList<string>? variables,
+        bool askVariables)
     {
-        var schema = await api.GetAsync<SearchSchema>("/catalog/search/schema");
         var root = CriteriaGroup.From(saved, schema, entity, variables);
         CriteriaVariables.Mark(root, variables);
         var labels = await DesignationLabels.OfAsync(api, records, entity, root);

@@ -359,6 +359,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
           <h2 id="p-title" style="margin: 0; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-size: 20px; text-transform: {{t.fdTT}}">{{pnl.title}}</h2>
           <button type="button" aria-label="Fermer le panneau" style="width: 34px; height: 34px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: {{t.secB}}; border-radius: {{t.btnR}}; background: transparent; color: {{t.secText}}; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
         </div>
+        <sc-if value="{{pnl.meta}}"><p style="margin: 0; font-size: 12px; color: {{t.muted}}">{{pnl.meta}}</p></sc-if>
         <div style="display: flex; flex-direction: column; gap: 4px">
           <label for="p-name" style="font-weight: 700; font-size: 13px">Nom <span aria-hidden="true" style="color: {{pnl.del}}">*</span></label>
           <input id="p-name" type="text" value="Pirates des années 90" style="width: 100%; height: 40px; padding: 0 12px; box-sizing: border-box; border: {{pnl.inB}}; border-radius: {{pnl.inR}}; background: {{pnl.inBg}}; color: {{t.text}}; font: inherit">
@@ -805,6 +806,8 @@ class View extends Mockup {
         pnl: {
           title: this.props.modification ? 'Modifier la recherche enregistrée' : 'Nouvelle recherche enregistrée',
           submit: this.props.modification ? 'Enregistrer' : 'Créer la recherche',
+          // The dates of the record, at the top of a search modified, as on the panels of an author and a universe.
+          meta: this.props.modification ? 'Recherche créée le 3 novembre 2025, modifiée le 12 janvier 2026.' : '',
           bg: panelBg, b: panelB,
           inB: t.inB ?? t.secB, inBg: t.inBg ?? panelBg, inR,
           // A text area keeps a moderate rounding: the pill of a one-line field would cut its corners and its text.

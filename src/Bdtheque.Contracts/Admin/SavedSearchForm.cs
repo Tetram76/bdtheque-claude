@@ -3,9 +3,12 @@ using Bdtheque.Contracts.Search;
 
 namespace Bdtheque.Contracts.Admin;
 
-/// <summary>A saved search as its administration form edits it (fonctionnel/recherche-avancee/recherches-enregistrees.md).</summary>
+/// <summary>
+/// A saved search as its administration form edits it (fonctionnel/recherche-avancee/recherches-enregistrees.md), with the dates
+/// of the record, which the form presents.
+/// </summary>
 /// <param name="Version">Version of the search, sent back with any modification or deletion.</param>
-public sealed record SavedSearchForm(Guid Id, SavedSearchContent Content, uint Version);
+public sealed record SavedSearchForm(Guid Id, SavedSearchContent Content, DateTimeOffset CreatedAt, DateTimeOffset ModifiedAt, uint Version);
 
 /// <summary>
 /// Everything the administrator edits on a saved search, sent to create it, and sent whole to modify it:

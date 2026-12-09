@@ -162,5 +162,7 @@ internal static class SavedSearchEndpoints
             new SavedSearchContent(
                 search.Name, search.Description, EnumMapping.Map<EntityKind>(search.Entity)!.Value,
                 SearchCriteriaJson.Deserialize(search.Criteria), [.. search.Variables]),
+            search.CreatedAt,
+            search.ModifiedAt,
             context.VersionOf(search));
 }

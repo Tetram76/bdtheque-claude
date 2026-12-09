@@ -21000,6 +21000,8 @@
         "required": [
           "id",
           "content",
+          "createdAt",
+          "modifiedAt",
           "version"
         ],
         "type": "object",
@@ -21011,6 +21013,14 @@
           "content": {
             "$ref": "#/components/schemas/SavedSearchContent"
           },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modifiedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
           "version": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
@@ -21021,7 +21031,7 @@
             "format": "uint32"
           }
         },
-        "description": "A saved search as its administration form edits it (fonctionnel/recherche-avancee/recherches-enregistrees.md)."
+        "description": "A saved search as its administration form edits it (fonctionnel/recherche-avancee/recherches-enregistrees.md), with the dates\nof the record, which the form presents."
       },
       "SavedSearchListItem": {
         "required": [

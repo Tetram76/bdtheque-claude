@@ -184,6 +184,25 @@ public sealed class EntryTrackerTests
         Assert.Equal("Le Lotus", tracker.Redo("title"));
     }
 
+    // A form handed over to the one that takes its place (e.g. the panel of a saved search, rendered anew by an address) goes on
+    // from it: what was settled there is not offered again.
+    [Fact]
+    public void Resumed_WithWhatWasSettled_OffersOnlyTheOthers()
+    {
+        var tracker = Tracker();
+        _entry.Title = "Le Lotus";
+        _entry.Year = 1964;
+        tracker.Abandon();
+        _read = new Entry { Title = "Les Bijoux", Year = 1963 };
+        _entry = _read.Copy();
+        tracker.Reject("title");
+
+        var resumed = Tracker();
+        resumed.Resume(tracker.Abandoned!.Value, tracker.Settled());
+
+        Assert.Equal((null, "1964"), (resumed.Redo("title"), resumed.Redo("year")));
+    }
+
     [Fact]
     public void Redo_ShowsAnEmptiedDatum_AsEmptied()
     {

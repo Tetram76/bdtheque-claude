@@ -120,6 +120,9 @@
   <data name="PublisherCollection.NotOfPublisher" xml:space="preserve">
     <value>Une collection de l&apos;éditeur choisi.</value>
   </data>
+  <data name="SavedSearch.NameRequired" xml:space="preserve">
+    <value>Obligatoire.</value>
+  </data>
   <data name="SavedSearch.NameAlreadyUsed" xml:space="preserve">
     <value>{0} est déjà pris : deux noms qui ne diffèrent que par la casse ou les accents désignent la même recherche enregistrée.</value>
   </data>

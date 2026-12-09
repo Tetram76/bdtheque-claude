@@ -152,8 +152,11 @@ public static class AudienceFunctions
     /// <summary>« Utiliser comme modèle »: the screen of the advanced search opened with the criteria of the saved search.</summary>
     public static readonly AudienceFunction SavedSearchTemplate = new("saved-search.template", AudienceFunctionKind.Action);
 
-    /// <summary>The screen of the advanced search in the administration, where a saved search is created or modified.</summary>
+    /// <summary>The screen of the advanced search in the administration where a saved search is modified, with the search it presents.</summary>
     public static readonly AudienceFunction AdminSavedSearch = new("admin.saved-search", AudienceFunctionKind.Screen);
+
+    /// <summary>The screen of the advanced search in the administration where a new saved search is created.</summary>
+    public static readonly AudienceFunction AdminNewSavedSearch = new("admin.saved-search.new", AudienceFunctionKind.Screen);
 
     /// <summary>A new saved search, once created.</summary>
     public static readonly AudienceFunction AdminSavedSearchCreated = new("admin.saved-search.created", AudienceFunctionKind.Action);
@@ -843,7 +846,7 @@ public static class AudienceFunctions
         Authors, AuthorsSearch, AuthorsFilter, AuthorsInitial, AuthorsPage,
         PurchaseIntents, PurchaseIntentsSearch, PurchaseIntentsFilter, PurchaseIntentsInitial, PurchaseIntentsPage,
         Search, SearchQuery, AdvancedSearch, AdvancedSearchQuery, AdvancedSearchPage, AdvancedSearchOptimized, AdvancedSearchSaving, AdvancedSearchSavedSearch,
-        SavedSearchReplay, SavedSearchReplayQuery, SavedSearchReplayPage, SavedSearchTemplate, AdminSavedSearch, AdminSavedSearchCreated, AdminSavedSearchSaved, AdminSearch, AdminSearchQuery, AdminLogin, AdminSignedIn, AdminSignedOut, AudienceInformation, AudienceOppositionWithdrawn, AdminAlbums,
+        SavedSearchReplay, SavedSearchReplayQuery, SavedSearchReplayPage, SavedSearchTemplate, AdminSavedSearch, AdminNewSavedSearch, AdminSavedSearchCreated, AdminSavedSearchSaved, AdminSearch, AdminSearchQuery, AdminLogin, AdminSignedIn, AdminSignedOut, AudienceInformation, AudienceOppositionWithdrawn, AdminAlbums,
         AdminAlbumsSearch, AdminAlbumsFilter, AdminAlbumsInitial, AdminAlbumsPage, AdminAlbumsDeletion, AdminAlbumsDeleted, AdminAlbumsMerge,
         AdminAlbum, AdminNewAlbum, AdminAlbumCreated, AdminAlbumSaved, AdminAlbumAuthorCreated, AdminAlbumGenreCreated, AdminAlbumUniverseCreated, AdminAlbumSeriesCreated,
         AdminAlbumChanges,

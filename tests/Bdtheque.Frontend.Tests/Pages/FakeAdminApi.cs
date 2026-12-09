@@ -33,6 +33,9 @@ internal sealed class FakeAdminApi(FakeAudienceApi audience) : HttpMessageHandle
     /// <summary>The paths that fail, with their status; a path with its query fails only so asked.</summary>
     public Dictionary<string, HttpStatusCode> Failures { get; } = [];
 
+    /// <summary>The paths of records deleted meanwhile, whose reading the API answers as such (a functional not found).</summary>
+    public HashSet<string> Deleted { get; } = [];
+
     public List<string> Requested { get; } = [];
 
     /// <summary>
@@ -159,6 +162,8 @@ internal sealed class FakeAdminApi(FakeAudienceApi audience) : HttpMessageHandle
             await Hold(path, default);
         if (Failures.TryGetValue(request.RequestUri.PathAndQuery, out var status) || Failures.TryGetValue(path, out status))
             return Problem(ProblemTypes.Technical, status);
+        if (Deleted.Contains(path))
+            return Problem(ProblemTypes.Functional, HttpStatusCode.NotFound);
 
         return Answers.TryGetValue(request.RequestUri.PathAndQuery, out var answer) || Answers.TryGetValue(path, out answer)
             ? new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(answer, answer.GetType()) }
