@@ -12,9 +12,10 @@
     sources of error they name.
 
     With -CostData, it also writes, as JSON, the data of the analysis of the cost in dollars the treatment keeps in its
-    artifact: each report with its nature, tickets, pull request and estimated cost, the files the cost was shared
-    between with their technical layer and functional part (scripts/consumption-parts.json), and each pull request with
-    its complexity, milestone and cost on GitHub, as its latest report gives them. With -PreviousCostData, those data
+    artifact: each report with its nature, tickets, pull request, estimated cost and the part of it the report itself
+    took, the files the cost was shared between with their technical layer and functional part
+    (scripts/consumption-parts.json), and each pull request with its complexity, milestone and cost on GitHub, as its
+    latest report gives them. With -PreviousCostData, those data
     complete the ones a previous treatment wrote, each report once.
 
 .EXAMPLE
@@ -121,6 +122,8 @@ if ($CostData) {
         $head = ($text -split '(?m)^## ', 2)[0]
         $pull = if ((Get-ReportField $head 'Pull Request') -match '^#(?<n>\d+)') { [int] $Matches['n'] }
         $cost = if ($text -match '(?m)^Coût estimé : (?<cost>[\d.]+) USD') { [decimal]::Parse($Matches['cost'], $invariant) }
+        # The part of that cost the report itself took, which the treatment sets against that of the work.
+        $reportCost = if ($text -match '(?m)^Coût du relevé : (?<cost>[\d.]+) USD') { [decimal]::Parse($Matches['cost'], $invariant) }
         $files = @(foreach ($line in (Get-Section $text '### Répartition du coût entre fichiers') -split "`n") {
                 if ($line -match '^\| `(?<path>[^`]+)` \| \d+ \| (?<cost>[\d.]+) \|$') {
                     [ordered]@{
@@ -135,7 +138,7 @@ if ($CostData) {
         $sessions[$id] = [ordered]@{
             id = $id; date = $date; kind = Get-ReportField $head 'Nature'; environment = Get-ReportField $head 'Environnement'
             issues = @([regex]::Matches("$(Get-ReportField $head 'Tickets')", '#(\d+)') | ForEach-Object { [int] $_.Groups[1].Value })
-            pullRequest = $pull; cost = $cost; files = $files
+            pullRequest = $pull; cost = $cost; reportCost = $reportCost; files = $files
         }
         # The pull request as its latest report gives it, the reports going from the oldest; a report whose cost of
         # the pull request was unavailable leaves the previous state.

@@ -1,12 +1,12 @@
 ---
 type: Gouvernance
 title: 'Traitement des relevés de consommation'
-description: 'Traitement périodique des relevés de consommation des sessions : relevés réunis, analyse sur plusieurs sources, sources d''erreur en tête, ticket de suivi, une Pull Request au plus, analyse du coût en dollars (Pull Request et complexité, parties de l''application) dans un artefact claude.ai ; à lire quand le traitement est dû.'
+description: 'Traitement périodique des relevés de consommation des sessions : relevés réunis, analyse sur plusieurs sources, sources d''erreur en tête, ticket de suivi, une Pull Request au plus, analyse du coût en dollars (Pull Request et complexité, parties de l''application, surcoût du relevé) dans un artefact claude.ai ; à lire quand le traitement est dû.'
 applies_to:
   - 'scripts/Get-ConsumptionReports.ps1'
   - 'scripts/ConsumptionJudgement.psm1'
   - 'scripts/consumption-parts.json'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T12:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-09T14:30:00Z }
 ---
 
 # Traitement des relevés de consommation
@@ -38,6 +38,7 @@ En plus de l'analyse ci-dessus, chaque traitement établit, puis complète d'un 
 
 - **Au minimum, le lien entre la complexité d'une Pull Request et son coût** : le coût de toutes les sessions qui ont mené une même Pull Request, mis en regard de sa complexité, que ses relevés donnent d'après GitHub ([Relevé de consommation d'une session](releve-de-consommation.md#en-tête-et-coût-de-la-pull-request)).
 - **Idéalement, ce qu'a coûté chaque partie de l'application**, selon trois axes à la fois : la partie fonctionnelle (un écran ou une fonctionnalité, ex. la fiche d'un album, les listes, la fusion, la recherche avancée), la couche technique (domaine, API, frontend, base, CI et outillage) et la phase du plan ([`suivi-implementation/`](../../suivi-implementation/index.md)).
+- **Le surcoût du relevé** (exigence de l'utilisateur) : le coût d'établir les relevés, que chacun donne ([Relevé de consommation d'une session](releve-de-consommation.md#coût-estimé-en-dollars)), rapporté au coût de ce qu'ont produit les sessions, pour l'ensemble des sessions et par nature de session.
 - **Les orchestrateurs, dans une catégorie dédiée** (exigence de l'utilisateur) : le coût des sessions d'orchestrateur ([Chantiers en parallèle](chantiers-en-parallele.md)) a sa propre catégorie dans l'analyse.
 - **Une estimation suffit** : l'analyse n'exige pas une précision au centime (exigence de l'utilisateur).
 - **Dans un artefact claude.ai** (décision de l'utilisateur) : l'artefact porte à la fois les données de l'analyse et leur présentation, privées à l'utilisateur, et chaque traitement l'alimente. Les relevés expirant au bout de 30 jours ([Relevé de consommation d'une session](releve-de-consommation.md#outillage)), l'artefact garde de chacun ce qu'exige l'analyse, pour toute la durée du projet.
@@ -45,12 +46,13 @@ En plus de l'analyse ci-dessus, chaque traitement établit, puis complète d'un 
 
 ### Mise en œuvre
 
-- **L'artefact** est le tableau de bord « Coût des sessions en dollars — bdtheque » (`https://claude.ai/artifact/WTy8ytq35GrYVVcLR48g4S`), fait du type *Data* de claude.ai : chiffres clés, coût par nature de session, nuage du coût de chaque Pull Request selon ses lignes modifiées et son tableau, coût par couche technique, par partie fonctionnelle et par phase.
+- **L'artefact** est le tableau de bord « Coût des sessions en dollars — bdtheque » (`https://claude.ai/artifact/WTy8ytq35GrYVVcLR48g4S`), fait du type *Data* de claude.ai : chiffres clés, coût par nature de session, surcoût du relevé, nuage du coût de chaque Pull Request selon ses lignes modifiées et son tableau, coût par couche technique, par partie fonctionnelle et par phase.
 - **Ses données sont un seul fichier JSON cumulatif**, joint à l'artefact, que lisent ses trois sources (relevés des sessions, Pull Requests, répartition entre fichiers). À chaque traitement :
   1. le fichier joint est relu (`read_asset`) dans le scratchpad ;
   2. `Get-ConsumptionReports.ps1 … -CostData <nouveau fichier> -PreviousCostData <fichier relu>` y ajoute les relevés réunis, chacun une fois, par son identifiant, une Pull Request prenant l'état que donne son relevé le plus récent ;
   3. le nouveau fichier est joint à l'artefact (`upload_asset`), l'adresse et la date de mise à jour (`updated`) de ses trois sources sont remplacées, puis l'ancien fichier est supprimé (`delete_asset`).
   - **Alternative écartée (lignes enregistrées dans la base de l'artefact)** : une source de ce type est bornée à 1 000 lignes, que la durée du projet dépasse.
+- **Le surcoût du relevé** est la somme des coûts des relevés rapportée à celle des coûts du travail des mêmes sessions, celles dont le relevé donne le coût du relevé ; une session dont le relevé ne le donne pas n'y entre pas.
 - **Le coût d'une Pull Request** est la somme du coût des sessions dont le relevé la nomme ; sa complexité, ses lignes ajoutées et retirées et ses fichiers modifiés.
 - **Les axes d'un fichier** sont déduits de son chemin par `scripts/consumption-parts.json` : sa couche technique et sa partie fonctionnelle, la première règle dont le motif le désigne. Un fichier de l'application qu'aucune règle de partie ne désigne tombe dans « Transverse » : le traitement complète alors les règles, à mesure que l'application grandit. **La phase** d'une session est le jalon de sa Pull Request ; une session sans Pull Request est « Hors Pull Request ».
 

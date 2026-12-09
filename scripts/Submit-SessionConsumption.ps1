@@ -19,8 +19,9 @@
     treatment counts once, by its identifier.
 
     The report is kept in the consumption folder of the scratchpad, report.md; once dispatched, the names of the record
-    files it covered are added to reported.txt, which the next report of the session leaves out. A failed dispatch leaves
-    the records to the next report.
+    files it covered are added to reported.txt, which the next report of the session leaves out, and the start of the
+    report (report-start.txt) is removed, the next report starting with its own first summary. A failed dispatch leaves
+    the records, and the start, to the next attempt.
 
 .EXAMPLE
     ./scripts/Submit-SessionConsumption.ps1 -Scratchpad $scratchpad -Judgement "$scratchpad/judgement.md" -Kind chantier -Issue 12 -PullRequest 34
@@ -185,6 +186,7 @@ finally {
 }
 
 if ($included) { [IO.File]::AppendAllLines($reportedList, [string[]] $included) }
+Remove-Item (Join-Path $folder 'report-start.txt') -ErrorAction SilentlyContinue
 if (Test-Path $pricing) {
     [IO.File]::AppendAllLines((Join-Path $folder 'priced.txt'), [IO.File]::ReadAllLines($pricing))
     Remove-Item $pricing

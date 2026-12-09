@@ -1,7 +1,7 @@
 ---
 type: Gouvernance
 title: 'Relevé de consommation d''une session'
-description: 'Relevé que toute session publie à la fin de son chantier ou de sa tâche : consommation imposée ou découverte, utile ou non, coût estimé en dollars, ce qui l''a induite en erreur ; hook, scripts et conservation en artefact ; à lire avant de publier son relevé.'
+description: 'Relevé que toute session publie à la fin de son chantier ou de sa tâche : consommation imposée ou découverte, utile ou non, coût estimé en dollars et part du relevé lui-même, ce qui l''a induite en erreur ; hook, scripts et conservation en artefact ; à lire avant de publier son relevé.'
 applies_to:
   - '.claude/hooks/Write-ConsumptionRecord.ps1'
   - 'scripts/Get-SessionConsumption.ps1'
@@ -10,7 +10,7 @@ applies_to:
   - 'scripts/ConsumptionCost.psm1'
   - 'scripts/consumption-prices.json'
   - '.github/workflows/consumption-report.yml'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T21:32:11Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-09T14:30:00Z }
 ---
 
 # Relevé de consommation d'une session
@@ -49,6 +49,8 @@ La partie chiffrée donne enfin le **coût estimé de la session en dollars**, c
 
 - **Son calcul** : chaque requête au modèle depuis le relevé précédent de la session, sous-agents compris, une fois chacune, est chiffrée d'après son usage (tokens d'entrée, écrits et lus dans le cache, de sortie, recherches web) au prix public de l'API de son modèle, que tient `scripts/consumption-prices.json` avec la date où il a été relevé. Pour un abonnement, c'est l'équivalent de ce que la session a consommé, pas une facture. Le relevé détaille ce coût par modèle, et celui de ses sous-agents à part.
 - **Une requête d'un modèle sans tarif connu** n'y est pas comptée, et le relevé le dit : son tarif est à ajouter au fichier des prix, et le relevé suivant de la session, qui ne l'a pas tenue pour chiffrée, la comptera. Sans usage lisible, le coût est dit indisponible, et le relevé part quand même.
+- **Le coût du relevé lui-même** (exigence de l'utilisateur) : le relevé chiffre aussi ce qu'il a coûté à établir, pour que le traitement en établisse le surcoût par rapport au coût de ce qu'a produit la session ([Traitement des relevés de consommation](traitement-des-releves-de-consommation.md#analyse-du-coût-en-dollars)). C'est la part du coût estimé que prennent la requête qui a lancé la première synthèse du relevé (`Get-SessionConsumption.ps1`, étape 1 de la publication), et toutes celles qui l'ont suivie jusqu'à la soumission, sous-agents compris ; le reste est le coût du travail, auquel le relevé rapporte celui du relevé. La synthèse ne se lance que pour publier : la première note l'heure où elle commence, que la soumission efface une fois le relevé envoyé, et le relevé suivant de la session commence à sa propre première synthèse. Une transcription qui ne date pas ses requêtes rend ce coût indisponible, et le relevé part quand même. La requête qui rend compte de la soumission, postérieure au relevé, revient au relevé suivant de la session, s'il y en a un.
+  - **Alternative écartée (relevé commencé à la lecture de ce concept)** : cette lecture peut servir à autre chose (un chantier qui modifie le relevé), et son coût, celui d'une lecture, figure déjà dans la partie chiffrée.
 - **Sa répartition entre les fichiers du dépôt**, base de l'analyse par partie de l'application : entre les fichiers que la session a modifiés, au prorata de ce que chacun a pesé dans son contexte, lectures, écritures et modifications comprises, multiplié par les requêtes qui l'ont relu, celles d'un sous-agent pour ce qu'il a lu ou écrit dans le sien ; une écriture en échec pèse, mais ne modifie pas son fichier ; une session qui n'a rien modifié le répartit de même entre les fichiers qu'elle a lus. Ce qu'elle a consommé ailleurs (commandes, recherches, instructions) est un coût du travail fait sur ces fichiers, qui le portent.
 
 ### En-tête et coût de la Pull Request
