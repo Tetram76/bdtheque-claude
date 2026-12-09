@@ -2,8 +2,8 @@
 
 ## 2026-12-09
 
-* **Exigence de l'utilisateur** (#781) : l'agent ne prend jamais de décision, même mineure, en dehors du champ de responsabilité que lui définissent le `.speckit/` ou les demandes explicites de l'utilisateur ([Prise de décision](gestion-projet/gouvernance/prise-de-decision.md)).
-* **Exigence de l'utilisateur** (#781) : appliquer le `.speckit/` n'est jamais une option ; il est formellement interdit de ne pas respecter les consignes et d'improviser autour d'elles ([Gouvernance documentaire](gestion-projet/gouvernance/gouvernance-documentaire.md)).
+* **Exigence de l'utilisateur** (#781) : l'agent n'a jamais à prendre de décisions, même mineures, en dehors de son champ de responsabilité défini par le `.speckit/` ou les demandes explicites ([Prise de décision](gestion-projet/gouvernance/prise-de-decision.md)).
+* **Exigence de l'utilisateur** (#781) : appliquer le `.speckit/` n'est pas une option ; il est formellement interdit de ne pas respecter les consignes, et surtout d'improviser autour des consignes ([Gouvernance documentaire](gestion-projet/gouvernance/gouvernance-documentaire.md)).
 
 ## 2026-12-08
 
