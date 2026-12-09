@@ -8,7 +8,7 @@
     (transcript_path), and that of each of its subagents in <transcript without .jsonl>/subagents/. Each message of the
     model carries the usage of the request that produced it (message.usage: input, cache writes for 5 minutes and for an
     hour, cache reads, output, web searches, speed, inference geography), on as many lines as the message has blocks:
-    a message counts once, by its identifier.
+    a message counts once, by its identifier, at the time of its last line, when the line gives one.
 
     Only the usage is read, never the content of the conversation. The format of the transcript is internal to Claude
     Code: a line it no longer writes as read here is ignored, and a transcript without any usage left readable gives no
@@ -41,8 +41,16 @@ function ConvertTo-UsageMessage($entry, [bool] $ofSubagent) {
     $creation = Get-Value $usage 'cache_creation'
     # Without the detail of the cache writes, they are taken as writes for 5 minutes, the default duration.
     $write5m = if ($creation) { [long] (Get-Value $creation 'ephemeral_5m_input_tokens') } else { [long] (Get-Value $usage 'cache_creation_input_tokens') }
+    # The time the line was written, which sets a request apart as one of the consumption report itself; $null when
+    # the line gives none, or none that reads as a time.
+    # ConvertFrom-Json reads an ISO 8601 text as a time already, as UTC when it ends with 'Z'.
+    $stamp = Get-Value $entry 'timestamp'
+    $at = [DateTimeOffset]::MinValue
+    $time = if ($stamp -is [datetime]) { [DateTimeOffset] $stamp.ToUniversalTime() }
+    elseif ([DateTimeOffset]::TryParse([string] $stamp, [Globalization.CultureInfo]::InvariantCulture,
+            [Globalization.DateTimeStyles]::AssumeUniversal, [ref] $at)) { $at }
     [pscustomobject]@{
-        Id = $id; Model = [string] (Get-Value $message 'model'); Subagent = $ofSubagent
+        Id = $id; Model = [string] (Get-Value $message 'model'); Subagent = $ofSubagent; At = $time
         Input = [long] (Get-Value $usage 'input_tokens'); Write5m = $write5m
         Write1h = [long] (Get-Value $creation 'ephemeral_1h_input_tokens')
         Read = [long] (Get-Value $usage 'cache_read_input_tokens'); Output = [long] (Get-Value $usage 'output_tokens')

@@ -23,7 +23,10 @@
     - the cost in dollars of the requests to the model, its subagents included, estimated from the usage the transcript
       of the session records (scripts/ConsumptionCost.psm1), and its share between the files of the repository the
       session changed, or, having changed none, read: what the weekly treatment relates to the parts of the application
-      (gestion-projet/gouvernance/traitement-des-releves-de-consommation.md).
+      (gestion-projet/gouvernance/traitement-des-releves-de-consommation.md);
+    - the part of that cost the report itself took, from the request that ran its first summary on, set against that of
+      the work of the session: its first run writes the time it started at in report-start.txt, which the submission
+      removes once the report is dispatched.
 
     A report covers the records that no previous report of the session covered (reported.txt, the names of the record
     files each submission of scripts/Submit-SessionConsumption.ps1 included), and the requests to the model no previous
@@ -225,6 +228,12 @@ if (-not $files) {
     return
 }
 
+# The report starts with its first summary, run to publish it: what the session consumes from then on is the cost of
+# the report, and no longer that of its work. The submission removes the mark once the report is dispatched.
+$reportStart = Join-Path $folder 'report-start.txt'
+if (-not (Test-Path $reportStart)) { [IO.File]::WriteAllText($reportStart, [DateTimeOffset]::UtcNow.ToString('o')) }
+$startedAt = [DateTimeOffset]::Parse([IO.File]::ReadAllText($reportStart).Trim(), [Globalization.CultureInfo]::InvariantCulture)
+
 # What a report covers is decided by the files there at its submission, never by the time of a record: a hook still
 # running then writes its record afterwards, with the time it started at, and that record belongs to the next report.
 $reportedList = Join-Path $folder 'reported.txt'
@@ -384,6 +393,22 @@ else {
             $amount = if ($priced.Count -eq $group.Count) { (Get-Total $priced Cost).ToString('0.00', $invariant) } else { '—' }
             "| ``$($group[0].Model)``$(if ($group[0].Subagent) { ' (sous-agents)' }) | $($group.Count) | $(Get-Sum Input) | $(Get-Sum Write5m) | $(Get-Sum Write1h) | $(Get-Sum Read) | $(Get-Sum Output) | $(Get-Sum WebSearches) | $amount |"
         }
+    }
+    # The requests of the report itself: that which ran its first summary, the last of the session before its start,
+    # and all those after, a subagent's included. A request that the transcript does not date leaves the part unknown.
+    $pricedMessages = @($messages | Where-Object { $null -ne $_.Cost })
+    ''
+    if (-not $pricedMessages -or @($pricedMessages | Where-Object { $null -eq $_.At })) {
+        'Coût du relevé indisponible : la transcription ne date pas chaque requête au modèle.'
+    }
+    else {
+        $launching = $pricedMessages | Where-Object { -not $_.Subagent -and $_.At -lt $startedAt } | Sort-Object At | Select-Object -Last 1
+        $ofReport = @($pricedMessages | Where-Object { $_.At -ge $startedAt -or $_ -eq $launching })
+        $reportCost = Get-Total $ofReport Cost
+        $workCost = $cost - $reportCost
+        $overhead = if ($workCost -gt 0) { "surcoût du relevé : $(($reportCost / $workCost * 100).ToString('0', $invariant)) % du coût du travail" }
+        else { 'surcoût du relevé non calculable, le travail n''ayant rien coûté' }
+        "Coût du relevé : $($reportCost.ToString('0.00', $invariant)) USD, pour $($ofReport.Count) requête(s) au modèle depuis celle qui a lancé sa première synthèse ; coût du travail : $($workCost.ToString('0.00', $invariant)) USD ; $overhead."
     }
     $unpriced = @($messages | Where-Object { $null -eq $_.Cost })
     if ($unpriced) {

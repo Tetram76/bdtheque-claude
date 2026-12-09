@@ -256,6 +256,76 @@ public sealed partial class ConsumptionScriptTests
     }
 
     [Fact]
+    public async Task Summary_SetsTheCostOfTheReportApart_FromTheRequestThatStartedIt()
+    {
+        // The report started with its first summary, at 10:05: the request that ran it, the last of the session before,
+        // and every request after it, a subagent's included, are the cost of the report; the others, that of the work.
+        await RecordAsync("SessionStart", source: "startup", model: "claude-opus-5-5", transcript: Transcript);
+        await File.WriteAllTextAsync(ReportStart, "2026-11-29T10:05:00.0000000Z");
+        await TranscriptAsync(Transcript,
+            Usage("m1", "claude-opus-5-5", input: 1_000_000, at: "2026-11-29T10:00:00.000Z"),
+            Usage("m2", "claude-opus-5-5", input: 250_000, at: "2026-11-29T10:04:59.000Z"),
+            Usage("m3", "claude-opus-5-5", input: 250_000, at: "2026-11-29T10:06:00.000Z"));
+        await TranscriptAsync(SubagentTranscript("agent-a1"),
+            Usage("s1", "claude-opus-5-5", input: 250_000, at: "2026-11-29T10:01:00.000Z"),
+            Usage("s2", "claude-opus-5-5", input: 250_000, at: "2026-11-29T10:07:00.000Z"));
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("Coût estimé : 8.00 USD", result.Output);
+        Assert.Contains("Coût du relevé : 3.00 USD, pour 3 requête(s) au modèle", result.Output);
+        Assert.Contains("coût du travail : 5.00 USD ; surcoût du relevé : 60 % du coût du travail.", result.Output);
+    }
+
+    [Fact]
+    public async Task Summary_WithoutAStartOfTheReport_StartsItWithItsOwnRequest()
+    {
+        // The first summary of a report marks its start: the request that ran it is the last of the session so far.
+        await RecordAsync("SessionStart", source: "startup", model: "claude-opus-5-5", transcript: Transcript);
+        await TranscriptAsync(Transcript,
+            Usage("m1", "claude-opus-5-5", input: 1_000_000, at: Timestamp(DateTime.UtcNow.AddHours(-2))),
+            Usage("m2", "claude-opus-5-5", input: 250_000, at: Timestamp(DateTime.UtcNow.AddHours(-1))));
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.True(File.Exists(ReportStart));
+        Assert.Contains("Coût du relevé : 1.00 USD, pour 1 requête(s) au modèle", result.Output);
+        Assert.Contains("surcoût du relevé : 25 % du coût du travail.", result.Output);
+    }
+
+    [Fact]
+    public async Task Summary_WithoutTheTimeOfTheRequests_SaysTheCostOfTheReportIsUnavailable()
+    {
+        await RecordAsync("SessionStart", source: "startup", model: "claude-opus-5-5", transcript: Transcript);
+        await TranscriptAsync(Transcript, Usage("m1", "claude-opus-5-5", input: 1_000_000));
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("Coût estimé : 4.00 USD", result.Output);
+        Assert.Contains("Coût du relevé indisponible", result.Output);
+    }
+
+    [Fact]
+    public async Task Submission_EndsTheReport_TheNextOneStartingAnew()
+    {
+        await RecordAsync("SessionStart", source: "startup", model: "claude-opus-5-5", transcript: Transcript);
+        await File.WriteAllTextAsync(ReportStart, "2026-11-29T10:05:00.0000000Z");
+        await TranscriptAsync(Transcript,
+            Usage("m1", "claude-opus-5-5", input: 1_000_000, at: "2026-11-29T10:00:00.000Z"),
+            Usage("m2", "claude-opus-5-5", input: 250_000, at: "2026-11-29T10:04:59.000Z"),
+            Usage("m3", "claude-opus-5-5", input: 250_000, at: "2026-11-29T10:06:00.000Z"));
+
+        var result = await SubmitAsync(await JudgementAsync(Judgement));
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("Coût du relevé : 2.00 USD, pour 2 requête(s) au modèle", DispatchedReport());
+        Assert.False(File.Exists(ReportStart));
+    }
+
+    [Fact]
     public async Task Gathering_WritesTheDataOfTheCostAnalysis_WithTheAxesOfEachFile()
     {
         await File.WriteAllTextAsync(Path.Combine(State, "artifacts.json"), """
@@ -268,6 +338,8 @@ public sealed partial class ConsumptionScriptTests
         Directory.CreateDirectory(Path.Combine(State, "reports"));
         await File.WriteAllTextAsync(Path.Combine(State, "reports", "consumption-report-11.md"), ChantierReport("first", 5, """
             Coût estimé : 7.42 USD, au prix de l'API.
+
+            Coût du relevé : 0.42 USD, pour 3 requête(s) au modèle depuis celle qui a lancé sa première synthèse ; coût du travail : 7.00 USD ; surcoût du relevé : 6 % du coût du travail.
 
             ### Répartition du coût entre fichiers
 
@@ -305,6 +377,7 @@ public sealed partial class ConsumptionScriptTests
         var costs = JsonDocument.Parse(await File.ReadAllTextAsync(data)).RootElement;
         var sessions = costs.GetProperty("sessions").EnumerateArray().ToDictionary(s => s.GetProperty("id").GetString()!);
         Assert.Equal(7.42m, sessions["first"].GetProperty("cost").GetDecimal());
+        Assert.Equal(0.42m, sessions["first"].GetProperty("reportCost").GetDecimal());
         Assert.Equal("chantier", sessions["first"].GetProperty("kind").GetString());
         Assert.Equal(34, sessions["first"].GetProperty("pullRequest").GetInt32());
         Assert.Equal([12, 13], sessions["first"].GetProperty("issues").EnumerateArray().Select(i => i.GetInt32()));
@@ -320,6 +393,7 @@ public sealed partial class ConsumptionScriptTests
         Assert.Equal("orchestrateur", sessions["third"].GetProperty("kind").GetString());
         Assert.Equal(JsonValueKind.Null, sessions["third"].GetProperty("pullRequest").ValueKind);
         Assert.Equal(1.25m, sessions["third"].GetProperty("cost").GetDecimal());
+        Assert.Equal(JsonValueKind.Null, sessions["third"].GetProperty("reportCost").ValueKind);
         var pull = Assert.Single(costs.GetProperty("pullRequests").EnumerateArray().ToList());
         Assert.Equal(34, pull.GetProperty("number").GetInt32());
         Assert.Equal("feat(albums): fiche d'un album", pull.GetProperty("title").GetString());
@@ -415,6 +489,12 @@ public sealed partial class ConsumptionScriptTests
     private string SubagentTranscript(string name) =>
         Path.Combine(Path.GetDirectoryName(Transcript)!, Path.GetFileNameWithoutExtension(Transcript), "subagents", $"{name}.jsonl");
 
+    // The start of the report under way, which its first summary marks.
+    private string ReportStart => Path.Combine(Records, "report-start.txt");
+
+    // A time as the transcript writes it.
+    private static string Timestamp(DateTime time) => time.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", System.Globalization.CultureInfo.InvariantCulture);
+
     private static async Task TranscriptAsync(string path, params string[] lines)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -424,9 +504,10 @@ public sealed partial class ConsumptionScriptTests
     // A line of a transcript for a message of the model, with its usage as Claude Code records it.
     private static string Usage(
         string id, string model, int input = 0, int write5m = 0, int write1h = 0, int read = 0, int output = 0,
-        int webSearches = 0, string speed = "standard") => JsonSerializer.Serialize(new
+        int webSearches = 0, string speed = "standard", string? at = null) => JsonSerializer.Serialize(new
         {
             type = "assistant",
+            timestamp = at,
             message = new
             {
                 id, model, role = "assistant",
