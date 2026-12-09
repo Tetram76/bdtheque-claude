@@ -16,7 +16,7 @@
 .isbn-row {
     display: grid;
     grid-template-columns: 2.25rem minmax(0, 1fr) auto;
-    grid-template-areas: "cover main actions" "cover meta meta";
+    grid-template-areas: "cover main actions" "cover meta actions";
     align-items: start;
     column-gap: var(--space-m);
     row-gap: var(--space-xs);
@@ -37,6 +37,7 @@
 
 .isbn-meta {
     grid-area: meta;
+    align-self: start;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -51,7 +52,9 @@
 
 .isbn-main {
     grid-area: main;
-    align-self: center;
+    /* On two lines, the entry and what goes under it close to each other, the actions centred on the whole card
+       (visuel/listes/principes-communs.md, ligne, #783); in a table, the entry is centred on its row. */
+    align-self: end;
     display: flex;
     flex-direction: column;
     min-inline-size: 0;
@@ -98,6 +101,7 @@
 
 .isbn-actions {
     grid-area: actions;
+    align-self: center;
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -110,6 +114,10 @@
 }
 
 @container isbn-rows (min-width: 46rem) {
+    .isbn-main {
+        align-self: center;
+    }
+
     .isbn-row {
         grid-template-columns: 2.25rem minmax(0, 1fr) 11rem 8.5rem var(--isbn-actions-width);
         grid-template-areas: "cover main corrected acquisition actions";
@@ -148,5 +156,13 @@
 
     .isbn-modified {
         display: block;
+    }
+}
+
+/* On two lines, the row has no columns any more: a data absent, which its dash stands for in a table, says nothing and is
+   withdrawn, as from a list of cards (visuel/listes/principes-communs.md, ligne, #783). */
+@container isbn-rows (width < 46rem) {
+    .isbn-meta [data-none] {
+        display: none;
     }
 }

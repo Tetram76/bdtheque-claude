@@ -1,3 +1,10 @@
+/* Each part of the phrase on one line: where the phrase does not fit its width, it breaks before « dont… » only, never between a
+   number and what it counts (visuel/listes/principes-communs.md, nombres). */
+.collection-albums,
+.collection-share {
+    white-space: nowrap;
+}
+
 /* The part « dont… » of the phrase on its own line, where the script of the phrase found its row high enough for it
    (wwwroot/collection-share.js, visuel/listes/principes-communs.md, partie « dont… » à la ligne). */
 app-collection-count[data-share-line] .collection-share {

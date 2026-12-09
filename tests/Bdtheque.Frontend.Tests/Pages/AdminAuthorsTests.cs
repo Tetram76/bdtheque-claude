@@ -157,6 +157,17 @@ public sealed class AdminAuthorsTests : BunitContext, IDisposable
         Assert.Equal([false, false, true, false], rows);
     }
 
+    [Fact]
+    public void Rows_MarkADataAbsent_ByThePresenceOfTheAttribute()
+    {
+        // On two lines, a card, a data absent is withdrawn as a zero is (visuel/listes/principes-communs.md, ligne, #783):
+        // Gomez has neither nationality nor role.
+        var rows = Open("").FindAll(".author-row:not(.author-row-head)").Select(row =>
+            (row.QuerySelector(".author-nationality")!.HasAttribute("data-none"), row.QuerySelector(".author-roles")!.HasAttribute("data-none")));
+
+        Assert.Equal([(false, false), (false, false), (true, true), (false, false)], rows);
+    }
+
     // What the eye reads in a cell of a row, then what a screen reader reads of it: each skips what is hidden from it.
     private static (string Seen, string Heard) SeenAndHeard(IElement row, string cellSelector) => (
         string.Concat(row.QuerySelectorAll($"{cellSelector} .not-set > :not(.visually-hidden)").Select(part => part.TextContent)),

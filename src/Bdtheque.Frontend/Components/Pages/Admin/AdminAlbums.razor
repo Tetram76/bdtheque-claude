@@ -95,7 +95,7 @@
                             <RowEntry Saved="@(row.Album.Id == _query.Saved)" Detail="@AuthorsText(row)">@label</RowEntry>
                         </span>
                         <span class="album-meta">
-                            <span class="album-date" role="cell">
+                            <span class="album-date" role="cell" data-none="@(row.FirstPublicationYear is null)">
                                 @if (row.FirstPublicationYear is { } year)
                                 {
                                     @Format.PartialDate(year, row.FirstPublicationMonth)

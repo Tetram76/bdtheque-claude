@@ -78,7 +78,7 @@
                             <RowEntry Saved="@(row.Id == _query.Saved)" Detail="@string.Join(", ", row.Collections)">@row.Name</RowEntry>
                         </span>
                         <span class="publisher-meta">
-                            <span class="publisher-website" role="cell">
+                            <span class="publisher-website" role="cell" data-none="@(row.Website is null)">
                                 @if (row.Website is { } website)
                                 {
                                     @* On a single line whatever its length, which an ellipsis ends when it does not fit, the

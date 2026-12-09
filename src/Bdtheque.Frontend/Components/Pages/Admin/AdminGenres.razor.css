@@ -14,7 +14,7 @@
 .genre-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "main actions" "meta meta";
+    grid-template-areas: "main actions" "meta actions";
     align-items: start;
     column-gap: var(--space-m);
     row-gap: var(--space-xs);
@@ -35,6 +35,7 @@
 
 .genre-meta {
     grid-area: meta;
+    align-self: start;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -45,7 +46,9 @@
 
 .genre-main {
     grid-area: main;
-    align-self: center;
+    /* On two lines, the entry and what goes under it close to each other, the actions centred on the whole card
+       (visuel/listes/principes-communs.md, ligne, #783); in a table, the entry is centred on its row. */
+    align-self: end;
     display: flex;
     flex-direction: column;
     gap: var(--space-xs);
@@ -77,6 +80,7 @@
 
 .genre-actions {
     grid-area: actions;
+    align-self: center;
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -85,6 +89,10 @@
 
 /* The works hold « 118 séries · 1 612 albums » on a single line. */
 @container genre-rows (min-width: 36rem) {
+    .genre-main {
+        align-self: center;
+    }
+
     .genre-row {
         grid-template-columns: minmax(0, 1fr) 12rem var(--genre-actions-width);
         grid-template-areas: "main works actions";

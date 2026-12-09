@@ -8,14 +8,16 @@
    the administration and of the consultation, whose phrases can no longer diverge; the column only writes it, its cell
    marking a zero. The part « dont… » is a box of its own, on its own line in a column cell whose row is already high enough
    for it (visuel/listes/principes-communs.md, partie « dont… » à la ligne), which the browser alone measures
-   (wwwroot/collection-share.js): the phrase holds on one line otherwise. *@
+   (wwwroot/collection-share.js): the phrase holds on one line otherwise. Each part holds on one line: where the phrase does
+   not fit its width, it breaks before « dont… » only, never between a number and what it counts
+   (visuel/listes/principes-communs.md, nombres). *@
 <ListCount Value="AlbumCount" None="@L["None"]">@if (Share(L, Format, AlbumCount, InCollectionCount) is { } share)
 {
-    <app-collection-count>@Albums(L, Format, AlbumCount, InCollectionCount) <span class="collection-share">@share</span></app-collection-count>
+    <app-collection-count><span class="collection-albums">@Albums(L, Format, AlbumCount, InCollectionCount)</span>@(" ")<span class="collection-share">@share</span></app-collection-count>
 }
 else
 {
-    @Albums(L, Format, AlbumCount, InCollectionCount)
+    <span class="collection-albums">@Albums(L, Format, AlbumCount, InCollectionCount)</span>
 }</ListCount>
 
 @code {

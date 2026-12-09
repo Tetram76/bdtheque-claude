@@ -86,7 +86,7 @@
                             <RowEntry Saved="@(row.Id == _query.Saved)" Detail="@Identity(row)">@name</RowEntry>
                         </span>
                         <span class="author-meta">
-                            <span class="author-nationality" role="cell">
+                            <span class="author-nationality" role="cell" data-none="@(row.Nationality is null)">
                                 @if (row.Nationality is { } nationality)
                                 {
                                     @nationality
@@ -103,7 +103,7 @@
                             <span class="author-albums" role="cell" data-zero="@(row.CreditedAlbumCount == 0)">
                                 <CollectionAlbumCount AlbumCount="row.CreditedAlbumCount" InCollectionCount="row.CreditedAlbumsInCollectionCount" />
                             </span>
-                            <span class="author-roles" role="cell">
+                            <span class="author-roles" role="cell" data-none="@(row.Roles.Count == 0)">
                                 @if (row.Roles.Count == 0)
                                 {
                                     <NotSet Brief="true" Mention="@L["Roles.None"]" />
