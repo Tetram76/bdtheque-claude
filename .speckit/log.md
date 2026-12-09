@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2026-12-09
+
+* **Exigence de l'utilisateur** (#781) : appliquer le `.speckit/` n'est jamais une option ; il est formellement interdit de ne pas respecter les consignes et d'improviser autour d'elles ([Gouvernance documentaire](gestion-projet/gouvernance/gouvernance-documentaire.md)).
+
 ## 2026-12-08
 
 * **Exigence de l'utilisateur** (#790) : un texte soumis à la validation de l'utilisateur est cité tel qu'il est rédigé, jamais résumé, reformulé ni interprété ([Prise de décision](gestion-projet/gouvernance/prise-de-decision.md)).
