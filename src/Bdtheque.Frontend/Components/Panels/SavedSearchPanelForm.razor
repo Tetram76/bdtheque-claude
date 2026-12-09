@@ -48,12 +48,13 @@ else if (_administrator && Entry is not null)
             <section class="saved-search-explanation" aria-labelledby="saved-search-explanation-title">
                 <h3 id="saved-search-explanation-title" class="saved-search-explanation-title">@L["Explanation"]</h3>
                 <CriteriaClear Explanation="_explanation" />
-                @* The criteria built on the screen before the search was reloaded, offered again as any datum (#779). *@
-                @if (Entry.Id is not null)
-                {
-                    <RedoLine Id="saved-search-criteria-redo" State="CriteriaState" />
-                }
+                @CriteriaRedo
             </section>
+        }
+        else
+        {
+            @* An explanation that cannot be read keeps the criteria built from being offered again neither. *@
+            @CriteriaRedo
         }
     </EntryPanel>
 }
@@ -285,6 +286,10 @@ else if (_administrator && Entry is not null)
     // What the panel rendered anew by its address goes on from.
     private sealed record SavedSearchPanelState(
         SavedSearchEntry Read, SavedSearchEntry Entry, (SavedSearchEntry Read, SavedSearchEntry Entry)? Abandoned, IReadOnlyCollection<string> Settled);
+
+    // The criteria built on the screen before the search was reloaded, offered again as any datum (#779), under their explanation
+    // when it can be read.
+    private RenderFragment? CriteriaRedo => Entry!.Id is null ? null : @<RedoLine Id="saved-search-criteria-redo" State="CriteriaState" />;
 
     private EntryDatumState CriteriaState => Tracker.State(CriteriaField, this) with { Take = EventCallback.Factory.Create(this, TakeCriteria) };
 

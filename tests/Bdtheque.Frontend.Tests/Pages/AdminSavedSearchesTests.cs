@@ -630,6 +630,25 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         Assert.Contains("Votre saisie : Mes pirates", Text(Assert.Single(again.QuerySelectorAll(".redo-line"))), StringComparison.Ordinal);
     }
 
+    // The explanation that cannot be read (the labels of the records it designates) keeps the criteria built from being offered
+    // neither: the line stands alone, under the description.
+    [Fact]
+    public async Task ThePanel_ReloadedAfterAConflict_OffersTheCriteriaBuilt_WithoutTheirExplanation()
+    {
+        // The criteria read again designate an album, whose label the explanation asks the API for, in vain.
+        SearchCondition designating = new SearchGroup(SearchOperator.And,
+            [new SearchCriterion("record", SearchComparison.Is, [Guid.Parse("01900000-0000-7000-8000-000000000093").ToString()])]);
+        var (_, reloadedAddress) = await ReloadedAfterAConflictAsync("Mes pirates", designating);
+        _api.Write = (_, path, _) => path == "/catalog/search/designations"
+            ? FakeAdminApi.Problem(ProblemTypes.Technical, HttpStatusCode.ServiceUnavailable)
+            : Catalog(path);
+
+        var panel = OpenSaved(reloadedAddress).Find("dialog.side-panel");
+
+        Assert.Null(panel.QuerySelector(".saved-search-explanation"));
+        Assert.Contains("Votre saisie : critères modifiés", Text(panel.QuerySelector("#saved-search-criteria-redo")!), StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task ThePanel_ReloadedAfterAConflict_RejectsTheCriteriaBuilt()
     {
