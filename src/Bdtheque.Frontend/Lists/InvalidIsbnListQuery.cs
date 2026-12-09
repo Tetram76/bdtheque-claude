@@ -67,6 +67,6 @@ public sealed record InvalidIsbnListQuery(
             address.Id(EditionListQuery.PublisherName),
             address.Id(EditionListQuery.PublisherCollectionName),
             address.Page,
-            address.FiltersOpen) { Saved = address.Saved };
+            address.FiltersOpen) { Saved = address.Saved, Submitted = address.Submitted };
     }
 }

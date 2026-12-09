@@ -82,6 +82,20 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         Dispose();
     }
 
+    // The entry of the navigation by initial is no criterion but a navigation (visuel/liste-albums/contenu.md): the search keeps
+    // it, its panel folded or unfolded, with the mark of the form (Components/Lists/ListSearch.razor).
+    [Theory]
+    [InlineData("q=b&entry=B")]
+    [InlineData("q=b&entry=B&filters=open")]
+    public void Search_KeepsTheEntry(string address)
+    {
+        var form = OpenList(address).Find("form.list-search");
+
+        Assert.Equal(
+            [("entry", "B"), ("form", "search")],
+            form.Children.Where(child => child.LocalName == "input").Select(input => (input.GetAttribute("name"), input.GetAttribute("value"))));
+    }
+
     [Fact]
     public void Heading_TheTitleTheNumberOfSavedSearches_AndANewOneOnItsScreen()
     {
@@ -183,6 +197,31 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
 
         Assert.Equal(("Aucune recherche enregistrée ne correspond à ces critères.", "Effacer les filtres", AppPaths.AdminSavedSearches),
             (Text(empty.QuerySelector("strong")!), Text(empty.QuerySelector("a.button")!), empty.QuerySelector("a.button")!.GetAttribute("href")));
+    }
+
+    // A search without result offers to clear the search, the entry kept, or to create a saved search, as every list does
+    // (visuel/liste-albums/contenu.md, liste vide); its name being entered in the panel of the advanced search only, the button
+    // does not promise the text searched.
+    [Fact]
+    public void Empty_UnderASearch_OffersToClearItOrToCreateASavedSearch()
+    {
+        _api.Answers["/admin/saved-searches"] = new Page<SavedSearchAdminListItem>([], 1, AdminListQuery.PageSize, 0);
+
+        var empty = OpenList("q=Pirates&entry=P").Find(".empty-list");
+
+        Assert.Equal("Aucune recherche enregistrée ne correspond à « Pirates ».", Text(empty.QuerySelector("strong")!));
+        Assert.Equal(
+            [("Effacer la recherche", $"{AppPaths.AdminSavedSearches}?entry=P"), ("Nouvelle recherche enregistrée", AppPaths.AdminNewSavedSearch)],
+            empty.QuerySelectorAll("a.button").Select(button => (Text(button), button.GetAttribute("href"))));
+    }
+
+    // The column of the date of the last modification has the heading of the same column of the other lists.
+    [Fact]
+    public void Rows_TheHeadingsOfTheColumns()
+    {
+        Assert.Equal(
+            ["Recherche", "Recherche des", "Modifiée", "Actions"],
+            OpenList("").FindAll(".saved-search-row-head [role='columnheader']").Select(Text));
     }
 
     [Fact]

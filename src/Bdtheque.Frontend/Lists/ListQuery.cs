@@ -28,6 +28,15 @@ public abstract record ListQuery(string? Text, string? Entry, int Page, bool Fil
     internal const string PageName = "page";
     internal const string FiltersName = "filters";
     internal const string FiltersOpenValue = "open";
+    internal const string FormName = "form";
+    internal const string FormValue = "search";
+
+    /// <summary>
+    /// Whether the address is that of the form of the search and of the filters (Components/Lists/ListSearch.razor), which
+    /// keeps the entry of the navigation by initial as a link of the navigation keeps the search and the filters: only this
+    /// tells a search under an entry from an entry chosen under a search. No link of the list writes it.
+    /// </summary>
+    public bool Submitted { get; init; }
 
     /// <summary>The path of the list in the frontend.</summary>
     protected abstract string Path { get; }
@@ -137,7 +146,8 @@ public abstract record ListQuery(string? Text, string? Entry, int Page, bool Fil
     /// (fonctionnel/mesure-audience.md, Fonctions suivies), with the criteria of the list as its parameters: what the address
     /// opens over the list, otherwise that of the last control used, as each control sets the criteria — a page keeps the
     /// others, an entry keeps the search and the filters and returns to the first page, the form of the search and of the
-    /// filters leaves the entry and returns to the first page. None for the whole list.
+    /// filters keeps the entry, which is no criterion but a navigation (visuel/liste-albums/contenu.md), returns to the first
+    /// page and says it is the form (<see cref="Submitted"/>). None for the whole list.
     /// </summary>
     public (AudienceFunction Function, string? Parameters)? Action
     {
@@ -156,7 +166,7 @@ public abstract record ListQuery(string? Text, string? Entry, int Page, bool Fil
             var function = this switch
             {
                 { Page: > 1 } => functions.Page,
-                { Entry: not null } => functions.Initial ?? throw new UnreachableException("An entry in a list without navigation."),
+                { Entry: not null, Submitted: false } => functions.Initial ?? throw new UnreachableException("An entry in a list without navigation."),
                 { AddressFilterCount: > 0 } => functions.Filter ?? throw new UnreachableException("A filter in a list without filters."),
                 _ => functions.Search,
             };
@@ -193,6 +203,8 @@ public abstract record ListQuery(string? Text, string? Entry, int Page, bool Fil
         public int Page => int.TryParse(Text(PageName), out var page) && page >= 1 ? page : 1;
 
         public bool FiltersOpen => Text(FiltersName) == FiltersOpenValue;
+
+        public bool Submitted => Text(FormName) == FormValue;
     }
 
     /// <summary>A yes or no in an address, as the API reads it: <c>true</c> or <c>false</c>; none for neither.</summary>

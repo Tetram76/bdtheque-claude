@@ -62,6 +62,7 @@ public sealed class AuthorListQueryTests
     [Theory]
     [InlineData("q=gib", "admin.authors.search", "q=gib")]
     [InlineData("q=gib&entry=G", "admin.authors.initial", "q=gib&entry=G")]
+    [InlineData("q=gib&entry=G&form=search", "admin.authors.search", "q=gib&entry=G")]
     [InlineData("entry=G&page=2", "admin.authors.page", "entry=G&page=2")]
     [InlineData("delete=01900000-0000-7000-8000-000000000003", "admin.authors.deletion", "author=01900000-0000-7000-8000-000000000003")]
     [InlineData("merge=01900000-0000-7000-8000-000000000003&mergeQ=gi", "admin.authors.merge", "author=01900000-0000-7000-8000-000000000003&q=gi")]

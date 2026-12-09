@@ -24,7 +24,7 @@
         <ListHeading Title="@L["Title"]" TotalCount="_counts?.Publishers" NewHref="@AppPaths.AdminNewPublisher" NewLabel="@L["New"]" />
     </Heading>
     <ChildContent>
-        <ListSearch Action="@AppPaths.AdminPublishers" FieldId="publisher-search" TextName="@AdminListQuery.TextName" Text="@_query.Text"
+        <ListSearch Action="@AppPaths.AdminPublishers" FieldId="publisher-search" TextName="@AdminListQuery.TextName" Text="@_query.Text" Entry="@_query.Entry"
                     SearchLabel="@L["Search.Label"]" Placeholder="@L["Search.Placeholder"]" ClearHref="@ListOnly.WithoutSearchHref()" />
 
         <InitialNavigation Current="@_query.Entry" EntryHref="@(entry => (ListOnly with { Entry = entry, Page = 1 }).Href())" />

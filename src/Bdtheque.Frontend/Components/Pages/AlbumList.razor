@@ -22,7 +22,7 @@
         <ListHeading Title="@L["Title"]" TotalCount="_wholeCount" InAdministration="false" />
     </Heading>
     <ChildContent>
-        <ListSearch Action="@AppPaths.Albums" FieldId="albums-search" TextName="@ListQuery.TextName" Text="@_query.Text"
+        <ListSearch Action="@AppPaths.Albums" FieldId="albums-search" TextName="@ListQuery.TextName" Text="@_query.Text" Entry="@_query.Entry"
                     SearchLabel="@L["Search.Label"]" Placeholder="@L["Search.Placeholder"]" ClearHref="@_query.WithoutSearchHref()" PanelId="albums-filters"
                     FiltersName="@ListQuery.FiltersName" FiltersOpenValue="@ListQuery.FiltersOpenValue"
                     FiltersOpen="_query.FiltersOpen" FilterCount="_query.ActiveFilterCount" Panel="FiltersPanel"

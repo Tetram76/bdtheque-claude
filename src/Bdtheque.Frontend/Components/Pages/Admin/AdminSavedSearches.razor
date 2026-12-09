@@ -28,7 +28,7 @@
         <ListHeading Title="@L["Title"]" TotalCount="_counts?.SavedSearches" NewHref="@AppPaths.AdminNewSavedSearch" NewLabel="@L["New"]" />
     </Heading>
     <ChildContent>
-        <ListSearch Action="@AppPaths.AdminSavedSearches" FieldId="saved-searches-search" TextName="@AdminListQuery.TextName" Text="@_query.Text"
+        <ListSearch Action="@AppPaths.AdminSavedSearches" FieldId="saved-searches-search" TextName="@AdminListQuery.TextName" Text="@_query.Text" Entry="@_query.Entry"
                     SearchLabel="@L["Search.Label"]" Placeholder="@L["Search.Placeholder"]" ClearHref="@ListOnly.WithoutSearchHref()" PanelId="saved-searches-filters"
                     FiltersName="@ListQuery.FiltersName" FiltersOpenValue="@ListQuery.FiltersOpenValue"
                     FiltersOpen="_query.FiltersOpen" FilterCount="_query.ActiveFilterCount" Panel="FiltersPanel" HiddenFilters="KeptFilters" />
@@ -48,6 +48,8 @@
                     <EmptyList Message="@L["Empty.Text", Citation.Of(_query.Text!)]" SearchedIn="@L["Empty.SearchedIn"]">
                         <Actions>
                             <Button Href="@ListOnly.WithoutSearchHref()" Label="@L["Empty.Clear"]" />
+                            @* Its name is entered in the panel of the advanced search only: the button does not promise the text. *@
+                            <Button Href="@AppPaths.AdminNewSavedSearch" Variant="ButtonVariant.Primary" Label="@L["New"]" />
                         </Actions>
                     </EmptyList>
                     break;
@@ -266,5 +268,5 @@
     private string ParameterizedText(bool parameterized) => parameterized ? L["Filter.Parameterized.Yes"] : L["Filter.Parameterized.No"];
 
     // The filters chosen, kept by the search while their panel is folded.
-    private RenderFragment KeptFilters => @<QueryFields Parameters="@((ListOnly with { Text = null, Page = 1 }).Parameters())" />;
+    private RenderFragment KeptFilters => @<QueryFields Parameters="@((ListOnly with { Text = null, Entry = null, Page = 1 }).Parameters())" />;
 }

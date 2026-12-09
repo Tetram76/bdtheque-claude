@@ -58,6 +58,6 @@ public sealed record CatalogPurchaseIntentListQuery(
             address.Id(AlbumListQuery.GenreName),
             address.Id(AlbumListQuery.UniverseName),
             address.Page,
-            address.FiltersOpen);
+            address.FiltersOpen) { Submitted = address.Submitted };
     }
 }

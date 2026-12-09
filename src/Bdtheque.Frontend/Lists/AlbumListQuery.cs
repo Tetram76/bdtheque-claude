@@ -73,6 +73,6 @@ public sealed record AlbumListQuery(
             address.FiltersOpen,
             address.Delete,
             address.Merge,
-            address.MergeText) { Saved = address.Saved };
+            address.MergeText) { Saved = address.Saved, Submitted = address.Submitted };
     }
 }

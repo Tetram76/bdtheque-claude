@@ -72,6 +72,7 @@ public sealed class SavedSearchListQueryTests
     [Theory]
     [InlineData("q=pir", "admin.saved-searches.search", "q=pir")]
     [InlineData("entry=P", "admin.saved-searches.initial", "entry=P")]
+    [InlineData("q=pir&entry=P&form=search", "admin.saved-searches.search", "q=pir&entry=P")]
     [InlineData("entity=Album&parameterized=true", "admin.saved-searches.filter", "entity=Album&parameterized=true")]
     [InlineData("page=2", "admin.saved-searches.page", "page=2")]
     [InlineData("delete=01900000-0000-7000-8000-000000000091", "admin.saved-searches.deletion", "saved=01900000-0000-7000-8000-000000000091")]
