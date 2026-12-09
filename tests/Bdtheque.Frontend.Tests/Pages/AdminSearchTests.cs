@@ -4,7 +4,6 @@ using AngleSharp.Dom;
 using Bdtheque.Contracts.Admin;
 using Bdtheque.Contracts.Catalog;
 using Bdtheque.Contracts.Enums;
-using Bdtheque.Contracts.Search;
 using Bdtheque.Frontend.Components.Pages.Admin;
 using Bdtheque.Frontend.Navigation;
 using Bdtheque.Frontend.Tests.Audience;
@@ -279,7 +278,7 @@ public sealed class AdminSearchTests : BunitContext, IDisposable
                 [new(IntentId, Album, AlbumCollectionState.PurchaseIntent, Edition, null, null, false, Modified, 1)], 1, AdminSearch.HitCount, 1),
             new AlbumListFilters(null, null, null, null, null, null));
         _api.Answers["/admin/authors"] = new Page<AuthorAdminListItem>(
-            [new(AuthorId, "Dupont", "Anne", "Astrid", null, 3, [], Modified, 1)], 1, AdminSearch.HitCount, 1);
+            [new(AuthorId, "Dupont", "Anne", "Astrid", null, 3, 1, [], Modified, 1)], 1, AdminSearch.HitCount, 1);
         _api.Answers["/admin/genres"] = new Page<GenreAdminListItem>([new(GenreId, "Aventure astrale", 0, 0, Modified, 1)], 1, AdminSearch.HitCount, 1);
         _api.Answers["/admin/universes"] = new Page<UniverseAdminListItem>(
             [new(UniverseId, "Astres", Guid.CreateVersion7(), [new(Guid.CreateVersion7(), "Cosmos", null, null), new(Guid.CreateVersion7(), "Galaxies", null, "Cosmos")], 0, 0, 0, Modified, 1)],

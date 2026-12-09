@@ -86,6 +86,12 @@
         display: contents;
         font-size: inherit;
     }
+
+    /* A column cell: the part « dont… » of its phrase on its own line where the row is already high enough for it
+       (Components/Lists/CollectionAlbumCount.razor). */
+    .author-albums {
+        --collection-count-column: 1;
+    }
 }
 
 @container author-rows (min-width: 54rem) {

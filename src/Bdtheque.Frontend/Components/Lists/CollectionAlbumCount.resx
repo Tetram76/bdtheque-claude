@@ -15,6 +15,7 @@
   <data name="None" xml:space="preserve"><value>Aucun album</value></data>
   <data name="One" xml:space="preserve"><value>1 album</value></data>
   <data name="Other" xml:space="preserve"><value>{0} albums</value></data>
-  <data name="InCollection" xml:space="preserve"><value>{0} dont {1} dans la collection</value></data>
+  <data name="Share" xml:space="preserve"><value>dont {0} dans la collection</value></data>
+  <data name="WithShare" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="AllInCollection" xml:space="preserve"><value>{0} dans la collection</value></data>
 </root>

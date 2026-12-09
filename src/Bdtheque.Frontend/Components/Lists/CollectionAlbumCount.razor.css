@@ -1,0 +1,5 @@
+/* The part « dont… » of the phrase on its own line, where the script of the phrase found its row high enough for it
+   (wwwroot/collection-share.js, visuel/listes/principes-communs.md, partie « dont… » à la ligne). */
+app-collection-count[data-share-line] .collection-share {
+    display: block;
+}
