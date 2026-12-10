@@ -2,7 +2,7 @@
 # (choix-implementation/deploiement/environnement-de-validation-fonctionnelle.md). Never published: built on
 # the machine of the validation,
 # like the images of the pull request.
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0.404 AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0.405 AS build
 ARG TARGETARCH
 WORKDIR /src
 
@@ -17,7 +17,7 @@ RUN dotnet publish src/Bdtheque.ValidationData/Bdtheque.ValidationData.csproj \
         -c Release -a $TARGETARCH --self-contained false --no-restore -p:DebugType=none -o /app
 
 # The runtime image of `api`, already on the machine: no other base image to pull nor to keep up to date.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-resolute-chiseled-extra AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-resolute-chiseled-extra AS final
 WORKDIR /app
 COPY --from=build /app .
 ENTRYPOINT ["dotnet", "Bdtheque.ValidationData.dll"]
