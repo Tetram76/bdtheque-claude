@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2026-12-10
+
+* **Exigence de l'utilisateur** : un ticket ne reprend pas ce que le `.speckit/` dit déjà, ses contraintes se limitant à celles propres au chantier ; sauf si c'est l'un de ses objectifs, un ticket, tout comme le brief d'une session, ne contient aucune instruction qui guide la méthode de travail de l'agent qui le réalise, cette méthode étant définie par le `.speckit/` ; la validation fonctionnelle n'y est donc plus indiquée, la session l'établissant d'après ce que réalise sa Pull Request ([Découpage d'une phase et contenu d'un ticket](gestion-projet/revue-tickets/decoupage-d-une-phase-et-contenu-d-un-ticket.md), [Validation fonctionnelle](gestion-projet/revue-tickets/validation-fonctionnelle.md)).
+
 ## 2026-12-09
 
 * **Exigence de l'utilisateur** (#795) : le relevé de consommation d'une session chiffre aussi ce qu'il a coûté à établir, de la requête qui lance sa première synthèse à sa soumission, et le traitement en établit le surcoût par rapport au coût de ce qu'ont produit les sessions ([Relevé de consommation d'une session](gestion-projet/gouvernance/releve-de-consommation.md), [Traitement des relevés de consommation](gestion-projet/gouvernance/traitement-des-releves-de-consommation.md)).

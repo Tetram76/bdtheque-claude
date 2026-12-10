@@ -2,8 +2,8 @@
 name: validation-fonctionnelle
 description: >-
   Drives the functional validation of a chantier the user decides on (screens,
-  behaviours, content of `fonctionnel/` or `visuel/`, ticket marked
-  « Validation fonctionnelle : requise ») on this repository. Use as soon as the
+  behaviours, content of `fonctionnel/` or `visuel/`, as the session establishes
+  from what its pull request delivers) on this repository. Use as soon as the
   code of such a chantier is written and its local checks pass — before any
   other step (reference captures, PR description polish, marking the PR ready)
   — and whenever the user gives feedback on a version under validation.

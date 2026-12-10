@@ -1,8 +1,8 @@
 ---
 type: Gouvernance
 title: 'Découpage d''une phase et contenu d''un ticket'
-description: 'Création des tickets au découpage d''une phase, règles transverses à appliquer au découpage, ajustement du .speckit avant la première release du socle, consolidation d''une phase, contenu d''un ticket et rédaction fidèle aux grands principes du projet ; à lire pour découper une phase ou rédiger un ticket.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T16:30:00Z }
+description: 'Création des tickets au découpage d''une phase, règles transverses à appliquer au découpage, ajustement du .speckit avant la première release du socle, consolidation d''une phase, contenu d''un ticket, sans instruction sur la méthode de travail, et rédaction fidèle aux grands principes du projet ; à lire pour découper une phase ou rédiger un ticket.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-10T10:00:00Z }
 ---
 
 # Découpage d'une phase et contenu d'un ticket
@@ -21,9 +21,13 @@ Le **titre** d'un ticket est un libellé libre, qui décrit le chantier : il ne 
 Le ticket est plus précis que la ligne du suivi, sans pour autant être un plan d'implémentation. Il reprend **tout ce qui est connu au moment du découpage de la phase et peut influencer l'implémentation du chantier** :
 
 - la liste des **éléments à implémenter** ;
-- les **contraintes** applicables (règles du `.speckit/`, dépendances avec d'autres chantiers, périmètre exclu) ;
+- les **contraintes** propres au chantier (dépendances avec d'autres chantiers et autres conditions préalables, périmètre exclu) ;
 - les **éléments techniques déjà statués** pendant ou avant le découpage de la phase.
 
+**Rien de ce que dit déjà le `.speckit/`** (exigence de l'utilisateur) : le ticket ne reprend pas ce que le `.speckit/` dit déjà, et ne prend donc pas le risque de le contredire ; il ne porte que ce qui est propre au chantier.
+
 Le ticket **ne décrit jamais comment implémenter** le chantier : la rédaction d'un ticket n'implique **pas** la création du plan d'implémentation, qui relève de l'agent au moment de réaliser le chantier.
+
+**Aucune instruction sur la méthode de travail** (exigence de l'utilisateur) : sauf si c'est l'un des objectifs du ticket, la rédaction d'un ticket, tout comme le brief envoyé à la session qui réalise le chantier ([Chantiers en parallèle](../gouvernance/chantiers-en-parallele.md#sessions-du-lot), brief d'une session), ne contient **aucune** instruction qui guide la méthode de travail de l'agent qui le réalise (ex. concepts à lire, étapes du travail, contrôles à mener, manière de conduire la Pull Request ou sa revue, validation fonctionnelle, le contenu de la Pull Request n'étant pas garanti au moment de la rédaction du ticket). La méthode de travail des agents est définie par le `.speckit/` : l'ajouter au ticket est donc problématique.
 
 **Rédaction fidèle aux grands principes du projet** (exigence de l'utilisateur) : sauf demande **explicite** de l'utilisateur, la rédaction d'un ticket **ne doit pas** inciter à contourner les grands principes du projet (ex. KISS, DRY, YAGNI de [Qualité du code](../gouvernance/qualite-du-code.md), affirmation vérifiée de [Règles de travail de l'agent](../gouvernance/regles-de-travail-de-l-agent.md)). Elle **devrait**, au contraire, inciter à les suivre, sans les nommer explicitement à chaque fois : c'est la formulation même du ticket qui y conduit. Ex. #702 : « conçu pour accueillir ensuite » les données d'incréments à venir incitait à les implémenter d'avance, contre YAGNI.
