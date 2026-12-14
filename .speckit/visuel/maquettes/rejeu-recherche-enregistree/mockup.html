@@ -12,26 +12,27 @@ a{text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:3
 input::placeholder{color:inherit;opacity:.6}
 :focus-visible{outline:3px solid currentColor;outline-offset:2px}
 select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px !important}
-/* A condition on one line: its data, its comparison, its values, its cross. */
-.rule{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,12rem) minmax(0,1fr) auto;gap:8px;align-items:center}
-.values{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
-.group-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.nested>.group-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
 .cols{display:grid;grid-template-columns:7.5rem 6rem 6.5rem;column-gap:12px;align-items:center;flex:none}
-/* A link to several records: its name, then its numbers and its conditions, set in by one step. */
-.link-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.link-part{display:flex;flex-direction:column;gap:8px;padding-left:20px}
-.link-conds{display:flex;flex-direction:column;gap:8px;padding-left:20px}
+/* The criteria of the screen of the advanced search, read as a plan of sentences with holes (recherche-avancee/mockup.html). */
+.plan{display:flex;flex-direction:column}
+.ln{display:flex;align-items:baseline;gap:8px;min-height:32px;padding:4px 8px;box-sizing:border-box;border-radius:6px}
+.ln.cond{cursor:pointer}
+.ln.cond:hover{background:var(--hover);box-shadow:inset 3px 0 0 var(--acc)}
+.cj{flex:none;width:26px;color:var(--muted);font-style:italic;font-size:14px}
+.tx{flex:1 1 auto;min-width:0}
+.h,.hp{padding:0;border:0;border-bottom:1px dotted var(--hole);background:transparent;font:inherit;font-weight:700;color:inherit;cursor:pointer}
+.hp{color:var(--hole)}
+.hs{-webkit-appearance:none;appearance:none;field-sizing:content;margin:0;padding:0 !important;border:0;border-bottom:1px dotted var(--hole);border-radius:0;background:transparent none !important;font:inherit;font-weight:700;color:inherit;cursor:pointer}
+.x{flex:none;align-self:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--muted);font:700 16px/1 system-ui,sans-serif;cursor:pointer}
+.lv{margin-left:30px;padding-left:8px;border-left:2px solid var(--line)}
+.adds{display:flex;flex-wrap:wrap;gap:6px;padding:2px 8px 4px 42px;font-size:14px;color:var(--muted)}
+.adds a{color:var(--hole);text-decoration:underline}
+@media (max-width:767px){.lv{margin-left:12px}.adds{padding-left:20px}}
 /* A variable condition of a replay: its sentence, then its values. A saved search: its name, its entity, its action. */
 .var{display:grid;grid-template-columns:minmax(0,22rem) minmax(0,1fr);gap:8px 12px;align-items:center}
 .s-entity{flex:0 0 10rem}.s-action{flex:0 0 auto}
-/* On a smartphone, each condition stacked: its data and its cross, then its comparison, then its values. */
+/* On a smartphone, the columns of a result and the values of a variable condition stacked. */
 @media (max-width:767px){
-  .rule{grid-template-columns:minmax(0,1fr) auto;padding:8px 0;border-top:var(--rule-line)}
-  .rule>.r-field{grid-column:1;grid-row:1}.rule>.r-remove{grid-column:2;grid-row:1}
-  .rule>.r-comparison,.rule>.values{grid-column:1/-1}
-  .link-part,.link-conds{padding-left:8px}
-  .count-line>select{flex:1 1 0;min-width:0}
   .cols{flex:1 1 100%;grid-template-columns:auto auto auto;justify-content:start;margin-left:44px}
   .cols>.c-head{display:none}
   .row-head{display:none !important}
@@ -48,7 +49,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
 <body>
 <div id="mockup"></div>
 <template id="view">
-<div style="min-height: 100vh; background: {{t.bg}}; color: {{t.text}}; font-family: {{t.fb}}; font-size: 15px; line-height: 1.5; --rule-line: {{t.rowB}}">
+<div style="min-height: 100vh; background: {{t.bg}}; color: {{t.text}}; font-family: {{t.fb}}; font-size: 15px; line-height: 1.5; --rule-line: {{t.rowB}}; --hole: {{t.link}}; --muted: {{t.muted}}; --line: {{t.line}}; --acc: {{t.acc}}; --hover: {{nest.bg}}">
 
   <header style="position: sticky; top: 0; z-index: 20; background: {{hintBg}}; color: {{t.hText}}; border-bottom: {{t.hLine}}">
     <div style="max-width: 1280px; margin: 0 auto; padding: 10px clamp(12px, 3vw, 24px); box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
@@ -189,227 +190,39 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
         <h2 id="s-criteria" style="position: relative; align-self: flex-start; margin: {{t.h2lift}} 0 0; display: flex; align-items: center; gap: 12px; padding: {{t.h2pad}}; border-radius: {{t.h2r}}; border-bottom: {{t.h2line}}; background: {{t.h2bg}}; color: {{t.h2c}}; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-style: {{t.h2fs}}; font-size: {{t.h2size}}; line-height: 1.15; text-transform: {{t.h2tt}}; text-shadow: {{t.h2sh}}; transform: rotate({{t.h2rot}})"><span aria-hidden="true" style="display: {{t.mkDisp}}; flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 6px solid #1B2350; background: #FFFFFF"></span>Critères<sc-if value="{{t.tail}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" data-tail="" style="position: absolute; left: 26px; bottom: -8px; width: 16px; height: 16px; border-radius: 0 0 14px 0; transform: skewX(-25deg); background: {{t.h2bg}}"></span></sc-if></h2>
 
         <form onSubmit="{{noSubmit}}" style="display: flex; flex-direction: column; gap: 14px">
-          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700">
-            <label for="entity">Rechercher des</label>
-            <select id="entity" style="{{ctl}}">
-              <sc-for list="{{entities}}" as="e" hint-placeholder-count="11"><option selected="{{e.selected}}">{{e.label}}</option></sc-for>
-            </select>
-          </div>
-
-          <div role="group" aria-labelledby="g-root" style="display: flex; flex-direction: column; gap: 8px">
-            <div id="g-root" class="group-head" style="font-weight: 700">
-              <span>Albums qui remplissent</span>
-              <select aria-label="Combinaison des conditions" style="{{ctl}}"><option selected>toutes</option><option>au moins une</option><option>aucune</option></select>
-              <span>les conditions suivantes</span>
+          <div class="plan">
+            <div class="ln" style="font-weight: 700; padding-bottom: 6px">
+              <span class="tx">Rechercher des <select class="hs" aria-label="Fiches recherchées"><sc-for list="{{entities}}" as="e" hint-placeholder-count="11"><option selected="{{e.selected}}">{{e.label}}</option></sc-for></select> qui remplissent <select class="hs" aria-label="Combinaison des conditions"><option selected>toutes</option><option>au moins une</option><option>aucune</option></select> les conditions suivantes :</span>
             </div>
-
-            <sc-for list="{{rootRules}}" as="r" hint-placeholder-count="1">
-              <div class="rule">
-                <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>{{r.field}}</option></select>
-                <select class="r-comparison" aria-label="Comparaison de « {{r.field}} »" style="{{ctl}}; width: 100%"><option>{{r.comparison}}</option></select>
-                <span class="values">
-                  <input aria-label="Valeur de « {{r.field}} »" value="{{r.value}}" style="{{ctl}}; flex: 1 1 12rem; min-width: 0">
-                  <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: {{t.muted}}"><input type="checkbox">Respecter majuscules et accents</label>
-                </span>
-                <button type="button" class="r-remove" aria-label="Retirer la condition « {{r.field}} »" style="{{cross}}">×</button>
-              </div>
-            </sc-for>
-
+            <div class="ln cond"><span class="cj"></span><span class="tx">Titre contient <button type="button" class="h">« pirate »</button></span><button type="button" class="x" aria-label="Retirer la condition « Titre »">×</button></div>
             <sc-if value="{{withGroup}}" hint-placeholder-val="{{true}}">
-              <div role="group" aria-labelledby="g-nested" class="nested" style="display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-left: 4px solid {{t.acc}}; border-radius: 0 {{nest.r}} {{nest.r}} 0; background: {{nest.bg}}">
-                <div id="g-nested" class="group-head" style="font-weight: 700">
-                  <select aria-label="Combinaison des conditions" style="{{ctl}}"><option>Toutes</option><option selected>Au moins une</option><option>Aucune</option></select>
-                  <span>des conditions suivantes</span>
-                  <button type="button" aria-label="Retirer le groupe de conditions" style="{{cross}}">×</button>
+              <div class="ln cond"><span class="cj">et</span><span class="tx">Titre contient la donnée <button type="button" class="hp">Série › Collection › Éditeur › Nom</button>, majuscules et accents respectés</span><button type="button" class="x" aria-label="Retirer la condition « Titre »">×</button></div>
+              <div class="ln"><span class="cj">et</span><span class="tx"><select class="hs" aria-label="Combinaison des conditions du groupe"><option>toutes</option><option selected>au moins une</option><option>aucune</option></select> des conditions suivantes :</span><button type="button" class="x" aria-label="Retirer le groupe">×</button></div>
+              <div class="lv">
+                <div class="ln cond"><span class="cj"></span><span class="tx">Date de première publication est comprise entre <button type="button" class="h">1990</button> et <button type="button" class="h">2010</button></span><button type="button" class="x" aria-label="Retirer la condition « Date de première publication »">×</button></div>
+                <div class="ln cond"><span class="cj">ou</span><span class="tx">Note est l'une de <button type="button" class="h">Bien</button>, <button type="button" class="h">Très bien</button></span><button type="button" class="x" aria-label="Retirer la condition « Note »">×</button></div>
+                <div class="adds">Ajouter <a href="#">une condition</a> · <a href="#">un groupe</a></div>
+              </div>
+              <div class="ln cond"><span class="cj">et</span><span class="tx">Série est l'une de <button type="button" class="h">Les Veilleurs d'Ombrelune</button>, <button type="button" class="h">Capitaine Brume</button></span><button type="button" class="x" aria-label="Retirer la condition « Série »">×</button></div>
+              <div class="ln cond"><span class="cj">et</span><span class="tx">Série › Statut est <button type="button" class="h">Terminée</button></span><button type="button" class="x" aria-label="Retirer la condition « Série › Statut »">×</button></div>
+              <div class="ln"><span class="cj">et</span><span class="tx">ont <button type="button" class="h">au moins une</button> <strong>édition</strong> qui remplit <select class="hs" aria-label="Combinaison des conditions sur les éditions"><option selected>toutes</option><option>au moins une</option><option>aucune</option></select> les conditions suivantes :</span><button type="button" class="x" aria-label="Retirer les conditions sur les éditions">×</button></div>
+              <div class="lv">
+                <div class="ln cond"><span class="cj"></span><span class="tx">Éditeur est <button type="button" class="h">Dargaud</button></span><button type="button" class="x" aria-label="Retirer la condition « Éditeur »">×</button></div>
+                <div class="ln cond"><span class="cj">et</span><span class="tx">Année d'édition est postérieure à la donnée <button type="button" class="hp">Album › Date de première publication</button></span><button type="button" class="x" aria-label="Retirer la condition « Année d'édition »">×</button></div>
+                <div class="ln"><span class="cj">et</span><span class="tx">ont <button type="button" class="h">au moins 3</button> <strong>visuels</strong> qui remplissent <select class="hs" aria-label="Combinaison des conditions sur les visuels"><option selected>toutes</option><option>au moins une</option><option>aucune</option></select> les conditions suivantes :</span><button type="button" class="x" aria-label="Retirer les conditions sur les visuels">×</button></div>
+                <div class="lv">
+                  <div class="ln cond"><span class="cj"></span><span class="tx">Type de visuel est <button type="button" class="h">Planche</button></span><button type="button" class="x" aria-label="Retirer la condition « Type de visuel »">×</button></div>
+                  <div class="adds">Ajouter <a href="#">une condition</a> · <a href="#">un groupe</a></div>
                 </div>
-                <div class="rule">
-                  <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Date de première publication</option></select>
-                  <select class="r-comparison" aria-label="Comparaison de « Date de première publication »" style="{{ctl}}; width: 100%"><option>est comprise entre</option></select>
-                  <span class="values">
-                    <select aria-label="Précision de « Date de première publication »" style="{{ctl}}"><option selected>à l'année</option><option>au mois</option><option>au jour</option></select>
-                    <input aria-label="Valeur de « Date de première publication », année" value="1990" style="{{ctl}}; width: 5.5rem">
-                    <span style="color: {{t.muted}}">et</span>
-                    <input aria-label="Seconde valeur de « Date de première publication », année" value="2010" style="{{ctl}}; width: 5.5rem">
-                  </span>
-                  <button type="button" class="r-remove" aria-label="Retirer la condition « Date de première publication »" style="{{cross}}">×</button>
-                </div>
-                <div class="rule">
-                  <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Appréciation</option></select>
-                  <select class="r-comparison" aria-label="Comparaison de « Appréciation »" style="{{ctl}}; width: 100%"><option>est l'une de</option></select>
-                  <span class="values">
-                    <sc-for list="{{chips}}" as="c" hint-placeholder-count="2">
-                      <span style="display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 4px 0 10px; box-sizing: border-box; border: {{tag.b}}; border-radius: {{t.chipR}}; background: {{tag.bg}}; color: {{tag.fg}}; font-weight: 700; font-size: 13px">{{c}}<button type="button" aria-label="Retirer {{c}}" style="width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; font: inherit; cursor: pointer">×</button></span>
-                    </sc-for>
-                    <select aria-label="Ajouter une valeur à « Appréciation »" style="{{ctl}}"><option selected>Ajouter</option><option>Bien</option><option>Moyen</option></select>
-                  </span>
-                  <button type="button" class="r-remove" aria-label="Retirer la condition « Appréciation »" style="{{cross}}">×</button>
-                </div>
-                <div style="display: flex; flex-wrap: wrap; gap: 8px">
-                  <button type="button" aria-label="Ajouter une condition" style="{{add}}">+ Condition</button>
-                  <button type="button" aria-label="Ajouter un groupe de conditions" style="{{add}}">+ Groupe</button>
-                </div>
+                <div class="adds">Ajouter <a href="#">une condition</a> · <a href="#">un groupe</a></div>
               </div>
             </sc-if>
-
-            <sc-if value="{{withGroup}}" hint-placeholder-val="{{true}}">
-              <div class="rule">
-                <span class="r-field" style="position: relative; display: block; min-width: 0">
-                  <select aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Série</option></select>
-                  <sc-if value="{{listOpen}}" hint-placeholder-val="{{true}}">
-                  <div role="listbox" aria-label="Donnée" style="{{list}}">
-                    <div role="presentation" style="{{listHead}}">Données de l'album</div>
-                    <div role="option" style="{{listItem}}">Album (la fiche elle-même)</div>
-                    <div role="option" style="{{listItem}}">Titre</div>
-                    <div role="option" style="{{listItem}}">Tome</div>
-                    <div role="option" style="{{listItem}}">Année de parution</div>
-                    <div role="option" style="{{listItem}}">Appréciation</div>
-                    <div role="option" style="{{listItem}}">Possession</div>
-                    <div role="presentation" style="{{listHead}}">Fiches liées</div>
-                    <div role="option" style="{{listSelected}}">Série</div>
-                    <div role="option" style="{{listItem}}">Éditions</div>
-                    <div role="option" style="{{listItem}}">Contributions</div>
-                    <div role="option" style="{{listItem}}">Genres</div>
-                    <div role="option" style="{{listItem}}">Genres propres à l'album</div>
-                    <div role="option" style="{{listItem}}">Univers</div>
-                    <div role="option" style="{{listItem}}">Univers propres à l'album</div>
-                    <div role="option" style="{{listItem}}">Intention d'acquisition</div>
-                  </div>
-                  </sc-if>
-                </span>
-                <select class="r-comparison" aria-label="Comparaison de « Série »" style="{{ctl}}; width: 100%"><option>est l'une de</option></select>
-                <span class="values">
-                  <span style="{{chip}}">Les Veilleurs d'Ombrelune<button type="button" aria-label="Retirer Les Veilleurs d'Ombrelune" style="{{chipX}}">×</button></span>
-                  <span style="{{chip}}">Capitaine Brume<button type="button" aria-label="Retirer Capitaine Brume" style="{{chipX}}">×</button></span>
-                  <button type="button" aria-label="Ajouter une série" style="{{add}}">+ Ajouter</button>
-                </span>
-                <button type="button" class="r-remove" aria-label="Retirer la condition « Série »" style="{{cross}}">×</button>
-              </div>
-
-              <div role="group" aria-labelledby="g-genres" class="nested" style="display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-left: 4px solid {{t.acc}}; border-radius: 0 {{nest.r}} {{nest.r}} 0; background: {{nest.bg}}">
-                <div style="{{path}}"><span>{{pathLead}}</span><b style="{{step}}">Album</b><span aria-hidden="true">›</span><b style="{{step}}">Genres</b></div>
-                <div id="g-genres" class="link-line" style="font-weight: 700"><span style="flex: 1 1 auto">Genres</span><button type="button" aria-label="Retirer la condition « Genres »" style="{{cross}}">×</button></div>
-                <div class="link-part">
-                  <div class="link-line" style="font-weight: 700">
-                    <span>Qui remplissent</span>
-                    <select aria-label="Combinaison des conditions sur « Genres »" style="{{ctl}}"><option selected>toutes</option><option>au moins une</option><option>aucune</option></select>
-                    <span style="flex: 1 1 auto">les conditions suivantes</span>
-                    <button type="button" aria-label="Retirer les conditions sur « Genres »" style="{{cross}}">×</button>
-                  </div>
-                  <div class="link-conds">
-                    <div class="rule">
-                      <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Genre (la fiche elle-même)</option></select>
-                      <select class="r-comparison" aria-label="Comparaison de « Genre (la fiche elle-même) »" style="{{ctl}}; width: 100%"><option>est l'un de</option></select>
-                      <span class="values">
-                        <span style="{{chip}}">Aventure<button type="button" aria-label="Retirer Aventure" style="{{chipX}}">×</button></span>
-                        <span style="{{chip}}">Piraterie<button type="button" aria-label="Retirer Piraterie" style="{{chipX}}">×</button></span>
-                        <button type="button" aria-label="Ajouter un genre" style="{{add}}">+ Ajouter</button>
-                      </span>
-                      <button type="button" class="r-remove" aria-label="Retirer la condition « Genre (la fiche elle-même) »" style="{{cross}}">×</button>
-                    </div>
-                    <div style="display: flex; flex-wrap: wrap; gap: 8px">
-                      <button type="button" aria-label="Ajouter une condition" style="{{add}}">+ Condition</button>
-                      <button type="button" aria-label="Ajouter un groupe de conditions" style="{{add}}">+ Groupe</button>
-                    </div>
-                  </div>
-                  <div style="display: flex; flex-wrap: wrap; gap: 8px">
-                    <button type="button" aria-label="Ajouter un nombre de « Genres »" style="{{add}}">+ Nombre</button>
-                  </div>
-                </div>
-              </div>
-
-              <div role="group" aria-labelledby="g-editions" class="nested" style="display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-left: 4px solid {{t.acc}}; border-radius: 0 {{nest.r}} {{nest.r}} 0; background: {{nest.bg}}">
-                <div style="{{path}}"><span>{{pathLead}}</span><b style="{{step}}">Album</b><span aria-hidden="true">›</span><b style="{{step}}">Éditions</b></div>
-                <div id="g-editions" class="link-line" style="font-weight: 700"><span style="flex: 1 1 auto">Éditions</span><button type="button" aria-label="Retirer la condition « Éditions »" style="{{cross}}">×</button></div>
-                <div class="link-part">
-                  <div class="link-line" style="font-weight: 700">
-                    <span>Qui remplissent</span>
-                    <select aria-label="Combinaison des conditions sur « Éditions »" style="{{ctl}}"><option selected>toutes</option><option>au moins une</option><option>aucune</option></select>
-                    <span style="flex: 1 1 auto">les conditions suivantes</span>
-                    <button type="button" aria-label="Retirer les conditions sur « Éditions »" style="{{cross}}">×</button>
-                  </div>
-                  <div class="link-conds">
-                    <div class="rule">
-                      <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Éditeur</option></select>
-                      <select class="r-comparison" aria-label="Comparaison de « Éditeur »" style="{{ctl}}; width: 100%"><option>est</option></select>
-                      <span class="values">
-                        <span style="{{chip}}">Dargaud<button type="button" aria-label="Retirer Dargaud" style="{{chipX}}">×</button></span>
-                      </span>
-                      <button type="button" class="r-remove" aria-label="Retirer la condition « Éditeur »" style="{{cross}}">×</button>
-                    </div>
-                    <div class="rule">
-                      <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Année d'édition</option></select>
-                      <select class="r-comparison" aria-label="Comparaison de « Année d'édition »" style="{{ctl}}; width: 100%"><option>est égale à</option></select>
-                      <span class="values">
-                        <input aria-label="Valeur de « Année d'édition », année" value="2000" style="{{ctl}}; width: 5.5rem">
-                      </span>
-                      <button type="button" class="r-remove" aria-label="Retirer la condition « Année d'édition »" style="{{cross}}">×</button>
-                    </div>
-                    <div class="rule">
-                      <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Année d'édition</option></select>
-                      <select class="r-comparison" aria-label="Comparaison de « Année d'édition »" style="{{ctl}}; width: 100%"><option>est postérieure à</option></select>
-                      <span class="values">
-                        <select aria-label="« Année d'édition » comparée à" style="{{ctl}}"><option>une valeur</option><option selected>Album</option></select>
-                        <select aria-label="Donnée de « Album »" style="{{ctl}}"><option>Date de première publication</option></select>
-                      </span>
-                      <button type="button" class="r-remove" aria-label="Retirer la condition « Année d'édition »" style="{{cross}}">×</button>
-                    </div>
-
-                    <div role="group" aria-labelledby="g-visuals" class="nested" style="display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-left: 4px solid {{t.acc}}; border-radius: 0 {{nest.r}} {{nest.r}} 0; background: {{nest.bg2}}">
-                      <div style="{{path}}"><span>{{pathLead}}</span><b style="{{step}}">Album</b><span aria-hidden="true">›</span><b style="{{step}}">Éditions</b><span aria-hidden="true">›</span><b style="{{step}}">Visuels</b></div>
-                      <div id="g-visuals" class="link-line" style="font-weight: 700"><span style="flex: 1 1 auto">Visuels</span><button type="button" aria-label="Retirer la condition « Visuels »" style="{{cross}}">×</button></div>
-                      <div class="link-part">
-                        <div class="link-line count-line">
-                          <span style="font-weight: 700">Nombre</span>
-                          <select aria-label="Comparaison du nombre de « Visuels »" style="{{ctl}}"><option selected>supérieur ou égal à</option></select>
-                          <input aria-label="Nombre de « Visuels »" type="number" value="3" style="{{ctl}}; width: 4.5rem">
-                          <button type="button" aria-label="Retirer le nombre de « Visuels »" style="{{cross}}; margin-left: auto">×</button>
-                        </div>
-                        <div class="link-line" style="font-weight: 700">
-                          <span>Qui remplissent</span>
-                          <select aria-label="Combinaison des conditions sur « Visuels »" style="{{ctl}}"><option selected>toutes</option><option>au moins une</option><option>aucune</option></select>
-                          <span style="flex: 1 1 auto">les conditions suivantes</span>
-                          <button type="button" aria-label="Retirer les conditions sur « Visuels »" style="{{cross}}">×</button>
-                        </div>
-                        <div class="link-conds">
-                          <div class="rule">
-                            <select class="r-field" aria-label="Donnée" style="{{ctl}}; width: 100%"><option>Type</option></select>
-                            <select class="r-comparison" aria-label="Comparaison de « Type »" style="{{ctl}}; width: 100%"><option>est</option></select>
-                            <span class="values">
-                              <select aria-label="Valeur de « Type »" style="{{ctl}}"><option>Planche</option></select>
-                            </span>
-                            <button type="button" class="r-remove" aria-label="Retirer la condition « Type »" style="{{cross}}">×</button>
-                          </div>
-                          <div style="display: flex; flex-wrap: wrap; gap: 8px">
-                            <button type="button" aria-label="Ajouter une condition" style="{{add}}">+ Condition</button>
-                            <button type="button" aria-label="Ajouter un groupe de conditions" style="{{add}}">+ Groupe</button>
-                          </div>
-                        </div>
-                        <div style="display: flex; flex-wrap: wrap; gap: 8px">
-                          <button type="button" aria-label="Ajouter un nombre de « Visuels »" style="{{add}}">+ Nombre</button>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div style="display: flex; flex-wrap: wrap; gap: 8px">
-                      <button type="button" aria-label="Ajouter une condition" style="{{add}}">+ Condition</button>
-                      <button type="button" aria-label="Ajouter un groupe de conditions" style="{{add}}">+ Groupe</button>
-                    </div>
-                  </div>
-                  <div style="display: flex; flex-wrap: wrap; gap: 8px">
-                    <button type="button" aria-label="Ajouter un nombre de « Éditions »" style="{{add}}">+ Nombre</button>
-                  </div>
-                </div>
-              </div>
-            </sc-if>
-
-            <div style="display: flex; flex-wrap: wrap; gap: 8px">
-              <button type="button" aria-label="Ajouter une condition" style="{{add}}">+ Condition</button>
-              <button type="button" aria-label="Ajouter un groupe de conditions" style="{{add}}">+ Groupe</button>
-            </div>
+            <div class="adds" style="padding-left: 8px; padding-top: 6px">Ajouter <a href="#">une condition</a> · <a href="#">un groupe</a></div>
           </div>
 
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding-top: 14px; border-top: {{t.rowB}}">
             <button type="submit" style="display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px; border: 0; border-radius: {{t.btnR}}; background: {{t.acc}}; color: {{t.onAcc}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0M20 20l-4-4"></path></svg>Rechercher</button>
+            <button type="button" style="{{secBtn}}">Optimiser</button>
             <a href="#" style="color: {{t.link}}; font-weight: 700; text-decoration: underline">Tout effacer</a>
           </div>
         </form>
@@ -726,8 +539,6 @@ class View extends Mockup {
     const ctlBorder = t.inB ?? t.secB;
     const ctl = 'min-height: 38px; padding: 0 12px; box-sizing: border-box; border: ' + ctlBorder + '; border-radius: ' + t.inR
       + '; background-color: ' + (t.inBg ?? 'transparent') + '; color: ' + t.text + '; font: inherit; font-weight: 400';
-    const cross = 'width: 38px; height: 38px; flex: none; padding: 0; border: ' + ctlBorder + '; border-radius: 50%; background: transparent; color: '
-      + t.text + '; font: 700 18px/1 system-ui, sans-serif; cursor: pointer';
     const add = 'min-height: 34px; padding: 0 14px; border: ' + t.secB + '; border-radius: ' + t.btnR + '; background: transparent; color: '
       + t.secText + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 13px; cursor: pointer';
     const badge = (s) => ({
@@ -742,7 +553,10 @@ class View extends Mockup {
     const pageTag = onHeader ? { bg: t.nBg, fg: t.nFg, b: '0' } : { bg: t.tagBg ?? t.pal[1][0], fg: t.tagText ?? t.pal[1][1], b: t.tagB ?? '0' };
     return {
       t,
-      ctl, cross, add,
+      ctl, add,
+      // A secondary action of the criteria, beside « Rechercher ».
+      secBtn: 'display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; box-sizing: border-box; border: ' + t.secB + '; border-radius: '
+        + t.btnR + '; background: transparent; color: ' + t.secText + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 14px; cursor: pointer',
       hintBg: t.hBg === 'transparent' ? t.bg : t.hBg,
       nav: [navItem('Accueil', false), navItem('Albums', false), navItem('Séries', false), navItem('Auteurs', false),
         navItem("Intentions d'acquisition", false), navItem('Recherche avancée', true, true)],
@@ -755,27 +569,12 @@ class View extends Mockup {
         r: t.tR === '0' ? '0' : '12px',
         bg2: t.cBg === 'transparent' ? t.bg : t.cBg
       },
-      tag: { bg: t.tagBg ?? t.pal[1][0], fg: t.tagText ?? t.pal[1][1], b: t.tagB ?? '0' },
       chip: 'display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 4px 0 10px; box-sizing: border-box; border: '
         + (pageTag.b) + '; border-radius: ' + t.chipR + '; background: ' + pageTag.bg + '; color: ' + pageTag.fg
         + '; font-weight: 700; font-size: 13px',
       chipX: 'width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; font: inherit; cursor: pointer',
-      // The path a linked group follows, from the entity searched: its steps in the accent, joined by « › ».
-      list: 'position: absolute; z-index: 100; top: calc(100% + 4px); left: 0; width: max(100%, 19rem); max-width: 90vw; box-sizing: border-box; padding: 6px 0; border: ' + ctlBorder + '; border-radius: 8px; background: ' + (t.cBg === 'transparent' ? t.bg : t.cBg) + '; color: ' + t.text + '; box-shadow: 0 12px 28px -8px rgba(0,0,0,.35); font-size: 14px; font-weight: 400',
-      listHead: 'padding: 8px 12px 2px; font-size: 12px; font-weight: 800; color: ' + t.muted,
-      listItem: 'padding: 5px 12px 5px 22px',
-      listSelected: 'padding: 5px 12px 5px 22px; background: ' + t.acc + '; color: ' + t.onAcc + '; font-weight: 700',
-      pathLead: 'Chemin :',
-      path: 'display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; color: ' + t.muted,
-      step: 'color: ' + t.link + '; font-weight: 800',
       entities: ENTITIES.map((label) => ({ label, selected: label === 'albums' })),
-      // Before any search, a first condition to fill, on the first data of the entity.
-      rootRules: [{ field: 'Titre', comparison: 'contient', value: state === 'vierge' || state === 'erreur' ? '' : 'pirate' }],
       withGroup: state !== 'vierge' && state !== 'erreur',
-      // The list of the data of a condition, open: the data of the entity, the records it is linked to, then the links
-      // whose data a group of conditions queries.
-      listOpen: this.props.liste === 'ouverte',
-      chips: ['Très bien', 'Excellent'],
       searched,
       isError: state === 'erreur',
       isEmpty: state === 'aucun',

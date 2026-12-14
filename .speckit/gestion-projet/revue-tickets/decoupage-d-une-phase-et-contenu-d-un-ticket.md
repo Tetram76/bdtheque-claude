@@ -1,8 +1,8 @@
 ---
 type: Gouvernance
 title: 'Découpage d''une phase et contenu d''un ticket'
-description: 'Création des tickets au découpage d''une phase, règles transverses à appliquer au découpage, ajustement du .speckit avant la première release du socle, consolidation d''une phase, contenu d''un ticket, sans instruction sur la méthode de travail, et rédaction fidèle aux grands principes du projet ; à lire pour découper une phase ou rédiger un ticket.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-10T10:00:00Z }
+description: 'Création des tickets au découpage d''une phase, règles transverses à appliquer au découpage, ajustement du .speckit avant la première release du socle, consolidation d''une phase, contenu d''un ticket, décisions retenues sans les décisions intermédiaires, sans instruction sur la méthode de travail, et rédaction fidèle aux grands principes du projet ; à lire pour découper une phase, rédiger un ticket ou y consigner une décision prise au fil du chantier.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T22:30:00Z }
 ---
 
 # Découpage d'une phase et contenu d'un ticket
@@ -25,6 +25,8 @@ Le ticket est plus précis que la ligne du suivi, sans pour autant être un plan
 - les **éléments techniques déjà statués** pendant ou avant le découpage de la phase.
 
 **Rien de ce que dit déjà le `.speckit/`** (exigence de l'utilisateur) : le ticket ne reprend pas ce que le `.speckit/` dit déjà, et ne prend donc pas le risque de le contredire ; il ne porte que ce qui est propre au chantier.
+
+**Les décisions retenues, jamais les décisions intermédiaires** (exigence de l'utilisateur, #768) : le ticket porte les décisions de l'utilisateur prises au fil du chantier (ex. une phase de conception ou de maquettes) dans leur **état retenu**, tenu à jour en un seul endroit du ticket et remplacé à chaque nouvelle décision. Il ne porte jamais les décisions intermédiaires, les propositions écartées ni les retours successifs, qui n'apportent rien et polluent le ticket. Une décision sur l'aspect d'un écran est en outre reportée dans sa **maquette de référence** (`visuel/maquettes/`), que le ticket désigne sans la décrire ; une règle qui dépasse le chantier va au `.speckit/` ([Mise à jour du .speckit](../gouvernance/mise-a-jour-du-speckit.md)).
 
 Le ticket **ne décrit jamais comment implémenter** le chantier : la rédaction d'un ticket n'implique **pas** la création du plan d'implémentation, qui relève de l'agent au moment de réaliser le chantier.
 
