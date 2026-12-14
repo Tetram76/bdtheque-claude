@@ -32,12 +32,15 @@ param(
     [Parameter(Mandatory)] [string] $Scratchpad,
     # The judgement of the session, in Markdown, with its five sections.
     [Parameter(Mandatory)] [string] $Judgement,
-    # What the session did: the reports of sessions of a same nature are compared together.
+    # What the session did, with or without a pull request: the reports of sessions of a same nature are compared
+    # together. chantier: it carried out tickets; harnais: it ran a harness or changed a harness's tools; orchestrateur:
+    # it orchestrated a batch; question: any other task, a request of the user without a ticket ending in a pull request
+    # included.
     [Parameter(Mandatory)] [ValidateSet('chantier', 'harnais', 'orchestrateur', 'question')] [string] $Kind,
     # The tickets of its chantier (numbers, comma separated or not), required for a chantier: they tie the report to the
     # work it measures, which the branch no longer does once the session has cleaned it up.
     [string[]] $Issue = @(),
-    # The pull request of its chantier, whose cost (commits, runs of the CI, reviews of Codex) the report gives.
+    # The pull request of the session, whatever its nature, whose cost (commits, runs of the CI, reviews of Codex) the report gives.
     [int] $PullRequest,
     [string] $Root = (git rev-parse --show-toplevel),
     [string] $UserHome = [Environment]::GetFolderPath('UserProfile'),

@@ -30,14 +30,22 @@
 
     Takes again only the captures of the logout page and of the home page of the administration, in every theme and
     width; the other references are left as they are.
+
+.EXAMPLE
+    pwsh -File ./scripts/Test-Captures.ps1 -Update -Filter admin-logout,AdminHome
+
+    The same from another shell: pwsh -File passes 'admin-logout,AdminHome' as one text, which the script splits.
 #>
 [CmdletBinding()]
 param(
     # Makes the captures taken the new references, instead of comparing them.
     [switch] $Update,
 
-    # Takes only the captures whose test name contains one of these texts: a screen of ScreenCaptureTests
-    # ('admin-logout'), a class of its own ('AdminHome'), a theme ('gazette'). All the captures when omitted.
+    # Takes only the captures whose test name contains one of these texts, given as several values or separated by
+    # commas: a screen of ScreenCaptureTests ('admin-logout'), a class of its own, named without its CaptureTests suffix
+    # ('AdminHome'), a theme ('gazette'). The name of a test is never that of its reference file: the captures of
+    # AdminHomeCaptureTests are Captures/References/<theme>/admin-home.<width>.png, which 'admin-home' does not select.
+    # A filter that selects no capture fails the run. All the captures when omitted.
     [string[]] $Filter
 )
 
@@ -46,6 +54,10 @@ $PSNativeCommandUseErrorActionPreference = $true
 
 $root = Split-Path $PSScriptRoot -Parent
 $project = 'tests/Bdtheque.EndToEnd.Tests'
+
+# pwsh -File gives a parameter its value as it is written: 'admin-logout,AdminHome' is one text, not an array. The texts
+# are split on their commas whichever way the script was started.
+$Filter = @($Filter | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() })
 
 # The test filter of VSTest: the captures, narrowed to the names that contain one of the texts asked. Its operators and
 # the quotes of the shell are refused rather than escaped: a name of a screen, a class or a theme never has them.
@@ -84,7 +96,7 @@ tar -C /repo --exclude=./.git --exclude='*/bin' --exclude='*/obj' --exclude='*/T
 cd /work
 dotnet build $project --configuration Release
 status=0
-dotnet test $project --configuration Release --no-build --filter '$testFilter' --blame-hang-timeout $hangTimeout || status=`$?
+dotnet test $project --configuration Release --no-build --filter '$testFilter' --blame-hang-timeout $hangTimeout -- RunConfiguration.TreatNoTestsAsError=true || status=`$?
 if [ -d $project/TestResults/captures ]; then mkdir -p /repo/$project/TestResults && cp -r $project/TestResults/captures /repo/$project/TestResults/; fi
 if [ "$($Update.IsPresent)" = "True" ] && [ `$status -eq 0 ]; then rm -rf /repo/$project/Captures/References && cp -r $project/Captures/References /repo/$project/Captures/; fi
 exit `$status

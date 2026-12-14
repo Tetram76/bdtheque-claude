@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2026-12-14
+
+* **Forme** (#799, traitement des relevés de consommation) : le message d'un commit s'écrit dans un fichier ([Conventions de commit](gestion-projet/depot/conventions-de-commit.md)) ; la règle du nom d'une fonction PowerShell s'étend aux variables et aux paramètres, dont la casse ne distingue pas les noms ([Règles de travail de l'agent](gestion-projet/gouvernance/regles-de-travail-de-l-agent.md)) ; chaque nature d'un relevé de consommation est définie, une Pull Request sans ticket comprise ([Relevé de consommation d'une session](gestion-projet/gouvernance/releve-de-consommation.md)) ; une ligne du bloc de la dette qualité porte l'entrée sans sa date, exemple à l'appui ([Dette qualité au fil de l'eau des fichiers modifiés](gestion-projet/depot/dette-qualite-au-fil-de-l-eau.md)) ; l'état du verrou d'une Pull Request se lit par l'API des tickets ([Verrouillage des Pull Requests fusionnées](gestion-projet/revue-tickets/verrouillage-des-pull-requests-fusionnees.md)).
+
 ## 2026-12-10
 
 * **Exigence de l'utilisateur** : un ticket ne reprend pas ce que le `.speckit/` dit déjà, ses contraintes se limitant à celles propres au chantier ; sauf si c'est l'un de ses objectifs, un ticket, tout comme le brief d'une session, ne contient aucune instruction qui guide la méthode de travail de l'agent qui le réalise, cette méthode étant définie par le `.speckit/` ; la validation fonctionnelle n'y est donc plus indiquée, la session l'établissant d'après ce que réalise sa Pull Request ([Découpage d'une phase et contenu d'un ticket](gestion-projet/revue-tickets/decoupage-d-une-phase-et-contenu-d-un-ticket.md), [Validation fonctionnelle](gestion-projet/revue-tickets/validation-fonctionnelle.md)).

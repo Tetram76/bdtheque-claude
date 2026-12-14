@@ -2,7 +2,8 @@ namespace Bdtheque.Infrastructure.Tests;
 
 /// <summary>
 /// What scripts/Test-Captures.ps1 -Update says at its end follows the run of its container: the references are announced
-/// updated only when the run succeeded, and a failed run says they were not, keeping its exit code. The script runs on a
+/// updated only when the run succeeded, and a failed run says they were not, keeping its exit code. Its -Filter narrows
+/// the run of the container to each text given, and a run that it leaves without any test fails. The script runs on a
 /// copy of its own, in a temporary root, with a fake <c>docker</c> first on the path: neither the working tree nor Docker
 /// is reached.
 /// </summary>
@@ -38,21 +39,38 @@ public sealed class CaptureScriptTests : IDisposable
         Assert.DoesNotContain("References updated", result.Output);
     }
 
+    // pwsh -File, as an agent's shell starts the script, gives the comma-separated texts as one value: each of them still
+    // narrows the run, and a run that the filter leaves without any test fails rather than succeeding with nothing done.
+    [UnixFact]
+    public async Task Filter_SelectsEachCommaSeparatedText_AndMakesARunWithoutTestsFail()
+    {
+        var result = await RunAsync(containerExitCode: 0, "-Filter", "admin-logout,AdminHome");
+
+        Assert.True(result.Succeeded, result.Output);
+        var inside = await File.ReadAllTextAsync(Path.Combine(_root, "container-arguments"));
+        Assert.Contains("--filter 'FullyQualifiedName~Bdtheque.EndToEnd.Tests.Captures.&(DisplayName~admin-logout|DisplayName~AdminHome)'", inside);
+        Assert.Contains("-- RunConfiguration.TreatNoTestsAsError=true", inside);
+    }
+
     public void Dispose() => Directory.Delete(_root, recursive: true);
 
+    private Task<ProcessResult> RunUpdateAsync(int containerExitCode) => RunAsync(containerExitCode, "-Update");
+
     // The script starts the container through the path, as Process.Start does: a shell script stands for docker, the pull
-    // succeeding and the run ending with the code given.
-    private async Task<ProcessResult> RunUpdateAsync(int containerExitCode)
+    // succeeding and the run ending with the code given, after keeping the arguments of the run.
+    private async Task<ProcessResult> RunAsync(int containerExitCode, params string[] arguments)
     {
         var bin = Directory.CreateDirectory(Path.Combine(_root, "bin")).FullName;
         var docker = Path.Combine(bin, "docker");
-        await File.WriteAllTextAsync(docker, $"#!/bin/sh\ncase \"$1\" in run) exit {containerExitCode} ;; *) exit 0 ;; esac\n");
+        var kept = Path.Combine(_root, "container-arguments");
+        await File.WriteAllTextAsync(docker,
+            $"#!/bin/sh\ncase \"$1\" in run) printf '%s\\n' \"$@\" > '{kept}'; exit {containerExitCode} ;; *) exit 0 ;; esac\n");
         if (!OperatingSystem.IsWindows())
             File.SetUnixFileMode(docker, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
 
         var path = $"{bin}{Path.PathSeparator}{Environment.GetEnvironmentVariable("PATH")}";
         return await Processes.PowerShellAsync(
-            Path.Combine(_root, "scripts", "Test-Captures.ps1"), ["-Update"], _root, TimeSpan.FromMinutes(1),
+            Path.Combine(_root, "scripts", "Test-Captures.ps1"), arguments, _root, TimeSpan.FromMinutes(1),
             new Dictionary<string, string> { ["PATH"] = path });
     }
 }

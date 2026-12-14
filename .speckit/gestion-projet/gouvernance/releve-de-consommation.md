@@ -10,7 +10,7 @@ applies_to:
   - 'scripts/ConsumptionCost.psm1'
   - 'scripts/consumption-prices.json'
   - '.github/workflows/consumption-report.yml'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-09T14:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T18:28:00Z }
 ---
 
 # Relevé de consommation d'une session
@@ -57,7 +57,11 @@ La partie chiffrée donne enfin le **coût estimé de la session en dollars**, c
 
 L'en-tête du relevé dit ce que la session a fait, pour que le traitement compare les sessions de même nature et rattache chaque relevé au travail qu'il mesure, ce que ne fait plus la branche, une fois le ménage de la session fait :
 
-- la **nature** de la session : `chantier`, `harnais`, `orchestrateur` ou `question` ;
+- la **nature** de la session, d'après ce qu'elle a fait, avec ou sans Pull Request :
+  - `chantier` : elle a réalisé un ou plusieurs tickets ;
+  - `harnais` : elle a mené un harnais, ou modifié l'outillage d'un harnais ;
+  - `orchestrateur` : elle a orchestré un lot de chantiers ;
+  - `question` : toute autre tâche, y compris une demande de l'utilisateur sans ticket qui aboutit à une Pull Request (ex. une règle du `.speckit/` qu'il fait préciser) ;
 - ses **tickets**, exigés pour un chantier, et sa **Pull Request**.
 
 Pour une Pull Request, le relevé donne ce qu'elle a coûté, d'après GitHub : son délai d'ouverture jusqu'à sa fusion ou sa fermeture, ses commits, les exécutions du CI qu'elle a déclenchées et celles en échec, les revues de Codex avec retours ; et sa complexité, à laquelle le traitement rapporte son coût en dollars : ses fichiers modifiés et ses lignes ajoutées et retirées. C'est le coût réel d'une erreur, que le jugement ne fait qu'estimer ; GitHub injoignable, le relevé part quand même, et le dit.

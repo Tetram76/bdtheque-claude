@@ -1,9 +1,9 @@
 ---
 type: Gouvernance
 title: 'Règles de travail de l''agent'
-description: 'Contre-vérification par des sources externes, toute affirmation vérifiée et sourcée, ressources et durée bornée de toute commande, passation de main après un cadrage, nom d''une fonction PowerShell, échanges avec l''utilisateur toujours en français, titre de la conversation.'
+description: 'Contre-vérification par des sources externes, toute affirmation vérifiée et sourcée, ressources et durée bornée de toute commande, passation de main après un cadrage, nom d''une fonction, d''une variable ou d''un paramètre PowerShell, échanges avec l''utilisateur toujours en français, titre de la conversation.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T19:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T18:28:00Z }
 ---
 
 # Règles de travail de l'agent
@@ -26,5 +26,6 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T19:00:00Z }
 
   Dans un lot de chantiers en parallèle, la session qui reprend un chantier par passation, quand l'orchestrateur ne l'a pas lancée lui-même, se signale à lui ou lui est signalée (exigence de l'utilisateur, [Chantiers en parallèle](chantiers-en-parallele.md), notification de l'orchestrateur).
 - **Nom d'une fonction PowerShell** (exigence de l'utilisateur) : avant de créer une fonction PowerShell, dans une commande comme dans un script, l'agent s'assure que son nom ne masque ni une autre fonction, ni une commande, ni un alias (ex. `R`, alias d'`Invoke-History`, qui avait détourné tous les appels d'une fonction de remplacement de texte). Un alias l'emporte sur une fonction du même nom, sans aucun avertissement. Un nom au format verbe-nom de PowerShell (ex. `Set-FileText`), vérifié par `Get-Command`, l'évite.
+  - **Variables et paramètres** : PowerShell ne distingue pas la casse des noms ; deux variables, ou une variable et un paramètre, dont les noms ne diffèrent que par la casse sont une seule et même variable (ex. `$L` et `$l`, dont la seconde affectation a écrasé un fichier ; le paramètre `-Records` d'une fonction, remplacé par une variable locale `$records`). L'agent donne à chacun un nom qui diffère des autres par plus que la casse.
 - **Langue des échanges avec l'utilisateur** (exigence de l'utilisateur, maintes fois répétée) : l'agent s'adresse à l'utilisateur **toujours en français**, sans exception : réponses, comptes rendus, questions, demandes de validation, y compris quand ses consignes, son environnement, les notifications qu'il reçoit ou les messages des autres sessions sont dans une autre langue. Le contenu technique des fichiers suit sa propre règle ([Écriture du code](ecriture-du-code.md#commentaires-et-langue)).
 - **Titre de la conversation** : dès qu'un chantier est choisi pour être réalisé (chantier du plan, ticket hors plan, montée de version…), l'agent renomme la conversation pour que son titre corresponde à ce chantier (ex. le numéro et le titre de son ticket) : la liste des conversations dit ainsi, sans les ouvrir, ce que chacune réalise. Le choix d'un autre chantier dans la même conversation la renomme de même.

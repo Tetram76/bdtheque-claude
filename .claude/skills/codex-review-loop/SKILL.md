@@ -109,7 +109,10 @@ and tell the user when the window ends. A failed query is not `clear`: retry.
 This check overrides every other step of this skill that triggers Codex.
 
 Placeholder convention below: `{owner}` / `{repo}` are literal — `gh api`
-auto-expands them from the current repo in REST endpoint paths only. Every
+auto-expands them from the current repo in REST endpoint paths only. In
+PowerShell, a path that holds them is always quoted: unquoted, PowerShell
+reads `{owner}` as a script block, and `gh` fails ("parameter command has
+already been specified"). Every
 `<ANGLE_BRACKET>` placeholder (`<PR_NUMBER>`, `<COMMENT_ID>`, `<THREAD_ID>`)
 is **not** auto-expanded anywhere (REST path, GraphQL body, or `-F`/`-f`
 value) and must be substituted with a real value before running the
@@ -170,7 +173,7 @@ active obligatoire »):
   silently stops watching the others.
 - It exits only on a terminal state of **its** PR: new feedback from Codex
   (review, inline or top-level comment other than an approving receipt for the
-  head), PR merged/closed, approval of the head — the 👍 from
+  head or the "Codex Review Summary" table), PR merged/closed, approval of the head — the 👍 from
   `chatgpt-codex-connector[bot]` dated after `<LAST_TRIGGER_AT>`, or an
   approving receipt naming the head — once every CI check has completed — at least one check registered, an empty rollup being
   CI not started (the merge needs both) —, a change of the PR's head commit,
@@ -191,8 +194,9 @@ active obligatoire »):
   wrong. Re-derive it whenever those durations change. It prints why
   (`exit: …`) and the final CI conclusions.
 - Any other top-level Codex comment (e.g. "You have reached your Codex usage
-  limits", which no review follows; the "Codex Review Summary" table; a
-  receipt naming an older commit) only hands control back so it gets read; it
+  limits", which no review follows; a receipt naming an older commit) only
+  hands control back so it gets read — except the "Codex Review Summary"
+  table, which the watcher ignores (below); it
   is **never** an approval — only the 👍 and the approving receipt naming the
   head are.
 - Never say "I'm watching" without a running watcher, and never end a turn
@@ -200,144 +204,48 @@ active obligatoire »):
   review still not started or stuck after a new review request, timeout, or
   GitHub queries that keep failing (see Step 1) — is not pending:
   it gets no watcher. When a watcher ends: handle the state, then **re-arm**
-  one for every PR still pending before handing back, with `<HANDLED_UNTIL>`
-  set to the time the event was handled.
+  one for every PR still pending before handing back, with `-HandledUntil`
+  set to the time the event was handled and `-LastTriggerAt` unchanged unless
+  a new trigger was made.
+
+The watcher is `Watch-CodexReview.ps1`, next to this file. Its two time
+thresholds are separate parameters, because a 👍 is a *state* and a review or
+a comment is an *event*; moving one never moves the other:
+
+- `-LastTriggerAt`: the push of the head commit, the PR's opening as non-draft
+  or its marking as ready for review, or the last `@codex review` comment
+  (Step 5), its `created_at`. A 👍 dated after it approves the current head,
+  and stays true. It changes **only with a new trigger**.
+- `-HandledUntil`: Codex events (reviews, comments) older than this were
+  already handled. Omitted, it is `-LastTriggerAt`. When re-arming without a
+  new trigger (e.g. after reading feedback with nothing to fix while the 👍 or
+  CI is still awaited), pass the time you finished handling, and keep
+  `-LastTriggerAt` as it was: moving it too would discard a 👍 Codex already
+  gave, and an unchanged `-HandledUntil` would end every new watcher at once on
+  the same event.
+- `-HeadSha`: the PR's head commit at `-LastTriggerAt`
+  (`gh pr view <PR_NUMBER> --json headRefOid -q .headRefOid`; cloud session:
+  `gh api 'repos/{owner}/{repo}/pulls/<PR_NUMBER>' --jq .head.sha`).
+- `-HeadAt`: when `-HeadSha` was first submitted to Codex: its push, the PR's
+  opening as non-draft or its marking as ready for review. Omitted, it is
+  `-LastTriggerAt`; after a `@codex review` on the same head (Step 1, a review
+  not started or a stuck Codex; Step 5), pass the original one, which the
+  request keeps.
 
 ```powershell
-# Two timestamps, because a 👍 is a *state* and a review/comment is an *event*:
-# <LAST_TRIGGER_AT> the push of the head commit, the PR's opening as non-draft
-#                   or its marking as ready for review, or the last
-#                   `@codex review` comment (Step 5). A 👍 dated after it approves the current
-#                   head, and stays true.
-# <HANDLED_UNTIL>   Codex events (reviews, comments) older than this were
-#                   already handled. Starts equal to <LAST_TRIGGER_AT>; when
-#                   re-arming without a new trigger (e.g. after reading feedback
-#                   with nothing to fix while the 👍 or CI is still awaited),
-#                   set it to the time you finished handling, otherwise
-#                   the same event ends every new watcher at once.
-# <HEAD_SHA>        the PR's head commit at <LAST_TRIGGER_AT>
-#                   (`gh pr view <PR_NUMBER> --json headRefOid -q .headRefOid`;
-#                   cloud session: `gh api 'repos/{owner}/{repo}/pulls/<PR_NUMBER>' --jq .head.sha`).
-# <HEAD_AT>         when <HEAD_SHA> was first submitted to Codex: its push, the
-#                   PR's opening as non-draft or its marking as ready for
-#                   review. Equal to <LAST_TRIGGER_AT>, except after a
-#                   `@codex review` on the same head (Step 1, a review not
-#                   started or a stuck Codex; Step 5), which keeps it.
-# A 👍 says nothing about which commit it approves: Codex removes its 👍 and
-# puts 👀 when a review starts, then answers with a 👍 or a review. So a 👍 is
-# trusted for the head only if the head has not moved and no review of an older
-# head — started before <HEAD_AT> — is still running: such a review's 👍 would
-# arrive after the trigger yet be about an older commit. A review started after
-# <HEAD_AT> is about the head, even before a later request on the same head.
-# A failed query (expired auth, network, rate limit) must never be read as
-# data — "0 events" or "PR not open": every query is checked, a failure is
-# retried, and a lasting one ends the watcher with its own reason.
-# Every gh call is bounded: measured at 0.9 s at most, so 1.3 s (policy:
-# « Calcul du délai maximal »); a hung call counts as a failed query.
-. .claude/skills/codex-review-loop/Invoke-GhBounded.ps1
-# Counts matches across ALL pages (an endpoint returns at most 100 items per
-# page, and reviews come oldest first): the --jq filter must be per-page safe.
-function count([string] $Endpoint, [string] $Filter) {
-  @(Invoke-GhBounded 1.3 'api', '--paginate', "${Endpoint}?per_page=100", '--jq', $Filter).Count
-}
-# "<state> <head> <checks> <pending>" of the PR. Workstation: `gh pr view`'s
-# statusCheckRollup. Cloud session (GraphQL refused): the same through REST,
-# the head's check runs and commit statuses; its calls measured at 0.94 s at
-# most from a cloud session, so 1.4 s.
-$cloud = $env:CLAUDE_CODE_REMOTE -eq 'true'
-function Get-PullRequestState {
-  if (-not $cloud) {
-    return Invoke-GhBounded 1.3 'pr', 'view', '<PR_NUMBER>', '--json', 'state,headRefOid,statusCheckRollup',
-      '-q', '"\(.state) \(.headRefOid) \(.statusCheckRollup|length) \([.statusCheckRollup[]|select(.status!="COMPLETED")]|length)"'
-  }
-  $state, $sha = "$(Invoke-GhBounded 1.4 'api', 'repos/{owner}/{repo}/pulls/<PR_NUMBER>', '--jq',
-    '"\(if .merged then "MERGED" elif .state == "closed" then "CLOSED" else "OPEN" end) \(.head.sha)"')" -split ' '
-  # fewer than 100 check runs per commit (16 on this repo's CI): one page
-  $runs, $runsPending = "$(Invoke-GhBounded 1.4 'api', "repos/{owner}/{repo}/commits/$sha/check-runs?per_page=100", '--jq',
-    '"\(.total_count) \([.check_runs[]|select(.status != "completed")]|length)"')" -split ' '
-  $statuses, $statusesPending = "$(Invoke-GhBounded 1.4 'api', "repos/{owner}/{repo}/commits/$sha/status", '--jq',
-    '"\(.statuses|length) \([.statuses[]|select(.state == "pending")]|length)"')" -split ' '
-  "$state $sha $([int]$runs + [int]$statuses) $([int]$runsPending + [int]$statusesPending)"
-}
-$bot = '.user.login=="chatgpt-codex-connector[bot]"'
-# approving receipt naming the head: its "Reviewed commit" (abbreviated SHA)
-# must be a prefix of <HEAD_SHA>; a receipt about an older commit is ordinary
-# feedback to read, never an approval
-$receipt = '((.body|test("codex-review-receipt")) and (.body|test("find any major issues"))
-  and (([.body|match("Reviewed commit:[*]+ `([0-9a-f]{7,40})`").captures[0].string][0] // "")
-  as $s | $s != "" and ("<HEAD_SHA>"|startswith($s))))'
-# A review starts when Codex puts its 👀: none 2 minutes after the trigger is a
-# review that did not start; no verdict 10 minutes after the 👀 is a stuck
-# Codex. The first 👀 seen is remembered, Codex removing it when it concludes.
-# A 👀 of the head that a stuck review left in place when the review was
-# requested again (one 👀 at most per account) starts the requested review at
-# the request: it has its own 10 minutes.
-function epoch([string] $Time) { [DateTimeOffset]::Parse($Time, [cultureinfo]::InvariantCulture).ToUnixTimeSeconds() }
-$trigger = epoch '<LAST_TRIGGER_AT>'; $started = $null
-$reason = 'timeout'; $fails = 0; $saw_old = $false
-foreach ($i in 1..18) {
-  try {
-    # /issues/<PR_NUMBER>/comments = the PR's own conversation comments (a PR is
-    # an issue for the API), not a ticket's
-    $up = count 'repos/{owner}/{repo}/issues/<PR_NUMBER>/reactions' `
-            ".[]|select(.content==""+1"" and $bot and .created_at>=""<LAST_TRIGGER_AT>"")"
-    $old = count 'repos/{owner}/{repo}/issues/<PR_NUMBER>/reactions' `
-            ".[]|select(.content==""eyes"" and $bot and .created_at<""<HEAD_AT>"")"
-    $rv = count 'repos/{owner}/{repo}/pulls/<PR_NUMBER>/reviews' `
-            ".[]|select($bot and .submitted_at>=""<HANDLED_UNTIL>"")"
-    $cm = count 'repos/{owner}/{repo}/pulls/<PR_NUMBER>/comments' `
-            ".[]|select($bot and .created_at>=""<HANDLED_UNTIL>"")"
-    $ic = count 'repos/{owner}/{repo}/issues/<PR_NUMBER>/comments' `
-            ".[]|select($bot and .created_at>=""<HANDLED_UNTIL>"" and ($receipt|not))"
-    $rc = count 'repos/{owner}/{repo}/issues/<PR_NUMBER>/comments' `
-            ".[]|select($bot and $receipt)"
-    $eyes = Invoke-GhBounded 1.3 'api', '--paginate', 'repos/{owner}/{repo}/issues/<PR_NUMBER>/reactions?per_page=100',
-              '--jq', ".[]|select(.content==""eyes"" and $bot and .created_at>=""<HEAD_AT>"")|.created_at" |
-            Sort-Object | Select-Object -First 1
-    $sp = Get-PullRequestState
-  } catch {
-    $fails++; "GitHub query failed ($fails in a row): $_"
-    if ($fails -ge 5) { $reason = 'GitHub queries keep failing'; break }
-    Start-Sleep -Seconds 60; continue
-  }
-  $fails = 0; $st, $head, $checks, $pending = "$sp" -split ' '; $checks = [int]$checks; $pending = [int]$pending
-  "thumbs=$up receipt=$rc old_review=$old reviews=$rv inline=$cm issue=$ic state=$st head=$($head.Substring(0, 7)) checks=$checks pending=$pending"
-  if ($rv -ne 0 -or $cm -ne 0 -or $ic -ne 0) { $reason = 'new Codex feedback'; break }
-  if ($st -ne 'OPEN') { $reason = "PR $st"; break }
-  if ($head -ne '<HEAD_SHA>') { $reason = 'head changed'; break }
-  # a receipt names the commit it approves: no need to tie it to the head
-  # through the review's course, unlike the 👍 below
-  if ($rc -ne 0 -and $checks -gt 0 -and $pending -eq 0) { $reason = 'approved, CI done'; break }
-  # a review of an older head is still running: keep watching, and remember
-  # it — the 👍 that ends it is about that older head
-  if ($old -ne 0) { $saw_old = $true; Start-Sleep -Seconds 60; continue }
-  if ($saw_old) { $reason = 'earlier review ended'; break }
-  # approval is terminal only once CI has run: checks registered (an empty
-  # rollup means CI has not started, not that it is done) and all completed
-  if ($up -ne 0 -and $checks -gt 0 -and $pending -eq 0) { $reason = 'approved, CI done'; break }
-  # an approval waiting for CI is a verdict: neither timer applies
-  if ($up -eq 0 -and $rc -eq 0) {
-    $now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-    if ($null -eq $started -and $eyes) {
-      $started = epoch $eyes; if ($started -lt $trigger) { $started = $trigger }
-    }
-    if ($null -eq $started -and $now - $trigger -ge 120) { $reason = 'review not started'; break }
-    if ($null -ne $started -and $now - $started -ge 600) { $reason = 'Codex stuck'; break }
-  }
-  Start-Sleep -Seconds 60
-}
-"exit: $reason"
-if (-not $cloud) {
-  Invoke-GhBounded 1.3 'pr', 'view', '<PR_NUMBER>', '--json', 'statusCheckRollup',
-    '-q', '[.statusCheckRollup[]|"\(.name) \(.status) \(.conclusion)"]'
-} else {
-  # final CI conclusions of the head last seen (the watched one if none was read)
-  $ci = if ($head) { $head } else { '<HEAD_SHA>' }
-  Invoke-GhBounded 1.4 'api', "repos/{owner}/{repo}/commits/$ci/check-runs?per_page=100",
-    '--jq', '.check_runs[]|"\(.name) \(.status) \(.conclusion)"'
-  Invoke-GhBounded 1.4 'api', "repos/{owner}/{repo}/commits/$ci/status", '--jq', '.statuses[]|"\(.context) \(.state)"'
-}
+# first watch after a trigger
+pwsh -File .claude/skills/codex-review-loop/Watch-CodexReview.ps1 -PullRequest <PR_NUMBER> `
+  -LastTriggerAt <LAST_TRIGGER_AT> -HeadSha <HEAD_SHA>
+# re-arm after handled feedback, no new trigger: only -HandledUntil moves
+pwsh -File .claude/skills/codex-review-loop/Watch-CodexReview.ps1 -PullRequest <PR_NUMBER> `
+  -LastTriggerAt <LAST_TRIGGER_AT> -HeadSha <HEAD_SHA> -HandledUntil <HANDLED_UNTIL>
 ```
+
+The "Codex Review Summary" table — one top-level comment per PR, marked
+`<!-- codex-pull-request-review-summary -->`, created at its first review and
+then edited in place to report its progress ("Running", "Completed") — asks
+for nothing: the watcher ignores it. Codex's findings come as a review, inline
+comments or another top-level comment, which all end the watcher.
 
 ### Step 1 — Wait for Codex
 
@@ -357,15 +265,16 @@ entered from Step 5 without a new push, the `@codex review` comment's
   back, so tell the user and stop — no watcher, and no `@codex review`, which
   would be refused and restart the 5-hour cooldown (see "Codex budget
   cooldown"); resume only when the user asks, once the cooldown is over. Feedback
-  reporting nothing to fix: re-arm with `<HANDLED_UNTIL>` set to now and keep
-  waiting for the approval — never answer it with `@codex review`, which would pay
+  reporting nothing to fix: re-arm with `-HandledUntil` set to now,
+  `-LastTriggerAt` unchanged, and keep waiting for the approval — never answer it with `@codex review`, which would pay
   for a needless extra review.
-- `head changed` (someone pushed) → re-arm with that push as the new trigger,
-  head and `<HEAD_AT>`.
+- `head changed` (someone pushed) → re-arm with that push as the new
+  `-LastTriggerAt`, and the new head as `-HeadSha` (`-HeadAt` and
+  `-HandledUntil` omitted).
 - `earlier review ended` (a push landed while Codex was reviewing an older
   head; the watcher waited for that review to finish) → request a review of
   the current head with a top-level `@codex review` comment and re-arm with
-  that comment as trigger, keeping `<HEAD_AT>`: Codex does not start a new review on its own for a
+  that comment as `-LastTriggerAt`, keeping `-HeadAt`: Codex does not start a new review on its own for a
   push made during one. If that older review left feedback instead, the
   watcher exits on `new Codex feedback`: handle it (Step 2) first.
 - `PR MERGED` / `PR CLOSED` → tell the user and stop.
@@ -373,7 +282,7 @@ entered from Step 5 without a new push, the `@codex review` comment's
   `Codex stuck` (no verdict 10 minutes after the 👀) → if the trigger was not
   already a request made for one of these reasons, run the budget check,
   request a review of the head with a top-level `@codex review` comment and
-  re-arm with that comment as trigger, keeping `<HEAD_AT>` (the head is the
+  re-arm with that comment as `-LastTriggerAt`, keeping `-HeadAt` (the head is the
   same: a 👀 the stuck review left is that of the head). If it was, the PR is **suspended**
   (below).
 - `timeout` (e.g. Codex approved but CI never completed),
@@ -643,9 +552,9 @@ all (yet Step 1 still found no approval) — Codex will **not** re-review on
 its own: replying to and resolving threads doesn't trigger it, only a new
 commit or an explicit request does. In every one of these cases, post a PR
 comment containing exactly `@codex review` to request a fresh pass, record
-that comment's `created_at` as the new `<LAST_TRIGGER_AT>` (Step 1 needs it
+that comment's `created_at` as the new `-LastTriggerAt` (Step 1 needs it
 to recognize the next review as actually new, rather than re-matching the
-same review this cycle already found insufficient), keep `<HEAD_AT>` (the head
+same review this cycle already found insufficient), keep `-HeadAt` (the head
 is unchanged), then return to Step 1.
 If that still produces no new review and nothing changed, stop and report
 the situation to the user instead of looping forever.

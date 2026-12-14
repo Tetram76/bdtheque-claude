@@ -115,10 +115,18 @@ Un changement de rendu voulu met à jour les références, à relire avant de le
 ./scripts/Test-Captures.ps1 -Update
 ```
 
-L'une comme l'autre peut se limiter aux captures dont le nom du test contient l'un des textes donnés (un écran, une classe de captures, un thème), les autres références restant telles quelles :
+Même sous Linux (session cloud comprise), les captures passent par ce script, et non par `dotnet test` lancé directement : seuls son conteneur et le CI donnent les pixels des références.
+
+L'une comme l'autre peut se limiter aux captures dont le nom du test contient l'un des textes donnés, les autres références restant telles quelles : un écran de `ScreenCaptureTests` (`admin-logout`), une classe de captures sans son suffixe `CaptureTests` (`AdminHome`), un thème (`gazette`). Le filtre porte sur le nom du test, jamais sur celui du fichier de référence : les captures d'`AdminHomeCaptureTests` sont `admin-home.desktop.png` et `admin-home.smartphone.png`, que le texte `admin-home` ne désigne pas. Un filtre qui ne désigne aucune capture fait échouer le passage.
 
 ```bash
 ./scripts/Test-Captures.ps1 -Update -Filter admin-logout, AdminHome
+```
+
+Lancé par `pwsh -File` (depuis un autre shell), le script reçoit les textes comme une seule valeur ; il la découpe à ses virgules :
+
+```bash
+pwsh -File ./scripts/Test-Captures.ps1 -Update -Filter admin-logout,AdminHome
 ```
 
 Le script est borné : un test bloqué plus d'une minute arrête le passage, et le conteneur est arrêté s'il n'a pas fini en six minutes (un passage complet en dure près de quatre sur quatre processeurs) ; un tel arrêt signale d'abord un moteur Docker à vérifier.
