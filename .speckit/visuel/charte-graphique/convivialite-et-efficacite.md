@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Convivialité et efficacité'
 description: 'Densité, listes compactes, données absentes (tiret ou non affichées) et nombres nuls, nombre d''albums d''une série dans la collection sur ses fiches, smartphone, boutons de taille constante, une seule façon de faire une même chose (KISS), liste déroulante pour un choix dans une liste finie, y compris dans une phrase, réglages d''un élément tous dans son panneau, élément modifiable signalé au survol par sa ligne entière, libellés courts, notes réservées à ce qui n''est pas déjà explicite, pas de mention redondante hormis la nature d''une fiche de la consultation : l''application reste bureautique.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T15:59:33Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T20:30:00Z }
 ---
 
 # Convivialité et efficacité
