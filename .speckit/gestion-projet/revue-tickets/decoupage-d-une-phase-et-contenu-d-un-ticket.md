@@ -1,8 +1,8 @@
 ---
 type: Gouvernance
 title: 'Découpage d''une phase et contenu d''un ticket'
-description: 'Création des tickets au découpage d''une phase, règles transverses à appliquer au découpage, ajustement du .speckit avant la première release du socle, consolidation d''une phase, contenu d''un ticket, décisions retenues seulement, sans instruction sur la méthode de travail, et rédaction fidèle aux grands principes du projet ; à lire pour découper une phase, rédiger un ticket ou y consigner une décision.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T20:30:00Z }
+description: 'Création des tickets au découpage d''une phase, règles transverses à appliquer au découpage, ajustement du .speckit avant la première release du socle, consolidation d''une phase, contenu d''un ticket, décisions d''un chantier consignées à leur place plutôt que dans le ticket, sans instruction sur la méthode de travail, et rédaction fidèle aux grands principes du projet ; à lire pour découper une phase, rédiger un ticket ou consigner une décision prise au fil d''un chantier.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T21:30:00Z }
 ---
 
 # Découpage d'une phase et contenu d'un ticket
@@ -26,7 +26,7 @@ Le ticket est plus précis que la ligne du suivi, sans pour autant être un plan
 
 **Rien de ce que dit déjà le `.speckit/`** (exigence de l'utilisateur) : le ticket ne reprend pas ce que le `.speckit/` dit déjà, et ne prend donc pas le risque de le contredire ; il ne porte que ce qui est propre au chantier.
 
-**Les décisions retenues, pas leur cheminement** (exigence de l'utilisateur, #768) : ce que le ticket porte des décisions de l'utilisateur prises au fil du chantier (ex. une phase de conception ou de maquettes) en est l'**état retenu**, tenu à jour en un seul endroit, remplacé à chaque nouvelle décision ; jamais les décisions intermédiaires, les propositions écartées ni les retours successifs, qui n'apportent rien et polluent le ticket. Une règle qui dépasse le chantier n'y figure pas non plus : elle est consignée dans le `.speckit/` ([Mise à jour du .speckit](../gouvernance/mise-a-jour-du-speckit.md)).
+**Les décisions du chantier à leur place, pas dans le ticket** (exigence de l'utilisateur, #768) : les décisions de l'utilisateur prises au fil d'un chantier ne s'accumulent pas dans son ticket. La solution retenue va là où elle fait foi : un aspect d'écran, dans sa **maquette de référence** (`visuel/maquettes/`), mise à jour à chaque décision ; une règle, dans le `.speckit/` ([Mise à jour du .speckit](../gouvernance/mise-a-jour-du-speckit.md)). Les décisions intermédiaires, les propositions écartées et les retours successifs ne sont consignés nulle part : ils n'apportent rien et polluent le ticket.
 
 Le ticket **ne décrit jamais comment implémenter** le chantier : la rédaction d'un ticket n'implique **pas** la création du plan d'implémentation, qui relève de l'agent au moment de réaliser le chantier.
 
