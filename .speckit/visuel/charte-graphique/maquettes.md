@@ -1,7 +1,7 @@
 ---
 type: Référence visuelle
 title: 'Maquettes'
-description: 'Maquettes HTML autonomes, visionneuse, gestion et publication systématique sur claude.ai, décisions finales seulement ; maquettes de décision en artefact temporaire, supprimé une fois la décision consignée, et leur report selon la nature de la décision ; à lire pour toute maquette.'
+description: 'Maquettes HTML autonomes, visionneuse, gestion et publication systématique sur claude.ai, décisions finales seulement ; maquettes de décision en artefact temporaire, supprimé une fois la décision consignée, et leur report selon la nature de la décision ; formes de l''application seulement, même cas d''usage, pas à pas, exploration libre ; à lire pour toute maquette.'
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-26T10:00:00Z }
 ---
 
@@ -29,3 +29,7 @@ Une maquette nécessaire à une décision demandée à l'utilisateur est une **m
   - la maquette retenue entre dans les maquettes de référence ([`maquettes/`](../maquettes)) quand la décision fixe l'apparence ou la disposition d'un écran qui a, ou doit avoir, une maquette de référence : élément ajouté, déplacé ou redessiné (ex. le lien vers la saisie sur les fiches de la consultation, #658) ;
   - elle n'y entre pas quand elle n'a servi qu'à choisir un comportement, un libellé ou une option sans changer le visuel de référence de l'écran : la décision n'est alors consignée qu'en texte (ex. « Nouvelle collection », #620) ;
   - l'utilisateur n'est interrogé, au moment de consigner la décision, qu'en cas de doute **réel** sur sa nature : on ne s'invente pas de doute.
+- **Formes de l'application** (exigence de l'utilisateur, #768) : une maquette de décision n'emploie que les formes d'interface que l'application a déjà, reprises telles quelles (ex. le panneau latéral par-dessus l'écran, le menu accroché sous son déclencheur) ; elle n'en invente aucune (ex. une carte flottante qui porte un formulaire, un volet qui monte du bas de l'écran).
+- **Même cas d'usage** (exigence de l'utilisateur, #768) : les maquettes d'une même décision montrent toutes le même cas d'usage : le même exemple sur grand écran et sur smartphone, et les mêmes états ouverts d'une proposition à l'autre.
+- **Pas à pas** (exigence de l'utilisateur, #768) : une maquette d'interaction montre comment chaque geste se fait, étape par étape, et pas seulement l'état qui en résulte.
+- **Exploration libre** (exigence de l'utilisateur) : des propositions exploratoires (ex. des mises en page possibles d'un écran) ne sont tenues ni par la charte, ni par sa palette et ses polices, ni par la structure de la maquette de référence : chacune a sa propre idée directrice, son propre aspect, et des graphiques dessinés dans l'esprit de cette idée. Le `.speckit/` n'est mis à jour qu'une fois une direction choisie par l'utilisateur, en y notant tout écart à la charte. Les formes d'interface, elles, restent celles de l'application (ci-dessus).
