@@ -3,7 +3,7 @@ type: Gouvernance
 title: 'Dette qualité au fil de l''eau des fichiers modifiés'
 description: 'Dette qualité au fil de l''eau des fichiers modifiés, traitée dans la Pull Request de tout chantier, dite dans sa description et vérifiée par un check requis, hors entrées reportées explicitement ; s''applique à tout chantier qui modifie un fichier du dépôt.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T22:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T18:28:00Z }
 ---
 
 # Dette qualité au fil de l'eau des fichiers modifiés
@@ -16,6 +16,14 @@ La dette au fil de l'eau du contrôle qualité hebdomadaire (écarts de style, m
 - **Entrées reportées, écartées explicitement** (exigence de l'utilisateur) : une entrée reportée figure dans la section « Reportées », avec le ticket qui porte sa correction, pour qu'aucun chantier ne la traite à tort : elle n'est pas celle du chantier, mais de ce ticket, dont la Pull Request la dit corrigée. Elle y est placée à la fusion de la Pull Request qui la dit reportée (ci-dessous, retrait du ticket).
 - **Quand** : dès que la session sait quels fichiers son chantier modifie, elle lit les sections « Hors délai » et « Au fil de l'eau » du ticket de suivi, avant d'écrire le code, puisque la correction en fait partie (un test qui manque se prévoit avec les autres). Le check de la Pull Request le confirme à chaque push, brouillon compris, un fichier modifié en cours de route apportant ses entrées.
 - **Traitement** : chaque entrée est traitée comme au traitement du contrôle ([Contrôle qualité hebdomadaire](controle-qualite-hebdomadaire.md#traitement-des-entrées), lu en entier dès qu'une entrée porte sur un fichier du chantier) : à corriger ou non pertinente, réécriture examinée avant tout rejet, rejet porté dans le code par le mécanisme de l'outil, report seulement si la Pull Request ne peut vraiment pas la corriger, par un ticket qui porte la correction.
-- **Dit dans la description** : la description de la Pull Request porte, entre les marqueurs `<!-- quality-debt -->` et `<!-- end-quality-debt -->`, une ligne par entrée traitée, l'entrée telle que le ticket de suivi la porte, précédée de son traitement : `fixed`, `rejected` ou `deferred #<ticket>`. Ce relevé, en anglais comme tout contenu technique ([Écriture du code](../gouvernance/ecriture-du-code.md#commentaires-et-langue)), est aussi celui que lit le retrait à la fusion.
+- **Dit dans la description** : la description de la Pull Request porte, entre les marqueurs `<!-- quality-debt -->` et `<!-- end-quality-debt -->`, une ligne par entrée traitée, l'entrée telle que le ticket de suivi la porte, sans la date de son premier relevé qui la précède dans le ticket, précédée de son traitement : `fixed`, `rejected` ou `deferred #<ticket>`. Ce relevé, en anglais comme tout contenu technique ([Écriture du code](../gouvernance/ecriture-du-code.md#commentaires-et-langue)), est aussi celui que lit le retrait à la fusion. Par exemple, l'entrée `2026-11-30 style IDE0005 tests/Bdtheque.Frontend.Tests/Pages/AdminSearchTests.cs` du ticket, corrigée, s'écrit :
+
+  ````markdown
+  <!-- quality-debt -->
+  ```text
+  fixed style IDE0005 tests/Bdtheque.Frontend.Tests/Pages/AdminSearchTests.cs
+  ```
+  <!-- end-quality-debt -->
+  ````
 - **Check requis** : le job `Quality debt along the way` du workflow échoue tant qu'une entrée au fil de l'eau d'un fichier modifié n'a pas sa ligne dans la description, et donne les lignes à ajouter. Il s'exécute à chaque push et à chaque modification de la description, si bien qu'une ligne ajoutée le fait réussir sans nouveau commit, donc sans revue Codex de plus ([Budget IA](../gouvernance/budget-ia.md)). Il échoue aussi s'il ne peut pas lire le ticket de suivi ou la Pull Request, plutôt que de laisser croire qu'il n'y a pas de dette ; un appel que GitHub refuse est retenté avant.
 - **Retrait du ticket** : le traitement d'une entrée est acquis à la fusion de la Pull Request ([Issues](../revue-tickets/issues.md#tickets-de-suivi-des-harnais), point traité aussitôt retiré). Sur le push de `main` qui la fusionne, le job `Remove the handled quality debt` retire du ticket de suivi les entrées que sa description dit `fixed` ou `rejected`, et elles seules, la description du ticket étant relue juste avant d'être réécrite. Une entrée dite `deferred #<ticket>` reste dans le ticket jusqu'à la Pull Request qui la corrige, déplacée dans la section « Reportées » avec ce ticket et la date de son premier relevé.

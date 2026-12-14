@@ -1,8 +1,8 @@
 ---
 type: Gouvernance
 title: 'Conventions de commit'
-description: 'Conventional Commits pour les commits et titres de PR, description de PR devenue corps du commit squashé, template de PR, lu dans le dépôt public Tetram76/.github sans jamais le rattacher à la session.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-24T08:50:00Z }
+description: 'Conventional Commits pour les commits et titres de PR, message de commit écrit dans un fichier, description de PR devenue corps du commit squashé, template de PR, lu dans le dépôt public Tetram76/.github sans jamais le rattacher à la session.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T18:28:00Z }
 ---
 
 # Conventions de commit
@@ -12,6 +12,8 @@ Le projet suit le standard **[Conventional Commits](https://www.conventionalcomm
 Format : `<type>(<scope>): <description courte>`
 
 Types : `feat`, `fix`, `chore`, `refactor`, `test`, `docs`, `ci`
+
+**Message écrit dans un fichier** : le message d'un commit s'écrit dans un fichier du scratchpad de la session, passé par `git commit -F <fichier>`. Un here-string PowerShell placé en argument après `git commit -F -` est pris pour un chemin, et le commit échoue : six sessions s'y sont trompées.
 
 Le **titre de la Pull Request** doit également respecter ce format — c'est lui qui devient le titre du commit squashé sur `main`.
 
