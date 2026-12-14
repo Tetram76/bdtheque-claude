@@ -132,7 +132,11 @@ Sur un poste de développement, [`Test-Captures.ps1`](../../../scripts/Test-Capt
 ./scripts/Test-Captures.ps1 -Update -Filter admin-logout, AdminHome
 ```
 
-L'option `-Update` fixe la variable `BDTHEQUE_UPDATE_CAPTURES=1` : les captures prises deviennent alors les nouvelles références, qu'il faut relire avant de les commiter. Le conteneur ne rapporte les références dans la copie de travail que si toute l'exécution a réussi : un échec de la construction ou d'un test les laisse toutes telles qu'elles étaient, plutôt qu'à moitié reprises, et le script annonce alors qu'elles n'ont pas été mises à jour, en gardant le code de sortie de l'échec. [`CaptureScriptTests`](../../../tests/Bdtheque.Infrastructure.Tests/CaptureScriptTests.cs) vérifie ce message de fin dans les deux cas, avec un faux `docker` qui ne démarre aucun conteneur.
+L'option `-Update` fixe la variable `BDTHEQUE_UPDATE_CAPTURES=1` : les captures prises deviennent alors les nouvelles références, qu'il faut relire avant de les commiter. Le conteneur ne rapporte les références dans la copie de travail que si toute l'exécution a réussi : un échec de la construction ou d'un test les laisse toutes telles qu'elles étaient, plutôt qu'à moitié reprises, et le script annonce alors qu'elles n'ont pas été mises à jour, en gardant le code de sortie de l'échec.
+
+L'option `-Filter` restreint le filtre de `dotnet test` aux tests dont le nom affiché contient l'un des textes donnés. Elle porte donc sur le nom du test, jamais sur celui du fichier de référence. Le script découpe chaque valeur à ses virgules, car `pwsh -File` lui passe `admin-logout,AdminHome` comme un seul texte. Il demande aussi à VSTest d'échouer quand aucun test ne correspond (`RunConfiguration.TreatNoTestsAsError=true`) : sans cette option, un filtre qui ne désigne rien réussit sans rien exécuter.
+
+[`CaptureScriptTests`](../../../tests/Bdtheque.Infrastructure.Tests/CaptureScriptTests.cs) vérifie le message de fin dans les deux cas, ainsi que la commande que reçoit le conteneur pour un filtre donné par `pwsh -File`. Il emploie un faux `docker`, qui ne démarre aucun conteneur.
 
 ## Exécuter les tests
 
