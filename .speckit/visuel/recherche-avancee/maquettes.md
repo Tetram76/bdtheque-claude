@@ -9,7 +9,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T18:00:00Z }
 
 Toutes les déclinaisons sont présentées côte à côte par la visionneuse [`maquettes/recherche-avancee/`](../maquettes/recherche-avancee/index.html) (cf. [Maquettes](../charte-graphique/maquettes.md)). Elles ont une source commune, `mockup.html`, que chacune affiche avec son thème, choisi par le paramètre `theme` (mêmes valeurs que pour la fiche d'auteur, [Maquettes](../fiche-auteur/maquettes.md)).
 
-Elles présentent l'écran retenu par l'utilisateur au terme de son ergonomie (#768) : les critères se lisent comme un plan en phrases, dont seules les valeurs sont des trous à remplir, toute la ligne d'une condition se signalant au survol ; une condition se règle dans un panneau latéral ouvert par-dessus l'écran, et sa donnée se choisit dans un menu accroché sous son champ. [Recherche avancée](recherche-avancee.md) décrit encore la forme précédente de l'écran.
+Elles présentent l'écran retenu par l'utilisateur au terme de son ergonomie (#768) : les critères se lisent comme un plan en phrases, dont seules les valeurs sont des trous à remplir, toute la ligne d'une condition se signalant au survol ; une condition se règle dans un panneau latéral ouvert par-dessus l'écran, et sa donnée se choisit dans un menu accroché sous son champ.
 
 Réglages de la source commune :
 
