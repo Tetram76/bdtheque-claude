@@ -6,7 +6,7 @@ applies_to:
   - 'scripts/Get-ConsumptionReports.ps1'
   - 'scripts/ConsumptionJudgement.psm1'
   - 'scripts/consumption-parts.json'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-09T14:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T12:00:00Z }
 ---
 
 # Traitement des relevés de consommation
@@ -39,7 +39,7 @@ En plus de l'analyse ci-dessus, chaque traitement établit, puis complète d'un 
 - **Au minimum, le lien entre la complexité d'une Pull Request et son coût** : le coût de toutes les sessions qui ont mené une même Pull Request, mis en regard de sa complexité, que ses relevés donnent d'après GitHub ([Relevé de consommation d'une session](releve-de-consommation.md#en-tête-et-coût-de-la-pull-request)).
 - **Idéalement, ce qu'a coûté chaque partie de l'application**, selon trois axes à la fois : la partie fonctionnelle (un écran ou une fonctionnalité, ex. la fiche d'un album, les listes, la fusion, la recherche avancée), la couche technique (domaine, API, frontend, base, CI et outillage) et la phase du plan ([`suivi-implementation/`](../../suivi-implementation/index.md)).
 - **Le surcoût du relevé** (exigence de l'utilisateur) : le coût d'établir les relevés, que chacun donne ([Relevé de consommation d'une session](releve-de-consommation.md#coût-estimé-en-dollars)), rapporté au coût de ce qu'ont produit les sessions, pour l'ensemble des sessions et par nature de session.
-- **Les orchestrateurs, dans une catégorie dédiée** (exigence de l'utilisateur) : le coût des sessions d'orchestrateur ([Chantiers en parallèle](chantiers-en-parallele.md)) a sa propre catégorie dans l'analyse.
+- **Les orchestrateurs, dans une catégorie dédiée** (exigence de l'utilisateur) : le coût des sessions d'orchestrateur ([Chantiers en parallèle](chantiers-en-parallele.md)) a sa propre catégorie dans l'analyse, et il est compté à part sur chacun de ses axes : il n'entre ni dans le coût des Pull Requests des sessions qu'elles orchestrent, ni dans leur phase, ni dans la répartition entre couches techniques et parties fonctionnelles (décision de l'utilisateur). Une session orchestrée aurait probablement produit exactement le même résultat seule, sans orchestrateur : le coût de l'orchestration ne fait pas partie de celui de son travail.
 - **Une estimation suffit** : l'analyse n'exige pas une précision au centime (exigence de l'utilisateur).
 - **Dans un artefact claude.ai** (décision de l'utilisateur) : l'artefact porte à la fois les données de l'analyse et leur présentation, privées à l'utilisateur, et chaque traitement l'alimente. Les relevés expirant au bout de 30 jours ([Relevé de consommation d'une session](releve-de-consommation.md#outillage)), l'artefact garde de chacun ce qu'exige l'analyse, pour toute la durée du projet.
   - **Alternative écartée (fichier de données du dépôt, mis à jour par la Pull Request du traitement)** : un traitement sans rien d'autre à corriger ouvrirait une Pull Request, et une revue Codex, pour ses seules données ([Budget IA](budget-ia.md)).
@@ -53,8 +53,8 @@ En plus de l'analyse ci-dessus, chaque traitement établit, puis complète d'un 
   3. le nouveau fichier est joint à l'artefact (`upload_asset`), l'adresse et la date de mise à jour (`updated`) de ses trois sources sont remplacées, puis l'ancien fichier est supprimé (`delete_asset`).
   - **Alternative écartée (lignes enregistrées dans la base de l'artefact)** : une source de ce type est bornée à 1 000 lignes, que la durée du projet dépasse.
 - **Le surcoût du relevé** est la somme des coûts des relevés rapportée à celle des coûts du travail des mêmes sessions, celles dont le relevé donne le coût du relevé ; une session dont le relevé ne le donne pas n'y entre pas.
-- **Le coût d'une Pull Request** est la somme du coût des sessions dont le relevé la nomme ; sa complexité, ses lignes ajoutées et retirées et ses fichiers modifiés.
-- **Les axes d'un fichier** sont déduits de son chemin par `scripts/consumption-parts.json` : sa couche technique et sa partie fonctionnelle, la première règle dont le motif le désigne. Un fichier de l'application qu'aucune règle de partie ne désigne tombe dans « Transverse » : le traitement complète alors les règles, à mesure que l'application grandit. **La phase** d'une session est le jalon de sa Pull Request ; une session sans Pull Request est « Hors Pull Request ».
+- **Le coût d'une Pull Request** est la somme du coût des sessions dont le relevé la nomme, celles d'orchestrateur exceptées ; sa complexité, ses lignes ajoutées et retirées et ses fichiers modifiés.
+- **Les axes d'un fichier** sont déduits de son chemin par `scripts/consumption-parts.json` : sa couche technique et sa partie fonctionnelle, la première règle dont le motif le désigne. Un fichier de l'application qu'aucune règle de partie ne désigne tombe dans « Transverse » : le traitement complète alors les règles, à mesure que l'application grandit. **La phase** d'une session est le jalon de sa Pull Request ; une session sans Pull Request est « Hors Pull Request ». Le coût d'une session d'orchestrateur n'est ni réparti entre fichiers ni rattaché à un jalon : il forme sa propre ligne, « Orchestrateurs », sur chacun des trois axes.
 
 ## Ticket de suivi
 

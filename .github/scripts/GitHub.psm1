@@ -12,8 +12,8 @@
     A call that fails throws: a listing made without the issue or the pull request would read as "nothing to do", the
     very failure a harness exists to prevent. GitHub refuses a call now and then (504 Gateway Timeout), which a second
     attempt passes (PR #695): Invoke-Gh tries a call three times, some seconds apart, for a read or a write that a new
-    attempt repeats without harm (a whole description rewritten, a label created with --force, an issue reopened or
-    closed). Invoke-GhOnce makes a single attempt, for a write that a new attempt would repeat (an issue created): a
+    attempt repeats without harm (a whole description rewritten, a label created with --force, an issue reopened).
+    Invoke-GhOnce makes a single attempt, for a write that a new attempt would repeat (an issue created): a
     creation refused after GitHub made it would be made twice.
 #>
 Set-StrictMode -Version Latest
@@ -77,8 +77,8 @@ function Update-HarnessIssue {
         The tracking issue of a harness with a single list of entries (gestion-projet/revue-tickets/issues.md): found by
         the label of the harness and harness, never by its title, which the user may change. Its body is a state, not a
         history: the description, the date of the last run, the entries between their markers. Rewriting it whole drops
-        the date of the last treatment, which makes the next one due. The issue is open while an entry is listed. The
-        first run, without issue, sets the reference: nothing is new.
+        the date of the last treatment, which makes the next one due. The issue is never closed, even with no entry
+        left: one found closed is reopened. The first run, without issue, sets the reference: nothing is new.
     #>
     param(
         [Parameter(Mandatory)] [string] $Label,
@@ -126,9 +126,9 @@ function Update-HarnessIssue {
         Remove-Item -LiteralPath $body
     }
 
-    # Open while an entry is listed: gh refuses to reopen an open issue, or to close a closed one.
-    if ($Entries -and -not $open) { Invoke-Gh issue reopen $number | Out-Null }
-    elseif (-not $Entries -and $open) { Invoke-Gh issue close $number | Out-Null }
+    # Always open (gestion-projet/revue-tickets/issues.md). The state is set, which an issue reopened meanwhile (by
+    # .github/workflows/harness-tracking-issue.yml) takes harmlessly, where gh issue reopen would fail.
+    if (-not $open) { Invoke-Gh api -X PATCH "repos/{owner}/{repo}/issues/$number" -f state=open --silent | Out-Null }
 
     , $new
 }

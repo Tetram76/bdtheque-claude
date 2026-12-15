@@ -9,7 +9,7 @@ applies_to:
   - '.github/scripts/Get-PentestCoverage.ps1'
   - '.github/scripts/Update-PentestAudit.ps1'
   - '.github/scripts/GitHub.psm1'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T18:10:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T09:50:00Z }
 ---
 
 # Test d'intrusion hebdomadaire
@@ -45,7 +45,7 @@ Décisions de l'utilisateur, sur le modèle du [Contrôle qualité hebdomadaire]
 
 ## Ticket de suivi
 
-Le contrôle tient ses entrées dans le ticket de suivi du harnais intrusion (étiquettes `pentest-audit` et `harness`, type `Task`, [Issues](../revue-tickets/issues.md#tickets-de-suivi-des-harnais)), dont il réécrit la description à chaque exécution, ouvert tant que la liste n'est pas vide, par le même script que le contrôle documentaire (`Update-HarnessIssue`, [Contrôle documentaire hebdomadaire](../gouvernance/controle-documentaire-hebdomadaire.md#ticket-de-suivi), appels retentés sauf la création). Seule une exécution sur `main` tient le ticket : une exécution lancée sur une autre branche, pour essayer une modification du contrôle, ne laisse ses relevés que dans son résumé et son artefact. Le rapport complet de ZAP (JSON, lu par le contrôle, et HTML, lu par l'agent) et la couverture des fonctions sont l'artefact de l'exécution, gardé 30 jours : le ticket ne porte que les entrées, le résumé de l'exécution les comptes et les fonctions jamais atteintes.
+Le contrôle tient ses entrées dans le ticket de suivi du harnais intrusion (étiquettes `pentest-audit` et `harness`, type `Task`, [Issues](../revue-tickets/issues.md#tickets-de-suivi-des-harnais)), dont il réécrit la description à chaque exécution, par le même script que le contrôle documentaire (`Update-HarnessIssue`, [Contrôle documentaire hebdomadaire](../gouvernance/controle-documentaire-hebdomadaire.md#ticket-de-suivi), appels retentés sauf la création). Seule une exécution sur `main` tient le ticket : une exécution lancée sur une autre branche, pour essayer une modification du contrôle, ne laisse ses relevés que dans son résumé et son artefact. Le rapport complet de ZAP (JSON, lu par le contrôle, et HTML, lu par l'agent) et la couverture des fonctions sont l'artefact de l'exécution, gardé 30 jours : le ticket ne porte que les entrées, le résumé de l'exécution les comptes et les fonctions jamais atteintes.
 
 ## Outillage
 

@@ -5,8 +5,7 @@
 
 .DESCRIPTION
     Second step of .github/workflows/documentation-audit.yml (gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md),
-    through Update-HarnessIssue (GitHub.psm1), which keeps the tracking issue: a state, not a history, open while an entry
-    is listed.
+    through Update-HarnessIssue (GitHub.psm1), which keeps the tracking issue: a state, not a history, never closed.
 
     An entry absent from the previous list is written in the New file, once; the first run sets the reference, nothing
     new. The workflow's own notification job fails on it, hence notifies the user who created the workflow, while this

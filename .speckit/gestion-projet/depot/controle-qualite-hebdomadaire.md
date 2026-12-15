@@ -5,7 +5,7 @@ description: 'Contrôle hebdomadaire du code global de main (SonarQube Cloud, r�
 applies_to:
   - '.github/workflows/quality-audit.yml'
   - '.github/scripts/Format-DebtAlongTheWay.ps1'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T21:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T09:50:00Z }
 ---
 
 # Contrôle qualité hebdomadaire
@@ -31,7 +31,7 @@ Chaque semaine, et à la demande, sur `main` :
 
 ## Ticket de suivi
 
-Le contrôle tient la liste de ses entrées dans le ticket de suivi du harnais qualité (étiquettes `quality-audit` et `harness`, par lesquelles il le retrouve, type `Task`, posé à sa création, [Issues](../revue-tickets/issues.md#tickets-de-suivi-des-harnais)), dont il réécrit la description à chaque exécution, ouvert tant que la liste n'est pas vide.
+Le contrôle tient la liste de ses entrées dans le ticket de suivi du harnais qualité (étiquettes `quality-audit` et `harness`, par lesquelles il le retrouve, type `Task`, posé à sa création, [Issues](../revue-tickets/issues.md#tickets-de-suivi-des-harnais)), dont il réécrit la description à chaque exécution.
 
 - **Seulement les points à corriger** (exigence de l'utilisateur) : le ticket ne liste que ce qui se corrige, jamais la conséquence d'un point, ni sa cause. Une condition en échec de la porte de qualité et la note qu'elle juge ne sont que les conséquences des problèmes qui les font échouer, listés à leur place ; une note autre que A, de même, ne vient que de problèmes déjà listés. Seule une condition en échec qu'aucun problème ne désigne (ex. couverture ou duplication du nouveau code) est elle-même le point à corriger, et figure comme entrée (`gate`).
 - **Entrée** : sa source (`sonar`, `hotspot`, `gate`, `style`, `mutant`), la règle, la condition ou le mutateur, et le fichier, ou pour un mutant le code muté et son remplacement ; jamais la ligne, qui bouge à chaque modification voisine : une entrée reste la même d'une semaine à l'autre. Dans les sections de la dette au fil de l'eau (ci-dessous), elle est précédée de la **date de son premier relevé**, que le contrôle reporte d'une exécution à l'autre, et, reportée, du numéro de son ticket.
