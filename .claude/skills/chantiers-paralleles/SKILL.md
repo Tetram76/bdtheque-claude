@@ -81,7 +81,7 @@ user gave in this conversation; only the tickets within it are candidates.
 ## Harnesses: never counted as chantiers, run as one
 
 The harnesses due when work resumes (`harnais-a-la-reprise-du-travail.md`:
-version survey, quality, functional consistency, documentation and consumption
+version survey, quality, ergonomics, documentation and consumption
 treatments) are
 handled during the batch, but are **not counted as chantiers of the batch**:
 never in the order of priority, never counted in the number of chantiers the
@@ -104,8 +104,8 @@ chantier's.
     treatment ends with no pull request; title `Harnais <harness> <week or
     date>`;
   - **one single session for the harnesses that only catalogue the problems
-    they identify as tickets**, without modifying the repository (functional
-    consistency check); title `Harnais tickets <week or date>`.
+    they identify as tickets**, without modifying the repository (ergonomics
+    check); title `Harnais tickets <week or date>`.
 
   Each is launched like a chantier's (step 3, resources evaluated, in one of
   the places). **Harness sessions take the free places first**, at the start
@@ -347,10 +347,15 @@ chosen before the others; the whole selection was presented at step 2.4.
   concepts to read.
 - **Nothing more for a session already struggling to finish** (« Rien de
   plus à une session qui a déjà du mal à finir son travail » of the
-  concept): a session that already has trouble finishing the work it was
-  given (long-running, several compactions…) gets nothing unrelated to that
-  work — a rule of the user to record, or any other unrelated task, goes to
-  another session, a new one if need be.
+  concept): **only** a session that already has trouble finishing the work
+  it was given (long-running, several compactions…) gets nothing unrelated
+  to that work — a rule of the user to record, or any other unrelated task,
+  goes to another session of the batch. Any other session is not concerned:
+  what the user gives during the batch goes to the pull request of a
+  chantier of the batch **even if unrelated to that chantier**; start a new
+  session for it only if every chantier session of the batch already has
+  trouble finishing its work (« Ce que l'utilisateur donne pendant un lot,
+  toujours consigné » of the concept).
 - **Responsible, make sure nothing is forgotten** (« Responsable, il veille
   à ce que rien ne soit oublié » of the concept): for what the orchestrator
   is responsible for without doing it itself (a session's consumption

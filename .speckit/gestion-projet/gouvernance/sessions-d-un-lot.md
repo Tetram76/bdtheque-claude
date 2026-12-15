@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Sessions d''un lot'
 description: 'Ce que fait en propre toute session lancée par l''orchestrateur d''un lot, de chantier comme de harnais : ménage, notification de l''orchestrateur et tickets qui lui sont soumis, attente sans objet, échanges et messages, surveillances, état de GitHub, Pull Request et suites d''un harnais, exécutions lourdes ; à lire pour mener un chantier ou un harnais d''un lot, ou pour l''orchestrer.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T10:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
 ---
 
 # Sessions d'un lot
@@ -38,7 +38,7 @@ Ce qui suit vaut pour toute session que lance l'orchestrateur d'un lot de chanti
 ## Session d'un harnais
 
 - **Pull Request d'un harnais** : celle qu'ouvre le traitement d'un harnais lui-même, sans ticket propre (montée de version mensuelle ou de sécurité, [Mises à jour des dépendances](../depot/mises-a-jour-des-dependances.md) ; corrections du traitement du test d'intrusion, [Test d'intrusion hebdomadaire](../depot/test-d-intrusion-hebdomadaire.md) ; corrections du traitement du contrôle qualité, [Contrôle qualité hebdomadaire](../depot/controle-qualite-hebdomadaire.md) ; restructurations du traitement du contrôle documentaire, [Contrôle documentaire hebdomadaire](controle-documentaire-hebdomadaire.md) ; corrections du traitement des relevés de consommation, [Traitement des relevés de consommation](traitement-des-releves-de-consommation.md)), fait partie de ce traitement : la session du harnais la mène jusqu'à sa fusion, et elle n'est pas un chantier du lot (décision de l'utilisateur, #462). Elle compte en revanche pour l'indépendance des chantiers ([Chantiers en parallèle](chantiers-en-parallele.md#choix-des-chantiers)) : un chantier qui modifierait les mêmes fichiers attend sa fusion.
-- **Suites en tickets** : chaque session de harnais suit la règle de création des tickets ([Issues](../revue-tickets/issues.md#décision-de-créer-un-ticket)) : ce que le traitement d'un harnais peut corriger l'est dans sa Pull Request. Ce qu'il ouvre en ticket (écart du contrôle de cohérence, qui n'a pas de Pull Request ; montée de version majeure d'une technologie de la stack, revue de l'existant comprise ; amélioration trop grosse pour la Pull Request d'une montée ; report d'une entrée du contrôle qualité…) est un ticket comme un autre : candidat du lot comme tout ticket ouvert ([Chantiers en parallèle](chantiers-en-parallele.md#choix-des-chantiers)).
+- **Suites en tickets** : chaque session de harnais suit la règle de création des tickets ([Issues](../revue-tickets/issues.md#décision-de-créer-un-ticket)) : ce que le traitement d'un harnais peut corriger l'est dans sa Pull Request. Ce qu'il ouvre en ticket (écart du contrôle ergonomique, qui n'a pas de Pull Request ; montée de version majeure d'une technologie de la stack, revue de l'existant comprise ; amélioration trop grosse pour la Pull Request d'une montée ; report d'une entrée du contrôle qualité…) est un ticket comme un autre : candidat du lot comme tout ticket ouvert ([Chantiers en parallèle](chantiers-en-parallele.md#choix-des-chantiers)).
 
 ## Exécutions lourdes
 
