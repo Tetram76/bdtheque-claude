@@ -141,6 +141,10 @@
     --color-notice: var(--color-surface);
     --color-text-on-notice: var(--color-text);
     --color-notice-border: var(--color-info);
+    /* What a page features as a tag laid on a picture (the yellow tag of the cover of a magazine), and a figure read on
+       the inverse surface: of the surface by default, which no other theme shows. */
+    --color-feature: var(--color-surface);
+    --color-text-on-feature: var(--color-text);
     /* Secondary palette, to vary colors without hierarchy (genres, publishers, tags); one text color on all of them. */
     --color-palette-1: #BFD7F2;
     --color-palette-2: #F4C7B8;
@@ -241,6 +245,9 @@
     --nav-entry-current-fill: var(--color-accent);
     --nav-entry-current-text: var(--color-text-on-accent);
     --nav-entry-current-rule: transparent;
+    /* The letters of the entries of the menu of the consultation: as written by default, in capitals in a magazine. */
+    --nav-entry-text-transform: none;
+    --nav-entry-letter-spacing: normal;
 
     /* Spacing and sizes: those of an application, tighter on a smartphone (visuel/charte-graphique/convivialite-et-efficacite.md). A control has the same height on every page for a given screen width. */
     --space-unit: 0.25rem;
@@ -342,6 +349,59 @@
     --home-start-button-fill: var(--color-surface);
     --home-start-button-text: var(--color-text);
     --home-start-button-border: var(--color-control-border);
+    /* The cover of a magazine (visuel/dashboard/le-sommaire-de-magazine.md): the greeting, the counters and the spotlight
+       framed together in a box of their own (--home-cover-display), placed in the area « cover », and transparent to the
+       grid otherwise, each block keeping its own area; its masthead, the name of the application and the strip of its
+       issue; the title of the contents beside it (area « contents »). For an empty collection, the cover of the issue
+       zero (area « cover »), and the label of the editorial above the title. None of them shows by default. */
+    --home-cover-display: contents;
+    --home-masthead-display: none;
+    --home-contents-display: none;
+    --home-cover-zero-display: none;
+    --home-editorial-display: none;
+    /* The counters: a row of three boxes, the figure above its unit, by default; a magazine sets them as tags, the figure
+       before its unit and in a color of its own, and leaves out the one of the albums, which its masthead gives. */
+    --home-counters-display: grid;
+    --home-counter-text: inherit;
+    --home-counter-albums-display: list-item;
+    --home-counter-figure-display: block;
+    --home-counter-figure-font: var(--font-figures);
+    --home-counter-figure-size: var(--font-size-page-title);
+    --home-counter-figure-color: inherit;
+    /* The texts of the edition in the spotlight, beside or under its cover by default; a magazine lays them on its cover,
+       as a tag of the feature color, tilted, the album first and its edition last, the summary cut after a few lines. */
+    --home-spotlight-text-display: block;
+    --home-spotlight-text-position: static;
+    --home-spotlight-text-inset: auto;
+    --home-spotlight-text-max-width: none;
+    --home-spotlight-text-padding: 0;
+    --home-spotlight-text-background: transparent;
+    --home-spotlight-text-color: inherit;
+    --home-spotlight-text-tilt: 0deg;
+    --home-spotlight-text-shadow: none;
+    --home-spotlight-text-size: inherit;
+    --home-spotlight-line-gap: var(--space-s);
+    --home-spotlight-album-size: var(--font-size-title);
+    --home-spotlight-album-transform: none;
+    --home-spotlight-edition-order: 0;
+    --home-spotlight-summary-display: block;
+    --home-spotlight-summary-lines: none;
+    --home-spotlight-summary-overflow: visible;
+    /* An empty collection: the size of its lead text; the links to the lists of the documentary base, links of the text
+       by default, tags in a magazine, the advanced search in a color of its own; the room around the call to the
+       administration and the letters and shadow of its button. */
+    --home-empty-lead-size: inherit;
+    --home-browse-link-padding: 0;
+    --home-browse-link-fill: transparent;
+    --home-browse-link-text: var(--color-accent-text);
+    --home-browse-link-weight: inherit;
+    --home-browse-link-transform: none;
+    --home-browse-link-decoration: underline;
+    --home-search-link-fill: var(--home-browse-link-fill);
+    --home-search-link-text: var(--home-browse-link-text);
+    --home-start-padding: var(--space-m);
+    --home-start-button-transform: none;
+    --home-start-button-shadow: none;
     /* An album a page puts forward, which a theme may show as a book in volume (the .cover-volume anchor): its turn, and
        its shadow on the ground. */
     --book-turn: none;

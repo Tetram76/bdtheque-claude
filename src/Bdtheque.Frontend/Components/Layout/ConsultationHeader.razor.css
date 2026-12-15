@@ -24,7 +24,9 @@
     border-radius: var(--radius-control);
     color: inherit;
     font-weight: var(--font-weight-strong);
+    letter-spacing: var(--nav-entry-letter-spacing);
     text-decoration: none;
+    text-transform: var(--nav-entry-text-transform);
 }
 
 .consultation-header nav a:hover {

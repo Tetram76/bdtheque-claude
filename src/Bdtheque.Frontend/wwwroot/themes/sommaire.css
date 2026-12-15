@@ -1,0 +1,418 @@
+/* « Le sommaire de magazine »: the cover and the contents of a popular magazine (visuel/dashboard/le-sommaire-de-magazine.md),
+   three bright inks and black on newsprint: red, which is also the accent, blue for the links and yellow for what is
+   highlighted. Thick black rules; the names, the titles and the page numbers in Anton, tall and narrow, in capitals; the
+   only touch of disorder, the tilt of the cover and of a tag laid on it. On the other screens, the same rules: the blocks
+   framed by a thick black rule, their titles in Anton underlined by a thick rule, an offset black shadow on the block a
+   page puts forward, the logo on red, the visual of a record in a tilted red frame with an offset black shadow
+   (visuel/administration/declinaison-par-theme.md, visuel/fiche-album/declinaison-par-theme.md). Every pair of colors read
+   together is checked by ThemeContrastTests. */
+
+/* Served by the application, SIL Open Font License 1.1 (fonts/…/OFL.txt), in the subsets that cover the names of the
+   catalog: Anton, for the names, the titles and the figures, in its only weight; Libre Franklin, for the text. */
+@font-face {
+    font-family: "Anton";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400;
+    src: url("../fonts/anton/anton-latin-400-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Anton";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400;
+    src: url("../fonts/anton/anton-latin-ext-400-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Libre Franklin";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("../fonts/libre-franklin/libre-franklin-latin-wght-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Libre Franklin";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("../fonts/libre-franklin/libre-franklin-latin-ext-wght-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+[data-theme="sommaire"] {
+    /* Colors: the newsprint for the page, white for its blocks, black ink for the text, the rules and the borders. A text
+       laid on the red or the blue is white, a text laid on the yellow is black. */
+    --color-background: #FAF7F0;
+    --color-surface: #FFFFFF;
+    --color-surface-raised: #FFFFFF;
+    --color-surface-inverse: #111111;
+    --color-text-on-inverse: #FFFFFF;
+    --color-text: #111111;
+    --color-text-secondary: #2A2A2A;
+    --color-text-muted: #5C5C5C;
+    --color-rule: #111111;
+    --color-control-border: #111111;
+    --color-control-background: #FFFFFF;
+    /* The red fills and reads as the accent; the links take the blue. */
+    --color-accent: #DE1C2B;
+    --color-text-on-accent: #FFFFFF;
+    --color-accent-text: #1D4ED8;
+    --color-alert: #DE1C2B;
+    --color-text-on-alert: #FFFFFF;
+    --color-info: #1D4ED8;
+    --color-text-on-info: #FFFFFF;
+    /* The line of what was entered before a reload, a light tint of the blue, framed in its blue. */
+    --color-redo: #E3E9FB;
+    /* The row of the record just saved: a light yellow, as a highlighter, and a bar of black ink (#805). */
+    --color-saved-row: #FFF3B0;
+    --color-saved-row-mark: #111111;
+    /* A tag in reversed colors, black ink and white letters. */
+    --color-tag: #111111;
+    --color-text-on-tag: #FFFFFF;
+    /* The yellow of what is featured: the tag laid on the cover, the figures of its counters. */
+    --color-feature: #FFD60A;
+    --color-text-on-feature: #111111;
+    /* The header of the paper of the page, its field without a fill of its own; the help, a yellow square. */
+    --color-header: var(--color-background);
+    --color-header-field: var(--color-background);
+    --color-help: #FFD60A;
+    --color-text-on-help: #111111;
+    /* The secondary palette in the inks of the magazine and their tints, black letters on all of them. */
+    --color-palette-1: #FFD60A;
+    --color-palette-2: #F5B8BD;
+    --color-palette-3: #BCCBF5;
+    --color-palette-4: #FFE985;
+    --color-palette-5: #F9D9DC;
+    --color-palette-6: #DCE4FA;
+    --color-palette-7: #E6E1D6;
+    --color-text-on-palette: #111111;
+    /* The monograms: the three inks and black, then tints of the red, of the blue and of the paper. */
+    --color-monogram-1: #DE1C2B;
+    --color-monogram-2: #1D4ED8;
+    --color-monogram-3: #FFD60A;
+    --color-monogram-4: #111111;
+    --color-monogram-5: #F5B8BD;
+    --color-monogram-6: #BCCBF5;
+    --color-monogram-7: #E6E1D6;
+    --color-text-on-monogram-1: #FFFFFF;
+    --color-text-on-monogram-2: #FFFFFF;
+    --color-text-on-monogram-3: #111111;
+    --color-text-on-monogram-4: #FFFFFF;
+    --color-text-on-monogram-5: #111111;
+    --color-text-on-monogram-6: #111111;
+    --color-text-on-monogram-7: #111111;
+
+    /* Typography: Anton for the titles and the figures, in its only weight; Libre Franklin for the text, in bold for what
+       stands out. */
+    --font-heading: "Anton", Impact, sans-serif;
+    --font-text: "Libre Franklin", "Inter", sans-serif;
+    --font-figures: "Anton", Impact, sans-serif;
+    --font-weight-heading: 400;
+    --font-weight-strong: 800;
+    --font-size-title: 1.5rem;
+    --font-size-page-title: clamp(1.875rem, 4vw, 3rem);
+
+    /* Shapes: square everywhere; the blocks framed by a thick black rule, the block a page puts forward and what floats
+       over the page casting an offset black shadow. */
+    --radius-block: 0;
+    --radius-control: 0;
+    --radius-multiline: 0;
+    --radius-tile: 0;
+    --radius-cover: 0;
+    --radius-help: 0;
+    --border-block: 3px solid #111111;
+    --border-width-control: 2px;
+    --border-width-help: 0;
+    --border-header: 4px solid #111111;
+    --shadow-raised: 10px 10px 0 #111111;
+    --shadow-floating: 6px 6px 0 #111111;
+    --shadow-save-bar-color: rgb(17 17 17 / 0.18);
+    /* The menu in bold capitals, its current entry on the accent. */
+    --nav-entry-text-transform: uppercase;
+    --nav-entry-letter-spacing: 0.04em;
+
+    --tilt-logo: -1.5deg;
+
+    /* The home page as a magazine: its cover on the left, the contents on the right, each statistic an entry under a thick
+       black rule; for an empty collection, the cover of the issue zero, then the editorial and two entries
+       (visuel/dashboard/le-sommaire-de-magazine.md). One under the other on a smartphone. */
+    --home-columns: minmax(0, 5fr) minmax(0, 6.5fr);
+    --home-areas: "cover contents" "cover latest" "cover value" "cover statistics" "cover .";
+    --home-empty-columns: minmax(0, 5fr) minmax(0, 6.5fr);
+    --home-empty-areas: "cover main" "cover browse" "cover start" "cover .";
+    --home-gap: 0;
+    --home-cover-display: flex;
+    --home-masthead-display: flex;
+    --home-contents-display: block;
+    --home-cover-zero-display: flex;
+    --home-editorial-display: block;
+    --home-shelf-display: none;
+    --home-spotlight-direction: column;
+    --home-spotlight-cover-width: 100%;
+    --home-start-button-fill: var(--color-accent);
+    --home-start-button-text: var(--color-text-on-accent);
+    --home-start-button-border: var(--color-accent);
+    --home-start-button-transform: uppercase;
+    --home-start-button-shadow: 4px 4px 0 #111111;
+    --home-start-padding: 0;
+    /* On the cover, the counters of the series and of the editions as black tags, their figures yellow; the number of
+       albums is the one of the issue, in the masthead. */
+    --home-counters-display: flex;
+    --home-counter-background: var(--color-surface-inverse);
+    --home-counter-text: var(--color-text-on-inverse);
+    --home-counter-albums-display: none;
+    --home-counter-figure-display: inline;
+    --home-counter-figure-font: var(--font-text);
+    --home-counter-figure-size: inherit;
+    --home-counter-figure-color: var(--color-feature);
+    /* The edition in the spotlight: its album, the catch line of its summary and, small, its edition, on a yellow tag laid
+       on its cover, tilted, with an offset black shadow. */
+    --home-spotlight-text-display: flex;
+    --home-spotlight-text-position: absolute;
+    --home-spotlight-text-inset: auto -0.625rem 0.875rem auto;
+    --home-spotlight-text-max-width: 78%;
+    --home-spotlight-text-padding: 0.375rem 0.625rem;
+    --home-spotlight-text-background: var(--color-feature);
+    --home-spotlight-text-color: var(--color-text-on-feature);
+    --home-spotlight-text-tilt: 3deg;
+    --home-spotlight-text-shadow: 4px 4px 0 #111111;
+    --home-spotlight-text-size: 0.75rem;
+    --home-spotlight-line-gap: 0.0625rem;
+    --home-spotlight-album-size: 0.9375rem;
+    --home-spotlight-album-transform: uppercase;
+    --home-spotlight-edition-order: 1;
+    --home-spotlight-summary-display: -webkit-box;
+    --home-spotlight-summary-lines: 2;
+    --home-spotlight-summary-overflow: hidden;
+    /* An empty collection: its lead larger; the lists of the documentary base as tags in reversed colors, the advanced
+       search a blue tag. */
+    --home-empty-lead-size: clamp(1.0625rem, 1.8vw, 1.25rem);
+    --home-browse-link-padding: 0.375rem 0.75rem;
+    --home-browse-link-fill: var(--color-tag);
+    --home-browse-link-text: var(--color-text-on-tag);
+    --home-browse-link-weight: var(--font-weight-strong);
+    --home-browse-link-transform: uppercase;
+    --home-browse-link-decoration: none;
+    --home-search-link-fill: var(--color-info);
+    --home-search-link-text: var(--color-text-on-info);
+
+    /* The records: the visual in a red frame, tilted, with an offset black shadow; the genres in red, the universes in blue
+       (visuel/fiche-album/declinaison-par-theme.md). */
+    --record-visual-padding: 0.75rem;
+    --record-visual-border: 3px solid #111111;
+    --record-visual-background: var(--color-accent);
+    --record-visual-shadow: 10px 10px 0 #111111;
+    --record-visual-tilt: 2deg;
+    /* The pile of a series: a step beyond the red frame and the shadow of each card. */
+    --record-pile-step: 2.5rem;
+    --record-progress-track: var(--color-background);
+    --record-progress-border: 2px solid #111111;
+    --color-genre: var(--color-accent);
+    --color-text-on-genre: var(--color-text-on-accent);
+    --color-universe: var(--color-info);
+    --color-text-on-universe: var(--color-text-on-info);
+    /* The record of an author: its monogram of the square corners of the visual; the roles in the three inks; the albums of
+       an unfolded series on a paper a shade darker (visuel/fiche-auteur/). */
+    --record-monogram-radius: 0;
+    --color-role-scenarist: var(--color-accent);
+    --color-text-on-role-scenarist: var(--color-text-on-accent);
+    --color-role-illustrator: var(--color-info);
+    --color-text-on-role-illustrator: var(--color-text-on-info);
+    --color-role-colorist: #FFD60A;
+    --color-text-on-role-colorist: #111111;
+    --color-nest: #F1ECE0;
+
+    /* The home page of the administration: tiles of the paper of the page, framed in black, square chips. */
+    --color-tile: var(--color-background);
+    --admin-tile-border: 2px solid #111111;
+    --admin-chip-radius: 0;
+}
+
+/* The logo, the name of the magazine in white capitals on a red label, tilted, with an offset black shadow. */
+[data-theme="sommaire"] .app-logo {
+    padding: 0.25rem 0.875rem;
+    background: var(--color-accent);
+    color: var(--color-text-on-accent);
+    font-size: 1.5rem;
+    line-height: 1.1;
+    text-transform: uppercase;
+    box-shadow: 5px 5px 0 var(--color-text);
+}
+
+/* A title of a block in capitals, underlined by a thick black rule. */
+[data-theme="sommaire"] .block-title {
+    padding-block-end: 0.375rem;
+    border-block-end: 4px solid var(--color-text);
+    text-transform: uppercase;
+}
+
+/* The home page: no block of its own, the cover and the entries of the contents only. */
+[data-theme="sommaire"] .home-board .block {
+    --block-fill: transparent;
+    --focus-gap: var(--color-background);
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+}
+
+/* The cover of the magazine, of the format of a page, red, tilted, with an offset black shadow; its texts white, its
+   rules and frames of black ink. Reduced and centred on a smartphone, above the contents. */
+[data-theme="sommaire"] .home-board > [data-area="cover"] {
+    --color-accent-text: var(--color-text-on-accent);
+    --color-text-secondary: var(--color-text-on-accent);
+    --focus-gap: var(--color-accent);
+    inline-size: min(100% - 1.25rem, clamp(15.625rem, 70vw, 22rem));
+    aspect-ratio: 210 / 297;
+    margin: 0 auto 2.5rem;
+    padding: clamp(0.875rem, 2vw, 1.5rem);
+    background: var(--color-accent);
+    color: var(--color-text-on-accent);
+    rotate: -1.5deg;
+    box-shadow: 18px 18px 0 var(--color-text);
+}
+
+[data-theme="sommaire"] .home-board > [data-area="cover"] .block {
+    --focus-gap: var(--color-accent);
+}
+
+@media (min-width: 48rem) {
+    [data-theme="sommaire"] {
+        --home-gap: 0 clamp(1.5rem, 3vw, 2.5rem);
+    }
+
+    [data-theme="sommaire"] .home-board {
+        /* The last row takes what the cover needs beyond the contents, the entries keeping their own height. */
+        grid-template-rows: repeat(4, auto) 1fr;
+    }
+
+    [data-theme="sommaire"] .home-board-empty {
+        grid-template-rows: repeat(3, auto) 1fr;
+    }
+
+    [data-theme="sommaire"] .home-board > [data-area="cover"] {
+        inline-size: min(100% - 1.25rem, 28.75rem);
+        margin: 0;
+    }
+}
+
+
+/* On the cover: the masthead, then the edition in the spotlight on almost the whole height, the greeting as a white
+   headline, the counters as black tags. */
+[data-theme="sommaire"] [data-area="cover"] [data-area="spotlight"] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    order: 1;
+    margin-block: 1.125rem;
+}
+
+[data-theme="sommaire"] [data-area="cover"] [data-area="greeting"] {
+    order: 2;
+}
+
+[data-theme="sommaire"] [data-area="cover"] [data-area="counters"] {
+    order: 3;
+    margin-block-start: 0.875rem;
+}
+
+[data-theme="sommaire"] [data-area="greeting"] .block-title {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: clamp(1.5rem, 3.2vw, 2.75rem);
+    line-height: 0.95;
+}
+
+/* The mention « À la une », a black tag laid on the top of the cover of the edition, which a thick black frame borders. */
+[data-theme="sommaire"] [data-area="spotlight"] .block-title {
+    position: relative;
+    z-index: 1;
+    inline-size: fit-content;
+    margin: 0 0 -0.75rem;
+    padding: 0.1875rem 0.625rem;
+    border: 0;
+    background: var(--color-surface-inverse);
+    color: var(--color-text-on-inverse);
+    font-family: var(--font-text);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: 0.06em;
+}
+
+[data-theme="sommaire"] [data-area="spotlight"] .cover {
+    border: 4px solid var(--color-text);
+}
+
+/* The contents: each entry under a black rule, thick for the first, its large page number in an ink of the magazine
+   beside its title, in bold, and its texts; the last closed by a thick rule. The page numbers are a decoration. */
+[data-theme="sommaire"] .home-board > :is([data-area="latest"], [data-area="value"], [data-area="statistics"], [data-area="browse"], [data-area="start"]) {
+    display: grid;
+    grid-template-columns: clamp(3.25rem, 7vw, 5.25rem) minmax(0, 1fr);
+    column-gap: clamp(0.75rem, 2vw, 1.25rem);
+    align-content: start;
+    padding: 1rem 0;
+    border-block-start: 2px solid var(--color-text);
+}
+
+[data-theme="sommaire"] .home-board > :is([data-area="latest"], [data-area="value"], [data-area="statistics"], [data-area="browse"], [data-area="start"]) > * {
+    grid-column: 2;
+}
+
+[data-theme="sommaire"] .home-board > :is([data-area="latest"], [data-area="value"], [data-area="statistics"], [data-area="browse"], [data-area="start"])::before {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    font-family: var(--font-figures);
+    font-size: clamp(2.75rem, 5.4vw, 4rem);
+    line-height: 0.9;
+}
+
+[data-theme="sommaire"] .home-board > [data-area="latest"]::before { content: "04" / ""; color: var(--color-accent); }
+[data-theme="sommaire"] .home-board > [data-area="value"]::before { content: "12" / ""; color: var(--color-info); }
+[data-theme="sommaire"] .home-board > [data-area="statistics"]::before { content: "18" / ""; color: var(--color-text); }
+[data-theme="sommaire"] .home-board > [data-area="browse"]::before { content: "02" / ""; color: var(--color-info); }
+[data-theme="sommaire"] .home-board > [data-area="start"]::before { content: "03" / ""; color: var(--color-accent); }
+
+[data-theme="sommaire"] .home-board > :is([data-area="latest"], [data-area="browse"]) {
+    border-block-start-width: 4px;
+}
+
+[data-theme="sommaire"] .home-board > :is([data-area="statistics"], [data-area="start"]) {
+    border-block-end: 4px solid var(--color-text);
+}
+
+[data-theme="sommaire"] .home-board > :is([data-area="latest"], [data-area="value"], [data-area="statistics"], [data-area="browse"], [data-area="start"]) .block-title {
+    margin: 0 0 0.375rem;
+    padding: 0;
+    border: 0;
+    font-family: var(--font-text);
+    font-size: clamp(1.25rem, 2.4vw, 1.625rem);
+    font-weight: var(--font-weight-strong);
+    line-height: 1.1;
+    text-transform: none;
+}
+
+/* The title of the contents, above its first entry. */
+[data-theme="sommaire"] .home-board > [data-area="contents"] {
+    margin-block-end: 0.5rem;
+}
+
+/* An empty collection: the editorial, its label in reversed colors above its title in capitals, then its texts. */
+[data-theme="sommaire"] .home-board > [data-area="main"] {
+    display: flex;
+    flex-direction: column;
+    padding-block-end: 1.25rem;
+}
+
+[data-theme="sommaire"] [data-area="main"] .block-title {
+    margin: 0.625rem 0 0.875rem;
+    padding: 0;
+    border: 0;
+    font-size: clamp(2.125rem, 4.6vw, 3.75rem);
+    line-height: 1;
+}

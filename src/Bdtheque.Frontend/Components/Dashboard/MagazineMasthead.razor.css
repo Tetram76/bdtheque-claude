@@ -1,0 +1,31 @@
+/* The name of the application in the large letters of the titles of the theme, then the strip of the issue between two rules
+   of ink, in the color of the cover that holds them (visuel/dashboard/le-sommaire-de-magazine.md). */
+.masthead {
+    display: var(--home-masthead-display);
+    flex-direction: column;
+    margin: 0;
+}
+
+.masthead-name {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-heading);
+    font-size: clamp(3rem, 7vw, 6.5rem);
+    line-height: 0.85;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+}
+
+/* Spelled out, the issue zero is longer than a number: the strip keeps one line, its letters smaller on a smartphone. */
+.masthead-strip {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+    margin-block-start: var(--space-s);
+    padding-block: var(--space-xs);
+    border-block: 3px solid var(--color-text);
+    font-size: clamp(0.625rem, 0.9vw, 0.8125rem);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}

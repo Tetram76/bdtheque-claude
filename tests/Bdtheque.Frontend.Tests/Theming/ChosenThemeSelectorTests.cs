@@ -14,6 +14,7 @@ public sealed class ChosenThemeSelectorTests
     [InlineData("planche")]
     [InlineData("gazette")]
     [InlineData("couverture")]
+    [InlineData("sommaire")]
     public void ThemeInTheAddress_IsTheThemeOfTheVisit_AndKeptByItsCookie(string key)
     {
         var request = new TestRequest();

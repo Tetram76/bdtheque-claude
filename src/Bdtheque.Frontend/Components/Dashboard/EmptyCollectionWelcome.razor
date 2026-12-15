@@ -6,7 +6,25 @@
 <NoHeaderSearch />
 
 <div class="empty-collection home-board home-board-empty">
+    @* The cover of the issue zero of a magazine, which only a theme that prints such a cover shows (--home-cover-zero-display):
+       its masthead, an empty frame crossed out as the place of a picture in a layout, the tag that announces the first album
+       and the headline. A decoration, which says nothing the blocks do not say. *@
+    <div class="empty-collection-cover" data-area="cover" aria-hidden="true">
+        <MagazineMasthead Issue="@L["IssueZero"]" />
+        <span class="empty-collection-cover-frame">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0L100 100M100 0L0 100" /></svg>
+            <span class="empty-collection-cover-label">@L["CoverToCome"]</span>
+            <span class="empty-collection-cover-tag">
+                <span>@L["ComingSoon"]</span>
+                <span>@L["ComingSoon.Text"]</span>
+            </span>
+        </span>
+        <span class="empty-collection-cover-headline">@L["InPreparation"]</span>
+    </div>
+
     <Block Title="@L["Title"]" HeadingLevel="1" data-area="main" data-scene>
+        @* The label of the editorial, above the title in a magazine (--home-editorial-display): a decoration. *@
+        <p class="empty-collection-editorial" aria-hidden="true">@L["Editorial"]</p>
         <div class="empty-collection-main">
             @* The place of the first album on the front page, as a page is laid out before its photo arrives. *@
             <div class="empty-collection-photo" aria-hidden="true">

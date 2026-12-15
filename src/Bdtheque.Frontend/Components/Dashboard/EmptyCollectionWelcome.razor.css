@@ -15,6 +15,105 @@
     .empty-collection > ::deep [data-area="main"] { grid-area: main; }
     .empty-collection > ::deep [data-area="browse"] { grid-area: browse; }
     .empty-collection > ::deep [data-area="start"] { grid-area: start; }
+    .empty-collection > .empty-collection-cover { grid-area: cover; }
+}
+
+/* The cover of the issue zero of a magazine (visuel/dashboard/le-sommaire-de-magazine.md), shown only by a theme that
+   prints such a cover (--home-cover-zero-display), which gives it its frame (the « cover » area): its masthead, then an
+   empty frame crossed out, with its dashed label and the tag that announces the first album, then its headline. */
+.empty-collection-cover {
+    display: var(--home-cover-zero-display);
+    flex-direction: column;
+    min-inline-size: 0;
+}
+
+.empty-collection-cover-frame {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 8rem;
+    margin-block: var(--space-l);
+    border: 4px solid var(--color-text);
+    background: var(--color-background);
+    color: var(--color-text);
+}
+
+.empty-collection-cover-frame svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+.empty-collection-cover-frame path {
+    fill: none;
+    stroke: var(--color-text-muted);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+}
+
+.empty-collection-cover-label {
+    position: relative;
+    padding: var(--space-xs) var(--space-s);
+    border: 2px dashed var(--color-text);
+    background: var(--color-background);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* The tag laid on the cover, tilted, in the feature color of the theme (its yellow in a magazine). */
+.empty-collection-cover-tag {
+    position: absolute;
+    inset-inline-end: -0.625rem;
+    inset-block-end: 0.875rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    max-inline-size: 78%;
+    padding: var(--space-xs) var(--space-s);
+    background: var(--color-feature);
+    color: var(--color-text-on-feature);
+    line-height: 1.2;
+    rotate: 3deg;
+    box-shadow: 4px 4px 0 var(--color-text);
+}
+
+.empty-collection-cover-tag > :first-child {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-heading);
+    text-transform: uppercase;
+}
+
+.empty-collection-cover-tag > :last-child {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-strong);
+}
+
+.empty-collection-cover-headline {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-heading);
+    font-size: clamp(1.5rem, 3.2vw, 2.75rem);
+    line-height: 0.95;
+    text-transform: uppercase;
+}
+
+/* The label of the editorial, in reversed colors, above the title in a magazine (--home-editorial-display): first in a
+   block the theme lays out as a column. */
+.empty-collection-editorial {
+    display: var(--home-editorial-display);
+    order: -1;
+    inline-size: fit-content;
+    padding: 0.125rem var(--space-s);
+    background: var(--color-surface-inverse);
+    color: var(--color-text-on-inverse);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
 }
 
 .empty-collection p {
@@ -34,6 +133,7 @@
 }
 
 .empty-collection-lead {
+    font-size: var(--home-empty-lead-size);
     font-weight: var(--font-weight-strong);
 }
 
@@ -51,9 +151,29 @@
     list-style: none;
 }
 
+/* The lists of the documentary base, links of the text, or tags (--home-browse-link-…); the advanced search, after them,
+   in a color of its own (--home-search-link-…). */
+.empty-collection-links a {
+    padding: var(--home-browse-link-padding);
+    background: var(--home-browse-link-fill);
+    color: var(--home-browse-link-text);
+    font-weight: var(--home-browse-link-weight);
+    text-decoration-line: var(--home-browse-link-decoration);
+    text-transform: var(--home-browse-link-transform);
+}
+
+p.empty-collection-links a {
+    background: var(--home-search-link-fill);
+    color: var(--home-search-link-text);
+}
+
+.empty-collection-links a:hover {
+    text-decoration-line: underline;
+}
+
 /* The call to the administration, in the surface the theme gives it (reversed colors in a newspaper). */
 .empty-collection-start {
-    padding: var(--space-m);
+    padding: var(--home-start-padding);
     background: var(--home-start-background);
     color: var(--home-start-text);
 }
@@ -177,4 +297,6 @@
     border-color: var(--home-start-button-border);
     background: var(--home-start-button-fill);
     color: var(--home-start-button-text);
+    text-transform: var(--home-start-button-transform);
+    box-shadow: var(--home-start-button-shadow);
 }

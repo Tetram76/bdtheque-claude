@@ -30,6 +30,12 @@
   <data name="Issue" xml:space="preserve">
     <value>Édition du jour · n°</value>
   </data>
+  <data name="Masthead.Issue" xml:space="preserve">
+    <value>N°</value>
+  </data>
+  <data name="Contents" xml:space="preserve">
+    <value>Au sommaire</value>
+  </data>
   <data name="Counters.Title" xml:space="preserve">
     <value>La collection en chiffres</value>
   </data>

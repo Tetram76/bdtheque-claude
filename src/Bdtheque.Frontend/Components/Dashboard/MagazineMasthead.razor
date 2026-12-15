@@ -1,0 +1,29 @@
+@using System.Globalization
+@inject IStringLocalizer<MagazineMasthead> L
+@inject IStringLocalizer<LayoutText> Layout
+@inject BrowserTimeZone TimeZone
+@inject TimeProvider Clock
+
+@* The masthead of the cover of a magazine (visuel/dashboard/le-sommaire-de-magazine.md): the name of the application, then a
+   strip between two rules, its issue, the month of the day of the browser and « Gratuit ». Shown only by a theme that prints
+   such a cover (--home-masthead-display, themes/base.css): a decoration, which says nothing the page does not say otherwise. *@
+<p class="masthead" aria-hidden="true">
+    <span class="masthead-name">@Layout["AppName"]</span>
+    <span class="masthead-strip">
+        <span>@Issue</span>
+        @if (Month is { } month)
+        {
+            <span>@month</span>
+        }
+        <span>@L["Free"]</span>
+    </span>
+</p>
+
+@code {
+    /// <summary>The issue the strip announces: its number, or the issue zero of an empty collection.</summary>
+    [Parameter, EditorRequired]
+    public string Issue { get; set; } = null!;
+
+    // The month of the day of the browser, never guessed without its time zone: the strip then leaves it out.
+    private string? Month => TimeZone.Today(Clock)?.ToString("MMMM", CultureInfo.CurrentCulture);
+}

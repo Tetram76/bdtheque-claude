@@ -36,6 +36,10 @@ public sealed partial class ThemeContrastTests
         ("text-on-info", "info", Text),
         ("text-on-delete", "delete", Text),
         ("text-on-tag", "tag", Text),
+        // What a page features (visuel/dashboard/le-sommaire-de-magazine.md): the text of a tag laid on a picture, and a figure
+        // in the feature color on the inverse surface (the counters on the cover of a magazine).
+        ("text-on-feature", "feature", Text),
+        ("feature", "surface-inverse", Text),
         // What the pointer or the keyboard designates: the active entry of a list of options, which alone tells the entry
         // that Enter chooses, on the floating surface of the list; a quiet control hovered or open, on the surface.
         ("text-on-highlight", "highlight", Text),
