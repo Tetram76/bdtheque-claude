@@ -55,4 +55,16 @@ public sealed class EditionPresetTests
 
         Assert.Equal(new EditionPreset(null, null, null, null, null, null, null, null, IsColor: true), preset);
     }
+
+    [Fact]
+    public void For_AlbumWhoseSeriesIsNotLoaded_RefusesToGuessTheTemplate()
+    {
+        // An album read without its series: proposing the default values would silently ignore the template that prevails.
+        var album = new Album(null, new Series("Spirou et Fantasio"));
+        typeof(Album).GetProperty(nameof(Album.Series))!.SetValue(album, null);
+
+        var exception = DomainAssert.Throws<InvalidOperationException>(() => EditionPreset.For(album));
+
+        Assert.Equal("The series of the album must be loaded to read its edition template.", exception.Message);
+    }
 }

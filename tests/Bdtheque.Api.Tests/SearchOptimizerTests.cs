@@ -65,6 +65,14 @@ public sealed class SearchOptimizerTests(ApiWebApplicationFactory factory) : ICl
         ["is not and is none of joined in AND"] = (EntityKind.Album,
             And(Text("rating", IsNot, "Good"), Text("rating", IsNoneOf, "Poor")),
             And(Text("rating", IsNoneOf, "Good", "Poor"))),
+        // A boolean has neither « is one of » nor « is none of » (fonctionnel/recherche-avancee/comparaisons.md): no single
+        // comparison joins its two values.
+        ["two values of a boolean left in OR"] = (EntityKind.Album,
+            Or(Text("specialIssue", Is, "true"), Text("specialIssue", Is, "false")),
+            Or(Text("specialIssue", Is, "true"), Text("specialIssue", Is, "false"))),
+        ["two values of a boolean left in AND"] = (EntityKind.Album,
+            And(Text("specialIssue", IsNot, "true"), Text("specialIssue", IsNot, "false")),
+            And(Text("specialIssue", IsNot, "true"), Text("specialIssue", IsNot, "false"))),
         ["is implying is not in AND"] = (EntityKind.Album,
             And(Text("rating", IsNot, "Poor"), Text("rating", Is, "Good")),
             And(Text("rating", Is, "Good"))),
