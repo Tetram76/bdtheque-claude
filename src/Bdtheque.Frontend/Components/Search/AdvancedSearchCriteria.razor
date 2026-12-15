@@ -641,13 +641,13 @@ else
             <div class="criteria-line criteria-head" data-selected="@(_editing?.Original == list ? true : null)">
                 @Conjunction(group, index)
                 <span class="criteria-text">@ListLead(list, scope)<button type="button" class="criteria-hole" aria-label="@L["List.Count", name]" @ref="_lines[list.Key]"
-                            data-missing="@(Searched && list.Counts.Any(c => !c.IsVariable && c.Values.Any(v => WholeNumber.Written(v).Length == 0)) ? true : null)"
+                            data-missing="@(Searched && list.Counts.Any(c => !c.IsVariable && c.Values.Any(v => WholeNumber.Written(v).Length == 0)) ? true : null)" data-variable="@(list.Counts.Any(c => c.IsVariable) ? true : null)"
                             @onclick="() => Open(group, list, scope)">@hole</button>@if (noun.Length > 0)
                     {
                         @(" ")<strong>@noun</strong>
                     }@if (list.Counts.Any(c => c.IsVariable))
                     {
-                        <em class="criteria-mark">@(L["Mark.Separator"] + L["Variable.Mark"])</em>
+                        <span class="visually-hidden">@(L["Mark.Separator"] + L["Variable.Mark"])</span>
                     }@($" {L[plural ? "List.Fulfils.Plural" : "List.Fulfils.One"]} ")@Mode(conditions, mode => list.EnsureConditions().Mode = mode, L["List.Mode", name], $"criteria-mode-{list.Key}")@(" " + Rest(conditions))</span>
                 <button type="button" class="criteria-remove" aria-label="@L["RemoveCondition", name]" title="@L["RemoveCondition", name]" @onclick="() => Remove(group, list)">
                     <Icon Name="IconName.Close" />
@@ -716,7 +716,7 @@ else
     }
 
     /// <summary>A hole of a sentence: a value, or the other data compared, missing when a search was made without it.</summary>
-    private sealed record Hole(string Text, bool Missing = false, bool Data = false);
+    private sealed record Hole(string Text, bool Missing = false, bool Data = false, bool Variable = false);
 
     // A part of a sentence: its words, each with the spaces around it, the data tested, a hole, or what the plan says in text only
     // after the holes.
@@ -726,13 +726,15 @@ else
         Data,
         Hole,
         Mark,
+        Hidden,
     }
 
     private sealed record SentencePart(PartKind Kind, string Text, Hole? Hole = null);
 
     private RenderFragment Written(SentencePart part) => part.Kind switch
     {
-        PartKind.Hole => @<span class="criteria-hole" data-missing="@(part.Hole!.Missing ? true : null)" data-data="@(part.Hole.Data ? true : null)">@part.Text</span>,
+        PartKind.Hole => @<span class="criteria-hole" data-missing="@(part.Hole!.Missing ? true : null)" data-data="@(part.Hole.Data ? true : null)" data-variable="@(part.Hole.Variable ? true : null)">@part.Text</span>,
+        PartKind.Hidden => @<span class="visually-hidden">@part.Text</span>,
         PartKind.Mark => @<em class="criteria-mark">@part.Text</em>,
         PartKind.Data => @<strong class="criteria-data">@part.Text</strong>,
         _ => @<text>@part.Text</text>,
@@ -740,13 +742,14 @@ else
 
     // The data by its path, the comparison, then its holes and what follows them: « Titre contient « pirate » », « est comprise entre
     // 1990 et 2010 », « est l'une de Bien, Très bien », « est postérieure à la donnée Album › Date de première publication »; then,
-    // in the secondary colour, what the plan says only in text: the precision of two dates compared, variable.
+    // in the secondary colour, what the plan says only in text: the precision of two dates compared. The values of a variable
+    // condition in a tinted pill.
     private IEnumerable<SentencePart> Sentence(CriteriaCondition condition, string name, EntityKind entity, IReadOnlyList<Hole> holes)
     {
         var (comparison, joint, marks) = condition switch
         {
             CriteriaRule rule => (ComparisonText(entity, rule, rule.Comparison), rule.Comparison is SearchComparison.Between or SearchComparison.NotBetween ? $" {L["And"]} " : L["Values.Separator"].Value, Marks(rule)),
-            CriteriaLink link => (Texts.Of(entity, link.Link, link.Test, link.Records.Count), L["Values.Separator"].Value, link.IsVariable && link.TakesValues ? [L["Variable.Mark"].Value] : []),
+            CriteriaLink link => (Texts.Of(entity, link.Link, link.Test, link.Records.Count), L["Values.Separator"].Value, Array.Empty<string>()),
             _ => throw new UnreachableException(),
         };
         // The data tested, by its path, in bold, that the eye finds first (decision of the user, #768).
@@ -762,16 +765,17 @@ else
 
         if (marks.Count > 0)
             yield return new SentencePart(PartKind.Mark, L["Mark.Separator"] + string.Join(L["Mark.Separator"], marks));
+        // Variable, said by the tinted pill of its values (decision of the user, #768), and in words to screen readers only.
+        if (condition is CriteriaRule { IsVariable: true, TakesValues: true } or CriteriaLink { IsVariable: true, TakesValues: true })
+            yield return new SentencePart(PartKind.Hidden, L["Mark.Separator"] + L["Variable.Mark"]);
     }
 
-    // What follows the holes of a condition on a data, in text only: the precision of two dates compared, variable.
+    // What follows the holes of a condition on a data, in text only: the precision of two dates compared.
     private IReadOnlyList<string> Marks(CriteriaRule rule)
     {
         var marks = new List<string>();
         if (rule.Other is not null && rule.Field.Type == SearchDataType.Date && rule.FinestPrecision != SearchDatePrecision.Year)
             marks.Add(L[$"Precision.{rule.Precision}"]);
-        if (rule.IsVariable && rule.TakesValues)
-            marks.Add(L["Variable.Mark"]);
         return marks;
     }
 
@@ -792,7 +796,9 @@ else
         };
         var expected = condition is CriteriaRule r && r.Other is null && CriteriaRule.ValueCount(r.Comparison).Maximum > 0
             || condition is CriteriaLink { TakesValues: true };
-        return holes.Length == 0 && expected ? [new Hole(L["Missing"], signalled)] : holes;
+        var variable = condition is CriteriaRule { IsVariable: true, TakesValues: true } or CriteriaLink { IsVariable: true, TakesValues: true };
+        IReadOnlyList<Hole> all = holes.Length == 0 && expected ? [new Hole(L["Missing"], signalled)] : holes;
+        return variable ? [.. all.Select(hole => hole with { Variable = true })] : all;
     }
 
     // A value as the plan says it: a text quoted, a whole number, a date at the precision of the condition, a member by its name;

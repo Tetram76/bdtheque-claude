@@ -104,6 +104,20 @@
     border-block-end: 2px solid var(--color-alert);
 }
 
+/* The values of a variable condition, asked at each launch of the saved search, in a light tinted pill rather than a word after
+   them (decision of the user, #768): the tint of nesting; on a line under the pointer or selected, which takes that tint, the
+   colour of the block, so that the pill stays seen. */
+.criteria-hole[data-variable] {
+    padding: 0 0.3em;
+    border-radius: var(--radius-nest);
+    background: var(--color-nest);
+}
+
+.criteria-condition:hover .criteria-hole[data-variable],
+.criteria-line[data-selected] .criteria-hole[data-variable] {
+    background: var(--color-surface);
+}
+
 button.criteria-hole {
     cursor: pointer;
 }

@@ -250,7 +250,8 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         // The variable condition says it on its line (visuel/recherche-avancee/recherche-avancee.md).
         var conditions = page.FindAll(".criteria-condition");
         Assert.Equal(2, conditions.Count);
-        Assert.Equal([false, true], conditions.Select(condition => condition.QuerySelector(".criteria-mark") is not null));
+        // A variable condition, its values in a tinted pill (decision of the user, #768).
+        Assert.Equal([false, true], conditions.Select(condition => condition.QuerySelector(".criteria-hole[data-variable]") is not null));
         Assert.Empty(page.FindAll(".advanced-search-results"));
         // « Tout effacer », to the blank screen of the same saved search, never to its criteria stored.
         Assert.Equal($"{AppPaths.AdminEditSavedSearch(Pirates.Id)}?entity=albums&version=7", page.Find(".criteria-clear").GetAttribute("href"));
