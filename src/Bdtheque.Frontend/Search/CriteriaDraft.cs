@@ -221,6 +221,33 @@ public sealed class CriteriaRule : CriteriaCondition
     public bool TakesValues => Other is null && ValueCount(Comparison).Maximum > 0;
 
     /// <summary>
+    /// Whether the second bound of « est compris entre » or « n'est pas compris entre » is not after the first: « compris entre 5 et
+    /// 5 » says « égal à 5 », and two bounds the other way round say nothing (decision of the user, #768). The field of the second
+    /// bound is then in error, and the panel is not validated.
+    /// </summary>
+    public bool BoundsOutOfOrder =>
+        Other is null && Comparison is SearchComparison.Between or SearchComparison.NotBetween && Values.Count == 2
+        && Bound(Values[0]) is { Length: > 0 } first && Bound(Values[1]) is { Length: > 0 } second
+        && (Field.Type == SearchDataType.Number
+            ? int.Parse(second, CultureInfo.InvariantCulture) <= int.Parse(first, CultureInfo.InvariantCulture)
+            : string.CompareOrdinal(second, first) <= 0);
+
+    /// <summary>
+    /// The first bound, written as the contract writes it, which the field of the second must exceed; empty when there is no
+    /// first bound yet, or no second to compare.
+    /// </summary>
+    public string FirstBound =>
+        Other is null && Comparison is SearchComparison.Between or SearchComparison.NotBetween && Values.Count == 2 ? Bound(Values[0]) : "";
+
+    // A bound as the contract writes it: a whole number, or a date to the precision of the values, which compare in their order.
+    private string Bound(string value) => Field.Type switch
+    {
+        SearchDataType.Number => WholeNumber.Written(value),
+        SearchDataType.Date => DateValue.Written(value, Precision),
+        _ => "",
+    };
+
+    /// <summary>
     /// For a date: the precision it is compared at, that of its values, or, compared to another date, that of both; each kept apart,
     /// the values and their precision found again when compared to values again.
     /// </summary>
@@ -877,12 +904,15 @@ public sealed class LinkCount
     /// <summary>
     /// The least number the field at <paramref name="position"/> admits: a smaller one would say « au moins un », which the link
     /// without a number says (« supérieur ou égal à 1 », « supérieur à 0 », « différent de 0 », « non compris entre 0 et 0 »), or
-    /// « aucun », which its NOT says (« égal à 0 », « inférieur à 1 », « inférieur ou égal à 0 », « compris entre 0 et 0 »).
+    /// « aucun », which its NOT says (« égal à 0 », « inférieur à 1 », « inférieur ou égal à 0 », « compris entre 0 et 0 »). The second
+    /// bound of « compris entre » and « non compris entre » is also after the first (decision of the user, #768).
     /// </summary>
     public int Minimum(int position) => (Comparison, position) switch
     {
         (SearchComparison.GreaterThanOrEqualTo or SearchComparison.LessThan, _) => 2,
         (SearchComparison.Between or SearchComparison.NotBetween, 0) => 0,
+        (SearchComparison.Between or SearchComparison.NotBetween, 1) when Values.Count == 2 && WholeNumber.Written(Values[0]) is { Length: > 0 } first =>
+            Math.Max(1, int.Parse(first, CultureInfo.InvariantCulture) + 1),
         _ => 1,
     };
 
@@ -1095,6 +1125,33 @@ public static class WholeNumber
         int.TryParse(value.Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number)
             ? number.ToString(CultureInfo.InvariantCulture)
             : "";
+}
+
+/// <summary>
+/// The pattern of a year field, of four digits, that admits only the years from <c>least</c> on: what a field that is not a number
+/// can say of its least value, the browser checking it as it checks a <c>min</c> (the second bound of « compris entre »).
+/// </summary>
+public static class YearPattern
+{
+    public static string From(int least)
+    {
+        if (least > 9999)
+            return "(?!)";
+        if (least < 1)
+            least = 1;
+        var digits = least.ToString("0000", CultureInfo.InvariantCulture);
+        var alternatives = new List<string> { digits };
+        for (var position = 0; position < 4; position++)
+        {
+            var digit = digits[position];
+            if (digit == '9')
+                continue;
+            var rest = 3 - position;
+            alternatives.Add($"{digits[..position]}[{(char)(digit + 1)}-9]{(rest > 0 ? $"[0-9]{{{rest}}}" : "")}");
+        }
+
+        return string.Join('|', alternatives);
+    }
 }
 
 /// <summary>

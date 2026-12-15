@@ -81,7 +81,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
             </div>
             <div class="ln cond" style="{{firstLine}}"><span class="cj"></span><span class="tx">Titre contient <button type="button" class="h" style="{{firstHole}}">{{firstValue}}</button></span><button type="button" class="x" aria-label="Retirer la condition « Titre »">×</button></div>
             <sc-if value="{{withGroup}}" hint-placeholder-val="{{true}}">
-              <div class="ln cond"><span class="cj">et</span><span class="tx">Titre contient la donnée <button type="button" class="hp">Série › Collection › Éditeur › Nom</button>, majuscules et accents respectés</span><button type="button" class="x" aria-label="Retirer la condition « Titre »">×</button></div>
+              <div class="ln cond"><span class="cj">et</span><span class="tx">Titre contient exactement la donnée <button type="button" class="hp">Série › Collection › Éditeur › Nom</button></span><button type="button" class="x" aria-label="Retirer la condition « Titre »">×</button></div>
               <div class="ln"><span class="cj">et</span><span class="tx"><select class="hs" aria-label="Combinaison des conditions du groupe"><option>toutes</option><option selected>au moins une</option><option>aucune</option></select> des conditions suivantes :</span><button type="button" class="x" aria-label="Retirer le groupe">×</button></div>
               <div class="lv">
                 <div class="ln cond"><span class="cj"></span><span class="tx">Date de première publication est comprise entre <button type="button" class="h">1990</button> et <button type="button" class="h">2010</button></span><button type="button" class="x" aria-label="Retirer la condition « Date de première publication »">×</button></div>
@@ -189,12 +189,35 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
           <button type="button" aria-haspopup="menu" aria-expanded="false" style="{{ctl}}; width: 100%; text-align: left; font-weight: 700">Titre</button>
           <label class="lb" for="p-comparison">Comparaison</label>
           <select id="p-comparison" style="{{ctl}}; width: 100%"><option>contient</option></select>
-          <label class="lb" for="p-against">Comparée à</label>
-          <select id="p-against" style="{{ctl}}; width: 100%"><option selected>une valeur</option><option>une autre donnée</option></select>
-          <label class="lb" for="p-value">Valeur</label>
-          <input id="p-value" value="pirate" style="{{ctl}}; width: 100%">
+          <div role="tablist" aria-label="Comparée à" style="display: flex; gap: 18px; margin-top: 6px; border-bottom: 1px solid {{t.line}}">
+            <button type="button" role="tab" aria-selected="true" style="{{tabOn}}">Une valeur</button>
+            <button type="button" role="tab" aria-selected="false" style="{{tabOff}}">Une autre donnée</button>
+          </div>
+          <input aria-label="Valeur de « Titre »" value="pirate" style="{{ctl}}; width: 100%; margin-top: 4px">
           <label class="lb" for="p-case">Majuscules et accents</label>
           <select id="p-case" style="{{ctl}}; width: 100%"><option selected>ignorés</option><option>respectés</option></select>
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px">
+            <button type="button" style="{{secBtn}}">Annuler</button>
+            <button type="button" style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 20px; border: 0; border-radius: {{t.btnR}}; background: {{t.acc}}; color: {{t.onAcc}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer">Valider</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{listOpen}}" hint-placeholder-val="{{false}}">
+          <button type="button" aria-haspopup="menu" aria-expanded="false" style="{{ctl}}; width: 100%; text-align: left; font-weight: 700">Éditions</button>
+          <span class="lb">Nombre</span>
+          <div style="display: flex; align-items: center; gap: 8px">
+            <select aria-label="Comparaison du nombre de « Éditions »" style="{{ctl}}; flex: 1 1 auto; min-width: 0"><option selected>égal à</option></select>
+            <input type="number" aria-label="Nombre de « Éditions »" value="1" style="{{ctl}}; width: 80px; flex: none">
+            <button type="button" aria-label="Retirer le nombre" style="{{cross}}">×</button>
+          </div>
+          <span style="color: {{t.muted}}; font-style: italic">ou</span>
+          <div style="display: flex; align-items: center; gap: 8px">
+            <select aria-label="Comparaison du nombre de « Éditions »" style="{{ctl}}; flex: 1 1 auto; min-width: 0"><option selected>compris entre</option></select>
+            <input type="number" aria-label="Nombre de « Éditions »" value="3" style="{{ctl}}; width: 80px; flex: none">
+            <span style="color: {{t.muted}}">et</span>
+            <input type="number" aria-label="Seconde borne du nombre de « Éditions »" value="5" style="{{ctl}}; width: 80px; flex: none">
+            <button type="button" aria-label="Retirer le nombre" style="{{cross}}">×</button>
+          </div>
+          <a href="#" style="color: {{t.link}}; text-decoration: underline">Ajouter un nombre</a>
           <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px">
             <button type="button" style="{{secBtn}}">Annuler</button>
             <button type="button" style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 20px; border: 0; border-radius: {{t.btnR}}; background: {{t.acc}}; color: {{t.onAcc}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer">Valider</button>
@@ -436,7 +459,10 @@ class View extends Mockup {
       ctl, cross, add,
       secBtn: 'display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; box-sizing: border-box; border: ' + t.secB + '; border-radius: '
         + t.btnR + '; background: transparent; color: ' + t.secText + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 14px; cursor: pointer',
-      panelOpen, menuOpen: panel === 'donnee', conditionOpen: panel === 'condition',
+      panelOpen, menuOpen: panel === 'donnee', conditionOpen: panel === 'condition', listOpen: panel === 'liste',
+      // What the condition is compared to, two tabs over its values: the tab chosen in the colour of the accent, underlined by it.
+      tabOn: 'margin-bottom: -1px; padding: 4px 0; border: 0; border-bottom: 3px solid ' + t.acc + '; background: none; color: ' + (t.link ?? t.text) + '; font: inherit; font-weight: 700; cursor: pointer',
+      tabOff: 'margin-bottom: -1px; padding: 4px 0; border: 0; border-bottom: 3px solid transparent; background: none; color: ' + t.muted + '; font: inherit; font-weight: 700; cursor: pointer',
       selected: 'background: ' + (t.tBg !== 'transparent' && t.tBg !== t.cBg ? t.tBg : 'rgba(127,127,127,.10)') + '; box-shadow: inset 3px 0 0 ' + t.acc,
       firstLine: panel === 'condition' ? 'background: ' + (t.tBg !== 'transparent' && t.tBg !== t.cBg ? t.tBg : 'rgba(127,127,127,.10)') + '; box-shadow: inset 3px 0 0 ' + t.acc
         : (state === 'erreur' ? 'box-shadow: inset 3px 0 0 ' + (t.warnLine ?? '#C0392B') : ''),
@@ -474,7 +500,7 @@ class View extends Mockup {
   }
 }
 
-Mockup.mount(View, {"theme": {"label": "Thème", "editor": "enum", "options": ["planche", "gazette", "sommaire", "festival", "riso", "librairie", "vignettes", "couverture"], "default": "planche"}, "etat": {"label": "État", "editor": "enum", "options": ["resultats", "vierge", "aucun", "erreur"], "default": "resultats"}, "panneau": {"label": "Panneau", "editor": "enum", "options": ["ferme", "condition", "donnee"], "default": "ferme"}});
+Mockup.mount(View, {"theme": {"label": "Thème", "editor": "enum", "options": ["planche", "gazette", "sommaire", "festival", "riso", "librairie", "vignettes", "couverture"], "default": "planche"}, "etat": {"label": "État", "editor": "enum", "options": ["resultats", "vierge", "aucun", "erreur"], "default": "resultats"}, "panneau": {"label": "Panneau", "editor": "enum", "options": ["ferme", "condition", "donnee", "liste"], "default": "ferme"}});
 </script>
 </body>
 </html>

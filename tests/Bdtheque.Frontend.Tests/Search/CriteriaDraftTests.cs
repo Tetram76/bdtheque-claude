@@ -481,6 +481,67 @@ public sealed class CriteriaDraftTests
         Assert.False(count.IsTooSmall(position));
     }
 
+    // The second bound of « compris entre » after the first: « compris entre 5 et 5 » says « égal à 5 » (decision of the user, #768).
+    [Theory]
+    [InlineData(Between, "3", 4)]
+    [InlineData(NotBetween, "3", 4)]
+    [InlineData(Between, "0", 1)]
+    [InlineData(Between, "", 1)]
+    public void TheSecondBoundOfANumberOfLinkedRecords_IsAfterTheFirst(SearchComparison comparison, string first, int minimum)
+    {
+        var count = new LinkCount();
+        count.ChangeComparison(comparison);
+        count.Values[0] = first;
+
+        Assert.Equal(minimum, count.Minimum(1));
+    }
+
+    // Two bounds of a data in order: the second after the first, at the precision of the values for a date (decision of the user, #768).
+    [Theory]
+    [InlineData("5", "5", true)]
+    [InlineData("6", "5", true)]
+    [InlineData("5", "6", false)]
+    [InlineData("5", "", false)]
+    public void TwoBoundsOfANumber_OutOfOrderUnlessTheSecondIsAfter(string first, string second, bool outOfOrder)
+    {
+        var rule = Rule(SearchSchemas.VolumeNumber, Between, first, second);
+
+        Assert.Equal(outOfOrder, rule.BoundsOutOfOrder);
+        Assert.Equal(outOfOrder, Rule(SearchSchemas.VolumeNumber, NotBetween, first, second).BoundsOutOfOrder);
+    }
+
+    [Theory]
+    [InlineData(SearchDatePrecision.Year, "2010", "2010", true)]
+    [InlineData(SearchDatePrecision.Year, "2010", "2011", false)]
+    [InlineData(SearchDatePrecision.Month, "2010-05", "2010-05", true)]
+    [InlineData(SearchDatePrecision.Month, "2010-05", "2010-04", true)]
+    [InlineData(SearchDatePrecision.Month, "2010-05", "2010-06", false)]
+    [InlineData(SearchDatePrecision.Day, "2010-05-02", "2010-05-02", true)]
+    [InlineData(SearchDatePrecision.Day, "2010-05-02", "2010-05-03", false)]
+    public void TwoBoundsOfADate_OutOfOrderUnlessTheSecondIsAfter(SearchDatePrecision precision, string first, string second, bool outOfOrder)
+    {
+        var rule = Rule(SearchSchemas.CreatedAt, Between, "", "");
+        rule.ChangePrecision(precision);
+        rule.Values[0] = first;
+        rule.Values[1] = second;
+
+        Assert.Equal(outOfOrder, rule.BoundsOutOfOrder);
+    }
+
+    // The pattern of a year field admits the years from the least one on, and only them.
+    [Theory]
+    [InlineData(1995)]
+    [InlineData(2000)]
+    [InlineData(2099)]
+    [InlineData(1)]
+    public void TheYearsFromTheLeastOne_AreThoseThePatternAdmits(int least)
+    {
+        var pattern = new System.Text.RegularExpressions.Regex($"^(?:{YearPattern.From(least)})$");
+
+        Assert.All(Enumerable.Range(1, 9999), year =>
+            Assert.Equal(year >= least, pattern.IsMatch(year.ToString("0000", CultureInfo.InvariantCulture))));
+    }
+
     private static SearchQuantifier Any => new(SearchQuantifierKind.Any);
 
     private static SearchQuantifier Count(SearchComparison comparison, params string[] values) => new(SearchQuantifierKind.Count, comparison, values);

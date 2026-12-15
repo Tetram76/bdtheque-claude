@@ -345,6 +345,27 @@
   <data name="Field.Contribution.role" xml:space="preserve">
     <value>Rôle</value>
   </data>
+  <data name="Comparison.Exact.Contains" xml:space="preserve">
+    <value>contient exactement</value>
+  </data>
+  <data name="Comparison.Exact.DoesNotContain" xml:space="preserve">
+    <value>ne contient pas exactement</value>
+  </data>
+  <data name="Comparison.Exact.StartsWith" xml:space="preserve">
+    <value>commence exactement par</value>
+  </data>
+  <data name="Comparison.Exact.EqualTo" xml:space="preserve">
+    <value>est exactement égal à</value>
+  </data>
+  <data name="Comparison.Exact.EqualTo.Feminine" xml:space="preserve">
+    <value>est exactement égale à</value>
+  </data>
+  <data name="Comparison.Exact.NotEqualTo" xml:space="preserve">
+    <value>n&apos;est pas exactement égal à</value>
+  </data>
+  <data name="Comparison.Exact.NotEqualTo.Feminine" xml:space="preserve">
+    <value>n&apos;est pas exactement égale à</value>
+  </data>
   <data name="Comparison.Contains" xml:space="preserve">
     <value>contient</value>
   </data>

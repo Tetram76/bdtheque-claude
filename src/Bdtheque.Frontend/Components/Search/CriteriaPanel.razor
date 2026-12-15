@@ -223,33 +223,22 @@
         </div>
         @if (rule.ComparesToData(Schema, Editing.Leaf))
         {
-            <div class="criteria-panel-setting">
-                <label class="criteria-panel-label" for="criteria-panel-against">@L["Panel.Against"]</label>
-                <select id="criteria-panel-against" @onchange="args => CompareToData(rule, Equals(args.Value, Data))">
-                    <option value="@Value" selected="@(rule.Other is null)">@L["Panel.Against.Value"]</option>
-                    <option value="@Data" selected="@(rule.Other is not null)">@L["Panel.Against.Data"]</option>
-                </select>
-            </div>
-        }
-        @if (rule.Other is { } other)
-        {
-            <div class="criteria-panel-setting">
-                <span class="criteria-panel-label" id="criteria-panel-other-label">@L["Panel.Other"]</span>
-                <button type="button" id="criteria-panel-other" class="criteria-panel-field" popovertarget="criteria-other-menu"
-                        aria-labelledby="criteria-panel-other-label criteria-panel-other" data-chosen="true">
-                    @string.Join(L["Path.Separator"], Texts.Path(Leaf, other.Links).Append(Texts.Of(other.EntityAlong(other.Links).Entity, other.Field)))
-                </button>
-                @OtherMenu(rule, other)
-            </div>
-        }
-        @if ((rule.Other is null && CriteriaRule.ValueCount(rule.Comparison).Maximum > 0) || (rule.Other is not null && rule.Field.Type == SearchDataType.Date && rule.FinestPrecision != SearchDatePrecision.Year))
-        {
-            <div class="criteria-panel-setting">
-                <span class="criteria-panel-label">@L[CriteriaRule.ValueCount(rule.Comparison).Maximum > 1 ? "Panel.Values" : "Panel.Value"]</span>
-                <div class="criteria-values">
-                    <CriteriaValues Rule="rule" Entity="Leaf" Id="criteria-panel" Name="@Name" Labels="Labels" />
+            @* What the condition is compared to shapes the condition rather than setting it: two tabs over its values, « Une valeur »
+               and « Une autre donnée » (decision of the user, #768). *@
+            <div class="criteria-panel-tabs">
+                <div role="tablist" class="criteria-panel-tablist" aria-label="@L["Panel.Against"]">
+                    @Tab(rule, data: false)
+                    @Tab(rule, data: true)
+                </div>
+                <div role="tabpanel" id="criteria-panel-against" class="criteria-panel-tabpanel"
+                     aria-labelledby="@(rule.Other is null ? "criteria-panel-against-value" : "criteria-panel-against-data")">
+                    @Against(rule, labelled: false)
                 </div>
             </div>
+        }
+        else
+        {
+            @Against(rule, labelled: true)
         }
         @if (rule.Field.Type == SearchDataType.Text && CriteriaRule.ValueCount(rule.Comparison).Maximum > 0)
         {
@@ -264,6 +253,43 @@
         @if (Administrator && rule.TakesValues)
         {
             @VariableSetting(rule.IsVariable, variable => rule.IsVariable = variable)
+        }
+    </text>;
+
+    // A tab of what the condition is compared to; choosing the other one changes it.
+    private RenderFragment Tab(CriteriaRule rule, bool data)
+    {
+        var selected = (rule.Other is not null) == data;
+        return @<button type="button" role="tab" id="@(data ? "criteria-panel-against-data" : "criteria-panel-against-value")" class="criteria-panel-tab"
+                        aria-selected="@(selected ? "true" : "false")" aria-controls="criteria-panel-against"
+                        @onclick="() => { if (!selected) CompareToData(rule, data); }">@L[data ? "Panel.Against.Data" : "Panel.Against.Value"]</button>;
+    }
+
+    // What the condition is compared to: the other data, by its path, chosen in its menu; its values, as the type of its data asks,
+    // or the precision of two dates. Under the tabs, the tab names them; alone, the values are under their label.
+    private RenderFragment Against(CriteriaRule rule, bool labelled) => @<text>
+        @if (rule.Other is { } other)
+        {
+            <div class="criteria-panel-setting">
+                <span class="visually-hidden" id="criteria-panel-other-label">@L["Panel.Other"]</span>
+                <button type="button" id="criteria-panel-other" class="criteria-panel-field" popovertarget="criteria-other-menu"
+                        aria-labelledby="criteria-panel-other-label criteria-panel-other" data-chosen="true">
+                    @string.Join(L["Path.Separator"], Texts.Path(Leaf, other.Links).Append(Texts.Of(other.EntityAlong(other.Links).Entity, other.Field)))
+                </button>
+                @OtherMenu(rule, other)
+            </div>
+        }
+        @if ((rule.Other is null && CriteriaRule.ValueCount(rule.Comparison).Maximum > 0) || (rule.Other is not null && rule.Field.Type == SearchDataType.Date && rule.FinestPrecision != SearchDatePrecision.Year))
+        {
+            <div class="criteria-panel-setting">
+                @if (labelled)
+                {
+                    <span class="criteria-panel-label">@L[CriteriaRule.ValueCount(rule.Comparison).Maximum > 1 ? "Panel.Values" : "Panel.Value"]</span>
+                }
+                <div class="criteria-values">
+                    <CriteriaValues Rule="rule" Entity="Leaf" Id="criteria-panel" Name="@Name" Labels="Labels" />
+                </div>
+            </div>
         }
     </text>;
 
@@ -327,8 +353,8 @@
         }
     </text>;
 
-    // A linked list: its numbers, any of which will do, each its comparison, its number or its two bounds, constant or variable,
-    // and its cross; « Ajouter un nombre ».
+    // A linked list: its numbers, any of which will do, « ou » between two, each on a line of its own, its comparison, its number or
+    // its two bounds and its cross (decision of the user, #768), constant or variable under it; « Ajouter un nombre » under them.
     private RenderFragment Counts(CriteriaLink list)
     {
         var name = Texts.Of(Leaf, list.Link);
@@ -337,22 +363,24 @@
             @for (var index = 0; index < list.Counts.Count; index++)
             {
                 var count = list.Counts[index];
+                @if (index > 0)
+                {
+                    <span class="criteria-panel-or">@L["Conjunction.Any"]</span>
+                }
                 <div class="criteria-panel-count" @key="count.Key">
-                    @if (index > 0)
-                    {
-                        <span class="criteria-and">@L["Conjunction.Any"]</span>
-                    }
-                    <label class="visually-hidden" for="@($"criteria-panel-count-{count.Key}-comparison")">@L["Count.Comparison", name]</label>
-                    <select id="@($"criteria-panel-count-{count.Key}-comparison")" @bind:get="count.Comparison" @bind:set="comparison => count.ChangeComparison(comparison)">
-                        @foreach (var comparison in LinkCount.Comparisons)
-                        {
-                            <option value="@comparison" selected="@(comparison == count.Comparison)">@Texts.Count(comparison)</option>
-                        }
-                    </select>
-                    <CriteriaCountValues Count="count" Id="@($"criteria-panel-count-{count.Key}")" Name="@name" />
-                    <button type="button" class="criteria-remove" aria-label="@L["RemoveCount", name]" title="@L["RemoveCount", name]" @onclick="() => list.Counts.Remove(count)">
-                        <Icon Name="IconName.Close" />
-                    </button>
+                    <div class="criteria-panel-count-line">
+                        <label class="visually-hidden" for="@($"criteria-panel-count-{count.Key}-comparison")">@L["Count.Comparison", name]</label>
+                        <select id="@($"criteria-panel-count-{count.Key}-comparison")" @bind:get="count.Comparison" @bind:set="comparison => count.ChangeComparison(comparison)">
+                            @foreach (var comparison in LinkCount.Comparisons)
+                            {
+                                <option value="@comparison" selected="@(comparison == count.Comparison)">@Texts.Count(comparison)</option>
+                            }
+                        </select>
+                        <CriteriaCountValues Count="count" Id="@($"criteria-panel-count-{count.Key}")" Name="@name" />
+                        <button type="button" class="criteria-remove" aria-label="@L["RemoveCount", name]" title="@L["RemoveCount", name]" @onclick="() => list.Counts.Remove(count)">
+                            <Icon Name="IconName.Close" />
+                        </button>
+                    </div>
                     @if (Administrator)
                     {
                         @VariableSetting(count.IsVariable, variable => count.IsVariable = variable, $"criteria-panel-count-{count.Key}-variable")
@@ -364,8 +392,6 @@
     }
 
     // The values of the lists of two choices, rather than booleans, which a list would write as attributes present or absent.
-    private const string Value = "value";
-    private const string Data = "data";
     private const string Ignored = "ignored";
     private const string Respected = "respected";
     private const string Constant = "constant";

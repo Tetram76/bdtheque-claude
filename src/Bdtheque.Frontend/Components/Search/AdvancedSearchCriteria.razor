@@ -496,6 +496,9 @@ else
     // « Valider »: the copy takes the place of the condition, which keeps the focus on its line.
     private void Validate()
     {
+        // Two bounds not in order, which the browser does not check in every field (a month of the same year): the panel stays.
+        if (_editing?.Draft is CriteriaRule { BoundsOutOfOrder: true })
+            return;
         if (_editing?.Apply() is not { } node)
             return;
         _focusLine = node.Key;
@@ -722,8 +725,7 @@ else
 
     // The data by its path, the comparison, then its holes and what follows them: « Titre contient « pirate » », « est comprise entre
     // 1990 et 2010 », « est l'une de Bien, Très bien », « est postérieure à la donnée Album › Date de première publication »; then,
-    // in the secondary colour, what the plan says only in text: case and accents respected, the precision of two dates compared,
-    // variable.
+    // in the secondary colour, what the plan says only in text: the precision of two dates compared, variable.
     private IEnumerable<SentencePart> Sentence(CriteriaCondition condition, string name, EntityKind entity, IReadOnlyList<Hole> holes)
     {
         var (comparison, joint, marks) = condition switch
@@ -745,13 +747,10 @@ else
             yield return new SentencePart(PartKind.Mark, L["Mark.Separator"] + string.Join(L["Mark.Separator"], marks));
     }
 
-    // What follows the holes of a condition on a data, in text only: case and accents respected, the precision of two dates compared,
-    // variable.
+    // What follows the holes of a condition on a data, in text only: the precision of two dates compared, variable.
     private IReadOnlyList<string> Marks(CriteriaRule rule)
     {
         var marks = new List<string>();
-        if (rule.Field.Type == SearchDataType.Text && rule.MatchCaseAndAccents && (rule.Other is not null || CriteriaRule.ValueCount(rule.Comparison).Maximum > 0))
-            marks.Add(L["MatchCaseAndAccents.Mark"]);
         if (rule.Other is not null && rule.Field.Type == SearchDataType.Date && rule.FinestPrecision != SearchDatePrecision.Year)
             marks.Add(L[$"Precision.{rule.Precision}"]);
         if (rule.IsVariable && rule.TakesValues)
@@ -807,7 +806,11 @@ else
 
     // That of the record itself agreed with its entity, « est » rather than « est l'un de » for a single record.
     private string ComparisonText(EntityKind entity, CriteriaRule rule, SearchComparison comparison) =>
-        rule.Field.Type == SearchDataType.Record ? Texts.Of(entity, comparison, rule.Values.Count) : Texts.Of(entity, rule.Field, comparison);
+        rule.Field.Type == SearchDataType.Record ? Texts.Of(entity, comparison, rule.Values.Count) : Texts.Of(entity, rule.Field, comparison, Exact(rule));
+
+    // A text compared with its case and accents respected, said by « exactement » in its comparison (decision of the user, #768).
+    private static bool Exact(CriteriaRule rule) =>
+        rule.Field.Type == SearchDataType.Text && rule.MatchCaseAndAccents && (rule.Other is not null || CriteriaRule.ValueCount(rule.Comparison).Maximum > 0);
 
     // « Ajouter une condition · un groupe », two links under each group.
     private RenderFragment Adds(Func<CriteriaGroup> group, CriteriaScope scope) =>

@@ -13,8 +13,8 @@ namespace Bdtheque.EndToEnd.Tests.Captures;
 /// the consultation, one per line; the albums with none or at least two editions of more than 40 pages, a link to several
 /// records; the editions published after the first publication of their album, a data compared to that of a linked record; the
 /// data of linked records by their path, within a linked list; a value left empty, refused under the criteria; and, opened by a
-/// click, the panel of a condition, its line highlighted under it, and that of a condition added, the menu of its data open
-/// (visuel/recherche-avancee/recherche-avancee.md, #768).
+/// click, the panel of a condition, its line highlighted under it, that of a linked list, its numbers each on a line, and that of a
+/// condition, the menu of its data open (visuel/recherche-avancee/recherche-avancee.md, #768).
 /// </summary>
 [Collection(RecordsApplication.Name)]
 public sealed class AdvancedSearchCaptureTests(RecordsApplication application) : BrowserTest<RecordsApplication>(application)
@@ -41,13 +41,14 @@ public sealed class AdvancedSearchCaptureTests(RecordsApplication application) :
                 new SearchCriterion("firstPublicationDate", SearchComparison.LessThan, ["1956"]),
             ]),
         ])),
-        // A link to several records: its name, two numbers of which one will do, then the conditions on its records.
+        // A link to several records: its name, two numbers of which one will do, the second between two bounds, then the conditions on
+        // its records.
         ["links"] = new(EntityKind.Album, new SearchGroup(SearchOperator.And,
         [
             new SearchGroup(SearchOperator.Or,
             [
                 new SearchLink("editions", LongEditions, new SearchQuantifier(SearchQuantifierKind.Count, SearchComparison.EqualTo, ["1"])),
-                new SearchLink("editions", LongEditions, new SearchQuantifier(SearchQuantifierKind.Count, SearchComparison.GreaterThanOrEqualTo, ["2"])),
+                new SearchLink("editions", LongEditions, new SearchQuantifier(SearchQuantifierKind.Count, SearchComparison.Between, ["3", "5"])),
             ]),
         ])),
         // A data compared to that of a linked record: the editions published after the first publication of their album.
@@ -71,6 +72,8 @@ public sealed class AdvancedSearchCaptureTests(RecordsApplication application) :
     private static readonly Dictionary<string, (string State, Func<IPage, Task> Open)> Opened = new()
     {
         ["panel"] = ("nested", page => page.Locator(".criteria-sentence").First.ClickAsync()),
+        // The panel of a linked list: its numbers, each on a line of its own (decision of the user, #768).
+        ["counts"] = ("links", page => page.Locator(".criteria-head .criteria-hole").First.ClickAsync()),
         ["menu"] = ("nested", async page =>
         {
             await page.Locator(".criteria-sentence").First.ClickAsync();

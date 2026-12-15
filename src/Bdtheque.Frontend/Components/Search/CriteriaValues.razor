@@ -40,6 +40,8 @@ else
             @Between(index => @<text>
                 <label class="visually-hidden" for="@($"{Id}-value-{index}")">@L[index == 0 ? "Value" : "Value.Second", Name]</label>
                 <input id="@($"{Id}-value-{index}")" type="number" step="1" inputmode="numeric" class="criteria-number" required="@Required"
+                       min="@(index == 1 && Rule.FirstBound is { Length: > 0 } first ? int.Parse(first, CultureInfo.InvariantCulture) + 1 : null)"
+                       aria-invalid="@(index == 1 && Rule.BoundsOutOfOrder ? "true" : null)"
                        @bind:get="Rule.Values[index]" @bind:set="value => Rule.Values[index] = value ?? string.Empty" @bind:event="oninput" />
             </text>)
             break;
@@ -107,27 +109,37 @@ else
         {
             SearchDatePrecision.Day => @<text>
                 <label class="visually-hidden" for="@id">@label</label>
-                <input id="@id" type="date" class="criteria-day" required="@Required" value="@Rule.Values[index]" @onchange="args => Rule.Values[index] = args.Value as string ?? string.Empty" />
+                <input id="@id" type="date" class="criteria-day" required="@Required" value="@Rule.Values[index]"
+                       min="@(index == 1 && Rule.FirstBound is { Length: > 0 } first ? DateOnly.ParseExact(first, "yyyy-MM-dd", CultureInfo.InvariantCulture).AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null)"
+                       aria-invalid="@(index == 1 && Rule.BoundsOutOfOrder ? "true" : null)" @onchange="args => Rule.Values[index] = args.Value as string ?? string.Empty" />
             </text>,
             SearchDatePrecision.Month => @<span class="criteria-month">
                 <label class="visually-hidden" for="@($"{id}-month")">@L["Month", label]</label>
-                <select id="@($"{id}-month")" required="@Required" @bind:get="month" @bind:set="value => Rule.Values[index] = DateValue.Of(year, value ?? string.Empty)">
+                <select id="@($"{id}-month")" required="@Required" aria-invalid="@(index == 1 && Rule.BoundsOutOfOrder ? "true" : null)" @bind:get="month" @bind:set="value => Rule.Values[index] = DateValue.Of(year, value ?? string.Empty)">
                     <option value="" selected="@(month.Length == 0)">@L["Month.Choose"]</option>
                     @for (var number = 1; number <= 12; number++)
                     {
                         var value = number.ToString("00", CultureInfo.InvariantCulture);
-                        <option value="@value" selected="@(month == value)">@CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(number)</option>
+                        <option value="@value" selected="@(month == value)" disabled="@(index == 1 && string.CompareOrdinal(DateValue.Of(year, value), Rule.FirstBound) <= 0 && Rule.FirstBound.StartsWith(year + "-", StringComparison.Ordinal))">@CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(number)</option>
                     }
                 </select>
-                @Year(id, label, year, value => Rule.Values[index] = DateValue.Of(value ?? string.Empty, month))
+                @Year(id, label, year, index == 1 ? Least(Rule.FirstBound, after: false) : null, value => Rule.Values[index] = DateValue.Of(value ?? string.Empty, month))
             </span>,
-            _ => Year(id, label, year, value => Rule.Values[index] = value ?? string.Empty),
+            _ => Year(id, label, year, index == 1 ? Least(Rule.FirstBound, after: true) : null, value => Rule.Values[index] = value ?? string.Empty),
         };
     }
 
-    private RenderFragment Year(string id, string label, string year, Action<string?> set) => @<text>
+    // The least year of the second bound: after the first one at the precision of the year, from it at that of the month, whose
+    // months not after the first bound are not offered in its year (decision of the user, #768).
+    private static int? Least(string first, bool after) =>
+        first.Length >= 4 ? int.Parse(first[..4], CultureInfo.InvariantCulture) + (after ? 1 : 0) : null;
+
+    // A year in a text field, which the browser checks against the least year it admits through a pattern, saying it on the field.
+    private RenderFragment Year(string id, string label, string year, int? least, Action<string?> set) => @<text>
         <label class="visually-hidden" for="@($"{id}-year")">@L["Year", label]</label>
         <input id="@($"{id}-year")" type="text" inputmode="numeric" maxlength="4" class="criteria-year" required="@Required" placeholder="@L["Year.Placeholder"]"
+               pattern="@(least is { } from ? YearPattern.From(from) : null)" title="@(least is { } at ? L["Year.From", at].Value : null)"
+               aria-invalid="@(least is { } bound && DateValue.Written(year, SearchDatePrecision.Year) is { Length: > 0 } written && int.Parse(written, CultureInfo.InvariantCulture) < bound ? "true" : null)"
                @bind:get="year" @bind:set="set" @bind:event="oninput" />
     </text>;
 

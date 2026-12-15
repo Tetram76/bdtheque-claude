@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Maquettes'
 description: 'Maquettes de l''écran de la recherche avancée, de l''enregistrement d''une recherche et de son rejeu dans la consultation, et leurs réglages.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T18:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T13:00:00Z }
 ---
 
 # Maquettes
@@ -16,7 +16,7 @@ Réglages de la source commune :
 | Réglage | Valeurs |
 | --- | --- |
 | `etat` | `resultats` (par défaut) : une recherche d'albums, un titre comparé à une donnée d'une fiche liée, un groupe imbriqué, des conditions sur la série, un groupe sur les éditions, dont une année d'édition comparée à la date de première publication de leur album, et, dans celui-ci, un groupe sur leurs visuels, et ses résultats ; `vierge` : l'écran avant toute recherche, une première condition à remplir ; `aucun` : une recherche sans résultat ; `erreur` : une recherche dont une valeur manque |
-| `panneau` | `ferme` (par défaut) ; `condition` : le panneau de la première condition, ouvert par-dessus l'écran, sa ligne signalée dans le plan ; `donnee` : le panneau d'une condition ajoutée, le menu de sa donnée ouvert sous son champ, avec la recherche d'une donnée, les données de l'album, ses fiches liées puis ses listes liées |
+| `panneau` | `ferme` (par défaut) ; `condition` : le panneau de la première condition, ouvert par-dessus l'écran, sa ligne signalée dans le plan, ce à quoi elle est comparée en deux onglets, « Une valeur » et « Une autre donnée » ; `donnee` : le panneau d'une condition ajoutée, le menu de sa donnée ouvert sous son champ, avec la recherche d'une donnée, les données de l'album, ses fiches liées puis ses listes liées ; `liste` : le panneau d'une liste liée, chaque nombre sur sa ligne, sa comparaison, le nombre ou ses deux bornes et sa croix, « ou » entre deux nombres |
 
 L'enregistrement d'une recherche a sa propre visionneuse, [`maquettes/recherches-enregistrees/`](../maquettes/recherches-enregistrees/index.html), de même source commune et de même paramètre `theme` :
 

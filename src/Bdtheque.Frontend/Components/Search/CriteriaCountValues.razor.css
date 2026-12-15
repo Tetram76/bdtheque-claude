@@ -1,7 +1,7 @@
-/* Built on the contracts of the theme only (choix-implementation/socle/themes.md): a number at the width of a few digits. */
+/* Built on the contracts of the theme only (choix-implementation/socle/themes.md): a number at the width of a few digits, as narrow as the line of a number in the panel asks. */
 .criteria-count {
     flex: none;
-    inline-size: 5rem;
+    inline-size: 4rem;
 }
 
 .criteria-and {

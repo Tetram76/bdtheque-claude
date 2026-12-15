@@ -93,9 +93,6 @@
   <data name="Other.Lead" xml:space="preserve">
     <value>la donnée</value>
   </data>
-  <data name="MatchCaseAndAccents.Mark" xml:space="preserve">
-    <value>majuscules et accents respectés</value>
-  </data>
   <data name="Variable.Mark" xml:space="preserve">
     <value>variable</value>
   </data>
@@ -178,10 +175,10 @@
     <value>Comparée à</value>
   </data>
   <data name="Panel.Against.Value" xml:space="preserve">
-    <value>une valeur</value>
+    <value>Une valeur</value>
   </data>
   <data name="Panel.Against.Data" xml:space="preserve">
-    <value>une autre donnée</value>
+    <value>Une autre donnée</value>
   </data>
   <data name="Panel.Other" xml:space="preserve">
     <value>Donnée comparée</value>
@@ -278,6 +275,9 @@
   </data>
   <data name="Year" xml:space="preserve">
     <value>{0}, année</value>
+  </data>
+  <data name="Year.From" xml:space="preserve">
+    <value>Une année à partir de {0}.</value>
   </data>
   <data name="Year.Placeholder" xml:space="preserve">
     <value>aaaa</value>

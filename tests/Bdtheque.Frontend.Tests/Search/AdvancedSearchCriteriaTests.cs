@@ -57,7 +57,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
     }
 
     // Only the values are holes; « et » or « ou » begins each line of a group after the first, as its combination says; case and
-    // accents respected are said in text only, after the condition.
+    // accents respected are said by « exactement » in the comparison (decision of the user, #768).
     [Fact]
     public void EachCondition_ASentence_OnlyItsValuesHoles()
     {
@@ -75,7 +75,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal(
             [
                 "Rechercher des albums qui remplissent toutes les conditions suivantes :",
-                "Titre contient « pirate », majuscules et accents respectés",
+                "Titre contient exactement « pirate »",
                 "et au moins une des conditions suivantes :",
                 "Date de première publication est comprise entre 1990 et …",
                 "ou Possession est l'une de Possédé, Intention",
@@ -145,11 +145,15 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal("Condition", panel.GetAttribute("aria-label"));
         Assert.True(criteria.Find(".criteria-condition").HasAttribute("data-selected"));
         Assert.Equal(
-            ["Donnée", "Comparaison", "Comparée à", "Valeur", "Majuscules et accents"],
+            ["Donnée", "Comparaison", "Majuscules et accents"],
             panel.QuerySelectorAll(".criteria-panel-label").Select(Text));
         Assert.Equal("Titre", Text(panel.QuerySelector("#criteria-panel-data")!));
         Assert.Equal("contient", SelectedText(panel.QuerySelector("#criteria-panel-comparison")!));
-        Assert.Equal("une valeur", SelectedText(panel.QuerySelector("#criteria-panel-against")!));
+        // What the condition is compared to, two tabs over its values (decision of the user, #768).
+        Assert.Equal("Comparée à", panel.QuerySelector("[role=tablist]")!.GetAttribute("aria-label"));
+        Assert.Equal(["Une valeur", "Une autre donnée"], panel.QuerySelectorAll("[role=tab]").Select(Text));
+        Assert.Equal("true", panel.QuerySelector("#criteria-panel-against-value")!.GetAttribute("aria-selected"));
+        Assert.Equal("criteria-panel-against-value", panel.QuerySelector("[role=tabpanel]")!.GetAttribute("aria-labelledby"));
         Assert.Equal("pirate", panel.QuerySelector("input.criteria-text")!.GetAttribute("value"));
         Assert.Equal("ignorés", SelectedText(panel.QuerySelector("#criteria-panel-case")!));
         Assert.Equal(["Annuler", "Valider"], panel.QuerySelectorAll(".side-panel-actions .button").Select(Text));
@@ -363,7 +367,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal("Série est Capitaine Brume", Lines(criteria)[1]);
     }
 
-    // Compared to another data (visuel/recherche-avancee/recherche-avancee.md, #751, #768): « une autre donnée » puts a second field
+    // Compared to another data (visuel/recherche-avancee/recherche-avancee.md, #751, #768): the tab « Une autre donnée » puts a second field
     // « Donnée » in place of the value, its own menu offering the data that can be compared, through linked records only.
     [Fact]
     public async Task ComparedToAnotherData_ASecondFieldOfData_InPlaceOfTheValue()
@@ -371,7 +375,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         var criteria = Open(new SearchCriterion("firstPublicationDate", GreaterThan, ["2000"]));
         await OpenAsync(criteria, "Date de première publication est postérieure à 2000");
 
-        await criteria.ChangeAsync("#criteria-panel-against", "data");
+        await criteria.ClickAsync("#criteria-panel-against-data");
 
         Assert.Equal("Date de création", Text(criteria.Find("#criteria-panel-other")));
         Assert.Empty(criteria.FindAll("dialog .criteria-year"));
@@ -388,10 +392,30 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
                 [new SearchDataComparison("firstPublicationDate", GreaterThan, new SearchOperand("createdAt", ["series"]), DatePrecision: SearchDatePrecision.Year)]),
             Address().Criteria, ConditionComparer.Instance);
 
-        // « une valeur » finds the value kept.
+        // The tab « Une valeur » finds the value kept.
         await OpenAsync(criteria, Lines(criteria)[1]);
-        await criteria.ChangeAsync("#criteria-panel-against", "value");
+        await criteria.ClickAsync("#criteria-panel-against-value");
         Assert.Equal("2000", criteria.Find("dialog .criteria-year").GetAttribute("value"));
+    }
+
+    // The second bound after the first (decision of the user, #768): its field admits no smaller number, and the panel is not
+    // validated while it is not after the first.
+    [Fact]
+    public async Task TheSecondBound_AfterTheFirst_ElseThePanelIsNotValidated()
+    {
+        var criteria = Open(new SearchCriterion("volumeNumber", Between, ["5", "5"]));
+        await OpenAsync(criteria, "Tome est compris entre 5 et 5");
+
+        var second = criteria.Find("#criteria-panel-value-1");
+        Assert.Equal("6", second.GetAttribute("min"));
+        Assert.Equal("true", second.GetAttribute("aria-invalid"));
+        await criteria.SubmitAsync("form.criteria-panel");
+        Assert.Single(criteria.FindAll("dialog.side-panel"));
+
+        await criteria.InputAsync("#criteria-panel-value-1", "6");
+        Assert.False(criteria.Find("#criteria-panel-value-1").HasAttribute("aria-invalid"));
+        await criteria.SubmitAsync("form.criteria-panel");
+        Assert.Equal("Tome est compris entre 5 et 6", Lines(criteria)[1]);
     }
 
     [Fact]

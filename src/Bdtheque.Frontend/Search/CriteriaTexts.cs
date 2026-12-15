@@ -58,13 +58,16 @@ public sealed class CriteriaTexts(IStringLocalizer<CriteriaTexts> texts, ValueLa
 
     /// <summary>
     /// A comparison as it reads after the name of its data, agreed with it: in the terms of its type when they differ (a date is
-    /// before or after, a number less or greater), feminine for a data whose name is.
+    /// before or after, a number less or greater), feminine for a data whose name is; <paramref name="exact"/>, a text compared with
+    /// its case and accents respected, which « exactement » says in the comparison itself (« contient exactement »).
     /// </summary>
-    public string Of(EntityKind entity, SearchFieldDescription field, SearchComparison comparison)
+    public string Of(EntityKind entity, SearchFieldDescription field, SearchComparison comparison, bool exact = false)
     {
         var feminine = IsFeminine(FieldKey(entity, field.Key));
         string[] keys =
         [
+            .. exact && feminine ? [$"Comparison.Exact.{comparison}.Feminine"] : Array.Empty<string>(),
+            .. exact ? [$"Comparison.Exact.{comparison}"] : Array.Empty<string>(),
             .. feminine ? [$"Comparison.{field.Type}.{comparison}.Feminine"] : Array.Empty<string>(),
             $"Comparison.{field.Type}.{comparison}",
             .. feminine ? [$"Comparison.{comparison}.Feminine"] : Array.Empty<string>(),

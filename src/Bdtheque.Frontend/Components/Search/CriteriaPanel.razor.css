@@ -177,16 +177,35 @@
     min-inline-size: 0;
 }
 
-/* A number of a linked list: its comparison, its number or its bounds, its cross, its setting of variable under them. */
+/* A number of a linked list on a line of its own (decision of the user, #768): its comparison, taking what the line leaves, its
+   number or its bounds, its cross at the end, on a single line at every width; its setting of variable under the line. « ou »
+   between two numbers, as the conjunctions of the plan. */
 .criteria-panel-count {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-s);
+    flex-direction: column;
+    gap: var(--space-xs);
+    inline-size: 100%;
 }
 
-.criteria-panel-count > .criteria-panel-setting {
-    flex-basis: 100%;
+.criteria-panel-count-line {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    inline-size: 100%;
+}
+
+.criteria-panel-count-line > select {
+    flex: 1 1 0;
+    min-inline-size: 0;
+}
+
+.criteria-panel-count-line > .criteria-remove {
+    flex: none;
+}
+
+.criteria-panel-or {
+    color: var(--color-text-secondary);
+    font-style: italic;
 }
 
 .criteria-and {
@@ -220,4 +239,45 @@
     font: inherit;
     text-decoration: underline;
     cursor: pointer;
+}
+
+/* What the condition is compared to, two tabs over its values (decision of the user, #768): the tab chosen, in the colour of the
+   accent and underlined by it, over the rule that parts the tabs from what they hold. */
+.criteria-panel-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+}
+
+.criteria-panel-tablist {
+    display: flex;
+    gap: var(--space-m);
+    border-block-end: 1px solid var(--color-rule);
+}
+
+.criteria-panel-tab {
+    margin-block-end: -1px;
+    padding: var(--space-xs) 0;
+    border: 0;
+    border-block-end: 3px solid transparent;
+    background: none;
+    color: var(--color-text-muted);
+    font: inherit;
+    font-weight: var(--font-weight-strong);
+    cursor: pointer;
+}
+
+.criteria-panel-tab[aria-selected="true"] {
+    border-block-end-color: var(--color-accent);
+    color: var(--color-accent-text);
+}
+
+.criteria-panel-tab:hover {
+    color: var(--color-text);
+}
+
+.criteria-panel-tabpanel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
 }
