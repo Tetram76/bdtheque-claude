@@ -481,51 +481,74 @@ public sealed class CriteriaDraftTests
         Assert.False(count.IsTooSmall(position));
     }
 
-    // The second bound of « compris entre » after the first: « compris entre 5 et 5 » says « égal à 5 » (decision of the user, #768).
+    // Two equal bounds of « compris entre » say « égal à » (decision of the user, #768): the second then admits only what follows
+    // the first; two bounds the other way round are put in order, silently.
     [Theory]
-    [InlineData(Between, "3", 4)]
-    [InlineData(NotBetween, "3", 4)]
-    [InlineData(Between, "0", 1)]
-    [InlineData(Between, "", 1)]
-    public void TheSecondBoundOfANumberOfLinkedRecords_IsAfterTheFirst(SearchComparison comparison, string first, int minimum)
+    [InlineData(Between, "3", "3", 4)]
+    [InlineData(NotBetween, "3", "3", 4)]
+    [InlineData(Between, "0", "0", 1)]
+    [InlineData(Between, "3", "1", 1)]
+    [InlineData(Between, "", "", 1)]
+    public void TheSecondBoundOfANumberOfLinkedRecords_NotEqualToTheFirst(SearchComparison comparison, string first, string second, int minimum)
     {
         var count = new LinkCount();
         count.ChangeComparison(comparison);
         count.Values[0] = first;
+        count.Values[1] = second;
 
         Assert.Equal(minimum, count.Minimum(1));
     }
 
-    // Two bounds of a data in order: the second after the first, at the precision of the values for a date (decision of the user, #768).
+    [Fact]
+    public void TwoBoundsOfANumberOfLinkedRecords_TheOtherWayRound_PutInOrder()
+    {
+        var count = new LinkCount();
+        count.ChangeComparison(Between);
+        count.Values[0] = "8";
+        count.Values[1] = "5";
+
+        Assert.Equal(["5", "8"], count.ToQuantifier().Values!);
+        count.OrderBounds();
+        Assert.Equal(["5", "8"], count.Values);
+    }
+
+    // Two bounds of a data: equal, refused; the other way round, put in order, silently (decision of the user, #768).
     [Theory]
     [InlineData("5", "5", true)]
-    [InlineData("6", "5", true)]
+    [InlineData("6", "5", false)]
     [InlineData("5", "6", false)]
     [InlineData("5", "", false)]
-    public void TwoBoundsOfANumber_OutOfOrderUnlessTheSecondIsAfter(string first, string second, bool outOfOrder)
+    public void TwoEqualBoundsOfANumber_Refused(string first, string second, bool equal)
     {
-        var rule = Rule(SearchSchemas.VolumeNumber, Between, first, second);
+        Assert.Equal(equal, Rule(SearchSchemas.VolumeNumber, Between, first, second).BoundsEqual);
+        Assert.Equal(equal, Rule(SearchSchemas.VolumeNumber, NotBetween, first, second).BoundsEqual);
+    }
 
-        Assert.Equal(outOfOrder, rule.BoundsOutOfOrder);
-        Assert.Equal(outOfOrder, Rule(SearchSchemas.VolumeNumber, NotBetween, first, second).BoundsOutOfOrder);
+    [Fact]
+    public void TwoBoundsOfANumber_TheOtherWayRound_PutInOrder()
+    {
+        var rule = Rule(SearchSchemas.VolumeNumber, Between, "8", "5");
+
+        Assert.Equal(new SearchCriterion("volumeNumber", Between, ["5", "8"]), rule.ToCondition(), ConditionComparer.Instance);
+        rule.OrderBounds();
+        Assert.Equal(["5", "8"], rule.Values);
     }
 
     [Theory]
     [InlineData(SearchDatePrecision.Year, "2010", "2010", true)]
     [InlineData(SearchDatePrecision.Year, "2010", "2011", false)]
     [InlineData(SearchDatePrecision.Month, "2010-05", "2010-05", true)]
-    [InlineData(SearchDatePrecision.Month, "2010-05", "2010-04", true)]
-    [InlineData(SearchDatePrecision.Month, "2010-05", "2010-06", false)]
+    [InlineData(SearchDatePrecision.Month, "2010-05", "2010-04", false)]
     [InlineData(SearchDatePrecision.Day, "2010-05-02", "2010-05-02", true)]
     [InlineData(SearchDatePrecision.Day, "2010-05-02", "2010-05-03", false)]
-    public void TwoBoundsOfADate_OutOfOrderUnlessTheSecondIsAfter(SearchDatePrecision precision, string first, string second, bool outOfOrder)
+    public void TwoEqualBoundsOfADate_Refused(SearchDatePrecision precision, string first, string second, bool equal)
     {
         var rule = Rule(SearchSchemas.CreatedAt, Between, "", "");
         rule.ChangePrecision(precision);
         rule.Values[0] = first;
         rule.Values[1] = second;
 
-        Assert.Equal(outOfOrder, rule.BoundsOutOfOrder);
+        Assert.Equal(equal, rule.BoundsEqual);
     }
 
     // The pattern of a year field admits the years from the least one on, and only them.

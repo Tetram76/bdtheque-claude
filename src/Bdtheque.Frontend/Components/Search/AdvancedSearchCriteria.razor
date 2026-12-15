@@ -496,9 +496,21 @@ else
     // « Valider »: the copy takes the place of the condition, which keeps the focus on its line.
     private void Validate()
     {
-        // Two bounds not in order, which the browser does not check in every field (a month of the same year): the panel stays.
-        if (_editing?.Draft is CriteriaRule { BoundsOutOfOrder: true })
-            return;
+        // Two equal bounds, which the browser does not refuse in every field (a month chosen before the first bound changed): the
+        // panel stays. Two bounds the other way round are put in order, silently (decision of the user, #768).
+        switch (_editing?.Draft)
+        {
+            case CriteriaRule { BoundsEqual: true }:
+                return;
+            case CriteriaRule rule:
+                rule.OrderBounds();
+                break;
+            case CriteriaLink link:
+                foreach (var count in link.Counts)
+                    count.OrderBounds();
+                break;
+        }
+
         if (_editing?.Apply() is not { } node)
             return;
         _focusLine = node.Key;
@@ -706,10 +718,12 @@ else
     /// <summary>A hole of a sentence: a value, or the other data compared, missing when a search was made without it.</summary>
     private sealed record Hole(string Text, bool Missing = false, bool Data = false);
 
-    // A part of a sentence: its words, each with the spaces around it, a hole, or what the plan says in text only after the holes.
+    // A part of a sentence: its words, each with the spaces around it, the data tested, a hole, or what the plan says in text only
+    // after the holes.
     private enum PartKind
     {
         Words,
+        Data,
         Hole,
         Mark,
     }
@@ -720,6 +734,7 @@ else
     {
         PartKind.Hole => @<span class="criteria-hole" data-missing="@(part.Hole!.Missing ? true : null)" data-data="@(part.Hole.Data ? true : null)">@part.Text</span>,
         PartKind.Mark => @<em class="criteria-mark">@part.Text</em>,
+        PartKind.Data => @<strong class="criteria-data">@part.Text</strong>,
         _ => @<text>@part.Text</text>,
     };
 
@@ -734,7 +749,9 @@ else
             CriteriaLink link => (Texts.Of(entity, link.Link, link.Test, link.Records.Count), L["Values.Separator"].Value, link.IsVariable && link.TakesValues ? [L["Variable.Mark"].Value] : []),
             _ => throw new UnreachableException(),
         };
-        yield return new SentencePart(PartKind.Words, $"{name} {comparison}");
+        // The data tested, by its path, in bold, that the eye finds first (decision of the user, #768).
+        yield return new SentencePart(PartKind.Data, name);
+        yield return new SentencePart(PartKind.Words, $" {comparison}");
         if (condition is CriteriaRule { Other: not null })
             yield return new SentencePart(PartKind.Words, " " + L["Other.Lead"]);
         for (var index = 0; index < holes.Count; index++)

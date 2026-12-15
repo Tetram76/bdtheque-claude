@@ -29,6 +29,8 @@ public sealed partial class ThemeContrastTests
         ("text-on-inverse", "surface-inverse", Text),
         ("accent-text", "background", Text),
         ("accent-text", "surface", Text),
+        ("accent-text", "surface-raised", Text),
+        ("text-secondary", "surface-raised", Text),
         ("text-on-accent", "accent", Text),
         ("text-on-alert", "alert", Text),
         ("text-on-info", "info", Text),

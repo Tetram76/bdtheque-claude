@@ -23,8 +23,9 @@
     display: flex;
     align-items: baseline;
     gap: var(--space-s);
-    min-block-size: 2rem;
-    padding: var(--space-xs) var(--space-s);
+    /* Compact, a few pixels from line to line (decision of the user, #768). */
+    min-block-size: 1.75rem;
+    padding: 0.125rem var(--space-s);
     box-sizing: border-box;
     /* Square on the side of the bar of the accent that marks it, rounded as a nested block on the other. */
     border-radius: 0 var(--radius-nest) var(--radius-nest) 0;
@@ -80,6 +81,11 @@
 }
 
 /* A hole: a value, in bold, underlined by a dotted rule of the colour of a link; the data compared, in that colour. */
+/* The data tested, by its path, in bold, that the eye finds first in the sentence (decision of the user, #768). */
+.criteria-data {
+    font-weight: var(--font-weight-strong);
+}
+
 .criteria-hole {
     padding: 0;
     border: 0;
@@ -135,8 +141,8 @@ button.criteria-hole {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    inline-size: 1.75rem;
-    block-size: 1.75rem;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
     padding: 0;
     border: 0;
     border-radius: var(--radius-control);

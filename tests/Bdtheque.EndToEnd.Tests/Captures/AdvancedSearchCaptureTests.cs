@@ -63,6 +63,8 @@ public sealed class AdvancedSearchCaptureTests(RecordsApplication application) :
             new SearchLink("editions", new SearchGroup(SearchOperator.And,
                 [new SearchLink("publisher", new SearchCriterion("name", SearchComparison.Contains, ["a"]))]), new SearchQuantifier(SearchQuantifierKind.Any)),
         ])),
+        // A yes or no, chosen in a toggle of two segments in its panel (decision of the user, #768).
+        ["flags"] = new(EntityKind.Album, new SearchGroup(SearchOperator.And, [new SearchCriterion("specialIssue", SearchComparison.Is, ["true"])])),
         ["error"] = new(EntityKind.Album, new SearchGroup(SearchOperator.And, [new SearchCriterion("title", SearchComparison.Contains, [""])])),
     };
 
@@ -74,6 +76,13 @@ public sealed class AdvancedSearchCaptureTests(RecordsApplication application) :
         ["panel"] = ("nested", page => page.Locator(".criteria-sentence").First.ClickAsync()),
         // The panel of a linked list: its numbers, each on a line of its own (decision of the user, #768).
         ["counts"] = ("links", page => page.Locator(".criteria-head .criteria-hole").First.ClickAsync()),
+        ["yesno"] = ("flags", page => page.Locator(".criteria-sentence").First.ClickAsync()),
+        // Two dates at the month, each bound in one piece, its month and its year side by side, the precision on a line of its own.
+        ["bounds"] = ("days", async page =>
+        {
+            await page.Locator(".criteria-sentence").First.ClickAsync();
+            await page.Locator("#criteria-panel-precision").SelectOptionAsync("Month");
+        }),
         ["menu"] = ("nested", async page =>
         {
             await page.Locator(".criteria-sentence").First.ClickAsync();

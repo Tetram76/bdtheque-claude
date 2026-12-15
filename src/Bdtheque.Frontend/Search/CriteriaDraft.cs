@@ -221,23 +221,37 @@ public sealed class CriteriaRule : CriteriaCondition
     public bool TakesValues => Other is null && ValueCount(Comparison).Maximum > 0;
 
     /// <summary>
-    /// Whether the second bound of « est compris entre » or « n'est pas compris entre » is not after the first: « compris entre 5 et
-    /// 5 » says « égal à 5 », and two bounds the other way round say nothing (decision of the user, #768). The field of the second
-    /// bound is then in error, and the panel is not validated.
+    /// Whether the two bounds of « est compris entre » or « n'est pas compris entre » are equal: « compris entre 5 et 5 » says « égal
+    /// à 5 » (decision of the user, #768). The field of the second bound is then in error, and the panel is not validated.
     /// </summary>
-    public bool BoundsOutOfOrder =>
-        Other is null && Comparison is SearchComparison.Between or SearchComparison.NotBetween && Values.Count == 2
-        && Bound(Values[0]) is { Length: > 0 } first && Bound(Values[1]) is { Length: > 0 } second
-        && (Field.Type == SearchDataType.Number
-            ? int.Parse(second, CultureInfo.InvariantCulture) <= int.Parse(first, CultureInfo.InvariantCulture)
-            : string.CompareOrdinal(second, first) <= 0);
+    public bool BoundsEqual => Bounds() is var (first, second) && Compare(first, second) == 0;
 
     /// <summary>
-    /// The first bound, written as the contract writes it, which the field of the second must exceed; empty when there is no
-    /// first bound yet, or no second to compare.
+    /// The first bound, written as the contract writes it, when the second equals it: the field of the second then admits only what
+    /// follows it, as the browser says; empty otherwise.
     /// </summary>
-    public string FirstBound =>
-        Other is null && Comparison is SearchComparison.Between or SearchComparison.NotBetween && Values.Count == 2 ? Bound(Values[0]) : "";
+    public string EqualBound => BoundsEqual ? Bounds()!.Value.First : "";
+
+    /// <summary>
+    /// The two bounds of « est compris entre » or « n'est pas compris entre » put in order, silently, when the second comes before
+    /// the first (decision of the user, #768): « entre 8 et 5 » is « entre 5 et 8 ».
+    /// </summary>
+    public void OrderBounds()
+    {
+        if (Bounds() is var (first, second) && Compare(first, second) > 0)
+            (Values[0], Values[1]) = (Values[1], Values[0]);
+    }
+
+    // The two bounds as the contract writes them, when both are known.
+    private (string First, string Second)? Bounds() =>
+        Other is null && Comparison is SearchComparison.Between or SearchComparison.NotBetween && Values.Count == 2
+        && Bound(Values[0]) is { Length: > 0 } first && Bound(Values[1]) is { Length: > 0 } second
+            ? (first, second)
+            : null;
+
+    private int Compare(string first, string second) => Field.Type == SearchDataType.Number
+        ? int.Parse(first, CultureInfo.InvariantCulture).CompareTo(int.Parse(second, CultureInfo.InvariantCulture))
+        : string.CompareOrdinal(first, second);
 
     // A bound as the contract writes it: a whole number, or a date to the precision of the values, which compare in their order.
     private string Bound(string value) => Field.Type switch
@@ -367,7 +381,11 @@ public sealed class CriteriaRule : CriteriaCondition
                 Field.Type == SearchDataType.Date ? Precision : null);
         }
 
-        IReadOnlyList<string>? values = Values.Count == 0 ? null : [.. Values.Select(Written)];
+        // Two bounds the other way round are written in order, as the panel puts them (a value of a replay, which no panel validates).
+        var ordered = Values.ToList();
+        if (Bounds() is var (first, second) && Compare(first, second) > 0)
+            (ordered[0], ordered[1]) = (ordered[1], ordered[0]);
+        IReadOnlyList<string>? values = ordered.Count == 0 ? null : [.. ordered.Select(Written)];
         return new SearchCriterion(Field.Key, Comparison, values, Field.Type == SearchDataType.Text && MatchCaseAndAccents);
     }
 
@@ -905,14 +923,13 @@ public sealed class LinkCount
     /// The least number the field at <paramref name="position"/> admits: a smaller one would say « au moins un », which the link
     /// without a number says (« supérieur ou égal à 1 », « supérieur à 0 », « différent de 0 », « non compris entre 0 et 0 »), or
     /// « aucun », which its NOT says (« égal à 0 », « inférieur à 1 », « inférieur ou égal à 0 », « compris entre 0 et 0 »). The second
-    /// bound of « compris entre » and « non compris entre » is also after the first (decision of the user, #768).
+    /// bound of « compris entre » and « non compris entre » equal to the first is refused too, as « égal à » (decision of the user, #768).
     /// </summary>
     public int Minimum(int position) => (Comparison, position) switch
     {
         (SearchComparison.GreaterThanOrEqualTo or SearchComparison.LessThan, _) => 2,
         (SearchComparison.Between or SearchComparison.NotBetween, 0) => 0,
-        (SearchComparison.Between or SearchComparison.NotBetween, 1) when Values.Count == 2 && WholeNumber.Written(Values[0]) is { Length: > 0 } first =>
-            Math.Max(1, int.Parse(first, CultureInfo.InvariantCulture) + 1),
+        (SearchComparison.Between or SearchComparison.NotBetween, 1) when Bounds() is var (first, second) && first == second => Math.Max(1, first + 1),
         _ => 1,
     };
 
@@ -932,7 +949,28 @@ public sealed class LinkCount
             Values.Add("");
     }
 
-    public SearchQuantifier ToQuantifier() => new(SearchQuantifierKind.Count, Comparison, [.. Values.Select(WholeNumber.Written)]);
+    /// <summary>The two bounds put in order, silently, when the second comes before the first (decision of the user, #768).</summary>
+    public void OrderBounds()
+    {
+        if (Bounds() is var (first, second) && first > second)
+            (Values[0], Values[1]) = (Values[1], Values[0]);
+    }
+
+    // The two bounds of « compris entre » or « non compris entre », when both are whole numbers.
+    private (int First, int Second)? Bounds() =>
+        Comparison is SearchComparison.Between or SearchComparison.NotBetween && Values.Count == 2
+        && WholeNumber.Written(Values[0]) is { Length: > 0 } first && WholeNumber.Written(Values[1]) is { Length: > 0 } second
+            ? (int.Parse(first, CultureInfo.InvariantCulture), int.Parse(second, CultureInfo.InvariantCulture))
+            : null;
+
+    public SearchQuantifier ToQuantifier()
+    {
+        // Two bounds the other way round are written in order, as the panel puts them (a number of a replay).
+        var written = Values.Select(WholeNumber.Written).ToList();
+        if (Bounds() is var (first, second) && first > second)
+            (written[0], written[1]) = (written[1], written[0]);
+        return new(SearchQuantifierKind.Count, Comparison, written);
+    }
 
     /// <summary>The same number apart, which the panel of its link changes until it is validated.</summary>
     public LinkCount Copy()

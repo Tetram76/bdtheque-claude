@@ -276,6 +276,9 @@
   <data name="Year" xml:space="preserve">
     <value>{0}, année</value>
   </data>
+  <data name="Bounds.Equal" xml:space="preserve">
+    <value>Les deux bornes sont égales.</value>
+  </data>
   <data name="Year.From" xml:space="preserve">
     <value>Une année à partir de {0}.</value>
   </data>

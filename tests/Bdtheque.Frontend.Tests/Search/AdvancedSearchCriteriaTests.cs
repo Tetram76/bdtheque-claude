@@ -413,10 +413,10 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal("2000", criteria.Find("dialog .criteria-year").GetAttribute("value"));
     }
 
-    // The second bound after the first (decision of the user, #768): its field admits no smaller number, and the panel is not
-    // validated while it is not after the first.
+    // Two equal bounds say « égal à » (decision of the user, #768): the second then admits only what follows the first, and the
+    // panel is not validated; two bounds the other way round are put in order, silently.
     [Fact]
-    public async Task TheSecondBound_AfterTheFirst_ElseThePanelIsNotValidated()
+    public async Task TwoEqualBounds_Refused_TwoBoundsTheOtherWayRound_PutInOrder()
     {
         var criteria = Open(new SearchCriterion("volumeNumber", Between, ["5", "5"]));
         await OpenAsync(criteria, "Tome est compris entre 5 et 5");
@@ -424,13 +424,35 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         var second = criteria.Find("#criteria-panel-value-1");
         Assert.Equal("6", second.GetAttribute("min"));
         Assert.Equal("true", second.GetAttribute("aria-invalid"));
+        Assert.Equal("Les deux bornes sont égales.", Text(criteria.Find("#criteria-panel-bounds")));
+        Assert.Equal("criteria-panel-bounds", second.GetAttribute("aria-describedby"));
         await criteria.SubmitAsync("form.criteria-panel");
         Assert.Single(criteria.FindAll("dialog.side-panel"));
 
-        await criteria.InputAsync("#criteria-panel-value-1", "6");
+        await criteria.InputAsync("#criteria-panel-value-1", "3");
         Assert.False(criteria.Find("#criteria-panel-value-1").HasAttribute("aria-invalid"));
+        Assert.False(criteria.Find("#criteria-panel-value-1").HasAttribute("min"));
+        Assert.Empty(criteria.FindAll("#criteria-panel-bounds"));
         await criteria.SubmitAsync("form.criteria-panel");
-        Assert.Equal("Tome est compris entre 5 et 6", Lines(criteria)[1]);
+        Assert.Equal("Tome est compris entre 3 et 5", Lines(criteria)[1]);
+    }
+
+    // A yes or no in one click: two segments, « Oui » and « Non », radio buttons of the browser (decision of the user, #768).
+    [Fact]
+    public async Task AYesOrNo_ChosenInOneClick_BetweenTwoSegments()
+    {
+        var criteria = Open(new SearchCriterion("specialIssue", Is, ["true"]));
+        await OpenAsync(criteria, "Hors-série est Oui");
+
+        var options = criteria.FindAll("dialog .criteria-toggle input[type=radio]");
+        Assert.Equal(["Oui", "Non"], criteria.FindAll("dialog .criteria-toggle-option").Select(Text));
+        Assert.Equal([true, false], options.Select(option => option.HasAttribute("checked")));
+        Assert.Empty(criteria.FindAll("dialog select.criteria-member"));
+
+        await criteria.ChangeAsync("dialog .criteria-toggle input[value=false]", "false");
+        await criteria.SubmitAsync("form.criteria-panel");
+
+        Assert.Equal("Hors-série est Non", Lines(criteria)[1]);
     }
 
     [Fact]
