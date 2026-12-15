@@ -126,6 +126,13 @@ public sealed class AudienceTests
     }
 
     [Fact]
+    public void Counter_RequiresAFunction()
+    {
+        DomainAssert.Throws<ArgumentException>(() => new AudienceCounter(
+            " ", new DateOnly(2026, 3, 1), false, DeviceType.Computer, RenderingEngine.Blink, null, 1, 1, 0, LastUsage, []));
+    }
+
+    [Fact]
     public void Counter_RefusesAMonthNotStartingOnItsFirstDay()
     {
         DomainAssert.Throws<ArgumentException>(() => new AudienceCounter(
