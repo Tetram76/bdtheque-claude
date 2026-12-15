@@ -302,6 +302,27 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
         Assert.Equal(["Titre contient « corsaire »"], Lines(criteria).Skip(1));
     }
 
+    // Nor of criteria being changed: the panel of a condition opened while the API answers, validated after its answer, changes the
+    // criteria presented.
+    [Fact]
+    public async Task Optimiser_LeavesTheCriteriaWhoseConditionIsBeingChanged()
+    {
+        _authorization.SetAuthorized("admin");
+        _optimized = new OptimizedSearch(new SearchGroup(SearchOperator.And, [new SearchCriterion("volumeNumber", Between, ["1", "4"])]), []);
+        var answered = new TaskCompletionSource();
+        _api.Hold = (path, _) => path == "/catalog/search/optimize" ? answered.Task : Task.CompletedTask;
+        var criteria = Open(new SearchGroup(SearchOperator.And, [new SearchCriterion("title", Contains, ["pirate"])]));
+
+        var optimizing = await criteria.StartClickAsync(() => criteria.FindAll(".criteria-actions .button").Single(b => b.TextContent.Trim() == "Optimiser"));
+        await OpenAsync(criteria, "Titre contient « pirate »");
+        await criteria.InputAsync("dialog input.criteria-text", "corsaire");
+        answered.SetResult();
+        await optimizing.EndAsync("« Optimiser »");
+        await criteria.SubmitAsync("form.criteria-panel");
+
+        Assert.Equal(["Titre contient « corsaire »"], Lines(criteria).Skip(1));
+    }
+
     // The panel of the condition whose line reads so.
     private static Task OpenAsync(IRenderedComponent<AdvancedSearchCriteria> criteria, string line) =>
         criteria.ClickAsync(() => criteria.FindAll(".criteria-sentence").Single(sentence => Normalized(sentence.TextContent) == line));

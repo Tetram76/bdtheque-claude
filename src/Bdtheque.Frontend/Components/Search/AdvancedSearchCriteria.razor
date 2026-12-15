@@ -441,7 +441,8 @@ else
     // (choix-implementation/recherche-avancee/recherches-enregistrees-mise-en-oeuvre.md), each variable condition where it now
     // stands; criteria it has no such form of come back as they are. The criteria stay open to changes while the API answers:
     // its answer takes the place of the criteria sent only, never of criteria changed meanwhile (a value validated, a condition
-    // added, another entity, another address), which it does not say.
+    // added, another entity, another address), which it does not say, nor of criteria being changed: the panel of a condition still
+    // open changes the criteria it was opened on when validated, which its answer would have replaced.
     private async Task OptimizeAsync()
     {
         if (_optimizing)
@@ -453,7 +454,7 @@ else
             var (root, request) = (_root, Optimizing());
             var sent = JsonSerializer.Serialize(request, JsonSerializerOptions.Web);
             var optimized = await Api.PostAsync<OptimizeSearchRequest, OptimizedSearch>("/catalog/search/optimize", request);
-            if (!ReferenceEquals(root, _root) || JsonSerializer.Serialize(Optimizing(), JsonSerializerOptions.Web) != sent)
+            if (_editing is not null || !ReferenceEquals(root, _root) || JsonSerializer.Serialize(Optimizing(), JsonSerializerOptions.Web) != sent)
                 return;
             _root = CriteriaGroup.From(optimized.Criteria, Schema, _entity, optimized.Variables);
             _lines.Clear();
