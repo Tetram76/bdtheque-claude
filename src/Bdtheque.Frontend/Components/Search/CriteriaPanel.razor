@@ -224,7 +224,7 @@
         </div>
         @if (RuleTabs(rule) is { Count: > 1 } tabs)
         {
-            @Tabs(tabs, rule.Other is not null ? "data" : rule.IsVariable ? "variable" : "value", Against(rule, labelled: false))
+            @Tabs(tabs, SelectedTab(rule), Against(rule, labelled: false))
         }
         else
         {
@@ -264,6 +264,15 @@
         if (Administrator && CriteriaRule.ValueCount(rule.Comparison).Maximum > 0)
             tabs.Add(("variable", L["Panel.Against.Variable"], () => { if (rule.Other is not null) CompareToData(rule, false); rule.IsVariable = true; }));
         return tabs;
+    }
+
+    // The tab of what the condition is compared to.
+    private static string SelectedTab(CriteriaRule rule)
+    {
+        if (rule.Other is not null)
+            return "data";
+
+        return rule.IsVariable ? "variable" : "value";
     }
 
     // Tabs over what they hold, the motive of the tabs of the ARIA; choosing another changes the condition.
