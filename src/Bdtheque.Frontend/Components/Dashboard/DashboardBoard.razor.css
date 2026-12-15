@@ -12,12 +12,33 @@
         align-items: var(--home-align);
     }
 
-    .dashboard > ::deep [data-area="greeting"] { grid-area: greeting; }
-    .dashboard > ::deep [data-area="counters"] { grid-area: counters; }
-    .dashboard > ::deep [data-area="spotlight"] { grid-area: spotlight; }
+    /* The blocks of the cover are those of the grid while the cover is transparent to it (display: contents). */
+    .dashboard ::deep [data-area="greeting"] { grid-area: greeting; }
+    .dashboard ::deep [data-area="counters"] { grid-area: counters; }
+    .dashboard ::deep [data-area="spotlight"] { grid-area: spotlight; }
     .dashboard > ::deep [data-area="latest"] { grid-area: latest; }
     .dashboard > ::deep [data-area="value"] { grid-area: value; }
     .dashboard > ::deep [data-area="statistics"] { grid-area: statistics; }
+    .dashboard > .dashboard-cover { grid-area: cover; }
+    .dashboard > .dashboard-contents { grid-area: contents; }
+}
+
+/* The cover of a magazine, whose blocks are laid one under the other in the order the theme gives them
+   (visuel/dashboard/le-sommaire-de-magazine.md). */
+.dashboard-cover {
+    display: var(--home-cover-display);
+    flex-direction: column;
+    min-inline-size: 0;
+}
+
+.dashboard-contents {
+    display: var(--home-contents-display);
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-heading);
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    line-height: 1;
+    text-transform: uppercase;
 }
 
 /* The number of the issue, which only a newspaper prints. */
@@ -30,9 +51,11 @@
     text-transform: uppercase;
 }
 
+/* A row of three boxes, or tags laid one after the other (--home-counters-display). */
 .dashboard-counters {
-    display: grid;
+    display: var(--home-counters-display);
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    flex-wrap: wrap;
     gap: var(--space-m);
     margin: 0;
     padding: 0;
@@ -45,7 +68,15 @@
     border: var(--home-counter-border);
     border-radius: var(--home-counter-radius);
     background: var(--home-counter-background);
+    color: var(--home-counter-text);
     rotate: var(--home-counter-tilt);
+}
+
+/* Hidden from sight only in a theme whose masthead gives it (--home-counter-albums-clip), never removed: a screen reader,
+   which skips the masthead, still reads it. */
+.dashboard-counters li[data-counter="albums"] {
+    position: var(--home-counter-albums-position);
+    clip-path: var(--home-counter-albums-clip);
 }
 
 /* Tilted the other way every second one, as insets laid by hand. */
@@ -54,17 +85,22 @@
 }
 
 .dashboard-counters strong {
-    display: block;
-    font-family: var(--font-figures);
-    font-size: var(--font-size-page-title);
+    display: var(--home-counter-figure-display);
+    color: var(--home-counter-figure-color);
+    font-family: var(--home-counter-figure-font);
+    font-size: var(--home-counter-figure-size);
     line-height: 1;
 }
 
+/* Positioned, for its texts to be laid on its cover in a theme that does so (--home-spotlight-text-position). */
 .dashboard-spotlight {
+    position: relative;
     display: flex;
     flex-direction: var(--home-spotlight-direction);
     gap: var(--space-l);
     align-items: flex-start;
+    flex: var(--home-spotlight-grow) 1 auto;
+    min-block-size: 0;
     --cover-width: var(--home-spotlight-cover-width);
 }
 
@@ -80,14 +116,27 @@
 }
 
 .dashboard-spotlight p {
-    margin: 0 0 var(--space-s);
+    margin: 0 0 var(--home-spotlight-line-gap);
 }
 
 .dashboard-spotlight-album {
     font-family: var(--font-heading);
-    font-size: var(--font-size-title);
+    font-size: var(--home-spotlight-album-size);
     font-weight: var(--font-weight-heading);
     line-height: 1.1;
+    text-transform: var(--home-spotlight-album-transform);
+}
+
+.dashboard-spotlight-edition {
+    order: var(--home-spotlight-edition-order);
+}
+
+/* The summary, whole by default, cut after a few lines where the theme lays it on a tag (--home-spotlight-summary-lines). */
+.dashboard-spotlight-summary {
+    display: var(--home-spotlight-summary-display);
+    overflow: var(--home-spotlight-summary-overflow);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--home-spotlight-summary-lines);
 }
 
 /* The latest entries: rows with their thumbnail, or a grid of covers, as the theme presents them. */
@@ -140,8 +189,20 @@
     color: var(--color-text-secondary);
 }
 
-/* The text of the edition in the spotlight takes the room its cover leaves, on whichever side the cover stands. */
+/* The text of the edition in the spotlight takes the room its cover leaves, on whichever side the cover stands; or, laid
+   on its cover, the frame of a tag (--home-spotlight-text-…). */
 .dashboard-spotlight > div {
+    display: var(--home-spotlight-text-display);
     flex: 1;
+    flex-direction: column;
+    position: var(--home-spotlight-text-position);
+    inset: var(--home-spotlight-text-inset);
     min-width: 0;
+    max-inline-size: var(--home-spotlight-text-max-width);
+    padding: var(--home-spotlight-text-padding);
+    background: var(--home-spotlight-text-background);
+    color: var(--home-spotlight-text-color);
+    font-size: var(--home-spotlight-text-size);
+    rotate: var(--home-spotlight-text-tilt);
+    box-shadow: var(--home-spotlight-text-shadow);
 }

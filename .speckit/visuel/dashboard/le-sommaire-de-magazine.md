@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Le sommaire de magazine'
 description: 'Alternative « Le sommaire de magazine » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-07T10:09:22Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T19:10:00Z }
 ---
 
 # Le sommaire de magazine
@@ -11,7 +11,7 @@ Le dashboard présenté comme la couverture et le sommaire d'un magazine populai
 
 ## Apparence
 
-- **Couleurs** : impression en trois encres vives et du noir, sur papier journal. Fond `#FAF7F0` ; encre noire `#111111`, texte secondaire `#2A2A2A`, texte atténué `#5C5C5C` ; rouge `#E63946`, qui sert aussi d'accent, bleu `#1D4ED8` et jaune `#FFD60A`. Un texte posé sur le rouge ou le bleu est blanc, un texte posé sur le jaune est noir.
+- **Couleurs** : impression en trois encres vives et du noir, sur papier journal. Fond `#FAF7F0` ; encre noire `#111111`, texte secondaire `#2A2A2A`, texte atténué `#5C5C5C` ; rouge `#DE1C2B`, qui sert aussi d'accent, bleu `#1D4ED8` et jaune `#FFD60A`. Un texte posé sur le rouge ou le bleu est blanc, un texte posé sur le jaune est noir.
 - **Typographie** :
   - la police du nom, des titres d'une page et des numéros de page est *Anton*, une police haute et étroite, en majuscules ;
   - les titres de rubrique et le texte sont en *Libre Franklin*, en gras pour les titres.

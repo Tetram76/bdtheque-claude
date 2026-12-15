@@ -24,6 +24,24 @@
   <data name="PhotoToCome" xml:space="preserve">
     <value>Photo à venir</value>
   </data>
+  <data name="IssueZero" xml:space="preserve">
+    <value>Numéro zéro</value>
+  </data>
+  <data name="CoverToCome" xml:space="preserve">
+    <value>Couverture à venir</value>
+  </data>
+  <data name="ComingSoon" xml:space="preserve">
+    <value>Bientôt en kiosque !</value>
+  </data>
+  <data name="ComingSoon.Text" xml:space="preserve">
+    <value>Le premier album de la collection fera la une.</value>
+  </data>
+  <data name="InPreparation" xml:space="preserve">
+    <value>Numéro en préparation !</value>
+  </data>
+  <data name="Editorial" xml:space="preserve">
+    <value>L'édito</value>
+  </data>
   <data name="Empty" xml:space="preserve">
     <value>La collection ne compte encore aucune édition.</value>
   </data>

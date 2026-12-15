@@ -19,12 +19,15 @@
     display: inline-flex;
     align-items: center;
     block-size: var(--control-height);
-    padding: 0 var(--space-m);
+    padding: 0 var(--nav-entry-padding);
     border: var(--border-width-nav-entry) solid var(--color-control-border);
     border-radius: var(--radius-control);
     color: inherit;
+    font-size: var(--nav-entry-font-size);
     font-weight: var(--font-weight-strong);
+    letter-spacing: var(--nav-entry-letter-spacing);
     text-decoration: none;
+    text-transform: var(--nav-entry-text-transform);
 }
 
 .consultation-header nav a:hover {
