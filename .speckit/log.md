@@ -2,6 +2,7 @@
 
 ## 2026-12-15
 
+* **Décision de l'utilisateur** (#811) : le coût des sessions d'orchestrateur est compté à part sur chaque axe de l'analyse du coût en dollars, hors du coût des Pull Requests qu'elles orchestrent, de leur phase et de la répartition entre couches et parties ([Traitement des relevés de consommation](gestion-projet/gouvernance/traitement-des-releves-de-consommation.md)).
 * **Exigence de l'utilisateur** (#801) : un ticket de suivi d'un harnais n'est jamais fermé, par le CI ni par personne, même quand il n'a plus rien à suivre ; un ticket de suivi fermé est aussitôt rouvert ([Issues](gestion-projet/revue-tickets/issues.md), [Intégration continue (CI)](gestion-projet/depot/integration-continue-ci.md)), et les concepts des harnais ne disent plus leur ticket ouvert tant que leur liste n'est pas vide.
 * **Forme** (#803, traitement du contrôle documentaire) : ce que fait en propre toute session d'un lot quitte [Chantiers en parallèle](gestion-projet/gouvernance/chantiers-en-parallele.md), qui reste celui de l'orchestrateur, pour [Sessions d'un lot](gestion-projet/gouvernance/sessions-d-un-lot.md), seul lu par une session de chantier ou de harnais d'un lot, au moment que lui donne la table d'`AGENTS.md` ; les descriptions de [Découpage d'une phase et contenu d'un ticket](gestion-projet/revue-tickets/decoupage-d-une-phase-et-contenu-d-un-ticket.md), [Convivialité et efficacité](visuel/charte-graphique/convivialite-et-efficacite.md) et [Maquettes](visuel/charte-graphique/maquettes.md) sont raccourcies.
 
