@@ -136,7 +136,7 @@
     /* The menu in bold capitals, its current entry on the accent. */
     --nav-entry-text-transform: uppercase;
     --nav-entry-letter-spacing: 0.04em;
-    --nav-entry-font-size: 0.8125rem;
+    --nav-entry-font-size: calc(13em / 15);
     --nav-entry-padding: 0.625rem;
 
     --tilt-logo: -1.5deg;

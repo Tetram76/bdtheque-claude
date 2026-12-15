@@ -246,7 +246,8 @@
     --nav-entry-current-text: var(--color-text-on-accent);
     --nav-entry-current-rule: transparent;
     /* The letters of the entries of the menu of the consultation: as written by default, in capitals in a magazine, then
-       smaller and closer together, for the menu to stay whole on a desktop screen. */
+       smaller and closer together, for the menu to stay whole on a desktop screen. The size is relative to the entry
+       (em), whose size it follows. */
     --nav-entry-text-transform: none;
     --nav-entry-letter-spacing: normal;
     --nav-entry-font-size: 1em;
