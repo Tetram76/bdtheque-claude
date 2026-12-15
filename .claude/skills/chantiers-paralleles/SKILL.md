@@ -18,8 +18,10 @@ description: >-
 # Chantiers en parallèle
 
 The `.speckit/` is the source of truth:
-`.speckit/gestion-projet/gouvernance/chantiers-en-parallele.md`. **Read it again,
-in full, before step 1**: this skill only orders its steps and gives the
+`.speckit/gestion-projet/gouvernance/chantiers-en-parallele.md`, and
+`.speckit/gestion-projet/gouvernance/sessions-d-un-lot.md` for what the
+sessions do in their own right. **Read them again, in full, before step 1**:
+this skill only orders its steps and gives the
 commands, it adds no rule. This session is the **orchestrator**: it
 chooses, measures, launches and reports. That is essentially its role: in
 principle it does not do what belongs to a chantier's session (code, heavy
@@ -309,7 +311,7 @@ brief (`prompt`, and `background` for the rest) holds:
   (with its pull request, if any), or that none is due;
 - the resources measured at this launch and how they are shared (e.g. how to
   start Docker on this machine, a heavy run in progress elsewhere);
-- the pointer to `.speckit/gestion-projet/gouvernance/chantiers-en-parallele.md`
+- the pointer to `.speckit/gestion-projet/gouvernance/sessions-d-un-lot.md`
   for what the sessions of a batch do in their own right (notifications,
   tickets submitted to the orchestrator, exchanges, watches), never a copy
   of it.

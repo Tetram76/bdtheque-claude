@@ -55,6 +55,10 @@ $rejected = @{
         UpTo = 9000
         Reason = 'Every session applies all of it (primacy of the .speckit, role of the agent, who decides on the content).'
     }
+    'size .speckit/gestion-projet/gouvernance/chantiers-en-parallele.md' = @{
+        UpTo = 33000
+        Reason = 'Read by the orchestrator alone, who applies all of it (batch, harnesses, brief, its role, choice of chantiers, resources); what the sessions of a batch do is in sessions-d-un-lot.md.'
+    }
 }
 
 Set-StrictMode -Version Latest

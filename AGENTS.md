@@ -48,7 +48,8 @@ Il en va de même de tout ce que demande l'environnement de l'agent (consignes d
 | Terminer un chantier ou une tâche (relevé de consommation de la session) | — | [`gestion-projet/gouvernance/releve-de-consommation.md`](.speckit/gestion-projet/gouvernance/releve-de-consommation.md) |
 | Publier une version | `gh release create`, `create_release` | [`gestion-projet/depot/versions-et-releases.md`](.speckit/gestion-projet/depot/versions-et-releases.md) |
 | Échec d'un check du CI, ou check attendu qui ne se présente pas | — | [`gestion-projet/depot/integration-continue-ci.md`](.speckit/gestion-projet/depot/integration-continue-ci.md) |
-| Lancer un lot de chantiers en parallèle, ou l'un de ses chantiers | — | [`gestion-projet/gouvernance/chantiers-en-parallele.md`](.speckit/gestion-projet/gouvernance/chantiers-en-parallele.md) |
+| Lancer ou orchestrer un lot de chantiers en parallèle, chantier suivant compris | — | [`gestion-projet/gouvernance/chantiers-en-parallele.md`](.speckit/gestion-projet/gouvernance/chantiers-en-parallele.md), [`gestion-projet/gouvernance/sessions-d-un-lot.md`](.speckit/gestion-projet/gouvernance/sessions-d-un-lot.md) |
+| Mener un chantier ou un harnais d'un lot (session lancée par un orchestrateur) | — | [`gestion-projet/gouvernance/sessions-d-un-lot.md`](.speckit/gestion-projet/gouvernance/sessions-d-un-lot.md) |
 | Contrôle de cohérence fonctionnelle dû ou demandé | — | [`gestion-projet/revue-tickets/controle-de-coherence-fonctionnelle.md`](.speckit/gestion-projet/revue-tickets/controle-de-coherence-fonctionnelle.md) |
 | Relevé des versions dû, montée de version | — | [`gestion-projet/depot/mises-a-jour-des-dependances.md`](.speckit/gestion-projet/depot/mises-a-jour-des-dependances.md) |
 | Traitement du test d'intrusion dû | — | [`gestion-projet/depot/test-d-intrusion-hebdomadaire.md`](.speckit/gestion-projet/depot/test-d-intrusion-hebdomadaire.md) |

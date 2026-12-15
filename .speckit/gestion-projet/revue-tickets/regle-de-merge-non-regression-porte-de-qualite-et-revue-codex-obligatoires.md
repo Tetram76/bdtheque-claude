@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Règle de merge : non-régression, porte de qualité et revue Codex obligatoires'
 description: 'Conditions de fusion d''une PR : non-régression, porte de qualité, approbation de Codex, validation fonctionnelle s''il y a lieu ; contrôles locaux avant push, ciblés sur la modification, suites complètes laissées au CI.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T16:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T10:00:00Z }
 ---
 
 # Règle de merge : non-régression, porte de qualité et revue Codex obligatoires
@@ -16,7 +16,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T16:00:00Z }
   - les exécutions répétées qu'exige un test qui a un facteur temps ([Tests qui dépendent du temps ou du thème](../gouvernance/tests-qui-dependent-du-temps-ou-du-theme.md)), que le CI ne fait pas ;
   - aucun pour une modification de la seule documentation (`.speckit/`, fichiers Markdown, skills), qu'aucun de ces contrôles ne vérifie.
 
-  **Les suites complètes sont laissées au CI**, qui les exécute de toute façon : sur le poste, les tests de bout en bout de toute l'application et les captures de tous les écrans dans chaque thème occupent Docker et font attendre les autres sessions ([Chantiers en parallèle](../gouvernance/chantiers-en-parallele.md#ressources), exécutions lourdes), pour un résultat que le CI donne à chaque push.
+  **Les suites complètes sont laissées au CI**, qui les exécute de toute façon : sur le poste, les tests de bout en bout de toute l'application et les captures de tous les écrans dans chaque thème occupent Docker et font attendre les autres sessions ([Sessions d'un lot](../gouvernance/sessions-d-un-lot.md#exécutions-lourdes)), pour un résultat que le CI donne à chaque push.
 
   Le cadre de ces pushs ne change pas : un push sur une PR en brouillon ne déclenche aucune revue Codex ; une PR ne passe en « prête pour la revue » qu'avec un CI vert ([Ouverture de la PR](revue-codex-bloquante.md#ouverture-de-la-pr)) ; après ce passage, chaque push déclenche une revue Codex et porte toujours un état complet et vérifié ([Budget IA](../gouvernance/budget-ia.md)).
 - Le CI (GitHub Actions) constitue le filet de sécurité final et le verrou technique sur le merge ; sur une Pull Request, il n'exécute lui aussi que les tests que ses modifications peuvent faire échouer ([Intégration continue (CI)](../depot/integration-continue-ci.md)).
