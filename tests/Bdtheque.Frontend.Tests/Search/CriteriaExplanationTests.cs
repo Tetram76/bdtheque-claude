@@ -144,7 +144,7 @@ public sealed class CriteriaExplanationTests : IDisposable
         var given = Explain(criteria, ["/conditions/2"], askVariables: false);
 
         Assert.Equal(
-            ["Album (la fiche elle-même) est Les Pirates ;", "et Série est Capitaine Brume ;", "et Titre contient [valeur demandée au rejeu]."],
+            ["est « Les Pirates » ;", "et Série est « Capitaine Brume » ;", "et Titre contient [valeur demandée au rejeu]."],
             Lines(asked));
         Assert.Equal("et Titre contient « ignorée ».", Lines(given)[^1]);
     }
@@ -161,7 +161,7 @@ public sealed class CriteriaExplanationTests : IDisposable
 
         Assert.Equal(
         [
-            "Album (la fiche elle-même) est l'un des [valeurs demandées au rejeu] ;",
+            "est l'un des [valeurs demandées au rejeu] ;",
             "et Série est renseignée et n'est aucune des [valeurs demandées au rejeu] ;",
             "et Appréciation est l'une des [valeurs demandées au rejeu].",
         ], Lines(explanation));
@@ -258,7 +258,7 @@ public sealed class CriteriaExplanationTests : IDisposable
             None(new SearchCriterion("record", Is, [Pirates.ToString()])),
             None(new SearchCriterion("record", IsOneOf, [Pirates.ToString(), Brume.ToString()]))));
 
-        Assert.Equal(["Album (la fiche elle-même) n'est pas Les Pirates ;", "et Album (la fiche elle-même) n'est aucun de Les Pirates, Capitaine Brume."], Lines(explanation));
+        Assert.Equal(["n'est pas « Les Pirates » ;", "et n'est aucun de « Les Pirates », « Capitaine Brume »."], Lines(explanation));
     }
 
     [Fact]
@@ -319,7 +319,7 @@ public sealed class CriteriaExplanationTests : IDisposable
 
         Assert.Equal(
         [
-            "Série n'est pas Capitaine Brume, ou n'est pas renseignée ;",
+            "Série n'est pas « Capitaine Brume », ou n'est pas renseignée ;",
             "et Série n'est pas renseignée, ou Série › Titre ne contient pas « brume ».",
         ], Lines(explanation));
     }

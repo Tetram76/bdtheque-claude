@@ -117,7 +117,7 @@ public sealed class CriteriaExplanation(
 
     private ClearLine Own(CriteriaNode node, bool negated, Subject subject, List<string> path, Context context) => node switch
     {
-        CriteriaRule { Field.Type: SearchDataType.Record } rule => new ClearLine(RecordItself(rule, negated, subject, path, context), []),
+        CriteriaRule { Field.Type: SearchDataType.Record } rule => new ClearLine(RecordItself(rule, negated, subject, context), []),
         CriteriaRule { Other: { } other } rule => new ClearLine(ComparedToData(rule, other, negated, subject, path), []),
         CriteriaRule rule => new ClearLine(Criterion(rule, negated, subject, path, context), []),
         CriteriaLink { IsMultiple: true } link => Several(link, negated, subject, context),
@@ -161,7 +161,7 @@ public sealed class CriteriaExplanation(
         if (rule.IsVariable && context.AskVariables)
             return [new ClearPart(texts[$"Record.{(oneOf ? "Among" : "NotAmong")}.{number}"]), Asked(plural: true)];
 
-        var labels = rule.Values.Select(v => Guid.TryParse(v, out var id) ? context.Label(id) : v).ToList();
+        var labels = Quoted(rule.Values.Select(v => Guid.TryParse(v, out var id) ? context.Label(id) : v));
         var key = (oneOf, labels.Count) switch
         {
             (true, _) => "Is",
@@ -171,21 +171,24 @@ public sealed class CriteriaExplanation(
         return [new ClearPart(texts[$"Record.{key}.{number}", oneOf ? Or(labels) : Neither(labels)])];
     }
 
-    // « Album (la fiche elle-même) est l'un de Les Pirates, … », as the plan says it: the record itself, which always exists.
-    private List<ClearPart> RecordItself(CriteriaRule rule, bool negated, Subject subject, List<string> path, Context context)
+    // « est « Point zéro (Ωmega - T. 1) » »: the record itself, which always exists, said by its comparison and the records it
+    // designates only, quoted (decision of the user, #768).
+    private List<ClearPart> RecordItself(CriteriaRule rule, bool negated, Subject subject, Context context)
     {
         var entity = subject.Entity;
         var comparison = negated ? Opposite(rule.Comparison)!.Value : rule.Comparison;
-        List<ClearPart> parts = [Data(path, criteria.Of(entity, rule.Field))];
         if (rule.IsVariable && context.AskVariables)
         {
             var among = comparison is SearchComparison.Is or SearchComparison.IsOneOf ? SearchComparison.IsOneOf : SearchComparison.IsNoneOf;
-            return [.. parts, new ClearPart(" " + AmongAsked(criteria.Of(entity, among, 2))), Asked(plural: true)];
+            return [new ClearPart(AmongAsked(criteria.Of(entity, among, 2))), Asked(plural: true)];
         }
 
-        var labels = rule.Values.Select(v => Guid.TryParse(v, out var id) ? context.Label(id) : v).ToList();
-        return [.. parts, new ClearPart($" {criteria.Of(entity, comparison, labels.Count)} {Values(labels)}")];
+        var labels = Quoted(rule.Values.Select(v => Guid.TryParse(v, out var id) ? context.Label(id) : v));
+        return [new ClearPart($"{criteria.Of(entity, comparison, labels.Count)} {Values(labels)}")];
     }
+
+    // Records designated, by their labels quoted (decision of the user, #768).
+    private List<string> Quoted(IEnumerable<string> labels) => [.. labels.Select(label => texts["Quoted", label].Value)];
 
     // « Titre contient « pirate » », as the plan says it, with what the absent data and the precision of a date decide.
     private List<ClearPart> Criterion(CriteriaRule rule, bool negated, Subject subject, List<string> path, Context context)
@@ -327,7 +330,7 @@ public sealed class CriteriaExplanation(
         }
         else
         {
-            var labels = link.Records.Select(context.Label).ToList();
+            var labels = Quoted(link.Records.Select(context.Label));
             parts.Add(new ClearPart($"{criteria.Of(entity, link.Link, test, labels.Count)} {Values(labels)}"));
         }
 
