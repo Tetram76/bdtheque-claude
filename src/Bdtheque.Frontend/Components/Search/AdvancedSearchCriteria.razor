@@ -676,15 +676,17 @@ else
             return (L[Texts.IsFeminine(from, list.Link) ? "Count.Hole.AtLeastOne.Feminine" : "Count.Hole.AtLeastOne"], one, false);
 
         var plural = list.Counts is not [{ Values: ["1"] }];
+        var name = plural ? several : one;
         var holes = list.Counts.Select(count =>
         {
             var numbers = count.Values.Select(v => WholeNumber.Written(v) is { Length: > 0 } written ? written : L["Missing"].Value).ToArray();
             return count.Comparison == SearchComparison.NotEqualTo
-                ? L["Count.Hole.NotEqualTo", numbers[0], Partitive(plural ? several : one)].Value
+                ? L["Count.Hole.NotEqualTo", numbers[0], Partitive(name)].Value
                 : L[$"Count.Hole.{count.Comparison}", [.. numbers]].Value;
         });
+        // The name, already said within each hole (« un nombre d'éditions autre que 3 »), is not said again after them.
         var said = list.Counts.All(c => c.Comparison == SearchComparison.NotEqualTo);
-        return (string.Join(L["Count.Hole.Or"], holes), said ? "" : plural ? several : one, plural);
+        return (string.Join(L["Count.Hole.Or"], holes), said ? "" : name, plural);
     }
 
     // « de séries », « d'éditions ».
