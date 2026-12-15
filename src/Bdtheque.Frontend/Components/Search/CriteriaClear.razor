@@ -24,6 +24,10 @@
                         {
                             <em class="criteria-clear-asked">@part.Text</em>
                         }
+                        else if (part.IsData)
+                        {
+                            <strong class="criteria-clear-data">@part.Text</strong>
+                        }
                         else
                         {
                             @part.Text

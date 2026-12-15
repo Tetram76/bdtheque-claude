@@ -10,7 +10,7 @@ namespace Bdtheque.Frontend.Tests.Search;
 
 /// <summary>
 /// The explanation in plain words of what the criteria retain (fonctionnel/recherche-avancee/explication-en-clair.md): a sentence
-/// per condition, those of a group set in, a group « aucune » said by the exact opposite of its conditions, the absent data and
+/// per condition, said as the plan says it (decision of the user, #768), those of a group set in, a group « aucune » said by the exact opposite of its conditions, the absent data and
 /// the precision of a date said where they decide.
 /// </summary>
 public sealed class CriteriaExplanationTests : IDisposable
@@ -50,7 +50,7 @@ public sealed class CriteriaExplanationTests : IDisposable
 
         Assert.Equal("Cette recherche retient les albums :", explanation.Lead);
         Assert.Equal(
-            ["dont le titre contient « pirate » ;", "et dont l'appréciation est Très bien ou Bien."],
+            ["Titre contient « pirate » ;", "et Appréciation est l'une de Très bien, Bien."],
             Lines(explanation));
     }
 
@@ -69,9 +69,9 @@ public sealed class CriteriaExplanationTests : IDisposable
 
         Assert.Equal(
         [
-            "dont l'appréciation est renseignée et n'est pas Moyen ;",
-            "et dont la date de première publication n'est pas mars 2020, ou n'est pas renseignée ;",
-            "et qui ont une série.",
+            "Appréciation est renseignée et n'est pas Moyen ;",
+            "et Date de première publication est différente de mars 2020, ou n'est pas renseignée ;",
+            "et Série est renseignée.",
         ], Lines(explanation));
     }
 
@@ -82,13 +82,13 @@ public sealed class CriteriaExplanationTests : IDisposable
     {
         var before = new SearchCriterion("firstPublicationDate", LessThan, ["2020-03"]);
 
-        Assert.Equal(["dont la date de première publication est mars 2020."], Lines(Explain(new SearchCriterion("firstPublicationDate", EqualTo, ["2020-03"]))));
+        Assert.Equal(["Date de première publication est égale à mars 2020."], Lines(Explain(new SearchCriterion("firstPublicationDate", EqualTo, ["2020-03"]))));
 
         Assert.Equal(
-            ["dont la date de première publication est antérieure à mars 2020."],
+            ["Date de première publication est antérieure à mars 2020."],
             Lines(Explain(before)));
         Assert.Equal(
-            ["dont la date de première publication est postérieure ou égale à mars 2020, ou n'est pas renseignée."],
+            ["Date de première publication est postérieure ou égale à mars 2020, ou n'est pas renseignée."],
             Lines(Explain(None(before))));
     }
 
@@ -108,9 +108,10 @@ public sealed class CriteriaExplanationTests : IDisposable
         Assert.Equal(
         [
             "qui remplissent au moins l'une de ces conditions :",
-            "  dont le tome est inférieur à 3 ;",
-            "  dont « Hors-série » est Oui ;",
-            "et qui ont au moins une édition dont l'année d'édition est 2000 ;",
+            "  Tome est inférieur à 3 ;",
+            "  Hors-série est Oui ;",
+            "et qui ont au moins une édition qui remplit toutes ces conditions :",
+            "  Année d'édition est égale à 2000 ;",
             "et qui ont au moins 2 genres.",
         ], Lines(explanation));
     }
@@ -127,7 +128,7 @@ public sealed class CriteriaExplanationTests : IDisposable
         ])));
 
         Assert.Equal(
-            ["qui n'ont aucune édition dont le prix d'acquisition est renseigné ;", "et qui ont au plus 2 genres."],
+            ["qui n'ont aucune édition qui remplit toutes ces conditions :", "  Prix d'acquisition est renseigné ;", "et qui ont au plus 2 genres."],
             Lines(explanation));
     }
 
@@ -143,9 +144,9 @@ public sealed class CriteriaExplanationTests : IDisposable
         var given = Explain(criteria, ["/conditions/2"], askVariables: false);
 
         Assert.Equal(
-            ["qui sont Les Pirates ;", "et dont la série est Capitaine Brume ;", "et dont le titre contient [valeur demandée au rejeu]."],
+            ["qui sont Les Pirates ;", "et Série est Capitaine Brume ;", "et Titre contient [valeur demandée au rejeu]."],
             Lines(asked));
-        Assert.Equal("et dont le titre contient « ignorée ».", Lines(given)[^1]);
+        Assert.Equal("et Titre contient « ignorée ».", Lines(given)[^1]);
     }
 
     [Fact]
@@ -161,8 +162,8 @@ public sealed class CriteriaExplanationTests : IDisposable
         Assert.Equal(
         [
             "qui sont parmi les [valeurs demandées au rejeu] ;",
-            "et dont la série est renseignée et n'est aucune des [valeurs demandées au rejeu] ;",
-            "et dont l'appréciation est l'une des [valeurs demandées au rejeu].",
+            "et Série est renseignée et n'est aucune des [valeurs demandées au rejeu] ;",
+            "et Appréciation est l'une des [valeurs demandées au rejeu].",
         ], Lines(explanation));
     }
 
@@ -173,7 +174,7 @@ public sealed class CriteriaExplanationTests : IDisposable
             "firstPublicationDate", GreaterThan, new SearchOperand("createdAt"), DatePrecision: SearchDatePrecision.Month));
 
         Assert.Equal(
-            ["dont la date de première publication est postérieure au mois de leur date de création, les deux étant renseignées."],
+            ["Date de première publication est postérieure à la donnée Date de création, au mois, les deux étant renseignées."],
             Lines(explanation));
     }
 
@@ -182,38 +183,36 @@ public sealed class CriteriaExplanationTests : IDisposable
     {
         var explanation = Explain(new SearchCriterion("title", Contains, ["Épée"], MatchCaseAndAccents: true));
 
-        Assert.Equal(["dont le titre contient « Épée » (majuscules et accents respectés)."], Lines(explanation));
+        Assert.Equal(["Titre contient exactement « Épée »."], Lines(explanation));
     }
 
-    // A condition by its path (« Série › Titre contient « brume » »), set in under each linked record of its path.
+    // A condition by its path, as the plan says it (« Série › Titre contient « brume » », decision of the user, #768).
     [Fact]
-    public void AConditionByItsPath_IsSetInUnderEachLinkedRecord()
+    public void AConditionByItsPath_IsSaidAsThePlanSaysIt()
     {
         var explanation = Explain(new SearchLink("series", new SearchGroup(SearchOperator.And, [new SearchCriterion("title", Contains, ["brume"])])));
         var deeper = Explain(new SearchLink("album", new SearchLink("series", new SearchCriterion("title", Contains, ["brume"]))), entity: EntityKind.Edition);
 
-        Assert.Equal(["dont la série remplit cette condition :", "  dont le titre contient « brume »."], Lines(explanation));
-        Assert.Equal(
-            ["dont l'album remplit cette condition :", "  dont la série remplit cette condition :", "    dont le titre contient « brume »."],
-            Lines(deeper));
+        Assert.Equal(["Série › Titre contient « brume »."], Lines(explanation));
+        Assert.Equal(["Album › Série › Titre contient « brume »."], Lines(deeper));
     }
 
     // Each comparison said by its exact opposite in a group « aucune »: « ne commence pas par », which no comparison of the screen
     // says, for « commence par ».
     [Theory]
-    [InlineData("title", Contains, new[] { "pirate" }, "dont le titre ne contient pas « pirate », ou n'est pas renseigné.")]
-    [InlineData("title", DoesNotContain, new[] { "pirate" }, "dont le titre contient « pirate », ou n'est pas renseigné.")]
-    [InlineData("title", StartsWith, new[] { "Le" }, "dont le titre ne commence pas par « Le », ou n'est pas renseigné.")]
-    [InlineData("volumeNumber", NotEqualTo, new[] { "3" }, "dont le tome est 3.")]
-    [InlineData("volumeNumber", LessThan, new[] { "3" }, "dont le tome est supérieur ou égal à 3.")]
-    [InlineData("volumeNumber", GreaterThanOrEqualTo, new[] { "3" }, "dont le tome est inférieur à 3.")]
-    [InlineData("volumeNumber", LessThanOrEqualTo, new[] { "3" }, "dont le tome est supérieur à 3.")]
-    [InlineData("volumeNumber", Between, new[] { "2", "4" }, "dont le tome n'est pas compris entre 2 et 4.")]
-    [InlineData("volumeNumber", NotBetween, new[] { "2", "4" }, "dont le tome est compris entre 2 et 4.")]
-    [InlineData("rating", Is, new[] { "Good" }, "dont l'appréciation n'est pas Bien, ou n'est pas renseignée.")]
-    [InlineData("rating", IsNot, new[] { "Good" }, "dont l'appréciation est Bien, ou n'est pas renseignée.")]
-    [InlineData("rating", IsOneOf, new[] { "Good", "VeryGood" }, "dont l'appréciation n'est ni Bien ni Très bien, ou n'est pas renseignée.")]
-    [InlineData("rating", IsNoneOf, new[] { "Good" }, "dont l'appréciation est Bien, ou n'est pas renseignée.")]
+    [InlineData("title", Contains, new[] { "pirate" }, "Titre ne contient pas « pirate », ou n'est pas renseigné.")]
+    [InlineData("title", DoesNotContain, new[] { "pirate" }, "Titre contient « pirate », ou n'est pas renseigné.")]
+    [InlineData("title", StartsWith, new[] { "Le" }, "Titre ne commence pas par « Le », ou n'est pas renseigné.")]
+    [InlineData("volumeNumber", NotEqualTo, new[] { "3" }, "Tome est égal à 3.")]
+    [InlineData("volumeNumber", LessThan, new[] { "3" }, "Tome est supérieur ou égal à 3.")]
+    [InlineData("volumeNumber", GreaterThanOrEqualTo, new[] { "3" }, "Tome est inférieur à 3.")]
+    [InlineData("volumeNumber", LessThanOrEqualTo, new[] { "3" }, "Tome est supérieur à 3.")]
+    [InlineData("volumeNumber", Between, new[] { "2", "4" }, "Tome n'est pas compris entre 2 et 4.")]
+    [InlineData("volumeNumber", NotBetween, new[] { "2", "4" }, "Tome est compris entre 2 et 4.")]
+    [InlineData("rating", Is, new[] { "Good" }, "Appréciation n'est pas Bien, ou n'est pas renseignée.")]
+    [InlineData("rating", IsNot, new[] { "Good" }, "Appréciation est Bien, ou n'est pas renseignée.")]
+    [InlineData("rating", IsOneOf, new[] { "Good", "VeryGood" }, "Appréciation n'est aucune de Bien, Très bien, ou n'est pas renseignée.")]
+    [InlineData("rating", IsNoneOf, new[] { "Good" }, "Appréciation est l'une de Bien, ou n'est pas renseignée.")]
     public void InAGroupNone_EachComparisonIsSaidByItsExactOpposite(string field, SearchComparison comparison, string[] values, string expected)
     {
         var explanation = Explain(None(new SearchCriterion(field, comparison, values)));
@@ -222,8 +221,8 @@ public sealed class CriteriaExplanationTests : IDisposable
     }
 
     [Theory]
-    [InlineData(new[] { "Good", "VeryGood" }, "dont l'appréciation est renseignée et n'est ni Bien ni Très bien.")]
-    [InlineData(new[] { "Good" }, "dont l'appréciation est renseignée et n'est pas Bien.")]
+    [InlineData(new[] { "Good", "VeryGood" }, "Appréciation est renseignée et n'est aucune de Bien, Très bien.")]
+    [InlineData(new[] { "Good" }, "Appréciation est renseignée et n'est aucune de Bien.")]
     public void NoneOfTheMembers_IsSaid_ItsDataRequiredSet(string[] members, string expected)
     {
         Assert.Equal([expected], Lines(Explain(new SearchCriterion("rating", IsNoneOf, members))));
@@ -242,13 +241,13 @@ public sealed class CriteriaExplanationTests : IDisposable
         Assert.Equal(
         [
             "qui remplissent au moins l'une de ces conditions :",
-            "  dont le tome est supérieur ou égal à 3 ;",
-            "  dont le tome est inférieur ou égal à 1 ;",
-            "et dont le tome n'est pas 7 ;",
-            "et dont le tome n'est pas 9 ;",
+            "  Tome est supérieur ou égal à 3 ;",
+            "  Tome est inférieur ou égal à 1 ;",
+            "et Tome est différent de 7 ;",
+            "et Tome est différent de 9 ;",
             "et qui remplissent au moins l'une de ces conditions :",
-            "  dont le tome est 5 ;",
-            "  dont le tome est 6.",
+            "  Tome est égal à 5 ;",
+            "  Tome est égal à 6.",
         ], Lines(explanation));
     }
 
@@ -267,7 +266,7 @@ public sealed class CriteriaExplanationTests : IDisposable
     {
         var explanation = Explain(And(new SearchCriterion("rating", IsNoneOf, null)), ["/conditions/0"]);
 
-        Assert.Equal(["dont l'appréciation est renseignée et n'est aucune des [valeurs demandées au rejeu]."], Lines(explanation));
+        Assert.Equal(["Appréciation est renseignée et n'est aucune des [valeurs demandées au rejeu]."], Lines(explanation));
     }
 
     // A value the screen holds as typed, not yet a whole date, which the search reports as a value missing, is said missing.
@@ -280,7 +279,7 @@ public sealed class CriteriaExplanationTests : IDisposable
     {
         var said = Lines(Explain(new SearchCriterion(field, EqualTo, [value])));
 
-        Assert.EndsWith(" est ….", Assert.Single(said), StringComparison.Ordinal);
+        Assert.EndsWith(" est égale à ….", Assert.Single(said), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -292,10 +291,10 @@ public sealed class CriteriaExplanationTests : IDisposable
             entity: EntityKind.Edition);
 
         Assert.Equal(
-            ["dont le titre commence par le titre de leur série (majuscules et accents respectés), les deux étant renseignés."],
+            ["Titre commence exactement par la donnée Série › Titre, les deux étant renseignés."],
             Lines(album));
         Assert.Equal(
-            ["dont l'année d'édition est postérieure à l'année de la date de création de la série de leur album, les deux étant renseignées."],
+            ["Année d'édition est postérieure à la donnée Album › Série › Date de création, les deux étant renseignées."],
             Lines(edition));
     }
 
@@ -320,9 +319,8 @@ public sealed class CriteriaExplanationTests : IDisposable
 
         Assert.Equal(
         [
-            "qui n'ont pas de série, ou dont la série n'est pas Capitaine Brume ;",
-            "et qui n'ont pas de série, ou dont la série remplit cette condition :",
-            "  dont le titre ne contient pas « brume ».",
+            "Série n'est pas Capitaine Brume, ou n'est pas renseignée ;",
+            "et Série n'est pas renseignée, ou Série › Titre ne contient pas « brume ».",
         ], Lines(explanation));
     }
 
@@ -349,8 +347,8 @@ public sealed class CriteriaExplanationTests : IDisposable
         Assert.Equal(
         [
             "qui ont au moins une édition qui remplit toutes ces conditions :",
-            "  dont l'année d'édition est 2000 ;",
-            "  dont le prix d'acquisition est renseigné ;",
+            "  Année d'édition est égale à 2000 ;",
+            "  Prix d'acquisition est renseigné ;",
             "et qui ont entre 2 et 4 genres ;",
             "et qui ont un nombre de genres autre que 3.",
         ], Lines(explanation));

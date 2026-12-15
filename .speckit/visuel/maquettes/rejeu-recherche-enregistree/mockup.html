@@ -99,7 +99,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
         <p style="margin: 0; font-weight: 700">Cette recherche retient les albums :</p>
         <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px">
           <sc-for list="{{replay.clear}}" as="l" hint-placeholder-count="3">
-            <li style="display: flex; gap: 8px; padding-left: {{l.pad}}"><span aria-hidden="true" style="flex: none; color: {{t.muted}}">{{l.mark}}</span><span>{{l.text}}<sc-if value="{{l.v}}" hint-placeholder-val="{{false}}"><i style="{{varText}}">{{l.v}}</i></sc-if>{{l.after}}</span></li>
+            <li style="display: flex; gap: 8px; padding-left: {{l.pad}}"><span aria-hidden="true" style="flex: none; color: {{t.muted}}">{{l.mark}}</span><span>{{l.j}}<strong>{{l.d}}</strong>{{l.text}}<sc-if value="{{l.v}}" hint-placeholder-val="{{false}}"><i style="{{varText}}">{{l.v}}</i></sc-if>{{l.after}}</span></li>
           </sc-for>
         </ul>
       </section>
@@ -467,10 +467,10 @@ function replayOf(screen, t, badge) {
     stars: '★'.repeat(n) + '☆'.repeat(5 - n), ratingLabel: 'Appréciation : ' + n + ' sur 5', ...badge(s)
   }));
   // A line of the explanation in plain words: its text, the value of a variable condition, then what follows it.
-  const line = (lvl, text, v = '', after = '') => ({ pad: lvl * 22 + 'px', mark: lvl === 0 ? '•' : '–', text, v, after });
+  const line = (lvl, j, d, text, v = '', after = '') => ({ pad: lvl * 22 + 'px', mark: lvl === 0 ? '•' : '–', j, d, text, v, after });
   if (screen === 'sans-variable') {
     return {
-      clear: [line(0, 'dont le titre contient « pirate » ;'), line(0, 'et dont la possession est Possédé ou Intention.')],
+      clear: [line(0, '', 'Titre', ' contient « pirate » ;'), line(0, 'et ', 'Possession', ' est l\'une de Possédé, Intention.')],
       name: 'Pirates de ma collection', description: SAVED[1][1], hasVariables: false, withoutVariables: true, searched: true,
       count: '3 albums', range: 'albums 1 à 3 sur 3', rows: rows(ROWS), from: '', to: '', publishers: []
     };
@@ -479,11 +479,12 @@ function replayOf(screen, t, badge) {
   // A variable condition reads « valeur demandée au rejeu » until the search is launched with its values.
   return {
     clear: [
-      line(0, 'dont la possession est Possédé ;'),
-      filled ? line(0, 'et dont la date de première publication est comprise entre 1990 et 2000 ;')
-        : line(0, 'et dont la date de première publication est comprise entre ', 'valeurs demandées au rejeu', ' ;'),
-      filled ? line(0, 'et qui ont au moins une édition dont l\'éditeur est Dargaud.')
-        : line(0, 'et qui ont au moins une édition dont l\'éditeur est l\'une des ', 'valeurs demandées au rejeu', '.')
+      line(0, '', 'Possession', ' est Possédé ;'),
+      filled ? line(0, 'et ', 'Date de première publication', ' est comprise entre 1990 et 2000 ;')
+        : line(0, 'et ', 'Date de première publication', ' est comprise entre ', 'valeurs demandées au rejeu', ' ;'),
+      line(0, 'et ', '', 'qui ont au moins une édition qui remplit toutes ces conditions :'),
+      filled ? line(1, '', 'Éditeur', ' est Dargaud.')
+        : line(1, '', 'Éditeur', ' est l\'un des ', 'valeurs demandées au rejeu', '.')
     ],
     name: 'Albums parus entre deux années', description: SAVED[0][1], hasVariables: true, withoutVariables: false, searched: filled,
     from: filled ? '1990' : '', to: filled ? '2000' : '', publishers: filled ? ['Dargaud'] : [],
