@@ -238,7 +238,10 @@ public sealed class CriteriaExplanation(
     private string ComparisonText(EntityKind entity, CriteriaRule rule, SearchComparison? comparison)
     {
         var exact = rule.Field.Type == SearchDataType.Text && rule.MatchCaseAndAccents;
-        return comparison is { } known ? criteria.Of(entity, rule.Field, known, exact) : texts[exact ? "NotStartsWith.Exact" : "NotStartsWith"];
+        if (comparison is { } known)
+            return criteria.Of(entity, rule.Field, known, exact);
+
+        return texts[exact ? "NotStartsWith.Exact" : "NotStartsWith"];
     }
 
     // The values joined as in the plan, a missing one said « … ».
