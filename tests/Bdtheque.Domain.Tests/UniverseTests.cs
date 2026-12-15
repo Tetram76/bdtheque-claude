@@ -143,6 +143,25 @@ public sealed class UniverseTests
         DomainAssert.Throws<InvalidOperationException>(() => a.SetParent(b));
     }
 
+    [Fact]
+    public void SetParent_AncestorWithAStoredParentNotLoaded_ThrowsNamingTheMissingAncestor()
+    {
+        // B was reloaded with its stored parent C but without its navigation: the walk cannot tell whether C is a descendant
+        // of A. The message is the only trace of which universe was not loaded, and of what the caller is to do about it.
+        var a = new Universe("A");
+        var b = new Universe("B");
+        var parentId = Guid.CreateVersion7();
+        SetPrivate(b, nameof(Universe.ParentId), parentId);
+
+        var exception = DomainAssert.Throws<InvalidOperationException>(() => a.SetParent(b));
+
+        Assert.Equal(
+            $"Universe 'B' (Id = {b.Id}) has a stored parent (ParentId = {parentId}) that is not loaded in memory. " +
+            "Load the full ancestor chain before calling SetParent.",
+            exception.Message);
+        Assert.Null(a.Parent);
+    }
+
     private static void SetPrivate(Universe entity, string propertyName, object? value) =>
         typeof(Universe).GetProperty(propertyName)!.SetValue(entity, value);
 
