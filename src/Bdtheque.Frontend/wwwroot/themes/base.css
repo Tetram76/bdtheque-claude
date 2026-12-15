@@ -245,9 +245,12 @@
     --nav-entry-current-fill: var(--color-accent);
     --nav-entry-current-text: var(--color-text-on-accent);
     --nav-entry-current-rule: transparent;
-    /* The letters of the entries of the menu of the consultation: as written by default, in capitals in a magazine. */
+    /* The letters of the entries of the menu of the consultation: as written by default, in capitals in a magazine, then
+       smaller and closer together, for the menu to stay whole on a desktop screen. */
     --nav-entry-text-transform: none;
     --nav-entry-letter-spacing: normal;
+    --nav-entry-font-size: 1em;
+    --nav-entry-padding: var(--space-m);
 
     /* Spacing and sizes: those of an application, tighter on a smartphone (visuel/charte-graphique/convivialite-et-efficacite.md). A control has the same height on every page for a given screen width. */
     --space-unit: 0.25rem;

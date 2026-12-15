@@ -136,6 +136,8 @@
     /* The menu in bold capitals, its current entry on the accent. */
     --nav-entry-text-transform: uppercase;
     --nav-entry-letter-spacing: 0.04em;
+    --nav-entry-font-size: 0.8125rem;
+    --nav-entry-padding: 0.625rem;
 
     --tilt-logo: -1.5deg;
 
@@ -264,8 +266,6 @@
 /* The cover of the magazine, of the format of a page, red, tilted, with an offset black shadow; its texts white, its
    rules and frames of black ink. Reduced and centred on a smartphone, above the contents. */
 [data-theme="sommaire"] .home-board > [data-area="cover"] {
-    --color-accent-text: var(--color-text-on-accent);
-    --color-text-secondary: var(--color-text-on-accent);
     --focus-gap: var(--color-accent);
     inline-size: min(100% - 1.25rem, clamp(15.625rem, 70vw, 22rem));
     aspect-ratio: 210 / 297;
@@ -303,8 +303,12 @@
 
 
 /* On the cover: the masthead, then the edition in the spotlight on almost the whole height, the greeting as a white
-   headline, the counters as black tags. */
+   headline, the counters as black tags. The links and the secondary texts of the edition in the spotlight are on its
+   yellow tag, in its black ink (maquettes/dashboard/sommaire.html). */
 [data-theme="sommaire"] [data-area="cover"] [data-area="spotlight"] {
+    --color-accent-text: var(--color-text-on-feature);
+    --color-text-secondary: var(--color-text-on-feature);
+    --color-text-muted: var(--color-text-on-feature);
     display: flex;
     flex: 1;
     flex-direction: column;
