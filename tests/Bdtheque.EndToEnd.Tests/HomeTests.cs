@@ -70,7 +70,20 @@ public sealed partial class DashboardHomeTests(CollectionApplication application
         // The first greeting, the draws of the tests always picking the first choice.
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Entrez donc, il y a de quoi lire !");
         await Assertions.Expect(page.Locator("header form[role='search']")).ToHaveCountAsync(1);
-        await Assertions.Expect(page.Locator("[data-counter]")).ToHaveTextAsync(["2 albums", "1 série", "2 éditions"]);
+        // Read from the accessibility tree, not from the markup: a theme that leaves a counter to its masthead, a decoration
+        // hidden from assistive technologies (« Le sommaire de magazine »), still has to give it to a screen reader.
+        await Assertions.Expect(page.Locator(".dashboard-counters")).ToMatchAriaSnapshotAsync("""
+            - list:
+              - listitem:
+                - strong: "2"
+                - text: albums
+              - listitem:
+                - strong: "1"
+                - text: série
+              - listitem:
+                - strong: "2"
+                - text: éditions
+            """);
 
         var spotlight = page.Locator("section.block", new() { Has = page.GetByRole(AriaRole.Heading, new() { Name = "À la une aujourd'hui !" }) });
         // Its publisher leads to its site, as in the latest entries (fonctionnel/presentation/libelle-d-une-edition.md); the

@@ -172,7 +172,8 @@
     --home-counters-display: flex;
     --home-counter-background: var(--color-surface-inverse);
     --home-counter-text: var(--color-text-on-inverse);
-    --home-counter-albums-display: none;
+    --home-counter-albums-position: absolute;
+    --home-counter-albums-clip: inset(50%);
     --home-counter-figure-display: inline;
     --home-counter-figure-font: var(--font-text);
     --home-counter-figure-size: inherit;

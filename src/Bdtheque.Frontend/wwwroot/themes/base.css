@@ -369,10 +369,13 @@
     --home-cover-zero-display: none;
     --home-editorial-display: none;
     /* The counters: a row of three boxes, the figure above its unit, by default; a magazine sets them as tags, the figure
-       before its unit and in a color of its own, and leaves out the one of the albums, which its masthead gives. */
+       before its unit and in a color of its own, and hides the one of the albums, which its masthead gives. Hidden from
+       sight only, out of the flow and clipped (--home-counter-albums-position, --home-counter-albums-clip): the masthead
+       being a decoration that assistive technologies skip, the counter still gives them the number of albums. */
     --home-counters-display: grid;
     --home-counter-text: inherit;
-    --home-counter-albums-display: list-item;
+    --home-counter-albums-position: static;
+    --home-counter-albums-clip: none;
     --home-counter-figure-display: block;
     --home-counter-figure-font: var(--font-figures);
     --home-counter-figure-size: var(--font-size-page-title);

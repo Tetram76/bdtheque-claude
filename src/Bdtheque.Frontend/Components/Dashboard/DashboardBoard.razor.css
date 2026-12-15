@@ -72,8 +72,11 @@
     rotate: var(--home-counter-tilt);
 }
 
+/* Hidden from sight only in a theme whose masthead gives it (--home-counter-albums-clip), never removed: a screen reader,
+   which skips the masthead, still reads it. */
 .dashboard-counters li[data-counter="albums"] {
-    display: var(--home-counter-albums-display);
+    position: var(--home-counter-albums-position);
+    clip-path: var(--home-counter-albums-clip);
 }
 
 /* Tilted the other way every second one, as insets laid by hand. */
