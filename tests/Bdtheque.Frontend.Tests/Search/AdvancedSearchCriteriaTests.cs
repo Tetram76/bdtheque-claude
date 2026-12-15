@@ -85,6 +85,21 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal(["« pirate »", "1990", "…", "Possédé", "Intention", "3"], criteria.FindAll(".criteria-hole").Select(Text));
     }
 
+    // Under « aucune », each line after the first begins with « ni » (decision of the user, #768).
+    [Fact]
+    public void UnderNone_EachLineAfterTheFirst_BeginsWithNi()
+    {
+        var criteria = Open(new SearchGroup(SearchOperator.And,
+        [
+            new SearchNot(new SearchGroup(SearchOperator.Or,
+                [new SearchCriterion("title", Contains, ["pirate"]), new SearchCriterion("volumeNumber", GreaterThan, ["3"])])),
+        ]));
+
+        Assert.Equal(
+            ["Rechercher des albums qui remplissent toutes les conditions suivantes :", "aucune des conditions suivantes :", "Titre contient « pirate »", "ni Tome est supérieur à 3"],
+            Lines(criteria));
+    }
+
     // A data of a linked record by its path (« Série › Titre », decision of the user, #768); a linked record itself, by its link.
     [Fact]
     public void ADataOfALinkedRecord_IsSaidByItsPath()
