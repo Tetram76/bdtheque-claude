@@ -1,0 +1,229 @@
+@using Bdtheque.Contracts.Enums
+@using Bdtheque.Contracts.Search
+@using Bdtheque.Frontend.Search
+@inject IStringLocalizer<AdvancedSearchCriteria> L
+@inject CriteriaTexts Texts
+
+@* The values of a condition on a data, each entered as the type of its data asks (visuel/recherche-avancee/recherche-avancee.md):
+   a text, a whole number, a date at the precision chosen (the year in a field, the month in a list, the day in a date picker),
+   a member chosen in a list, or in a toggle among two or three, several as tags, or records designated; two joined by
+   « et » for « est compris entre », none for « est renseigné ». In the panel of a condition and in the replay of a saved search,
+   which asks each of them (Required). *@
+@if (Rule.Other is not null || CriteriaRule.ValueCount(Rule.Comparison).Maximum == 0)
+{
+    @if (Rule.Other is not null && Rule.Field.Type == SearchDataType.Date)
+    {
+        @* Two dates compared at a precision both are known to, at the head of the values (visuel/recherche-avancee/recherche-avancee.md). *@
+        @Precision()
+    }
+}
+else
+{
+    @switch (Rule.Field.Type)
+    {
+        case SearchDataType.Text:
+            <label class="visually-hidden" for="@($"{Id}-value-0")">@L["Value", Name]</label>
+            <input id="@($"{Id}-value-0")" type="text" class="criteria-text" required="@Required"
+                   @bind:get="Rule.Values[0]" @bind:set="value => Rule.Values[0] = value ?? string.Empty" @bind:event="oninput" />
+            break;
+        case SearchDataType.Date:
+            @Precision()
+            @Between(index => DateInput($"{Id}-value-{index}", index, L[index == 0 ? "Value" : "Value.Second", Name]))
+            @EqualBounds()
+            break;
+        case SearchDataType.Enumeration or SearchDataType.Boolean:
+            @Members()
+            break;
+        case SearchDataType.Record:
+            <CriteriaDesignated Id="@Id" Entity="Entity" Labels="Labels" Records="@([.. Rule.Values.Select(Guid.Parse)])"
+                                OnAdd="record => Rule.Values.Add(record.ToString())" OnRemove="record => Rule.Values.Remove(record.ToString())" />
+            break;
+        default:
+            @Between(index => @<text>
+                <label class="visually-hidden" for="@($"{Id}-value-{index}")">@L[index == 0 ? "Value" : "Value.Second", Name]</label>
+                <input id="@($"{Id}-value-{index}")" type="number" step="1" inputmode="numeric" class="criteria-number" required="@Required"
+                       min="@(index == 1 && Rule.EqualBound is { Length: > 0 } first ? int.Parse(first, CultureInfo.InvariantCulture) + 1 : null)"
+                       aria-invalid="@(index == 1 && Rule.BoundsEqual ? "true" : null)" aria-describedby="@(index == 1 && Rule.BoundsEqual ? $"{Id}-bounds" : null)"
+                       @bind:get="Rule.Values[index]" @bind:set="value => Rule.Values[index] = value ?? string.Empty" @bind:event="oninput" />
+            </text>)
+            @EqualBounds()
+            break;
+    }
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public CriteriaRule Rule { get; set; } = null!;
+
+    /// <summary>The entity of the record the data is on, whose records a condition on the record itself designates.</summary>
+    [Parameter, EditorRequired]
+    public EntityKind Entity { get; set; }
+
+    /// <summary>The start of the identifiers of the fields, unique in the page.</summary>
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = null!;
+
+    /// <summary>The name of the data, which the label of each field gives.</summary>
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public CriteriaLabels Labels { get; set; } = null!;
+
+    /// <summary>Whether every value is asked before the search leaves: in the replay of a saved search.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+
+    // Two equal bounds, said under the values as soon as they are, as any error of a field (decision of the user, #768): the panel
+    // is not validated, and a field the browser cannot check (a month chosen before its year) would otherwise leave « Valider »
+    // silent. The second bound is described by it.
+    private RenderFragment? EqualBounds() => Rule.BoundsEqual
+        ? @<span class="criteria-bounds-error"><FieldError Id="@($"{Id}-bounds")" Text="@L["Bounds.Equal"]" /></span>
+        : null;
+
+    // One value, or two joined by « et » for « est compris entre » and « n'est pas compris entre »: each bound in one piece, its
+    // month and its year together, the second led by « et », passing under the first as a whole when the line lacks room.
+    private RenderFragment Between(Func<int, RenderFragment> value) => @<text>
+        @for (var index = 0; index < Rule.Values.Count; index++)
+        {
+            <span class="criteria-bound">
+                @if (index > 0)
+                {
+                    <span class="criteria-and">@L["And"]</span>
+                }
+                @value(index)
+            </span>
+        }
+    </text>;
+
+    // The precision of a date, up to that it is known to (a year of edition only to the year), or that of the less precise of two
+    // dates compared; no choice with a single one. On a line of its own, ahead of the values it sets.
+    private RenderFragment? Precision()
+    {
+        var finest = Rule.FinestPrecision;
+        if (finest == SearchDatePrecision.Year)
+            return null;
+
+        // Two or three precisions, chosen in one click (decision of the user, #768).
+        return @<span class="criteria-precision-line">
+            <CriteriaToggle Id="@($"{Id}-precision")" Label="@L["Precision", Name]" Selected="@Rule.Precision.ToString()"
+                            Options="@([.. Enum.GetValues<SearchDatePrecision>().Where(p => p <= finest).Select(p => (p.ToString(), L[$"Precision.{p}"].Value))])"
+                            OnChange="value => Rule.ChangePrecision(Enum.Parse<SearchDatePrecision>(value))" />
+        </span>;
+    }
+
+    private RenderFragment DateInput(string id, int index, string label) => Rule.Precision switch
+    {
+        SearchDatePrecision.Day => DayInput(id, index, label),
+        SearchDatePrecision.Month => MonthInput(id, index, label),
+        _ => Year(id, label, DateValue.Parts(Rule.Values[index]).Year, LeastYear(index), value => Rule.Values[index] = value ?? string.Empty),
+    };
+
+    private RenderFragment DayInput(string id, int index, string label) => @<text>
+        <label class="visually-hidden" for="@id">@label</label>
+        <input id="@id" type="date" class="criteria-day" required="@Required" value="@Rule.Values[index]" min="@LeastDay(index)"
+               aria-invalid="@EqualInvalid(index)" aria-describedby="@EqualDescribed(index)" @onchange="args => Rule.Values[index] = args.Value as string ?? string.Empty" />
+    </text>;
+
+    private RenderFragment MonthInput(string id, int index, string label)
+    {
+        var (year, month, _) = DateValue.Parts(Rule.Values[index]);
+        return @<span class="criteria-month">
+            <label class="visually-hidden" for="@($"{id}-month")">@L["Month", label]</label>
+            <select id="@($"{id}-month")" required="@Required" aria-invalid="@EqualInvalid(index)" aria-describedby="@EqualDescribed(index)" @bind:get="month" @bind:set="value => Rule.Values[index] = DateValue.Of(year, value ?? string.Empty)">
+                <option value="" selected="@(month.Length == 0)">@L["Month.Choose"]</option>
+                @for (var number = 1; number <= 12; number++)
+                {
+                    var value = number.ToString("00", CultureInfo.InvariantCulture);
+                    <option value="@value" selected="@(month == value)" disabled="@(index == 1 && DateValue.Of(year, value) == FirstBound())">@CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(number)</option>
+                }
+            </select>
+            @Year(id, label, year, null, value => Rule.Values[index] = DateValue.Of(value ?? string.Empty, month))
+        </span>;
+    }
+
+    // The second bound in error when it equals the first, which the message under the values says (decision of the user, #768).
+    private string? EqualInvalid(int index) => index == 1 && Rule.BoundsEqual ? "true" : null;
+
+    private string? EqualDescribed(int index) => index == 1 && Rule.BoundsEqual ? $"{Id}-bounds" : null;
+
+    // The least day of the second bound, the day after the first, when it equals it.
+    private string? LeastDay(int index) =>
+        index == 1 && Rule.EqualBound is { Length: > 0 } first
+            ? DateOnly.ParseExact(first, "yyyy-MM-dd", CultureInfo.InvariantCulture).AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+            : null;
+
+    // The least year of the second bound, the year after the first, when it equals it.
+    private int? LeastYear(int index) =>
+        index == 1 && Rule.EqualBound is { Length: 4 } equal ? int.Parse(equal, CultureInfo.InvariantCulture) + 1 : null;
+
+    // The first bound at the precision of the month, whose month the second bound, in the same year, does not offer: the same month
+    // would say « égal à » (decision of the user, #768).
+    private string FirstBound() =>
+        Rule.Comparison is SearchComparison.Between or SearchComparison.NotBetween && Rule.Values.Count == 2
+            ? DateValue.Written(Rule.Values[0], SearchDatePrecision.Month)
+            : "";
+
+    // A year in a text field, which the browser checks against the least year it admits through a pattern, saying it on the field:
+    // that after the first bound, when the second equals it.
+    private RenderFragment Year(string id, string label, string year, int? least, Action<string?> set) => @<text>
+        <label class="visually-hidden" for="@($"{id}-year")">@L["Year", label]</label>
+        <input id="@($"{id}-year")" type="text" inputmode="numeric" maxlength="4" class="criteria-year" required="@Required" placeholder="@L["Year.Placeholder"]"
+               pattern="@(least is { } from ? YearPattern.From(from) : null)" title="@(least is { } at ? L["Year.From", at].Value : null)"
+               aria-invalid="@(least is { } bound && DateValue.Written(year, SearchDatePrecision.Year) is { Length: > 0 } written && int.Parse(written, CultureInfo.InvariantCulture) < bound ? "true" : null)"
+               @bind:get="year" @bind:set="set" @bind:event="oninput" />
+    </text>;
+
+    // A member chosen in a list for « est » and « n'est pas »; for « est l'un de » and « n'est aucun de », the members chosen as
+    // tags, each removable, and the list of the others to add one.
+    private RenderFragment Members()
+    {
+        var members = CriteriaTexts.Members(Rule.Field);
+        if (CriteriaRule.ValueCount(Rule.Comparison).Maximum == 1 && members.Count <= CriteriaToggle.MostOptions)
+        {
+            // A yes or no, or a member among two or three, chosen in one click (decision of the user, #768).
+            return @<CriteriaToggle Id="@($"{Id}-value-0")" Label="@L["Value", Name]" Required="Required" Selected="@Rule.Values[0]"
+                                   Options="@([.. members.Select(member => (member, Texts.Member(Rule.Field, member)))])"
+                                   OnChange="value => Rule.Values[0] = value" />;
+        }
+
+        if (CriteriaRule.ValueCount(Rule.Comparison).Maximum == 1)
+        {
+            return @<text>
+                <label class="visually-hidden" for="@($"{Id}-value-0")">@L["Value", Name]</label>
+                <select id="@($"{Id}-value-0")" class="criteria-member" required="@Required" @bind:get="Rule.Values[0]" @bind:set="value => Rule.Values[0] = value ?? string.Empty">
+                    <option value="" selected="@(Rule.Values[0].Length == 0)">@L["Member.Choose"]</option>
+                    @foreach (var member in members)
+                    {
+                        <option value="@member" selected="@(member == Rule.Values[0])">@Texts.Member(Rule.Field, member)</option>
+                    }
+                </select>
+            </text>;
+        }
+
+        var others = members.Where(m => !Rule.Values.Contains(m)).ToList();
+        return @<span class="criteria-members">
+            @foreach (var value in Rule.Values)
+            {
+                <Tag Text="@Texts.Member(Rule.Field, value)" OnRemove="() => Rule.Values.Remove(value)" />
+            }
+            @if (others.Count > 0)
+            {
+                <label class="visually-hidden" for="@($"{Id}-add")">@L["AddValue", Name]</label>
+                <select id="@($"{Id}-add")" class="criteria-member" @bind:get="string.Empty" @bind:set="value => Add(value ?? string.Empty)">
+                    <option value="" selected>@L["AddValue.Text"]</option>
+                    @foreach (var member in others)
+                    {
+                        <option value="@member">@Texts.Member(Rule.Field, member)</option>
+                    }
+                </select>
+            }
+        </span>;
+    }
+
+    private void Add(string member)
+    {
+        if (member.Length > 0 && !Rule.Values.Contains(member))
+            Rule.Values.Add(member);
+    }
+}

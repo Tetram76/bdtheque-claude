@@ -1,0 +1,38 @@
+@* A choice of one among two or three, in one click, without a list to open (decision of the user, #768): segments side by side
+   in one control, the one chosen in the colour of the accent; neither until one is. Radio buttons of the browser, which the
+   keyboard moves between and the form asks for (Required), named for screen readers by the group (Label). *@
+<span class="criteria-toggle" role="radiogroup" id="@Id" aria-label="@Label">
+    @foreach (var (value, text) in Options)
+    {
+        <label class="criteria-toggle-option">
+            <input type="radio" id="@($"{Id}-{value}")" name="@Id" value="@value" required="@Required" checked="@(Selected == value)"
+                   @onchange="() => OnChange.InvokeAsync(value)" />
+            <span>@text</span>
+        </label>
+    }
+</span>
+
+@code {
+    /// <summary>The identifier of the group, the name of its radio buttons, and the start of the identifier of each.</summary>
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = null!;
+
+    /// <summary>The value and the text of each option, two or three.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<(string Value, string Text)> Options { get; set; } = [];
+
+    [Parameter]
+    public string? Selected { get; set; }
+
+    [Parameter]
+    public EventCallback<string> OnChange { get; set; }
+
+    [Parameter]
+    public bool Required { get; set; }
+
+    /// <summary>The most options a toggle presents; a list beyond.</summary>
+    public const int MostOptions = 3;
+}

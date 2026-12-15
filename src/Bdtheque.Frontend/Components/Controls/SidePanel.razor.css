@@ -42,6 +42,12 @@
     }
 }
 
+/* The cross of a panel without title, at its top on its own end. */
+.side-panel-top {
+    display: flex;
+    justify-content: flex-end;
+}
+
 .side-panel-title {
     margin: 0;
     font-size: var(--font-size-title);

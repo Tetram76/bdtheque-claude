@@ -1,0 +1,262 @@
+/* Built on the contracts of the theme only (choix-implementation/socle/themes.md): the panel, its fields, its lists and its buttons
+   those of the panels and the forms of the theme (visuel/recherche-avancee/recherche-avancee.md, déclinaison par thème). */
+/* The form of the panel holds only its dialog, in the top layer: neither it nor the element that opens the dialog has a box of its
+   own in the page, whose blocks it would part by one more gap. */
+.criteria-panel,
+.criteria-panel ::deep app-modal-dialog {
+    display: contents;
+}
+
+/* Each setting under its label. */
+.criteria-panel-setting {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-xs);
+}
+
+.criteria-panel-label {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-strong);
+}
+
+/* The field of the data, and of the data compared: a control, which opens the menu anchored under it. */
+.criteria-panel-field {
+    inline-size: 100%;
+    min-block-size: var(--control-height);
+    padding-inline: var(--space-s);
+    box-sizing: border-box;
+    border: var(--border-width-control) solid var(--color-control-border);
+    border-radius: var(--radius-control);
+    background: var(--color-control-background);
+    color: var(--color-text-muted);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.criteria-panel-field[data-chosen] {
+    color: var(--color-text);
+    font-weight: var(--font-weight-strong);
+}
+
+#criteria-panel-data {
+    anchor-name: --criteria-data;
+}
+
+#criteria-panel-other {
+    anchor-name: --criteria-other;
+}
+
+/* The menu, in the top layer, under its field and of its width at least; above it when the screen lacks room. Opaque, bordered and
+   shadowed, as the menus of the application (Layout/SavedSearchesMenu.razor.css). */
+.criteria-menu {
+    --focus-gap: var(--color-surface-raised);
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block;
+    inset: auto;
+    margin: var(--space-xs) 0;
+    box-sizing: border-box;
+    inline-size: anchor-size(inline);
+    min-inline-size: 16rem;
+    max-inline-size: calc(100vw - 2 * var(--space-s));
+    max-block-size: min(70dvh, 32rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-xs);
+    border: var(--border-floating);
+    border-radius: var(--radius-block);
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+    box-shadow: var(--shadow-floating);
+}
+
+#criteria-data-menu {
+    position-anchor: --criteria-data;
+}
+
+#criteria-other-menu {
+    position-anchor: --criteria-other;
+}
+
+.criteria-menu-search {
+    inline-size: 100%;
+    box-sizing: border-box;
+    margin-block-end: var(--space-xs);
+}
+
+/* The path followed, from the record of the group; each step before the last goes back to it. */
+.criteria-menu-path {
+    margin: 0;
+    padding: var(--space-xs) var(--space-s);
+    font-weight: var(--font-weight-strong);
+}
+
+.criteria-menu-back {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent-text);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* « Données de l'album », « Fiches liées », « Listes liées ». */
+.criteria-menu-head {
+    margin: 0;
+    padding: var(--space-s) var(--space-s) 0.125rem;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-strong);
+}
+
+.criteria-menu-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.criteria-menu-item {
+    display: flex;
+    inline-size: 100%;
+    align-items: center;
+    gap: var(--space-s);
+    min-block-size: 2rem;
+    padding: var(--space-xs) var(--space-s) var(--space-xs) var(--space-m);
+    box-sizing: border-box;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--color-text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.criteria-menu-item:hover {
+    background: var(--color-highlight);
+    color: var(--color-text-on-highlight);
+}
+
+.criteria-menu-nothing {
+    margin: 0;
+    padding: var(--space-s);
+    color: var(--color-text-muted);
+}
+
+/* The values, as wide as they need. */
+.criteria-values {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+    inline-size: 100%;
+    min-inline-size: 0;
+}
+
+/* A number of a linked list on a line of its own (decision of the user, #768): its comparison, taking what the line leaves, its
+   number or its bounds, its cross at the end, on a single line at every width; its setting of variable under the line. « ou »
+   between two numbers, as the conjunctions of the plan. */
+.criteria-panel-count {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    inline-size: 100%;
+}
+
+.criteria-panel-count-line {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    inline-size: 100%;
+}
+
+.criteria-panel-count-line > select {
+    flex: 1 1 0;
+    min-inline-size: 0;
+}
+
+.criteria-panel-count-line > .criteria-remove {
+    flex: none;
+}
+
+.criteria-panel-or {
+    color: var(--color-text-secondary);
+    font-style: italic;
+}
+
+.criteria-and {
+    color: var(--color-text-muted);
+}
+
+.criteria-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--control-height);
+    min-block-size: var(--control-height);
+    padding: 0;
+    border: var(--border-width-control) solid var(--color-control-border);
+    border-radius: var(--radius-control);
+    background: var(--color-control-background);
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.criteria-remove ::deep .icon {
+    inline-size: 1em;
+    block-size: 1em;
+}
+
+.criteria-add-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent-text);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* What the condition is compared to, two tabs over its values (decision of the user, #768): the tab chosen, in the colour of the
+   accent and underlined by it, over the rule that parts the tabs from what they hold. */
+.criteria-panel-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+}
+
+.criteria-panel-tablist {
+    display: flex;
+    gap: var(--space-m);
+    border-block-end: 1px solid var(--color-rule);
+}
+
+.criteria-panel-tab {
+    margin-block-end: -1px;
+    padding: var(--space-xs) 0;
+    border: 0;
+    border-block-end: 3px solid transparent;
+    background: none;
+    color: var(--color-text-muted);
+    font: inherit;
+    font-weight: var(--font-weight-strong);
+    cursor: pointer;
+}
+
+.criteria-panel-tab[aria-selected="true"] {
+    border-block-end-color: var(--color-accent);
+    color: var(--color-accent-text);
+}
+
+.criteria-panel-tab:hover {
+    color: var(--color-text);
+}
+
+.criteria-panel-tabpanel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+}

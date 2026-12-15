@@ -1,0 +1,55 @@
+/* Built on the contracts of the theme only (choix-implementation/socle/themes.md): each field at the width of what it holds. */
+.criteria-text {
+    flex: 1 1 12rem;
+    min-inline-size: 0;
+}
+
+.criteria-number {
+    inline-size: 8rem;
+}
+
+/* A year: its four digits within the inner margins of the fields of the theme, whatever its font (decision of the user, #768). */
+.criteria-year {
+    flex: none;
+    inline-size: calc(4ch + 2 * var(--control-padding-inline) + 2 * var(--border-width-control) + 0.25rem);
+}
+
+/* A day, the width of its date and of the button of its calendar, not that of the line the theme gives a field. */
+.criteria-day {
+    inline-size: 10.5rem;
+}
+
+.criteria-members {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+}
+
+/* A bound in one piece: « et », then its month and its year side by side; the second bound passes under the first as a whole. */
+.criteria-bound,
+.criteria-month {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--space-s);
+}
+
+/* The precision of a date on a line of its own, ahead of the values it sets. */
+.criteria-precision-line {
+    display: flex;
+    flex-basis: 100%;
+}
+
+.criteria-member {
+    inline-size: auto;
+}
+
+.criteria-and {
+    color: var(--color-text-muted);
+}
+
+/* Two equal bounds, said under the values as any error of a field. */
+.criteria-bounds-error {
+    flex-basis: 100%;
+}

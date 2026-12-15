@@ -1,8 +1,8 @@
 ---
 type: Gouvernance
 title: 'Contrôle de cohérence fonctionnelle'
-description: 'Contrôle hebdomadaire de la cohérence de toute l''application, au sein des familles d''écrans et de points d''entrée de même nature et pour chaque règle transversale : sources confrontées, classement des écarts, droit de regard de l''utilisateur avant la création des tickets, mise en situation de chaque problème, suites, trace ; à lire quand le contrôle est dû ou demandé.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T21:00:00Z }
+description: 'Contrôle hebdomadaire de la cohérence de toute l''application, au sein des familles d''écrans et de points d''entrée de même nature et pour chaque règle transversale, et de son ergonomie : sources confrontées, critique ergonomique par les skills de design, classement des écarts, droit de regard de l''utilisateur avant la création des tickets, mise en situation de chaque problème, suites, trace ; à lire quand le contrôle est dû ou demandé.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T16:01:00Z }
 ---
 
 # Contrôle de cohérence fonctionnelle
@@ -19,12 +19,20 @@ Chaque Pull Request vérifie qu'un écran ou un point d'entrée est conforme à 
 
 Familles et axes ne sont pas une liste close : un écran ou un point d'entrée nouveau rejoint la famille de sa nature, et un élément appartient à autant de familles que d'axes le concernent.
 
-Pour chaque famille et chaque axe transversal, trois sources sont confrontées : le `.speckit/` (`fonctionnel/`, `visuel/`, `modele-metier/`), le code, et les tests qui fixent le comportement.
+Pour chaque famille et chaque axe transversal, trois sources sont confrontées : le `.speckit/` (`fonctionnel/`, `visuel/`, `modele-metier/`), le code, et les tests qui fixent le comportement. Le rendu des écrans revus s'y ajoute, pour la critique ergonomique (§ Critique ergonomique).
+
+## Critique ergonomique
+
+Le harnais est avant tout celui de l'ergonomie de l'application (étiquette `ergonomy-audit`) : au-delà de la cohérence entre éléments, il relève ce que l'ergonomie d'un écran laisse à désirer, même sur un seul écran (exigence de l'utilisateur). Le contrôle utilise pour cela le skill `design:design-critique` (plugin `design` d'Anthropic), et tout autre skill du même domaine qui aiderait à l'affiner (exigence de l'utilisateur, #815), par exemple `design:accessibility-review` pour l'accessibilité ou `design:ux-copy` pour les libellés et les messages.
+
+- **Sur le rendu** : chaque écran revu (§ Moment et proportion) est critiqué sur sa capture, en plus de la confrontation des trois sources.
+- **Constats classés comme les écarts** : chaque constat d'un skill est classé A, B ou C (§ Classement des écarts), et suit les mêmes règles (droit de regard, mise en situation, ticket). Un constat sans conséquence notable n'est pas une suite ([Harnais à la reprise du travail](../gouvernance/harnais-a-la-reprise-du-travail.md), objet d'un harnais).
+- **Skill indisponible** : un skill que la session du contrôle ne peut pas utiliser (plugin non activé) est signalé à l'utilisateur, jamais remplacé en silence.
 
 ## Classement des écarts
 
 - **A — le code s'écarte du `.speckit/`** : un défaut, dont la correction est un ticket, créé après le droit de regard de l'utilisateur (§ Droit de regard de l'utilisateur) et étiqueté `ergonomy-audit` dès sa création ([Issues](issues.md), cause de fond ; [tickets ouverts par un harnais](issues.md#tickets-de-suivi-des-harnais)) ; sa Pull Request est soumise à la validation fonctionnelle s'il change ce que l'utilisateur voit ([Validation fonctionnelle](validation-fonctionnelle.md)).
-- **B — des éléments de même nature divergent sans que le `.speckit/` dise pourquoi** : un point fonctionnel, qui revient à l'utilisateur ([Prise de décision](../gouvernance/prise-de-decision.md)). Le contrôle ne lui pose **aucune question** sur la résolution d'un écart (exigence de l'utilisateur) : il ouvre, pour chaque écart B, après le droit de regard de l'utilisateur (§ Droit de regard de l'utilisateur), un ticket, étiqueté `ergonomy-audit` dès sa création comme celui d'un A, qui porte l'écart, les éléments en cause, la résolution que propose l'agent et sa raison. La décision sur cette résolution est demandée par la **session qui réalise ce ticket**, au démarrage de son chantier, avec un visuel de l'état actuel et de la proposition qui ne change que le point en cause : l'utilisateur confirme ou corrige la proposition. Elle est aussitôt consignée dans le ticket, dans ses termes, et sa Pull Request l'écrit d'abord dans le concept concerné, puis la réalise.
+- **B — des éléments de même nature divergent, ou un écran pèche par son ergonomie, sans que le `.speckit/` dise pourquoi** : un point fonctionnel, qui revient à l'utilisateur ([Prise de décision](../gouvernance/prise-de-decision.md)). Le contrôle ne lui pose **aucune question** sur la résolution d'un écart (exigence de l'utilisateur) : il ouvre, pour chaque écart B, après le droit de regard de l'utilisateur (§ Droit de regard de l'utilisateur), un ticket, étiqueté `ergonomy-audit` dès sa création comme celui d'un A, qui porte l'écart, les éléments en cause, la résolution que propose l'agent et sa raison. La décision sur cette résolution est demandée par la **session qui réalise ce ticket**, au démarrage de son chantier, avec un visuel de l'état actuel et de la proposition qui ne change que le point en cause : l'utilisateur confirme ou corrige la proposition. Elle est aussitôt consignée dans le ticket, dans ses termes, et sa Pull Request l'écrit d'abord dans le concept concerné, puis la réalise.
   - **Alternative écartée (questions posées par la session du contrôle, une à une ou réunies sur une page)** : toutes les questions d'un contrôle arrivent alors dans la même session, ce que l'utilisateur refuse, quelle que soit leur forme (exigence de l'utilisateur, #409). Le droit de regard (§ Droit de regard de l'utilisateur) ne les rétablit pas : il porte sur la création des tickets, non sur le détail de chaque écart.
 - **C — l'écart est justifié** : le `.speckit/` en donne la raison. Rien n'est fait.
 

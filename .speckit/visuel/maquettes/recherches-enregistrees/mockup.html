@@ -27,7 +27,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
 .h,.hp{padding:0;border:0;border-bottom:1px dotted var(--hole);background:transparent;font:inherit;font-weight:700;color:inherit;cursor:pointer}
 .hp{color:var(--hole)}
 .hs{-webkit-appearance:none;appearance:none;field-sizing:content;margin:0;padding:0 !important;border:0;border-bottom:1px dotted var(--hole);border-radius:0;background:transparent none !important;font:inherit;font-weight:700;color:inherit;cursor:pointer}
-.vr{color:var(--muted);font-style:italic}
+.hv{padding:0 .35em;border-radius:6px;background:var(--tag);color:var(--tag-text);box-shadow:inset 0 0 0 1px var(--line)}
 .x{flex:none;align-self:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--muted);font:700 16px/1 system-ui,sans-serif;cursor:pointer}
 .lv{margin-left:30px;padding-left:8px;border-left:2px solid var(--line)}
 .adds{display:flex;flex-wrap:wrap;gap:6px;padding:2px 8px 4px 42px;font-size:14px;color:var(--muted)}
@@ -80,7 +80,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
 <div id="mockup"></div>
 <template id="view">
 <sc-if value="{{isCons}}">
-<div class="cons" style="min-height: 100vh; background: {{t.bg}}; color: {{t.text}}; font-family: {{t.fb}}; font-size: 15px; line-height: 1.5; --rule-line: {{t.rowB}}; --hole: {{t.link}}; --muted: {{t.muted}}; --line: {{t.line}}; --acc: {{t.acc}}; --hover: {{nest.bg}}">
+<div class="cons" style="min-height: 100vh; background: {{t.bg}}; color: {{t.text}}; font-family: {{t.fb}}; font-size: 15px; line-height: 1.5; --rule-line: {{t.rowB}}; --hole: {{t.link}}; --muted: {{t.muted}}; --line: {{t.line}}; --acc: {{t.acc}}; --hover: {{nest.bg}}; --tag: {{t.tagBg}}; --tag-text: {{t.tagText}}">
 
   <header style="position: sticky; top: 0; z-index: 20; background: {{hintBg}}; color: {{t.hText}}; border-bottom: {{t.hLine}}">
     <div style="max-width: 1280px; margin: 0 auto; padding: 10px clamp(12px, 3vw, 24px); box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
@@ -115,24 +115,24 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
             <div class="ln" style="font-weight: 700; padding-bottom: 6px">
               <span class="tx">Rechercher des <select class="hs" aria-label="Fiches recherchées"><sc-for list="{{entities}}" as="e"><option selected="{{e.selected}}">{{e.label}}</option></sc-for></select> qui remplissent <select class="hs" aria-label="Combinaison des conditions"><option selected>toutes</option><option>au moins une</option><option>aucune</option></select> les conditions suivantes :</span>
             </div>
-            <div class="ln cond"><span class="cj"></span><span class="tx">Titre contient <button type="button" class="h">« pirate »</button>, <span class="vr">variable</span></span><button type="button" class="x" aria-label="Retirer la condition « Titre »">×</button></div>
+            <div class="ln cond"><span class="cj"></span><span class="tx"><strong>Titre</strong> contient <button type="button" class="h hv">« pirate »</button></span><button type="button" class="x" aria-label="Retirer la condition « Titre »">×</button></div>
             <sc-if value="{{true}}">
-              <div class="ln cond"><span class="cj">et</span><span class="tx">Titre contient la donnée <button type="button" class="hp">Série › Collection › Éditeur › Nom</button>, majuscules et accents respectés</span><button type="button" class="x" aria-label="Retirer la condition « Titre »">×</button></div>
+              <div class="ln cond"><span class="cj">et</span><span class="tx"><strong>Titre</strong> contient exactement la donnée <button type="button" class="hp">Série › Collection › Éditeur › Nom</button></span><button type="button" class="x" aria-label="Retirer la condition « Titre »">×</button></div>
               <div class="ln"><span class="cj">et</span><span class="tx"><select class="hs" aria-label="Combinaison des conditions du groupe"><option>toutes</option><option selected>au moins une</option><option>aucune</option></select> des conditions suivantes :</span><button type="button" class="x" aria-label="Retirer le groupe">×</button></div>
               <div class="lv">
-                <div class="ln cond"><span class="cj"></span><span class="tx">Date de première publication est comprise entre <button type="button" class="h">1990</button> et <button type="button" class="h">2010</button>, <span class="vr">variable</span></span><button type="button" class="x" aria-label="Retirer la condition « Date de première publication »">×</button></div>
-                <div class="ln cond"><span class="cj">ou</span><span class="tx">Note est l'une de <button type="button" class="h">Bien</button>, <button type="button" class="h">Très bien</button></span><button type="button" class="x" aria-label="Retirer la condition « Note »">×</button></div>
+                <div class="ln cond"><span class="cj"></span><span class="tx"><strong>Date de première publication</strong> est comprise entre <button type="button" class="h hv">1990</button> et <button type="button" class="h hv">2010</button></span><button type="button" class="x" aria-label="Retirer la condition « Date de première publication »">×</button></div>
+                <div class="ln cond"><span class="cj">ou</span><span class="tx"><strong>Note</strong> est l'une de <button type="button" class="h">Bien</button>, <button type="button" class="h">Très bien</button></span><button type="button" class="x" aria-label="Retirer la condition « Note »">×</button></div>
                 <div class="adds">Ajouter <a href="#">une condition</a> · <a href="#">un groupe</a></div>
               </div>
-              <div class="ln cond"><span class="cj">et</span><span class="tx">Série est l'une de <button type="button" class="h">Les Veilleurs d'Ombrelune</button>, <button type="button" class="h">Capitaine Brume</button></span><button type="button" class="x" aria-label="Retirer la condition « Série »">×</button></div>
-              <div class="ln cond"><span class="cj">et</span><span class="tx">Série › Statut est <button type="button" class="h">Terminée</button></span><button type="button" class="x" aria-label="Retirer la condition « Série › Statut »">×</button></div>
+              <div class="ln cond"><span class="cj">et</span><span class="tx"><strong>Série</strong> est l'une de <button type="button" class="h">Les Veilleurs d'Ombrelune</button>, <button type="button" class="h">Capitaine Brume</button></span><button type="button" class="x" aria-label="Retirer la condition « Série »">×</button></div>
+              <div class="ln cond"><span class="cj">et</span><span class="tx"><strong>Série › Statut</strong> est <button type="button" class="h">Terminée</button></span><button type="button" class="x" aria-label="Retirer la condition « Série › Statut »">×</button></div>
               <div class="ln"><span class="cj">et</span><span class="tx">ont <button type="button" class="h">au moins une</button> <strong>édition</strong> qui remplit <select class="hs" aria-label="Combinaison des conditions sur les éditions"><option selected>toutes</option><option>au moins une</option><option>aucune</option></select> les conditions suivantes :</span><button type="button" class="x" aria-label="Retirer les conditions sur les éditions">×</button></div>
               <div class="lv">
-                <div class="ln cond"><span class="cj"></span><span class="tx">Éditeur est <button type="button" class="h">Dargaud</button></span><button type="button" class="x" aria-label="Retirer la condition « Éditeur »">×</button></div>
-                <div class="ln cond"><span class="cj">et</span><span class="tx">Année d'édition est postérieure à la donnée <button type="button" class="hp">Album › Date de première publication</button></span><button type="button" class="x" aria-label="Retirer la condition « Année d'édition »">×</button></div>
+                <div class="ln cond"><span class="cj"></span><span class="tx"><strong>Éditeur</strong> est <button type="button" class="h">Dargaud</button></span><button type="button" class="x" aria-label="Retirer la condition « Éditeur »">×</button></div>
+                <div class="ln cond"><span class="cj">et</span><span class="tx"><strong>Année d'édition</strong> est postérieure à la donnée <button type="button" class="hp">Album › Date de première publication</button></span><button type="button" class="x" aria-label="Retirer la condition « Année d'édition »">×</button></div>
                 <div class="ln"><span class="cj">et</span><span class="tx">ont <button type="button" class="h">au moins 3</button> <strong>visuels</strong> qui remplissent <select class="hs" aria-label="Combinaison des conditions sur les visuels"><option selected>toutes</option><option>au moins une</option><option>aucune</option></select> les conditions suivantes :</span><button type="button" class="x" aria-label="Retirer les conditions sur les visuels">×</button></div>
                 <div class="lv">
-                  <div class="ln cond"><span class="cj"></span><span class="tx">Type de visuel est <button type="button" class="h">Planche</button></span><button type="button" class="x" aria-label="Retirer la condition « Type de visuel »">×</button></div>
+                  <div class="ln cond"><span class="cj"></span><span class="tx"><strong>Type de visuel</strong> est <button type="button" class="h">Planche</button></span><button type="button" class="x" aria-label="Retirer la condition « Type de visuel »">×</button></div>
                   <div class="adds">Ajouter <a href="#">une condition</a> · <a href="#">un groupe</a></div>
                 </div>
                 <div class="adds">Ajouter <a href="#">une condition</a> · <a href="#">un groupe</a></div>
@@ -201,10 +201,10 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
         </div>
         <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: {{pnl.areaR}}; background: {{nest.bg}}; font-size: 14px">
           <span style="font-weight: 700; font-size: 13px">En clair</span>
-          <p style="margin: 0; font-weight: 700">Cette recherche retient les albums :</p>
+          <p style="margin: 0; font-weight: 700">Cette recherche retient les albums qui remplissent toutes les conditions suivantes :</p>
           <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px">
             <sc-for list="{{clear}}" as="l">
-              <li style="display: flex; gap: 8px; padding-left: {{l.pad}}"><span aria-hidden="true" style="flex: none; color: {{t.muted}}">{{l.mark}}</span><span>{{l.text}}<sc-if value="{{l.v}}"><i style="{{varText}}">{{l.v}}</i></sc-if>{{l.after}}</span></li>
+              <li style="display: flex; gap: 8px; padding-left: {{l.pad}}"><span aria-hidden="true" style="flex: none; color: {{t.muted}}">{{l.mark}}</span><span>{{l.j}}<strong>{{l.d}}</strong>{{l.text}}<sc-if value="{{l.v}}"><i style="{{varText}}">{{l.v}}</i></sc-if>{{l.after}}</span></li>
             </sc-for>
           </ul>
         </div>
@@ -530,21 +530,23 @@ const SAVED = [
   ['Séries à compléter', 'Les séries en cours dont il manque au moins un album à la collection, tous éditeurs confondus, à surveiller avant les fêtes.', 'Séries', '2 févr. 2026']
 ];
 const TRASH = 'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6';
-// The explanation in plain words of the criteria (fonctionnel/recherche-avancee/explication-en-clair.md): a line per condition, those
-// of a group set in; a variable condition reads « valeur demandée au rejeu ».
-const line = (lvl, text, v = '', after = '') => ({ pad: lvl * 22 + 'px', mark: lvl === 0 ? '•' : '–', text, v, after });
+// The explanation in plain words of the criteria (fonctionnel/recherche-avancee/explication-en-clair.md): a line per condition, said
+// as the plan says it, its data in bold, those of a group set in; a variable condition reads « valeur demandée au rejeu ».
+const line = (lvl, j, d, text, v = '', after = '') => ({ pad: lvl * 22 + 'px', mark: lvl === 0 ? '•' : '–', j, d, text, v, after });
 const CLEAR = [
-  line(0, 'dont le titre contient ', 'valeur demandée au rejeu', ' ;'),
-  line(0, 'et dont le titre contient le nom de l\'éditeur de la collection de leur série, majuscules et accents respectés ;'),
-  line(0, 'et qui remplissent au moins l\'une de ces conditions :'),
-  line(1, 'dont la date de première publication est comprise entre ', 'valeurs demandées au rejeu', ' ;'),
-  line(1, 'dont la note est Bien ou Très bien ;'),
-  line(0, 'et dont la série est Les Veilleurs d\'Ombrelune ou Capitaine Brume ;'),
-  line(0, 'et dont la série est terminée ;'),
-  line(0, 'et qui ont au moins une édition qui remplit toutes ces conditions :'),
-  line(1, 'dont l\'éditeur est Dargaud ;'),
-  line(1, 'dont l\'année d\'édition est postérieure à l\'année de la date de première publication de son album, les deux étant renseignées ;'),
-  line(1, 'qui a au moins 3 visuels dont le type est Planche.')
+  line(0, '', 'Titre', ' contient ', 'valeur demandée au rejeu', ' ;'),
+  line(0, 'et ', 'Titre', ' contient exactement la donnée Série › Collection › Éditeur › Nom, les deux étant renseignés ;'),
+  line(0, 'et ', '', 'au moins une des conditions suivantes :'),
+  line(1, '', 'Date de première publication', ' est comprise entre ', 'valeurs demandées au rejeu', ' ;'),
+  line(1, '', 'Note', ' est l\'une de Bien, Très bien ;'),
+  line(0, 'et ', 'Série', ' est l\'une de « Les Veilleurs d\'Ombrelune », « Capitaine Brume » ;'),
+  line(0, 'et ', 'Série', ' remplit cette condition :'),
+  line(1, '', 'Statut', ' est Terminée ;'),
+  line(0, 'et ', '', 'ont au moins une édition qui remplit toutes les conditions suivantes :'),
+  line(1, '', 'Éditeur', ' est « Dargaud » ;'),
+  line(1, '', 'Année d\'édition', ' est postérieure à la donnée Album › Date de première publication, les deux étant renseignées ;'),
+  line(1, '', '', 'a au moins 3 visuels qui remplissent toutes les conditions suivantes :'),
+  line(2, '', 'Type de visuel', ' est Planche.')
 ];
 
 class View extends Mockup {

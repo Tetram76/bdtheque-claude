@@ -218,6 +218,12 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
                 [new SearchLink("series", new SearchCriterion("record", SearchComparison.Is, [omega.ToString()])), new SearchCriterion("volumeNumber", SearchComparison.Between, ["1", "3"])]),
             "Les albums de la série Ωmega, entre deux tomes demandés à chaque lancement de la recherche.",
             ["/conditions/1"]);
+        // A saved search of which a condition compares a data of a related record: the advanced search, opening it, says the data
+        // by its path, « Série › Statut est Terminée » (visuel/recherche-avancee/recherche-avancee.md, #768).
+        await data.SavedSearchAsync(
+            "Albums des séries terminées", EntityKind.Album,
+            new SearchGroup(SearchOperator.And,
+                [new SearchLink("series", new SearchCriterion("status", SearchComparison.Is, ["Completed"])), new SearchCriterion("firstPublicationDate", SearchComparison.GreaterThan, ["2000"])]));
 
         // A series catalogued only, volume after volume: the list of the albums of the administration counts more than a page.
         var chronicles = await data.SeriesAsync(Series("Chroniques de Port-Grisé", SeriesStatus.InProgress, Template(null, null, null),

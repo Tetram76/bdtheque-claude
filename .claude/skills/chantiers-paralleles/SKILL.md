@@ -37,8 +37,9 @@ batch applies, harnesses included.
 
 The orchestrator **never commits**, so it has **no branch and no worktree**:
 it works from the main checkout, read-only (`gh`, `git fetch`,
-`git worktree list`), and never runs `git switch` there, other sessions using
-it. If this session was opened in a worktree (`git rev-parse --show-toplevel`
+`git worktree list`) apart from fast-forwarding it to `origin/main` after
+each merge of a session (step 4), and never runs `git switch` there, other
+sessions using it. If this session was opened in a worktree (`git rev-parse --show-toplevel`
 under `.claude/worktrees/`), say so to the user in your first message; when
 the session is archived, its worktree and branch are removed like a
 chantier's (step 4, cleanup).
@@ -344,6 +345,12 @@ chosen before the others; the whole selection was presented at step 2.4.
   It sends them no instruction of its own on how to do their work, not even
   after an incident: never a copy of a rule of the `.speckit/`, nor a list of
   concepts to read.
+- **Nothing more for a session already struggling to finish** (« Rien de
+  plus à une session qui a déjà du mal à finir son travail » of the
+  concept): a session that already has trouble finishing the work it was
+  given (long-running, several compactions…) gets nothing unrelated to that
+  work — a rule of the user to record, or any other unrelated task, goes to
+  another session, a new one if need be.
 - **Responsible, make sure nothing is forgotten** (« Responsable, il veille
   à ce que rien ne soit oublié » of the concept): for what the orchestrator
   is responsible for without doing it itself (a session's consumption
@@ -449,6 +456,20 @@ chosen before the others; the whole selection was presented at step 2.4.
   pull request merged, cleaned as below; then archive the session and leave
   the tracking tickets open. Its place is then free: back to step 2, like
   after a merge. Its follow-up tickets join the candidates (step 2.1).
+- A session of the batch (chantier or harness) that ends after merging
+  something into `main`: **update your copy of `main` first** (« Orchestrateur
+  mis à jour de `main` après chaque fusion d'une session » of the concept);
+  checking the merge on GitHub does not update it:
+
+  ```bash
+  before=$(git rev-parse HEAD)
+  git fetch origin main && git merge --ff-only origin/main
+  git diff --name-only "$before" HEAD -- .speckit/ AGENTS.md   # read again, in full, what changed
+  ```
+
+  A refused fast-forward is never worked around by switching branches:
+  establish its cause and report it to the user. Then go on with the
+  cleanup check and step 2 on the updated `.speckit/`.
 - A note that reports a merged (or abandoned) pull request: **make sure the
   session cleaned up behind itself** (« Ménage des sessions, responsabilité
   de l'orchestrateur » of the concept), before launching the next chantier.

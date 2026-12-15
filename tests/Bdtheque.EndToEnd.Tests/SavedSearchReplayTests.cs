@@ -70,7 +70,7 @@ public sealed partial class SavedSearchReplayTests(ApplicationHost application) 
 
         await Assertions.Expect(page.Locator("form.criteria")).ToHaveCountAsync(0);
         await Assertions.Expect(page.Locator(".advanced-search-count")).ToHaveTextAsync("1 genre");
-        await Assertions.Expect(page.Locator(".advanced-search-explanation")).ToContainTextAsync($"dont le libellé contient « {_marker} »");
+        await Assertions.Expect(page.Locator(".advanced-search-explanation")).ToContainTextAsync($"Libellé contient « {_marker} »");
     }
 
     // « Utiliser comme modèle »: the screen of the advanced search, its criteria those of the saved search with the values entered,
@@ -96,7 +96,7 @@ public sealed partial class SavedSearchReplayTests(ApplicationHost application) 
 
         await Assertions.Expect(page).ToHaveURLAsync(new Regex($"{Regex.Escape(AppPaths.AdvancedSearch)}\\?entity=genres&criteria="));
         await WaitUntilInteractiveAsync(page);
-        await Assertions.Expect(page.Locator("form.criteria").GetByLabel("Valeur de « Libellé »", new() { Exact = true })).ToHaveValueAsync($"{_marker} changé");
+        await Assertions.Expect(page.Locator("form.criteria .criteria-condition .criteria-hole")).ToHaveTextAsync($"« {_marker} changé »");
         await Assertions.Expect(page.Locator(".advanced-search-results")).ToHaveCountAsync(0);
     }
 

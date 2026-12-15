@@ -68,7 +68,6 @@ public sealed record SavedSearchCriteria(EntityKind Entity, SearchCondition Crit
     public static SavedSearchCriteria Built(SavedSearchContent saved, SearchSchema schema)
     {
         var root = CriteriaGroup.From(saved.Criteria, schema, saved.Entity, saved.Variables);
-        CriteriaVariables.Mark(root, saved.Variables);
         return new(saved.Entity, root.ToCondition(), CriteriaVariables.Pointers(root));
     }
 }
