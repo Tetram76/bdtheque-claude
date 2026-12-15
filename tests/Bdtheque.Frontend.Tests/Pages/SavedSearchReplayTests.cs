@@ -78,15 +78,15 @@ public sealed class SavedSearchReplayTests : BunitContext, IDisposable
     // After its description, what the search retains (fonctionnel/recherche-avancee/explication-en-clair.md): a variable condition
     // asked until the search is launched with its values, then with them.
     [Theory]
-    [InlineData(false, "et dont le tome est compris entre valeurs demandées au rejeu.")]
-    [InlineData(true, "et dont le tome est compris entre 1 et 3.")]
+    [InlineData(false, "et Tome est compris entre valeurs demandées au rejeu")]
+    [InlineData(true, "et Tome est compris entre 1 et 3")]
     public void TheSearch_IsSaidInPlainWords_ItsVariableConditionsAskedUntilItIsLaunched(bool launched, string last)
     {
         var page = Open(new SavedSearchReplayAddress(Saved, launched ? Values : null));
 
         var explanation = page.Find(".advanced-search-explanation");
         Assert.Equal("En clair", Text(explanation.QuerySelector("h2")!));
-        Assert.Equal(["dont le titre contient « Gaule » ;", last], explanation.QuerySelectorAll(".criteria-clear-lines > li").Select(Text));
+        Assert.Equal(["Titre contient « Gaule »", last], explanation.QuerySelectorAll(".criteria-clear-lines > li").Select(Text));
         Assert.Equal(!launched, explanation.QuerySelector(".criteria-clear-asked") is not null);
     }
 
@@ -98,7 +98,7 @@ public sealed class SavedSearchReplayTests : BunitContext, IDisposable
         var page = Open(new SavedSearchReplayAddress(Saved));
 
         Assert.Equal(
-            ["dont le titre contient « Gaule » ;", "et dont le tome est compris entre … et …."],
+            ["Titre contient « Gaule »", "et Tome est compris entre … et …"],
             page.Find(".advanced-search-explanation").QuerySelectorAll(".criteria-clear-lines > li").Select(Text));
     }
 
