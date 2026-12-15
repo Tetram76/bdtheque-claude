@@ -20,17 +20,18 @@
                 <li>
                     @foreach (var part in line.Sentence)
                     {
-                        @if (part.IsAsked)
-                        {
-                            <em class="criteria-clear-asked">@part.Text</em>
-                        }
-                        else
-                        {
-                            @part.Text
-                        }
+                        @Part(part)
                     }
                     @Lines(line.Lines)
                 </li>
             }
         </ul>;
+
+    // A part of a sentence: a value asked at the replay, marked as such; a data, in bold; the rest as it reads.
+    private static RenderFragment Part(ClearPart part) => part switch
+    {
+        { IsAsked: true } => @<em class="criteria-clear-asked">@part.Text</em>,
+        { IsData: true } => @<strong class="criteria-clear-data">@part.Text</strong>,
+        _ => @<text>@part.Text</text>,
+    };
 }

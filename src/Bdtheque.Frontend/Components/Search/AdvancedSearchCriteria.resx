@@ -12,14 +12,23 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Critères</value>
+  </data>
   <data name="Entity.Lead" xml:space="preserve">
     <value>Rechercher des</value>
   </data>
-  <data name="Group.Lead" xml:space="preserve">
-    <value>{0} qui remplissent</value>
+  <data name="Entity" xml:space="preserve">
+    <value>Fiches recherchées</value>
+  </data>
+  <data name="Group.Fulfil" xml:space="preserve">
+    <value>qui remplissent</value>
   </data>
   <data name="Group.Mode" xml:space="preserve">
     <value>Combinaison des conditions</value>
+  </data>
+  <data name="Group.Mode.Nested" xml:space="preserve">
+    <value>Combinaison des conditions du groupe</value>
   </data>
   <data name="Group.Mode.All" xml:space="preserve">
     <value>toutes</value>
@@ -31,19 +40,31 @@
     <value>aucune</value>
   </data>
   <data name="Group.Rest.All" xml:space="preserve">
-    <value>les conditions suivantes</value>
+    <value>les conditions suivantes :</value>
   </data>
   <data name="Group.Rest.Other" xml:space="preserve">
-    <value>des conditions suivantes</value>
+    <value>des conditions suivantes :</value>
+  </data>
+  <data name="Conjunction.All" xml:space="preserve">
+    <value>et</value>
+  </data>
+  <data name="Conjunction.Any" xml:space="preserve">
+    <value>ou</value>
+  </data>
+  <data name="Conjunction.None" xml:space="preserve">
+    <value>ni</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Ajouter</value>
   </data>
   <data name="AddCondition" xml:space="preserve">
-    <value>Condition</value>
+    <value>une condition</value>
   </data>
   <data name="AddCondition.Label" xml:space="preserve">
     <value>Ajouter une condition</value>
   </data>
   <data name="AddGroup" xml:space="preserve">
-    <value>Groupe</value>
+    <value>un groupe</value>
   </data>
   <data name="AddGroup.Label" xml:space="preserve">
     <value>Ajouter un groupe de conditions</value>
@@ -54,8 +75,167 @@
   <data name="RemoveCondition" xml:space="preserve">
     <value>Retirer la condition « {0} »</value>
   </data>
-  <data name="Field" xml:space="preserve">
+  <data name="EditCondition" xml:space="preserve">
+    <value>Modifier la condition « {0} »</value>
+  </data>
+  <data name="Missing" xml:space="preserve">
+    <value>…</value>
+  </data>
+  <data name="Quoted" xml:space="preserve">
+    <value>« {0} »</value>
+  </data>
+  <data name="And" xml:space="preserve">
+    <value>et</value>
+  </data>
+  <data name="Values.Separator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="Other.Lead" xml:space="preserve">
+    <value>la donnée</value>
+  </data>
+  <data name="Variable.Mark" xml:space="preserve">
+    <value>variable</value>
+  </data>
+  <data name="Mark.Separator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="Path.Separator" xml:space="preserve">
+    <value> › </value>
+  </data>
+  <data name="List.Has.Plural" xml:space="preserve">
+    <value>ont</value>
+  </data>
+  <data name="List.Has.One" xml:space="preserve">
+    <value>a</value>
+  </data>
+  <data name="List.Fulfils.Plural" xml:space="preserve">
+    <value>qui remplissent</value>
+  </data>
+  <data name="List.Fulfils.One" xml:space="preserve">
+    <value>qui remplit</value>
+  </data>
+  <data name="List.Mode" xml:space="preserve">
+    <value>Combinaison des conditions sur « {0} »</value>
+  </data>
+  <data name="List.Count" xml:space="preserve">
+    <value>Nombre de « {0} »</value>
+  </data>
+  <data name="Count.Hole.AtLeastOne" xml:space="preserve">
+    <value>au moins un</value>
+  </data>
+  <data name="Count.Hole.AtLeastOne.Feminine" xml:space="preserve">
+    <value>au moins une</value>
+  </data>
+  <data name="Count.Hole.EqualTo" xml:space="preserve">
+    <value>exactement {0}</value>
+  </data>
+  <data name="Count.Hole.NotEqualTo" xml:space="preserve">
+    <value>un nombre {1} autre que {0}</value>
+  </data>
+  <data name="Count.Hole.LessThan" xml:space="preserve">
+    <value>moins de {0}</value>
+  </data>
+  <data name="Count.Hole.LessThanOrEqualTo" xml:space="preserve">
+    <value>au plus {0}</value>
+  </data>
+  <data name="Count.Hole.GreaterThan" xml:space="preserve">
+    <value>plus de {0}</value>
+  </data>
+  <data name="Count.Hole.GreaterThanOrEqualTo" xml:space="preserve">
+    <value>au moins {0}</value>
+  </data>
+  <data name="Count.Hole.Between" xml:space="preserve">
+    <value>entre {0} et {1}</value>
+  </data>
+  <data name="Count.Hole.NotBetween" xml:space="preserve">
+    <value>moins de {0} ou plus de {1}</value>
+  </data>
+  <data name="Count.Hole.Or" xml:space="preserve">
+    <value> ou </value>
+  </data>
+  <data name="Partitive" xml:space="preserve">
+    <value>de </value>
+  </data>
+  <data name="Partitive.Elided" xml:space="preserve">
+    <value>d'</value>
+  </data>
+  <data name="Panel.Label" xml:space="preserve">
+    <value>Condition</value>
+  </data>
+  <data name="Panel.Data" xml:space="preserve">
     <value>Donnée</value>
+  </data>
+  <data name="Panel.Data.Choose" xml:space="preserve">
+    <value>Choisir une donnée…</value>
+  </data>
+  <data name="Panel.Comparison" xml:space="preserve">
+    <value>Comparaison</value>
+  </data>
+  <data name="Panel.Against" xml:space="preserve">
+    <value>Comparée à</value>
+  </data>
+  <data name="Panel.Against.Value" xml:space="preserve">
+    <value>Une valeur</value>
+  </data>
+  <data name="Panel.Against.Variable" xml:space="preserve">
+    <value>Une variable</value>
+  </data>
+  <data name="Panel.Against.Data" xml:space="preserve">
+    <value>Une autre donnée</value>
+  </data>
+  <data name="Panel.Other" xml:space="preserve">
+    <value>Donnée comparée</value>
+  </data>
+  <data name="Panel.Value" xml:space="preserve">
+    <value>Valeur</value>
+  </data>
+  <data name="Panel.Values" xml:space="preserve">
+    <value>Valeurs</value>
+  </data>
+  <data name="Panel.Precision" xml:space="preserve">
+    <value>Précision</value>
+  </data>
+  <data name="Panel.Variable" xml:space="preserve">
+    <value>Condition</value>
+  </data>
+  <data name="Panel.Variable.Constant" xml:space="preserve">
+    <value>constante</value>
+  </data>
+  <data name="Panel.Variable.Variable" xml:space="preserve">
+    <value>variable</value>
+  </data>
+  <data name="Panel.Counts" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="Panel.Counts.None" xml:space="preserve">
+    <value>au moins une fiche liée, sans nombre</value>
+  </data>
+  <data name="Panel.AddCount" xml:space="preserve">
+    <value>Ajouter un nombre</value>
+  </data>
+  <data name="Panel.Validate" xml:space="preserve">
+    <value>Valider</value>
+  </data>
+  <data name="Menu.Label" xml:space="preserve">
+    <value>Données proposées</value>
+  </data>
+  <data name="Menu.Search" xml:space="preserve">
+    <value>Chercher une donnée</value>
+  </data>
+  <data name="Menu.Search.Placeholder" xml:space="preserve">
+    <value>Chercher une donnée, à toute profondeur…</value>
+  </data>
+  <data name="Menu.Records" xml:space="preserve">
+    <value>Fiches liées</value>
+  </data>
+  <data name="Menu.Lists" xml:space="preserve">
+    <value>Listes liées</value>
+  </data>
+  <data name="Menu.Back" xml:space="preserve">
+    <value>Revenir à « {0} »</value>
+  </data>
+  <data name="Menu.Nothing" xml:space="preserve">
+    <value>Aucune donnée ne correspond.</value>
   </data>
   <data name="Comparison" xml:space="preserve">
     <value>Comparaison de « {0} »</value>
@@ -66,26 +246,11 @@
   <data name="Value.Second" xml:space="preserve">
     <value>Seconde valeur de « {0} »</value>
   </data>
-  <data name="And" xml:space="preserve">
-    <value>et</value>
-  </data>
-  <data name="MatchCaseAndAccents" xml:space="preserve">
-    <value>Respecter majuscules et accents</value>
-  </data>
   <data name="Precision" xml:space="preserve">
     <value>Précision de « {0} »</value>
   </data>
-  <data name="Other" xml:space="preserve">
-    <value>Comparer « {0} » à</value>
-  </data>
-  <data name="Other.Step" xml:space="preserve">
-    <value>Donnée de « {0} »</value>
-  </data>
-  <data name="Other.Value" xml:space="preserve">
-    <value>une valeur</value>
-  </data>
   <data name="Precision.Year" xml:space="preserve">
-    <value>à l&apos;année</value>
+    <value>à l'année</value>
   </data>
   <data name="Precision.Month" xml:space="preserve">
     <value>au mois</value>
@@ -102,6 +267,12 @@
   <data name="Year" xml:space="preserve">
     <value>{0}, année</value>
   </data>
+  <data name="Bounds.Equal" xml:space="preserve">
+    <value>Les deux bornes sont égales.</value>
+  </data>
+  <data name="Year.From" xml:space="preserve">
+    <value>Une année à partir de {0}.</value>
+  </data>
   <data name="Year.Placeholder" xml:space="preserve">
     <value>aaaa</value>
   </data>
@@ -114,41 +285,20 @@
   <data name="AddValue.Text" xml:space="preserve">
     <value>Ajouter</value>
   </data>
-  <data name="Title" xml:space="preserve">
-    <value>Critères</value>
-  </data>
-  <data name="Search" xml:space="preserve">
-    <value>Rechercher</value>
-  </data>
-  <data name="ClearAll" xml:space="preserve">
-    <value>Tout effacer</value>
-  </data>
-  <data name="Removed.Group" xml:space="preserve">
-    <value>Groupe retiré ({0})</value>
-  </data>
-  <data name="Removed.Conditions.One" xml:space="preserve">
-    <value>{0} condition</value>
-  </data>
-  <data name="Removed.Conditions.Other" xml:space="preserve">
-    <value>{0} conditions</value>
-  </data>
-  <data name="Removed.Condition" xml:space="preserve">
-    <value>Condition retirée</value>
-  </data>
   <data name="Fields.Album" xml:space="preserve">
-    <value>Données de l&apos;album</value>
+    <value>Données de l'album</value>
   </data>
   <data name="Fields.Series" xml:space="preserve">
     <value>Données de la série</value>
   </data>
   <data name="Fields.Edition" xml:space="preserve">
-    <value>Données de l&apos;édition</value>
+    <value>Données de l'édition</value>
   </data>
   <data name="Fields.Author" xml:space="preserve">
-    <value>Données de l&apos;auteur</value>
+    <value>Données de l'auteur</value>
   </data>
   <data name="Fields.Publisher" xml:space="preserve">
-    <value>Données de l&apos;éditeur</value>
+    <value>Données de l'éditeur</value>
   </data>
   <data name="Fields.PublisherCollection" xml:space="preserve">
     <value>Données de la collection éditeur</value>
@@ -157,52 +307,19 @@
     <value>Données du genre</value>
   </data>
   <data name="Fields.Universe" xml:space="preserve">
-    <value>Données de l&apos;univers</value>
+    <value>Données de l'univers</value>
   </data>
   <data name="Fields.EditionVisual" xml:space="preserve">
     <value>Données du visuel</value>
   </data>
   <data name="Fields.PurchaseIntent" xml:space="preserve">
-    <value>Données de l&apos;intention d&apos;acquisition</value>
+    <value>Données de l'intention d'acquisition</value>
   </data>
   <data name="Fields.Contribution" xml:space="preserve">
     <value>Données de la contribution</value>
   </data>
-  <data name="Links" xml:space="preserve">
-    <value>Fiches liées</value>
-  </data>
-  <data name="Path" xml:space="preserve">
-    <value>Chemin :</value>
-  </data>
   <data name="Count.Lead" xml:space="preserve">
     <value>Nombre</value>
-  </data>
-  <data name="Count.Or" xml:space="preserve">
-    <value>ou Nombre</value>
-  </data>
-  <data name="AddCount" xml:space="preserve">
-    <value>Nombre</value>
-  </data>
-  <data name="AddCount.Label" xml:space="preserve">
-    <value>Ajouter un nombre de « {0} »</value>
-  </data>
-  <data name="RemoveCount" xml:space="preserve">
-    <value>Retirer le nombre de « {0} »</value>
-  </data>
-  <data name="Conditions.Lead" xml:space="preserve">
-    <value>Qui remplissent</value>
-  </data>
-  <data name="Conditions.Mode" xml:space="preserve">
-    <value>Combinaison des conditions sur « {0} »</value>
-  </data>
-  <data name="AddConditions" xml:space="preserve">
-    <value>Conditions</value>
-  </data>
-  <data name="AddConditions.Label" xml:space="preserve">
-    <value>Ajouter des conditions sur « {0} »</value>
-  </data>
-  <data name="RemoveConditions" xml:space="preserve">
-    <value>Retirer les conditions sur « {0} »</value>
   </data>
   <data name="Count.Comparison" xml:space="preserve">
     <value>Comparaison du nombre de « {0} »</value>
@@ -212,6 +329,12 @@
   </data>
   <data name="Count.Second" xml:space="preserve">
     <value>Second nombre de « {0} »</value>
+  </data>
+  <data name="Count.Name" xml:space="preserve">
+    <value>Nombre de {0}</value>
+  </data>
+  <data name="RemoveCount" xml:space="preserve">
+    <value>Retirer le nombre de « {0} »</value>
   </data>
   <data name="AddRecord.Album" xml:space="preserve">
     <value>Ajouter un album</value>
@@ -234,8 +357,8 @@
   <data name="AddRecord.Universe" xml:space="preserve">
     <value>Ajouter un univers</value>
   </data>
-  <data name="Restore" xml:space="preserve">
-    <value>Rétablir</value>
+  <data name="Search" xml:space="preserve">
+    <value>Rechercher</value>
   </data>
   <data name="Optimize" xml:space="preserve">
     <value>Optimiser</value>
@@ -246,14 +369,23 @@
   <data name="Cancel" xml:space="preserve">
     <value>Annuler</value>
   </data>
-  <data name="Variable" xml:space="preserve">
-    <value>Variable</value>
+  <data name="ClearAll" xml:space="preserve">
+    <value>Tout effacer</value>
   </data>
-  <data name="Variable.Label" xml:space="preserve">
-    <value>Rendre variable la condition « {0} »</value>
+  <data name="Restore" xml:space="preserve">
+    <value>Rétablir</value>
   </data>
-  <data name="Count.Name" xml:space="preserve">
-    <value>Nombre de {0}</value>
+  <data name="Removed.Group" xml:space="preserve">
+    <value>Groupe retiré ({0})</value>
+  </data>
+  <data name="Removed.Conditions.One" xml:space="preserve">
+    <value>{0} condition</value>
+  </data>
+  <data name="Removed.Conditions.Other" xml:space="preserve">
+    <value>{0} conditions</value>
+  </data>
+  <data name="Removed.Condition" xml:space="preserve">
+    <value>Condition retirée</value>
   </data>
   <data name="Replay.Title" xml:space="preserve">
     <value>Valeurs de la recherche</value>
@@ -263,8 +395,5 @@
   </data>
   <data name="Explanation" xml:space="preserve">
     <value>En clair</value>
-  </data>
-  <data name="Explanation.Close" xml:space="preserve">
-    <value>Fermer</value>
   </data>
 </root>

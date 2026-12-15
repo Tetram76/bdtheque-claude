@@ -32,6 +32,35 @@ public abstract class CriteriaNode
     public abstract SearchCondition ToCondition();
 }
 
+/// <summary>
+/// A condition that is no group: on a data, or on the records of a link, of the record its group is on, or of a record reached
+/// from it through links each to a single record, its path (« Série › Statut est Terminée », visuel/recherche-avancee/recherche-avancee.md).
+/// The linked record being unique, two conditions on it are two lines, each written as the links of its path around its own
+/// condition.
+/// </summary>
+public abstract class CriteriaCondition : CriteriaNode
+{
+    /// <summary>The links followed to the record the condition is on, each to a single record; none for the record of its group.</summary>
+    public List<SearchLinkDescription> Path { get; } = [];
+
+    /// <summary>The condition on the record at the end of <see cref="Path"/>.</summary>
+    public abstract SearchCondition Own();
+
+    /// <summary>Its own condition within the links of its path, the first outermost.</summary>
+    public sealed override SearchCondition ToCondition() =>
+        Enumerable.Reverse(Path).Aggregate(Own(), (inner, link) => new SearchLink(link.Key, inner));
+
+    /// <summary>An equal condition apart from it, which the panel of a condition changes until it is validated.</summary>
+    public abstract CriteriaCondition Copy();
+
+    // The path of another condition, as the copy keeps it.
+    private protected T WithPathOf<T>(T copy) where T : CriteriaCondition
+    {
+        copy.Path.AddRange(Path);
+        return copy;
+    }
+}
+
 /// <summary>A group of conditions, combined by <see cref="Mode"/>; nested at any level (fonctionnel/recherche-avancee/combinaison-des-criteres.md).</summary>
 public sealed class CriteriaGroup : CriteriaNode
 {
@@ -56,10 +85,14 @@ public sealed class CriteriaGroup : CriteriaNode
     /// build — a criterion on a data the schema does not describe, or with a comparison it does not allow, a link it does not
     /// describe or without the quantifier of its cardinality, a comparison between two data it does not offer — is left out, so
     /// that the criteria presented are those searched. Numbers of a link whose conditions hold a variable condition, designated by
-    /// <paramref name="variables"/>, are never one condition: a variable condition is the same as no other (CriteriaVariables.Designated).
+    /// <paramref name="variables"/>, are never one condition: a variable condition is the same as no other. Each condition built from
+    /// one that <paramref name="variables"/> designate is variable, whatever its place in the criteria as the screen writes them.
     /// </summary>
     public static CriteriaGroup From(SearchCondition? condition, SearchSchema schema, EntityKind entity, IReadOnlyList<string>? variables = null) =>
-        From(condition, new Context(schema, CriteriaFields.Searched(schema, entity), Designates: true, CriteriaVariables.Designated(condition, variables)));
+        From(condition, schema, entity, new VariableConditions(condition, variables));
+
+    internal static CriteriaGroup From(SearchCondition? condition, SearchSchema schema, EntityKind entity, VariableConditions variables) =>
+        From(condition, new Context(schema, CriteriaFields.Searched(schema, entity), Designates: true, variables));
 
     // A group at the root is the group the screen wrote there, never the numbers of a link it joins by OR: the screen writes its
     // root « au moins une » of two blocks of a same link that way, each block its own condition, whose pointers the variable
@@ -72,11 +105,9 @@ public sealed class CriteriaGroup : CriteriaNode
             _ => NodeOf(condition, context) as CriteriaGroup ?? With(GroupMode.All, NodeOf(condition, context)),
         };
 
-    // The conditions on the data of a linked record: the record itself designated there for a link to several records, never for a
-    // link to a single one, which designates it already.
-    internal static CriteriaGroup Block(
-        SearchCondition? condition, SearchSchema schema, SearchEntityDescription target, bool designates, IReadOnlySet<object> variables) =>
-        From(condition, new Context(schema, target, designates, variables));
+    // The conditions on the records of a link to several: the records themselves designated there.
+    internal static CriteriaGroup Block(SearchCondition? condition, SearchSchema schema, SearchEntityDescription target, VariableConditions variables) =>
+        From(condition, new Context(schema, target, Designates: true, variables));
 
     private static CriteriaNode? NodeOf(SearchCondition condition, Context context) =>
         condition switch
@@ -88,14 +119,66 @@ public sealed class CriteriaGroup : CriteriaNode
             SearchNot { Condition: SearchGroup { Operator: SearchOperator.Or } group } => With(GroupMode.None, [.. group.Conditions.Select(c => NodeOf(c, context))]),
             SearchNot { Condition: SearchLink link } => (CriteriaNode?)CriteriaLink.NotSet(link, context.Schema, context.Entity) ?? With(GroupMode.None, NodeOf(link, context)),
             SearchNot not => With(GroupMode.None, NodeOf(not.Condition, context)),
-            SearchCriterion criterion => CriteriaRule.From(criterion, context.Entity, context.Designates),
+            SearchCriterion criterion => context.Variables.Built(criterion, CriteriaRule.From(criterion, context.Entity, context.Designates)),
             SearchDataComparison comparison => CriteriaRule.From(comparison, context.Schema, context.Entity, context.Designates),
+            SearchLink link when context.Entity.Links.FirstOrDefault(l => l.Key == link.Link) is { IsMultiple: false } single => Single(link, single, context),
             SearchLink link => CriteriaLink.From(link, context.Schema, context.Entity, context.Variables),
             _ => null,
         };
 
-    private static CriteriaGroup GroupOf(SearchGroup group, Context context) =>
-        With(group.Operator == SearchOperator.And ? GroupMode.All : GroupMode.Any, [.. group.Conditions.Select(c => NodeOf(c, context))]);
+    // A link to a single record: what it tests of its record, or the conditions on the data of that record, each by its path
+    // (decision of the user, #768), the record itself designated by the link.
+    private static CriteriaNode? Single(SearchLink link, SearchLinkDescription description, Context context)
+    {
+        if (CriteriaLink.Tested(link, description, context.Schema) is { } tested)
+            return link.Condition is null ? tested : context.Variables.Built(link.Condition, tested);
+        if (link.Condition is null || link.Quantifier is not null)
+            return null;
+
+        var within = context with { Entity = Describe(context.Schema, description.Target), Designates = false };
+        return Prefixed(NodeOf(link.Condition, within), description);
+    }
+
+    // The node within a link to a single record, each condition led by the link. The record being unique, the link around « toutes »
+    // or « au moins une » of conditions is « toutes » or « au moins une » of the conditions each within it; but « aucune » of them
+    // within the link retains a record that has one fulfilling none of them, which « aucune » of the conditions each within the
+    // link, retaining a record without one too, does not say: left out, the screen not building it. A group of a single condition
+    // is that condition.
+    private static CriteriaNode? Prefixed(CriteriaNode? node, SearchLinkDescription link)
+    {
+        switch (node)
+        {
+            case CriteriaCondition condition:
+                condition.Path.Insert(0, link);
+                return condition;
+            case CriteriaGroup { Mode: not GroupMode.None, Children.Count: > 0 } group:
+                var children = group.Children.Select(child => Prefixed(child, link)).ToList();
+                if (children.Any(child => child is null))
+                    return null;
+                return children.Count == 1 ? children[0] : With(group.Mode, [.. children]);
+            default:
+                return null;
+        }
+    }
+
+    // A group of its combination; the conditions within a link to a single record that the link gathers by the same combination
+    // are lines of the group, as the screen writes them, each within the link (choix-implementation/recherche-avancee/recherches-enregistrees-mise-en-oeuvre.md,
+    // « Optimiser » gathers them).
+    private static CriteriaGroup GroupOf(SearchGroup group, Context context)
+    {
+        var mode = group.Operator == SearchOperator.And ? GroupMode.All : GroupMode.Any;
+        var children = new List<CriteriaNode?>();
+        foreach (var condition in group.Conditions)
+        {
+            var node = NodeOf(condition, context);
+            if (condition is SearchLink && node is CriteriaGroup gathered && gathered.Mode == mode)
+                children.AddRange(gathered.Children);
+            else
+                children.Add(node);
+        }
+
+        return With(mode, [.. children]);
+    }
 
     internal static SearchEntityDescription Describe(SearchSchema schema, EntityKind entity) => schema.Entities.Single(e => e.Entity == entity);
 
@@ -108,11 +191,11 @@ public sealed class CriteriaGroup : CriteriaNode
 
     // What the conditions of a group are on: the schema, the entity, and whether the record itself is designated there, at the
     // level of the entity searched.
-    private sealed record Context(SearchSchema Schema, SearchEntityDescription Entity, bool Designates, IReadOnlySet<object> Variables);
+    private sealed record Context(SearchSchema Schema, SearchEntityDescription Entity, bool Designates, VariableConditions Variables);
 }
 
 /// <summary>A criterion on a data of the entity: its comparison, and its values, written as the contract writes them (<see cref="SearchCriterion"/>).</summary>
-public sealed class CriteriaRule : CriteriaNode
+public sealed class CriteriaRule : CriteriaCondition
 {
     private CriteriaRule(SearchFieldDescription field) => Field = field;
 
@@ -140,6 +223,47 @@ public sealed class CriteriaRule : CriteriaNode
 
     /// <summary>Whether the criterion is compared to values, which a variable condition leaves to its replay: not to another data, nor to none.</summary>
     public bool TakesValues => Other is null && ValueCount(Comparison).Maximum > 0;
+
+    /// <summary>
+    /// Whether the two bounds of « est compris entre » or « n'est pas compris entre » are equal: « compris entre 5 et 5 » says « égal
+    /// à 5 » (decision of the user, #768). The field of the second bound is then in error, and the panel is not validated.
+    /// </summary>
+    public bool BoundsEqual => Bounds() is var (first, second) && Compare(first, second) == 0;
+
+    /// <summary>
+    /// The first bound, written as the contract writes it, when the second equals it: the field of the second then admits only what
+    /// follows it, as the browser says; empty otherwise.
+    /// </summary>
+    public string EqualBound => BoundsEqual ? Bounds()!.Value.First : "";
+
+    /// <summary>
+    /// The two bounds of « est compris entre » or « n'est pas compris entre » put in order, silently, when the second comes before
+    /// the first (decision of the user, #768): « entre 8 et 5 » is « entre 5 et 8 ».
+    /// </summary>
+    public void OrderBounds()
+    {
+        if (Bounds() is var (first, second) && Compare(first, second) > 0)
+            (Values[0], Values[1]) = (Values[1], Values[0]);
+    }
+
+    // The two bounds as the contract writes them, when both are known.
+    private (string First, string Second)? Bounds() =>
+        Other is null && Comparison is SearchComparison.Between or SearchComparison.NotBetween && Values.Count == 2
+        && Bound(Values[0]) is { Length: > 0 } first && Bound(Values[1]) is { Length: > 0 } second
+            ? (first, second)
+            : null;
+
+    private int Compare(string first, string second) => Field.Type == SearchDataType.Number
+        ? int.Parse(first, CultureInfo.InvariantCulture).CompareTo(int.Parse(second, CultureInfo.InvariantCulture))
+        : string.CompareOrdinal(first, second);
+
+    // A bound as the contract writes it: a whole number, or a date to the precision of the values, which compare in their order.
+    private string Bound(string value) => Field.Type switch
+    {
+        SearchDataType.Number => WholeNumber.Written(value),
+        SearchDataType.Date => DateValue.Written(value, Precision),
+        _ => "",
+    };
 
     /// <summary>
     /// For a date: the precision it is compared at, that of its values, or, compared to another date, that of both; each kept apart,
@@ -250,7 +374,7 @@ public sealed class CriteriaRule : CriteriaNode
     /// The criterion, each value written as the contract writes it: a value that is not one of its type (a number with decimals,
     /// a date not whole) is sent empty, which the search reports as a value missing, a business error the user corrects.
     /// </summary>
-    public override SearchCondition ToCondition()
+    public override SearchCondition Own()
     {
         if (Field.Type == SearchDataType.Record)
             return CriteriaRecords.Criterion(Comparison, Values, IsVariable);
@@ -261,8 +385,27 @@ public sealed class CriteriaRule : CriteriaNode
                 Field.Type == SearchDataType.Date ? Precision : null);
         }
 
-        IReadOnlyList<string>? values = Values.Count == 0 ? null : [.. Values.Select(Written)];
+        // Two bounds the other way round are written in order, as the panel puts them (a value of a replay, which no panel validates).
+        var ordered = Values.ToList();
+        if (Bounds() is var (first, second) && Compare(first, second) > 0)
+            (ordered[0], ordered[1]) = (ordered[1], ordered[0]);
+        IReadOnlyList<string>? values = ordered.Count == 0 ? null : [.. ordered.Select(Written)];
         return new SearchCriterion(Field.Key, Comparison, values, Field.Type == SearchDataType.Text && MatchCaseAndAccents);
+    }
+
+    public override CriteriaCondition Copy()
+    {
+        var copy = new CriteriaRule(Field)
+        {
+            Comparison = Comparison,
+            MatchCaseAndAccents = MatchCaseAndAccents,
+            IsVariable = IsVariable,
+            Other = Other?.Copy(),
+            _valuesPrecision = _valuesPrecision,
+            _otherPrecision = _otherPrecision,
+        };
+        copy.Values.AddRange(Values);
+        return WithPathOf(copy);
     }
 
     private string Written(string value) => Field.Type switch
@@ -401,6 +544,55 @@ public sealed class CriteriaOperand
 
     public SearchOperand ToOperand() => new(Field.Key, Links.Count == 0 ? null : [.. Links.Select(l => l.Key)]);
 
+    /// <summary>The same data, compared from the same record, apart from it.</summary>
+    public CriteriaOperand Copy()
+    {
+        var copy = new CriteriaOperand(_compared, _schema, _origin, Field);
+        copy.Links.AddRange(Links);
+        return copy;
+    }
+
+    /// <summary>
+    /// The data at the end of <paramref name="links"/> chosen in the menu (<see cref="CriteriaMenu"/>): the links that lead to it, each
+    /// one the step offers, and a data it offers there; <c>false</c>, the operand unchanged, for one it does not.
+    /// </summary>
+    public bool Choose(IReadOnlyList<SearchLinkDescription> links, SearchFieldDescription field)
+    {
+        for (var step = 0; step < links.Count; step++)
+        {
+            if (!LinksAlong([.. links.Take(step)]).Any(l => l.Key == links[step].Key))
+                return false;
+        }
+
+        if (!FieldsAlong(links).Any(f => f.Key == field.Key))
+            return false;
+        Links.Clear();
+        Links.AddRange(links);
+        Field = field;
+        return true;
+    }
+
+    /// <summary>The entity reached through <paramref name="links"/> from the record of the data compared.</summary>
+    public SearchEntityDescription EntityAlong(IReadOnlyList<SearchLinkDescription> links) =>
+        links.Count == 0 ? _origin : CriteriaGroup.Describe(_schema, links[^1].Target);
+
+    /// <summary>The data offered after <paramref name="links"/>: those of the record reached it can be compared to.</summary>
+    public IEnumerable<SearchFieldDescription> FieldsAlong(IReadOnlyList<SearchLinkDescription> links) =>
+        Fields(_compared, EntityAlong(links), links.Count == 0);
+
+    /// <summary>The links offered after <paramref name="links"/>: those of the record reached to a single record that lead to some data.</summary>
+    public IEnumerable<SearchLinkDescription> LinksAlong(IReadOnlyList<SearchLinkDescription> links) =>
+        Leading(_compared, _schema, EntityAlong(links));
+
+    /// <summary>The entity of the record the data compared is on, which the operand starts from.</summary>
+    public SearchEntityDescription Origin => _origin;
+
+    /// <summary>The data compared, which the operand is compared to.</summary>
+    public SearchFieldDescription Compared => _compared;
+
+    /// <summary>The schema the operand is described by.</summary>
+    public SearchSchema Schema => _schema;
+
     /// <summary>
     /// The other data <paramref name="operand"/> names as the screen offers it; <c>null</c> for one it does not: a link that is not
     /// to a single record or leads to no data, a data it cannot be compared to.
@@ -466,8 +658,8 @@ public sealed class CriteriaOperand
 
 /// <summary>
 /// What a condition on a link to a single record tests (visuel/recherche-avancee/recherche-avancee.md): that it is one of some
-/// records, or none of them; that it is set or not, for a link that may not be; or that it fulfils all, at least one or none of
-/// conditions on its data, gathered in a block.
+/// records, or none of them; that it is set or not, for a link that may not be. Its data have conditions of their own, each by its
+/// path (decision of the user, #768).
 /// </summary>
 public enum LinkTest
 {
@@ -475,23 +667,20 @@ public enum LinkTest
     IsNoneOf,
     IsSet,
     IsNotSet,
-    All,
-    Any,
-    None,
 }
 
 /// <summary>
-/// A condition on the records linked to the entity of its group (fonctionnel/recherche-avancee/liens-entre-entites.md), whose
-/// conditions on their data may follow their own links in turn, each step of the path chosen in its block.
+/// A condition on the records linked to the record its group is on, or to one reached through its path
+/// (fonctionnel/recherche-avancee/liens-entre-entites.md).
 /// <list type="bullet">
-/// <item>To a single record: what it tests of it (<see cref="Test"/>), its records designated or the block of its conditions.</item>
+/// <item>To a single record: what it tests of it (<see cref="Test"/>), its records designated or whether it is set.</item>
 /// <item>
-/// To several records: their numbers (<see cref="Counts"/>), any of which will do, and the conditions they fulfil
+/// To several records, a block: their numbers (<see cref="Counts"/>), any of which will do, and the conditions they fulfil
 /// (<see cref="Conditions"/>), both optional; without a number, at least one of them fulfils the conditions.
 /// </item>
 /// </list>
 /// </summary>
-public sealed class CriteriaLink : CriteriaNode
+public sealed class CriteriaLink : CriteriaCondition
 {
     private CriteriaLink(SearchLinkDescription link, SearchEntityDescription target, SearchSchema schema)
     {
@@ -513,10 +702,8 @@ public sealed class CriteriaLink : CriteriaNode
     /// <summary>For a link to a single record: what the condition tests of it.</summary>
     public LinkTest Test { get; private set; }
 
-    private static readonly IReadOnlySet<object> NoVariables = new HashSet<object>(ReferenceEqualityComparer.Instance);
-
-    // The variable conditions of the criteria read back, by reference, which its blocks keep apart (CriteriaGroup.From).
-    private IReadOnlySet<object> _variables = NoVariables;
+    // The variable conditions of the criteria read back, which its blocks keep apart and mark (CriteriaGroup.From).
+    private VariableConditions _variables = VariableConditions.None;
 
     /// <summary>For « est l'un de » and « n'est aucun de »: the identifiers of the records designated.</summary>
     public List<Guid> Records { get; } = [];
@@ -527,11 +714,6 @@ public sealed class CriteriaLink : CriteriaNode
     /// <summary>Whether the condition designates records, which a variable condition leaves to its replay.</summary>
     public bool TakesValues => !IsMultiple && Test is LinkTest.IsOneOf or LinkTest.IsNoneOf;
 
-    /// <summary>For a link to a single record: the conditions on its data, combined by the mode of the test.</summary>
-    public CriteriaGroup Block { get; private set; } = new();
-
-    public bool IsBlock => !IsMultiple && Test is LinkTest.All or LinkTest.Any or LinkTest.None;
-
     /// <summary>For a link to several records: the numbers of those that fulfil the conditions, any of which will do; none for « au moins un ».</summary>
     public List<LinkCount> Counts { get; } = [];
 
@@ -540,15 +722,13 @@ public sealed class CriteriaLink : CriteriaNode
 
     /// <summary>
     /// What a condition on a link to a single record may test: its records designated, for a record chosen by its name; whether
-    /// it is set, for a link that may not be; and conditions on its data.
+    /// it is set, for a link that may not be; none for a link always set to a record chosen by no name (a visual's edition),
+    /// which only leads to the data of its record.
     /// </summary>
     public static IReadOnlyList<LinkTest> Tests(SearchLinkDescription link) =>
     [
         .. CriteriaRecords.AreDesignated(link.Target) ? [LinkTest.IsOneOf, LinkTest.IsNoneOf] : Array.Empty<LinkTest>(),
         .. link.IsOptional ? [LinkTest.IsSet, LinkTest.IsNotSet] : Array.Empty<LinkTest>(),
-        LinkTest.All,
-        LinkTest.Any,
-        LinkTest.None,
     ];
 
     /// <summary>
@@ -559,55 +739,24 @@ public sealed class CriteriaLink : CriteriaNode
     {
         var node = new CriteriaLink(link, CriteriaGroup.Describe(schema, link.Target), schema);
         if (!link.IsMultiple)
-            node.ChangeTest(Tests(link)[0]);
+            node.Test = Tests(link)[0];
         return node;
     }
 
-    /// <summary>Another test of a link to a single record; a block begins with a condition to fill, on the first data of the linked record.</summary>
-    public void ChangeTest(LinkTest test)
-    {
-        Test = test;
-        if (!IsBlock)
-            return;
-
-        Block.Mode = test switch
-        {
-            LinkTest.All => GroupMode.All,
-            LinkTest.Any => GroupMode.Any,
-            _ => GroupMode.None,
-        };
-        if (Block.Children.Count == 0)
-            Block.Children.Add(CriteriaRule.On(CriteriaFields.Of(Target, designates: false).First()));
-    }
+    /// <summary>Another test of a link to a single record.</summary>
+    public void ChangeTest(LinkTest test) => Test = test;
 
     /// <summary>A number more, « égal à » nothing yet.</summary>
     public void AddCount() => Counts.Add(new LinkCount());
 
-    /// <summary>
-    /// Conditions on the records of a link to several, all of them to fulfil, beginning with one on the first data of the linked
-    /// record, which the user chose to add.
-    /// </summary>
-    public void AddConditions()
-    {
-        Conditions = new CriteriaGroup();
-        Conditions.Children.Add(CriteriaRule.On(CriteriaFields.Of(Target, designates: false).First()));
-    }
-
-    /// <summary>Removes the conditions on the records of a link to several, which <see cref="RestoreConditions"/> restores.</summary>
-    public CriteriaGroup? RemoveConditions()
-    {
-        var removed = Conditions;
-        Conditions = null;
-        return removed;
-    }
-
-    public void RestoreConditions(CriteriaGroup conditions) => Conditions = conditions;
+    /// <summary>The conditions on the records of a link to several, created with the first one added among them.</summary>
+    public CriteriaGroup EnsureConditions() => Conditions ??= new CriteriaGroup();
 
     /// <summary>
     /// The link followed. To a single record, as its test says. To several, the link « au moins un » without a number, otherwise
     /// one link « un nombre » per number, joined by OR, each with the conditions, or none without them.
     /// </summary>
-    public override SearchCondition ToCondition()
+    public override SearchCondition Own()
     {
         if (IsMultiple)
         {
@@ -622,33 +771,41 @@ public sealed class CriteriaLink : CriteriaNode
         {
             LinkTest.IsSet => new SearchLink(Link.Key),
             LinkTest.IsNotSet => new SearchNot(new SearchLink(Link.Key)),
-            LinkTest.IsOneOf or LinkTest.IsNoneOf => new SearchLink(
+            _ => new SearchLink(
                 Link.Key,
                 CriteriaRecords.Criterion(Test == LinkTest.IsOneOf ? SearchComparison.IsOneOf : SearchComparison.IsNoneOf, [.. Records.Select(r => r.ToString())], IsVariable)),
-            // A block without condition, satisfied by whatever linked record.
-            _ => new SearchLink(Link.Key, Block.Children.Count == 0 ? null : Block.ToCondition()),
         };
     }
 
     /// <summary>
-    /// The condition on <paramref name="condition"/>'s link as the screen builds it; <c>null</c> for a link <paramref name="entity"/>
-    /// does not have, with a quantifier it does not set, or whose conditions it all leaves out.
+    /// A copy that the panel of a condition changes: its test, its records and its numbers apart; the conditions on the records of
+    /// a link to several, which the panel does not change, the same.
     /// </summary>
-    internal static CriteriaLink? From(SearchLink condition, SearchSchema schema, SearchEntityDescription entity, IReadOnlySet<object>? variables = null)
+    public override CriteriaCondition Copy()
     {
-        if (entity.Links.FirstOrDefault(l => l.Key == condition.Link) is not { } link || link.IsMultiple != condition.Quantifier is not null)
+        var copy = new CriteriaLink(Link, Target, Schema) { Test = Test, IsVariable = IsVariable, Conditions = Conditions, _variables = _variables };
+        copy.Records.AddRange(Records);
+        copy.Counts.AddRange(Counts.Select(count => count.Copy()));
+        return WithPathOf(copy);
+    }
+
+    /// <summary>
+    /// The condition on <paramref name="condition"/>'s link to several records as the screen builds it; <c>null</c> for a link
+    /// <paramref name="entity"/> does not have to several records, with a quantifier it does not set, or whose conditions it all
+    /// leaves out.
+    /// </summary>
+    internal static CriteriaLink? From(SearchLink condition, SearchSchema schema, SearchEntityDescription entity, VariableConditions? variables = null)
+    {
+        if (entity.Links.FirstOrDefault(l => l.Key == condition.Link) is not { IsMultiple: true } link)
             return null;
 
-        var node = new CriteriaLink(link, CriteriaGroup.Describe(schema, link.Target), schema) { _variables = variables ?? NoVariables };
-        if (!link.IsMultiple)
-            return node.Tests(condition.Condition) ? node : null;
-
-        switch (condition.Quantifier!)
+        var node = new CriteriaLink(link, CriteriaGroup.Describe(schema, link.Target), schema) { _variables = variables ?? VariableConditions.None };
+        switch (condition.Quantifier)
         {
             case { Kind: SearchQuantifierKind.Any }:
                 break;
             case { Kind: SearchQuantifierKind.Count } quantifier when LinkCount.From(quantifier) is { } count:
-                node.Counts.Add(count);
+                node.Counts.Add(node._variables.Built(quantifier, count));
                 break;
             default:
                 return null;
@@ -658,11 +815,36 @@ public sealed class CriteriaLink : CriteriaNode
     }
 
     /// <summary>
+    /// What <paramref name="condition"/> on its link to a single record tests, as the screen builds it: its records designated, for a
+    /// record chosen by its name, or that it is set, for a link that may not be; <c>null</c> for any other condition.
+    /// </summary>
+    internal static CriteriaLink? Tested(SearchLink condition, SearchLinkDescription link, SearchSchema schema)
+    {
+        if (link.IsMultiple || condition.Quantifier is not null)
+            return null;
+
+        var tests = Tests(link);
+        var node = new CriteriaLink(link, CriteriaGroup.Describe(schema, link.Target), schema);
+        switch (condition.Condition)
+        {
+            case null when tests.Contains(LinkTest.IsSet):
+                node.Test = LinkTest.IsSet;
+                return node;
+            case SearchCriterion criterion when tests.Contains(LinkTest.IsOneOf) && CriteriaRecords.From(criterion) is { } designated:
+                node.Test = designated.Comparison == SearchComparison.IsOneOf ? LinkTest.IsOneOf : LinkTest.IsNoneOf;
+                node.Records.AddRange(designated.Records.Select(Guid.Parse));
+                return node;
+            default:
+                return null;
+        }
+    }
+
+    /// <summary>
     /// The links « un nombre » joined by <paramref name="group"/>, all on the same link with the same conditions, as a single
     /// condition with their numbers, as the screen builds them; <c>null</c> for any other group. Conditions that hold one of
     /// <paramref name="variables"/> are the same as no other: each link stays its own block, with its own values.
     /// </summary>
-    internal static CriteriaLink? Counted(SearchGroup group, SearchSchema schema, SearchEntityDescription entity, IReadOnlySet<object> variables)
+    internal static CriteriaLink? Counted(SearchGroup group, SearchSchema schema, SearchEntityDescription entity, VariableConditions variables)
     {
         if (group is not { Operator: SearchOperator.Or, Conditions.Count: > 1 }
             || group.Conditions.Any(c => c is not SearchLink { Quantifier.Kind: SearchQuantifierKind.Count }))
@@ -670,15 +852,15 @@ public sealed class CriteriaLink : CriteriaNode
 
         var links = group.Conditions.Cast<SearchLink>().ToList();
         var first = links[0];
-        if (links.Any(l => l.Link != first.Link || CriteriaVariables.Holds(l.Condition, variables) || !SameCondition(l.Condition, first.Condition))
+        if (links.Any(l => l.Link != first.Link || variables.Hold(l.Condition) || !SameCondition(l.Condition, first.Condition))
             || From(first, schema, entity, variables) is not { } node)
             return null;
 
-        foreach (var link in links.Skip(1))
+        foreach (var quantifier in links.Skip(1).Select(link => link.Quantifier!))
         {
-            if (LinkCount.From(link.Quantifier!) is not { } count)
+            if (LinkCount.From(quantifier) is not { } count)
                 return null;
-            node.Counts.Add(count);
+            node.Counts.Add(variables.Built(quantifier, count));
         }
 
         return node;
@@ -694,43 +876,14 @@ public sealed class CriteriaLink : CriteriaNode
         if (condition is null)
             return true;
 
-        Conditions = CriteriaGroup.Block(condition, Schema, Target, designates: true, _variables);
+        Conditions = CriteriaGroup.Block(condition, Schema, Target, _variables);
         return Conditions.Children.Count > 0;
-    }
-
-    // What the condition tests of a linked single record, as the screen builds it; false for a block whose conditions it all leaves out.
-    private bool Tests(SearchCondition? condition)
-    {
-        var tests = Tests(Link);
-        switch (condition)
-        {
-            // Whatever linked record: « est renseigné » for a record that may not be; a block without condition otherwise.
-            case null when tests.Contains(LinkTest.IsSet):
-                Test = LinkTest.IsSet;
-                return true;
-            case null:
-                Test = LinkTest.All;
-                return true;
-            case SearchCriterion criterion when tests.Contains(LinkTest.IsOneOf) && CriteriaRecords.From(criterion) is { } designated:
-                Test = designated.Comparison == SearchComparison.IsOneOf ? LinkTest.IsOneOf : LinkTest.IsNoneOf;
-                Records.AddRange(designated.Records.Select(Guid.Parse));
-                return true;
-            default:
-                Block = CriteriaGroup.Block(condition, Schema, Target, designates: false, _variables);
-                Test = Block.Mode switch
-                {
-                    GroupMode.All => LinkTest.All,
-                    GroupMode.Any => LinkTest.Any,
-                    _ => LinkTest.None,
-                };
-                // Conditions all left out: the link left out with them, rather than satisfied by whatever linked record.
-                return Block.Children.Count > 0;
-        }
     }
 
     /// <summary>« n'est pas renseigné », the NOT of <paramref name="condition"/>; <c>null</c> for a link the screen does not test so.</summary>
     internal static CriteriaLink? NotSet(SearchLink condition, SearchSchema schema, SearchEntityDescription entity) =>
-        condition is { Condition: null, Quantifier: null } && From(condition, schema, entity) is { Test: LinkTest.IsSet } node
+        condition is { Condition: null, Quantifier: null } && entity.Links.FirstOrDefault(l => l.Key == condition.Link) is { } link
+            && Tested(condition, link, schema) is { Test: LinkTest.IsSet } node
             ? node.With(LinkTest.IsNotSet)
             : null;
 
@@ -771,12 +924,14 @@ public sealed class LinkCount
     /// <summary>
     /// The least number the field at <paramref name="position"/> admits: a smaller one would say « au moins un », which the link
     /// without a number says (« supérieur ou égal à 1 », « supérieur à 0 », « différent de 0 », « non compris entre 0 et 0 »), or
-    /// « aucun », which its NOT says (« égal à 0 », « inférieur à 1 », « inférieur ou égal à 0 », « compris entre 0 et 0 »).
+    /// « aucun », which its NOT says (« égal à 0 », « inférieur à 1 », « inférieur ou égal à 0 », « compris entre 0 et 0 »). The second
+    /// bound of « compris entre » and « non compris entre » equal to the first is refused too, as « égal à » (decision of the user, #768).
     /// </summary>
     public int Minimum(int position) => (Comparison, position) switch
     {
         (SearchComparison.GreaterThanOrEqualTo or SearchComparison.LessThan, _) => 2,
         (SearchComparison.Between or SearchComparison.NotBetween, 0) => 0,
+        (SearchComparison.Between or SearchComparison.NotBetween, 1) when Bounds() is var (first, second) && first == second => Math.Max(1, first + 1),
         _ => 1,
     };
 
@@ -796,7 +951,37 @@ public sealed class LinkCount
             Values.Add("");
     }
 
-    public SearchQuantifier ToQuantifier() => new(SearchQuantifierKind.Count, Comparison, [.. Values.Select(WholeNumber.Written)]);
+    /// <summary>The two bounds put in order, silently, when the second comes before the first (decision of the user, #768).</summary>
+    public void OrderBounds()
+    {
+        if (Bounds() is var (first, second) && first > second)
+            (Values[0], Values[1]) = (Values[1], Values[0]);
+    }
+
+    // The two bounds of « compris entre » or « non compris entre », when both are whole numbers.
+    private (int First, int Second)? Bounds() =>
+        Comparison is SearchComparison.Between or SearchComparison.NotBetween && Values.Count == 2
+        && WholeNumber.Written(Values[0]) is { Length: > 0 } first && WholeNumber.Written(Values[1]) is { Length: > 0 } second
+            ? (int.Parse(first, CultureInfo.InvariantCulture), int.Parse(second, CultureInfo.InvariantCulture))
+            : null;
+
+    public SearchQuantifier ToQuantifier()
+    {
+        // Two bounds the other way round are written in order, as the panel puts them (a number of a replay).
+        var written = Values.Select(WholeNumber.Written).ToList();
+        if (Bounds() is var (first, second) && first > second)
+            (written[0], written[1]) = (written[1], written[0]);
+        return new(SearchQuantifierKind.Count, Comparison, written);
+    }
+
+    /// <summary>The same number apart, which the panel of its link changes until it is validated.</summary>
+    public LinkCount Copy()
+    {
+        var copy = new LinkCount { Comparison = Comparison, IsVariable = IsVariable };
+        copy.Values.Clear();
+        copy.Values.AddRange(Values);
+        return copy;
+    }
 
     /// <summary>The number of <paramref name="quantifier"/>; <c>null</c> for one compared in a way the screen does not.</summary>
     internal static LinkCount? From(SearchQuantifier quantifier)
@@ -885,13 +1070,17 @@ public static class CriteriaDesignations
             ? new SearchGroup(SearchOperator.And, conditions)
             : null,
         CriteriaRule { Field.Type: SearchDataType.Record, Values.Count: > 0 } rule => rule.ToCondition(),
-        CriteriaLink link => Within(link) is { } condition ? Following(link, condition) : null,
+        CriteriaLink link => Within(link) is { } condition ? Led(link, Following(link, condition)) : null,
         _ => null,
     };
 
     // The link to what designates records, « au moins un » of them for a link to several: each labelled.
     private static SearchLink Following(CriteriaLink link, SearchCondition condition) =>
         new(link.Link.Key, condition, link.Link.IsMultiple ? new SearchQuantifier(SearchQuantifierKind.Any) : null);
+
+    // A condition within the links of the path of a condition, the first outermost.
+    private static SearchCondition Led(CriteriaCondition at, SearchCondition condition) =>
+        Enumerable.Reverse(at.Path).Aggregate(condition, (inner, link) => new SearchLink(link.Key, inner));
 
     /// <summary>Removes from <paramref name="node"/> the records designated that are not <paramref name="known"/>: those that no longer exist.</summary>
     public static void Keep(CriteriaNode node, Func<Guid, bool> known)
@@ -906,20 +1095,18 @@ public static class CriteriaDesignations
                 break;
             case CriteriaLink link:
                 link.Records.RemoveAll(id => !known(id));
-                Keep(link.Block, known);
                 if (link.Conditions is { } conditions)
                     Keep(conditions, known);
                 break;
         }
     }
 
-    // What the records of a link designated, or the conditions of its block, or on its records, designate.
+    // What the records of a link designated, or the conditions on its records, designate.
     private static SearchCondition? Within(CriteriaLink link) => link.Test switch
     {
         _ when link.IsMultiple => link.Conditions is { } conditions ? Of(conditions) : null,
         LinkTest.IsOneOf or LinkTest.IsNoneOf when link.Records.Count > 0 =>
             CriteriaRecords.Criterion(SearchComparison.IsOneOf, [.. link.Records.Select(r => r.ToString())]),
-        _ when link.IsBlock => Of(link.Block),
         _ => null,
     };
 }
@@ -978,6 +1165,33 @@ public static class WholeNumber
         int.TryParse(value.Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number)
             ? number.ToString(CultureInfo.InvariantCulture)
             : "";
+}
+
+/// <summary>
+/// The pattern of a year field, of four digits, that admits only the years from <c>least</c> on: what a field that is not a number
+/// can say of its least value, the browser checking it as it checks a <c>min</c> (the second bound of « compris entre »).
+/// </summary>
+public static class YearPattern
+{
+    public static string From(int least)
+    {
+        if (least > 9999)
+            return "(?!)";
+        if (least < 1)
+            least = 1;
+        var digits = least.ToString("0000", CultureInfo.InvariantCulture);
+        var alternatives = new List<string> { digits };
+        for (var position = 0; position < 4; position++)
+        {
+            var digit = digits[position];
+            if (digit == '9')
+                continue;
+            var rest = 3 - position;
+            alternatives.Add($"{digits[..position]}[{(char)(digit + 1)}-9]{(rest > 0 ? $"[0-9]{{{rest}}}" : "")}");
+        }
+
+        return string.Join('|', alternatives);
+    }
 }
 
 /// <summary>

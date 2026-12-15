@@ -21,6 +21,9 @@ function open(element) {
         }
     };
     dialog.showModal();
+    // The menu a dialog opens with (that of the data of a condition added to the advanced search), once the dialog is above the
+    // page: a popover shown before it would be under it in the top layer.
+    dialog.querySelector("[popover][data-open-with-dialog]")?.showPopover();
 }
 
 // Enter in a field of the dialog whose form the dialog does not send (the dialog of a record created on the spot, within the

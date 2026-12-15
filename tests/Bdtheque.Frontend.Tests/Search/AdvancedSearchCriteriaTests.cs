@@ -13,9 +13,10 @@ using static Bdtheque.Contracts.Search.SearchComparison;
 namespace Bdtheque.Frontend.Tests.Search;
 
 /// <summary>
-/// The criteria of the advanced search, built in the terms of the business (fonctionnel/recherche-avancee/recherche-avancee.md):
-/// the entity, the groups and their mode, each condition a data, its comparison agreed with it, and its values; the search leads
-/// to the address of the criteria built. Told apart by role, label and text, never by appearance.
+/// The criteria of the advanced search (visuel/recherche-avancee/recherche-avancee.md, decision of the user, #768): a plan in
+/// sentences with holes, a condition per line, which a click opens in its panel, where every setting of it is made on a copy that
+/// only « Valider » puts in the criteria; its data chosen in a menu, step by step or at any depth. The search leads to the address
+/// of the criteria built. Told apart by role, label and text, never by appearance.
 /// </summary>
 public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
 {
@@ -27,7 +28,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
         _api.AddServices(Services, new TestRequest());
         _api.Answers["/catalog/search/schema"] = SearchSchemas.Schema;
-        // The focus given to the line of a removal.
+        // The focus given to a line once its panel is closed, or to the line of a removal.
         JSInterop.Mode = JSRuntimeMode.Loose;
         Renderer.SetRendererInfo(new RendererInfo("Server", isInteractive: true));
     }
@@ -43,29 +44,8 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
     {
         var criteria = Open();
 
-        Assert.Equal("albums", SelectedText(criteria.Find("#criteria-entity")));
-        Assert.Equal("Albums qui remplissent toutes les conditions suivantes", HeadText(criteria.Find(".criteria-group-head")));
-        var rule = Assert.Single(criteria.FindAll(".criteria-rule"));
-        Assert.Equal(("Titre", "contient"), (SelectedText(rule.QuerySelector(".criteria-field")!), SelectedText(rule.QuerySelector(".criteria-comparison")!)));
-    }
-
-    // « En clair » opens what the criteria presented retain, built or not searched, in a panel over them that leaves them as they
-    // are (visuel/recherche-avancee/recherche-avancee.md); « Fermer » closes it.
-    [Fact]
-    public async Task EnClair_OpensTheExplanationOfTheCriteriaPresented_InAPanelOverThem()
-    {
-        var criteria = Open(new SearchGroup(SearchOperator.And, [new SearchCriterion("title", SearchComparison.Contains, ["pirate"])]));
-        Assert.Empty(criteria.FindAll(".side-panel"));
-        await criteria.ClickAsync(() => criteria.FindAll(".criteria-actions .button").Single(button => Text(button) == "En clair"));
-
-        var panel = criteria.Find("dialog.side-panel");
-        Assert.Equal("En clair", Text(panel.QuerySelector(".side-panel-title")!));
-        Assert.Equal("Cette recherche retient les albums :", Text(panel.QuerySelector(".criteria-clear-lead")!));
-        Assert.Equal(["dont le titre contient « pirate »."], panel.QuerySelectorAll(".criteria-clear-lines > li").Select(Text));
-        Assert.Single(criteria.FindAll(".criteria-rule"));
-
-        await criteria.ClickAsync(() => criteria.FindAll(".side-panel-actions .button").Single(button => Text(button) == "Fermer"));
-        Assert.Empty(criteria.FindAll(".side-panel"));
+        Assert.Equal(["Rechercher des albums qui remplissent toutes les conditions suivantes :", "Titre contient …"], Lines(criteria));
+        Assert.Equal("Ajouter une condition · un groupe", Read(criteria.Find(".criteria-plan > .criteria-adds")));
     }
 
     [Fact]
@@ -76,33 +56,318 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal(["séries", "albums", "éditions", "genres"], options);
     }
 
-    // In two parts: the data of the entity, the record itself first, those every entity has last; then its linked records.
+    // Only the values are holes; « et » or « ou » begins each line of a group after the first, as its combination says; case and
+    // accents respected are said by « exactement » in the comparison (decision of the user, #768).
     [Fact]
-    public void TheData_ThoseOfTheEntity_TheRecordItselfFirst_ThenItsLinkedRecords()
+    public void EachCondition_ASentence_OnlyItsValuesHoles()
     {
-        var parts = Open().FindAll(".criteria-field optgroup");
+        var criteria = Open(new SearchGroup(SearchOperator.And,
+        [
+            new SearchCriterion("title", Contains, ["pirate"], MatchCaseAndAccents: true),
+            new SearchGroup(SearchOperator.Or,
+            [
+                new SearchCriterion("firstPublicationDate", Between, ["1990", ""]),
+                new SearchCriterion("possession", IsOneOf, ["InCollection", "PurchaseIntent"]),
+            ]),
+            new SearchCriterion("volumeNumber", GreaterThan, ["3"]),
+        ]));
 
-        Assert.Equal(["Données de l'album", "Fiches liées"], parts.Select(part => part.GetAttribute("label")));
         Assert.Equal(
             [
-                "Album (la fiche elle-même)", "Titre", "Date de première publication", "Appréciation", "Possession", "Tome",
-                "Hors-série", "Date de création",
+                "Rechercher des albums qui remplissent toutes les conditions suivantes :",
+                "Titre contient exactement « pirate »",
+                "et au moins une des conditions suivantes :",
+                "Date de première publication est comprise entre 1990 et …",
+                "ou Possession est l'une de Possédé, Intention",
+                "et Tome est supérieur à 3",
             ],
-            parts[0].QuerySelectorAll("option").Select(Text));
-        Assert.Equal(["Série", "Éditions", "Genres"], parts[1].QuerySelectorAll("option").Select(Text));
+            Lines(criteria));
+        Assert.Equal(["« pirate »", "1990", "…", "Possédé", "Intention", "3"], criteria.FindAll(".criteria-hole").Select(Text));
     }
 
+    // Under « aucune », each line after the first begins with « ni » (decision of the user, #768).
     [Fact]
-    public void TheRecordItself_ItsRecordsDesignated_AsTags()
+    public void UnderNone_EachLineAfterTheFirst_BeginsWithNi()
+    {
+        var criteria = Open(new SearchGroup(SearchOperator.And,
+        [
+            new SearchNot(new SearchGroup(SearchOperator.Or,
+                [new SearchCriterion("title", Contains, ["pirate"]), new SearchCriterion("volumeNumber", GreaterThan, ["3"])])),
+        ]));
+
+        Assert.Equal(
+            ["Rechercher des albums qui remplissent toutes les conditions suivantes :", "aucune des conditions suivantes :", "Titre contient « pirate »", "ni Tome est supérieur à 3"],
+            Lines(criteria));
+    }
+
+    // A data of a linked record by its path (« Série › Titre », decision of the user, #768); a linked record itself, by its link.
+    [Fact]
+    public void ADataOfALinkedRecord_IsSaidByItsPath()
+    {
+        Designations((EntityKind.Series, SeriesOne, new NameLabel("Capitaine Brume")));
+
+        var criteria = Open(new SearchGroup(SearchOperator.And,
+        [
+            new SearchLink("series", new SearchCriterion("title", Contains, ["brume"])),
+            new SearchLink("series", new SearchCriterion("record", Is, [SeriesOne.ToString()])),
+            new SearchNot(new SearchLink("series")),
+        ]));
+
+        Assert.Equal(["Série › Titre contient « brume »", "et Série est Capitaine Brume", "et Série n'est pas renseignée"], Lines(criteria).Skip(1));
+    }
+
+    // A linked list, the head of a block: its number a hole, then the conditions on its records, set in.
+    [Fact]
+    public void ALinkedList_TheHeadOfABlock_ItsNumberAHole()
+    {
+        var criteria = Open(new SearchGroup(SearchOperator.And,
+        [
+            new SearchLink("editions", new SearchGroup(SearchOperator.And, [new SearchCriterion("publicationYear", EqualTo, ["2000"])]), new SearchQuantifier(SearchQuantifierKind.Any)),
+            new SearchLink("genres", null, new SearchQuantifier(SearchQuantifierKind.Count, GreaterThanOrEqualTo, ["3"])),
+        ]));
+
+        Assert.Equal(
+            [
+                "ont au moins une édition qui remplit toutes les conditions suivantes :",
+                "Année d'édition est égale à 2000",
+                "et ont au moins 3 genres qui remplissent toutes les conditions suivantes :",
+            ],
+            Lines(criteria).Skip(1));
+        Assert.Equal(["Nombre de « Éditions »", "Nombre de « Genres »"], criteria.FindAll(".criteria-head .criteria-hole").Select(h => h.GetAttribute("aria-label")));
+    }
+
+    // The data compared, in the colour of a link, by its path from the record of the condition.
+    [Fact]
+    public void AComparisonToAnotherData_SaysItByItsPath()
+    {
+        var criteria = Open(
+            new SearchDataComparison("publicationYear", GreaterThan, new SearchOperand("firstPublicationDate", ["album"]), DatePrecision: SearchDatePrecision.Year),
+            EntityKind.Edition);
+
+        Assert.Equal("Année d'édition est postérieure à la donnée Album › Date de première publication", Lines(criteria)[1]);
+        Assert.NotNull(criteria.Find(".criteria-hole[data-data]"));
+    }
+
+    // A click on the line opens its panel, the line staying highlighted under it; every setting made there, on a copy.
+    [Fact]
+    public async Task AClickOnALine_OpensItsPanel_WithEverySettingOfTheCondition()
+    {
+        var criteria = Open(new SearchCriterion("title", Contains, ["pirate"]));
+
+        await OpenAsync(criteria, "Titre contient « pirate »");
+
+        var panel = criteria.Find("dialog.side-panel");
+        Assert.Equal("Condition", panel.GetAttribute("aria-label"));
+        Assert.True(criteria.Find(".criteria-condition").HasAttribute("data-selected"));
+        Assert.Equal(
+            ["Donnée", "Comparaison"],
+            panel.QuerySelectorAll(".criteria-panel-label").Select(Text));
+        Assert.Equal("Titre", Text(panel.QuerySelector("#criteria-panel-data")!));
+        Assert.Equal("contient", SelectedText(panel.QuerySelector("#criteria-panel-comparison")!));
+        // What the condition is compared to, two tabs over its values (decision of the user, #768).
+        Assert.Equal("Comparée à", panel.QuerySelector("[role=tablist]")!.GetAttribute("aria-label"));
+        Assert.Equal(["Une valeur", "Une autre donnée"], panel.QuerySelectorAll("[role=tab]").Select(Text));
+        Assert.Equal("true", panel.QuerySelector("#criteria-panel-against-value")!.GetAttribute("aria-selected"));
+        Assert.Equal("criteria-panel-against-value", panel.QuerySelector("[role=tabpanel]")!.GetAttribute("aria-labelledby"));
+        Assert.Equal("pirate", panel.QuerySelector("input.criteria-text")!.GetAttribute("value"));
+        // Case and accents part of the comparison, each comparison of a text twice (decision of the user, #768).
+        Assert.Equal(
+            ["contient", "contient exactement", "ne contient pas", "ne contient pas exactement", "commence par", "commence exactement par"],
+            panel.QuerySelectorAll("#criteria-panel-comparison option").Select(Text).Take(6));
+        Assert.Equal(["Annuler", "Valider"], panel.QuerySelectorAll(".side-panel-actions .button").Select(Text));
+    }
+
+    // The criteria change only when the panel is validated; « Annuler » leaves them intact.
+    [Fact]
+    public async Task ThePanel_ChangesTheCriteriaOnlyOnceValidated()
+    {
+        var criteria = Open(new SearchCriterion("title", Contains, ["pirate"]));
+
+        await OpenAsync(criteria, "Titre contient « pirate »");
+        await criteria.InputAsync("dialog input.criteria-text", "corsaire");
+        await criteria.ChangeAsync("#criteria-panel-comparison", "Contains.exact");
+        Assert.Equal("Titre contient « pirate »", Lines(criteria)[1]);
+        await ActionAsync(criteria, "Annuler");
+
+        Assert.Empty(criteria.FindAll("dialog"));
+        Assert.Equal("Titre contient « pirate »", Lines(criteria)[1]);
+
+        await OpenAsync(criteria, "Titre contient « pirate »");
+        await criteria.InputAsync("dialog input.criteria-text", "corsaire");
+        await criteria.SubmitAsync("form.criteria-panel");
+
+        Assert.Empty(criteria.FindAll("dialog"));
+        Assert.Equal("Titre contient « corsaire »", Lines(criteria)[1]);
+        await criteria.SubmitAsync("form.criteria");
+        Assert.Equal(
+            new SearchGroup(SearchOperator.And, [new SearchCriterion("title", Contains, ["corsaire"])]),
+            Address().Criteria, ConditionComparer.Instance);
+    }
+
+    // « une condition »: a line « … » at the end of the group and its panel, the menu of its data open with it; nothing to validate
+    // before a data is chosen.
+    [Fact]
+    public async Task AddingACondition_ALinePendingAndItsPanel_TheMenuOfItsDataOpen()
+    {
+        var criteria = Open(new SearchCriterion("title", Contains, ["pirate"]));
+
+        await criteria.ClickAsync("button[aria-label='Ajouter une condition']");
+
+        Assert.Equal("et …", Read(criteria.Find(".criteria-pending").ParentElement!));
+        Assert.True(criteria.Find("#criteria-data-menu").HasAttribute("data-open-with-dialog"));
+        Assert.Equal("Choisir une donnée…", Text(criteria.Find("#criteria-panel-data")));
+        Assert.True(criteria.Find("form.criteria-panel button[type=submit]").HasAttribute("disabled"));
+
+        await ChooseAsync(criteria, "Tome");
+        await criteria.InputAsync("dialog input.criteria-number", "3");
+        await criteria.SubmitAsync("form.criteria-panel");
+
+        Assert.Equal(["Titre contient « pirate »", "et Tome est égal à 3"], Lines(criteria).Skip(1));
+        Assert.Empty(criteria.FindAll(".criteria-pending"));
+    }
+
+    // The menu (decision of the user, #768): the data of the album, the record itself first and those every entity has last, its
+    // linked records, a click on each going down into it, then its linked lists.
+    [Fact]
+    public async Task TheMenu_TheDataOfTheRecord_ItsLinkedRecords_ThenItsLinkedLists()
+    {
+        var criteria = Open();
+        await criteria.ClickAsync("button[aria-label='Ajouter une condition']");
+
+        var menu = criteria.Find("#criteria-data-menu");
+        Assert.Equal("Album", Text(menu.QuerySelector(".criteria-menu-path")!));
+        Assert.Equal(["Données de l'album", "Fiches liées", "Listes liées"], menu.QuerySelectorAll(".criteria-menu-head").Select(Text));
+        var lists = menu.QuerySelectorAll(".criteria-menu-list");
+        Assert.Equal(
+            ["Album (la fiche elle-même)", "Titre", "Date de première publication", "Appréciation", "Possession", "Tome", "Hors-série", "Date de création"],
+            lists[0].QuerySelectorAll("button").Select(Text));
+        Assert.Equal(["Série"], lists[1].QuerySelectorAll("button").Select(Text));
+        Assert.Equal(["Éditions", "Genres"], lists[2].QuerySelectorAll("button").Select(Text));
+    }
+
+    // Down into a linked record: its data, the path followed above them, whose first step goes back; a data chosen there is a condition
+    // by its path.
+    [Fact]
+    public async Task ADataOfALinkedRecord_ChosenStepByStep_IsAConditionByItsPath()
+    {
+        var criteria = Open();
+        await criteria.ClickAsync("button[aria-label='Ajouter une condition']");
+
+        await DownAsync(criteria, "#criteria-data-menu", "Série");
+
+        var menu = criteria.Find("#criteria-data-menu");
+        Assert.Equal("Album › Série", Text(menu.QuerySelector(".criteria-menu-path")!));
+        Assert.Equal("Revenir à « Album »", menu.QuerySelector(".criteria-menu-back")!.GetAttribute("aria-label"));
+        Assert.Equal(["Données de la série"], menu.QuerySelectorAll(".criteria-menu-head").Select(Text));
+        await ChooseAsync(criteria, "Titre");
+        Assert.Equal("Série › Titre", Text(criteria.Find("#criteria-panel-data")));
+        await criteria.InputAsync("dialog input.criteria-text", "brume");
+        await criteria.SubmitAsync("form.criteria-panel");
+        await criteria.SubmitAsync("form.criteria");
+
+        Assert.Equal(
+            new SearchGroup(SearchOperator.And,
+                [new SearchCriterion("title", Contains, [""]), new SearchLink("series", new SearchCriterion("title", Contains, ["brume"]))]),
+            Address().Criteria, ConditionComparer.Instance);
+    }
+
+    // A linked record itself, chosen at the head of its own data, once down into it (decision of the user, #768): a condition on the
+    // link, which designates its records or says whether it is set.
+    [Fact]
+    public async Task ALinkedRecordItself_ChosenAtTheHeadOfItsData_IsAConditionOnTheLink()
+    {
+        var criteria = Open();
+        await criteria.ClickAsync("button[aria-label='Ajouter une condition']");
+
+        await DownAsync(criteria, "#criteria-data-menu", "Série");
+
+        Assert.Equal("Série (la fiche elle-même)", Text(criteria.FindAll("#criteria-data-menu .criteria-menu-item")[0]));
+        await ChooseAsync(criteria, "Série (la fiche elle-même)");
+        Assert.Equal("Série", Text(criteria.Find("#criteria-panel-data")));
+    }
+
+    // The search at any depth, each result by its path, the shortest first.
+    [Fact]
+    public async Task TheSearchOfTheMenu_FindsTheDataAtAnyDepth_EachByItsPath()
+    {
+        var criteria = Open();
+        await criteria.ClickAsync("button[aria-label='Ajouter une condition']");
+
+        await criteria.InputAsync("#criteria-data-menu input[type=search]", "titre");
+
+        Assert.Equal(["Titre", "Série › Titre"], criteria.FindAll("#criteria-data-menu .criteria-menu-item").Select(Text).Take(2));
+        await criteria.InputAsync("#criteria-data-menu input[type=search]", "rien de tel");
+        Assert.Equal("Aucune donnée ne correspond.", Text(criteria.Find(".criteria-menu-nothing")));
+    }
+
+    // A linked list chosen makes a block, empty (decision of the user, #750), whose conditions are added under it.
+    [Fact]
+    public async Task ALinkedListChosen_MakesABlock_WhoseConditionsAreAddedUnderIt()
+    {
+        var criteria = Open();
+        await OpenAsync(criteria, "Titre contient …");
+
+        await ChooseAsync(criteria, "Éditions");
+        await criteria.SubmitAsync("form.criteria-panel");
+
+        Assert.Equal(["ont au moins une édition qui remplit toutes les conditions suivantes :"], Lines(criteria).Skip(1));
+        await criteria.ClickAsync(() => criteria.FindAll("button[aria-label='Ajouter une condition']")[0]);
+        await ChooseAsync(criteria, "Année d'édition");
+        await criteria.SubmitAsync("form.criteria-panel");
+        Assert.Equal("Année d'édition est égale à …", Lines(criteria)[2]);
+        await criteria.SubmitAsync("form.criteria");
+        Assert.Equal(
+            new SearchGroup(SearchOperator.And,
+                [new SearchLink("editions", new SearchGroup(SearchOperator.And, [new SearchCriterion("publicationYear", EqualTo, [""])]), new SearchQuantifier(SearchQuantifierKind.Any))]),
+            Address().Criteria, ConditionComparer.Instance);
+    }
+
+    // The number of a linked list, set in its panel, several of them any of which will do; its field refuses a number saying « au
+    // moins une » or « aucune » (fonctionnel/recherche-avancee/liens-entre-entites.md, decision of the user).
+    [Fact]
+    public async Task TheNumbersOfALinkedList_SetInItsPanel_TheFieldRefusingANumberSayingAtLeastOneOrNone()
+    {
+        var criteria = Open(new SearchLink("editions", null, new SearchQuantifier(SearchQuantifierKind.Any)));
+
+        await criteria.ClickAsync("button[aria-label='Nombre de « Éditions »']");
+        Assert.Equal(["Donnée", "Nombre"], criteria.FindAll("dialog .criteria-panel-label").Select(Text));
+        await criteria.ClickAsync(() => criteria.FindAll("dialog button").Single(b => Text(b) == "Ajouter un nombre"));
+        Assert.Equal("1", criteria.Find("dialog .criteria-count").GetAttribute("min"));
+        await criteria.ChangeAsync("dialog select[id$='-comparison']", nameof(GreaterThanOrEqualTo));
+        Assert.Equal("2", criteria.Find("dialog .criteria-count").GetAttribute("min"));
+        await criteria.InputAsync("dialog .criteria-count", "1");
+        Assert.Equal("true", criteria.Find("dialog .criteria-count").GetAttribute("aria-invalid"));
+        await criteria.InputAsync("dialog .criteria-count", "3");
+        await criteria.ClickAsync(() => criteria.FindAll("dialog button").Single(b => Text(b) == "Ajouter un nombre"));
+        await criteria.InputAsync(() => criteria.FindAll("dialog .criteria-count")[1], "1");
+        await criteria.SubmitAsync("form.criteria-panel");
+
+        Assert.Equal("ont au moins 3 ou exactement 1 éditions qui remplissent toutes les conditions suivantes :", Lines(criteria)[1]);
+        await criteria.SubmitAsync("form.criteria");
+        Assert.Equal(
+            new SearchGroup(SearchOperator.And,
+            [
+                new SearchGroup(SearchOperator.Or,
+                [
+                    new SearchLink("editions", null, new SearchQuantifier(SearchQuantifierKind.Count, GreaterThanOrEqualTo, ["3"])),
+                    new SearchLink("editions", null, new SearchQuantifier(SearchQuantifierKind.Count, EqualTo, ["1"])),
+                ]),
+            ]),
+            Address().Criteria, ConditionComparer.Instance);
+    }
+
+    // A record designated: its label in the plan, chosen in the panel by the choice of a record by its name.
+    [Fact]
+    public async Task TheRecordsDesignated_TheirLabelsInThePlan_ChosenByTheirNameInThePanel()
     {
         Designations((EntityKind.Album, AlbumOne, Album("Le Phare")), (EntityKind.Album, AlbumTwo, Album("La Grève")));
 
         var criteria = Open(new SearchCriterion("record", IsOneOf, [AlbumOne.ToString(), AlbumTwo.ToString()]));
 
-        Assert.Equal("Album (la fiche elle-même)", SelectedText(criteria.Find(".criteria-field")));
-        Assert.Equal(["est l'un de", "n'est aucun de"], criteria.FindAll(".criteria-comparison option").Select(Text));
-        Assert.Equal(["Le Phare", "La Grève"], criteria.FindAll(".criteria-values .tag-text").Select(Text));
-        Assert.Equal("Ajouter un album", criteria.Find(".criteria-values .record-tags-add").GetAttribute("aria-label"));
+        Assert.Equal("Album (la fiche elle-même) est l'un de Le Phare, La Grève", Lines(criteria)[1]);
+        await OpenAsync(criteria, Lines(criteria)[1]);
+        Assert.Equal(["Le Phare", "La Grève"], criteria.FindAll("dialog .tag-text").Select(Text));
+        Assert.Equal("Ajouter un album", criteria.Find("dialog .record-tags-add").GetAttribute("aria-label"));
     }
 
     // The labels are asked with the conditions that designate records only, whatever else the criteria hold.
@@ -123,14 +388,6 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
             ConditionComparer.Instance);
     }
 
-    [Fact]
-    public void WithoutRecordDesignated_NoLabelIsAsked()
-    {
-        Open(new SearchCriterion("title", Contains, ["pirate"]));
-
-        Assert.DoesNotContain(_api.Written, write => write.Path == "/catalog/search/designations");
-    }
-
     // A record that no longer exists is no longer designated, as the search finds nothing it would designate.
     [Fact]
     public void ARecordThatNoLongerExists_IsLeftOut()
@@ -139,186 +396,157 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
 
         var criteria = Open(new SearchLink("series", new SearchCriterion("record", IsOneOf, [SeriesOne.ToString(), SeriesTwo.ToString()])));
 
-        Assert.Equal(["Capitaine Brume"], criteria.FindAll(".criteria-values .tag-text").Select(Text));
-        Assert.Equal("est", SelectedText(criteria.Find(".criteria-comparison")));
+        Assert.Equal("Série est Capitaine Brume", Lines(criteria)[1]);
     }
 
-    // A link to a single record that may be missing: its records designated, whether it is set, or conditions on its data.
+    // Compared to another data (visuel/recherche-avancee/recherche-avancee.md, #751, #768): the tab « Une autre donnée » puts a second field
+    // « Donnée » in place of the value, its own menu offering the data that can be compared, through linked records only.
     [Fact]
-    public void ALinkToASingleRecord_WhatItTests_AgreedWithItsName()
+    public async Task ComparedToAnotherData_ASecondFieldOfData_InPlaceOfTheValue()
     {
-        var criteria = Open(new SearchNot(new SearchLink("series")));
+        var criteria = Open(new SearchCriterion("firstPublicationDate", GreaterThan, ["2000"]));
+        await OpenAsync(criteria, "Date de première publication est postérieure à 2000");
 
-        Assert.Equal("Série", SelectedText(criteria.Find(".criteria-field")));
-        Assert.Empty(criteria.FindAll(".criteria-quantifier"));
+        await criteria.ClickAsync("#criteria-panel-against-data");
+
+        Assert.Equal("Date de création", Text(criteria.Find("#criteria-panel-other")));
+        Assert.Empty(criteria.FindAll("dialog .criteria-year"));
+        Assert.Equal(["Données de l'album", "Fiches liées"], criteria.FindAll("#criteria-other-menu .criteria-menu-head").Select(Text));
+        await DownAsync(criteria, "#criteria-other-menu", "Série");
+        await criteria.ClickAsync(() => criteria.FindAll("#criteria-other-menu .criteria-menu-item").Single(b => Text(b) == "Date de création"));
+        Assert.Equal("Série › Date de création", Text(criteria.Find("#criteria-panel-other")));
+        await criteria.SubmitAsync("form.criteria-panel");
+
+        Assert.Equal("Date de première publication est postérieure à la donnée Série › Date de création, à l'année", Lines(criteria)[1]);
+        await criteria.SubmitAsync("form.criteria");
+        Assert.Equal(
+            new SearchGroup(SearchOperator.And,
+                [new SearchDataComparison("firstPublicationDate", GreaterThan, new SearchOperand("createdAt", ["series"]), DatePrecision: SearchDatePrecision.Year)]),
+            Address().Criteria, ConditionComparer.Instance);
+
+        // The tab « Une valeur » finds the value kept.
+        await OpenAsync(criteria, Lines(criteria)[1]);
+        await criteria.ClickAsync("#criteria-panel-against-value");
+        Assert.Equal("2000", criteria.Find("dialog .criteria-year").GetAttribute("value"));
+    }
+
+    // Two equal bounds say « égal à » (decision of the user, #768): the second then admits only what follows the first, and the
+    // panel is not validated; two bounds the other way round are put in order, silently.
+    [Fact]
+    public async Task TwoEqualBounds_Refused_TwoBoundsTheOtherWayRound_PutInOrder()
+    {
+        var criteria = Open(new SearchCriterion("volumeNumber", Between, ["5", "5"]));
+        await OpenAsync(criteria, "Tome est compris entre 5 et 5");
+
+        var second = criteria.Find("#criteria-panel-value-1");
+        Assert.Equal("6", second.GetAttribute("min"));
+        Assert.Equal("true", second.GetAttribute("aria-invalid"));
+        Assert.Equal("Les deux bornes sont égales.", Text(criteria.Find("#criteria-panel-bounds")));
+        Assert.Equal("criteria-panel-bounds", second.GetAttribute("aria-describedby"));
+        await criteria.SubmitAsync("form.criteria-panel");
+        Assert.Single(criteria.FindAll("dialog.side-panel"));
+
+        await criteria.InputAsync("#criteria-panel-value-1", "3");
+        Assert.False(criteria.Find("#criteria-panel-value-1").HasAttribute("aria-invalid"));
+        Assert.False(criteria.Find("#criteria-panel-value-1").HasAttribute("min"));
+        Assert.Empty(criteria.FindAll("#criteria-panel-bounds"));
+        await criteria.SubmitAsync("form.criteria-panel");
+        Assert.Equal("Tome est compris entre 3 et 5", Lines(criteria)[1]);
+    }
+
+    // A yes or no in one click: two segments, « Oui » and « Non », radio buttons of the browser (decision of the user, #768).
+    [Fact]
+    public async Task AYesOrNo_ChosenInOneClick_BetweenTwoSegments()
+    {
+        var criteria = Open(new SearchCriterion("specialIssue", Is, ["true"]));
+        await OpenAsync(criteria, "Hors-série est Oui");
+
+        var options = criteria.FindAll("dialog .criteria-toggle input[type=radio]");
+        Assert.Equal(["Oui", "Non"], criteria.FindAll("dialog .criteria-toggle-option").Select(Text));
+        Assert.Equal([true, false], options.Select(option => option.HasAttribute("checked")));
+        Assert.Empty(criteria.FindAll("dialog select.criteria-member"));
+
+        await criteria.ChangeAsync("dialog .criteria-toggle input[value=false]", "false");
+        await criteria.SubmitAsync("form.criteria-panel");
+
+        Assert.Equal("Hors-série est Non", Lines(criteria)[1]);
+    }
+
+    [Fact]
+    public async Task ADate_ItsPrecision_UpToThatItIsKnownTo_ThenItsValues()
+    {
+        var criteria = Open(new SearchCriterion("firstPublicationDate", Between, ["2010", "2020"]));
+        await OpenAsync(criteria, Lines(criteria)[1]);
+
+        Assert.Equal(["à l'année", "au mois"], criteria.FindAll("dialog #criteria-panel-precision .criteria-toggle-option").Select(Text));
+        Assert.Equal(["2010", "2020"], criteria.FindAll("dialog .criteria-year").Select(year => year.GetAttribute("value")));
+
+        await criteria.ChangeAsync("#criteria-panel-precision-Month", nameof(SearchDatePrecision.Month));
+        await criteria.SubmitAsync("form.criteria-panel");
+
+        Assert.Equal("Date de première publication est comprise entre janvier 2010 et janvier 2020", Lines(criteria)[1]);
+    }
+
+    [Fact]
+    public async Task TheComparisons_ThoseOfTheData_AgreedWithIt()
+    {
+        var criteria = Open(new SearchCriterion("firstPublicationDate", Between, ["2010", "2020"]));
+        await OpenAsync(criteria, Lines(criteria)[1]);
+
         Assert.Equal(
             [
-                "est l'une de", "n'est aucune de", "est renseignée", "n'est pas renseignée", "remplit toutes les conditions",
-                "remplit au moins une condition", "ne remplit aucune condition",
+                "est égale à", "est différente de", "est antérieure à", "est antérieure ou égale à", "est postérieure à",
+                "est postérieure ou égale à", "est comprise entre", "n'est pas comprise entre", "est renseignée", "n'est pas renseignée",
             ],
-            criteria.FindAll(".criteria-comparison option").Select(Text));
-        Assert.Equal("n'est pas renseignée", SelectedText(criteria.Find(".criteria-comparison")));
-        Assert.Empty(criteria.Find(".criteria-values").Children);
+            criteria.FindAll("#criteria-panel-comparison option").Select(Text));
     }
 
-    // A link to several records, a block (fonctionnel/recherche-avancee/liens-entre-entites.md): its path, its name as text, its
-    // numbers, then the conditions its records fulfil, whose data are those of the linked record, with its own linked records.
+    // A link to a single record: what it tests of it, agreed with its name; no value for « est renseignée ».
     [Fact]
-    public void ALinkToSeveralRecords_ABlock_ItsNameItsNumbersThenItsConditions()
+    public async Task ALinkToASingleRecord_WhatItTests_AgreedWithItsName()
     {
-        var criteria = Open(new SearchLink(
-            "editions",
-            new SearchGroup(SearchOperator.And, [new SearchCriterion("publicationYear", EqualTo, ["2000"])]),
-            new SearchQuantifier(SearchQuantifierKind.Count, GreaterThanOrEqualTo, ["3"])));
+        var criteria = Open(new SearchNot(new SearchLink("series")));
+        await OpenAsync(criteria, "Série n'est pas renseignée");
 
-        var block = criteria.Find(".criteria-group[data-nested]");
-        Assert.Equal("Chemin : Album › Éditions", Text(block.QuerySelector(".criteria-path")!));
-        var head = block.QuerySelector(".criteria-group-head")!;
-        Assert.Equal("Éditions", Text(head.QuerySelector(".criteria-link-name")!));
-        Assert.Null(head.QuerySelector("select"));
-        Assert.Equal("Retirer la condition « Éditions »", head.QuerySelector(".criteria-remove")!.GetAttribute("aria-label"));
-
-        var count = Assert.Single(block.QuerySelectorAll(".criteria-count-line"));
-        Assert.Equal("Nombre", Text(count.QuerySelector(".criteria-count-lead")!));
-        Assert.Equal("supérieur ou égal à", SelectedText(count.QuerySelector(".criteria-count-comparison")!));
-        Assert.Equal("3", count.QuerySelector(".criteria-count")!.GetAttribute("value"));
-        Assert.Equal("Qui remplissent toutes les conditions suivantes", HeadText(block.QuerySelector(".criteria-conditions-head")!));
-
-        var rule = Assert.Single(block.QuerySelectorAll(".criteria-rule"));
-        var parts = rule.QuerySelectorAll(".criteria-field optgroup");
-        Assert.Equal(["Données de l'édition", "Fiches liées"], parts.Select(part => part.GetAttribute("label")));
-        Assert.Equal(["Année d'édition", "Prix d'acquisition"], parts[0].QuerySelectorAll("option").Select(Text));
-        Assert.Equal(["Album"], parts[1].QuerySelectorAll("option").Select(Text));
-        Assert.Equal(["Nombre"], block.QuerySelectorAll(".criteria-link-part > .criteria-group-add .criteria-add").Select(Text));
-    }
-
-    // The records of a link to several are designated in its conditions, by « la fiche elle-même ».
-    [Fact]
-    public void TheRecordsOfALinkToSeveral_AreDesignatedInItsConditions()
-    {
-        Designations((EntityKind.Genre, GenreOne, new NameLabel("Aventure")), (EntityKind.Genre, GenreTwo, new NameLabel("Piraterie")));
-
-        var criteria = Open(new SearchLink(
-            "genres",
-            new SearchGroup(SearchOperator.And, [new SearchCriterion("record", IsOneOf, [GenreOne.ToString(), GenreTwo.ToString()])]),
-            new SearchQuantifier(SearchQuantifierKind.Any)));
-
-        Assert.Empty(criteria.FindAll(".criteria-count-line"));
-        Assert.Equal("Genre (la fiche elle-même)", SelectedText(criteria.Find(".criteria-link-part .criteria-field")));
-        Assert.Equal(["Aventure", "Piraterie"], criteria.FindAll(".criteria-values .tag-text").Select(Text));
-        Assert.Equal("Ajouter un genre", criteria.Find(".criteria-values .record-tags-add").GetAttribute("aria-label"));
-    }
-
-    // Nothing added that the user did not choose (decision of the user, #750): « + Nombre » and « + Conditions » add them, the
-    // latter once only.
-    [Fact]
-    public async Task ChoosingALinkToSeveralRecords_AddsNeitherNumberNorCondition()
-    {
-        var criteria = Open();
-
-        await criteria.ChangeAsync(".criteria-field", "link:editions");
-
-        Assert.Empty(criteria.FindAll(".criteria-group[data-nested] .criteria-rule"));
-        Assert.Empty(criteria.FindAll(".criteria-count-line"));
-        Assert.Equal(["Nombre", "Conditions"], criteria.FindAll(".criteria-link-part > .criteria-group-add .criteria-add").Select(Text));
-
-        await criteria.ClickAsync("button[aria-label='Ajouter des conditions sur « Éditions »']");
-
-        Assert.Equal("Année d'édition", SelectedText(criteria.Find(".criteria-link-part .criteria-rule .criteria-field")));
-        Assert.Equal(["Nombre"], criteria.FindAll(".criteria-link-part > .criteria-group-add .criteria-add").Select(Text));
-    }
-
-    // A number is compared as any number, « égal à » first; the next ones read « ou Nombre ».
-    [Fact]
-    public async Task TheNumbersOfALink_ComparedAsNumbers_TheNextOnesReadOr()
-    {
-        var criteria = Open(new SearchLink("editions", null, new SearchQuantifier(SearchQuantifierKind.Any)));
-
-        await criteria.ClickAsync("button[aria-label='Ajouter un nombre de « Éditions »']");
-
-        Assert.Equal(
-            ["égal à", "différent de", "inférieur à", "inférieur ou égal à", "supérieur à", "supérieur ou égal à", "compris entre", "non compris entre"],
-            criteria.FindAll(".criteria-count-comparison option").Select(Text));
-        Assert.Equal("égal à", SelectedText(criteria.Find(".criteria-count-comparison")));
-
-        await criteria.ClickAsync("button[aria-label='Ajouter un nombre de « Éditions »']");
-        await criteria.ChangeAsync(() => criteria.FindAll(".criteria-count-comparison")[1], nameof(Between));
-
-        Assert.Equal(["Nombre", "ou Nombre"], criteria.FindAll(".criteria-count-lead").Select(Text));
-        Assert.Equal(3, criteria.FindAll(".criteria-count").Count);
-
-        await criteria.ClickAsync(() => criteria.FindAll("button[aria-label='Retirer le nombre de « Éditions »']")[0]);
-
-        Assert.Equal(["Nombre"], criteria.FindAll(".criteria-count-lead").Select(Text));
-    }
-
-    // fonctionnel/recherche-avancee/liens-entre-entites.md: a number that says « au moins un » is not admitted, the field refusing
-    // it (decision of the user), nor one that says « aucun » (#752): its least value follows the comparison, a smaller one puts it in error.
-    [Fact]
-    public async Task TheFieldOfTheNumber_RefusesANumberSayingAtLeastOneOrNone()
-    {
-        var criteria = Open(new SearchLink("editions", null, new SearchQuantifier(SearchQuantifierKind.Any)));
-        await criteria.ClickAsync("button[aria-label='Ajouter un nombre de « Éditions »']");
-        Assert.Equal("1", criteria.Find(".criteria-count").GetAttribute("min"));
-
-        await criteria.ChangeAsync(".criteria-count-comparison", nameof(GreaterThanOrEqualTo));
-
-        Assert.Equal("2", criteria.Find(".criteria-count").GetAttribute("min"));
-        await criteria.InputAsync(".criteria-count", "1");
-        Assert.Equal("true", criteria.Find(".criteria-count").GetAttribute("aria-invalid"));
-        await criteria.InputAsync(".criteria-count", "2");
-        Assert.False(criteria.Find(".criteria-count").HasAttribute("aria-invalid"));
-
-        await criteria.ChangeAsync(".criteria-count-comparison", nameof(NotBetween));
-
-        Assert.Equal(["0", "1"], criteria.FindAll(".criteria-count").Select(c => c.GetAttribute("min")));
-    }
-
-    // Each link chosen in a block nests the next block in it, its path one step longer, tinted every other level.
-    [Fact]
-    public void ABlockInABlock_ItsPathOneStepLonger()
-    {
-        var criteria = Open(new SearchLink(
-            "editions",
-            new SearchLink("album", new SearchGroup(SearchOperator.Or, [new SearchCriterion("title", IsSet)])),
-            new SearchQuantifier(SearchQuantifierKind.Any)));
-
-        Assert.Equal(
-            ["Chemin : Album › Éditions", "Chemin : Album › Éditions › Album"],
-            criteria.FindAll(".criteria-path").Select(Text));
-        Assert.Equal([true, false], criteria.FindAll(".criteria-group[data-nested]").Select(group => group.HasAttribute("data-tinted")));
-        Assert.Equal("remplit au moins une condition", SelectedText(criteria.Find(".criteria-link-head .criteria-comparison")));
+        Assert.Equal(["est l'une de", "n'est aucune de", "est renseignée", "n'est pas renseignée"], criteria.FindAll("#criteria-panel-comparison option").Select(Text));
+        Assert.Equal(["Donnée", "Comparaison"], criteria.FindAll("dialog .criteria-panel-label").Select(Text));
     }
 
     [Fact]
-    public async Task ChoosingALinkedRecord_MakesTheConditionOneOnIt_AndBack()
+    public async Task Conditions_AndNestedGroups_AreAddedAndRemoved()
     {
-        var criteria = Open();
-        await criteria.ChangeAsync(".criteria-field", "link:series");
-        await criteria.ChangeAsync(".criteria-comparison", nameof(LinkTest.Any));
+        var criteria = Open(new SearchCriterion("title", IsSet));
 
-        var head = criteria.Find(".criteria-group[data-nested] > .criteria-group-head");
-        Assert.Equal("remplit au moins une condition", SelectedText(head.QuerySelector(".criteria-comparison")!));
-        Assert.Equal("Titre", SelectedText(criteria.Find(".criteria-group[data-nested] .criteria-rule .criteria-field")));
+        await criteria.ClickAsync(() => criteria.FindAll("button[aria-label='Ajouter un groupe de conditions']")[0]);
 
-        await criteria.ChangeAsync(".criteria-group[data-nested] > .criteria-group-head .criteria-field", "title");
-
-        Assert.Empty(criteria.FindAll(".criteria-group[data-nested]"));
-        Assert.Equal("Titre", SelectedText(criteria.Find(".criteria-rule .criteria-field")));
+        Assert.Equal(["Titre est renseigné", "et au moins une des conditions suivantes :", "Titre contient …"], Lines(criteria).Skip(1));
+        await criteria.ClickAsync("button[aria-label='Retirer le groupe']");
+        Assert.Equal(["Titre est renseigné", "Groupe retiré (1 condition) — Rétablir"], Lines(criteria).Skip(1));
+        await criteria.ClickAsync("button[aria-label='Retirer la condition « Titre »']");
+        Assert.Equal(["Condition retirée — Rétablir"], Lines(criteria).Skip(1));
     }
 
+    // A group removed leaves in its place a line that restores it there, with all it holds, without confirmation.
     [Fact]
-    public async Task AnotherTest_OfALink_PutsItsBlockOrItsRecords()
+    public async Task ARemovedGroup_LeavesInItsPlaceALine_ThatRestoresItThere()
     {
-        var criteria = Open();
-        await criteria.ChangeAsync(".criteria-field", "link:series");
-        Assert.Equal("est l'une de", SelectedText(criteria.Find(".criteria-comparison")));
-        Assert.Equal("Ajouter une série", criteria.Find(".criteria-values .record-tags-add").GetAttribute("aria-label"));
+        var criteria = Open(new SearchGroup(SearchOperator.And,
+        [
+            new SearchCriterion("title", Contains, ["pirate"]),
+            new SearchGroup(SearchOperator.Or, [new SearchCriterion("title", Contains, ["corsaire"]), new SearchCriterion("rating", IsSet)]),
+            new SearchCriterion("rating", IsNotSet),
+        ]));
 
-        await criteria.ChangeAsync(".criteria-comparison", nameof(LinkTest.Any));
+        await criteria.ClickAsync("button[aria-label='Retirer le groupe']");
 
-        Assert.Equal("Chemin : Album › Série", Text(criteria.Find(".criteria-group[data-nested] .criteria-path")));
-        Assert.Equal("Titre", SelectedText(criteria.Find(".criteria-group[data-nested] .criteria-rule .criteria-field")));
+        var removed = criteria.Find(".criteria-removed");
+        Assert.Equal("status", removed.GetAttribute("role"));
+        Assert.Equal(["Titre contient « pirate »", "Groupe retiré (2 conditions) — Rétablir", "et Appréciation n'est pas renseignée"], Lines(criteria).Skip(1));
+
+        await criteria.ClickAsync(".criteria-removed button");
+
+        Assert.Equal(6, Lines(criteria).Count);
+        Assert.Equal("et au moins une des conditions suivantes :", Lines(criteria)[2]);
     }
 
     // A block removed leaves the line of a group removed, its head counted among its conditions.
@@ -333,287 +561,13 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
 
         await criteria.ClickAsync("button[aria-label='Retirer la condition « Éditions »']");
 
-        Assert.Equal("Groupe retiré (2 conditions) Rétablir", Text(criteria.Find(".criteria-removed")));
-
+        Assert.Equal("Groupe retiré (2 conditions) — Rétablir", Lines(criteria)[2]);
         await criteria.ClickAsync(".criteria-removed button");
-
-        Assert.Equal(["criteria-rule", "criteria-group"], RootChildren(criteria));
+        Assert.Equal("Année d'édition est renseignée", Lines(criteria)[3]);
     }
 
-    // The conditions on the records of a link to several, removed by their cross, leave the line of a group removed.
-    [Fact]
-    public async Task TheRemovedConditionsOfALink_LeaveTheLineOfAGroup_ThatRestoresThem()
-    {
-        var criteria = Open(new SearchLink(
-            "editions", new SearchGroup(SearchOperator.And, [new SearchCriterion("publicationYear", IsSet)]), new SearchQuantifier(SearchQuantifierKind.Any)));
-
-        await criteria.ClickAsync("button[aria-label='Retirer les conditions sur « Éditions »']");
-
-        Assert.Empty(criteria.FindAll(".criteria-conditions-head"));
-        Assert.Equal("Groupe retiré (1 condition) Rétablir", Text(criteria.Find(".criteria-link-part .criteria-removed")));
-
-        await criteria.ClickAsync(".criteria-removed button");
-
-        Assert.Equal("Année d'édition", SelectedText(criteria.Find(".criteria-link-part .criteria-rule .criteria-field")));
-    }
-
-    // Several numbers, any of which will do: a link « un nombre » for each, joined by OR, each with the conditions.
-    [Fact]
-    public async Task TheSearch_LeadsToTheAddressOfTheConditionsOnTheLinkedRecords()
-    {
-        var criteria = Open();
-        await criteria.ChangeAsync(".criteria-field", "link:editions");
-        await criteria.ClickAsync("button[aria-label='Ajouter un nombre de « Éditions »']");
-        await criteria.InputAsync(".criteria-count", "2");
-        await criteria.ClickAsync("button[aria-label='Ajouter un nombre de « Éditions »']");
-        await criteria.InputAsync(() => criteria.FindAll(".criteria-count")[1], "4");
-        await criteria.ClickAsync("button[aria-label='Ajouter des conditions sur « Éditions »']");
-        await criteria.ChangeAsync(".criteria-link-part .criteria-rule .criteria-comparison", nameof(IsSet));
-
-        await criteria.SubmitAsync("form");
-
-        var address = AdvancedSearchAddress.Parse(new Uri(Services.GetRequiredService<NavigationManager>().Uri).Query);
-        var conditions = new SearchGroup(SearchOperator.And, [new SearchCriterion("publicationYear", IsSet)]);
-        Assert.Equal(
-            new SearchGroup(SearchOperator.And,
-            [
-                new SearchGroup(SearchOperator.Or,
-                [
-                    new SearchLink("editions", conditions, new SearchQuantifier(SearchQuantifierKind.Count, EqualTo, ["2"])),
-                    new SearchLink("editions", conditions, new SearchQuantifier(SearchQuantifierKind.Count, EqualTo, ["4"])),
-                ]),
-            ]),
-            address.Criteria,
-            ConditionComparer.Instance);
-    }
-
-    [Fact]
-    public void EveryLinkOfTheSchemaOfTheApi_HasAName()
-    {
-        // The keys of the API (Bdtheque.Api/Search/AdvancedSearchSchema.cs), which saved searches store: a key is never renamed.
-        var texts = Services.GetRequiredService<CriteriaTexts>();
-        var links = new Dictionary<EntityKind, string[]>
-        {
-            [EntityKind.Album] = ["series", "editions", "contributions", "genres", "ownGenres", "universes", "ownUniverses", "purchaseIntent"],
-            [EntityKind.Series] = ["albums", "contributions", "publisher", "publisherCollection", "genres", "universes"],
-            [EntityKind.Edition] = ["album", "publisher", "publisherCollection", "visuals", "purchaseIntent"],
-            [EntityKind.Author] = ["contributions"],
-            [EntityKind.Publisher] = ["collections", "editions", "series"],
-            [EntityKind.PublisherCollection] = ["publisher", "editions", "series"],
-            [EntityKind.Genre] = ["albums", "series"],
-            [EntityKind.Universe] = ["parent", "children", "albums", "series"],
-            [EntityKind.EditionVisual] = ["edition"],
-            [EntityKind.PurchaseIntent] = ["album", "edition"],
-            [EntityKind.Contribution] = ["author", "album", "series"],
-        };
-
-        Assert.All(
-            links.SelectMany(entity => entity.Value.Select(link => (entity.Key, link))),
-            link => Assert.True(texts.HasName(link.Key, new SearchLinkDescription(link.link, EntityKind.Album, false)), $"{link.Key}.{link.link}"));
-        Assert.All(Enum.GetValues<EntityKind>().Where(links.ContainsKey), entity => Assert.NotEqual($"Entity.{entity}", texts.Entity(entity)));
-    }
-
-    [Fact]
-    public void TheComparisons_ThoseOfTheData_AgreedWithIt()
-    {
-        var criteria = Open(new SearchCriterion("firstPublicationDate", Between, ["2010", "2020"]));
-
-        var comparisons = criteria.FindAll(".criteria-comparison option").Select(Text);
-
-        Assert.Equal(
-            [
-                "est égale à", "est différente de", "est antérieure à", "est antérieure ou égale à", "est postérieure à",
-                "est postérieure ou égale à", "est comprise entre", "n'est pas comprise entre", "est renseignée", "n'est pas renseignée",
-            ],
-            comparisons);
-    }
-
-    [Fact]
-    public async Task ADate_ItsPrecision_UpToThatItIsKnownTo_ThenItsValues()
-    {
-        var criteria = Open(new SearchCriterion("firstPublicationDate", Between, ["2010", "2020"]));
-
-        Assert.Equal(["à l'année", "au mois"], criteria.FindAll(".criteria-precision option").Select(Text));
-        Assert.Equal(["2010", "2020"], criteria.FindAll(".criteria-year").Select(year => year.GetAttribute("value")));
-        Assert.Equal("et", Text(criteria.Find(".criteria-and")));
-
-        await criteria.ChangeAsync(".criteria-precision", nameof(SearchDatePrecision.Month));
-
-        Assert.Equal(["janvier", "janvier"], criteria.FindAll(".criteria-month select").Select(SelectedText));
-        Assert.Equal(["2010", "2020"], criteria.FindAll(".criteria-year").Select(year => year.GetAttribute("value")));
-    }
-
-    [Fact]
-    public void AText_ItsValue_AndWhetherCaseAndAccentsAreRespected()
-    {
-        var criteria = Open(new SearchCriterion("title", Contains, ["pirate"], MatchCaseAndAccents: true));
-
-        Assert.Equal("pirate", criteria.Find(".criteria-text").GetAttribute("value"));
-        var check = criteria.Find(".criteria-check");
-        Assert.Equal("Respecter majuscules et accents", Text(check));
-        Assert.True(check.QuerySelector("input")!.HasAttribute("checked"));
-    }
-
-    [Fact]
-    public async Task SeveralMembers_AsRemovableTags_ThenTheListOfTheOthers()
-    {
-        var criteria = Open(new SearchCriterion("possession", IsNoneOf, ["OutsideCollection"]));
-
-        Assert.Equal("n'est aucune de", SelectedText(criteria.Find(".criteria-comparison")));
-        Assert.Equal(["Catalogué"], criteria.FindAll(".criteria-values .tag-text").Select(Text));
-        Assert.Equal(["Ajouter", "Possédé", "Intention"], criteria.FindAll(".criteria-values select option").Select(Text));
-
-        await criteria.ChangeAsync(".criteria-values select", "InCollection");
-        await criteria.ClickAsync(".criteria-values .tag button");
-
-        Assert.Equal(["Possédé"], criteria.FindAll(".criteria-values .tag-text").Select(Text));
-    }
-
-    [Fact]
-    public void ABoolean_IsOuiOrNon()
-    {
-        var criteria = Open(new SearchCriterion("specialIssue", Is, ["true"]));
-
-        Assert.Equal(["Choisir…", "Oui", "Non"], criteria.FindAll(".criteria-member option").Select(Text));
-        Assert.Equal("Oui", SelectedText(criteria.Find(".criteria-member")));
-    }
-
-    [Fact]
-    public void AComparisonWithoutValue_HasNoControlOfValue()
-    {
-        var criteria = Open(new SearchCriterion("title", IsNotSet));
-
-        Assert.Empty(criteria.Find(".criteria-values").Children);
-    }
-
-    [Fact]
-    public async Task AnotherData_ItsComparisonsAndValues()
-    {
-        var criteria = Open(new SearchCriterion("title", Contains, ["pirate"]));
-
-        await criteria.ChangeAsync(".criteria-field", "volumeNumber");
-
-        Assert.Equal("est égal à", SelectedText(criteria.Find(".criteria-comparison")));
-        Assert.Equal("number", criteria.Find(".criteria-values input").GetAttribute("type"));
-    }
-
-    // Compared to another data (visuel/recherche-avancee/recherche-avancee.md, #751): the list « comparée à », then one list per link
-    // followed, which read as the path, no other line recalling it.
-    [Fact]
-    public void AComparisonToTheDataOfALinkedRecord_ItsListsReadAsThePath()
-    {
-        var criteria = Open(
-            new SearchDataComparison("publicationYear", GreaterThan, new SearchOperand("firstPublicationDate", ["album"]), DatePrecision: SearchDatePrecision.Year),
-            EntityKind.Edition);
-
-        var lists = criteria.FindAll(".criteria-other");
-        Assert.Equal(["Album", "Date de première publication"], lists.Select(SelectedText));
-        Assert.Equal(["une valeur", "Album"], lists[0].QuerySelectorAll("option").Select(Text));
-        Assert.Equal(["Comparer « Année d'édition » à", "Donnée de « Album »"], lists.Select(list => Text(criteria.Find($"label[for='{list.Id}']"))));
-        // A year of edition compared at the year only, the precision both dates are known to: no choice; no value, no path.
-        Assert.Empty(criteria.FindAll(".criteria-precision, .criteria-year, .criteria-path"));
-    }
-
-    [Fact]
-    public async Task AnotherDataChosen_ReplacesTheValues_ThatUneValeurBringsBack()
-    {
-        var criteria = Open(new SearchCriterion("firstPublicationDate", GreaterThan, ["2000"]));
-        Assert.Equal("une valeur", SelectedText(criteria.Find(".criteria-other")));
-
-        await criteria.ChangeAsync(".criteria-other", "createdAt");
-
-        Assert.Empty(criteria.FindAll(".criteria-year"));
-        Assert.Equal(["à l'année", "au mois"], criteria.FindAll(".criteria-precision option").Select(Text));
-
-        await criteria.ChangeAsync(".criteria-other", "");
-
-        Assert.Equal("2000", criteria.Find(".criteria-year").GetAttribute("value"));
-    }
-
-    [Fact]
-    public async Task ALinkChosen_AddsTheListOfTheRecordItLeadsTo_AndTheSearchComparesTheTwoData()
-    {
-        var criteria = Open(new SearchCriterion("firstPublicationDate", GreaterThan, ["2000"]));
-
-        await criteria.ChangeAsync(".criteria-other", "link:series");
-        await criteria.SubmitAsync("form");
-
-        var lists = criteria.FindAll(".criteria-other");
-        Assert.Equal(["Série", "Date de création"], lists.Select(SelectedText));
-        Assert.Equal(["Date de création"], lists[1].QuerySelectorAll("option").Select(Text));
-        var address = AdvancedSearchAddress.Parse(new Uri(Services.GetRequiredService<NavigationManager>().Uri).Query);
-        Assert.Equal(
-            new SearchGroup(SearchOperator.And,
-                [new SearchDataComparison("firstPublicationDate", GreaterThan, new SearchOperand("createdAt", ["series"]), DatePrecision: SearchDatePrecision.Year)]),
-            address.Criteria,
-            ConditionComparer.Instance);
-    }
-
-    [Fact]
-    public async Task Conditions_AndNestedGroups_AreAddedAndRemoved()
-    {
-        var criteria = Open(new SearchCriterion("title", IsSet));
-
-        await criteria.ClickAsync("button[aria-label='Ajouter un groupe de conditions']");
-        var nested = criteria.Find(".criteria-group[data-nested]");
-        Assert.Equal("Au moins une des conditions suivantes", HeadText(nested.QuerySelector(".criteria-group-head")!));
-        Assert.Single(nested.QuerySelectorAll(".criteria-rule"));
-
-        await criteria.ClickAsync(".criteria-body > .criteria-group > .criteria-group-add button[aria-label='Ajouter une condition']");
-        Assert.Equal(3, criteria.FindAll(".criteria-rule").Count);
-
-        await RemoveGroupAsync(criteria);
-        Assert.Empty(criteria.FindAll(".criteria-group[data-nested]"));
-        await criteria.ClickAsync("button[aria-label='Retirer la condition « Titre »']");
-        Assert.Single(criteria.FindAll(".criteria-rule"));
-    }
-
-    // The removal of a group, a link at the end of its head rather than a cross among those of the conditions; a group removed
-    // leaves a line in its place that restores it there, with all it holds, without confirmation.
-    [Fact]
-    public async Task ARemovedGroup_LeavesInItsPlaceALine_ThatRestoresItThere()
-    {
-        var criteria = Open(new SearchGroup(SearchOperator.And,
-        [
-            new SearchCriterion("title", Contains, ["pirate"]),
-            new SearchGroup(SearchOperator.Or, [new SearchCriterion("title", Contains, ["corsaire"]), new SearchCriterion("rating", IsSet)]),
-            new SearchCriterion("rating", IsNotSet),
-        ]));
-        var head = criteria.Find(".criteria-group[data-nested] > .criteria-group-head");
-        Assert.Equal("Retirer le groupe", Text(head.Children[^1]));
-
-        await RemoveGroupAsync(criteria);
-
-        Assert.Empty(criteria.FindAll(".criteria-group[data-nested]"));
-        var removed = criteria.Find(".criteria-body > .criteria-group > .criteria-removed");
-        Assert.Equal("status", removed.GetAttribute("role"));
-        Assert.Equal("Groupe retiré (2 conditions) Rétablir", Text(removed));
-        Assert.Equal(["criteria-rule", "criteria-removed", "criteria-rule"], RootChildren(criteria));
-
-        await criteria.ClickAsync(".criteria-removed button");
-
-        Assert.Empty(criteria.FindAll(".criteria-removed"));
-        Assert.Equal(["criteria-rule", "criteria-group", "criteria-rule"], RootChildren(criteria));
-        Assert.Equal(2, criteria.FindAll(".criteria-group[data-nested] .criteria-rule").Count);
-    }
-
-    [Fact]
-    public async Task ARemovedCondition_LeavesInItsPlaceALine_ThatRestoresIt()
-    {
-        var criteria = Open(new SearchGroup(SearchOperator.And, [new SearchCriterion("title", Contains, ["pirate"]), new SearchCriterion("rating", IsSet)]));
-
-        await criteria.ClickAsync("button[aria-label='Retirer la condition « Titre »']");
-
-        Assert.Equal("Condition retirée Rétablir", Text(criteria.Find(".criteria-removed")));
-        Assert.Equal(["criteria-removed", "criteria-rule"], RootChildren(criteria));
-
-        await criteria.ClickAsync(".criteria-removed button");
-
-        Assert.Equal("pirate", criteria.Find(".criteria-text").GetAttribute("value"));
-        Assert.Equal(["criteria-rule", "criteria-rule"], RootChildren(criteria));
-    }
-
-    // Only the last removal is restored: the line goes at the next removal, at any other change of the criteria.
+    // Only the last removal is restored: the line goes at the next removal and at any other change of the criteria; a panel opened
+    // then cancelled changes nothing.
     [Fact]
     public async Task OnlyTheLastRemoval_IsRestored_UntilTheCriteriaChange()
     {
@@ -621,65 +575,26 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
             [new SearchCriterion("title", Contains, ["pirate"]), new SearchCriterion("rating", IsSet), new SearchCriterion("rating", IsNotSet)]));
 
         await criteria.ClickAsync("button[aria-label='Retirer la condition « Titre »']");
-        await criteria.ClickAsync("button[aria-label='Retirer la condition « Appréciation »']");
-
+        await OpenAsync(criteria, "Appréciation est renseignée");
+        await ActionAsync(criteria, "Annuler");
         Assert.Single(criteria.FindAll(".criteria-removed"));
-        Assert.Equal(["criteria-removed", "criteria-rule"], RootChildren(criteria));
 
-        await criteria.ChangeAsync(".criteria-group-head select", nameof(GroupMode.Any));
+        await criteria.ChangeAsync("#criteria-mode", nameof(GroupMode.Any));
 
         Assert.Empty(criteria.FindAll(".criteria-removed"));
     }
 
-    // « En clair » opened and closed is a reading, no change of the criteria: the last removal is still restored.
+    // A value missing in the criteria searched: its hole signalled, as the search refused it.
     [Fact]
-    public async Task TheExplanation_OpenedThenClosed_LeavesTheLastRemovalToRestore()
+    public void AValueMissing_InTheCriteriaSearched_IsSignalled()
     {
-        var criteria = Open(new SearchGroup(SearchOperator.And, [new SearchCriterion("title", Contains, ["pirate"]), new SearchCriterion("rating", IsSet)]));
-        await criteria.ClickAsync("button[aria-label='Retirer la condition « Titre »']");
+        var criteria = Render<AdvancedSearchCriteria>(parameters => parameters
+            .Add(c => c.Entity, EntityKind.Album)
+            .Add(c => c.Criteria, new SearchGroup(SearchOperator.And, [new SearchCriterion("title", Contains, [""]), new SearchCriterion("rating", IsSet)]))
+            .Add(c => c.Searched, true));
 
-        await criteria.ClickAsync(() => criteria.FindAll(".criteria-actions .button").Single(button => Text(button) == "En clair"));
-        Assert.Single(criteria.FindAll(".criteria-removed"));
-        await criteria.ClickAsync(() => criteria.FindAll(".side-panel-actions .button").Single(button => Text(button) == "Fermer"));
-
-        Assert.Single(criteria.FindAll(".criteria-removed"));
-        await criteria.ClickAsync(".criteria-removed button");
-        Assert.Equal("pirate", criteria.Find(".criteria-text").GetAttribute("value"));
-    }
-
-    // A nested group tinted every other level, the others on the surface of the block: a condition after a nested group reads
-    // on the ground of its own group.
-    [Fact]
-    public void NestedGroups_AreTintedEveryOtherLevel()
-    {
-        var criteria = Open(new SearchGroup(SearchOperator.And,
-        [
-            new SearchGroup(SearchOperator.Or,
-            [
-                new SearchGroup(SearchOperator.And, [new SearchGroup(SearchOperator.Or, [new SearchCriterion("rating", IsSet)])]),
-                new SearchCriterion("title", IsSet),
-            ]),
-        ]));
-
-        Assert.Equal(
-            [true, false, true],
-            criteria.FindAll(".criteria-group[data-nested]").Select(group => group.HasAttribute("data-tinted")));
-    }
-    [Fact]
-    public async Task TheSearch_LeadsToTheAddressOfTheCriteriaBuilt()
-    {
-        var criteria = Open(new SearchCriterion("title", Contains, ["pirate"]));
-        await criteria.ChangeAsync(".criteria-group-head select", nameof(GroupMode.None));
-        await criteria.InputAsync(".criteria-text", "corsaire");
-
-        await criteria.SubmitAsync("form");
-
-        var address = AdvancedSearchAddress.Parse(new Uri(Services.GetRequiredService<NavigationManager>().Uri).Query);
-        Assert.Equal(EntityKind.Album, address.Entity);
-        Assert.Equal(
-            new SearchNot(new SearchGroup(SearchOperator.Or, [new SearchCriterion("title", Contains, ["corsaire"])])),
-            address.Criteria,
-            ConditionComparer.Instance);
+        Assert.Equal([true, false], criteria.FindAll(".criteria-condition").Select(line => line.HasAttribute("data-missing")));
+        Assert.True(criteria.Find(".criteria-hole").HasAttribute("data-missing"));
     }
 
     [Fact]
@@ -689,10 +604,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
 
         await criteria.ChangeAsync("#criteria-entity", nameof(EntityKind.Edition));
 
-        Assert.Equal("Éditions qui remplissent toutes les conditions suivantes", HeadText(criteria.Find(".criteria-group-head")));
-        Assert.Equal("Année d'édition", SelectedText(criteria.Find(".criteria-field")));
-        // A year of edition is known to the year only: no other precision to choose.
-        Assert.Empty(criteria.FindAll(".criteria-precision"));
+        Assert.Equal(["Rechercher des éditions qui remplissent toutes les conditions suivantes :", "Année d'édition est égale à …"], Lines(criteria));
         Assert.Equal(new AdvancedSearchAddress(EntityKind.Edition).Href(), criteria.Find(".criteria-clear").GetAttribute("href"));
     }
 
@@ -707,18 +619,18 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
 
         await criteria.ClickAsync(".criteria-clear");
 
-        Assert.Equal("Albums qui remplissent toutes les conditions suivantes", HeadText(criteria.Find(".criteria-group-head")));
-        var rule = Assert.Single(criteria.FindAll(".criteria-rule"));
-        Assert.Equal("Titre", SelectedText(rule.QuerySelector(".criteria-field")!));
+        Assert.Equal(["Rechercher des albums qui remplissent toutes les conditions suivantes :", "Titre contient …"], Lines(criteria));
         Assert.EndsWith(new AdvancedSearchAddress().Href(), Services.GetRequiredService<NavigationManager>().Uri, StringComparison.Ordinal);
     }
 
+    // The plan says the criteria in sentences: no « En clair » on this screen (decision of the user, #768).
     [Fact]
-    public void AnAmount_IsQueriedForBeingSetOnly()
+    public void TheActions_RechercherOptimiserToutEffacer_WithoutEnClair()
     {
-        var criteria = Open(new SearchCriterion("acquisitionPrice", IsSet), EntityKind.Edition);
+        var criteria = Open();
 
-        Assert.Equal(["est renseigné", "n'est pas renseigné"], criteria.FindAll(".criteria-comparison option").Select(Text));
+        Assert.Equal(["Rechercher", "Optimiser"], criteria.FindAll(".criteria-actions .button").Select(Text));
+        Assert.Equal("Tout effacer", Text(criteria.Find(".criteria-actions .criteria-clear")));
     }
 
     [Fact]
@@ -753,6 +665,32 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
                 nameof(AdvancedSearchCriteria.Variables), nameof(AdvancedSearchCriteria.Version),
             ],
             parameters);
+    }
+
+    [Fact]
+    public void EveryLinkOfTheSchemaOfTheApi_HasAName()
+    {
+        // The keys of the API (Bdtheque.Api/Search/AdvancedSearchSchema.cs), which saved searches store: a key is never renamed.
+        var texts = Services.GetRequiredService<CriteriaTexts>();
+        var links = new Dictionary<EntityKind, string[]>
+        {
+            [EntityKind.Album] = ["series", "editions", "contributions", "genres", "ownGenres", "universes", "ownUniverses", "purchaseIntent"],
+            [EntityKind.Series] = ["albums", "contributions", "publisher", "publisherCollection", "genres", "universes"],
+            [EntityKind.Edition] = ["album", "publisher", "publisherCollection", "visuals", "purchaseIntent"],
+            [EntityKind.Author] = ["contributions"],
+            [EntityKind.Publisher] = ["collections", "editions", "series"],
+            [EntityKind.PublisherCollection] = ["publisher", "editions", "series"],
+            [EntityKind.Genre] = ["albums", "series"],
+            [EntityKind.Universe] = ["parent", "children", "albums", "series"],
+            [EntityKind.EditionVisual] = ["edition"],
+            [EntityKind.PurchaseIntent] = ["album", "edition"],
+            [EntityKind.Contribution] = ["author", "album", "series"],
+        };
+
+        Assert.All(
+            links.SelectMany(entity => entity.Value.Select(link => (entity.Key, link))),
+            link => Assert.True(texts.HasName(link.Key, new SearchLinkDescription(link.link, EntityKind.Album, false)), $"{link.Key}.{link.link}"));
+        Assert.All(Enum.GetValues<EntityKind>().Where(links.ContainsKey), entity => Assert.NotEqual($"Entity.{entity}", texts.Entity(entity)));
     }
 
     [Fact]
@@ -799,8 +737,6 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
     private static readonly Guid AlbumTwo = Guid.Parse("0b9a4c1e-0000-4000-8000-000000000002");
     private static readonly Guid SeriesOne = Guid.Parse("0b9a4c1e-0000-4000-8000-000000000011");
     private static readonly Guid SeriesTwo = Guid.Parse("0b9a4c1e-0000-4000-8000-000000000012");
-    private static readonly Guid GenreOne = Guid.Parse("0b9a4c1e-0000-4000-8000-000000000021");
-    private static readonly Guid GenreTwo = Guid.Parse("0b9a4c1e-0000-4000-8000-000000000022");
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -817,15 +753,42 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
             .Add(c => c.Entity, entity)
             .Add(c => c.Criteria, criteria));
 
-    private static Task RemoveGroupAsync(IRenderedComponent<AdvancedSearchCriteria> criteria) =>
-        criteria.ClickAsync(() => criteria.FindAll(".criteria-group-head button").First(button => Text(button) == "Retirer le groupe"));
+    private AdvancedSearchAddress Address() =>
+        AdvancedSearchAddress.Parse(new Uri(Services.GetRequiredService<NavigationManager>().Uri).Query);
 
-    // What the root group holds after its head, by kind: a condition, a nested group, the line of a removal.
-    private static string[] RootChildren(IRenderedComponent<AdvancedSearchCriteria> criteria) =>
-        [.. criteria.Find(".criteria-body > .criteria-group").Children.Skip(1).SkipLast(1).Select(child => child.ClassList[0]!)];
-    // The head of a group as it reads: its texts and the mode chosen, its hidden label left out.
-    private static string HeadText(IElement head) =>
-        string.Join(' ', head.Children.Where(e => e.LocalName is "span" or "select").Select(e => e.LocalName == "select" ? SelectedText(e) : Text(e)));
+    // The panel of the condition whose line reads so.
+    private static Task OpenAsync(IRenderedComponent<AdvancedSearchCriteria> criteria, string line) =>
+        criteria.ClickAsync(() => criteria.FindAll(".criteria-sentence").Single(sentence => Read(sentence) == line));
+
+    // A data chosen in the menu of the panel, among the entries it presents.
+    private static Task ChooseAsync(IRenderedComponent<AdvancedSearchCriteria> criteria, string data) =>
+        criteria.ClickAsync(() => criteria.FindAll("#criteria-data-menu .criteria-menu-item").Single(item => Text(item) == data));
+
+    // Down into a linked record of a menu, by a click on its name.
+    private static Task DownAsync(IRenderedComponent<AdvancedSearchCriteria> criteria, string menu, string record) =>
+        criteria.ClickAsync(() => criteria.FindAll($"{menu} .criteria-menu-item").Single(item => Text(item) == record));
+
+    private static Task ActionAsync(IRenderedComponent<AdvancedSearchCriteria> criteria, string action) =>
+        criteria.ClickAsync(() => criteria.FindAll("dialog .button").Single(button => Text(button) == action));
+
+    // Each line of the plan as it reads: its words, each list by the option chosen.
+    private static List<string> Lines(IRenderedComponent<AdvancedSearchCriteria> criteria) =>
+        [.. criteria.FindAll(".criteria-plan .criteria-line").Select(Read)];
+
+    // An element as it reads, a list by the option chosen, a button reduced to an icon by nothing.
+    private static string Read(IElement element)
+    {
+        static IEnumerable<string> Words(INode node) => node switch
+        {
+            IElement { LocalName: "select" } select => [Text(select.QuerySelector("option[selected]") ?? select.QuerySelector("option")!)],
+            IElement { LocalName: "svg" } => [],
+            IElement child => child.ChildNodes.SelectMany(Words),
+            _ => [node.TextContent],
+        };
+
+        return string.Join(' ', string.Concat(Words(element)).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+            .Replace(" ,", ",", StringComparison.Ordinal);
+    }
 
     private static string SelectedText(IElement select) =>
         Text(select.QuerySelector("option[selected]") ?? select.QuerySelector("option")!);

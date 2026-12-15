@@ -1,3 +1,4 @@
+using Bdtheque.Contracts.Enums;
 using Bdtheque.Contracts.Search;
 using Bdtheque.Frontend.Audience;
 using Bdtheque.Frontend.Navigation;
@@ -100,7 +101,7 @@ public sealed class SavedSearchReplayAddressTests
         SearchCondition criteria = new SearchGroup(SearchOperator.And,
         [
             new SearchCriterion("title", Contains, ["pirate"]),
-            new SearchCriterion("volume", Between, []),
+            new SearchCriterion("volumeNumber", Between, []),
             new SearchLink("series", new SearchCriterion("title", Contains, [])),
         ]);
 
@@ -110,13 +111,14 @@ public sealed class SavedSearchReplayAddressTests
             new SearchGroup(SearchOperator.And,
             [
                 new SearchCriterion("title", Contains, ["pirate"]),
-                new SearchCriterion("volume", Between, ["1", "3"]),
+                new SearchCriterion("volumeNumber", Between, ["1", "3"]),
                 new SearchLink("series", new SearchCriterion("title", Contains, ["L'île « aux » pirates & co"])),
             ]),
             filled, ConditionComparer.Instance);
-        var read = CriteriaVariables.ValuesAt(filled, [.. Values.Keys, "/conditions/9"]);
+        var (root, variables) = CriteriaVariables.Read(filled, SearchSchemas.Schema, EntityKind.Album, [.. Values.Keys, "/conditions/9"]);
+        var read = CriteriaVariables.ValuesOf(root, variables);
         Assert.Equal(["1", "3"], read["/conditions/1"]);
         Assert.Equal(["L'île « aux » pirates & co"], read["/conditions/2/condition"]);
-        Assert.Empty(read["/conditions/9"]);
+        Assert.False(read.ContainsKey("/conditions/9"));
     }
 }

@@ -1,6 +1,8 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Bdtheque.Contracts.Enums;
 using Bdtheque.Contracts.Search;
 
 namespace Bdtheque.Frontend.Search;
@@ -16,19 +18,6 @@ public static class CriteriaVariables
     /// <summary>The pointers of the variable conditions of <paramref name="root"/>, in the order of the criteria.</summary>
     public static IReadOnlyList<string> Pointers(CriteriaGroup root) =>
         [.. Places(root, "").Where(p => IsVariable(p.Condition)).Select(p => p.Pointer).Distinct()];
-
-    /// <summary>
-    /// Marks variable the conditions of <paramref name="root"/> that <paramref name="pointers"/> designate, the others constant: a
-    /// pointer that designates no condition taking values designates none.
-    /// </summary>
-    public static void Mark(CriteriaGroup root, IEnumerable<string>? pointers)
-    {
-        var designated = (pointers ?? []).ToHashSet(StringComparer.Ordinal);
-        foreach (var place in Places(root, ""))
-            SetVariable(place.Condition, false);
-        foreach (var place in Places(root, "").Where(p => designated.Contains(p.Pointer)))
-            SetVariable(place.Condition, true);
-    }
 
     /// <summary>
     /// The criteria of a saved search, each variable condition given its values, by its pointer, as the API replays it
@@ -54,7 +43,7 @@ public static class CriteriaVariables
     /// The values of the conditions of <paramref name="criteria"/> that <paramref name="pointers"/> designate, as the replay of a
     /// saved search sends them: none for a pointer that designates no condition.
     /// </summary>
-    public static IReadOnlyDictionary<string, IReadOnlyList<string>> ValuesAt(SearchCondition criteria, IEnumerable<string> pointers)
+    private static Dictionary<string, IReadOnlyList<string>> ValuesAt(SearchCondition criteria, IEnumerable<string> pointers)
     {
         var tree = JsonSerializer.SerializeToNode(criteria, JsonSerializerOptions.Web)!;
         var values = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
@@ -69,52 +58,34 @@ public static class CriteriaVariables
     }
 
     /// <summary>
-    /// The conditions of <paramref name="criteria"/> that <paramref name="pointers"/> designate, by reference: two variable
-    /// conditions are never the same, their values unknown (decision of the user, fonctionnel/recherche-avancee/recherches-enregistrees.md),
-    /// even when written alike.
+    /// The criteria of a saved search as the screen builds them, each condition built from a variable one variable, and, by each
+    /// pointer of <paramref name="pointers"/>, the condition built from the one it designates: the screen may write it elsewhere
+    /// than the saved search (a condition within a link to a single record said by its path, #768), so that only this condition,
+    /// never the pointer, finds it in what the screen writes (<see cref="ValuesOf"/>).
     /// </summary>
-    public static IReadOnlySet<object> Designated(SearchCondition? criteria, IEnumerable<string>? pointers)
+    public static (CriteriaGroup Root, IReadOnlyDictionary<string, object> Variables) Read(
+        SearchCondition? criteria, SearchSchema schema, EntityKind entity, IReadOnlyList<string>? pointers)
     {
-        var wanted = (pointers ?? []).ToHashSet(StringComparer.Ordinal);
-        var designated = new HashSet<object>(ReferenceEqualityComparer.Instance);
-
-        void Visit(object? node, string pointer)
-        {
-            if (node is null)
-                return;
-            if (wanted.Contains(pointer))
-                designated.Add(node);
-            switch (node)
-            {
-                case SearchGroup group:
-                    for (var index = 0; index < group.Conditions.Count; index++)
-                        Visit(group.Conditions[index], $"{pointer}/conditions/{Index(index)}");
-                    break;
-                case SearchNot not:
-                    Visit(not.Condition, $"{pointer}/condition");
-                    break;
-                case SearchLink link:
-                    Visit(link.Condition, $"{pointer}/condition");
-                    Visit(link.Quantifier, $"{pointer}/quantifier");
-                    break;
-            }
-        }
-
-        if (wanted.Count > 0)
-            Visit(criteria, "");
-        return designated;
+        var variables = new VariableConditions(criteria, pointers);
+        var root = CriteriaGroup.From(criteria, schema, entity, variables);
+        return (root, variables.ByPointer());
     }
 
-    /// <summary>Whether <paramref name="condition"/> is, or holds, one of <paramref name="variables"/>.</summary>
-    public static bool Holds(SearchCondition? condition, IReadOnlySet<object> variables) => condition switch
+    /// <summary>
+    /// The values of the variable conditions of <paramref name="root"/>, by the pointer the saved search keeps for each
+    /// (<see cref="Read"/>), as its replay sends them: none for a condition the screen does not build.
+    /// </summary>
+    public static IReadOnlyDictionary<string, IReadOnlyList<string>> ValuesOf(CriteriaGroup root, IReadOnlyDictionary<string, object> variables)
     {
-        null => false,
-        _ when variables.Contains(condition) => true,
-        SearchGroup group => group.Conditions.Any(c => Holds(c, variables)),
-        SearchNot not => Holds(not.Condition, variables),
-        SearchLink link => link.Quantifier is not null && variables.Contains(link.Quantifier) || Holds(link.Condition, variables),
-        _ => false,
-    };
+        var written = new Dictionary<object, string>(ReferenceEqualityComparer.Instance);
+        foreach (var (pointer, condition) in Places(root, ""))
+            written.TryAdd(condition, pointer);
+        var at = ValuesAt(root.ToCondition(), written.Values);
+        return variables.ToDictionary(
+            variable => variable.Key,
+            variable => written.TryGetValue(variable.Value, out var pointer) ? at[pointer] : (IReadOnlyList<string>)[],
+            StringComparer.Ordinal);
+    }
 
     // The node a JSON pointer designates (RFC 6901), none when a token finds nothing.
     private static JsonNode? At(JsonNode tree, string pointer)
@@ -144,7 +115,7 @@ public static class CriteriaVariables
         _ => false,
     };
 
-    private static void SetVariable(object condition, bool variable)
+    internal static void SetVariable(object condition, bool variable)
     {
         switch (condition)
         {
@@ -176,21 +147,21 @@ public static class CriteriaVariables
                 }
                 break;
             case CriteriaRule rule when rule.TakesValues:
-                yield return (pointer, rule);
+                yield return (Within(rule, pointer), rule);
                 break;
             case CriteriaLink { IsMultiple: true } link:
-                foreach (var place in Counted(link, pointer))
+                foreach (var place in Counted(link, Within(link, pointer)))
                     yield return place;
                 break;
             case CriteriaLink { TakesValues: true } link:
-                yield return ($"{pointer}/condition", link);
-                break;
-            case CriteriaLink { IsBlock: true, Block.Children.Count: > 0 } link:
-                foreach (var place in Places(link.Block, $"{pointer}/condition"))
-                    yield return place;
+                yield return ($"{Within(link, pointer)}/condition", link);
                 break;
         }
     }
+
+    // The pointer of the own condition of a condition, within the links of its path (CriteriaCondition.ToCondition).
+    private static string Within(CriteriaCondition condition, string pointer) =>
+        pointer + string.Concat(Enumerable.Repeat("/condition", condition.Path.Count));
 
     // A link to several records: one link without number; one link per number, joined by OR when there are several.
     private static IEnumerable<(string Pointer, object Condition)> Counted(CriteriaLink link, string pointer)
@@ -210,5 +181,79 @@ public static class CriteriaVariables
         }
     }
 
-    private static string Index(int index) => index.ToString(CultureInfo.InvariantCulture);
+    internal static string Index(int index) => index.ToString(CultureInfo.InvariantCulture);
+}
+
+/// <summary>
+/// The variable conditions of criteria read back, designated by the pointers a saved search keeps into them, by reference: two
+/// variable conditions are never the same, their values unknown (decision of the user, fonctionnel/recherche-avancee/recherches-enregistrees.md),
+/// even when written alike. Each condition the screen builds from one of them is variable (<see cref="Built{T}"/>).
+/// </summary>
+internal sealed class VariableConditions
+{
+    private readonly Dictionary<object, string> _designated = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<object, object> _built = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>No variable condition.</summary>
+    public static VariableConditions None => new(null, null);
+
+    public VariableConditions(SearchCondition? criteria, IEnumerable<string>? pointers)
+    {
+        var wanted = (pointers ?? []).ToHashSet(StringComparer.Ordinal);
+        if (wanted.Count > 0)
+            Visit(criteria, "", wanted);
+    }
+
+    /// <summary>
+    /// <paramref name="node"/>, built from <paramref name="origin"/>, variable when <paramref name="origin"/> is; the screen may
+    /// write it elsewhere, but it stays the condition of its pointer.
+    /// </summary>
+    [return: NotNullIfNotNull(nameof(node))]
+    public T? Built<T>(object origin, T? node) where T : class
+    {
+        if (node is not null && _designated.ContainsKey(origin))
+        {
+            CriteriaVariables.SetVariable(node, true);
+            _built[origin] = node;
+        }
+
+        return node;
+    }
+
+    /// <summary>Whether <paramref name="condition"/> is, or holds, a variable condition.</summary>
+    public bool Hold(SearchCondition? condition) => condition switch
+    {
+        null => false,
+        _ when _designated.ContainsKey(condition) => true,
+        SearchGroup group => group.Conditions.Any(Hold),
+        SearchNot not => Hold(not.Condition),
+        SearchLink link => link.Quantifier is not null && _designated.ContainsKey(link.Quantifier) || Hold(link.Condition),
+        _ => false,
+    };
+
+    /// <summary>The condition built from the one each pointer designates, for the pointers that designate one the screen builds.</summary>
+    public IReadOnlyDictionary<string, object> ByPointer() =>
+        _built.ToDictionary(built => _designated[built.Key], built => built.Value, StringComparer.Ordinal);
+
+    private void Visit(object? node, string pointer, HashSet<string> wanted)
+    {
+        if (node is null)
+            return;
+        if (wanted.Contains(pointer))
+            _designated.TryAdd(node, pointer);
+        switch (node)
+        {
+            case SearchGroup group:
+                for (var index = 0; index < group.Conditions.Count; index++)
+                    Visit(group.Conditions[index], $"{pointer}/conditions/{CriteriaVariables.Index(index)}", wanted);
+                break;
+            case SearchNot not:
+                Visit(not.Condition, $"{pointer}/condition", wanted);
+                break;
+            case SearchLink link:
+                Visit(link.Condition, $"{pointer}/condition", wanted);
+                Visit(link.Quantifier, $"{pointer}/quantifier", wanted);
+                break;
+        }
+    }
 }

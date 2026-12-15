@@ -345,6 +345,27 @@
   <data name="Field.Contribution.role" xml:space="preserve">
     <value>Rôle</value>
   </data>
+  <data name="Comparison.Exact.Contains" xml:space="preserve">
+    <value>contient exactement</value>
+  </data>
+  <data name="Comparison.Exact.DoesNotContain" xml:space="preserve">
+    <value>ne contient pas exactement</value>
+  </data>
+  <data name="Comparison.Exact.StartsWith" xml:space="preserve">
+    <value>commence exactement par</value>
+  </data>
+  <data name="Comparison.Exact.EqualTo" xml:space="preserve">
+    <value>est exactement égal à</value>
+  </data>
+  <data name="Comparison.Exact.EqualTo.Feminine" xml:space="preserve">
+    <value>est exactement égale à</value>
+  </data>
+  <data name="Comparison.Exact.NotEqualTo" xml:space="preserve">
+    <value>n&apos;est pas exactement égal à</value>
+  </data>
+  <data name="Comparison.Exact.NotEqualTo.Feminine" xml:space="preserve">
+    <value>n&apos;est pas exactement égale à</value>
+  </data>
   <data name="Comparison.Contains" xml:space="preserve">
     <value>contient</value>
   </data>
@@ -702,13 +723,70 @@
   <data name="Count.NotBetween" xml:space="preserve">
     <value>non compris entre</value>
   </data>
-  <data name="Test.All" xml:space="preserve">
-    <value>remplit toutes les conditions</value>
+  <data name="One.Album.editions" xml:space="preserve">
+    <value>édition</value>
   </data>
-  <data name="Test.Any" xml:space="preserve">
-    <value>remplit au moins une condition</value>
+  <data name="One.Album.contributions" xml:space="preserve">
+    <value>contribution</value>
   </data>
-  <data name="Test.None" xml:space="preserve">
-    <value>ne remplit aucune condition</value>
+  <data name="One.Album.genres" xml:space="preserve">
+    <value>genre</value>
+  </data>
+  <data name="One.Album.ownGenres" xml:space="preserve">
+    <value>genre propre à l'album</value>
+  </data>
+  <data name="One.Album.universes" xml:space="preserve">
+    <value>univers</value>
+  </data>
+  <data name="One.Album.ownUniverses" xml:space="preserve">
+    <value>univers propre à l'album</value>
+  </data>
+  <data name="One.Series.albums" xml:space="preserve">
+    <value>album</value>
+  </data>
+  <data name="One.Series.contributions" xml:space="preserve">
+    <value>contribution</value>
+  </data>
+  <data name="One.Series.genres" xml:space="preserve">
+    <value>genre</value>
+  </data>
+  <data name="One.Series.universes" xml:space="preserve">
+    <value>univers</value>
+  </data>
+  <data name="One.Edition.visuals" xml:space="preserve">
+    <value>visuel</value>
+  </data>
+  <data name="One.Author.contributions" xml:space="preserve">
+    <value>contribution</value>
+  </data>
+  <data name="One.Publisher.collections" xml:space="preserve">
+    <value>collection</value>
+  </data>
+  <data name="One.Publisher.editions" xml:space="preserve">
+    <value>édition</value>
+  </data>
+  <data name="One.Publisher.series" xml:space="preserve">
+    <value>série</value>
+  </data>
+  <data name="One.PublisherCollection.editions" xml:space="preserve">
+    <value>édition</value>
+  </data>
+  <data name="One.PublisherCollection.series" xml:space="preserve">
+    <value>série</value>
+  </data>
+  <data name="One.Genre.albums" xml:space="preserve">
+    <value>album</value>
+  </data>
+  <data name="One.Genre.series" xml:space="preserve">
+    <value>série</value>
+  </data>
+  <data name="One.Universe.children" xml:space="preserve">
+    <value>sous-univers</value>
+  </data>
+  <data name="One.Universe.albums" xml:space="preserve">
+    <value>album</value>
+  </data>
+  <data name="One.Universe.series" xml:space="preserve">
+    <value>série</value>
   </data>
 </root>

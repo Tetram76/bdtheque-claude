@@ -4,10 +4,20 @@
    visible and greyed behind it, for an entry lighter than a page of its own (e.g. a universe). Rendered when the page asks for
    it, it is opened as a modal by the element that wraps it (wwwroot/modal-dialog.js), like a Dialog; its cancelling, a link to the
    page without it, comes first among its actions, the safe choice that Escape follows. The caller wraps it in its form, whose
-   actions are its own. *@
+   actions are its own. A panel without title (the condition of the advanced search, whose line stays highlighted under it) is
+   named for assistive technologies only, and closed by a cross at its top too. *@
 <app-modal-dialog>
-    <dialog class="side-panel" aria-labelledby="@TitleId">
-        <h2 id="@TitleId" class="side-panel-title">@Title</h2>
+    <dialog class="side-panel" aria-labelledby="@(Title is null ? null : TitleId)" aria-label="@(Title is null ? Label : null)">
+        @if (Title is not null)
+        {
+            <h2 id="@TitleId" class="side-panel-title">@Title</h2>
+        }
+        else
+        {
+            <div class="side-panel-top">
+                <Button Label="@L["Close"]" Icon="IconName.Close" IconOnly="true" Href="@CloseHref" OnClick="OnClose" />
+            </div>
+        }
         <div class="side-panel-body">
             @ChildContent
         </div>
@@ -23,8 +33,13 @@
     [Parameter, EditorRequired]
     public string Id { get; set; } = null!;
 
-    [Parameter, EditorRequired]
-    public string Title { get; set; } = null!;
+    /// <summary>Its title; none for a panel whose element stays highlighted under it, which <see cref="Label"/> then names.</summary>
+    [Parameter]
+    public string? Title { get; set; }
+
+    /// <summary>The name of a panel without title, for assistive technologies.</summary>
+    [Parameter]
+    public string? Label { get; set; }
 
     /// <summary>
     /// The page without the panel, that closing and cancelling lead to; none in an interactive component, which closes it by

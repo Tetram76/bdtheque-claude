@@ -29,6 +29,8 @@ public sealed partial class ThemeContrastTests
         ("text-on-inverse", "surface-inverse", Text),
         ("accent-text", "background", Text),
         ("accent-text", "surface", Text),
+        ("accent-text", "surface-raised", Text),
+        ("text-secondary", "surface-raised", Text),
         ("text-on-accent", "accent", Text),
         ("text-on-alert", "alert", Text),
         ("text-on-info", "info", Text),
@@ -105,6 +107,9 @@ public sealed partial class ThemeContrastTests
         ("text", "nest", Text),
         ("text-muted", "nest", Text),
         ("accent-text", "nest", Text),
+        // The line of a condition of the advanced search hovered or open in its panel, its conjunction and what it says in text
+        // only in the secondary colour (visuel/recherche-avancee/recherche-avancee.md).
+        ("text-secondary", "nest", Text),
         // A block of its own tint holds what a surface holds: texts, links and the borders of its controls. The border of a
         // control in error is read against the inside of the control (alert on control-background, above), which suffices.
         .. Enumerable.Range(1, 14).SelectMany(index => new[]

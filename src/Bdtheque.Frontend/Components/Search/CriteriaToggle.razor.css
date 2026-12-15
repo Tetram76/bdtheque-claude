@@ -1,0 +1,43 @@
+/* Built on the contracts of the theme only (choix-implementation/socle/themes.md): segments side by side in one control, as a
+   field of the theme (decision of the user, #768); the one chosen in the colour of the accent, as a button of the theme; neither
+   until one is. The radio buttons themselves hidden, their labels taking the clicks and the keyboard moving between them. */
+.criteria-toggle {
+    display: inline-flex;
+    border: var(--border-width-control) solid var(--color-control-border);
+    border-radius: var(--radius-control);
+    background: var(--color-control-background);
+    overflow: hidden;
+}
+
+.criteria-toggle-option {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--control-height);
+    padding-inline: var(--space-m);
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.criteria-toggle-option + .criteria-toggle-option {
+    border-inline-start: var(--border-width-control) solid var(--color-control-border);
+}
+
+.criteria-toggle-option input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.criteria-toggle-option:has(input:checked) {
+    background: var(--color-accent);
+    color: var(--color-text-on-accent);
+    font-weight: var(--font-weight-strong);
+}
+
+.criteria-toggle-option:has(input:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+}

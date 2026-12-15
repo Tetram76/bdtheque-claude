@@ -40,7 +40,8 @@ public sealed class CriteriaExplanation(
         // The conditions of the root joined by their combination, « et » or « ou », as the sentence goes on.
         string join = texts[combination == SearchOperator.And ? "Join.And" : "Join.Or"];
         var joined = lines.Select((line, index) => index == 0 ? line : line with { Sentence = [new ClearPart(join), .. line.Sentence] }).ToList();
-        return new ClearExplanation(texts["Lead", plural], Punctuated(joined, last: true));
+        // As the plan heads the criteria: « Cette recherche retient les albums qui remplissent toutes les conditions suivantes : ».
+        return new ClearExplanation(texts["Lead", plural, texts[$"Group.{combination}"]], Punctuated(joined, last: true));
     }
 
     /// <summary>
@@ -59,7 +60,6 @@ public sealed class CriteriaExplanation(
         bool askVariables)
     {
         var root = CriteriaGroup.From(saved, schema, entity, variables);
-        CriteriaVariables.Mark(root, variables);
         var labels = await DesignationLabels.OfAsync(api, records, entity, root);
         return Explain(root, entity, id => labels.GetValueOrDefault(id) ?? id.ToString(), askVariables);
     }
@@ -69,10 +69,6 @@ public sealed class CriteriaExplanation(
 
     private sealed record Context(Func<Guid, string> Label, bool AskVariables);
 
-    // What a condition on a link to a single record says of it: that there is one, that there is none, that there is none or that
-    // it does not fulfil what follows (« qui n'ont pas de série, ou »), and its record (« dont la série »).
-    private sealed record SingleWords(string Has, string HasNot, string OrAbsent, string Whose);
-
     private static string Number(Subject subject) => subject.Plural ? PluralKey : OneKey;
 
     private string Missing => texts["Missing"];
@@ -81,15 +77,7 @@ public sealed class CriteriaExplanation(
     // by « toutes » or « au moins une » only; a nested group of the same combination, or of a single line, said among them.
     private (SearchOperator Combination, List<ClearLine> Lines) Lines(CriteriaGroup group, bool negated, Subject subject, Context context)
     {
-        var (combination, childrenNegated) = (group.Mode, negated) switch
-        {
-            (GroupMode.All, false) => (SearchOperator.And, false),
-            (GroupMode.All, true) => (SearchOperator.Or, true),
-            (GroupMode.Any, false) => (SearchOperator.Or, false),
-            (GroupMode.Any, true) => (SearchOperator.And, true),
-            (_, false) => (SearchOperator.And, true),
-            _ => (SearchOperator.Or, false),
-        };
+        var (combination, childrenNegated) = Carried(group.Mode, negated);
         var lines = new List<ClearLine>();
         foreach (var child in group.Children)
         {
@@ -99,7 +87,7 @@ public sealed class CriteriaExplanation(
                 if (nestedCombination == combination || nestedLines.Count == 1)
                     lines.AddRange(nestedLines);
                 else if (nestedLines.Count > 0)
-                    lines.Add(new ClearLine([new ClearPart(Fulfils(nestedCombination, subject))], nestedLines));
+                    lines.Add(new ClearLine([new ClearPart(texts[$"Group.{nestedCombination}"])], nestedLines));
             }
             else
             {
@@ -110,21 +98,61 @@ public sealed class CriteriaExplanation(
         return (combination, lines);
     }
 
-    // « qui remplissent toutes ces conditions : », « qui remplit au moins l'une de ces conditions : ».
+    // How a group, said by its opposite or not, combines its conditions, and whether each is then said by its opposite: « aucune »
+    // is « toutes » of the opposites, the opposite of « toutes » « au moins une » of them.
+    private static (SearchOperator Combination, bool ChildrenNegated) Carried(GroupMode mode, bool negated) => (mode, negated) switch
+    {
+        (GroupMode.All, false) => (SearchOperator.And, false),
+        (GroupMode.All, true) => (SearchOperator.Or, true),
+        (GroupMode.Any, false) => (SearchOperator.Or, false),
+        (GroupMode.Any, true) => (SearchOperator.And, true),
+        (_, false) => (SearchOperator.And, true),
+        _ => (SearchOperator.Or, false),
+    };
+
+    // « qui remplissent toutes les conditions suivantes : », « qui remplit au moins une des conditions suivantes : », after the number
+    // of the records of a linked list, as the plan says it.
     private string Fulfils(SearchOperator combination, Subject subject) =>
         texts[$"Fulfils.{combination}.{Number(subject)}"];
 
-    private ClearLine Line(CriteriaNode node, bool negated, Subject subject, Context context) => node switch
+    private ClearLine Line(CriteriaNode node, bool negated, Subject subject, Context context) =>
+        node is CriteriaCondition condition ? Led(condition, negated, subject, context) : Own(node, negated, subject, [], context);
+
+    private ClearLine Own(CriteriaNode node, bool negated, Subject subject, List<string> path, Context context) => node switch
     {
-        CriteriaRule { Field.Type: SearchDataType.Record } rule => new ClearLine(Designated(rule, negated, subject, context), []),
-        CriteriaRule { Other: { } other } rule => new ClearLine(ComparedToData(rule, other, negated, subject), []),
-        CriteriaRule rule => new ClearLine(Criterion(rule, negated, subject, context), []),
+        CriteriaRule { Field.Type: SearchDataType.Record } rule => new ClearLine(RecordItself(rule, negated, subject, context), []),
+        CriteriaRule { Other: { } other } rule => new ClearLine(ComparedToData(rule, other, negated, subject, path), []),
+        CriteriaRule rule => new ClearLine(Criterion(rule, negated, subject, path, context), []),
         CriteriaLink { IsMultiple: true } link => Several(link, negated, subject, context),
         // A condition is a criterion or a link.
-        _ => Single((CriteriaLink)node, negated, subject, context),
+        _ => new ClearLine(Single((CriteriaLink)node, negated, subject, path, context), []),
     };
 
-    // « qui sont Les Pirates ou … », « qui ne sont ni … ni … »: the record itself, which always exists.
+    // A condition by its path, from its step on, organised as ever: « Série remplit cette condition : », the condition on the record
+    // reached set in, each said in the words of the plan (decision of the user, #768); under its opposite, the record being absent
+    // satisfies it, said first (« Série n'est pas renseignée, ou remplit cette condition : »).
+    private ClearLine Led(CriteriaCondition condition, bool negated, Subject subject, Context context) => Led(condition, 0, negated, subject, context);
+
+    private ClearLine Led(CriteriaCondition condition, int step, bool negated, Subject subject, Context context)
+    {
+        if (step == condition.Path.Count)
+            return Own(condition, negated, subject, [], context);
+
+        var link = condition.Path[step];
+        var line = Led(condition, step + 1, negated, new Subject(link.Target, Plural: false), context);
+        List<ClearPart> head = [new ClearPart(criteria.Of(subject.Entity, link), IsData: true)];
+        if (negated && link.IsOptional)
+            head.Add(new ClearPart(texts["OrAbsent", criteria.Of(subject.Entity, link, LinkTest.IsNotSet, 0)]));
+        head.Add(new ClearPart(texts["Block.This"]));
+        return new ClearLine(head, [line]);
+    }
+
+    private string Separator => texts["Path.Separator"];
+
+    // The data of a condition by its path, in bold, as the plan says it.
+    private static ClearPart Data(IEnumerable<string> path, string name) => new(string.Join(" › ", path.Append(name)), IsData: true);
+
+    // « qui est Science-fiction », « qui n'est ni … ni … », going on the sentence of a linked list: its records themselves.
     private List<ClearPart> Designated(CriteriaRule rule, bool negated, Subject subject, Context context)
     {
         var oneOf = rule.Comparison == SearchComparison.IsOneOf != negated;
@@ -132,7 +160,7 @@ public sealed class CriteriaExplanation(
         if (rule.IsVariable && context.AskVariables)
             return [new ClearPart(texts[$"Record.{(oneOf ? "Among" : "NotAmong")}.{number}"]), Asked(plural: true)];
 
-        var labels = rule.Values.Select(v => Guid.TryParse(v, out var id) ? context.Label(id) : v).ToList();
+        var labels = Quoted(rule.Values.Select(v => Guid.TryParse(v, out var id) ? context.Label(id) : v));
         var key = (oneOf, labels.Count) switch
         {
             (true, _) => "Is",
@@ -142,25 +170,44 @@ public sealed class CriteriaExplanation(
         return [new ClearPart(texts[$"Record.{key}.{number}", oneOf ? Or(labels) : Neither(labels)])];
     }
 
-    // « dont le titre contient « pirate » », with what the absent data and the precision of a date decide.
-    private List<ClearPart> Criterion(CriteriaRule rule, bool negated, Subject subject, Context context)
+    // « est « Point zéro (Ωmega - T. 1) » »: the record itself, which always exists, said by its comparison and the records it
+    // designates only, quoted (decision of the user, #768).
+    private List<ClearPart> RecordItself(CriteriaRule rule, bool negated, Subject subject, Context context)
+    {
+        var entity = subject.Entity;
+        var comparison = negated ? Opposite(rule.Comparison)!.Value : rule.Comparison;
+        if (rule.IsVariable && context.AskVariables)
+        {
+            var among = comparison is SearchComparison.Is or SearchComparison.IsOneOf ? SearchComparison.IsOneOf : SearchComparison.IsNoneOf;
+            return [new ClearPart(AmongAsked(criteria.Of(entity, among, 2))), Asked(plural: true)];
+        }
+
+        var labels = Quoted(rule.Values.Select(v => Guid.TryParse(v, out var id) ? context.Label(id) : v));
+        return [new ClearPart($"{criteria.Of(entity, comparison, labels.Count)} {Values(labels)}")];
+    }
+
+    // Records designated, by their labels quoted (decision of the user, #768).
+    private List<string> Quoted(IEnumerable<string> labels) => [.. labels.Select(label => texts["Quoted", label].Value)];
+
+    // « Titre contient « pirate » », as the plan says it, with what the absent data and the precision of a date decide.
+    private List<ClearPart> Criterion(CriteriaRule rule, bool negated, Subject subject, List<string> path, Context context)
     {
         var entity = subject.Entity;
         var field = rule.Field;
-        var parts = new List<ClearPart> { new(texts["Whose", Named(entity, field)]) };
+        var parts = new List<ClearPart> { Data(path, criteria.Of(entity, field)) };
         if (rule.Comparison is SearchComparison.IsSet or SearchComparison.IsNotSet)
         {
             var set = rule.Comparison == SearchComparison.IsSet != negated;
-            parts.Add(new ClearPart(criteria.Of(entity, field, set ? SearchComparison.IsSet : SearchComparison.IsNotSet)));
+            parts.Add(new ClearPart(" " + criteria.Of(entity, field, set ? SearchComparison.IsSet : SearchComparison.IsNotSet)));
             return parts;
         }
 
         var comparison = negated ? Opposite(rule.Comparison) : rule.Comparison;
         if (!negated && field.IsOptional && comparison is { } positive && Negative.Contains(positive))
-            parts.Add(new ClearPart(texts["Set", criteria.Of(entity, field, SearchComparison.IsSet)]));
+            parts.Add(new ClearPart(" " + texts["Set", criteria.Of(entity, field, SearchComparison.IsSet)]));
+        else
+            parts.Add(new ClearPart(" "));
         parts.AddRange(Compared(rule, comparison, entity, context));
-        if (field.Type == SearchDataType.Text && rule.MatchCaseAndAccents)
-            parts.Add(new ClearPart(texts["MatchCaseAndAccents"]));
         parts.AddRange(Undetermined(rule, negated, entity));
         return parts;
     }
@@ -170,40 +217,43 @@ public sealed class CriteriaExplanation(
     private IEnumerable<ClearPart> Undetermined(CriteriaRule rule, bool negated, EntityKind entity) =>
         negated && rule.Field.IsOptional ? [new ClearPart(texts["Otherwise.Last", criteria.Of(entity, rule.Field, SearchComparison.IsNotSet)])] : [];
 
-    // The comparison and its values: « contient « pirate » », « est Très bien ou Bien », « n'est ni … ni … », « est comprise entre
-    // 1990 et 2010 »; for a variable condition, the value asked at the replay.
+    // The comparison and its values, as the plan writes them: « contient « pirate » », « est l'une de Très bien, Bien », « est
+    // comprise entre 1990 et 2010 »; for a variable condition, the value asked at the replay.
     private IEnumerable<ClearPart> Compared(CriteriaRule rule, SearchComparison? comparison, EntityKind entity, Context context)
     {
+        var text = ComparisonText(entity, rule, comparison);
         if (rule.IsVariable && context.AskVariables)
         {
-            return comparison switch
-            {
-                SearchComparison.IsOneOf => [new ClearPart(texts["Asked.OneOf"]), Asked(plural: true)],
-                SearchComparison.IsNoneOf => [new ClearPart(texts["Asked.NoneOf"]), Asked(plural: true)],
-                _ => [new ClearPart(ComparisonText(entity, rule.Field, comparison) + " "), Asked(comparison is SearchComparison.Between or SearchComparison.NotBetween)],
-            };
+            return comparison is SearchComparison.IsOneOf or SearchComparison.IsNoneOf
+                ? [new ClearPart(AmongAsked(text)), Asked(plural: true)]
+                : [new ClearPart(text + " "), Asked(comparison is SearchComparison.Between or SearchComparison.NotBetween)];
         }
 
         var written = rule.Values.Select(v => Value(rule, v)).ToList();
-        var text = (comparison, written.Count) switch
-        {
-            (SearchComparison.IsOneOf, _) => $"{criteria.Of(entity, rule.Field, SearchComparison.Is)} {Or(written)}",
-            (SearchComparison.IsNoneOf, > 1) => texts["Neither", Neither(written)],
-            (SearchComparison.IsNoneOf, _) => $"{criteria.Of(entity, rule.Field, SearchComparison.IsNot)} {Or(written)}",
-            (SearchComparison.Between or SearchComparison.NotBetween, _) =>
-                $"{ComparisonText(entity, rule.Field, comparison)} {string.Join(texts["Word.And"], written.DefaultIfEmpty(Missing))}",
-            // An equality reads as what the data is (« dont l'année d'édition est 2000 », « n'est pas mars 2020 »).
-            (SearchComparison.EqualTo or SearchComparison.NotEqualTo, _) =>
-                $"{criteria.Of(entity, rule.Field, comparison == SearchComparison.EqualTo ? SearchComparison.Is : SearchComparison.IsNot)} {written.FirstOrDefault() ?? Missing}",
-            _ => $"{ComparisonText(entity, rule.Field, comparison)} {written.FirstOrDefault() ?? Missing}",
-        };
-        return [new ClearPart(text)];
+        var joined = comparison is SearchComparison.Between or SearchComparison.NotBetween
+            ? string.Join(texts["Word.And"], written.DefaultIfEmpty(Missing))
+            : Values(written);
+        return [new ClearPart($"{text} {joined}")];
     }
 
-    // A comparison agreed with its data; « ne commence pas par » for the opposite of « commence par », which no comparison of the
-    // screen says (Opposite).
-    private string ComparisonText(EntityKind entity, SearchFieldDescription field, SearchComparison? comparison) =>
-        comparison is { } known ? criteria.Of(entity, field, known) : texts["NotStartsWith"];
+    // A comparison as the plan says it, agreed with its data, « exactement » for a text compared with its case and accents respected;
+    // « ne commence pas par » for the opposite of « commence par », which no comparison of the screen says (Opposite).
+    private string ComparisonText(EntityKind entity, CriteriaRule rule, SearchComparison? comparison)
+    {
+        var exact = rule.Field.Type == SearchDataType.Text && rule.MatchCaseAndAccents;
+        if (comparison is { } known)
+            return criteria.Of(entity, rule.Field, known, exact);
+
+        return texts[exact ? "NotStartsWith.Exact" : "NotStartsWith"];
+    }
+
+    // The values joined as in the plan, a missing one said « … ».
+    private string Values(List<string> written) => written.Count == 0 ? Missing : string.Join(texts["Values.Separator"], written);
+
+    // « est l'un des », « n'est aucune des », before the values asked at the replay: the comparison agreed with its data, « de »
+    // contracted with the article of « valeurs ».
+    private string AmongAsked(string comparison) =>
+        (comparison.EndsWith(" de", StringComparison.Ordinal) ? comparison[..^3] + texts["Among"] : comparison) + " ";
 
     // A value as the screen presents it: a text quoted, a date at its precision, a member by its name.
     private string Value(CriteriaRule rule, string value)
@@ -237,99 +287,59 @@ public sealed class CriteriaExplanation(
         };
     }
 
-    // « dont l'année d'édition est postérieure à la date de première publication de son album (à l'année), les deux étant renseignées ».
-    private List<ClearPart> ComparedToData(CriteriaRule rule, CriteriaOperand other, bool negated, Subject subject)
+    // « Année d'édition est postérieure à la donnée Album › Date de première publication, à l'année, les deux étant renseignées »,
+    // as the plan says it.
+    private List<ClearPart> ComparedToData(CriteriaRule rule, CriteriaOperand other, bool negated, Subject subject, List<string> path)
     {
         var entity = subject.Entity;
         var comparison = negated ? Opposite(rule.Comparison) : rule.Comparison;
-        var compared = new StringBuilder();
-        // Two dates compared at the year or the month: « l'année de la date de première publication ».
-        if (rule.Field.Type == SearchDataType.Date && rule.Precision != SearchDatePrecision.Day)
-            compared.Append(texts[$"Precision.{rule.Precision}"]);
-        var otherEntity = other.EntityAt(other.Links.Count).Entity;
-        compared.Append(other.Links.Count == 0
-            ? Possessed(criteria.Of(otherEntity, other.Field), criteria.IsFeminine(otherEntity, other.Field), subject)
-            : Named(otherEntity, other.Field));
-        for (var step = other.Links.Count - 1; step >= 0; step--)
+        var compared = string.Join(Separator, criteria.Path(entity, other.Links).Append(criteria.Of(other.EntityAlong(other.Links).Entity, other.Field)));
+        var parts = new List<ClearPart>
         {
-            var link = other.Links[step];
-            var from = other.EntityAt(step).Entity;
-            var name = criteria.Of(from, link);
-            var linkFeminine = criteria.IsFeminine(from, link);
-            compared.Append(' ').Append(step == 0
-                ? texts["Of", Possessed(name, linkFeminine, subject)]
-                : Contracted(texts["Word.Of"], Definite(name, linkFeminine)));
-        }
-
-        var text = texts["Whose", Named(entity, rule.Field)] + Contracted(ComparisonText(entity, rule.Field, comparison), compared.ToString());
-        if (rule.Field.Type == SearchDataType.Text && rule.MatchCaseAndAccents)
-            text += texts["MatchCaseAndAccents"];
+            Data(path, criteria.Of(entity, rule.Field)),
+            new($" {ComparisonText(entity, rule, comparison)} {texts["Other.Lead"]} "),
+            new(compared, IsData: true),
+        };
+        var tail = new StringBuilder();
+        // Two dates compared at the year or the month, as the plan says it.
+        if (rule.Field.Type == SearchDataType.Date && rule.FinestPrecision != SearchDatePrecision.Year)
+            tail.Append(texts["Mark.Separator"]).Append(texts[$"Precision.{rule.Precision}"]);
         var feminine = criteria.IsFeminine(entity, rule.Field);
         // The other data is absent with the record of an optional link that leads to it (the search reaches each linked record first).
         if (rule.Field.IsOptional || other.Field.IsOptional || other.Links.Any(link => link.IsOptional))
-            text += texts[(negated ? "EitherNotSet" : "BothSet") + (feminine ? ".Feminine" : "")];
-        return [new ClearPart(text)];
+            tail.Append(texts[(negated ? "EitherNotSet" : "BothSet") + (feminine ? ".Feminine" : "")]);
+        if (tail.Length > 0)
+            parts.Add(new ClearPart(tail.ToString()));
+        return parts;
     }
 
-    // A condition on a link to a single record: whether it is set, the records it designates, or the block of its conditions, its
-    // record being absent satisfying the opposite of each.
-    private ClearLine Single(CriteriaLink link, bool negated, Subject subject, Context context)
+    // A condition on a link to a single record, as the plan says it: whether it is set, or the records it designates, its record
+    // being absent satisfying the opposite of each.
+    private List<ClearPart> Single(CriteriaLink link, bool negated, Subject subject, List<string> path, Context context)
     {
-        var words = WordsOf(link, negated, subject);
-        return link.Test switch
-        {
-            LinkTest.IsSet or LinkTest.IsNotSet => new ClearLine([new ClearPart(link.Test == LinkTest.IsSet != negated ? words.Has : words.HasNot)], []),
-            LinkTest.IsOneOf or LinkTest.IsNoneOf => SingleDesignated(link, negated, subject.Entity, words, context),
-            _ => SingleBlock(link, negated, words, context),
-        };
-    }
+        var entity = subject.Entity;
+        List<ClearPart> parts = [Data(path, criteria.Of(entity, link.Link))];
+        if (link.Test is LinkTest.IsSet or LinkTest.IsNotSet)
+            return [.. parts, new ClearPart(" " + criteria.Of(entity, link.Link, link.Test == LinkTest.IsSet != negated ? LinkTest.IsSet : LinkTest.IsNotSet, 0))];
 
-    private SingleWords WordsOf(CriteriaLink link, bool negated, Subject subject)
-    {
-        var name = criteria.Of(subject.Entity, link.Link);
-        var feminine = criteria.IsFeminine(subject.Entity, link.Link);
-        var number = Number(subject);
-        string hasNot = texts[$"HasNot.{number}", Partitive(name)];
-        // When the record is absent, the opposite of a condition on it holds.
-        string orAbsent = negated && link.Link.IsOptional ? texts["OrAbsent", hasNot] : "";
-        return new SingleWords(texts[$"Has.{number}", Indefinite(name, feminine)], hasNot, orAbsent, texts["Whose", Definite(name, feminine)]);
-    }
-
-    // « dont la série est Capitaine Brume », « qui n'ont pas de série, ou dont la série n'est ni … ni … ».
-    private ClearLine SingleDesignated(CriteriaLink link, bool negated, EntityKind entity, SingleWords words, Context context)
-    {
         var oneOf = link.Test == LinkTest.IsOneOf != negated;
-        var parts = new List<ClearPart>();
-        if (words.OrAbsent.Length > 0)
-            parts.Add(new ClearPart(words.OrAbsent));
-        parts.Add(new ClearPart(words.Whose));
+        var test = oneOf ? LinkTest.IsOneOf : LinkTest.IsNoneOf;
         // « n'est aucune de » requires the record, which only its opposite does not.
-        if (!oneOf && !negated && link.Link.IsOptional)
-            parts.Add(new ClearPart(texts["Set", criteria.Of(entity, link.Link, LinkTest.IsSet, 0)]));
+        parts.Add(new ClearPart(" " + (!oneOf && !negated && link.Link.IsOptional ? texts["Set", criteria.Of(entity, link.Link, LinkTest.IsSet, 0)] : "")));
         if (link.IsVariable && context.AskVariables)
-            return new ClearLine([.. parts, new ClearPart(texts[oneOf ? "Asked.OneOf" : "Asked.NoneOf"]), Asked(plural: true)], []);
+        {
+            parts.AddRange([new ClearPart(AmongAsked(criteria.Of(entity, link.Link, test, 2))), Asked(plural: true)]);
+        }
+        else
+        {
+            var labels = Quoted(link.Records.Select(context.Label));
+            parts.Add(new ClearPart($"{criteria.Of(entity, link.Link, test, labels.Count)} {Values(labels)}"));
+        }
 
-        var labels = link.Records.Select(context.Label).ToList();
-        parts.Add(new ClearPart(oneOf ? $"{criteria.Of(entity, link.Link, LinkTest.IsOneOf, 1)} {Or(labels)}" : NoneOf(entity, link, labels)));
-        return new ClearLine(parts, []);
-    }
-
-    // « n'est pas Capitaine Brume », « n'est ni … ni … ».
-    private string NoneOf(EntityKind entity, CriteriaLink link, List<string> labels) =>
-        labels.Count > 1 ? texts["Neither", Neither(labels)] : $"{criteria.Of(entity, link.Link, LinkTest.IsNoneOf, 1)} {Or(labels)}";
-
-    // « dont la série remplit cette condition : », its conditions set in; a block without condition, satisfied by whatever linked
-    // record: that there is one.
-    private ClearLine SingleBlock(CriteriaLink link, bool negated, SingleWords words, Context context)
-    {
-        var (combination, lines) = Lines(link.Block, negated, new Subject(link.Target.Entity, Plural: false), context);
-        if (lines.Count == 0)
-            return new ClearLine([new ClearPart(negated ? words.HasNot : words.Has)], []);
-        string fulfils = lines.Count == 1 ? texts["Block.This"] : texts[$"Block.{combination}"];
-        List<ClearPart> head = [new ClearPart(words.Whose + fulfils)];
-        if (words.OrAbsent.Length > 0)
-            head.Insert(0, new ClearPart(words.OrAbsent));
-        return new ClearLine(head, lines);
+        // The opposite of a designation retains a record without one, whichever it designates (fonctionnel/recherche-avancee/explication-en-clair.md).
+        if (negated && link.Link.IsOptional)
+            parts.Add(new ClearPart(texts["Otherwise.Last", criteria.Of(entity, link.Link, LinkTest.IsNotSet, 0)]));
+        return parts;
     }
 
     // A condition on a link to several records: at least one, none, or a number of them, in the state its conditions say.
@@ -343,8 +353,15 @@ public sealed class CriteriaExplanation(
         var (combination, lines) = Lines(conditions, false, new Subject(link.Target.Entity, pluralLinked), context);
         if (lines.Count == 0)
             return new ClearLine(parts, []);
+        // A single condition goes on in the sentence, as ever: a designation of the linked records themselves (« ont au moins un genre
+        // qui est « Science-fiction » »), any other one in the words of the plan (« ont au moins une édition dont Année d'édition est
+        // égale à 2000 »).
         if (lines is [{ Lines.Count: 0 } only])
-            return new ClearLine([.. parts, new ClearPart(" "), .. only.Sentence], []);
+        {
+            return conditions.Children is [CriteriaRule { Field.Type: SearchDataType.Record } designation]
+                ? new ClearLine([.. parts, new ClearPart(" "), .. Designated(designation, Carried(conditions.Mode, false).ChildrenNegated, new Subject(link.Target.Entity, pluralLinked), context)], [])
+                : new ClearLine([.. parts, new ClearPart(texts["Whose"]), .. only.Sentence], []);
+        }
         parts.Add(new ClearPart(" " + Fulfils(combination, new Subject(link.Target.Entity, pluralLinked))));
         return new ClearLine(parts, lines);
     }
@@ -354,7 +371,7 @@ public sealed class CriteriaExplanation(
     private (string Quantity, bool PluralLinked) Quantity(CriteriaLink link, bool negated, Subject subject, Context context)
     {
         var entity = subject.Entity;
-        var one = texts[$"One.{entity}.{link.Link.Key}"] is { ResourceNotFound: false } singular ? singular.Value : Lowered(criteria.Entity(link.Target.Entity));
+        var one = criteria.One(entity, link.Link);
         var number = Number(subject);
         if (link.Counts.Count > 0)
         {
@@ -416,52 +433,11 @@ public sealed class CriteriaExplanation(
         _ => null,
     };
 
-    // A data, with its article (« le titre », « l'appréciation »); quoted where its name is no noun in the singular (« « Hors-série » »,
-    // « « Notes personnelles » »), which no article would agree with.
-    private string Named(EntityKind entity, SearchFieldDescription field)
-    {
-        var name = criteria.Of(entity, field);
-        return field.Type == SearchDataType.Boolean || !texts[$"Plural.{entity}.{field.Key}"].ResourceNotFound
-            ? texts["Quoted", name]
-            : Definite(name, criteria.IsFeminine(entity, field));
-    }
-
-    private string Definite(string name, bool feminine)
-    {
-        var lowered = Lowered(name);
-        if (StartsWithVowel(lowered))
-            return texts["Article.Elided"] + lowered;
-        return texts[feminine ? "Article.Feminine" : "Article"] + lowered;
-    }
-
-    private string Indefinite(string name, bool feminine) => texts[feminine ? "Indefinite.Feminine" : "Indefinite"] + Lowered(name);
-
     // « de série », « d'éditeur ».
     private string Partitive(string name)
     {
         var lowered = Lowered(name);
         return (StartsWithVowel(lowered) ? texts["Partitive.Elided"] : texts["Partitive"]) + lowered;
-    }
-
-    // « leur album », « son édition », « sa série ».
-    private string Possessed(string name, bool feminine, Subject subject)
-    {
-        var lowered = Lowered(name);
-        if (subject.Plural)
-            return texts["Possessive.Plural"] + lowered;
-        return texts[feminine && !StartsWithVowel(lowered) ? "Possessive.Feminine" : "Possessive"] + lowered;
-    }
-
-    // « à » or « de » before « le » or « les », contracted (« égal au tome », « du tome »).
-    private string Contracted(string lead, string phrase)
-    {
-        foreach (var (word, article) in new[] { ("à", "le "), ("à", "les "), ("de", "le "), ("de", "les ") })
-        {
-            if (lead.EndsWith(" " + word, StringComparison.Ordinal) && phrase.StartsWith(article, StringComparison.Ordinal))
-                return $"{lead[..^word.Length]}{texts[$"Contracted.{word}.{article.Trim()}"]} {phrase[article.Length..]}";
-        }
-
-        return $"{lead} {phrase}";
     }
 
     // « A, B ou C ».
