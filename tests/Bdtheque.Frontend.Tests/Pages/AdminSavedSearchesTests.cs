@@ -375,7 +375,7 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         var explanation = panel.QuerySelector(".saved-search-explanation")!;
         Assert.Equal("En clair", Text(explanation.QuerySelector("h3")!));
         Assert.Equal(
-            ["Titre contient « pirate »", "et Tome est compris entre valeurs demandées au rejeu"],
+            ["dont le titre contient « pirate » ;", "et dont le tome est compris entre valeurs demandées au rejeu."],
             explanation.QuerySelectorAll(".criteria-clear-lines > li").Select(Text));
     }
 
