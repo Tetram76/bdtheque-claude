@@ -856,11 +856,11 @@ public sealed class CriteriaLink : CriteriaCondition
             || From(first, schema, entity, variables) is not { } node)
             return null;
 
-        foreach (var link in links.Skip(1))
+        foreach (var quantifier in links.Skip(1).Select(link => link.Quantifier!))
         {
-            if (LinkCount.From(link.Quantifier!) is not { } count)
+            if (LinkCount.From(quantifier) is not { } count)
                 return null;
-            node.Counts.Add(variables.Built(link.Quantifier!, count));
+            node.Counts.Add(variables.Built(quantifier, count));
         }
 
         return node;
