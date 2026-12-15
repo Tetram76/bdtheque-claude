@@ -219,6 +219,17 @@ public sealed class CriteriaExplanationTests : IDisposable
         Assert.Equal([expected], Lines(explanation));
     }
 
+    // A linked list whose single condition is under « aucune », a designation of its records: its sentence says the opposite, as
+    // the search retains it.
+    [Fact]
+    public void ALinkedListOfASingleDesignationUnderNone_SaysItsOpposite()
+    {
+        var explanation = Explain(new SearchLink("genres",
+            new SearchNot(new SearchGroup(SearchOperator.Or, [new SearchCriterion("record", Is, [Brume.ToString()])])), new SearchQuantifier(SearchQuantifierKind.Any)));
+
+        Assert.Equal(["ont au moins un genre qui n'est pas « Capitaine Brume »."], Lines(explanation));
+    }
+
     // In a group « aucune », the opposite of a designation on a link that may not be set retains a record without one, whichever
     // records it designates: the link required by the designation, its opposite does not require it.
     [Theory]

@@ -77,15 +77,7 @@ public sealed class CriteriaExplanation(
     // by « toutes » or « au moins une » only; a nested group of the same combination, or of a single line, said among them.
     private (SearchOperator Combination, List<ClearLine> Lines) Lines(CriteriaGroup group, bool negated, Subject subject, Context context)
     {
-        var (combination, childrenNegated) = (group.Mode, negated) switch
-        {
-            (GroupMode.All, false) => (SearchOperator.And, false),
-            (GroupMode.All, true) => (SearchOperator.Or, true),
-            (GroupMode.Any, false) => (SearchOperator.Or, false),
-            (GroupMode.Any, true) => (SearchOperator.And, true),
-            (_, false) => (SearchOperator.And, true),
-            _ => (SearchOperator.Or, false),
-        };
+        var (combination, childrenNegated) = Carried(group.Mode, negated);
         var lines = new List<ClearLine>();
         foreach (var child in group.Children)
         {
@@ -105,6 +97,18 @@ public sealed class CriteriaExplanation(
 
         return (combination, lines);
     }
+
+    // How a group, said by its opposite or not, combines its conditions, and whether each is then said by its opposite: « aucune »
+    // is « toutes » of the opposites, the opposite of « toutes » « au moins une » of them.
+    private static (SearchOperator Combination, bool ChildrenNegated) Carried(GroupMode mode, bool negated) => (mode, negated) switch
+    {
+        (GroupMode.All, false) => (SearchOperator.And, false),
+        (GroupMode.All, true) => (SearchOperator.Or, true),
+        (GroupMode.Any, false) => (SearchOperator.Or, false),
+        (GroupMode.Any, true) => (SearchOperator.And, true),
+        (_, false) => (SearchOperator.And, true),
+        _ => (SearchOperator.Or, false),
+    };
 
     // « qui remplissent toutes les conditions suivantes : », « qui remplit au moins une des conditions suivantes : », after the number
     // of the records of a linked list, as the plan says it.
@@ -355,7 +359,7 @@ public sealed class CriteriaExplanation(
         if (lines is [{ Lines.Count: 0 } only])
         {
             return conditions.Children is [CriteriaRule { Field.Type: SearchDataType.Record } designation]
-                ? new ClearLine([.. parts, new ClearPart(" "), .. Designated(designation, false, new Subject(link.Target.Entity, pluralLinked), context)], [])
+                ? new ClearLine([.. parts, new ClearPart(" "), .. Designated(designation, Carried(conditions.Mode, false).ChildrenNegated, new Subject(link.Target.Entity, pluralLinked), context)], [])
                 : new ClearLine([.. parts, new ClearPart(texts["Whose"]), .. only.Sentence], []);
         }
         parts.Add(new ClearPart(" " + Fulfils(combination, new Subject(link.Target.Entity, pluralLinked))));
