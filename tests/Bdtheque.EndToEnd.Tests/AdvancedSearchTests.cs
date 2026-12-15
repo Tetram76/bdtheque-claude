@@ -240,7 +240,7 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
         await WaitUntilInteractiveAsync(page);
         await Line(page, "Titre contient …").ClickAsync();
         await Panel(page).GetByLabel("Valeur de « Titre »", new() { Exact = true }).FillAsync(_marker);
-        await Panel(page).GetByLabel("Condition", new() { Exact = true }).SelectOptionAsync("variable");
+        await Panel(page).GetByRole(AriaRole.Tab, new() { Name = "Une variable", Exact = true }).ClickAsync();
         await ValidateAsync(page);
         await Assertions.Expect(Line(page, $"Titre contient « {_marker} », variable")).ToHaveCountAsync(1);
 

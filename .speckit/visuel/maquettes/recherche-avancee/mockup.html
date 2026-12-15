@@ -188,14 +188,13 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
         <sc-if value="{{conditionOpen}}" hint-placeholder-val="{{true}}">
           <button type="button" aria-haspopup="menu" aria-expanded="false" style="{{ctl}}; width: 100%; text-align: left; font-weight: 700">Titre</button>
           <label class="lb" for="p-comparison">Comparaison</label>
-          <select id="p-comparison" style="{{ctl}}; width: 100%"><option>contient</option></select>
+          <select id="p-comparison" style="{{ctl}}; width: 100%"><option selected>contient</option><option>contient exactement</option><option>ne contient pas</option><option>ne contient pas exactement</option><option>commence par</option><option>commence exactement par</option><option>est égal à</option><option>est exactement égal à</option></select>
           <div role="tablist" aria-label="Comparée à" style="display: flex; gap: 18px; margin-top: 6px; border-bottom: 1px solid {{t.line}}">
-            <button type="button" role="tab" aria-selected="true" style="{{tabOn}}">Une valeur</button>
+            <button type="button" role="tab" aria-selected="{{valueSelected}}" style="{{valueTab}}">Une valeur</button>
             <button type="button" role="tab" aria-selected="false" style="{{tabOff}}">Une autre donnée</button>
+            <sc-if value="{{variableOpen}}" hint-placeholder-val="{{false}}"><button type="button" role="tab" aria-selected="true" style="{{tabOn}}">Une variable</button></sc-if>
           </div>
           <input aria-label="Valeur de « Titre »" value="pirate" style="{{ctl}}; width: 100%; margin-top: 4px">
-          <label class="lb" for="p-case">Majuscules et accents</label>
-          <select id="p-case" style="{{ctl}}; width: 100%"><option selected>ignorés</option><option>respectés</option></select>
           <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px">
             <button type="button" style="{{secBtn}}">Annuler</button>
             <button type="button" style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 20px; border: 0; border-radius: {{t.btnR}}; background: {{t.acc}}; color: {{t.onAcc}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer">Valider</button>
@@ -476,10 +475,12 @@ class View extends Mockup {
       ctl, cross, add, ctlB: ctlBorder,
       secBtn: 'display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; box-sizing: border-box; border: ' + t.secB + '; border-radius: '
         + t.btnR + '; background: transparent; color: ' + t.secText + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 14px; cursor: pointer',
-      panelOpen, menuOpen: panel === 'donnee', conditionOpen: panel === 'condition', listOpen: panel === 'liste', yesNoOpen: panel === 'ouinon',
+      panelOpen, menuOpen: panel === 'donnee', conditionOpen: panel === 'condition' || panel === 'variable', variableOpen: panel === 'variable',
+      valueSelected: panel === 'variable' ? 'false' : 'true', listOpen: panel === 'liste', yesNoOpen: panel === 'ouinon',
       // What the condition is compared to, two tabs over its values: the tab chosen in the colour of the accent, underlined by it.
       tabOn: 'margin-bottom: -1px; padding: 4px 0; border: 0; border-bottom: 3px solid ' + t.acc + '; background: none; color: ' + (t.link ?? t.text) + '; font: inherit; font-weight: 700; cursor: pointer',
       tabOff: 'margin-bottom: -1px; padding: 4px 0; border: 0; border-bottom: 3px solid transparent; background: none; color: ' + t.muted + '; font: inherit; font-weight: 700; cursor: pointer',
+      valueTab: panel === 'variable' ? 'margin-bottom: -1px; padding: 4px 0; border: 0; border-bottom: 3px solid transparent; background: none; color: ' + t.muted + '; font: inherit; font-weight: 700; cursor: pointer' : 'margin-bottom: -1px; padding: 4px 0; border: 0; border-bottom: 3px solid ' + t.acc + '; background: none; color: ' + (t.link ?? t.text) + '; font: inherit; font-weight: 700; cursor: pointer',
       selected: 'background: ' + (t.tBg !== 'transparent' && t.tBg !== t.cBg ? t.tBg : 'rgba(127,127,127,.10)') + '; box-shadow: inset 3px 0 0 ' + t.acc,
       firstLine: panel === 'condition' ? 'background: ' + (t.tBg !== 'transparent' && t.tBg !== t.cBg ? t.tBg : 'rgba(127,127,127,.10)') + '; box-shadow: inset 3px 0 0 ' + t.acc
         : (state === 'erreur' ? 'box-shadow: inset 3px 0 0 ' + (t.warnLine ?? '#C0392B') : ''),
@@ -517,7 +518,7 @@ class View extends Mockup {
   }
 }
 
-Mockup.mount(View, {"theme": {"label": "Thème", "editor": "enum", "options": ["planche", "gazette", "sommaire", "festival", "riso", "librairie", "vignettes", "couverture"], "default": "planche"}, "etat": {"label": "État", "editor": "enum", "options": ["resultats", "vierge", "aucun", "erreur"], "default": "resultats"}, "panneau": {"label": "Panneau", "editor": "enum", "options": ["ferme", "condition", "donnee", "liste", "ouinon"], "default": "ferme"}});
+Mockup.mount(View, {"theme": {"label": "Thème", "editor": "enum", "options": ["planche", "gazette", "sommaire", "festival", "riso", "librairie", "vignettes", "couverture"], "default": "planche"}, "etat": {"label": "État", "editor": "enum", "options": ["resultats", "vierge", "aucun", "erreur"], "default": "resultats"}, "panneau": {"label": "Panneau", "editor": "enum", "options": ["ferme", "condition", "variable", "donnee", "liste", "ouinon"], "default": "ferme"}});
 </script>
 </body>
 </html>

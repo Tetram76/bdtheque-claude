@@ -177,6 +177,9 @@
   <data name="Panel.Against.Value" xml:space="preserve">
     <value>Une valeur</value>
   </data>
+  <data name="Panel.Against.Variable" xml:space="preserve">
+    <value>Une variable</value>
+  </data>
   <data name="Panel.Against.Data" xml:space="preserve">
     <value>Une autre donnée</value>
   </data>
@@ -191,15 +194,6 @@
   </data>
   <data name="Panel.Precision" xml:space="preserve">
     <value>Précision</value>
-  </data>
-  <data name="Panel.Case" xml:space="preserve">
-    <value>Majuscules et accents</value>
-  </data>
-  <data name="Panel.Case.Ignored" xml:space="preserve">
-    <value>ignorés</value>
-  </data>
-  <data name="Panel.Case.Respected" xml:space="preserve">
-    <value>respectés</value>
   </data>
   <data name="Panel.Variable" xml:space="preserve">
     <value>Condition</value>

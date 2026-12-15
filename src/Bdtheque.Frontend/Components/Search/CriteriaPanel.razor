@@ -210,60 +210,76 @@
         }
     </text>;
 
-    // A condition on a data: its comparison, what it is compared to, its values, case and accents, constant or variable.
+    // A condition on a data: its comparison, case and accents with it for a text, what it is compared to (a value, another data or
+    // a variable), its values.
     private RenderFragment RuleSettings(CriteriaRule rule) => @<text>
         <div class="criteria-panel-setting">
             <label class="criteria-panel-label" for="criteria-panel-comparison">@L["Panel.Comparison"]</label>
-            <select id="criteria-panel-comparison" @bind:get="rule.Comparison" @bind:set="comparison => rule.ChangeComparison(comparison)">
-                @foreach (var comparison in rule.Comparisons)
+            <select id="criteria-panel-comparison" @onchange="args => ChooseComparison(rule, args.Value as string ?? string.Empty)">
+                @foreach (var (comparison, exact) in Comparisons(rule))
                 {
-                    <option value="@comparison" selected="@(comparison == rule.Comparison)">@ComparisonText(rule, comparison)</option>
+                    <option value="@ComparisonValue(comparison, exact)" selected="@(comparison == rule.Comparison && exact == rule.MatchCaseAndAccents)">@ComparisonText(rule, comparison, exact)</option>
                 }
             </select>
         </div>
-        @if (rule.ComparesToData(Schema, Editing.Leaf))
+        @if (RuleTabs(rule) is { Count: > 1 } tabs)
         {
-            @* What the condition is compared to shapes the condition rather than setting it: two tabs over its values, « Une valeur »
-               and « Une autre donnée » (decision of the user, #768). *@
-            <div class="criteria-panel-tabs">
-                <div role="tablist" class="criteria-panel-tablist" aria-label="@L["Panel.Against"]">
-                    @Tab(rule, data: false)
-                    @Tab(rule, data: true)
-                </div>
-                <div role="tabpanel" id="criteria-panel-against" class="criteria-panel-tabpanel"
-                     aria-labelledby="@(rule.Other is null ? "criteria-panel-against-value" : "criteria-panel-against-data")">
-                    @Against(rule, labelled: false)
-                </div>
-            </div>
+            @Tabs(tabs, rule.Other is not null ? "data" : rule.IsVariable ? "variable" : "value", Against(rule, labelled: false))
         }
         else
         {
             @Against(rule, labelled: true)
         }
-        @if (rule.Field.Type == SearchDataType.Text && CriteriaRule.ValueCount(rule.Comparison).Maximum > 0)
-        {
-            <div class="criteria-panel-setting">
-                <label class="criteria-panel-label" for="criteria-panel-case">@L["Panel.Case"]</label>
-                <select id="criteria-panel-case" @onchange="args => rule.MatchCaseAndAccents = Equals(args.Value, Respected)">
-                    <option value="@Ignored" selected="@(!rule.MatchCaseAndAccents)">@L["Panel.Case.Ignored"]</option>
-                    <option value="@Respected" selected="@rule.MatchCaseAndAccents">@L["Panel.Case.Respected"]</option>
-                </select>
-            </div>
-        }
-        @if (Administrator && rule.TakesValues)
-        {
-            @VariableSetting(rule.IsVariable, variable => rule.IsVariable = variable)
-        }
     </text>;
 
-    // A tab of what the condition is compared to; choosing the other one changes it.
-    private RenderFragment Tab(CriteriaRule rule, bool data)
+    // The comparisons of a data; that of a text compared to something twice, case and accents ignored, then respected, which is
+    // part of the comparison (« contient », « contient exactement »; decision of the user, #768).
+    private static IEnumerable<(SearchComparison Comparison, bool Exact)> Comparisons(CriteriaRule rule) =>
+        rule.Comparisons.SelectMany(comparison => rule.Field.Type == SearchDataType.Text && CriteriaRule.ValueCount(comparison).Maximum > 0
+            ? new[] { (comparison, false), (comparison, true) }
+            : [(comparison, false)]);
+
+    private static string ComparisonValue(SearchComparison comparison, bool exact) => exact ? $"{comparison}{ExactSuffix}" : comparison.ToString();
+
+    private static void ChooseComparison(CriteriaRule rule, string value)
     {
-        var selected = (rule.Other is not null) == data;
-        return @<button type="button" role="tab" id="@(data ? "criteria-panel-against-data" : "criteria-panel-against-value")" class="criteria-panel-tab"
-                        aria-selected="@(selected ? "true" : "false")" aria-controls="criteria-panel-against"
-                        @onclick="() => { if (!selected) CompareToData(rule, data); }">@L[data ? "Panel.Against.Data" : "Panel.Against.Value"]</button>;
+        var exact = value.EndsWith(ExactSuffix, StringComparison.Ordinal);
+        rule.ChangeComparison(Enum.Parse<SearchComparison>(exact ? value[..^ExactSuffix.Length] : value));
+        rule.MatchCaseAndAccents = exact;
     }
+
+    private const string ExactSuffix = ".exact";
+
+    // What shapes the condition rather than setting it, in tabs over its values (decisions of the user, #768): « Une valeur »;
+    // « Une autre donnée », when the data can be compared to another; last, for the administrator, « Une variable », a value asked
+    // at each launch of the saved search, its field kept to try the search before saving it.
+    private List<(string Key, string Text, Action Choose)> RuleTabs(CriteriaRule rule)
+    {
+        var tabs = new List<(string Key, string Text, Action Choose)>
+        {
+            ("value", L["Panel.Against.Value"], () => { rule.IsVariable = false; if (rule.Other is not null) CompareToData(rule, false); }),
+        };
+        if (rule.ComparesToData(Schema, Editing.Leaf))
+            tabs.Add(("data", L["Panel.Against.Data"], () => { rule.IsVariable = false; CompareToData(rule, true); }));
+        if (Administrator && CriteriaRule.ValueCount(rule.Comparison).Maximum > 0)
+            tabs.Add(("variable", L["Panel.Against.Variable"], () => { if (rule.Other is not null) CompareToData(rule, false); rule.IsVariable = true; }));
+        return tabs;
+    }
+
+    // Tabs over what they hold, the motive of the tabs of the ARIA; choosing another changes the condition.
+    private RenderFragment Tabs(List<(string Key, string Text, Action Choose)> tabs, string selected, RenderFragment content) => @<div class="criteria-panel-tabs">
+        <div role="tablist" class="criteria-panel-tablist" aria-label="@L["Panel.Against"]">
+            @foreach (var (key, text, choose) in tabs)
+            {
+                <button type="button" role="tab" id="@($"criteria-panel-against-{key}")" class="criteria-panel-tab"
+                        aria-selected="@(key == selected ? "true" : "false")" aria-controls="criteria-panel-against"
+                        @onclick="() => { if (key != selected) choose(); }">@text</button>
+            }
+        </div>
+        <div role="tabpanel" id="criteria-panel-against" class="criteria-panel-tabpanel" aria-labelledby="@($"criteria-panel-against-{selected}")">
+            @content
+        </div>
+    </div>;
 
     // What the condition is compared to: the other data, by its path, chosen in its menu; its values, as the type of its data asks,
     // or the precision of two dates. Under the tabs, the tab names them; alone, the values are under their label.
@@ -339,19 +355,26 @@
         </div>
         @if (link.Test is LinkTest.IsOneOf or LinkTest.IsNoneOf)
         {
-            <div class="criteria-panel-setting">
-                <span class="criteria-panel-label">@L["Panel.Values"]</span>
-                <div class="criteria-values">
-                    <CriteriaDesignated Id="criteria-panel" Entity="link.Target.Entity" Labels="Labels" Records="link.Records"
-                                        OnAdd="link.Records.Add" OnRemove="record => link.Records.Remove(record)" />
-                </div>
-            </div>
             @if (Administrator)
             {
-                @VariableSetting(link.IsVariable, variable => link.IsVariable = variable)
+                @Tabs([("value", L["Panel.Against.Value"], () => link.IsVariable = false), ("variable", L["Panel.Against.Variable"], () => link.IsVariable = true)],
+                      link.IsVariable ? "variable" : "value", Designated(link))
+            }
+            else
+            {
+                <div class="criteria-panel-setting">
+                    <span class="criteria-panel-label">@L["Panel.Values"]</span>
+                    @Designated(link)
+                </div>
             }
         }
     </text>;
+
+    // The records a link designates, chosen by the selector of records.
+    private RenderFragment Designated(CriteriaLink link) => @<div class="criteria-values">
+        <CriteriaDesignated Id="criteria-panel" Entity="link.Target.Entity" Labels="Labels" Records="link.Records"
+                            OnAdd="link.Records.Add" OnRemove="record => link.Records.Remove(record)" />
+    </div>;
 
     // A linked list: its numbers, any of which will do, « ou » between two, each on a line of its own, its comparison, its number or
     // its two bounds and its cross (decision of the user, #768), constant or variable under it; « Ajouter un nombre » under them.
@@ -392,21 +415,19 @@
     }
 
     // The values of the lists of two choices, rather than booleans, which a list would write as attributes present or absent.
-    private const string Ignored = "ignored";
-    private const string Respected = "respected";
     private const string Constant = "constant";
     private const string Variable = "variable";
 
-    // « Condition », « constante » or « variable », for the administrator: a variable condition is asked at each replay of the saved search.
-    private RenderFragment VariableSetting(bool variable, Action<bool> set, string id = "criteria-panel-variable") => @<div class="criteria-panel-setting">
-        <label class="criteria-panel-label" for="@id">@L["Panel.Variable"]</label>
-        <select id="@id" @onchange="args => set(Equals(args.Value, Variable))">
-            <option value="@Constant" selected="@(!variable)">@L["Panel.Variable.Constant"]</option>
-            <option value="@Variable" selected="@variable">@L["Panel.Variable.Variable"]</option>
-        </select>
+    // « Condition », « constante » or « variable », for the administrator, of a number of linked records: a variable number is
+    // asked at each launch of the saved search; a toggle rather than a list (decision of the user, #768).
+    private RenderFragment VariableSetting(bool variable, Action<bool> set, string id) => @<div class="criteria-panel-setting">
+        <span class="criteria-panel-label">@L["Panel.Variable"]</span>
+        <CriteriaToggle Id="@id" Label="@L["Panel.Variable"]" Selected="@(variable ? Variable : Constant)"
+                        Options="@([(Constant, L["Panel.Variable.Constant"].Value), (Variable, L["Panel.Variable.Variable"].Value)])"
+                        OnChange="value => set(value == Variable)" />
     </div>;
 
     // That of the record itself agreed with its entity, « est » rather than « est l'un de » for a single record.
-    private string ComparisonText(CriteriaRule rule, SearchComparison comparison) =>
-        rule.Field.Type == SearchDataType.Record ? Texts.Of(Leaf, comparison, rule.Values.Count) : Texts.Of(Leaf, rule.Field, comparison);
+    private string ComparisonText(CriteriaRule rule, SearchComparison comparison, bool exact = false) =>
+        rule.Field.Type == SearchDataType.Record ? Texts.Of(Leaf, comparison, rule.Values.Count) : Texts.Of(Leaf, rule.Field, comparison, exact);
 }

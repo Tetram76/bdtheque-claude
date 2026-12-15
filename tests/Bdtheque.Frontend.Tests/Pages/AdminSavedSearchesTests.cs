@@ -341,7 +341,7 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
 
         // A condition made variable in its panel changes nothing of what is searched.
         await page.ClickAsync(() => page.FindAll(".criteria-sentence")[0]);
-        await page.ChangeAsync("#criteria-panel-variable", "variable");
+        await page.ClickAsync("#criteria-panel-against-variable");
         await page.SubmitAsync("form.criteria-panel");
         await page.ClickAsync(() => page.FindAll(".criteria-actions > .button").Single(button => Text(button) == "Enregistrer la recherche…"));
         Assert.DoesNotContain("searched=", navigation.Uri, StringComparison.Ordinal);

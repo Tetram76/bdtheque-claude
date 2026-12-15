@@ -6,7 +6,7 @@
 
 @* The values of a condition on a data, each entered as the type of its data asks (visuel/recherche-avancee/recherche-avancee.md):
    a text, a whole number, a date at the precision chosen (the year in a field, the month in a list, the day in a date picker),
-   a member chosen in a list, several as tags, a yes or no in a toggle of two segments, or records designated; two joined by
+   a member chosen in a list, or in a toggle among two or three, several as tags, or records designated; two joined by
    « et » for « est compris entre », none for « est renseigné ». In the panel of a condition and in the replay of a saved search,
    which asks each of them (Required). *@
 @if (Rule.Other is not null || CriteriaRule.ValueCount(Rule.Comparison).Maximum == 0)
@@ -104,14 +104,11 @@ else
         if (finest == SearchDatePrecision.Year)
             return null;
 
+        // Two or three precisions, chosen in one click (decision of the user, #768).
         return @<span class="criteria-precision-line">
-            <label class="visually-hidden" for="@($"{Id}-precision")">@L["Precision", Name]</label>
-            <select id="@($"{Id}-precision")" class="criteria-precision" @bind:get="Rule.Precision" @bind:set="precision => Rule.ChangePrecision(precision)">
-                @foreach (var precision in Enum.GetValues<SearchDatePrecision>().Where(p => p <= finest))
-                {
-                    <option value="@precision" selected="@(precision == Rule.Precision)">@L[$"Precision.{precision}"]</option>
-                }
-            </select>
+            <CriteriaToggle Id="@($"{Id}-precision")" Label="@L["Precision", Name]" Selected="@Rule.Precision.ToString()"
+                            Options="@([.. Enum.GetValues<SearchDatePrecision>().Where(p => p <= finest).Select(p => (p.ToString(), L[$"Precision.{p}"].Value))])"
+                            OnChange="value => Rule.ChangePrecision(Enum.Parse<SearchDatePrecision>(value))" />
         </span>;
     }
 
@@ -164,20 +161,12 @@ else
     private RenderFragment Members()
     {
         var members = CriteriaTexts.Members(Rule.Field);
-        if (Rule.Field.Type == SearchDataType.Boolean)
+        if (CriteriaRule.ValueCount(Rule.Comparison).Maximum == 1 && members.Count <= CriteriaToggle.MostOptions)
         {
-            // A yes or no chosen in one click, two segments side by side, neither chosen until one is (decision of the user, #768):
-            // two radio buttons of the browser, which the keyboard moves between and the form asks for.
-            return @<span class="criteria-toggle" role="radiogroup" aria-label="@L["Value", Name]">
-                @foreach (var member in members)
-                {
-                    <label class="criteria-toggle-option">
-                        <input type="radio" name="@($"{Id}-value-0")" value="@member" required="@Required" checked="@(Rule.Values[0] == member)"
-                               @onchange="() => Rule.Values[0] = member" />
-                        <span>@Texts.Member(Rule.Field, member)</span>
-                    </label>
-                }
-            </span>;
+            // A yes or no, or a member among two or three, chosen in one click (decision of the user, #768).
+            return @<CriteriaToggle Id="@($"{Id}-value-0")" Label="@L["Value", Name]" Required="Required" Selected="@Rule.Values[0]"
+                                   Options="@([.. members.Select(member => (member, Texts.Member(Rule.Field, member)))])"
+                                   OnChange="value => Rule.Values[0] = value" />;
         }
 
         if (CriteriaRule.ValueCount(Rule.Comparison).Maximum == 1)

@@ -160,7 +160,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal("Condition", panel.GetAttribute("aria-label"));
         Assert.True(criteria.Find(".criteria-condition").HasAttribute("data-selected"));
         Assert.Equal(
-            ["Donnée", "Comparaison", "Majuscules et accents"],
+            ["Donnée", "Comparaison"],
             panel.QuerySelectorAll(".criteria-panel-label").Select(Text));
         Assert.Equal("Titre", Text(panel.QuerySelector("#criteria-panel-data")!));
         Assert.Equal("contient", SelectedText(panel.QuerySelector("#criteria-panel-comparison")!));
@@ -170,7 +170,10 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal("true", panel.QuerySelector("#criteria-panel-against-value")!.GetAttribute("aria-selected"));
         Assert.Equal("criteria-panel-against-value", panel.QuerySelector("[role=tabpanel]")!.GetAttribute("aria-labelledby"));
         Assert.Equal("pirate", panel.QuerySelector("input.criteria-text")!.GetAttribute("value"));
-        Assert.Equal("ignorés", SelectedText(panel.QuerySelector("#criteria-panel-case")!));
+        // Case and accents part of the comparison, each comparison of a text twice (decision of the user, #768).
+        Assert.Equal(
+            ["contient", "contient exactement", "ne contient pas", "ne contient pas exactement", "commence par", "commence exactement par"],
+            panel.QuerySelectorAll("#criteria-panel-comparison option").Select(Text).Take(6));
         Assert.Equal(["Annuler", "Valider"], panel.QuerySelectorAll(".side-panel-actions .button").Select(Text));
     }
 
@@ -182,7 +185,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
 
         await OpenAsync(criteria, "Titre contient « pirate »");
         await criteria.InputAsync("dialog input.criteria-text", "corsaire");
-        await criteria.ChangeAsync("#criteria-panel-case", "respected");
+        await criteria.ChangeAsync("#criteria-panel-comparison", "Contains.exact");
         Assert.Equal("Titre contient « pirate »", Lines(criteria)[1]);
         await ActionAsync(criteria, "Annuler");
 
@@ -461,10 +464,10 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         var criteria = Open(new SearchCriterion("firstPublicationDate", Between, ["2010", "2020"]));
         await OpenAsync(criteria, Lines(criteria)[1]);
 
-        Assert.Equal(["à l'année", "au mois"], criteria.FindAll("dialog .criteria-precision option").Select(Text));
+        Assert.Equal(["à l'année", "au mois"], criteria.FindAll("dialog #criteria-panel-precision .criteria-toggle-option").Select(Text));
         Assert.Equal(["2010", "2020"], criteria.FindAll("dialog .criteria-year").Select(year => year.GetAttribute("value")));
 
-        await criteria.ChangeAsync("dialog .criteria-precision", nameof(SearchDatePrecision.Month));
+        await criteria.ChangeAsync("#criteria-panel-precision-Month", nameof(SearchDatePrecision.Month));
         await criteria.SubmitAsync("form.criteria-panel");
 
         Assert.Equal("Date de première publication est comprise entre janvier 2010 et janvier 2020", Lines(criteria)[1]);

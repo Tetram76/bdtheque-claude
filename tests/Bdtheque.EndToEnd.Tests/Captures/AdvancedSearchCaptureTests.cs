@@ -81,7 +81,7 @@ public sealed class AdvancedSearchCaptureTests(RecordsApplication application) :
         ["bounds"] = ("days", async page =>
         {
             await page.Locator(".criteria-sentence").First.ClickAsync();
-            await page.Locator("#criteria-panel-precision").SelectOptionAsync("Month");
+            await page.Locator("#criteria-panel-precision").GetByText("au mois", new() { Exact = true }).ClickAsync();
         }),
         ["menu"] = ("nested", async page =>
         {

@@ -184,8 +184,8 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
         Assert.Equal(["/conditions/0/condition"], CriteriaVariables.Pointers(root));
     }
 
-    // For the administrator, a variable condition says so on its line, in text only, and is set in its panel, « Condition »
-    // « constante » or « variable » (visuel/recherche-avancee/recherche-avancee.md, #768).
+    // For the administrator, a variable condition says so on its line, in text only, and is set in its panel by the tab « Une
+    // variable », the last; each number of a linked list by its toggle « constante » or « variable » (decisions of the user, #768).
     [Fact]
     public async Task ForTheAdministrator_AVariableConditionSaysItOnItsLine_AndIsSetInItsPanel()
     {
@@ -196,13 +196,14 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
         Assert.Equal("Titre contient « pirate », variable", Lines(criteria)[1]);
         Assert.Empty(criteria.FindAll(".criteria-plan button.criteria-variable, .criteria-plan select[id$='-variable']"));
         await OpenAsync(criteria, "Titre contient « pirate », variable");
-        Assert.Equal(["constante", "variable"], criteria.FindAll("#criteria-panel-variable option").Select(o => o.TextContent.Trim()));
-        Assert.Equal("variable", criteria.Find("#criteria-panel-variable option[selected]").TextContent.Trim());
+        Assert.Equal(["Une valeur", "Une autre donnée", "Une variable"], criteria.FindAll("dialog [role=tab]").Select(o => o.TextContent.Trim()));
+        Assert.Equal("true", criteria.Find("#criteria-panel-against-variable").GetAttribute("aria-selected"));
+        Assert.Equal("pirate", criteria.Find("dialog input.criteria-text").GetAttribute("value"));
         await criteria.ClickAsync(() => criteria.FindAll("dialog .button").Single(b => b.TextContent.Trim() == "Annuler"));
 
         // The numbers of a linked list, each its own setting.
         await criteria.ClickAsync("button[aria-label='Nombre de « Éditions »']");
-        Assert.Equal(2, criteria.FindAll("dialog select[id$='-variable']").Count);
+        Assert.Equal(2, criteria.FindAll("dialog .criteria-toggle[id$='-variable']").Count);
     }
 
     [Fact]
@@ -213,7 +214,7 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
         Assert.Equal("Titre contient « pirate »", Lines(criteria)[1]);
         Assert.Equal(["Rechercher", "Optimiser"], criteria.FindAll(".criteria-actions .button").Select(b => b.TextContent.Trim()));
         await OpenAsync(criteria, "Titre contient « pirate »");
-        Assert.Empty(criteria.FindAll("#criteria-panel-variable"));
+        Assert.Empty(criteria.FindAll("#criteria-panel-against-variable"));
     }
 
     [Fact]
@@ -223,7 +224,7 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
         var criteria = Open(Everything, saved: SavedId);
 
         await OpenAsync(criteria, "Tome est compris entre 1 et 2");
-        await criteria.ChangeAsync("#criteria-panel-variable", "variable");
+        await criteria.ClickAsync("#criteria-panel-against-variable");
         await criteria.SubmitAsync("form.criteria-panel");
         await criteria.SubmitAsync("form.criteria");
 
