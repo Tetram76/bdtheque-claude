@@ -104,18 +104,16 @@
     border-block-end: 2px solid var(--color-alert);
 }
 
-/* The values of a variable condition, asked at each launch of the saved search, in a light tinted pill rather than a word after
-   them (decision of the user, #768): the tint of nesting; on a line under the pointer or selected, which takes that tint, the
-   colour of the block, so that the pill stays seen. */
+/* The values of a variable condition, asked at each launch of the saved search, in a tinted pill rather than a word after them
+   (decisions of the user, #768): the tint of the tags of the theme, marked enough to be seen at a glance, on the block as on a
+   line under the pointer, whose tint is that of nesting. */
 .criteria-hole[data-variable] {
-    padding: 0 0.3em;
+    padding: 0 0.35em;
     border-radius: var(--radius-nest);
-    background: var(--color-nest);
-}
-
-.criteria-condition:hover .criteria-hole[data-variable],
-.criteria-line[data-selected] .criteria-hole[data-variable] {
-    background: var(--color-surface);
+    background: var(--color-tag);
+    color: var(--color-text-on-tag);
+    /* Edged as a field of the theme, which a pale tint of the tags (that of the day in « La couverture du jour ») leaves seen. */
+    box-shadow: inset 0 0 0 1px var(--color-control-border);
 }
 
 button.criteria-hole {

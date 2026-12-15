@@ -27,8 +27,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
 .h,.hp{padding:0;border:0;border-bottom:1px dotted var(--hole);background:transparent;font:inherit;font-weight:700;color:inherit;cursor:pointer}
 .hp{color:var(--hole)}
 .hs{-webkit-appearance:none;appearance:none;field-sizing:content;margin:0;padding:0 !important;border:0;border-bottom:1px dotted var(--hole);border-radius:0;background:transparent none !important;font:inherit;font-weight:700;color:inherit;cursor:pointer}
-.hv{padding:0 .3em;border-radius:6px;background:var(--hover)}
-.ln.cond:hover .hv{background:var(--pill-hover)}
+.hv{padding:0 .35em;border-radius:6px;background:var(--tag);color:var(--tag-text);box-shadow:inset 0 0 0 1px var(--line)}
 .x{flex:none;align-self:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--muted);font:700 16px/1 system-ui,sans-serif;cursor:pointer}
 .lv{margin-left:30px;padding-left:8px;border-left:2px solid var(--line)}
 .adds{display:flex;flex-wrap:wrap;gap:6px;padding:2px 8px 4px 42px;font-size:14px;color:var(--muted)}
@@ -81,7 +80,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
 <div id="mockup"></div>
 <template id="view">
 <sc-if value="{{isCons}}">
-<div class="cons" style="min-height: 100vh; background: {{t.bg}}; color: {{t.text}}; font-family: {{t.fb}}; font-size: 15px; line-height: 1.5; --rule-line: {{t.rowB}}; --hole: {{t.link}}; --muted: {{t.muted}}; --line: {{t.line}}; --acc: {{t.acc}}; --hover: {{nest.bg}}; --pill-hover: {{nest.bg2}}">
+<div class="cons" style="min-height: 100vh; background: {{t.bg}}; color: {{t.text}}; font-family: {{t.fb}}; font-size: 15px; line-height: 1.5; --rule-line: {{t.rowB}}; --hole: {{t.link}}; --muted: {{t.muted}}; --line: {{t.line}}; --acc: {{t.acc}}; --hover: {{nest.bg}}; --tag: {{t.tagBg}}; --tag-text: {{t.tagText}}">
 
   <header style="position: sticky; top: 0; z-index: 20; background: {{hintBg}}; color: {{t.hText}}; border-bottom: {{t.hLine}}">
     <div style="max-width: 1280px; margin: 0 auto; padding: 10px clamp(12px, 3vw, 24px); box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
