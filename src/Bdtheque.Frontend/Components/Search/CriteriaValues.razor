@@ -112,32 +112,50 @@ else
         </span>;
     }
 
-    private RenderFragment DateInput(string id, int index, string label)
+    private RenderFragment DateInput(string id, int index, string label) => Rule.Precision switch
+    {
+        SearchDatePrecision.Day => DayInput(id, index, label),
+        SearchDatePrecision.Month => MonthInput(id, index, label),
+        _ => Year(id, label, DateValue.Parts(Rule.Values[index]).Year, LeastYear(index), value => Rule.Values[index] = value ?? string.Empty),
+    };
+
+    private RenderFragment DayInput(string id, int index, string label) => @<text>
+        <label class="visually-hidden" for="@id">@label</label>
+        <input id="@id" type="date" class="criteria-day" required="@Required" value="@Rule.Values[index]" min="@LeastDay(index)"
+               aria-invalid="@EqualInvalid(index)" aria-describedby="@EqualDescribed(index)" @onchange="args => Rule.Values[index] = args.Value as string ?? string.Empty" />
+    </text>;
+
+    private RenderFragment MonthInput(string id, int index, string label)
     {
         var (year, month, _) = DateValue.Parts(Rule.Values[index]);
-        return Rule.Precision switch
-        {
-            SearchDatePrecision.Day => @<text>
-                <label class="visually-hidden" for="@id">@label</label>
-                <input id="@id" type="date" class="criteria-day" required="@Required" value="@Rule.Values[index]"
-                       min="@(index == 1 && Rule.EqualBound is { Length: > 0 } first ? DateOnly.ParseExact(first, "yyyy-MM-dd", CultureInfo.InvariantCulture).AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null)"
-                       aria-invalid="@(index == 1 && Rule.BoundsEqual ? "true" : null)" aria-describedby="@(index == 1 && Rule.BoundsEqual ? $"{Id}-bounds" : null)" @onchange="args => Rule.Values[index] = args.Value as string ?? string.Empty" />
-            </text>,
-            SearchDatePrecision.Month => @<span class="criteria-month">
-                <label class="visually-hidden" for="@($"{id}-month")">@L["Month", label]</label>
-                <select id="@($"{id}-month")" required="@Required" aria-invalid="@(index == 1 && Rule.BoundsEqual ? "true" : null)" aria-describedby="@(index == 1 && Rule.BoundsEqual ? $"{Id}-bounds" : null)" @bind:get="month" @bind:set="value => Rule.Values[index] = DateValue.Of(year, value ?? string.Empty)">
-                    <option value="" selected="@(month.Length == 0)">@L["Month.Choose"]</option>
-                    @for (var number = 1; number <= 12; number++)
-                    {
-                        var value = number.ToString("00", CultureInfo.InvariantCulture);
-                        <option value="@value" selected="@(month == value)" disabled="@(index == 1 && DateValue.Of(year, value) == FirstBound())">@CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(number)</option>
-                    }
-                </select>
-                @Year(id, label, year, null, value => Rule.Values[index] = DateValue.Of(value ?? string.Empty, month))
-            </span>,
-            _ => Year(id, label, year, index == 1 && Rule.EqualBound is { Length: 4 } equal ? int.Parse(equal, CultureInfo.InvariantCulture) + 1 : null, value => Rule.Values[index] = value ?? string.Empty),
-        };
+        return @<span class="criteria-month">
+            <label class="visually-hidden" for="@($"{id}-month")">@L["Month", label]</label>
+            <select id="@($"{id}-month")" required="@Required" aria-invalid="@EqualInvalid(index)" aria-describedby="@EqualDescribed(index)" @bind:get="month" @bind:set="value => Rule.Values[index] = DateValue.Of(year, value ?? string.Empty)">
+                <option value="" selected="@(month.Length == 0)">@L["Month.Choose"]</option>
+                @for (var number = 1; number <= 12; number++)
+                {
+                    var value = number.ToString("00", CultureInfo.InvariantCulture);
+                    <option value="@value" selected="@(month == value)" disabled="@(index == 1 && DateValue.Of(year, value) == FirstBound())">@CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(number)</option>
+                }
+            </select>
+            @Year(id, label, year, null, value => Rule.Values[index] = DateValue.Of(value ?? string.Empty, month))
+        </span>;
     }
+
+    // The second bound in error when it equals the first, which the message under the values says (decision of the user, #768).
+    private string? EqualInvalid(int index) => index == 1 && Rule.BoundsEqual ? "true" : null;
+
+    private string? EqualDescribed(int index) => index == 1 && Rule.BoundsEqual ? $"{Id}-bounds" : null;
+
+    // The least day of the second bound, the day after the first, when it equals it.
+    private string? LeastDay(int index) =>
+        index == 1 && Rule.EqualBound is { Length: > 0 } first
+            ? DateOnly.ParseExact(first, "yyyy-MM-dd", CultureInfo.InvariantCulture).AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+            : null;
+
+    // The least year of the second bound, the year after the first, when it equals it.
+    private int? LeastYear(int index) =>
+        index == 1 && Rule.EqualBound is { Length: 4 } equal ? int.Parse(equal, CultureInfo.InvariantCulture) + 1 : null;
 
     // The first bound at the precision of the month, whose month the second bound, in the same year, does not offer: the same month
     // would say « égal à » (decision of the user, #768).
