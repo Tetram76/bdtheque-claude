@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'La planche encrée'
 description: 'Alternative « La planche encrée » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-07T10:09:22Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
 ---
 
 # La planche encrée
@@ -19,7 +19,7 @@ Le dashboard présenté comme une **page de bande dessinée** : cases et bulles.
   - **nuage** (pensée) : 20 % au plus, réservé aux titres qui sont une question ;
   - **étoile** (bruit, onomatopée), dessinée comme un éclat de BD imprimée : silhouette irrégulière, beaucoup de pointes courtes et quelques longues, aux côtés légèrement creusés : 5 % au plus, réservé aux titres qui sont une exclamation, une au plus par page.
 - **Cartouches** : les mentions secondaires (ex. « Un album peut cumuler plusieurs genres. ») et le lien vers la liste des albums sont des cartouches blancs calés dans un coin de leur case, comme les récitatifs d'une BD.
-- **Sortie de case** : la mise en page joue avec le cadre. Dans un graphique en barres dont une barre domine nettement (au moins le double de la suivante), cette barre **dépasse de sa case par le haut**, pour exagérer sa prédominance ; la couverture à la une déborde de sa case sur le côté ; les longues pointes d'une bulle de bruit peuvent sortir de sa case.
+- **Sortie de case** : la mise en page joue avec le cadre. Dans un graphique en barres dont une barre domine nettement (au moins le double de la suivante), cette barre **dépasse de sa case par le haut**, pour exagérer sa prédominance, quel que soit l'écran, le chevauchement de la case qu'elle franchit faisant partie de l'effet (décision de l'utilisateur) ; la couverture à la une déborde de sa case sur le côté ; les longues pointes d'une bulle de bruit peuvent sortir de sa case.
 - **Typographie** : le lettrage des bulles est manuscrit (*Patrick Hand*) ou serif (*Fraunces*), les deux restant en lice ; titres et chiffres mis en avant en *Fraunces* ; texte en *Delius*, aux formes douces légèrement manuscrites, qui s'accorde à la planche sans gêner la lecture de longs textes.
 - **Navigation** : menu en pilules cernées de noir, l'entrée active en noir ; recherche et bouton d'aide cernés de noir ; logo dans un encart incliné à ombre noire décalée.
 
