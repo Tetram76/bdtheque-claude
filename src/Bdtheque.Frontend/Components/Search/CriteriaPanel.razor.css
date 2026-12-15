@@ -118,14 +118,9 @@
     list-style: none;
 }
 
-.criteria-menu-record {
+.criteria-menu-item {
     display: flex;
-    align-items: stretch;
-}
-
-.criteria-menu-item,
-.criteria-menu-down {
-    display: flex;
+    inline-size: 100%;
     align-items: center;
     gap: var(--space-s);
     min-block-size: 2rem;
@@ -140,23 +135,7 @@
     cursor: pointer;
 }
 
-.criteria-menu-item {
-    inline-size: 100%;
-}
-
-/* The arrow of a linked record at the end of its line; the whole line when the record has nothing to test itself. */
-.criteria-menu-down {
-    justify-content: space-between;
-    padding-inline-start: var(--space-s);
-}
-
-.criteria-menu-down:only-child {
-    flex: 1 1 auto;
-    padding-inline-start: var(--space-m);
-}
-
-.criteria-menu-item:hover,
-.criteria-menu-down:hover {
+.criteria-menu-item:hover {
     background: var(--color-highlight);
     color: var(--color-text-on-highlight);
 }

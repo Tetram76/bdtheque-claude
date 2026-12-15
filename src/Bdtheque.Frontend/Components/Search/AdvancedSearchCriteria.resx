@@ -231,9 +231,6 @@
   <data name="Menu.Lists" xml:space="preserve">
     <value>Listes liées</value>
   </data>
-  <data name="Menu.Down" xml:space="preserve">
-    <value>Données de « {0} »</value>
-  </data>
   <data name="Menu.Back" xml:space="preserve">
     <value>Revenir à « {0} »</value>
   </data>

@@ -227,7 +227,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
     }
 
     // The menu (decision of the user, #768): the data of the album, the record itself first and those every entity has last, its
-    // linked records, each with an arrow that goes down into it, then its linked lists.
+    // linked records, a click on each going down into it, then its linked lists.
     [Fact]
     public async Task TheMenu_TheDataOfTheRecord_ItsLinkedRecords_ThenItsLinkedLists()
     {
@@ -241,8 +241,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal(
             ["Album (la fiche elle-même)", "Titre", "Date de première publication", "Appréciation", "Possession", "Tome", "Hors-série", "Date de création"],
             lists[0].QuerySelectorAll("button").Select(Text));
-        Assert.Equal(["Série", "›"], lists[1].QuerySelectorAll("button").Select(Text));
-        Assert.Equal("Données de « Série »", lists[1].QuerySelector(".criteria-menu-down")!.GetAttribute("aria-label"));
+        Assert.Equal(["Série"], lists[1].QuerySelectorAll("button").Select(Text));
         Assert.Equal(["Éditions", "Genres"], lists[2].QuerySelectorAll("button").Select(Text));
     }
 
@@ -254,7 +253,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         var criteria = Open();
         await criteria.ClickAsync("button[aria-label='Ajouter une condition']");
 
-        await criteria.ClickAsync("button[aria-label='Données de « Série »']");
+        await DownAsync(criteria, "#criteria-data-menu", "Série");
 
         var menu = criteria.Find("#criteria-data-menu");
         Assert.Equal("Album › Série", Text(menu.QuerySelector(".criteria-menu-path")!));
@@ -270,6 +269,21 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
             new SearchGroup(SearchOperator.And,
                 [new SearchCriterion("title", Contains, [""]), new SearchLink("series", new SearchCriterion("title", Contains, ["brume"]))]),
             Address().Criteria, ConditionComparer.Instance);
+    }
+
+    // A linked record itself, chosen at the head of its own data, once down into it (decision of the user, #768): a condition on the
+    // link, which designates its records or says whether it is set.
+    [Fact]
+    public async Task ALinkedRecordItself_ChosenAtTheHeadOfItsData_IsAConditionOnTheLink()
+    {
+        var criteria = Open();
+        await criteria.ClickAsync("button[aria-label='Ajouter une condition']");
+
+        await DownAsync(criteria, "#criteria-data-menu", "Série");
+
+        Assert.Equal("Série (la fiche elle-même)", Text(criteria.FindAll("#criteria-data-menu .criteria-menu-item")[0]));
+        await ChooseAsync(criteria, "Série (la fiche elle-même)");
+        Assert.Equal("Série", Text(criteria.Find("#criteria-panel-data")));
     }
 
     // The search at any depth, each result by its path, the shortest first.
@@ -398,7 +412,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal("Date de création", Text(criteria.Find("#criteria-panel-other")));
         Assert.Empty(criteria.FindAll("dialog .criteria-year"));
         Assert.Equal(["Données de l'album", "Fiches liées"], criteria.FindAll("#criteria-other-menu .criteria-menu-head").Select(Text));
-        await criteria.ClickAsync("#criteria-other-menu button[aria-label='Données de « Série »']");
+        await DownAsync(criteria, "#criteria-other-menu", "Série");
         await criteria.ClickAsync(() => criteria.FindAll("#criteria-other-menu .criteria-menu-item").Single(b => Text(b) == "Date de création"));
         Assert.Equal("Série › Date de création", Text(criteria.Find("#criteria-panel-other")));
         await criteria.SubmitAsync("form.criteria-panel");
@@ -749,6 +763,10 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
     // A data chosen in the menu of the panel, among the entries it presents.
     private static Task ChooseAsync(IRenderedComponent<AdvancedSearchCriteria> criteria, string data) =>
         criteria.ClickAsync(() => criteria.FindAll("#criteria-data-menu .criteria-menu-item").Single(item => Text(item) == data));
+
+    // Down into a linked record of a menu, by a click on its name.
+    private static Task DownAsync(IRenderedComponent<AdvancedSearchCriteria> criteria, string menu, string record) =>
+        criteria.ClickAsync(() => criteria.FindAll($"{menu} .criteria-menu-item").Single(item => Text(item) == record));
 
     private static Task ActionAsync(IRenderedComponent<AdvancedSearchCriteria> criteria, string action) =>
         criteria.ClickAsync(() => criteria.FindAll("dialog .button").Single(button => Text(button) == action));

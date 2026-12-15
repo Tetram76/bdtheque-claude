@@ -163,7 +163,7 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
         await Panel(page).GetByRole(AriaRole.Tab, new() { Name = "Une autre donnée", Exact = true }).ClickAsync();
         await Panel(page).Locator("#criteria-panel-other").ClickAsync();
         var others = page.Locator("#criteria-other-menu");
-        await others.GetByRole(AriaRole.Button, new() { Name = "Données de « Univers parent »", Exact = true }).ClickAsync();
+        await others.GetByRole(AriaRole.Button, new() { Name = "Univers parent", Exact = true }).ClickAsync();
         await others.GetByRole(AriaRole.Button, new() { Name = "Nom", Exact = true }).ClickAsync();
 
         // No value to enter: the data compared in its place.

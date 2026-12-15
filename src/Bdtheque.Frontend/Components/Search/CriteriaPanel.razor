@@ -101,6 +101,10 @@
         </div>;
     }
 
+    // The link that leads to the record reached, when it can itself be chosen as the data of the condition.
+    private static SearchLinkDescription? Itself(List<SearchLinkDescription> position, bool linksChosen) =>
+        linksChosen && position.Count > 0 && CriteriaMenu.Choosable(position[^1]) ? position[^1] : null;
+
     private RenderFragment Search(string query, Action<string> set) => @<input type="search" class="criteria-menu-search" aria-label="@L["Menu.Search"]"
                                                                                placeholder="@L["Menu.Search.Placeholder"]" @bind:get="query"
                                                                                @bind:set="value => set(value ?? string.Empty)" @bind:event="oninput" />;
@@ -127,9 +131,10 @@
         return string.Join(L["Path.Separator"], Texts.Path(from, choice.Route).Append(last));
     }
 
-    // A step of the menu: the path followed, each step before the last going back to it; the data of the record reached; its
-    // linked records, the name choosing the link itself when it has something to test and links are chosen (not in the menu of the
-    // other data, which compares data only), the arrow going down; its linked lists.
+    // A step of the menu: the path followed, each step before the last going back to it; the data of the record reached, first the
+    // record itself when it is reached by a link that has something to test and links are chosen (not in the menu of the other data,
+    // which compares data only) (« Collection (la fiche elle-même) »); its linked records, a click going down into each; its linked
+    // lists (decision of the user, #768).
     private RenderFragment Steps(
         MenuStep step, EntityKind from, List<SearchLinkDescription> position, string menu, Action<MenuChoice> choose, bool linksChosen) => @<text>
         <p class="criteria-menu-path">
@@ -158,10 +163,17 @@
                 </span>
             }
         </p>
-        @if (step.Fields.Count > 0)
+        @if (step.Fields.Count > 0 || Itself(position, linksChosen) is not null)
         {
             <p class="criteria-menu-head">@L[$"Fields.{step.Entity.Entity}"]</p>
             <ul class="criteria-menu-list">
+                @if (Itself(position, linksChosen) is { } itself)
+                {
+                    <li>
+                        <button type="button" class="criteria-menu-item" popovertarget="@menu" popovertargetaction="hide"
+                                @onclick="() => choose(new MenuChoice([.. position.Take(position.Count - 1)], null, itself))">@Texts.Itself(Texts.Path(from, position).Last())</button>
+                    </li>
+                }
                 @foreach (var field in step.Fields)
                 {
                     <li>
@@ -177,20 +189,8 @@
             <ul class="criteria-menu-list">
                 @foreach (var link in step.Records)
                 {
-                    var name = Texts.Of(step.Entity.Entity, link);
-                    <li class="criteria-menu-record">
-                        @if (linksChosen && CriteriaMenu.Choosable(link))
-                        {
-                            <button type="button" class="criteria-menu-item" popovertarget="@menu" popovertargetaction="hide"
-                                    @onclick="() => choose(new MenuChoice([.. position], null, link))">@name</button>
-                        }
-                        <button type="button" class="criteria-menu-down" aria-label="@L["Menu.Down", name]" @onclick="() => position.Add(link)">
-                            @if (!linksChosen || !CriteriaMenu.Choosable(link))
-                            {
-                                <span>@name</span>
-                            }
-                            <span aria-hidden="true">›</span>
-                        </button>
+                    <li>
+                        <button type="button" class="criteria-menu-item" @onclick="() => position.Add(link)">@Texts.Of(step.Entity.Entity, link)</button>
                     </li>
                 }
             </ul>
