@@ -345,6 +345,12 @@ chosen before the others; the whole selection was presented at step 2.4.
   It sends them no instruction of its own on how to do their work, not even
   after an incident: never a copy of a rule of the `.speckit/`, nor a list of
   concepts to read.
+- **Nothing more for a session already struggling to finish** (« Rien de
+  plus à une session qui a déjà du mal à finir son travail » of the
+  concept): a session that already has trouble finishing the work it was
+  given (long-running, several compactions…) gets nothing unrelated to that
+  work — a rule of the user to record, or any other unrelated task, goes to
+  another session, a new one if need be.
 - **Responsible, make sure nothing is forgotten** (« Responsable, il veille
   à ce que rien ne soit oublié » of the concept): for what the orchestrator
   is responsible for without doing it itself (a session's consumption
