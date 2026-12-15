@@ -140,7 +140,7 @@ public sealed class CriteriaMenuTests
     {
         var menu = new CriteriaMenu(Schema, Albums, Designates: true, Named);
 
-        var built = Assert.IsType<CriteriaLink>(menu.Search("publisher").First().Condition(Schema));
+        var built = Assert.IsType<CriteriaLink>(menu.Search("publisher")[0].Condition(Schema));
 
         Assert.Equal("series›publisher", string.Join('›', [.. built.Path.Select(l => l.Key), built.Link.Key]));
         Assert.Equal(LinkTest.IsOneOf, built.Test);
