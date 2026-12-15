@@ -219,6 +219,18 @@ public sealed class CriteriaExplanationTests : IDisposable
         Assert.Equal([expected], Lines(explanation));
     }
 
+    // In a group « aucune », the opposite of a designation on a link that may not be set retains a record without one, whichever
+    // records it designates: the link required by the designation, its opposite does not require it.
+    [Theory]
+    [InlineData(Is, "Série n'est pas « Capitaine Brume », ou n'est pas renseignée.")]
+    [InlineData(IsNot, "Série est « Capitaine Brume », ou n'est pas renseignée.")]
+    public void InAGroupNone_TheOppositeOfADesignation_AdmitsNoLinkedRecord(SearchComparison comparison, string expected)
+    {
+        var explanation = Explain(None(new SearchLink("series", new SearchCriterion("record", comparison, [Brume.ToString()]))));
+
+        Assert.Equal([expected], Lines(explanation));
+    }
+
     [Theory]
     [InlineData(new[] { "Good", "VeryGood" }, "Appréciation est renseignée et n'est aucune de Bien, Très bien.")]
     [InlineData(new[] { "Good" }, "Appréciation est renseignée et n'est aucune de Bien.")]

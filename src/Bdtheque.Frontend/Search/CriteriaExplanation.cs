@@ -332,7 +332,8 @@ public sealed class CriteriaExplanation(
             parts.Add(new ClearPart($"{criteria.Of(entity, link.Link, test, labels.Count)} {Values(labels)}"));
         }
 
-        if (negated && !oneOf && link.Link.IsOptional)
+        // The opposite of a designation retains a record without one, whichever it designates (fonctionnel/recherche-avancee/explication-en-clair.md).
+        if (negated && link.Link.IsOptional)
             parts.Add(new ClearPart(texts["Otherwise.Last", criteria.Of(entity, link.Link, LinkTest.IsNotSet, 0)]));
         return parts;
     }
