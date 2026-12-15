@@ -9,6 +9,7 @@
     border: var(--border-width-control) solid var(--color-control-border);
     border-radius: var(--radius-control);
     background: var(--color-surface);
+    box-shadow: var(--button-shadow);
     color: var(--color-text);
     font: inherit;
     font-weight: var(--font-weight-strong);

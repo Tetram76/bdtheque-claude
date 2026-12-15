@@ -240,6 +240,8 @@
     --shadow-floating: var(--shadow-raised);
     /* The soft shadow the bar of a form casts upwards, over the page it stays above. */
     --shadow-save-bar-color: rgb(0 0 0 / 0.08);
+    /* The shadow of a button, which a theme may cast to set its buttons apart from its fields, of the same border. */
+    --button-shadow: none;
     /* The current entry of the menu of the consultation: filled with the accent by default; a theme may underline it
        instead, with a rule of its own color under a transparent fill. */
     --nav-entry-current-fill: var(--color-accent);

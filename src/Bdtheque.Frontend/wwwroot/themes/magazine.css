@@ -126,8 +126,11 @@
     --radius-tile: 0;
     --radius-cover: 0;
     --radius-help: 0;
+    /* Three weights of black ink: the thick rule of a frame, the thin one of a field, and the same thin one for a button,
+       which casts a small offset shadow. */
     --border-block: 3px solid #111111;
-    --border-width-control: 2px;
+    --border-width-control: 1px;
+    --button-shadow: 3px 3px 0 #111111;
     --border-width-help: 0;
     --border-header: 4px solid #111111;
     --shadow-raised: 10px 10px 0 #111111;
