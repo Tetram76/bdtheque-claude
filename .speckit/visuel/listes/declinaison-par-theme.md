@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Déclinaison par thème'
 description: 'Déclinaison par thème des listes.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T13:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T19:20:00Z }
 ---
 
 # Déclinaison par thème
@@ -13,4 +13,5 @@ Ligne de la fiche enregistrée ([Principes communs](principes-communs.md), fiche
 
 - **La gazette** : un orangé clair, tiré de l'orange du thème, et une barre d'un orange plus soutenu ;
 - **La planche encrée** : le blanc du papier, qui tranche sur la teinte du bloc de la liste, et une barre d'encre noire ;
-- **La couverture du jour** : la teinte claire de la couleur du jour, et une barre de la couleur du texte.
+- **La couverture du jour** : la teinte claire de la couleur du jour, et une barre de la couleur du texte ;
+- **Le sommaire de magazine** : un jaune clair, tiré du jaune du thème comme un surlignage, et une barre d'encre noire (#805).
