@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2026-12-15
+
+* **Forme** (#803, traitement du contrôle documentaire) : ce que fait en propre toute session d'un lot quitte [Chantiers en parallèle](gestion-projet/gouvernance/chantiers-en-parallele.md), qui reste celui de l'orchestrateur, pour [Sessions d'un lot](gestion-projet/gouvernance/sessions-d-un-lot.md), seul lu par une session de chantier ou de harnais d'un lot, au moment que lui donne la table d'`AGENTS.md` ; les descriptions de [Découpage d'une phase et contenu d'un ticket](gestion-projet/revue-tickets/decoupage-d-une-phase-et-contenu-d-un-ticket.md), [Convivialité et efficacité](visuel/charte-graphique/convivialite-et-efficacite.md) et [Maquettes](visuel/charte-graphique/maquettes.md) sont raccourcies.
+
 ## 2026-12-14
 
 * **Exigence de l'utilisateur** (#768) : un ticket porte les décisions de l'utilisateur prises au fil du chantier dans leur état retenu, tenu à jour en un seul endroit, jamais les décisions intermédiaires, propositions écartées ou retours successifs ; une décision sur l'aspect d'un écran va en outre dans sa maquette de référence, que le ticket désigne, et une règle qui dépasse le chantier va au `.speckit/` ([Découpage d'une phase et contenu d'un ticket](gestion-projet/revue-tickets/decoupage-d-une-phase-et-contenu-d-un-ticket.md)).

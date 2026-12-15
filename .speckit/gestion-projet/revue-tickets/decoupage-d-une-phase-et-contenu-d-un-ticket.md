@@ -1,8 +1,8 @@
 ---
 type: Gouvernance
 title: 'Découpage d''une phase et contenu d''un ticket'
-description: 'Création des tickets au découpage d''une phase, règles transverses à appliquer au découpage, ajustement du .speckit avant la première release du socle, consolidation d''une phase, contenu d''un ticket, décisions retenues sans les décisions intermédiaires, sans instruction sur la méthode de travail, et rédaction fidèle aux grands principes du projet ; à lire pour découper une phase, rédiger un ticket ou y consigner une décision prise au fil du chantier.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T22:30:00Z }
+description: 'Découpage d''une phase en tickets (règles transverses, ajustement du .speckit avant la première release du socle, consolidation) et contenu d''un ticket : décisions retenues seules, sans instruction sur la méthode de travail, rédaction fidèle aux grands principes ; à lire pour découper une phase, rédiger un ticket ou y consigner une décision prise au fil du chantier.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T10:00:00Z }
 ---
 
 # Découpage d'une phase et contenu d'un ticket

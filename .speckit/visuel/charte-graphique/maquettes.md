@@ -1,8 +1,8 @@
 ---
 type: Référence visuelle
 title: 'Maquettes'
-description: 'Maquettes HTML autonomes, visionneuse, gestion et publication systématique sur claude.ai, décisions finales seulement ; maquettes de décision en artefact temporaire, supprimé une fois la décision consignée, et leur report selon la nature de la décision ; formes de l''application seulement, forme unique, montrer plutôt qu''expliquer, même cas d''usage, pas à pas, exploration libre ; à lire pour toute maquette.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T20:30:00Z }
+description: 'Maquettes HTML autonomes, visionneuse, publication sur claude.ai, décisions finales seulement ; maquettes de décision en artefact temporaire, leur report selon la nature de la décision, et leur forme (formes de l''application, forme unique, même cas d''usage, montrer plutôt qu''expliquer, pas à pas, exploration libre) ; à lire pour toute maquette.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T10:00:00Z }
 ---
 
 # Maquettes

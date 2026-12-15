@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Issues'
 description: 'Tickets GitHub : type, étiquettes et leur description, tickets de suivi des harnais, décision de créer un ticket à l''initiative d''un agent, recherche d''un ticket existant ; à lire pour créer un ticket ou en décider.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T18:00:49Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T10:00:00Z }
 ---
 
 # Issues
@@ -114,7 +114,7 @@ L'objectif du projet n'est pas de créer des tickets, mais de produire une appli
 - **Un ticket seulement quand elle ne peut vraiment pas corriger** : correction trop grosse pour sa Pull Request, décision qui revient à l'utilisateur ([Prise de décision](../gouvernance/prise-de-decision.md)), ou dépendance non remplie (un autre chantier, une version, un déploiement à attendre). Un ticket alors nécessaire est créé sans hésiter, et porte l'analyse de la cause ([Qualité du code](../gouvernance/qualite-du-code.md), la cause de fond).
 - **Un constat sans effet réel**, sur l'application ou sur le travail, n'est ni corrigé ni mis en ticket : il est dit dans la Pull Request, ou consigné dans le concept qu'il concerne quand il éclaire un choix (ex. #569, devenu une remarque de [Navigation par initiale : mise en œuvre](../../choix-implementation/api/navigation-par-initiale-mise-en-oeuvre.md)).
 - **Revue de l'existant d'une montée de version** : elle se fait dans la Pull Request de la montée, jamais dans un ticket ouvert à sa fusion ([Mises à jour des dépendances](../depot/mises-a-jour-des-dependances.md)).
-- **Lot de chantiers en parallèle** : un problème qu'une session signale est soumis à cette règle ; l'orchestrateur ne le transforme pas d'office en ticket ([Chantiers en parallèle](../gouvernance/chantiers-en-parallele.md#sessions-du-lot)). Un problème que l'**utilisateur** signale reste un ticket.
+- **Lot de chantiers en parallèle** : un problème qu'une session signale est soumis à cette règle ; l'orchestrateur ne le transforme pas d'office en ticket ([Sessions d'un lot](../gouvernance/sessions-d-un-lot.md#ce-que-fait-chaque-session), ticket à l'initiative d'une session). Un problème que l'**utilisateur** signale reste un ticket.
 
 Les tickets du plan (découpage d'une phase, sous-tickets d'un chantier découpé, chantiers d'une consolidation, [Suivi par tickets](suivi-par-tickets.md), [Découpage d'une phase et contenu d'un ticket](decoupage-d-une-phase-et-contenu-d-un-ticket.md)) et le ticket de suivi d'un harnais ne relèvent pas de cette décision : leurs propres règles les prescrivent.
 
