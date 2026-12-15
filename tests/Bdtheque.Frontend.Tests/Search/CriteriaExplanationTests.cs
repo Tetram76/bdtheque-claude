@@ -48,7 +48,7 @@ public sealed class CriteriaExplanationTests : IDisposable
             new SearchCriterion("title", Contains, ["pirate"]),
             new SearchCriterion("rating", IsOneOf, ["VeryGood", "Good"])));
 
-        Assert.Equal("Cette recherche retient les albums :", explanation.Lead);
+        Assert.Equal("Cette recherche retient les albums qui remplissent toutes les conditions suivantes :", explanation.Lead);
         Assert.Equal(
             ["Titre contient « pirate » ;", "et Appréciation est l'une de Très bien, Bien."],
             Lines(explanation));
@@ -107,12 +107,12 @@ public sealed class CriteriaExplanationTests : IDisposable
 
         Assert.Equal(
         [
-            "qui remplissent au moins l'une de ces conditions :",
+            "au moins une des conditions suivantes :",
             "  Tome est inférieur à 3 ;",
             "  Hors-série est Oui ;",
-            "et qui ont au moins une édition qui remplit toutes ces conditions :",
+            "et ont au moins une édition qui remplit toutes les conditions suivantes :",
             "  Année d'édition est égale à 2000 ;",
-            "et qui ont au moins 2 genres.",
+            "et ont au moins 2 genres.",
         ], Lines(explanation));
     }
 
@@ -128,7 +128,7 @@ public sealed class CriteriaExplanationTests : IDisposable
         ])));
 
         Assert.Equal(
-            ["qui n'ont aucune édition qui remplit toutes ces conditions :", "  Prix d'acquisition est renseigné ;", "et qui ont au plus 2 genres."],
+            ["n'ont aucune édition qui remplit toutes les conditions suivantes :", "  Prix d'acquisition est renseigné ;", "et ont au plus 2 genres."],
             Lines(explanation));
     }
 
@@ -144,7 +144,7 @@ public sealed class CriteriaExplanationTests : IDisposable
         var given = Explain(criteria, ["/conditions/2"], askVariables: false);
 
         Assert.Equal(
-            ["qui sont Les Pirates ;", "et Série est Capitaine Brume ;", "et Titre contient [valeur demandée au rejeu]."],
+            ["Album (la fiche elle-même) est Les Pirates ;", "et Série est Capitaine Brume ;", "et Titre contient [valeur demandée au rejeu]."],
             Lines(asked));
         Assert.Equal("et Titre contient « ignorée ».", Lines(given)[^1]);
     }
@@ -161,7 +161,7 @@ public sealed class CriteriaExplanationTests : IDisposable
 
         Assert.Equal(
         [
-            "qui sont parmi les [valeurs demandées au rejeu] ;",
+            "Album (la fiche elle-même) est l'un des [valeurs demandées au rejeu] ;",
             "et Série est renseignée et n'est aucune des [valeurs demandées au rejeu] ;",
             "et Appréciation est l'une des [valeurs demandées au rejeu].",
         ], Lines(explanation));
@@ -240,12 +240,12 @@ public sealed class CriteriaExplanationTests : IDisposable
 
         Assert.Equal(
         [
-            "qui remplissent au moins l'une de ces conditions :",
+            "au moins une des conditions suivantes :",
             "  Tome est supérieur ou égal à 3 ;",
             "  Tome est inférieur ou égal à 1 ;",
             "et Tome est différent de 7 ;",
             "et Tome est différent de 9 ;",
-            "et qui remplissent au moins l'une de ces conditions :",
+            "et au moins une des conditions suivantes :",
             "  Tome est égal à 5 ;",
             "  Tome est égal à 6.",
         ], Lines(explanation));
@@ -258,7 +258,7 @@ public sealed class CriteriaExplanationTests : IDisposable
             None(new SearchCriterion("record", Is, [Pirates.ToString()])),
             None(new SearchCriterion("record", IsOneOf, [Pirates.ToString(), Brume.ToString()]))));
 
-        Assert.Equal(["qui ne sont pas Les Pirates ;", "et qui ne sont ni Les Pirates ni Capitaine Brume."], Lines(explanation));
+        Assert.Equal(["Album (la fiche elle-même) n'est pas Les Pirates ;", "et Album (la fiche elle-même) n'est aucun de Les Pirates, Capitaine Brume."], Lines(explanation));
     }
 
     [Fact]
@@ -331,7 +331,7 @@ public sealed class CriteriaExplanationTests : IDisposable
         SearchGroup empty = new(SearchOperator.And, [new SearchGroup(SearchOperator.Or, [])]);
         var explanation = Explain(And(new SearchLink("editions", empty, new SearchQuantifier(SearchQuantifierKind.Any))));
 
-        Assert.Equal(["qui ont au moins une édition."], Lines(explanation));
+        Assert.Equal(["ont au moins une édition."], Lines(explanation));
     }
 
     [Fact]
@@ -346,11 +346,11 @@ public sealed class CriteriaExplanationTests : IDisposable
 
         Assert.Equal(
         [
-            "qui ont au moins une édition qui remplit toutes ces conditions :",
+            "ont au moins une édition qui remplit toutes les conditions suivantes :",
             "  Année d'édition est égale à 2000 ;",
             "  Prix d'acquisition est renseigné ;",
-            "et qui ont entre 2 et 4 genres ;",
-            "et qui ont un nombre de genres autre que 3.",
+            "et ont entre 2 et 4 genres ;",
+            "et ont un nombre de genres autre que 3.",
         ], Lines(explanation));
     }
 

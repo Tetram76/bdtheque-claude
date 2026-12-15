@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Lead" xml:space="preserve">
-    <value>Cette recherche retient les {0} :</value>
+    <value>Cette recherche retient les {0} qui remplissent {1}</value>
   </data>
   <data name="Lead.Every" xml:space="preserve">
     <value>Cette recherche retient l'ensemble des {0}.</value>
@@ -28,16 +28,16 @@
     <value>ou </value>
   </data>
   <data name="Fulfils.And.Plural" xml:space="preserve">
-    <value>qui remplissent toutes ces conditions :</value>
+    <value>qui remplissent toutes les conditions suivantes :</value>
   </data>
   <data name="Fulfils.And.One" xml:space="preserve">
-    <value>qui remplit toutes ces conditions :</value>
+    <value>qui remplit toutes les conditions suivantes :</value>
   </data>
   <data name="Fulfils.Or.Plural" xml:space="preserve">
-    <value>qui remplissent au moins l'une de ces conditions :</value>
+    <value>qui remplissent au moins une des conditions suivantes :</value>
   </data>
   <data name="Fulfils.Or.One" xml:space="preserve">
-    <value>qui remplit au moins l'une de ces conditions :</value>
+    <value>qui remplit au moins une des conditions suivantes :</value>
   </data>
   <data name="Record.Is.Plural" xml:space="preserve">
     <value>qui sont {0}</value>
@@ -100,16 +100,16 @@
     <value>, ou l'une des deux n'est pas renseignée</value>
   </data>
   <data name="Has.Plural" xml:space="preserve">
-    <value>qui ont {0}</value>
+    <value>ont {0}</value>
   </data>
   <data name="Has.One" xml:space="preserve">
-    <value>qui a {0}</value>
+    <value>a {0}</value>
   </data>
   <data name="HasNone.Plural" xml:space="preserve">
-    <value>qui n'ont {0}</value>
+    <value>n&apos;ont {0}</value>
   </data>
   <data name="HasNone.One" xml:space="preserve">
-    <value>qui n'a {0}</value>
+    <value>n&apos;a {0}</value>
   </data>
   <data name="OrAbsent" xml:space="preserve">
     <value> {0}, ou </value>
@@ -194,5 +194,11 @@
   </data>
   <data name="Precision.Day" xml:space="preserve">
     <value>au jour</value>
+  </data>
+  <data name="Group.And" xml:space="preserve">
+    <value>toutes les conditions suivantes :</value>
+  </data>
+  <data name="Group.Or" xml:space="preserve">
+    <value>au moins une des conditions suivantes :</value>
   </data>
 </root>

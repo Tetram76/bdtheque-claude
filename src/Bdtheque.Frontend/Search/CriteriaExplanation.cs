@@ -40,7 +40,8 @@ public sealed class CriteriaExplanation(
         // The conditions of the root joined by their combination, « et » or « ou », as the sentence goes on.
         string join = texts[combination == SearchOperator.And ? "Join.And" : "Join.Or"];
         var joined = lines.Select((line, index) => index == 0 ? line : line with { Sentence = [new ClearPart(join), .. line.Sentence] }).ToList();
-        return new ClearExplanation(texts["Lead", plural], Punctuated(joined, last: true));
+        // As the plan heads the criteria: « Cette recherche retient les albums qui remplissent toutes les conditions suivantes : ».
+        return new ClearExplanation(texts["Lead", plural, texts[$"Group.{combination}"]], Punctuated(joined, last: true));
     }
 
     /// <summary>
@@ -95,7 +96,7 @@ public sealed class CriteriaExplanation(
                 if (nestedCombination == combination || nestedLines.Count == 1)
                     lines.AddRange(nestedLines);
                 else if (nestedLines.Count > 0)
-                    lines.Add(new ClearLine([new ClearPart(Fulfils(nestedCombination, subject))], nestedLines));
+                    lines.Add(new ClearLine([new ClearPart(texts[$"Group.{nestedCombination}"])], nestedLines));
             }
             else
             {
@@ -106,7 +107,8 @@ public sealed class CriteriaExplanation(
         return (combination, lines);
     }
 
-    // « qui remplissent toutes ces conditions : », « qui remplit au moins l'une de ces conditions : ».
+    // « qui remplissent toutes les conditions suivantes : », « qui remplit au moins une des conditions suivantes : », after the number
+    // of the records of a linked list, as the plan says it.
     private string Fulfils(SearchOperator combination, Subject subject) =>
         texts[$"Fulfils.{combination}.{Number(subject)}"];
 
@@ -115,7 +117,7 @@ public sealed class CriteriaExplanation(
 
     private ClearLine Own(CriteriaNode node, bool negated, Subject subject, List<string> path, Context context) => node switch
     {
-        CriteriaRule { Field.Type: SearchDataType.Record } rule => new ClearLine(Designated(rule, negated, subject, context), []),
+        CriteriaRule { Field.Type: SearchDataType.Record } rule => new ClearLine(RecordItself(rule, negated, subject, path, context), []),
         CriteriaRule { Other: { } other } rule => new ClearLine(ComparedToData(rule, other, negated, subject, path), []),
         CriteriaRule rule => new ClearLine(Criterion(rule, negated, subject, path, context), []),
         CriteriaLink { IsMultiple: true } link => Several(link, negated, subject, context),
@@ -151,7 +153,7 @@ public sealed class CriteriaExplanation(
     // The data of a condition by its path, in bold, as the plan says it.
     private static ClearPart Data(IEnumerable<string> path, string name) => new(string.Join(" › ", path.Append(name)), IsData: true);
 
-    // « qui sont Les Pirates ou … », « qui ne sont ni … ni … »: the record itself, which always exists.
+    // « qui est Science-fiction », « qui n'est ni … ni … », going on the sentence of a linked list: its records themselves.
     private List<ClearPart> Designated(CriteriaRule rule, bool negated, Subject subject, Context context)
     {
         var oneOf = rule.Comparison == SearchComparison.IsOneOf != negated;
@@ -167,6 +169,22 @@ public sealed class CriteriaExplanation(
             _ => "Neither",
         };
         return [new ClearPart(texts[$"Record.{key}.{number}", oneOf ? Or(labels) : Neither(labels)])];
+    }
+
+    // « Album (la fiche elle-même) est l'un de Les Pirates, … », as the plan says it: the record itself, which always exists.
+    private List<ClearPart> RecordItself(CriteriaRule rule, bool negated, Subject subject, List<string> path, Context context)
+    {
+        var entity = subject.Entity;
+        var comparison = negated ? Opposite(rule.Comparison)!.Value : rule.Comparison;
+        List<ClearPart> parts = [Data(path, criteria.Of(entity, rule.Field))];
+        if (rule.IsVariable && context.AskVariables)
+        {
+            var among = comparison is SearchComparison.Is or SearchComparison.IsOneOf ? SearchComparison.IsOneOf : SearchComparison.IsNoneOf;
+            return [.. parts, new ClearPart(" " + AmongAsked(criteria.Of(entity, among, 2))), Asked(plural: true)];
+        }
+
+        var labels = rule.Values.Select(v => Guid.TryParse(v, out var id) ? context.Label(id) : v).ToList();
+        return [.. parts, new ClearPart($" {criteria.Of(entity, comparison, labels.Count)} {Values(labels)}")];
     }
 
     // « Titre contient « pirate » », as the plan says it, with what the absent data and the precision of a date decide.
@@ -331,8 +349,8 @@ public sealed class CriteriaExplanation(
             return new ClearLine(parts, []);
         // A single designation of the linked records themselves goes on in the sentence (« qui ont au moins un genre qui est
         // Science-fiction »); any other condition, said as the plan says it, is set in.
-        if (lines is [{ Lines.Count: 0 } only] && conditions.Children is [CriteriaRule { Field.Type: SearchDataType.Record }])
-            return new ClearLine([.. parts, new ClearPart(" "), .. only.Sentence], []);
+        if (lines is [{ Lines.Count: 0 }] && conditions.Children is [CriteriaRule { Field.Type: SearchDataType.Record } designation])
+            return new ClearLine([.. parts, new ClearPart(" "), .. Designated(designation, false, new Subject(link.Target.Entity, pluralLinked), context)], []);
         parts.Add(new ClearPart(" " + Fulfils(combination, new Subject(link.Target.Entity, pluralLinked))));
         return new ClearLine(parts, lines);
     }

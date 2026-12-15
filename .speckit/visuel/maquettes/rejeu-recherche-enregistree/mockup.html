@@ -96,7 +96,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
 
       <section aria-labelledby="s-clear" style="position: relative; margin-top: {{t.cTop}}; padding: {{t.cPad}}; border: {{t.cB}}; border-top: {{t.cBT}}; border-radius: {{t.cR}}; background: {{t.cBg}}; box-shadow: {{t.cSh}}; display: flex; flex-direction: column; gap: 8px">
         <h2 id="s-clear" style="position: relative; align-self: flex-start; margin: {{t.h2lift}} 0 0; display: flex; align-items: center; gap: 12px; padding: {{t.h2pad}}; border-radius: {{t.h2r}}; border-bottom: {{t.h2line}}; background: {{t.h2bg}}; color: {{t.h2c}}; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-style: {{t.h2fs}}; font-size: {{t.h2size}}; line-height: 1.15; text-transform: {{t.h2tt}}; text-shadow: {{t.h2sh}}; transform: rotate({{t.h2rot}})"><span aria-hidden="true" style="display: {{t.mkDisp}}; flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 6px solid #1B2350; background: #FFFFFF"></span>En clair<sc-if value="{{t.tail}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" data-tail="" style="position: absolute; left: 26px; bottom: -8px; width: 16px; height: 16px; border-radius: 0 0 14px 0; transform: skewX(-25deg); background: {{t.h2bg}}"></span></sc-if></h2>
-        <p style="margin: 0; font-weight: 700">Cette recherche retient les albums :</p>
+        <p style="margin: 0; font-weight: 700">Cette recherche retient les albums qui remplissent toutes les conditions suivantes :</p>
         <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px">
           <sc-for list="{{replay.clear}}" as="l" hint-placeholder-count="3">
             <li style="display: flex; gap: 8px; padding-left: {{l.pad}}"><span aria-hidden="true" style="flex: none; color: {{t.muted}}">{{l.mark}}</span><span>{{l.j}}<strong>{{l.d}}</strong>{{l.text}}<sc-if value="{{l.v}}" hint-placeholder-val="{{false}}"><i style="{{varText}}">{{l.v}}</i></sc-if>{{l.after}}</span></li>
@@ -482,7 +482,7 @@ function replayOf(screen, t, badge) {
       line(0, '', 'Possession', ' est Possédé ;'),
       filled ? line(0, 'et ', 'Date de première publication', ' est comprise entre 1990 et 2000 ;')
         : line(0, 'et ', 'Date de première publication', ' est comprise entre ', 'valeurs demandées au rejeu', ' ;'),
-      line(0, 'et ', '', 'qui ont au moins une édition qui remplit toutes ces conditions :'),
+      line(0, 'et ', '', 'ont au moins une édition qui remplit toutes les conditions suivantes :'),
       filled ? line(1, '', 'Éditeur', ' est Dargaud.')
         : line(1, '', 'Éditeur', ' est l\'un des ', 'valeurs demandées au rejeu', '.')
     ],
