@@ -10,7 +10,7 @@ applies_to:
   - 'scripts/ConsumptionCost.psm1'
   - 'scripts/consumption-prices.json'
   - '.github/workflows/consumption-report.yml'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T18:28:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
 ---
 
 # Relevé de consommation d'une session
@@ -107,7 +107,7 @@ Un relevé que GitHub refuse, ou trop volumineux, reste dans `consumption/report
 - **Conservation en artefact** : `Submit-SessionConsumption.ps1` déclenche, par l'API REST de GitHub, le workflow `.github/workflows/consumption-report.yml`, qui garde le relevé en artefact pendant 30 jours. Le relevé voyage compressé, dans la limite des 65 535 caractères des paramètres d'un workflow (documentation de GitHub, *Workflow syntax*). Un déclenchement accepté deux fois garde deux fois le même relevé, que le traitement compte une fois, par son identifiant.
   - **Alternative écartée (commentaires d'un ticket de suivi)** : ils s'accumuleraient sans fin sur un même ticket (exigence de l'utilisateur).
   - **Alternative écartée (ticket de collecte par semaine)** : un ticket de plus chaque semaine, pour des données que rien n'oblige à garder une fois traitées.
-  - **Alternative écartée (commentaire de la Pull Request de la session)** : une session sans Pull Request (orchestrateur, question, contrôle de cohérence) n'aurait nulle part où écrire.
+  - **Alternative écartée (commentaire de la Pull Request de la session)** : une session sans Pull Request (orchestrateur, question, contrôle ergonomique) n'aurait nulle part où écrire.
   - **Alternative écartée (fichier du dépôt)** : un commit, donc une Pull Request et une revue Codex, par relevé ([Budget IA](budget-ia.md)).
   - **Alternative écartée (Discussions ou Projects de GitHub)** : leur API est en GraphQL, que le proxy GitHub d'une session dans le cloud refuse (documentation de Claude Code, *Cloud environments*).
 - **Dans le cloud** : les hooks du `.claude/settings.json` du dépôt s'y exécutent (documentation de Claude Code, *Settings*) et PowerShell y est installé (constat de l'utilisateur). Seule l'API REST de GitHub y passe, d'où l'emploi de `gh api` pour la soumission.
