@@ -21,8 +21,8 @@ public static class ThemeCatalog
         "couverture", "themes/couverture.css", Script: null, "fonts/inter-tight/inter-tight-latin-wght-normal.woff2", PaintedByTheDay: true);
 
     /// <summary>« Le sommaire de magazine », the cover and the contents of a magazine (visuel/dashboard/le-sommaire-de-magazine.md).</summary>
-    public static readonly Theme Sommaire = new("sommaire", "themes/sommaire.css", Script: null, "fonts/libre-franklin/libre-franklin-latin-wght-normal.woff2");
+    public static readonly Theme Magazine = new("magazine", "themes/magazine.css", Script: null, "fonts/libre-franklin/libre-franklin-latin-wght-normal.woff2");
 
     /// <summary>The themes offered. The reference captures of the screens are taken in each of them.</summary>
-    public static readonly IReadOnlyList<Theme> Offered = [Planche, Gazette, Couverture, Sommaire];
+    public static readonly IReadOnlyList<Theme> Offered = [Planche, Gazette, Couverture, Magazine];
 }

@@ -45,7 +45,7 @@
     unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-[data-theme="sommaire"] {
+[data-theme="magazine"] {
     /* Colors: the newsprint for the page, white for its blocks, black ink for the text, the rules and the borders. A text
        laid on the red or the blue is white, a text laid on the yellow is black. */
     --color-background: #FAF7F0;
@@ -237,7 +237,7 @@
 }
 
 /* The logo, the name of the magazine in white capitals on a red label, tilted, with an offset black shadow. */
-[data-theme="sommaire"] .app-logo {
+[data-theme="magazine"] .app-logo {
     padding: 0.25rem 0.875rem;
     background: var(--color-accent);
     color: var(--color-text-on-accent);
@@ -248,14 +248,14 @@
 }
 
 /* A title of a block in capitals, underlined by a thick black rule. */
-[data-theme="sommaire"] .block-title {
+[data-theme="magazine"] .block-title {
     padding-block-end: 0.375rem;
     border-block-end: 4px solid var(--color-text);
     text-transform: uppercase;
 }
 
 /* The home page: no block of its own, the cover and the entries of the contents only. */
-[data-theme="sommaire"] .home-board .block {
+[data-theme="magazine"] .home-board .block {
     --block-fill: transparent;
     --focus-gap: var(--color-background);
     padding: 0;
@@ -265,7 +265,7 @@
 
 /* The cover of the magazine, of the format of a page, red, tilted, with an offset black shadow; its texts white, its
    rules and frames of black ink. Reduced and centred on a smartphone, above the contents. */
-[data-theme="sommaire"] .home-board > [data-area="cover"] {
+[data-theme="magazine"] .home-board > [data-area="cover"] {
     --focus-gap: var(--color-accent);
     inline-size: min(100% - 1.25rem, clamp(15.625rem, 70vw, 22rem));
     aspect-ratio: 210 / 297;
@@ -277,25 +277,25 @@
     box-shadow: 18px 18px 0 var(--color-text);
 }
 
-[data-theme="sommaire"] .home-board > [data-area="cover"] .block {
+[data-theme="magazine"] .home-board > [data-area="cover"] .block {
     --focus-gap: var(--color-accent);
 }
 
 @media (min-width: 48rem) {
-    [data-theme="sommaire"] {
+    [data-theme="magazine"] {
         --home-gap: 0 clamp(1.5rem, 3vw, 2.5rem);
     }
 
-    [data-theme="sommaire"] .home-board {
+    [data-theme="magazine"] .home-board {
         /* The last row takes what the cover needs beyond the contents, the entries keeping their own height. */
         grid-template-rows: repeat(4, auto) 1fr;
     }
 
-    [data-theme="sommaire"] .home-board-empty {
+    [data-theme="magazine"] .home-board-empty {
         grid-template-rows: repeat(3, auto) 1fr;
     }
 
-    [data-theme="sommaire"] .home-board > [data-area="cover"] {
+    [data-theme="magazine"] .home-board > [data-area="cover"] {
         inline-size: min(100% - 1.25rem, 28.75rem);
         margin: 0;
     }
@@ -305,7 +305,7 @@
 /* On the cover: the masthead, then the edition in the spotlight on almost the whole height, the greeting as a white
    headline, the counters as black tags. The links and the secondary texts of the edition in the spotlight are on its
    yellow tag, in its black ink (maquettes/dashboard/sommaire.html). */
-[data-theme="sommaire"] [data-area="cover"] [data-area="spotlight"] {
+[data-theme="magazine"] [data-area="cover"] [data-area="spotlight"] {
     --color-accent-text: var(--color-text-on-feature);
     --color-text-secondary: var(--color-text-on-feature);
     --color-text-muted: var(--color-text-on-feature);
@@ -316,16 +316,16 @@
     margin-block: 1.125rem;
 }
 
-[data-theme="sommaire"] [data-area="cover"] [data-area="greeting"] {
+[data-theme="magazine"] [data-area="cover"] [data-area="greeting"] {
     order: 2;
 }
 
-[data-theme="sommaire"] [data-area="cover"] [data-area="counters"] {
+[data-theme="magazine"] [data-area="cover"] [data-area="counters"] {
     order: 3;
     margin-block-start: 0.875rem;
 }
 
-[data-theme="sommaire"] [data-area="greeting"] .block-title {
+[data-theme="magazine"] [data-area="greeting"] .block-title {
     margin: 0;
     padding: 0;
     border: 0;
@@ -334,7 +334,7 @@
 }
 
 /* The mention « À la une », a black tag laid on the top of the cover of the edition, which a thick black frame borders. */
-[data-theme="sommaire"] [data-area="spotlight"] .block-title {
+[data-theme="magazine"] [data-area="spotlight"] .block-title {
     position: relative;
     z-index: 1;
     inline-size: fit-content;
@@ -349,13 +349,13 @@
     letter-spacing: 0.06em;
 }
 
-[data-theme="sommaire"] [data-area="spotlight"] .cover {
+[data-theme="magazine"] [data-area="spotlight"] .cover {
     border: 4px solid var(--color-text);
 }
 
 /* The contents: each entry under a black rule, thick for the first, its large page number in an ink of the magazine
    beside its title, in bold, and its texts; the last closed by a thick rule. The page numbers are a decoration. */
-[data-theme="sommaire"] .home-board > :is([data-area="latest"], [data-area="value"], [data-area="statistics"], [data-area="browse"], [data-area="start"]) {
+[data-theme="magazine"] .home-board > :is([data-area="latest"], [data-area="value"], [data-area="statistics"], [data-area="browse"], [data-area="start"]) {
     display: grid;
     grid-template-columns: clamp(3.25rem, 7vw, 5.25rem) minmax(0, 1fr);
     column-gap: clamp(0.75rem, 2vw, 1.25rem);
@@ -364,11 +364,11 @@
     border-block-start: 2px solid var(--color-text);
 }
 
-[data-theme="sommaire"] .home-board > :is([data-area="latest"], [data-area="value"], [data-area="statistics"], [data-area="browse"], [data-area="start"]) > * {
+[data-theme="magazine"] .home-board > :is([data-area="latest"], [data-area="value"], [data-area="statistics"], [data-area="browse"], [data-area="start"]) > * {
     grid-column: 2;
 }
 
-[data-theme="sommaire"] .home-board > :is([data-area="latest"], [data-area="value"], [data-area="statistics"], [data-area="browse"], [data-area="start"])::before {
+[data-theme="magazine"] .home-board > :is([data-area="latest"], [data-area="value"], [data-area="statistics"], [data-area="browse"], [data-area="start"])::before {
     grid-column: 1;
     grid-row: 1 / span 4;
     font-family: var(--font-figures);
@@ -376,21 +376,21 @@
     line-height: 0.9;
 }
 
-[data-theme="sommaire"] .home-board > [data-area="latest"]::before { content: "04" / ""; color: var(--color-accent); }
-[data-theme="sommaire"] .home-board > [data-area="value"]::before { content: "12" / ""; color: var(--color-info); }
-[data-theme="sommaire"] .home-board > [data-area="statistics"]::before { content: "18" / ""; color: var(--color-text); }
-[data-theme="sommaire"] .home-board > [data-area="browse"]::before { content: "02" / ""; color: var(--color-info); }
-[data-theme="sommaire"] .home-board > [data-area="start"]::before { content: "03" / ""; color: var(--color-accent); }
+[data-theme="magazine"] .home-board > [data-area="latest"]::before { content: "04" / ""; color: var(--color-accent); }
+[data-theme="magazine"] .home-board > [data-area="value"]::before { content: "12" / ""; color: var(--color-info); }
+[data-theme="magazine"] .home-board > [data-area="statistics"]::before { content: "18" / ""; color: var(--color-text); }
+[data-theme="magazine"] .home-board > [data-area="browse"]::before { content: "02" / ""; color: var(--color-info); }
+[data-theme="magazine"] .home-board > [data-area="start"]::before { content: "03" / ""; color: var(--color-accent); }
 
-[data-theme="sommaire"] .home-board > :is([data-area="latest"], [data-area="browse"]) {
+[data-theme="magazine"] .home-board > :is([data-area="latest"], [data-area="browse"]) {
     border-block-start-width: 4px;
 }
 
-[data-theme="sommaire"] .home-board > :is([data-area="statistics"], [data-area="start"]) {
+[data-theme="magazine"] .home-board > :is([data-area="statistics"], [data-area="start"]) {
     border-block-end: 4px solid var(--color-text);
 }
 
-[data-theme="sommaire"] .home-board > :is([data-area="latest"], [data-area="value"], [data-area="statistics"], [data-area="browse"], [data-area="start"]) .block-title {
+[data-theme="magazine"] .home-board > :is([data-area="latest"], [data-area="value"], [data-area="statistics"], [data-area="browse"], [data-area="start"]) .block-title {
     margin: 0 0 0.375rem;
     padding: 0;
     border: 0;
@@ -402,18 +402,18 @@
 }
 
 /* The title of the contents, above its first entry. */
-[data-theme="sommaire"] .home-board > [data-area="contents"] {
+[data-theme="magazine"] .home-board > [data-area="contents"] {
     margin-block-end: 0.5rem;
 }
 
 /* An empty collection: the editorial, its label in reversed colors above its title in capitals, then its texts. */
-[data-theme="sommaire"] .home-board > [data-area="main"] {
+[data-theme="magazine"] .home-board > [data-area="main"] {
     display: flex;
     flex-direction: column;
     padding-block-end: 1.25rem;
 }
 
-[data-theme="sommaire"] [data-area="main"] .block-title {
+[data-theme="magazine"] [data-area="main"] .block-title {
     margin: 0.625rem 0 0.875rem;
     padding: 0;
     border: 0;

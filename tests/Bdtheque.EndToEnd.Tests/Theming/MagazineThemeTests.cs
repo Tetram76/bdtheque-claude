@@ -14,7 +14,7 @@ namespace Bdtheque.EndToEnd.Tests.Theming;
 /// accent, and the logo on a red label with an offset black shadow.
 /// </summary>
 [Collection(ApplicationCollection.Name)]
-public sealed class SommaireThemeTests(ApplicationHost application) : BrowserTest<ApplicationHost>(application)
+public sealed class MagazineThemeTests(ApplicationHost application) : BrowserTest<ApplicationHost>(application)
 {
     private static readonly ViewportSize Desktop = new() { Width = 1440, Height = 900 };
 
@@ -106,7 +106,7 @@ public sealed class SommaireThemeTests(ApplicationHost application) : BrowserTes
 
     private async Task<IPage> OpenAsync(string path)
     {
-        var page = await NewPageInThemeAsync(ThemeCatalog.Sommaire.Key, Desktop);
+        var page = await NewPageInThemeAsync(ThemeCatalog.Magazine.Key, Desktop);
         await PageReadiness.GotoAsync(page, path);
         await page.EvaluateAsync("() => document.fonts.ready");
         return page;
