@@ -733,7 +733,7 @@ else
 
     private sealed record SentencePart(PartKind Kind, string Text, Hole? Hole = null);
 
-    private RenderFragment Written(SentencePart part) => part.Kind switch
+    private static RenderFragment Written(SentencePart part) => part.Kind switch
     {
         PartKind.Hole => @<span class="criteria-hole" data-missing="@(part.Hole!.Missing ? true : null)" data-data="@(part.Hole.Data ? true : null)" data-variable="@(part.Hole.Variable ? true : null)">@part.Text</span>,
         PartKind.Hidden => @<span class="visually-hidden">@part.Text</span>,
