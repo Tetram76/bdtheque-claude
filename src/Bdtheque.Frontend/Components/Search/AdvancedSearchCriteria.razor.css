@@ -139,7 +139,6 @@ button.criteria-hole {
     border-block-end: 1px dotted var(--color-accent-text);
     border-radius: 0;
     background: transparent none;
-    line-height: inherit;
     color: inherit;
     font: inherit;
     font-weight: var(--font-weight-strong);
