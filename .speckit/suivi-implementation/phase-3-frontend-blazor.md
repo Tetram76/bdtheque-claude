@@ -1,15 +1,15 @@
 ---
 type: Plan d'implémentation
 title: 'Phase 3 — Frontend Blazor'
-description: 'Phase 3, frontend Blazor : partie 1 (v0.1.0), partie 2, consultation et écrans restants de l''administration (v0.2.0), et partie 3, recherche avancée et thèmes restants (v0.3.0), et leurs chantiers ; objet des parties suivantes (documentation utilisateur, reste éventuel), première version livrable à leur issue, et leurs notes.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T11:00:00Z }
+description: 'Phase 3, frontend Blazor : partie 1 (v0.1.0), partie 2, consultation et écrans restants de l''administration (v0.2.0), et partie 3, recherche avancée et thèmes restants (v0.3.0), et leurs chantiers ; objet des parties suivantes (documentation utilisateur, reste éventuel), et leurs notes.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T19:30:00Z }
 ---
 
 # Phase 3 — Frontend Blazor
 
 Pages de consultation (public) et d'administration (authentifié), composants partagés, aide contextuelle. Le rendu repose sur un thème de base neutre, qui définit les contrats des thèmes ; aucune alternative des maquettes n'en sert de base ([Thème de base](../visuel/charte-graphique/theme-de-base.md)).
 
-La phase est réalisée en quatre parties, ou cinq si nécessaire, découpées l'une après l'autre ; les parties 1 à 3 le sont à ce stade. À l'issue de la partie 4, ou de la partie 5 si elle a lieu, la **première version de l'application est livrable** (décision de l'utilisateur).
+La phase est réalisée en quatre parties, ou cinq si nécessaire, découpées l'une après l'autre ; les parties 1 à 3 le sont à ce stade. La **première version livrable** de l'application vient à l'issue de la Phase 4 ([Phase 4 — Statistiques, devises et estimation de valeur](phase-4-statistiques-devises-et-estimation-de-valeur.md)).
 
 - **Pages non implémentées** : tant qu'une page n'est pas implémentée, tout lien qui y mène affiche une page « Pas encore implémenté » (#238). Le chantier qui réalise une page remplace par le vrai lien tous les liens qui y mènent.
 - **Validation fonctionnelle** : les chantiers qui réalisent ce que l'utilisateur voit et utilise sont validés par lui avant fusion ([Validation fonctionnelle](../gestion-projet/revue-tickets/validation-fonctionnelle.md)), avec l'environnement de validation (#214), réalisé avant le premier d'entre eux ; la session de chaque chantier établit s'il y est soumis, d'après ce que réalise sa Pull Request.
