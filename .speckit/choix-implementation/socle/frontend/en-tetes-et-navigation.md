@@ -8,7 +8,7 @@ applies_to:
   - 'src/Bdtheque.Frontend/Components/Pages/Admin/AdminSearch.razor*'
   - 'src/Bdtheque.Frontend/Components/Pages/ConsultationSearch.razor*'
   - 'src/Bdtheque.Frontend/wwwroot/scroll-row.js'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T12:02:29Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
 ---
 
 # Frontend : en-têtes et navigation
@@ -21,7 +21,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T12:02:29Z }
   - **Alternative écartée (lignes de chaque type récrites par la page de la recherche)** : une seconde présentation des albums, des séries, des auteurs et des intentions, qui divergerait de celle des listes au premier changement de l'une.
 - **Nombres de fiches du menu de l'administration lus une fois par requête** ; sans eux, le menu mène partout de même.
 - **Ordre des types de fiche de l'administration écrit une fois**, par le plan de l'administration, que présente son menu et que suivent les cartes de son accueil ([En-tête et menu](../../../visuel/administration/en-tete-et-menu.md), décision de l'utilisateur, #477) : une carte dont la liste n'est pas au plan n'y aurait pas de place, ce que le plan refuse.
-  - **Alternative écartée (ordre écrit dans chaque composant)** : c'est ainsi que l'accueil et le menu avaient divergé, les éditions avant les séries sur l'un, après elles sur l'autre (contrôle de cohérence, #477).
+  - **Alternative écartée (ordre écrit dans chaque composant)** : c'est ainsi que l'accueil et le menu avaient divergé, les éditions avant les séries sur l'un, après elles sur l'autre (contrôle ergonomique, #477).
 - **Lignes défilantes** (menu de la consultation, navigation par initiale), sans retour à la ligne : un script ne montre un chevron que s'il reste des entrées hors de vue, d'après les largeurs qu'il observe, et centre la ligne sur son entrée courante, de nouveau à la **fin du premier chargement de polices**, qui change la largeur des entrées, jamais sur la promesse des polices, parfois déjà résolue avant que la police du texte soit demandée (CSS Font Loading). Les chevrons sont réservés à la souris, le clavier atteignant chaque entrée.
 - **Pagination de largeur à peu près constante** : toutes les pages jusqu'à sept, sinon les extrémités et le voisinage de la page courante.
 - **Entrée du menu courante sur les pages de sa section** avant que sa propre page existe (la fiche d'un album sous « Albums », dont la liste reste à réaliser) : l'entrée garde le lien « Pas encore implémenté » et connaît le chemin que sa page aura.

@@ -1,9 +1,9 @@
 ---
 type: Gouvernance
 title: 'Harnais à la reprise du travail'
-description: 'Objet d''un harnais : maîtriser les conséquences de problèmes potentiels, jamais trouver à tout prix à corriger ; à chaque reprise du travail, quels harnais sont dus (versions, intrusion, qualité, cohérence fonctionnelle, documentation, consommation), d''après leur ticket de suivi, vérifiés par l''orchestrateur, jamais menés par lui ; un harnais dû se mène selon son concept, dans sa propre session.'
+description: 'Objet d''un harnais : maîtriser les conséquences de problèmes potentiels, jamais trouver à tout prix à corriger ; à chaque reprise du travail, quels harnais sont dus (versions, intrusion, qualité, ergonomie, documentation, consommation), d''après leur ticket de suivi, vérifiés par l''orchestrateur, jamais menés par lui ; un harnais dû se mène selon son concept, dans sa propre session.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T19:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
 ---
 
 # Harnais à la reprise du travail
@@ -17,7 +17,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T19:30:00Z }
 | Relevé des versions | `security-audit` | la description ne porte pas la ligne `Dernière prise en compte` | [Mises à jour des dépendances](../depot/mises-a-jour-des-dependances.md) |
 | Test d'intrusion | `pentest-audit` | sa liste n'est pas vide, et la description ne porte pas la ligne `Dernière prise en compte` | [Test d'intrusion hebdomadaire](../depot/test-d-intrusion-hebdomadaire.md) |
 | Contrôle qualité | `quality-audit` | la section « Critique », « Prioritaire » ou « Hors délai » n'est pas vide, et la description ne porte pas la ligne `Dernière prise en compte` | [Contrôle qualité hebdomadaire](../depot/controle-qualite-hebdomadaire.md) |
-| Cohérence fonctionnelle | `ergonomy-audit` | la description ne porte, pour la semaine calendaire en cours (du lundi au dimanche), ni « Contrôle en cours » ni une date de dernière prise en compte qui en soit | [Contrôle de cohérence fonctionnelle](../revue-tickets/controle-de-coherence-fonctionnelle.md) |
+| Ergonomie | `ergonomy-audit` | la description ne porte, pour la semaine calendaire en cours (du lundi au dimanche), ni « Contrôle en cours » ni une date de dernière prise en compte qui en soit | [Contrôle ergonomique hebdomadaire](../revue-tickets/controle-ergonomique-hebdomadaire.md) |
 | Contrôle documentaire | `documentation-audit` | sa liste n'est pas vide, et la description ne porte pas la ligne `Dernière prise en compte` | [Contrôle documentaire hebdomadaire](controle-documentaire-hebdomadaire.md) |
 | Relevés de consommation | `consumption-audit` | le ticket n'existe pas, ou sa description ne porte pas de ligne `Dernière prise en compte` datée de la semaine calendaire en cours (du lundi au dimanche) | [Traitement des relevés de consommation](traitement-des-releves-de-consommation.md) |
 
