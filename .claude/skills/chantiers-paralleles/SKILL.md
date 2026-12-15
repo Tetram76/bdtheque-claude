@@ -81,7 +81,7 @@ user gave in this conversation; only the tickets within it are candidates.
 ## Harnesses: never counted as chantiers, run as one
 
 The harnesses due when work resumes (`harnais-a-la-reprise-du-travail.md`:
-version survey, quality, functional consistency, documentation and consumption
+version survey, quality, ergonomics, documentation and consumption
 treatments) are
 handled during the batch, but are **not counted as chantiers of the batch**:
 never in the order of priority, never counted in the number of chantiers the
@@ -104,8 +104,8 @@ chantier's.
     treatment ends with no pull request; title `Harnais <harness> <week or
     date>`;
   - **one single session for the harnesses that only catalogue the problems
-    they identify as tickets**, without modifying the repository (functional
-    consistency check); title `Harnais tickets <week or date>`.
+    they identify as tickets**, without modifying the repository (ergonomics
+    check); title `Harnais tickets <week or date>`.
 
   Each is launched like a chantier's (step 3, resources evaluated, in one of
   the places). **Harness sessions take the free places first**, at the start

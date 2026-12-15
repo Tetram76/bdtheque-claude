@@ -6,7 +6,7 @@ applies_to:
   - 'src/Bdtheque.Frontend/Api/**'
   - 'src/Bdtheque.Frontend/Navigation/**'
   - 'src/Bdtheque.Frontend/Components/Routes.razor'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T10:12:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
 ---
 
 # Frontend : structure
@@ -21,7 +21,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T10:12:00Z }
   - **Alternative écartée (`autofocus` seul)** : la connexion, atteinte par un lien de l'application, recevait le focus sur son titre (constaté, #374).
 - **Premier champ d'une fiche de saisie en page, posé par son cadre** (`EntryForm`) une fois la fiche rendue par son circuit, écrit une fois pour toutes les pages de saisie ([Contrôles](../../../visuel/saisie-album/controles.md), décision de l'utilisateur, #716) : le premier contrôle de ses blocs qui porte une donnée, que le cadre trouve lui-même, si bien qu'aucune page n'a à le désigner. Le focus est déplacé d'où l'arrivée l'a laissé (le titre, où `FocusOnNavigate` l'a posé ; le bouton du menu de l'administration, que le menu lui rend en se refermant), jamais depuis un contrôle du formulaire que l'utilisateur a déjà atteint. La fusion de deux fiches, qui emploie le même cadre sans rien saisir ([Fusion de deux fiches : mise en œuvre](../../ecritures/fusion-des-fiches-mise-en-oeuvre.md)), s'en exclut : son premier contrôle est le choix d'une donnée, et le focus reste sur son titre. Le panneau d'un univers ou d'un auteur, dialogue modal, et la ligne d'un genre, rendue en statique, le reçoivent par `autofocus`, que le dialogue applique à son ouverture et `FocusOnNavigate` après une navigation.
   - **Alternative écartée (`autofocus` sur le premier champ de la page)** : rendue par son circuit, la fiche remplace la fiche prérendue, dont le champ avait reçu le focus ; le focus était perdu (constaté, #716).
-  - **Alternative écartée (champ désigné par chaque page)** : c'est ainsi que les fiches de saisie avaient divergé, le premier champ dans les panneaux et la ligne d'un genre, le titre dans les pages (contrôle de cohérence, #716).
+  - **Alternative écartée (champ désigné par chaque page)** : c'est ainsi que les fiches de saisie avaient divergé, le premier champ dans les panneaux et la ligne d'un genre, le titre dans les pages (contrôle ergonomique, #716).
   - **Alternative écartée (script qui pose le focus après une navigation améliorée)** : un script pour ce que Blazor offre déjà, et qui disputerait le focus à `FocusOnNavigate`.
 - **Un client unique de l'API**, qui ajoute le secret interne. Tout appel qui n'aboutit pas lève une exception porteuse de ce que la présentation de l'erreur exige, et rien d'interne ; seule une réponse ProblemDetails d'une des trois catégories est prise pour ce qu'elle dit, tout autre échec est technique ([Erreurs métier, fonctionnelles et techniques](../../ecritures/erreurs-metier-fonctionnelles-et-techniques.md)).
   - **Alternative écartée (type résultat)** : comme pour le domaine, chaque appelant le propagerait, alors qu'un échec interrompt toujours l'action et n'appelle qu'une présentation.

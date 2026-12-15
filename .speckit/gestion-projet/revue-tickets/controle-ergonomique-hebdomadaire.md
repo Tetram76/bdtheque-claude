@@ -1,13 +1,15 @@
 ---
 type: Gouvernance
-title: 'Contrôle de cohérence fonctionnelle'
-description: 'Contrôle hebdomadaire de la cohérence de toute l''application, au sein des familles d''écrans et de points d''entrée de même nature et pour chaque règle transversale, et de son ergonomie : sources confrontées, critique ergonomique par les skills de design, classement des écarts, droit de regard de l''utilisateur avant la création des tickets, mise en situation de chaque problème, suites, trace ; à lire quand le contrôle est dû ou demandé.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T16:01:00Z }
+title: 'Contrôle ergonomique hebdomadaire'
+description: 'Contrôle hebdomadaire de l''ergonomie de toute l''application, dont la cohérence n''est qu''un pan (familles d''écrans et de points d''entrée de même nature, règles transversales) : sources confrontées, critique ergonomique par les skills de design, classement des écarts, droit de regard de l''utilisateur avant la création des tickets, mise en situation de chaque problème, suites, trace ; à lire quand le contrôle est dû ou demandé.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
 ---
 
-# Contrôle de cohérence fonctionnelle
+# Contrôle ergonomique hebdomadaire
 
-Chaque Pull Request vérifie qu'un écran ou un point d'entrée est conforme à **son** concept du `.speckit/`. Aucune ne vérifie que des éléments de **même nature** se comportent de la même façon, ni qu'une même règle se présente partout de même : une divergence naît du code, ou de deux concepts rédigés à des moments différents, chacun conforme à lui-même. Le contrôle de cohérence fonctionnelle, mené chaque semaine par l'agent (exigence de l'utilisateur), la cherche dans **toute l'application** : consultation, administration, aide contextuelle, API et outil pour agents IA.
+Le contrôle ergonomique, mené chaque semaine par l'agent (exigence de l'utilisateur), porte sur l'ergonomie de **toute l'application** : consultation, administration, aide contextuelle, API et outil pour agents IA. La cohérence n'est qu'un pan de l'ergonomie (décision de l'utilisateur) : le contrôle cherche les divergences entre éléments de même nature (§ Ce qui est confronté), et critique aussi chaque écran pris seul (§ Critique ergonomique).
+
+**La cohérence, un pan de l'ergonomie** : chaque Pull Request vérifie qu'un écran ou un point d'entrée est conforme à **son** concept du `.speckit/`. Aucune ne vérifie que des éléments de **même nature** se comportent de la même façon, ni qu'une même règle se présente partout de même : une divergence naît du code, ou de deux concepts rédigés à des moments différents, chacun conforme à lui-même. Le contrôle la cherche dans toute l'application.
 
 - **Alternative écartée (workflow planifié du CI)** : la confrontation demande la lecture et le jugement de l'agent, et un écart de classe B la décision de l'utilisateur, ce qu'aucune exécution sans eux ne fournit.
 - **Alternative écartée (agent planifié, sans l'utilisateur)** : il demanderait des identifiants de plus pour un travail que la session qui reprend le travail fait avec le `.speckit/` chargé.
@@ -23,7 +25,7 @@ Pour chaque famille et chaque axe transversal, trois sources sont confrontées :
 
 ## Critique ergonomique
 
-Le harnais est avant tout celui de l'ergonomie de l'application (étiquette `ergonomy-audit`) : au-delà de la cohérence entre éléments, il relève ce que l'ergonomie d'un écran laisse à désirer, même sur un seul écran (exigence de l'utilisateur). Le contrôle utilise pour cela le skill `design:design-critique` (plugin `design` d'Anthropic), et tout autre skill du même domaine qui aiderait à l'affiner (exigence de l'utilisateur, #815), par exemple `design:accessibility-review` pour l'accessibilité ou `design:ux-copy` pour les libellés et les messages.
+Au-delà de la cohérence entre éléments, le contrôle relève ce que l'ergonomie d'un écran laisse à désirer, même sur un seul écran (exigence de l'utilisateur). Il utilise pour cela le skill `design:design-critique` (plugin `design` d'Anthropic), et tout autre skill du même domaine qui aiderait à l'affiner (exigence de l'utilisateur, #815), par exemple `design:accessibility-review` pour l'accessibilité ou `design:ux-copy` pour les libellés et les messages.
 
 - **Sur le rendu** : chaque écran revu (§ Moment et proportion) est critiqué sur sa capture, en plus de la confrontation des trois sources.
 - **Constats classés comme les écarts** : chaque constat d'un skill est classé A, B ou C (§ Classement des écarts), et suit les mêmes règles (droit de regard, mise en situation, ticket). Un constat sans conséquence notable n'est pas une suite ([Harnais à la reprise du travail](../gouvernance/harnais-a-la-reprise-du-travail.md), objet d'un harnais).
@@ -68,6 +70,6 @@ Une règle commune confirmée (A corrigé, B tranché) est mise en œuvre **une 
 
 ## Trace
 
-Le ticket de suivi du harnais fonctionnel (étiquettes `ergonomy-audit` et `harness`, [Issues](issues.md#tickets-de-suivi-des-harnais)), sans jalon, que ne réalise aucune Pull Request ([Versions et releases](../depot/versions-et-releases.md)), porte dans sa **description**, que l'agent réécrit, un état, pas un historique ([Issues](issues.md#tickets-de-suivi-des-harnais)) : traitement acquis par la fermeture du ticket d'une suite. Un écart C est présenté à l'utilisateur à la fin du contrôle, une décision consignée dans le ticket de son écart. En propre à ce harnais, pendant le contrôle, « Contrôle en cours » tient la place de la ligne `Dernière prise en compte : <date>`, écrit **avant** lui : une autre session qui reprend le travail la même semaine le voit, et ne le refait pas.
+Le ticket de suivi du harnais ergonomique (étiquettes `ergonomy-audit` et `harness`, [Issues](issues.md#tickets-de-suivi-des-harnais)), sans jalon, que ne réalise aucune Pull Request ([Versions et releases](../depot/versions-et-releases.md)), porte dans sa **description**, que l'agent réécrit, un état, pas un historique ([Issues](issues.md#tickets-de-suivi-des-harnais)) : traitement acquis par la fermeture du ticket d'une suite. Un écart C est présenté à l'utilisateur à la fin du contrôle, une décision consignée dans le ticket de son écart. En propre à ce harnais, pendant le contrôle, « Contrôle en cours » tient la place de la ligne `Dernière prise en compte : <date>`, écrit **avant** lui : une autre session qui reprend le travail la même semaine le voit, et ne le refait pas.
 
 Le ticket reste ouvert.
