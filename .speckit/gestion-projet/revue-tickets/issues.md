@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Issues'
 description: 'Tickets GitHub : type, étiquettes et leur description, tickets de suivi des harnais, décision de créer un ticket à l''initiative d''un agent, recherche d''un ticket existant ; à lire pour créer un ticket ou en décider.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T10:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T09:50:00Z }
 ---
 
 # Issues
@@ -71,7 +71,7 @@ Chaque étiquette que pose le projet porte sur GitHub une description qui résum
 
 ## Tickets de suivi des harnais
 
-Chaque harnais tient **un** ticket de suivi, ouvert tant qu'il a quelque chose à suivre, que ne réalise aucune Pull Request et qui n'a pas de jalon ([Versions et releases](../depot/versions-et-releases.md)). Il est désigné par ses étiquettes, jamais par son titre, que l'utilisateur peut changer :
+Chaque harnais tient **un** ticket de suivi, que ne réalise aucune Pull Request et qui n'a pas de jalon ([Versions et releases](../depot/versions-et-releases.md)). Il est désigné par ses étiquettes, jamais par son titre, que l'utilisateur peut changer :
 
 | Harnais | Ce que suit son ticket | Étiquette du harnais |
 | --- | --- | --- |
@@ -85,13 +85,14 @@ Chaque harnais tient **un** ticket de suivi, ouvert tant qu'il a quelque chose �
 - **Étiquette du harnais** : elle réunit **tous** les tickets d'un harnais, son ticket de suivi comme les chantiers qui le créent ou le font évoluer (exigence de l'utilisateur).
   - **Tickets ouverts par un harnais** : tout ticket qu'ouvre un harnais, ou l'agent qui traite ce qu'il relève (suite d'un contrôle de cohérence, correction d'une dette qualité ou d'une vulnérabilité reportée, montée de version, chantier d'amélioration issu d'une revue de l'existant), reçoit l'étiquette de ce harnais dès sa création, quel que soit le harnais (exigence de l'utilisateur) : le ticket de suivi et ses suites se retrouvent ensemble, sans que l'étiquette `harness` leur soit posée.
 - **Étiquette `harness`** : commune aux tickets de suivi, elle n'est portée **que** par eux (exigence de l'utilisateur), jamais par un chantier, fût-il celui d'un harnais : elle les réunit en une liste, à part des chantiers.
+- **Jamais fermé** (exigence de l'utilisateur, #801) : un ticket de suivi reste ouvert, même quand il n'a plus rien à suivre ; il n'est fermé ni par le CI ni par personne, quel que soit le harnais. Le contrôle automatique d'un harnais ne le ferme jamais, et rouvre celui qu'il trouve fermé ; un ticket de suivi fermé par qui que ce soit (à la main, par le mot-clé de fermeture d'une Pull Request) est aussitôt rouvert par le workflow `.github/workflows/harness-tracking-issue.yml`, qui le reconnaît à l'étiquette `harness`.
 - **Un état, pas un historique** (exigences de l'utilisateur) : la description d'un ticket de suivi se compose de trois parties, dans cet ordre, et de rien d'autre :
   1. la **description du ticket et de son objectif** ;
   2. les **dates utiles au traitement**, l'une sous l'autre : `Dernier contrôle : AAAA-MM-JJ`, écrite par le contrôle automatique du harnais, qui réécrit la description en entier à chaque exécution ; puis `Dernière prise en compte : AAAA-MM-JJ`, ajoutée par l'agent à chaque traitement, que cette réécriture retire ;
   3. les **points relevés à corriger**.
 
   Ni décompte, ni compte rendu, ni justification, ni Pull Request, ni point déjà traité : la raison d'un rejet est portée par le mécanisme de l'outil qui l'a relevé (ex. commentaire du marquage dans SonarQube Cloud), celle d'une correction par sa Pull Request ou son ticket.
-  - **Alternative écartée (commentaire du ticket à chaque traitement)** : les commentaires s'accumuleraient sans fin sur un ticket qui reste ouvert tant qu'il a quelque chose à suivre, alors que seule compte la date du dernier traitement.
+  - **Alternative écartée (commentaire du ticket à chaque traitement)** : les commentaires s'accumuleraient sans fin sur un ticket qui reste toujours ouvert, alors que seule compte la date du dernier traitement.
   - **Alternative écartée (trace dans un fichier du dépôt)** : elle exigerait un commit sur `main` à chaque traitement, ce qu'interdit [Règle absolue : interdiction de pousser directement sur `main`](../depot/regle-absolue-interdiction-de-pousser-directement-sur-main.md).
   - **Traitement dû** quand la description ne porte pas la ligne `Dernière prise en compte` : aucun traitement n'a suivi le dernier contrôle. [Harnais à la reprise du travail](../gouvernance/harnais-a-la-reprise-du-travail.md) précise ce qui, en outre, rend dû chaque harnais.
   - **Point traité, aussitôt retiré** : un point corrigé ou rejeté n'est plus à corriger. Dès que son traitement est acquis, c'est-à-dire dès que le contrôle ne le relèverait plus (marquage dans l'outil, fusion sur `main` de la Pull Request qui le corrige ou porte son rejet dans le code), l'agent le retire de la description, sans attendre le contrôle suivant ; ou, quand le contrôle seul sait ce qui reste (ex. vulnérabilités d'une image après une montée de version), il relance le contrôle, qui réécrit la description, puis remet la ligne de sa prise en compte. Retiré plus tôt, un point encore relevé reviendrait au contrôle suivant comme nouveau, et le ferait échouer pour lui.

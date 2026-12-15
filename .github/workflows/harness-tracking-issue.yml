@@ -1,0 +1,35 @@
+name: Harness tracking issue
+
+# The tracking issue of a harness is never closed, by the CI nor by anyone (gestion-projet/revue-tickets/issues.md):
+# one closed, by hand or by the closing keyword of a pull request, is reopened at once. It is told apart by the label
+# harness, borne by the tracking issues alone. A close made with the token of a workflow would start no run (GitHub
+# documentation, GITHUB_TOKEN): the controls that keep a tracking issue never close it, and reopen one found closed.
+on:
+  issues:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  reopen:
+    name: Reopen the tracking issue
+    if: contains(github.event.issue.labels.*.name, 'harness')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      # Setting the state, which an issue reopened meanwhile takes harmlessly, where gh issue reopen would fail. GitHub
+      # refuses a call now and then (504), which a second attempt passes: three attempts, ten seconds apart.
+      - name: Reopen
+        run: |
+          for attempt in 1 2 3; do
+            gh api -X PATCH "repos/$GH_REPO/issues/$ISSUE" -f state=open --silent && exit 0
+            [ "$attempt" -lt 3 ] && sleep 10
+          done
+          echo "::error::The tracking issue #$ISSUE could not be reopened."
+          exit 1
