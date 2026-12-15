@@ -43,7 +43,7 @@ public static class CriteriaVariables
     /// The values of the conditions of <paramref name="criteria"/> that <paramref name="pointers"/> designate, as the replay of a
     /// saved search sends them: none for a pointer that designates no condition.
     /// </summary>
-    private static IReadOnlyDictionary<string, IReadOnlyList<string>> ValuesAt(SearchCondition criteria, IEnumerable<string> pointers)
+    private static Dictionary<string, IReadOnlyList<string>> ValuesAt(SearchCondition criteria, IEnumerable<string> pointers)
     {
         var tree = JsonSerializer.SerializeToNode(criteria, JsonSerializerOptions.Web)!;
         var values = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
