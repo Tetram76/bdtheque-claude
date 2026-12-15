@@ -223,15 +223,31 @@ public sealed class DocumentationAuditScriptTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task NoEntryLeft_ClosesTheIssue()
+    public async Task NoEntryLeft_KeepsTheIssueOpen()
     {
+        // A tracking issue is never closed, even with nothing left to follow (gestion-projet/revue-tickets/issues.md): the
+        // fake gh refuses any close.
         await IssueAsync("startup");
         await File.WriteAllTextAsync(Findings, "");
 
         var result = await UpdateAsync();
 
         Assert.True(result.Succeeded, result.Output);
-        Assert.True(File.Exists(Path.Combine(_work, "gh", "closed")));
+        Assert.False(File.Exists(Path.Combine(_work, "gh", "reopened")));
+    }
+
+    [Fact]
+    public async Task ClosedIssue_IsReopened_EvenWithoutEntry()
+    {
+        // Closed by hand, or before the rule: the run puts it back open, whatever its entries.
+        await IssueAsync("startup");
+        await File.WriteAllTextAsync(Path.Combine(_work, "gh", "closed"), "");
+        await File.WriteAllTextAsync(Findings, "");
+
+        var result = await UpdateAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.True(File.Exists(Path.Combine(_work, "gh", "reopened")));
     }
 
     [Fact]
@@ -314,7 +330,8 @@ public sealed class DocumentationAuditScriptTests : IAsyncLifetime
         });
 
     // gh as the script calls it: the labels created, the tracking issue listed as JSON (none while issue.md is missing),
-    // created or edited from a file, reopened or closed. Any other call fails, as an unexpected one should.
+    // closed while closed exists, created or edited from a file, reopened. Any other call fails, as an unexpected one
+    // should: a close above all, a tracking issue never being closed.
     private void WriteFakeGh()
     {
         const string script = """
@@ -330,7 +347,7 @@ public sealed class DocumentationAuditScriptTests : IAsyncLifetime
             switch -Regex ($call) {
                 '^label create (documentation-audit|harness|agent) --color \w+ --description .+ --force$' { break }
                 '^issue list --label documentation-audit --label harness --state all --limit 1 --json number,body,state$' {
-                    if (Test-Path "$state/issue.md") { @(@{ number = 693; state = 'OPEN'; body = [IO.File]::ReadAllText("$state/issue.md") }) | ConvertTo-Json -AsArray } else { '[]' }
+                    if (Test-Path "$state/issue.md") { @(@{ number = 693; state = $(if (Test-Path "$state/closed") { 'CLOSED' } else { 'OPEN' }); body = [IO.File]::ReadAllText("$state/issue.md") }) | ConvertTo-Json -AsArray } else { '[]' }
                     break
                 }
                 '^api repos/\{owner\}/\{repo\}/issues -f title=.+ -F body=@\S+ -f type=Task -f labels\[\]=documentation-audit -f labels\[\]=harness -f labels\[\]=agent --jq \.number$' {
@@ -341,8 +358,7 @@ public sealed class DocumentationAuditScriptTests : IAsyncLifetime
                     Copy-Item ($args[5] -replace '^body=@', '') "$state/created.md"; '693'; break
                 }
                 '^issue edit 693 --body-file \S+$' { Copy-Item $args[-1] "$state/edited.md"; break }
-                '^issue reopen 693$' { break }
-                '^issue close 693$' { New-Item "$state/closed" | Out-Null; break }
+                '^api -X PATCH repos/\{owner\}/\{repo\}/issues/693 -f state=open --silent$' { Move-Item "$state/closed" "$state/reopened"; break }
                 default { throw "Unexpected gh call: $call" }
             }
             """;

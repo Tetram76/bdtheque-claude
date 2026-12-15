@@ -205,8 +205,11 @@ jobs:
           else
             gh issue edit "$issue" --body-file body.md
           fi
-          # Open while a vulnerability is known; reopening an open issue or closing a closed one fails harmlessly.
-          if [ -s current.txt ]; then gh issue reopen "$issue" || true; else gh issue close "$issue" || true; fi
+          # Never closed, even with no entry left (gestion-projet/revue-tickets/issues.md): one found closed is reopened,
+          # by setting its state, which an open issue takes harmlessly. A refusal only warns: the issue is written, and
+          # the entries to notify are still to be passed on; the next run tries again.
+          gh api -X PATCH "repos/$GH_REPO/issues/$issue" -f state=open --silent \
+            || echo "::warning::The tracking issue #$issue could not be set open."
           # The notification job fails on a new vulnerability, this one on a technical problem only.
           cat new.txt
           delimiter="findings-$(cat /proc/sys/kernel/random/uuid)"
