@@ -257,13 +257,24 @@
     {
         var tabs = new List<(string Key, string Text, Action Choose)>
         {
-            ("value", L["Panel.Against.Value"], () => { rule.IsVariable = false; if (rule.Other is not null) CompareToData(rule, false); }),
+            ("value", L["Panel.Against.Value"], () => CompareTo(rule, data: false, variable: false)),
         };
         if (rule.ComparesToData(Schema, Editing.Leaf))
-            tabs.Add(("data", L["Panel.Against.Data"], () => { rule.IsVariable = false; CompareToData(rule, true); }));
+            tabs.Add(("data", L["Panel.Against.Data"], () => CompareTo(rule, data: true, variable: false)));
         if (Administrator && CriteriaRule.ValueCount(rule.Comparison).Maximum > 0)
-            tabs.Add(("variable", L["Panel.Against.Variable"], () => { if (rule.Other is not null) CompareToData(rule, false); rule.IsVariable = true; }));
+            tabs.Add(("variable", L["Panel.Against.Variable"], () => CompareTo(rule, data: false, variable: true)));
         return tabs;
+    }
+
+    // The condition compared to another data or to a value, and that value variable or not; the other data dropped only when the
+    // condition no longer compares to it, which keeps the value entered.
+    private void CompareTo(CriteriaRule rule, bool data, bool variable)
+    {
+        rule.IsVariable = variable;
+        if (data || rule.Other is not null)
+        {
+            CompareToData(rule, data);
+        }
     }
 
     // The tab of what the condition is compared to.
