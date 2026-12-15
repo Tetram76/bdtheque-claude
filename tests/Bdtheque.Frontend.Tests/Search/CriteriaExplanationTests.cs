@@ -110,8 +110,7 @@ public sealed class CriteriaExplanationTests : IDisposable
             "au moins une des conditions suivantes :",
             "  Tome est inférieur à 3 ;",
             "  Hors-série est Oui ;",
-            "et ont au moins une édition qui remplit toutes les conditions suivantes :",
-            "  Année d'édition est égale à 2000 ;",
+            "et ont au moins une édition dont Année d'édition est égale à 2000 ;",
             "et ont au moins 2 genres.",
         ], Lines(explanation));
     }
@@ -128,7 +127,7 @@ public sealed class CriteriaExplanationTests : IDisposable
         ])));
 
         Assert.Equal(
-            ["n'ont aucune édition qui remplit toutes les conditions suivantes :", "  Prix d'acquisition est renseigné ;", "et ont au plus 2 genres."],
+            ["n'ont aucune édition dont Prix d'acquisition est renseigné ;", "et ont au plus 2 genres."],
             Lines(explanation));
     }
 
@@ -186,15 +185,15 @@ public sealed class CriteriaExplanationTests : IDisposable
         Assert.Equal(["Titre contient exactement « Épée »."], Lines(explanation));
     }
 
-    // A condition by its path, as the plan says it (« Série › Titre contient « brume » », decision of the user, #768).
+    // A condition by its path, set in under each linked record of its path, said in the words of the plan (decision of the user, #768).
     [Fact]
-    public void AConditionByItsPath_IsSaidAsThePlanSaysIt()
+    public void AConditionByItsPath_IsSetInUnderEachLinkedRecord()
     {
         var explanation = Explain(new SearchLink("series", new SearchGroup(SearchOperator.And, [new SearchCriterion("title", Contains, ["brume"])])));
         var deeper = Explain(new SearchLink("album", new SearchLink("series", new SearchCriterion("title", Contains, ["brume"]))), entity: EntityKind.Edition);
 
-        Assert.Equal(["Série › Titre contient « brume »."], Lines(explanation));
-        Assert.Equal(["Album › Série › Titre contient « brume »."], Lines(deeper));
+        Assert.Equal(["Série remplit cette condition :", "  Titre contient « brume »."], Lines(explanation));
+        Assert.Equal(["Album remplit cette condition :", "  Série remplit cette condition :", "    Titre contient « brume »."], Lines(deeper));
     }
 
     // Each comparison said by its exact opposite in a group « aucune »: « ne commence pas par », which no comparison of the screen
@@ -320,7 +319,8 @@ public sealed class CriteriaExplanationTests : IDisposable
         Assert.Equal(
         [
             "Série n'est pas « Capitaine Brume », ou n'est pas renseignée ;",
-            "et Série n'est pas renseignée, ou Série › Titre ne contient pas « brume ».",
+            "et Série n'est pas renseignée, ou remplit cette condition :",
+            "  Titre ne contient pas « brume ».",
         ], Lines(explanation));
     }
 

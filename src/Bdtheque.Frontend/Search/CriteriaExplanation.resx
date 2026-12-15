@@ -112,7 +112,7 @@
     <value>n&apos;a {0}</value>
   </data>
   <data name="OrAbsent" xml:space="preserve">
-    <value> {0}, ou </value>
+    <value> {0}, ou</value>
   </data>
   <data name="None" xml:space="preserve">
     <value>aucun {0}</value>
@@ -200,5 +200,11 @@
   </data>
   <data name="Group.Or" xml:space="preserve">
     <value>au moins une des conditions suivantes :</value>
+  </data>
+  <data name="Block.This" xml:space="preserve">
+    <value> remplit cette condition :</value>
+  </data>
+  <data name="Whose" xml:space="preserve">
+    <value> dont </value>
   </data>
 </root>

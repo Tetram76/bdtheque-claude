@@ -125,27 +125,23 @@ public sealed class CriteriaExplanation(
         _ => new ClearLine(Single((CriteriaLink)node, negated, subject, path, context), []),
     };
 
-    // A condition by its path, as the plan says it (« Série › Statut est Terminée », decision of the user, #768); under its
-    // opposite, each optional record of its path being absent satisfies it, said first (« Série n'est pas renseignée, ou … »).
-    private ClearLine Led(CriteriaCondition condition, bool negated, Subject subject, Context context)
+    // A condition by its path, from its step on, organised as ever: « Série remplit cette condition : », the condition on the record
+    // reached set in, each said in the words of the plan (decision of the user, #768); under its opposite, the record being absent
+    // satisfies it, said first (« Série n'est pas renseignée, ou remplit cette condition : »).
+    private ClearLine Led(CriteriaCondition condition, bool negated, Subject subject, Context context) => Led(condition, 0, negated, subject, context);
+
+    private ClearLine Led(CriteriaCondition condition, int step, bool negated, Subject subject, Context context)
     {
-        var entity = subject.Entity;
-        var absent = new List<ClearPart>();
-        for (var step = 0; step < condition.Path.Count; step++)
-        {
-            var link = condition.Path[step];
-            if (link.IsOptional && negated)
-            {
-                absent.Add(new ClearPart(string.Join(Separator, criteria.Path(subject.Entity, condition.Path.Take(step + 1))), IsData: true));
-                absent.Add(new ClearPart(texts["OrAbsent", criteria.Of(entity, link, LinkTest.IsNotSet, 0)]));
-            }
+        if (step == condition.Path.Count)
+            return Own(condition, negated, subject, [], context);
 
-            entity = link.Target;
-        }
-
-        var path = criteria.Path(subject.Entity, condition.Path).ToList();
-        var line = Own(condition, negated, new Subject(entity, subject.Plural), path, context);
-        return absent.Count == 0 ? line : line with { Sentence = [.. absent, .. line.Sentence] };
+        var link = condition.Path[step];
+        var line = Led(condition, step + 1, negated, new Subject(link.Target, Plural: false), context);
+        List<ClearPart> head = [new ClearPart(criteria.Of(subject.Entity, link), IsData: true)];
+        if (negated && link.IsOptional)
+            head.Add(new ClearPart(texts["OrAbsent", criteria.Of(subject.Entity, link, LinkTest.IsNotSet, 0)]));
+        head.Add(new ClearPart(texts["Block.This"]));
+        return new ClearLine(head, [line]);
     }
 
     private string Separator => texts["Path.Separator"];
@@ -350,10 +346,15 @@ public sealed class CriteriaExplanation(
         var (combination, lines) = Lines(conditions, false, new Subject(link.Target.Entity, pluralLinked), context);
         if (lines.Count == 0)
             return new ClearLine(parts, []);
-        // A single designation of the linked records themselves goes on in the sentence (« qui ont au moins un genre qui est
-        // Science-fiction »); any other condition, said as the plan says it, is set in.
-        if (lines is [{ Lines.Count: 0 }] && conditions.Children is [CriteriaRule { Field.Type: SearchDataType.Record } designation])
-            return new ClearLine([.. parts, new ClearPart(" "), .. Designated(designation, false, new Subject(link.Target.Entity, pluralLinked), context)], []);
+        // A single condition goes on in the sentence, as ever: a designation of the linked records themselves (« ont au moins un genre
+        // qui est « Science-fiction » »), any other one in the words of the plan (« ont au moins une édition dont Année d'édition est
+        // égale à 2000 »).
+        if (lines is [{ Lines.Count: 0 } only])
+        {
+            return conditions.Children is [CriteriaRule { Field.Type: SearchDataType.Record } designation]
+                ? new ClearLine([.. parts, new ClearPart(" "), .. Designated(designation, false, new Subject(link.Target.Entity, pluralLinked), context)], [])
+                : new ClearLine([.. parts, new ClearPart(texts["Whose"]), .. only.Sentence], []);
+        }
         parts.Add(new ClearPart(" " + Fulfils(combination, new Subject(link.Target.Entity, pluralLinked))));
         return new ClearLine(parts, lines);
     }
