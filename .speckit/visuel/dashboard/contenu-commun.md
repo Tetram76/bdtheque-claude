@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Contenu commun'
 description: 'Rubriques communes à toutes les alternatives du dashboard.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-21T14:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
 ---
 
 # Contenu commun
@@ -22,7 +22,7 @@ Toutes les alternatives présentent les rubriques suivantes ; la présentation d
 - **Tout juste arrivés !** : les dernières éditions entrées dans la collection (ordre : [Page d'accueil](../../fonctionnel/page-accueil.md)), et un lien vers la liste des albums.
 - **Ça vaut combien, tout ça ?** :
   - la valeur totale estimée et la valeur totale connue, puis les prix moyen, médian, minimum et maximum ;
-  - chaque montant en euros courants et en euros du jour ([Gestion des devises](../../fonctionnel/valorisation/gestion-des-devises.md)) ;
+  - chaque montant en euros courants et en euros du jour ([Gestion des devises](../../fonctionnel/valorisation/gestion-des-devises.md)) ; un montant en euros du jour porte le même libellé dans toutes les alternatives, le montant suivi de « du jour » (ex. « 12 € du jour »), seul son habillage (encadré, couleur, typographie) étant propre à chacune (décision de l'utilisateur) ;
   - une mention qui indique les montants non convertibles exclus et les éditions gratuites non valorisées.
 - **Tomes, intégrales ou hors-séries ?** : la répartition par type d'album, en trois catégories exclusives (réguliers, intégrales et hors-séries), une intégrale hors-série comptant parmi les hors-séries ([Page d'accueil](../../fonctionnel/page-accueil.md)).
 - **Plutôt quel genre ?** : les genres et leur nombre d'albums ; un album peut relever de plusieurs genres.
