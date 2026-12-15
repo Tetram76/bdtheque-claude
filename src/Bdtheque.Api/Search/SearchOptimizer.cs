@@ -646,15 +646,15 @@ internal sealed class SearchOptimizer
         {
             if (other is not IdentityMeaning identity || identity._isOneOf != _isOneOf || _isOneOf != (op == SearchOperator.Or))
                 return null;
-            var values = _values.Concat(identity._values).DistinctBy(v => v.Value).Select(v => v.Written).ToList();
-            var comparison = (_isOneOf, values.Count) switch
+            var joined = _values.Concat(identity._values).DistinctBy(v => v.Value).Select(v => v.Written).ToList();
+            var comparison = (_isOneOf, joined.Count) switch
             {
                 (true, 1) => Is,
                 (true, _) => IsOneOf,
                 (false, 1) => IsNot,
                 (false, _) => IsNoneOf,
             };
-            return Field.Comparisons.Contains(comparison) ? Written(comparison, values) : null;
+            return Field.Comparisons.Contains(comparison) ? Written(comparison, joined) : null;
         }
     }
 }
