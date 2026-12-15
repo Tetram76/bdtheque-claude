@@ -96,6 +96,8 @@
     flex-direction: var(--home-spotlight-direction);
     gap: var(--space-l);
     align-items: flex-start;
+    flex: var(--home-spotlight-grow) 1 auto;
+    min-block-size: 0;
     --cover-width: var(--home-spotlight-cover-width);
 }
 

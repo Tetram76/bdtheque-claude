@@ -345,6 +345,9 @@
        the first album of an empty collection, which a theme draws as an album to come. */
     --home-spotlight-direction: row;
     --home-spotlight-cover-width: clamp(6.25rem, 13vw, 9.375rem);
+    /* The edition in the spotlight, of its own height by default (0), or taking the height its block leaves free (1), in
+       a theme whose page has a fixed format. */
+    --home-spotlight-grow: 0;
     --home-counter-radius: 0;
     --home-first-album-display: none;
     --home-empty-direction: row;
