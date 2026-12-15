@@ -137,49 +137,18 @@
     // lists (decision of the user, #768).
     private RenderFragment Steps(
         MenuStep step, EntityKind from, List<SearchLinkDescription> position, string menu, Action<MenuChoice> choose, bool linksChosen) => @<text>
-        <p class="criteria-menu-path">
-            <span class="criteria-menu-path-step">
-                @if (position.Count > 0)
-                {
-                    <button type="button" class="criteria-menu-back" aria-label="@L["Menu.Back", Texts.Entity(from)]" @onclick="() => position.Clear()">@Texts.Entity(from)</button>
-                }
-                else
-                {
-                    @Texts.Entity(from)
-                }
-            </span>
-            @foreach (var (name, index) in Texts.Path(from, position).Select((name, index) => (name, index)))
-            {
-                <span aria-hidden="true">@(" › ")</span>
-                <span class="criteria-menu-path-step">
-                    @if (index < position.Count - 1)
-                    {
-                        <button type="button" class="criteria-menu-back" aria-label="@L["Menu.Back", name]" @onclick="() => position.RemoveRange(index + 1, position.Count - index - 1)">@name</button>
-                    }
-                    else
-                    {
-                        @name
-                    }
-                </span>
-            }
-        </p>
+        @MenuPath(from, position)
         @if (step.Fields.Count > 0 || Itself(position, linksChosen) is not null)
         {
             <p class="criteria-menu-head">@L[$"Fields.{step.Entity.Entity}"]</p>
             <ul class="criteria-menu-list">
                 @if (Itself(position, linksChosen) is { } itself)
                 {
-                    <li>
-                        <button type="button" class="criteria-menu-item" popovertarget="@menu" popovertargetaction="hide"
-                                @onclick="() => choose(new MenuChoice([.. position.Take(position.Count - 1)], null, itself))">@Texts.Itself(Texts.Path(from, position).Last())</button>
-                    </li>
+                    @MenuItem(Texts.Itself(Texts.Path(from, position).Last()), menu, () => choose(new MenuChoice([.. position.Take(position.Count - 1)], null, itself)))
                 }
                 @foreach (var field in step.Fields)
                 {
-                    <li>
-                        <button type="button" class="criteria-menu-item" popovertarget="@menu" popovertargetaction="hide"
-                                @onclick="() => choose(new MenuChoice([.. position], field, null))">@Texts.Of(step.Entity.Entity, field)</button>
-                    </li>
+                    @MenuItem(Texts.Of(step.Entity.Entity, field), menu, () => choose(new MenuChoice([.. position], field, null)))
                 }
             </ul>
         }
@@ -189,9 +158,7 @@
             <ul class="criteria-menu-list">
                 @foreach (var link in step.Records)
                 {
-                    <li>
-                        <button type="button" class="criteria-menu-item" @onclick="() => position.Add(link)">@Texts.Of(step.Entity.Entity, link)</button>
-                    </li>
+                    @MenuItem(Texts.Of(step.Entity.Entity, link), null, () => position.Add(link))
                 }
             </ul>
         }
@@ -201,14 +168,45 @@
             <ul class="criteria-menu-list">
                 @foreach (var link in step.Lists)
                 {
-                    <li>
-                        <button type="button" class="criteria-menu-item" popovertarget="@menu" popovertargetaction="hide"
-                                @onclick="() => choose(new MenuChoice([.. position], null, link))">@Texts.Of(step.Entity.Entity, link)</button>
-                    </li>
+                    @MenuItem(Texts.Of(step.Entity.Entity, link), menu, () => choose(new MenuChoice([.. position], null, link)))
                 }
             </ul>
         }
     </text>;
+
+    // An entry of the menu; one that chooses closes the menu, one that goes down keeps it open (no menu).
+    private RenderFragment MenuItem(string text, string? menu, Action click) => @<li>
+        <button type="button" class="criteria-menu-item" popovertarget="@menu" popovertargetaction="@(menu is null ? null : "hide")"
+                @onclick="click">@text</button>
+    </li>;
+
+    // The path followed in the menu, from the record of the group, each step before the last going back to it.
+    private RenderFragment MenuPath(EntityKind from, List<SearchLinkDescription> position) => @<p class="criteria-menu-path">
+        <span class="criteria-menu-path-step">
+            @if (position.Count > 0)
+            {
+                <button type="button" class="criteria-menu-back" aria-label="@L["Menu.Back", Texts.Entity(from)]" @onclick="() => position.Clear()">@Texts.Entity(from)</button>
+            }
+            else
+            {
+                @Texts.Entity(from)
+            }
+        </span>
+        @foreach (var (name, index) in Texts.Path(from, position).Select((name, index) => (name, index)))
+        {
+            <span aria-hidden="true">@(" › ")</span>
+            <span class="criteria-menu-path-step">
+                @if (index < position.Count - 1)
+                {
+                    <button type="button" class="criteria-menu-back" aria-label="@L["Menu.Back", name]" @onclick="() => position.RemoveRange(index + 1, position.Count - index - 1)">@name</button>
+                }
+                else
+                {
+                    @name
+                }
+            </span>
+        }
+    </p>;
 
     // A condition on a data: its comparison, case and accents with it for a text, what it is compared to (a value, another data or
     // a variable), its values.
