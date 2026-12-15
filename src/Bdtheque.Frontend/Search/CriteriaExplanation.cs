@@ -227,10 +227,10 @@ public sealed class CriteriaExplanation(
         }
 
         var written = rule.Values.Select(v => Value(rule, v)).ToList();
-        var values = comparison is SearchComparison.Between or SearchComparison.NotBetween
+        var joined = comparison is SearchComparison.Between or SearchComparison.NotBetween
             ? string.Join(texts["Word.And"], written.DefaultIfEmpty(Missing))
             : Values(written);
-        return [new ClearPart($"{text} {values}")];
+        return [new ClearPart($"{text} {joined}")];
     }
 
     // A comparison as the plan says it, agreed with its data, « exactement » for a text compared with its case and accents respected;
@@ -242,7 +242,7 @@ public sealed class CriteriaExplanation(
     }
 
     // The values joined as in the plan, a missing one said « … ».
-    private string Values(List<string> values) => values.Count == 0 ? Missing : string.Join(texts["Values.Separator"], values);
+    private string Values(List<string> written) => written.Count == 0 ? Missing : string.Join(texts["Values.Separator"], written);
 
     // « est l'un des », « n'est aucune des », before the values asked at the replay: the comparison agreed with its data, « de »
     // contracted with the article of « valeurs ».
