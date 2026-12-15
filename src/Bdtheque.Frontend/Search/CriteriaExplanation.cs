@@ -60,7 +60,6 @@ public sealed class CriteriaExplanation(
         bool askVariables)
     {
         var root = CriteriaGroup.From(saved, schema, entity, variables);
-        CriteriaVariables.Mark(root, variables);
         var labels = await DesignationLabels.OfAsync(api, records, entity, root);
         return Explain(root, entity, id => labels.GetValueOrDefault(id) ?? id.ToString(), askVariables);
     }

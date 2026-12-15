@@ -367,7 +367,6 @@ public sealed class CriteriaExplanationTests : IDisposable
         SearchCondition criteria, IReadOnlyList<string>? variables = null, bool askVariables = true, EntityKind entity = EntityKind.Album)
     {
         var root = CriteriaGroup.From(criteria, SearchSchemas.Schema, entity, variables);
-        CriteriaVariables.Mark(root, variables);
         var labels = new Dictionary<Guid, string> { [Pirates] = "Les Pirates", [Brume] = "Capitaine Brume" };
         return _services.CreateScope().ServiceProvider.GetRequiredService<CriteriaExplanation>()
             .Explain(root, entity, id => labels[id], askVariables);

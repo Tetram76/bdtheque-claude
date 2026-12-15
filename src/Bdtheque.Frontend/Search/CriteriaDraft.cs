@@ -85,10 +85,14 @@ public sealed class CriteriaGroup : CriteriaNode
     /// build — a criterion on a data the schema does not describe, or with a comparison it does not allow, a link it does not
     /// describe or without the quantifier of its cardinality, a comparison between two data it does not offer — is left out, so
     /// that the criteria presented are those searched. Numbers of a link whose conditions hold a variable condition, designated by
-    /// <paramref name="variables"/>, are never one condition: a variable condition is the same as no other (CriteriaVariables.Designated).
+    /// <paramref name="variables"/>, are never one condition: a variable condition is the same as no other. Each condition built from
+    /// one that <paramref name="variables"/> designate is variable, whatever its place in the criteria as the screen writes them.
     /// </summary>
     public static CriteriaGroup From(SearchCondition? condition, SearchSchema schema, EntityKind entity, IReadOnlyList<string>? variables = null) =>
-        From(condition, new Context(schema, CriteriaFields.Searched(schema, entity), Designates: true, CriteriaVariables.Designated(condition, variables)));
+        From(condition, schema, entity, new VariableConditions(condition, variables));
+
+    internal static CriteriaGroup From(SearchCondition? condition, SearchSchema schema, EntityKind entity, VariableConditions variables) =>
+        From(condition, new Context(schema, CriteriaFields.Searched(schema, entity), Designates: true, variables));
 
     // A group at the root is the group the screen wrote there, never the numbers of a link it joins by OR: the screen writes its
     // root « au moins une » of two blocks of a same link that way, each block its own condition, whose pointers the variable
@@ -102,7 +106,7 @@ public sealed class CriteriaGroup : CriteriaNode
         };
 
     // The conditions on the records of a link to several: the records themselves designated there.
-    internal static CriteriaGroup Block(SearchCondition? condition, SearchSchema schema, SearchEntityDescription target, IReadOnlySet<object> variables) =>
+    internal static CriteriaGroup Block(SearchCondition? condition, SearchSchema schema, SearchEntityDescription target, VariableConditions variables) =>
         From(condition, new Context(schema, target, Designates: true, variables));
 
     private static CriteriaNode? NodeOf(SearchCondition condition, Context context) =>
@@ -115,7 +119,7 @@ public sealed class CriteriaGroup : CriteriaNode
             SearchNot { Condition: SearchGroup { Operator: SearchOperator.Or } group } => With(GroupMode.None, [.. group.Conditions.Select(c => NodeOf(c, context))]),
             SearchNot { Condition: SearchLink link } => (CriteriaNode?)CriteriaLink.NotSet(link, context.Schema, context.Entity) ?? With(GroupMode.None, NodeOf(link, context)),
             SearchNot not => With(GroupMode.None, NodeOf(not.Condition, context)),
-            SearchCriterion criterion => CriteriaRule.From(criterion, context.Entity, context.Designates),
+            SearchCriterion criterion => context.Variables.Built(criterion, CriteriaRule.From(criterion, context.Entity, context.Designates)),
             SearchDataComparison comparison => CriteriaRule.From(comparison, context.Schema, context.Entity, context.Designates),
             SearchLink link when context.Entity.Links.FirstOrDefault(l => l.Key == link.Link) is { IsMultiple: false } single => Single(link, single, context),
             SearchLink link => CriteriaLink.From(link, context.Schema, context.Entity, context.Variables),
@@ -127,7 +131,7 @@ public sealed class CriteriaGroup : CriteriaNode
     private static CriteriaNode? Single(SearchLink link, SearchLinkDescription description, Context context)
     {
         if (CriteriaLink.Tested(link, description, context.Schema) is { } tested)
-            return tested;
+            return link.Condition is null ? tested : context.Variables.Built(link.Condition, tested);
         if (link.Condition is null || link.Quantifier is not null)
             return null;
 
@@ -187,7 +191,7 @@ public sealed class CriteriaGroup : CriteriaNode
 
     // What the conditions of a group are on: the schema, the entity, and whether the record itself is designated there, at the
     // level of the entity searched.
-    private sealed record Context(SearchSchema Schema, SearchEntityDescription Entity, bool Designates, IReadOnlySet<object> Variables);
+    private sealed record Context(SearchSchema Schema, SearchEntityDescription Entity, bool Designates, VariableConditions Variables);
 }
 
 /// <summary>A criterion on a data of the entity: its comparison, and its values, written as the contract writes them (<see cref="SearchCriterion"/>).</summary>
@@ -698,10 +702,8 @@ public sealed class CriteriaLink : CriteriaCondition
     /// <summary>For a link to a single record: what the condition tests of it.</summary>
     public LinkTest Test { get; private set; }
 
-    private static readonly IReadOnlySet<object> NoVariables = new HashSet<object>(ReferenceEqualityComparer.Instance);
-
-    // The variable conditions of the criteria read back, by reference, which its blocks keep apart (CriteriaGroup.From).
-    private IReadOnlySet<object> _variables = NoVariables;
+    // The variable conditions of the criteria read back, which its blocks keep apart and mark (CriteriaGroup.From).
+    private VariableConditions _variables = VariableConditions.None;
 
     /// <summary>For « est l'un de » and « n'est aucun de »: the identifiers of the records designated.</summary>
     public List<Guid> Records { get; } = [];
@@ -792,18 +794,18 @@ public sealed class CriteriaLink : CriteriaCondition
     /// <paramref name="entity"/> does not have to several records, with a quantifier it does not set, or whose conditions it all
     /// leaves out.
     /// </summary>
-    internal static CriteriaLink? From(SearchLink condition, SearchSchema schema, SearchEntityDescription entity, IReadOnlySet<object>? variables = null)
+    internal static CriteriaLink? From(SearchLink condition, SearchSchema schema, SearchEntityDescription entity, VariableConditions? variables = null)
     {
         if (entity.Links.FirstOrDefault(l => l.Key == condition.Link) is not { IsMultiple: true } link)
             return null;
 
-        var node = new CriteriaLink(link, CriteriaGroup.Describe(schema, link.Target), schema) { _variables = variables ?? NoVariables };
+        var node = new CriteriaLink(link, CriteriaGroup.Describe(schema, link.Target), schema) { _variables = variables ?? VariableConditions.None };
         switch (condition.Quantifier)
         {
             case { Kind: SearchQuantifierKind.Any }:
                 break;
             case { Kind: SearchQuantifierKind.Count } quantifier when LinkCount.From(quantifier) is { } count:
-                node.Counts.Add(count);
+                node.Counts.Add(node._variables.Built(quantifier, count));
                 break;
             default:
                 return null;
@@ -842,7 +844,7 @@ public sealed class CriteriaLink : CriteriaCondition
     /// condition with their numbers, as the screen builds them; <c>null</c> for any other group. Conditions that hold one of
     /// <paramref name="variables"/> are the same as no other: each link stays its own block, with its own values.
     /// </summary>
-    internal static CriteriaLink? Counted(SearchGroup group, SearchSchema schema, SearchEntityDescription entity, IReadOnlySet<object> variables)
+    internal static CriteriaLink? Counted(SearchGroup group, SearchSchema schema, SearchEntityDescription entity, VariableConditions variables)
     {
         if (group is not { Operator: SearchOperator.Or, Conditions.Count: > 1 }
             || group.Conditions.Any(c => c is not SearchLink { Quantifier.Kind: SearchQuantifierKind.Count }))
@@ -850,7 +852,7 @@ public sealed class CriteriaLink : CriteriaCondition
 
         var links = group.Conditions.Cast<SearchLink>().ToList();
         var first = links[0];
-        if (links.Any(l => l.Link != first.Link || CriteriaVariables.Holds(l.Condition, variables) || !SameCondition(l.Condition, first.Condition))
+        if (links.Any(l => l.Link != first.Link || variables.Hold(l.Condition) || !SameCondition(l.Condition, first.Condition))
             || From(first, schema, entity, variables) is not { } node)
             return null;
 
@@ -858,7 +860,7 @@ public sealed class CriteriaLink : CriteriaCondition
         {
             if (LinkCount.From(link.Quantifier!) is not { } count)
                 return null;
-            node.Counts.Add(count);
+            node.Counts.Add(variables.Built(link.Quantifier!, count));
         }
 
         return node;

@@ -77,8 +77,9 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
     [Fact]
     public void ThePointers_DesignateInTheCriteriaWrittenTheConditionsThatTakeAValue()
     {
-        var root = CriteriaGroup.From(Everything, SearchSchemas.Schema, EntityKind.Album);
-        CriteriaVariables.Mark(root, EveryPointer);
+        // The pointers into the criteria as the screen writes them.
+        var screen = CriteriaGroup.From(Everything, SearchSchemas.Schema, EntityKind.Album).ToCondition();
+        var root = CriteriaGroup.From(screen, SearchSchemas.Schema, EntityKind.Album, EveryPointer);
 
         var pointers = CriteriaVariables.Pointers(root);
 
@@ -108,8 +109,7 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
         var written = root.ToCondition();
         var pointers = CriteriaVariables.Pointers(root);
 
-        var read = CriteriaGroup.From(written, SearchSchemas.Schema, EntityKind.Album);
-        CriteriaVariables.Mark(read, pointers);
+        var read = CriteriaGroup.From(written, SearchSchemas.Schema, EntityKind.Album, pointers);
 
         Assert.Equal(["/conditions/0/quantifier", "/conditions/1/quantifier"], pointers);
         Assert.Equal(JsonSerializer.Serialize(written, Json), JsonSerializer.Serialize(read.ToCondition(), Json));
@@ -128,7 +128,6 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
         string[] variables = ["/conditions/0/conditions/0/condition/conditions/0", "/conditions/0/conditions/1/condition/conditions/0"];
 
         var read = CriteriaGroup.From(saved, SearchSchemas.Schema, EntityKind.Album, variables);
-        CriteriaVariables.Mark(read, variables);
 
         var either = Assert.IsType<CriteriaGroup>(Assert.Single(read.Children));
         Assert.Equal(GroupMode.Any, either.Mode);
@@ -149,9 +148,7 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
             new SearchCriterion("record", IsNot, [SeriesOne.ToString()]),
             new SearchLink("series", new SearchCriterion("record", IsNot, [SeriesOne.ToString()])),
         ]);
-        var root = CriteriaGroup.From(designations, SearchSchemas.Schema, EntityKind.Album);
-
-        CriteriaVariables.Mark(root, ["/conditions/0/condition", "/conditions/1"]);
+        var root = CriteriaGroup.From(designations, SearchSchemas.Schema, EntityKind.Album, ["/conditions/0/condition", "/conditions/1"]);
 
         var written = (SearchGroup)root.ToCondition();
         Assert.Equal(IsOneOf, ((SearchCriterion)((SearchLink)written.Conditions[0]).Condition!).Comparison);
@@ -160,15 +157,13 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
         Assert.Equal(IsNot, ((SearchCriterion)((SearchLink)written.Conditions[2]).Condition!).Comparison);
     }
 
-    // A condition on the records of a link counted several times is one on the screen: marked, it is variable at each pointer.
+    // A pointer that designates no condition, or one that takes no value, designates no variable condition.
     [Fact]
-    public void AConditionOnTheRecordsOfALinkCountedSeveralTimes_IsMarkedByAnyOfItsPointers()
+    public void APointerThatDesignatesNoConditionTakingAValue_DesignatesNone()
     {
-        var root = CriteriaGroup.From(Everything, SearchSchemas.Schema, EntityKind.Album);
+        var root = CriteriaGroup.From(Everything, SearchSchemas.Schema, EntityKind.Album, ["/conditions/0/nothing", "/conditions/4", "/conditions/3"]);
 
-        CriteriaVariables.Mark(root, ["/conditions/3/conditions/0/condition/conditions/0", "/conditions/0/nothing", "/conditions/4"]);
-
-        Assert.Equal(["/conditions/3/conditions/0/condition/conditions/0", "/conditions/3/conditions/1/condition/conditions/0"], CriteriaVariables.Pointers(root));
+        Assert.Empty(CriteriaVariables.Pointers(root));
     }
 
     // A condition by its path, within the links of its path: its pointer goes through each of them.
@@ -176,12 +171,29 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
     public void ThePointerOfAConditionByItsPath_GoesThroughTheLinksOfItsPath()
     {
         var criteria = new SearchGroup(SearchOperator.And, [new SearchLink("series", new SearchCriterion("title", Contains, ["brume"]))]);
-        var root = CriteriaGroup.From(criteria, SearchSchemas.Schema, EntityKind.Album);
-
-        CriteriaVariables.Mark(root, ["/conditions/0/condition"]);
+        var root = CriteriaGroup.From(criteria, SearchSchemas.Schema, EntityKind.Album, ["/conditions/0/condition"]);
 
         Assert.True(Assert.IsType<CriteriaRule>(Assert.Single(root.Children)).IsVariable);
         Assert.Equal(["/conditions/0/condition"], CriteriaVariables.Pointers(root));
+    }
+
+    // A saved search may hold a group within a link to a single record, which the screen writes as conditions each by its path
+    // (#768): its variable condition stays variable, and its replay sends its values by the pointer the saved search keeps, even
+    // though the screen writes the condition elsewhere.
+    [Fact]
+    public void AVariableConditionWithinALinkToASingleRecord_StaysVariable_ItsValuesByThePointerSaved()
+    {
+        var saved = new SearchGroup(SearchOperator.And,
+            [new SearchLink("series", new SearchGroup(SearchOperator.And, [new SearchCriterion("title", Contains, ["brume"])]))]);
+        const string pointer = "/conditions/0/condition/conditions/0";
+
+        var (root, variables) = CriteriaVariables.Read(saved, SearchSchemas.Schema, EntityKind.Album, [pointer]);
+
+        Assert.True(Assert.IsType<CriteriaRule>(Assert.Single(root.Children)).IsVariable);
+        Assert.Equal(["/conditions/0/condition"], CriteriaVariables.Pointers(root));
+        var values = CriteriaVariables.ValuesOf(root, variables);
+        Assert.Equal([pointer], values.Keys);
+        Assert.Equal(["brume"], values[pointer]);
     }
 
     // For the administrator, a variable condition says so on its line, in text only, and is set in its panel by the tab « Une
