@@ -34,9 +34,6 @@ public sealed class CriteriaTexts(IStringLocalizer<CriteriaTexts> texts, ValueLa
         _ => Field(entity, field.Key) is { ResourceNotFound: false } name ? name : field.Key,
     };
 
-    /// <summary>A linked record itself, named after the link that leads to it (« Collection (la fiche elle-même) »).</summary>
-    public string Itself(string link) => texts["Record", link];
-
     /// <summary>A link, named as the linked records (« Série », « Éditions », « Genres propres à l'album »), its key if it has none.</summary>
     public string Of(EntityKind entity, SearchLinkDescription link) => texts[LinkKey(entity, link)] is { ResourceNotFound: false } name ? name : link.Key;
 
@@ -78,6 +75,9 @@ public sealed class CriteriaTexts(IStringLocalizer<CriteriaTexts> texts, ValueLa
         ];
         return keys.Select(key => texts[key]).First(text => !text.ResourceNotFound);
     }
+
+    /// <summary>A linked record itself, named after the link that leads to it (« Collection (la fiche elle-même) »).</summary>
+    public string Itself(string link) => texts["Record", link];
 
     /// <summary>Whether the name of a data is feminine, which the words that agree with it follow (« la date »).</summary>
     public bool IsFeminine(EntityKind entity, SearchFieldDescription field) => IsFeminine(FieldKey(entity, field.Key));
