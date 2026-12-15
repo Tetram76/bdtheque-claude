@@ -39,12 +39,6 @@
   <data name="Fulfils.Or.One" xml:space="preserve">
     <value>qui remplit au moins l'une de ces conditions :</value>
   </data>
-  <data name="Block.And" xml:space="preserve">
-    <value>remplit toutes ces conditions :</value>
-  </data>
-  <data name="Block.Or" xml:space="preserve">
-    <value>remplit au moins l'une de ces conditions :</value>
-  </data>
   <data name="Block.This" xml:space="preserve">
     <value>remplit cette condition :</value>
   </data>
@@ -227,72 +221,6 @@
   </data>
   <data name="Contracted.de.les" xml:space="preserve">
     <value>des</value>
-  </data>
-  <data name="One.Album.editions" xml:space="preserve">
-    <value>édition</value>
-  </data>
-  <data name="One.Album.contributions" xml:space="preserve">
-    <value>contribution</value>
-  </data>
-  <data name="One.Album.genres" xml:space="preserve">
-    <value>genre</value>
-  </data>
-  <data name="One.Album.ownGenres" xml:space="preserve">
-    <value>genre propre à l'album</value>
-  </data>
-  <data name="One.Album.universes" xml:space="preserve">
-    <value>univers</value>
-  </data>
-  <data name="One.Album.ownUniverses" xml:space="preserve">
-    <value>univers propre à l'album</value>
-  </data>
-  <data name="One.Series.albums" xml:space="preserve">
-    <value>album</value>
-  </data>
-  <data name="One.Series.contributions" xml:space="preserve">
-    <value>contribution</value>
-  </data>
-  <data name="One.Series.genres" xml:space="preserve">
-    <value>genre</value>
-  </data>
-  <data name="One.Series.universes" xml:space="preserve">
-    <value>univers</value>
-  </data>
-  <data name="One.Edition.visuals" xml:space="preserve">
-    <value>visuel</value>
-  </data>
-  <data name="One.Author.contributions" xml:space="preserve">
-    <value>contribution</value>
-  </data>
-  <data name="One.Publisher.collections" xml:space="preserve">
-    <value>collection</value>
-  </data>
-  <data name="One.Publisher.editions" xml:space="preserve">
-    <value>édition</value>
-  </data>
-  <data name="One.Publisher.series" xml:space="preserve">
-    <value>série</value>
-  </data>
-  <data name="One.PublisherCollection.editions" xml:space="preserve">
-    <value>édition</value>
-  </data>
-  <data name="One.PublisherCollection.series" xml:space="preserve">
-    <value>série</value>
-  </data>
-  <data name="One.Genre.albums" xml:space="preserve">
-    <value>album</value>
-  </data>
-  <data name="One.Genre.series" xml:space="preserve">
-    <value>série</value>
-  </data>
-  <data name="One.Universe.children" xml:space="preserve">
-    <value>sous-univers</value>
-  </data>
-  <data name="One.Universe.albums" xml:space="preserve">
-    <value>album</value>
-  </data>
-  <data name="One.Universe.series" xml:space="preserve">
-    <value>série</value>
   </data>
   <data name="Plural.Album.personalNotes" xml:space="preserve">
     <value>true</value>

@@ -114,7 +114,10 @@ public sealed class CriteriaExplanation(
     private string Fulfils(SearchOperator combination, Subject subject) =>
         texts[$"Fulfils.{combination}.{Number(subject)}"];
 
-    private ClearLine Line(CriteriaNode node, bool negated, Subject subject, Context context) => node switch
+    private ClearLine Line(CriteriaNode node, bool negated, Subject subject, Context context) =>
+        node is CriteriaCondition { Path.Count: > 0 } led ? Led(led, 0, negated, subject, context) : Own(node, negated, subject, context);
+
+    private ClearLine Own(CriteriaNode node, bool negated, Subject subject, Context context) => node switch
     {
         CriteriaRule { Field.Type: SearchDataType.Record } rule => new ClearLine(Designated(rule, negated, subject, context), []),
         CriteriaRule { Other: { } other } rule => new ClearLine(ComparedToData(rule, other, negated, subject), []),
@@ -123,6 +126,22 @@ public sealed class CriteriaExplanation(
         // A condition is a criterion or a link.
         _ => Single((CriteriaLink)node, negated, subject, context),
     };
+
+    // A condition by its path (« Série › Statut est Terminée »), from its step on: « dont la série remplit cette condition : », the
+    // condition on the record reached set in, its record being absent satisfying the opposite of the condition.
+    private ClearLine Led(CriteriaCondition condition, int step, bool negated, Subject subject, Context context)
+    {
+        if (step == condition.Path.Count)
+            return Own(condition, negated, subject, context);
+
+        var link = condition.Path[step];
+        var words = WordsOf(link, negated, subject);
+        var line = Led(condition, step + 1, negated, new Subject(link.Target, Plural: false), context);
+        List<ClearPart> head = [new ClearPart(words.Whose + texts["Block.This"])];
+        if (words.OrAbsent.Length > 0)
+            head.Insert(0, new ClearPart(words.OrAbsent));
+        return new ClearLine(head, [line]);
+    }
 
     // « qui sont Les Pirates ou … », « qui ne sont ni … ni … »: the record itself, which always exists.
     private List<ClearPart> Designated(CriteriaRule rule, bool negated, Subject subject, Context context)
@@ -271,27 +290,26 @@ public sealed class CriteriaExplanation(
         return [new ClearPart(text)];
     }
 
-    // A condition on a link to a single record: whether it is set, the records it designates, or the block of its conditions, its
-    // record being absent satisfying the opposite of each.
+    // A condition on a link to a single record: whether it is set, or the records it designates, its record being absent satisfying
+    // the opposite of each.
     private ClearLine Single(CriteriaLink link, bool negated, Subject subject, Context context)
     {
-        var words = WordsOf(link, negated, subject);
+        var words = WordsOf(link.Link, negated, subject);
         return link.Test switch
         {
             LinkTest.IsSet or LinkTest.IsNotSet => new ClearLine([new ClearPart(link.Test == LinkTest.IsSet != negated ? words.Has : words.HasNot)], []),
-            LinkTest.IsOneOf or LinkTest.IsNoneOf => SingleDesignated(link, negated, subject.Entity, words, context),
-            _ => SingleBlock(link, negated, words, context),
+            _ => SingleDesignated(link, negated, subject.Entity, words, context),
         };
     }
 
-    private SingleWords WordsOf(CriteriaLink link, bool negated, Subject subject)
+    private SingleWords WordsOf(SearchLinkDescription link, bool negated, Subject subject)
     {
-        var name = criteria.Of(subject.Entity, link.Link);
-        var feminine = criteria.IsFeminine(subject.Entity, link.Link);
+        var name = criteria.Of(subject.Entity, link);
+        var feminine = criteria.IsFeminine(subject.Entity, link);
         var number = Number(subject);
         string hasNot = texts[$"HasNot.{number}", Partitive(name)];
         // When the record is absent, the opposite of a condition on it holds.
-        string orAbsent = negated && link.Link.IsOptional ? texts["OrAbsent", hasNot] : "";
+        string orAbsent = negated && link.IsOptional ? texts["OrAbsent", hasNot] : "";
         return new SingleWords(texts[$"Has.{number}", Indefinite(name, feminine)], hasNot, orAbsent, texts["Whose", Definite(name, feminine)]);
     }
 
@@ -318,20 +336,6 @@ public sealed class CriteriaExplanation(
     private string NoneOf(EntityKind entity, CriteriaLink link, List<string> labels) =>
         labels.Count > 1 ? texts["Neither", Neither(labels)] : $"{criteria.Of(entity, link.Link, LinkTest.IsNoneOf, 1)} {Or(labels)}";
 
-    // « dont la série remplit cette condition : », its conditions set in; a block without condition, satisfied by whatever linked
-    // record: that there is one.
-    private ClearLine SingleBlock(CriteriaLink link, bool negated, SingleWords words, Context context)
-    {
-        var (combination, lines) = Lines(link.Block, negated, new Subject(link.Target.Entity, Plural: false), context);
-        if (lines.Count == 0)
-            return new ClearLine([new ClearPart(negated ? words.HasNot : words.Has)], []);
-        string fulfils = lines.Count == 1 ? texts["Block.This"] : texts[$"Block.{combination}"];
-        List<ClearPart> head = [new ClearPart(words.Whose + fulfils)];
-        if (words.OrAbsent.Length > 0)
-            head.Insert(0, new ClearPart(words.OrAbsent));
-        return new ClearLine(head, lines);
-    }
-
     // A condition on a link to several records: at least one, none, or a number of them, in the state its conditions say.
     private ClearLine Several(CriteriaLink link, bool negated, Subject subject, Context context)
     {
@@ -354,7 +358,7 @@ public sealed class CriteriaExplanation(
     private (string Quantity, bool PluralLinked) Quantity(CriteriaLink link, bool negated, Subject subject, Context context)
     {
         var entity = subject.Entity;
-        var one = texts[$"One.{entity}.{link.Link.Key}"] is { ResourceNotFound: false } singular ? singular.Value : Lowered(criteria.Entity(link.Target.Entity));
+        var one = criteria.One(entity, link.Link);
         var number = Number(subject);
         if (link.Counts.Count > 0)
         {

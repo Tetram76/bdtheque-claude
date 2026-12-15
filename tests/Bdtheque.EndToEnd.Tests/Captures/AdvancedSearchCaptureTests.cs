@@ -11,8 +11,10 @@ namespace Bdtheque.EndToEnd.Tests.Captures;
 /// records (<see cref="RecordsApplication"/>), whose records are fixed: the blank screen; albums published before 1965 and none of
 /// them rated, a group within the conditions, presented as the rows of their list; the universes, an entity without a list of
 /// the consultation, one per line; the albums with none or at least two editions of more than 40 pages, a link to several
-/// records; the editions published after the first publication of their album, a data compared to that of a linked record; and a
-/// value left empty, refused under the criteria.
+/// records; the editions published after the first publication of their album, a data compared to that of a linked record; the
+/// data of linked records by their path, within a linked list; a value left empty, refused under the criteria; and, opened by a
+/// click, the panel of a condition, its line highlighted under it, and that of a condition added, the menu of its data open
+/// (visuel/recherche-avancee/recherche-avancee.md, #768).
 /// </summary>
 [Collection(RecordsApplication.Name)]
 public sealed class AdvancedSearchCaptureTests(RecordsApplication application) : BrowserTest<RecordsApplication>(application)
@@ -53,7 +55,28 @@ public sealed class AdvancedSearchCaptureTests(RecordsApplication application) :
         [
             new SearchDataComparison("publicationYear", SearchComparison.GreaterThan, new SearchOperand("firstPublicationDate", ["album"]), DatePrecision: SearchDatePrecision.Year),
         ])),
+        // The data of linked records by their path, one within a linked list (« Série › Titre », « Éditeur › Nom »).
+        ["paths"] = new(EntityKind.Album, new SearchGroup(SearchOperator.And,
+        [
+            new SearchLink("series", new SearchCriterion("title", SearchComparison.Contains, ["Kirk"])),
+            new SearchLink("editions", new SearchGroup(SearchOperator.And,
+                [new SearchLink("publisher", new SearchCriterion("name", SearchComparison.Contains, ["a"]))]), new SearchQuantifier(SearchQuantifierKind.Any)),
+        ])),
         ["error"] = new(EntityKind.Album, new SearchGroup(SearchOperator.And, [new SearchCriterion("title", SearchComparison.Contains, [""])])),
+    };
+
+    // The states a click opens, which no address carries: the panel of the first condition of a state, its line highlighted under
+    // it; the same, the menu of its data open under its field. The line « … » of a condition added would grow the page under the
+    // panel, whose window a capture never changes then (choix-implementation/socle/themes.md): the tests of the component fix it.
+    private static readonly Dictionary<string, (string State, Func<IPage, Task> Open)> Opened = new()
+    {
+        ["panel"] = ("nested", page => page.Locator(".criteria-sentence").First.ClickAsync()),
+        ["menu"] = ("nested", async page =>
+        {
+            await page.Locator(".criteria-sentence").First.ClickAsync();
+            await page.Locator("#criteria-panel-data").ClickAsync();
+            await page.Locator("#criteria-data-menu:popover-open").WaitForAsync();
+        }),
     };
 
     public static TheoryData<string, string, string> Captures
@@ -62,7 +85,7 @@ public sealed class AdvancedSearchCaptureTests(RecordsApplication application) :
         {
             var captures = new TheoryData<string, string, string>();
             foreach (var theme in TestThemes.Covered)
-            foreach (var state in States.Keys)
+            foreach (var state in States.Keys.Concat(Opened.Keys))
             foreach (var viewport in ScreenCaptureTests.Viewports.Keys)
                 captures.Add(theme.Key, state, viewport);
             return captures;
@@ -74,9 +97,17 @@ public sealed class AdvancedSearchCaptureTests(RecordsApplication application) :
     public async Task Screen_LooksLikeItsReference(string theme, string state, string viewport)
     {
         var page = await NewCapturePageAsync(theme, ScreenCaptureTests.Viewports[viewport]);
-        await PageReadiness.GotoAsync(page, States[state].Href());
+        var opened = Opened.GetValueOrDefault(state);
+        await PageReadiness.GotoAsync(page, States[opened.State ?? state].Href());
         // The criteria, an interactive island, once its circuit has rendered them.
         await page.Locator("form.criteria[data-interactive]").WaitForAsync();
+        if (opened.Open is { } open)
+        {
+            // The window as high as the page before the panel, a modal dialog, opens over it.
+            await ScreenCaptureTests.FitWindowToPageAsync(page);
+            await open(page);
+            await page.Locator("dialog.side-panel[open]").WaitForAsync();
+        }
 
         CaptureStore.Verify(theme, $"advanced-search-{state}.{viewport}", await ScreenCaptureTests.CaptureAsync(page));
     }

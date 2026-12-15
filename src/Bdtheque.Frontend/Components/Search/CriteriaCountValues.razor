@@ -1,0 +1,35 @@
+@using Bdtheque.Frontend.Search
+@inject IStringLocalizer<AdvancedSearchCriteria> L
+
+@* The number of the records of a link that fulfil its conditions, or the two bounds joined by « et », each field admitting no
+   number that says « au moins une » or « aucune » (fonctionnel/recherche-avancee/liens-entre-entites.md): below the least number
+   its comparison admits, the field is in error and the browser keeps its form from being sent, saying the value expected. *@
+@for (var value = 0; value < Count.Values.Count; value++)
+{
+    var position = value;
+    @if (position > 0)
+    {
+        <span class="criteria-and">@L["And"]</span>
+    }
+    <label class="visually-hidden" for="@($"{Id}-{position}")">@L[position == 0 ? "Count" : "Count.Second", Name]</label>
+    <input id="@($"{Id}-{position}")" type="number" step="1" min="@Count.Minimum(position)" inputmode="numeric" required="@Required"
+           class="criteria-number criteria-count" aria-invalid="@(Count.IsTooSmall(position) ? "true" : null)"
+           @bind:get="Count.Values[position]" @bind:set="text => Count.Values[position] = text ?? string.Empty" @bind:event="oninput" />
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public LinkCount Count { get; set; } = null!;
+
+    /// <summary>The start of the identifiers of the fields, unique in the page.</summary>
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = null!;
+
+    /// <summary>The name of the link, which the label of each field gives.</summary>
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = null!;
+
+    /// <summary>Whether every number is asked before the search leaves: in the replay of a saved search.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+}

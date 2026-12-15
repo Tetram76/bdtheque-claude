@@ -1,0 +1,178 @@
+@using Bdtheque.Contracts.Enums
+@using Bdtheque.Contracts.Search
+@using Bdtheque.Frontend.Search
+@inject IStringLocalizer<AdvancedSearchCriteria> L
+@inject CriteriaTexts Texts
+
+@* The values of a condition on a data, each entered as the type of its data asks (visuel/recherche-avancee/recherche-avancee.md):
+   a text, a whole number, a date at the precision chosen (the year in a field, the month in a list, the day in a date picker),
+   a member chosen in a list, several as tags, or records designated; two joined by « et » for « est compris entre », none for
+   « est renseigné ». In the panel of a condition and in the replay of a saved search, which asks each of them (Required). *@
+@if (Rule.Other is not null || CriteriaRule.ValueCount(Rule.Comparison).Maximum == 0)
+{
+    @if (Rule.Other is not null && Rule.Field.Type == SearchDataType.Date)
+    {
+        @* Two dates compared at a precision both are known to, at the head of the values (visuel/recherche-avancee/recherche-avancee.md). *@
+        @Precision()
+    }
+}
+else
+{
+    @switch (Rule.Field.Type)
+    {
+        case SearchDataType.Text:
+            <label class="visually-hidden" for="@($"{Id}-value-0")">@L["Value", Name]</label>
+            <input id="@($"{Id}-value-0")" type="text" class="criteria-text" required="@Required"
+                   @bind:get="Rule.Values[0]" @bind:set="value => Rule.Values[0] = value ?? string.Empty" @bind:event="oninput" />
+            break;
+        case SearchDataType.Date:
+            @Precision()
+            @Between(index => DateInput($"{Id}-value-{index}", index, L[index == 0 ? "Value" : "Value.Second", Name]))
+            break;
+        case SearchDataType.Enumeration or SearchDataType.Boolean:
+            @Members()
+            break;
+        case SearchDataType.Record:
+            <CriteriaDesignated Id="@Id" Entity="Entity" Labels="Labels" Records="@([.. Rule.Values.Select(Guid.Parse)])"
+                                OnAdd="record => Rule.Values.Add(record.ToString())" OnRemove="record => Rule.Values.Remove(record.ToString())" />
+            break;
+        default:
+            @Between(index => @<text>
+                <label class="visually-hidden" for="@($"{Id}-value-{index}")">@L[index == 0 ? "Value" : "Value.Second", Name]</label>
+                <input id="@($"{Id}-value-{index}")" type="number" step="1" inputmode="numeric" class="criteria-number" required="@Required"
+                       @bind:get="Rule.Values[index]" @bind:set="value => Rule.Values[index] = value ?? string.Empty" @bind:event="oninput" />
+            </text>)
+            break;
+    }
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public CriteriaRule Rule { get; set; } = null!;
+
+    /// <summary>The entity of the record the data is on, whose records a condition on the record itself designates.</summary>
+    [Parameter, EditorRequired]
+    public EntityKind Entity { get; set; }
+
+    /// <summary>The start of the identifiers of the fields, unique in the page.</summary>
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = null!;
+
+    /// <summary>The name of the data, which the label of each field gives.</summary>
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public CriteriaLabels Labels { get; set; } = null!;
+
+    /// <summary>Whether every value is asked before the search leaves: in the replay of a saved search.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+
+    // One value, or two joined by « et » for « est compris entre » and « n'est pas compris entre ».
+    private RenderFragment Between(Func<int, RenderFragment> value) => @<text>
+        @for (var index = 0; index < Rule.Values.Count; index++)
+        {
+            @if (index > 0)
+            {
+                <span class="criteria-and">@L["And"]</span>
+            }
+            @value(index)
+        }
+    </text>;
+
+    // The precision of a date, up to that it is known to (a year of edition only to the year), or that of the less precise of two
+    // dates compared; no choice with a single one.
+    private RenderFragment? Precision()
+    {
+        var finest = Rule.FinestPrecision;
+        if (finest == SearchDatePrecision.Year)
+            return null;
+
+        return @<text>
+            <label class="visually-hidden" for="@($"{Id}-precision")">@L["Precision", Name]</label>
+            <select id="@($"{Id}-precision")" class="criteria-precision" @bind:get="Rule.Precision" @bind:set="precision => Rule.ChangePrecision(precision)">
+                @foreach (var precision in Enum.GetValues<SearchDatePrecision>().Where(p => p <= finest))
+                {
+                    <option value="@precision" selected="@(precision == Rule.Precision)">@L[$"Precision.{precision}"]</option>
+                }
+            </select>
+        </text>;
+    }
+
+    private RenderFragment DateInput(string id, int index, string label)
+    {
+        var (year, month, _) = DateValue.Parts(Rule.Values[index]);
+        return Rule.Precision switch
+        {
+            SearchDatePrecision.Day => @<text>
+                <label class="visually-hidden" for="@id">@label</label>
+                <input id="@id" type="date" class="criteria-day" required="@Required" value="@Rule.Values[index]" @onchange="args => Rule.Values[index] = args.Value as string ?? string.Empty" />
+            </text>,
+            SearchDatePrecision.Month => @<span class="criteria-month">
+                <label class="visually-hidden" for="@($"{id}-month")">@L["Month", label]</label>
+                <select id="@($"{id}-month")" required="@Required" @bind:get="month" @bind:set="value => Rule.Values[index] = DateValue.Of(year, value ?? string.Empty)">
+                    <option value="" selected="@(month.Length == 0)">@L["Month.Choose"]</option>
+                    @for (var number = 1; number <= 12; number++)
+                    {
+                        var value = number.ToString("00", CultureInfo.InvariantCulture);
+                        <option value="@value" selected="@(month == value)">@CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(number)</option>
+                    }
+                </select>
+                @Year(id, label, year, value => Rule.Values[index] = DateValue.Of(value ?? string.Empty, month))
+            </span>,
+            _ => Year(id, label, year, value => Rule.Values[index] = value ?? string.Empty),
+        };
+    }
+
+    private RenderFragment Year(string id, string label, string year, Action<string?> set) => @<text>
+        <label class="visually-hidden" for="@($"{id}-year")">@L["Year", label]</label>
+        <input id="@($"{id}-year")" type="text" inputmode="numeric" maxlength="4" class="criteria-year" required="@Required" placeholder="@L["Year.Placeholder"]"
+               @bind:get="year" @bind:set="set" @bind:event="oninput" />
+    </text>;
+
+    // A member chosen in a list for « est » and « n'est pas »; for « est l'un de » and « n'est aucun de », the members chosen as
+    // tags, each removable, and the list of the others to add one.
+    private RenderFragment Members()
+    {
+        var members = CriteriaTexts.Members(Rule.Field);
+        if (CriteriaRule.ValueCount(Rule.Comparison).Maximum == 1)
+        {
+            return @<text>
+                <label class="visually-hidden" for="@($"{Id}-value-0")">@L["Value", Name]</label>
+                <select id="@($"{Id}-value-0")" class="criteria-member" required="@Required" @bind:get="Rule.Values[0]" @bind:set="value => Rule.Values[0] = value ?? string.Empty">
+                    <option value="" selected="@(Rule.Values[0].Length == 0)">@L["Member.Choose"]</option>
+                    @foreach (var member in members)
+                    {
+                        <option value="@member" selected="@(member == Rule.Values[0])">@Texts.Member(Rule.Field, member)</option>
+                    }
+                </select>
+            </text>;
+        }
+
+        var others = members.Where(m => !Rule.Values.Contains(m)).ToList();
+        return @<span class="criteria-members">
+            @foreach (var value in Rule.Values)
+            {
+                <Tag Text="@Texts.Member(Rule.Field, value)" OnRemove="() => Rule.Values.Remove(value)" />
+            }
+            @if (others.Count > 0)
+            {
+                <label class="visually-hidden" for="@($"{Id}-add")">@L["AddValue", Name]</label>
+                <select id="@($"{Id}-add")" class="criteria-member" @bind:get="string.Empty" @bind:set="value => Add(value ?? string.Empty)">
+                    <option value="" selected>@L["AddValue.Text"]</option>
+                    @foreach (var member in others)
+                    {
+                        <option value="@member">@Texts.Member(Rule.Field, member)</option>
+                    }
+                </select>
+            }
+        </span>;
+    }
+
+    private void Add(string member)
+    {
+        if (member.Length > 0 && !Rule.Values.Contains(member))
+            Rule.Values.Add(member);
+    }
+}

@@ -96,7 +96,7 @@ public sealed partial class SavedSearchReplayTests(ApplicationHost application) 
 
         await Assertions.Expect(page).ToHaveURLAsync(new Regex($"{Regex.Escape(AppPaths.AdvancedSearch)}\\?entity=genres&criteria="));
         await WaitUntilInteractiveAsync(page);
-        await Assertions.Expect(page.Locator("form.criteria").GetByLabel("Valeur de « Libellé »", new() { Exact = true })).ToHaveValueAsync($"{_marker} changé");
+        await Assertions.Expect(page.Locator("form.criteria .criteria-condition .criteria-hole")).ToHaveTextAsync($"« {_marker} changé »");
         await Assertions.Expect(page.Locator(".advanced-search-results")).ToHaveCountAsync(0);
     }
 

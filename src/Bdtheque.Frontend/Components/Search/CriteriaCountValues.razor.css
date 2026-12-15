@@ -1,0 +1,9 @@
+/* Built on the contracts of the theme only (choix-implementation/socle/themes.md): a number at the width of a few digits. */
+.criteria-count {
+    flex: none;
+    inline-size: 5rem;
+}
+
+.criteria-and {
+    color: var(--color-text-muted);
+}

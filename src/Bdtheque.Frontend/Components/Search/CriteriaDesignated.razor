@@ -1,0 +1,50 @@
+@using Bdtheque.Contracts.Enums
+@using System.Diagnostics
+@inject IStringLocalizer<AdvancedSearchCriteria> L
+
+@* The records a condition designates, the record itself or that of a link to a single record (visuel/recherche-avancee/recherche-avancee.md):
+   each a tag removed by its cross, then « + Ajouter », which opens the choice of a record by its name. *@
+<RecordTags Id="@($"{Id}-records")" Kind="KindOf(Entity)" Items="@([.. Records.Select(r => new RecordOption(r, Labels.Of(r), null))])"
+            AddText="@L["AddValue.Text"]" AddLabel="@L[$"AddRecord.{Entity}"]" OnAdd="Add" OnRemove="option => OnRemove.InvokeAsync(option.Id)" />
+
+@code {
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = null!;
+
+    /// <summary>The entity of the records designated, one chosen by its name.</summary>
+    [Parameter, EditorRequired]
+    public EntityKind Entity { get; set; }
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<Guid> Records { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public CriteriaLabels Labels { get; set; } = null!;
+
+    [Parameter]
+    public EventCallback<Guid> OnAdd { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid> OnRemove { get; set; }
+
+    // A record chosen, labelled as the choice proposed it, once only.
+    private async Task Add(RecordOption option)
+    {
+        Labels.Designate(option, Entity);
+        if (!Records.Contains(option.Id))
+            await OnAdd.InvokeAsync(option.Id);
+    }
+
+    // The kind of record the choice searches, for an entity whose records are designated.
+    private static RecordKind KindOf(EntityKind entity) => entity switch
+    {
+        EntityKind.Album => RecordKind.Album,
+        EntityKind.Series => RecordKind.Series,
+        EntityKind.Author => RecordKind.Author,
+        EntityKind.Publisher => RecordKind.Publisher,
+        EntityKind.PublisherCollection => RecordKind.PublisherCollection,
+        EntityKind.Genre => RecordKind.Genre,
+        EntityKind.Universe => RecordKind.Universe,
+        _ => throw new UnreachableException(),
+    };
+}

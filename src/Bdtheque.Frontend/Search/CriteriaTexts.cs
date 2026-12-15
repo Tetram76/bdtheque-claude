@@ -1,3 +1,4 @@
+using System.Globalization;
 using Bdtheque.Contracts.Enums;
 using Bdtheque.Contracts.Search;
 using Bdtheque.Frontend.Components.Lists;
@@ -42,8 +43,7 @@ public sealed class CriteriaTexts(IStringLocalizer<CriteriaTexts> texts, ValueLa
     /// </summary>
     public string Of(EntityKind entity, SearchLinkDescription link, LinkTest test, int records) => test switch
     {
-        LinkTest.All or LinkTest.Any or LinkTest.None => texts[$"Test.{test}"],
-        LinkTest.IsOneOf => Designating(SearchComparison.IsOneOf, IsFeminine(LinkKey(entity, link)), records),
+        LinkTest.IsOneOf =>Designating(SearchComparison.IsOneOf, IsFeminine(LinkKey(entity, link)), records),
         LinkTest.IsNoneOf => Designating(SearchComparison.IsNoneOf, IsFeminine(LinkKey(entity, link)), records),
         LinkTest.IsSet => Agreed($"Comparison.{SearchComparison.IsSet}", IsFeminine(LinkKey(entity, link))),
         _ => Agreed($"Comparison.{SearchComparison.IsNotSet}", IsFeminine(LinkKey(entity, link))),
@@ -78,6 +78,36 @@ public sealed class CriteriaTexts(IStringLocalizer<CriteriaTexts> texts, ValueLa
 
     /// <summary>Whether the name of a link is feminine (« la série », « une édition »).</summary>
     public bool IsFeminine(EntityKind entity, SearchLinkDescription link) => IsFeminine(LinkKey(entity, link));
+
+    /// <summary>
+    /// The names of the links of a path from a record of <paramref name="entity"/>, each named from the record it leaves
+    /// (« Série », « Collection », « Éditeur »).
+    /// </summary>
+    public IEnumerable<string> Path(EntityKind entity, IEnumerable<SearchLinkDescription> links)
+    {
+        foreach (var link in links)
+        {
+            yield return Of(entity, link);
+            entity = link.Target;
+        }
+    }
+
+    /// <summary>
+    /// One of the records of a link to several, in the singular, without article (« édition », « genre propre à l'album »); the
+    /// name of its entity where the link has none of its own.
+    /// </summary>
+    public string One(EntityKind entity, SearchLinkDescription link) =>
+        texts[$"One.{entity}.{link.Key}"] is { ResourceNotFound: false } singular ? singular.Value : Lowered(Entity(link.Target));
+
+    /// <summary>The records of a link to several, in the plural, without article (« éditions », « genres propres à l'album »).</summary>
+    public string Several(EntityKind entity, SearchLinkDescription link) => Lowered(Of(entity, link));
+
+    // « titre » from « Titre », « ISBN » kept as it is.
+    private static string Lowered(string name) =>
+        name.Length > 1 && char.IsUpper(name[1]) ? name : CultureInfo.CurrentCulture.TextInfo.ToLower(name[0]) + name[1..];
+
+    /// <summary>The names of the menu, those of the screen.</summary>
+    public MenuNames Names => new((entity, data) => Of(entity, data), (entity, link) => Of(entity, link));
 
     /// <summary>An entity, in the singular, as a step of the path of a linked record names it (« Album »).</summary>
     public string Entity(EntityKind entity) => texts[$"Entity.{entity}"];

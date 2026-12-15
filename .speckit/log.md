@@ -2,6 +2,7 @@
 
 ## 2026-12-15
 
+* **Décision de l'utilisateur** (#768) : la recherche d'une donnée à toute profondeur présente chaque résultat avec son chemin, ne suit jamais un même lien deux fois dans le même sens et ne revient pas aussitôt par le sens inverse d'un lien vers plusieurs fiches ([Recherche avancée](visuel/recherche-avancee/recherche-avancee.md)) ; **choix** : conditions par leur chemin, relues d'un lien vers une seule fiche sous « toutes » ou « au moins une », panneau réglant une copie de la condition, menu de la donnée en *popover*, recherche en largeur bornée à 50 résultats et 5 000 chemins examinés, explication en clair réservée au rejeu et à l'enregistrement, ce qui résout #798 ([Écran de la recherche avancée : mise en œuvre](choix-implementation/recherche-avancee/ecran-de-la-recherche-avancee-mise-en-oeuvre.md)).
 * **Forme** (#803, traitement du contrôle documentaire) : ce que fait en propre toute session d'un lot quitte [Chantiers en parallèle](gestion-projet/gouvernance/chantiers-en-parallele.md), qui reste celui de l'orchestrateur, pour [Sessions d'un lot](gestion-projet/gouvernance/sessions-d-un-lot.md), seul lu par une session de chantier ou de harnais d'un lot, au moment que lui donne la table d'`AGENTS.md` ; les descriptions de [Découpage d'une phase et contenu d'un ticket](gestion-projet/revue-tickets/decoupage-d-une-phase-et-contenu-d-un-ticket.md), [Convivialité et efficacité](visuel/charte-graphique/convivialite-et-efficacite.md) et [Maquettes](visuel/charte-graphique/maquettes.md) sont raccourcies.
 
 ## 2026-12-14

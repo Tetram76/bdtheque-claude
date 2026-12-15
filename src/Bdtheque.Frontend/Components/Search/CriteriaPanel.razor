@@ -1,0 +1,386 @@
+@using Bdtheque.Contracts.Enums
+@using Bdtheque.Contracts.Search
+@using Bdtheque.Frontend.Search
+@using System.Diagnostics
+@inject IStringLocalizer<AdvancedSearchCriteria> L
+@inject CriteriaTexts Texts
+
+@* The panel of a condition (visuel/recherche-avancee/recherche-avancee.md, decision of the user, #768): a side panel over the
+   screen, without title, the line of the condition staying highlighted in the plan, where every setting of the condition is
+   made, each under its label: its data, chosen in a menu anchored under its field; its comparison; what it is compared to, a
+   value or another data; its values, as the type of its data asks; case and accents of a text; for the administrator, whether
+   it is constant or variable. Changed on a copy, which only « Valider » puts in the criteria; « Annuler », its cross or Escape
+   close it, the criteria intact. The data and the other data are chosen in a popover of the browser, which Escape closes first. *@
+<form class="criteria-panel" @onsubmit="OnValidate">
+    <SidePanel Id="criteria-condition" Label="@L["Panel.Label"]" OnClose="OnCancel">
+        <ChildContent>
+            <div class="criteria-panel-setting">
+                <span class="criteria-panel-label" id="criteria-panel-data-label">@L["Panel.Data"]</span>
+                <button type="button" id="criteria-panel-data" class="criteria-panel-field" popovertarget="criteria-data-menu"
+                        aria-labelledby="criteria-panel-data-label criteria-panel-data" data-chosen="@(Editing.Draft is not null)">
+                    @(Editing.Draft is null ? L["Panel.Data.Choose"] : DataText())
+                </button>
+                @DataMenu()
+            </div>
+            @switch (Editing.Draft)
+            {
+                case CriteriaRule rule:
+                    @RuleSettings(rule)
+                    break;
+                case CriteriaLink { IsMultiple: true } list:
+                    @Counts(list)
+                    break;
+                case CriteriaLink link:
+                    @LinkSettings(link)
+                    break;
+            }
+        </ChildContent>
+        <Actions>
+            <Button Type="submit" Variant="ButtonVariant.Primary" Label="@L["Panel.Validate"]" Disabled="@(Editing.Draft is null)" />
+        </Actions>
+    </SidePanel>
+</form>
+
+@code {
+    [Parameter, EditorRequired]
+    public CriteriaEditing Editing { get; set; } = null!;
+
+    /// <summary>Whether the user is the administrator, who alone makes a condition variable.</summary>
+    [Parameter]
+    public bool Administrator { get; set; }
+
+    [Parameter, EditorRequired]
+    public CriteriaLabels Labels { get; set; } = null!;
+
+    /// <summary>« Valider »: the copy takes the place of the condition.</summary>
+    [Parameter]
+    public EventCallback OnValidate { get; set; }
+
+    /// <summary>« Annuler », the cross or Escape: the criteria intact.</summary>
+    [Parameter]
+    public EventCallback OnCancel { get; set; }
+
+    private SearchSchema Schema => Editing.Schema;
+
+    private EntityKind Leaf => Editing.Leaf.Entity;
+
+    // « Album » for the record itself; « Série › Statut », « Éditions › Éditeur › Nom »: the links from the record of the group,
+    // then the data or the link.
+    private string DataText() => string.Join(L["Path.Separator"], Texts.Path(Editing.Scope.Entity.Entity, Editing.Route).Append(Editing.Draft switch
+    {
+        CriteriaRule rule => Texts.Of(Leaf, rule.Field),
+        CriteriaLink link => Texts.Of(Leaf, link.Link),
+        _ => throw new UnreachableException(),
+    }));
+
+    // The name of the data of the draft, which the labels of its fields give.
+    private string Name => Editing.Draft switch
+    {
+        CriteriaRule rule => Texts.Of(Leaf, rule.Field),
+        CriteriaLink link => Texts.Of(Leaf, link.Link),
+        _ => string.Empty,
+    };
+
+    // The menu of the data, anchored under its field: a field to search a data at any depth, the path followed from the record of
+    // the group, then the data of the record reached, its linked records, each followed by an arrow that goes down into it, and its
+    // linked lists. Open with the panel of a condition added.
+    private RenderFragment DataMenu()
+    {
+        var menu = Editing.Menu(Texts.Names);
+        return @<div popover id="criteria-data-menu" class="criteria-menu" role="group" aria-label="@L["Menu.Label"]"
+                     data-open-with-dialog="@(Editing.Original is null && Editing.Draft is null ? true : null)">
+            @Search(Editing.Query, query => Editing.Query = query)
+            @if (Editing.Query.Trim().Length > 0)
+            {
+                @Results(menu.Search(Editing.Query), "criteria-data-menu", Editing.Scope.Entity.Entity, choice => Editing.Choose(choice))
+            }
+            else
+            {
+                @Steps(menu.At(Editing.Position), Editing.Scope.Entity.Entity, Editing.Position, "criteria-data-menu", choice => Editing.Choose(choice), linksChosen: true)
+            }
+        </div>;
+    }
+
+    private RenderFragment Search(string query, Action<string> set) => @<input type="search" class="criteria-menu-search" aria-label="@L["Menu.Search"]"
+                                                                               placeholder="@L["Menu.Search.Placeholder"]" @bind:get="query"
+                                                                               @bind:set="value => set(value ?? string.Empty)" @bind:event="oninput" />;
+
+    // The results of a search, each by its path, the shortest first; choosing one closes the menu.
+    private RenderFragment Results(IReadOnlyList<MenuChoice> found, string menu, EntityKind from, Action<MenuChoice> choose) =>
+        found.Count == 0
+            ? @<p class="criteria-menu-nothing">@L["Menu.Nothing"]</p>
+            : @<ul class="criteria-menu-list">
+                @foreach (var choice in found)
+                {
+                    <li>
+                        <button type="button" class="criteria-menu-item" popovertarget="@menu" popovertargetaction="hide" @onclick="() => choose(choice)">
+                            @ChoiceText(from, choice)
+                        </button>
+                    </li>
+                }
+            </ul>;
+
+    private string ChoiceText(EntityKind from, MenuChoice choice)
+    {
+        var entity = choice.Route.Count == 0 ? from : choice.Route[^1].Target;
+        var last = choice.Field is { } field ? Texts.Of(entity, field) : Texts.Of(entity, choice.Link!);
+        return string.Join(L["Path.Separator"], Texts.Path(from, choice.Route).Append(last));
+    }
+
+    // A step of the menu: the path followed, each step before the last going back to it; the data of the record reached; its
+    // linked records, the name choosing the link itself when it has something to test and links are chosen (not in the menu of the
+    // other data, which compares data only), the arrow going down; its linked lists.
+    private RenderFragment Steps(
+        MenuStep step, EntityKind from, List<SearchLinkDescription> position, string menu, Action<MenuChoice> choose, bool linksChosen) => @<text>
+        <p class="criteria-menu-path">
+            <span class="criteria-menu-path-step">
+                @if (position.Count > 0)
+                {
+                    <button type="button" class="criteria-menu-back" aria-label="@L["Menu.Back", Texts.Entity(from)]" @onclick="() => position.Clear()">@Texts.Entity(from)</button>
+                }
+                else
+                {
+                    @Texts.Entity(from)
+                }
+            </span>
+            @foreach (var (name, index) in Texts.Path(from, position).Select((name, index) => (name, index)))
+            {
+                <span aria-hidden="true">@(" › ")</span>
+                <span class="criteria-menu-path-step">
+                    @if (index < position.Count - 1)
+                    {
+                        <button type="button" class="criteria-menu-back" aria-label="@L["Menu.Back", name]" @onclick="() => position.RemoveRange(index + 1, position.Count - index - 1)">@name</button>
+                    }
+                    else
+                    {
+                        @name
+                    }
+                </span>
+            }
+        </p>
+        @if (step.Fields.Count > 0)
+        {
+            <p class="criteria-menu-head">@L[$"Fields.{step.Entity.Entity}"]</p>
+            <ul class="criteria-menu-list">
+                @foreach (var field in step.Fields)
+                {
+                    <li>
+                        <button type="button" class="criteria-menu-item" popovertarget="@menu" popovertargetaction="hide"
+                                @onclick="() => choose(new MenuChoice([.. position], field, null))">@Texts.Of(step.Entity.Entity, field)</button>
+                    </li>
+                }
+            </ul>
+        }
+        @if (step.Records.Count > 0)
+        {
+            <p class="criteria-menu-head">@L["Menu.Records"]</p>
+            <ul class="criteria-menu-list">
+                @foreach (var link in step.Records)
+                {
+                    var name = Texts.Of(step.Entity.Entity, link);
+                    <li class="criteria-menu-record">
+                        @if (linksChosen && CriteriaMenu.Choosable(link))
+                        {
+                            <button type="button" class="criteria-menu-item" popovertarget="@menu" popovertargetaction="hide"
+                                    @onclick="() => choose(new MenuChoice([.. position], null, link))">@name</button>
+                        }
+                        <button type="button" class="criteria-menu-down" aria-label="@L["Menu.Down", name]" @onclick="() => position.Add(link)">
+                            @if (!linksChosen || !CriteriaMenu.Choosable(link))
+                            {
+                                <span>@name</span>
+                            }
+                            <span aria-hidden="true">›</span>
+                        </button>
+                    </li>
+                }
+            </ul>
+        }
+        @if (step.Lists.Count > 0)
+        {
+            <p class="criteria-menu-head">@L["Menu.Lists"]</p>
+            <ul class="criteria-menu-list">
+                @foreach (var link in step.Lists)
+                {
+                    <li>
+                        <button type="button" class="criteria-menu-item" popovertarget="@menu" popovertargetaction="hide"
+                                @onclick="() => choose(new MenuChoice([.. position], null, link))">@Texts.Of(step.Entity.Entity, link)</button>
+                    </li>
+                }
+            </ul>
+        }
+    </text>;
+
+    // A condition on a data: its comparison, what it is compared to, its values, case and accents, constant or variable.
+    private RenderFragment RuleSettings(CriteriaRule rule) => @<text>
+        <div class="criteria-panel-setting">
+            <label class="criteria-panel-label" for="criteria-panel-comparison">@L["Panel.Comparison"]</label>
+            <select id="criteria-panel-comparison" @bind:get="rule.Comparison" @bind:set="comparison => rule.ChangeComparison(comparison)">
+                @foreach (var comparison in rule.Comparisons)
+                {
+                    <option value="@comparison" selected="@(comparison == rule.Comparison)">@ComparisonText(rule, comparison)</option>
+                }
+            </select>
+        </div>
+        @if (rule.ComparesToData(Schema, Editing.Leaf))
+        {
+            <div class="criteria-panel-setting">
+                <label class="criteria-panel-label" for="criteria-panel-against">@L["Panel.Against"]</label>
+                <select id="criteria-panel-against" @onchange="args => CompareToData(rule, Equals(args.Value, Data))">
+                    <option value="@Value" selected="@(rule.Other is null)">@L["Panel.Against.Value"]</option>
+                    <option value="@Data" selected="@(rule.Other is not null)">@L["Panel.Against.Data"]</option>
+                </select>
+            </div>
+        }
+        @if (rule.Other is { } other)
+        {
+            <div class="criteria-panel-setting">
+                <span class="criteria-panel-label" id="criteria-panel-other-label">@L["Panel.Other"]</span>
+                <button type="button" id="criteria-panel-other" class="criteria-panel-field" popovertarget="criteria-other-menu"
+                        aria-labelledby="criteria-panel-other-label criteria-panel-other" data-chosen="true">
+                    @string.Join(L["Path.Separator"], Texts.Path(Leaf, other.Links).Append(Texts.Of(other.EntityAlong(other.Links).Entity, other.Field)))
+                </button>
+                @OtherMenu(rule, other)
+            </div>
+        }
+        @if ((rule.Other is null && CriteriaRule.ValueCount(rule.Comparison).Maximum > 0) || (rule.Other is not null && rule.Field.Type == SearchDataType.Date && rule.FinestPrecision != SearchDatePrecision.Year))
+        {
+            <div class="criteria-panel-setting">
+                <span class="criteria-panel-label">@L[CriteriaRule.ValueCount(rule.Comparison).Maximum > 1 ? "Panel.Values" : "Panel.Value"]</span>
+                <div class="criteria-values">
+                    <CriteriaValues Rule="rule" Entity="Leaf" Id="criteria-panel" Name="@Name" Labels="Labels" />
+                </div>
+            </div>
+        }
+        @if (rule.Field.Type == SearchDataType.Text && CriteriaRule.ValueCount(rule.Comparison).Maximum > 0)
+        {
+            <div class="criteria-panel-setting">
+                <label class="criteria-panel-label" for="criteria-panel-case">@L["Panel.Case"]</label>
+                <select id="criteria-panel-case" @onchange="args => rule.MatchCaseAndAccents = Equals(args.Value, Respected)">
+                    <option value="@Ignored" selected="@(!rule.MatchCaseAndAccents)">@L["Panel.Case.Ignored"]</option>
+                    <option value="@Respected" selected="@rule.MatchCaseAndAccents">@L["Panel.Case.Respected"]</option>
+                </select>
+            </div>
+        }
+        @if (Administrator && rule.TakesValues)
+        {
+            @VariableSetting(rule.IsVariable, variable => rule.IsVariable = variable)
+        }
+    </text>;
+
+    // « une autre donnée » compares to the first data the menu offers, which the user changes; « une valeur » to the values kept.
+    private void CompareToData(CriteriaRule rule, bool data)
+    {
+        Editing.OtherPosition.Clear();
+        Editing.OtherQuery = "";
+        rule.CompareTo(data ? CriteriaOperand.For(rule.Field, Schema, Editing.Leaf) : null);
+    }
+
+    // The menu of the other data, anchored under its field: the data that can be compared to the first, then the linked records
+    // that lead to some; searched at any depth through linked records.
+    private RenderFragment OtherMenu(CriteriaRule rule, CriteriaOperand other)
+    {
+        void Choose(MenuChoice choice)
+        {
+            Editing.OtherPosition.Clear();
+            Editing.OtherQuery = "";
+            if (other.Choose(choice.Route, choice.Field!))
+                rule.CompareTo(other);
+        }
+
+        return @<div popover id="criteria-other-menu" class="criteria-menu" role="group" aria-label="@L["Panel.Other"]">
+            @Search(Editing.OtherQuery, query => Editing.OtherQuery = query)
+            @if (Editing.OtherQuery.Trim().Length > 0)
+            {
+                @Results(CriteriaMenu.Compared(other, Editing.OtherQuery, Texts.Names), "criteria-other-menu", Leaf, Choose)
+            }
+            else
+            {
+                @Steps(CriteriaMenu.ComparedAt(other, Editing.OtherPosition), Leaf, Editing.OtherPosition, "criteria-other-menu", Choose, linksChosen: false)
+            }
+        </div>;
+    }
+
+    // A condition on a link to a single record: what it tests, the records it designates, constant or variable.
+    private RenderFragment LinkSettings(CriteriaLink link) => @<text>
+        <div class="criteria-panel-setting">
+            <label class="criteria-panel-label" for="criteria-panel-comparison">@L["Panel.Comparison"]</label>
+            <select id="criteria-panel-comparison" @bind:get="link.Test" @bind:set="test => link.ChangeTest(test)">
+                @foreach (var test in CriteriaLink.Tests(link.Link))
+                {
+                    <option value="@test" selected="@(test == link.Test)">@Texts.Of(Leaf, link.Link, test, link.Records.Count)</option>
+                }
+            </select>
+        </div>
+        @if (link.Test is LinkTest.IsOneOf or LinkTest.IsNoneOf)
+        {
+            <div class="criteria-panel-setting">
+                <span class="criteria-panel-label">@L["Panel.Values"]</span>
+                <div class="criteria-values">
+                    <CriteriaDesignated Id="criteria-panel" Entity="link.Target.Entity" Labels="Labels" Records="link.Records"
+                                        OnAdd="link.Records.Add" OnRemove="record => link.Records.Remove(record)" />
+                </div>
+            </div>
+            @if (Administrator)
+            {
+                @VariableSetting(link.IsVariable, variable => link.IsVariable = variable)
+            }
+        }
+    </text>;
+
+    // A linked list: its numbers, any of which will do, each its comparison, its number or its two bounds, constant or variable,
+    // and its cross; « Ajouter un nombre ».
+    private RenderFragment Counts(CriteriaLink list)
+    {
+        var name = Texts.Of(Leaf, list.Link);
+        return @<div class="criteria-panel-setting">
+            <span class="criteria-panel-label">@L["Panel.Counts"]</span>
+            @for (var index = 0; index < list.Counts.Count; index++)
+            {
+                var count = list.Counts[index];
+                <div class="criteria-panel-count" @key="count.Key">
+                    @if (index > 0)
+                    {
+                        <span class="criteria-and">@L["Conjunction.Any"]</span>
+                    }
+                    <label class="visually-hidden" for="@($"criteria-panel-count-{count.Key}-comparison")">@L["Count.Comparison", name]</label>
+                    <select id="@($"criteria-panel-count-{count.Key}-comparison")" @bind:get="count.Comparison" @bind:set="comparison => count.ChangeComparison(comparison)">
+                        @foreach (var comparison in LinkCount.Comparisons)
+                        {
+                            <option value="@comparison" selected="@(comparison == count.Comparison)">@Texts.Count(comparison)</option>
+                        }
+                    </select>
+                    <CriteriaCountValues Count="count" Id="@($"criteria-panel-count-{count.Key}")" Name="@name" />
+                    <button type="button" class="criteria-remove" aria-label="@L["RemoveCount", name]" title="@L["RemoveCount", name]" @onclick="() => list.Counts.Remove(count)">
+                        <Icon Name="IconName.Close" />
+                    </button>
+                    @if (Administrator)
+                    {
+                        @VariableSetting(count.IsVariable, variable => count.IsVariable = variable, $"criteria-panel-count-{count.Key}-variable")
+                    }
+                </div>
+            }
+            <button type="button" class="criteria-add-link" @onclick="list.AddCount">@L["Panel.AddCount"]</button>
+        </div>;
+    }
+
+    // The values of the lists of two choices, rather than booleans, which a list would write as attributes present or absent.
+    private const string Value = "value";
+    private const string Data = "data";
+    private const string Ignored = "ignored";
+    private const string Respected = "respected";
+    private const string Constant = "constant";
+    private const string Variable = "variable";
+
+    // « Condition », « constante » or « variable », for the administrator: a variable condition is asked at each replay of the saved search.
+    private RenderFragment VariableSetting(bool variable, Action<bool> set, string id = "criteria-panel-variable") => @<div class="criteria-panel-setting">
+        <label class="criteria-panel-label" for="@id">@L["Panel.Variable"]</label>
+        <select id="@id" @onchange="args => set(Equals(args.Value, Variable))">
+            <option value="@Constant" selected="@(!variable)">@L["Panel.Variable.Constant"]</option>
+            <option value="@Variable" selected="@variable">@L["Panel.Variable.Variable"]</option>
+        </select>
+    </div>;
+
+    // That of the record itself agreed with its entity, « est » rather than « est l'un de » for a single record.
+    private string ComparisonText(CriteriaRule rule, SearchComparison comparison) =>
+        rule.Field.Type == SearchDataType.Record ? Texts.Of(Leaf, comparison, rule.Values.Count) : Texts.Of(Leaf, rule.Field, comparison);
+}

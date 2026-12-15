@@ -239,14 +239,14 @@ public sealed class CriteriaDraftTests
     }
 
     // What a condition on a link to a single record tests: its record designated, for a record chosen by its name; whether it is
-    // set, for a link that may not be; and conditions on its data, in a block of « toutes », « au moins une » or « aucune ».
+    // set, for a link that may not be (decision of the user, #768: its data have conditions of their own, by their path).
     [Fact]
     public void ALinkToASingleRecord_ItsTests_ThoseItsTargetAndCardinalityAllow()
     {
-        Assert.Equal(
-            [LinkTest.IsOneOf, LinkTest.IsNoneOf, LinkTest.IsSet, LinkTest.IsNotSet, LinkTest.All, LinkTest.Any, LinkTest.None],
-            CriteriaLink.Tests(Link("series")));
-        Assert.Equal([LinkTest.IsOneOf, LinkTest.IsNoneOf, LinkTest.All, LinkTest.Any, LinkTest.None], CriteriaLink.Tests(SearchSchemas.Editions.Links.Single()));
+        Assert.Equal([LinkTest.IsOneOf, LinkTest.IsNoneOf, LinkTest.IsSet, LinkTest.IsNotSet], CriteriaLink.Tests(Link("series")));
+        Assert.Equal([LinkTest.IsOneOf, LinkTest.IsNoneOf], CriteriaLink.Tests(Link("album", SearchSchemas.Editions)));
+        // A visual has no name to be chosen by, and always its edition: nothing to test of the link itself.
+        Assert.Empty(CriteriaLink.Tests(new SearchLinkDescription("edition", EntityKind.Edition, false)));
     }
 
     private static readonly SearchCondition Recent = new SearchGroup(SearchOperator.And, [new SearchCriterion("publicationYear", LessThan, ["2000"])]);
@@ -256,7 +256,6 @@ public sealed class CriteriaDraftTests
         new SearchLink("series", new SearchCriterion("record", Is, [Guid.Empty.ToString()])),
         new SearchLink("series"),
         new SearchNot(new SearchLink("series")),
-        new SearchLink("series", new SearchGroup(SearchOperator.Or, [new SearchCriterion("title", Contains, ["brume"])])),
         // To several records: at least one, the records themselves designated in the conditions.
         new SearchLink("genres", new SearchGroup(SearchOperator.And, [new SearchCriterion("record", IsOneOf, [Guid.Empty.ToString(), Guid.AllBitsSet.ToString()])]), Any),
         new SearchLink("editions", null, Any),
@@ -264,7 +263,7 @@ public sealed class CriteriaDraftTests
         new SearchLink(
             "editions",
             new SearchGroup(SearchOperator.And,
-                [new SearchCriterion("publicationYear", LessThan, ["2000"]), new SearchLink("album", new SearchGroup(SearchOperator.And, [new SearchCriterion("title", IsSet)]))]),
+                [new SearchCriterion("publicationYear", LessThan, ["2000"]), new SearchLink("album", new SearchCriterion("title", IsSet))]),
             Count(GreaterThanOrEqualTo, "2")),
         new SearchLink("editions", new SearchNot(new SearchGroup(SearchOperator.Or, [new SearchCriterion("acquisitionPrice", IsSet)])), Count(Between, "1", "3")),
         // Several numbers: any of them, the same conditions.
@@ -298,28 +297,130 @@ public sealed class CriteriaDraftTests
         Assert.All(apart.Children, child => Assert.Single(Assert.IsType<CriteriaLink>(child).Counts));
     }
 
+    // A data of a linked record is said by its path (« Série › Titre contient « brume » », decision of the user, #768), written as
+    // the link around the criterion.
     [Fact]
-    public void ABlock_IsTheGroupOfItsTest_OnTheDataOfTheLinkedRecord()
+    public void ADataOfALinkedRecord_IsAConditionOnItsPath_WrittenAsTheLinkAroundIt()
     {
-        var link = Assert.IsType<CriteriaLink>(Assert.Single(From(
-            new SearchLink("series", new SearchGroup(SearchOperator.Or, [new SearchCriterion("title", Contains, ["brume"])]))).Children));
+        SearchCondition criteria = new SearchGroup(SearchOperator.And, [new SearchLink("series", new SearchCriterion("title", Contains, ["brume"]))]);
 
-        Assert.Equal((LinkTest.Any, GroupMode.Any), (link.Test, link.Block.Mode));
-        Assert.Equal("title", Assert.IsType<CriteriaRule>(Assert.Single(link.Block.Children)).Field.Key);
+        var rule = Assert.IsType<CriteriaRule>(Assert.Single(From(criteria).Children));
+
+        Assert.Equal("series›title", Named(rule));
+        Assert.Equal(criteria, From(criteria).ToCondition(), ConditionComparer.Instance);
     }
 
+    // On a single linked record, two conditions in a group are two conditions on the same record (the form « Optimiser » gives them,
+    // one link around both, choix-implementation/recherche-avancee/recherches-enregistrees-mise-en-oeuvre.md): as many lines in
+    // the group, or a nested group for another combination, never a block of the link.
     [Fact]
-    public void ANewConditionOnALinkToASingleRecord_DesignatesIt_OrStartsItsBlockWithAConditionToFill()
+    public void TheConditionsOnASingleLinkedRecord_AreLinesOfTheGroup_OrANestedGroupOfTheirCombination()
+    {
+        var both = From(new SearchGroup(SearchOperator.And,
+        [
+            new SearchLink("series", new SearchGroup(SearchOperator.And, [new SearchCriterion("title", Contains, ["brume"]), new SearchCriterion("createdAt", GreaterThan, ["2020"])])),
+            new SearchCriterion("rating", IsSet),
+        ]));
+        var either = From(new SearchGroup(SearchOperator.And,
+            [new SearchLink("series", new SearchGroup(SearchOperator.Or, [new SearchCriterion("title", Contains, ["brume"]), new SearchCriterion("createdAt", GreaterThan, ["2020"])]))]));
+
+        Assert.Equal(["series›title", "series›createdAt", "rating"], both.Children.Select(Named));
+        var nested = Assert.IsType<CriteriaGroup>(Assert.Single(either.Children));
+        Assert.Equal(GroupMode.Any, nested.Mode);
+        Assert.Equal(["series›title", "series›createdAt"], nested.Children.Select(Named));
+        Assert.Equal(
+            new SearchGroup(SearchOperator.And,
+            [
+                new SearchGroup(SearchOperator.Or,
+                    [new SearchLink("series", new SearchCriterion("title", Contains, ["brume"])), new SearchLink("series", new SearchCriterion("createdAt", GreaterThan, ["2020"]))]),
+            ]),
+            either.ToCondition(), ConditionComparer.Instance);
+    }
+
+    // « aucune » of conditions within a link to a single record retains a record that has one without them, which « aucune » of
+    // the conditions by their path, retaining also a record without it, does not say: the screen does not build it.
+    [Fact]
+    public void NoneOfTheConditionsWithinALinkToASingleRecord_IsLeftOut()
+    {
+        var group = From(new SearchGroup(SearchOperator.And,
+        [
+            new SearchLink("series", new SearchNot(new SearchGroup(SearchOperator.Or, [new SearchCriterion("title", Contains, ["brume"])]))),
+            new SearchCriterion("rating", IsSet),
+        ]));
+
+        Assert.Equal(["rating"], group.Children.Select(Named));
+    }
+
+    // Through several links to a single record, each a step of the path; a link at the end of the path tested as any link, the
+    // links to several records counted as any.
+    [Fact]
+    public void ThePathOfACondition_EveryLinkToASingleRecordOnTheWay()
+    {
+        SearchCondition criteria = new SearchGroup(SearchOperator.And,
+        [
+            new SearchLink("album", new SearchLink("series", new SearchCriterion("title", Contains, ["brume"]))),
+            new SearchLink("album", new SearchNot(new SearchLink("series"))),
+            new SearchLink("album", new SearchLink("genres", null, Any)),
+        ]);
+
+        var group = CriteriaGroup.From(criteria, SearchSchemas.Schema, EntityKind.Edition);
+
+        Assert.Equal(["album›series›title", "album›series", "album›genres"], group.Children.Select(Named));
+        Assert.Equal(LinkTest.IsNotSet, Assert.IsType<CriteriaLink>(group.Children[1]).Test);
+        Assert.Equal(criteria, group.ToCondition(), ConditionComparer.Instance);
+    }
+
+    // A link that always leads to its record, without condition, retains every record: nothing the screen builds.
+    [Fact]
+    public void ALinkAlwaysSet_WithoutCondition_IsLeftOut() =>
+        Assert.Empty(CriteriaGroup.From(new SearchGroup(SearchOperator.And, [new SearchLink("album")]), SearchSchemas.Schema, EntityKind.Edition).Children);
+
+    [Fact]
+    public void ANewConditionOnALinkToASingleRecord_DesignatesItsRecords_FirstOfItsTests()
     {
         var series = CriteriaLink.On(Link("series"), SearchSchemas.Schema);
 
         Assert.Equal(LinkTest.IsOneOf, series.Test);
-
-        series.ChangeTest(LinkTest.None);
-
-        Assert.Equal(GroupMode.None, series.Block.Mode);
-        Assert.Equal("title", Assert.IsType<CriteriaRule>(Assert.Single(series.Block.Children)).Field.Key);
+        Assert.Equal(new SearchLink("series", new SearchCriterion("record", IsOneOf)), series.ToCondition(), ConditionComparer.Instance);
     }
+
+    // The panel of a condition changes a copy of it, which takes its place once validated: the condition is left as it was until then.
+    [Fact]
+    public void ACopy_IsEqualToTheCondition_ButApart()
+    {
+        var rule = Rule(SearchSchemas.Title, Contains, "brume");
+        rule.Path.Add(Link("series"));
+        rule.MatchCaseAndAccents = true;
+        rule.IsVariable = true;
+        var link = CriteriaLink.On(Link("series"), SearchSchemas.Schema);
+        link.Records.Add(Guid.Empty);
+        var editions = CriteriaLink.On(Link("editions"), SearchSchemas.Schema);
+        editions.AddCount();
+        editions.Counts[0].Values[0] = "2";
+        editions.EnsureConditions().Children.Add(CriteriaRule.On(SearchSchemas.PublicationYear));
+
+        var copies = new CriteriaCondition[] { rule.Copy(), link.Copy(), editions.Copy() };
+        ((CriteriaRule)copies[0]).Values[0] = "autre";
+        ((CriteriaLink)copies[1]).Records.Clear();
+        ((CriteriaLink)copies[2]).Counts[0].Values[0] = "3";
+
+        Assert.Equal(new SearchLink("series", new SearchCriterion("title", Contains, ["brume"], true)), rule.ToCondition(), ConditionComparer.Instance);
+        Assert.Equal(new SearchLink("series", new SearchCriterion("record", Is, [Guid.Empty.ToString()])), link.ToCondition(), ConditionComparer.Instance);
+        Assert.Equal(
+            new SearchLink("editions", new SearchGroup(SearchOperator.And, [new SearchCriterion("publicationYear", EqualTo, [""])]), Count(EqualTo, "2")),
+            editions.ToCondition(), ConditionComparer.Instance);
+        Assert.True(((CriteriaRule)copies[0]).IsVariable && ((CriteriaRule)copies[0]).MatchCaseAndAccents);
+        // The conditions on the records of a link to several are not those the panel changes: the copy keeps them.
+        Assert.Same(editions.Conditions, ((CriteriaLink)copies[2]).Conditions);
+    }
+
+    // « Série › Titre », the keys of the path then that of the data or of the link, for the assertions.
+    private static string Named(CriteriaNode node) => node switch
+    {
+        CriteriaRule rule => string.Join('›', [.. rule.Path.Select(l => l.Key), rule.Field.Key]),
+        CriteriaLink link => string.Join('›', [.. link.Path.Select(l => l.Key), link.Link.Key]),
+        _ => "group",
+    };
 
     // Nothing added that the user did not choose (decision of the user, #750): neither number nor condition, at least one record.
     [Fact]
@@ -330,9 +431,8 @@ public sealed class CriteriaDraftTests
         Assert.Equal((0, null), (editions.Counts.Count, editions.Conditions));
         Assert.Equal(new SearchLink("editions", null, Any), editions.ToCondition(), ConditionComparer.Instance);
 
-        editions.AddConditions();
-
-        Assert.Equal("publicationYear", Assert.IsType<CriteriaRule>(Assert.Single(editions.Conditions!.Children)).Field.Key);
+        Assert.Same(editions.EnsureConditions(), editions.Conditions);
+        Assert.Empty(editions.Conditions!.Children);
     }
 
     // A number is compared as any number, « égal à » first, its values kept as far as the comparison takes them; several are
@@ -385,7 +485,8 @@ public sealed class CriteriaDraftTests
 
     private static SearchQuantifier Count(SearchComparison comparison, params string[] values) => new(SearchQuantifierKind.Count, comparison, values);
 
-    private static SearchLinkDescription Link(string key) => SearchSchemas.Albums.Links.Single(l => l.Key == key);
+    private static SearchLinkDescription Link(string key, SearchEntityDescription? entity = null) =>
+        (entity ?? SearchSchemas.Albums).Links.Single(l => l.Key == key);
 
     // A comparison between two data (visuel/recherche-avancee/recherche-avancee.md, #751): to a data of the record, or of a
     // record reached through links to a single one; dates at a precision both are known to, texts respecting case and accents.

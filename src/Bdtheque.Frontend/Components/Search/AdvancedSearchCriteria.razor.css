@@ -1,315 +1,195 @@
 /* Built on the contracts of the theme only (choix-implementation/socle/themes.md), so that each theme declines it
-   (visuel/recherche-avancee/declinaison-par-theme.md): the entity searched, the groups, each condition on a line — its data,
-   its comparison, its values, its cross —, a nested group set off by a rule on its side; on a smartphone, each condition
-   stacked, one line per control. */
+   (visuel/recherche-avancee/recherche-avancee.md, déclinaison par thème): a plan in sentences with holes, one compact line per
+   condition, the holes in the colour of a link, the line hovered in the tint of nesting and the colour of the accent, a group
+   set in by a rule of the colour of the rules. */
 /* The block of the criteria, then the bar of their actions, apart as the blocks of a page. */
 .criteria {
     display: grid;
     gap: var(--admin-gap);
 }
 
-/* The surface of the block, which a nested group that is not tinted takes again. */
 .criteria-body {
-    --criteria-surface: var(--focus-gap, var(--color-surface));
     display: grid;
     gap: var(--space-l);
 }
 
-.criteria-entity,
-.criteria-group-head {
+.criteria-plan {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    flex-direction: column;
+}
+
+/* A line of the plan: its conjunction, its sentence, its cross. */
+.criteria-line {
+    display: flex;
+    align-items: baseline;
     gap: var(--space-s);
+    min-block-size: 2rem;
+    padding: var(--space-xs) var(--space-s);
+    box-sizing: border-box;
+    /* Square on the side of the bar of the accent that marks it, rounded as a nested block on the other. */
+    border-radius: 0 var(--radius-nest) var(--radius-nest) 0;
+}
+
+/* « Rechercher des [albums] qui remplissent [toutes] les conditions suivantes : », the head of the plan. */
+.criteria-lead {
+    padding-block-end: var(--space-s);
     font-weight: var(--font-weight-strong);
 }
 
-.criteria select,
-.criteria input:not([type="checkbox"]) {
-    min-block-size: var(--control-height);
-    font-weight: normal;
+/* « et », « ou », in italic of the secondary colour of the text; its room kept before the first line of a group. */
+.criteria-conjunction {
+    flex: none;
+    inline-size: 1.75rem;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-small);
+    font-style: italic;
 }
 
-/* The entity and the combination are words of the sentence they begin: their lists take the width of their choice, not
-   that of the line the theme gives a field. */
-.criteria-entity select,
-.criteria-group-head select,
-.criteria-values select {
-    inline-size: auto;
+.criteria-text {
+    flex: 1 1 auto;
+    min-inline-size: 0;
 }
 
-.criteria-group {
-    display: grid;
-    gap: var(--space-s);
+/* The sentence of a condition, a button whose whole line is signalled on hover, no part of it looking like a link
+   (visuel/charte-graphique/convivialite-et-efficacite.md, élément modifiable signalé au survol). */
+.criteria-sentence {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
 }
 
-/* A nested group tinted every other level, the others on the surface of the block: a condition after a nested group reads on
-   the ground of its own group. */
-.criteria-group[data-nested] {
-    --focus-gap: var(--criteria-surface);
-    padding: var(--space-s) var(--space-m);
-    border-inline-start: 0.1875rem solid var(--color-accent);
-    border-radius: 0 var(--radius-nest) var(--radius-nest) 0;
-    background: var(--criteria-surface);
-}
-
-.criteria-group[data-tinted] {
-    --focus-gap: var(--color-nest);
+.criteria-condition:hover,
+.criteria-line[data-selected] {
     background: var(--color-nest);
+    box-shadow: inset 3px 0 0 var(--color-accent);
 }
 
-/* The removal of a group and the restoring of a removal are links, which do not read as one more control of the criteria. */
-.criteria-link {
+.criteria-condition:hover {
+    cursor: pointer;
+}
+
+/* A line whose value is missing in the criteria searched, signalled in the colour of an alert. */
+.criteria-line[data-missing] {
+    box-shadow: inset 3px 0 0 var(--color-alert);
+}
+
+/* A hole: a value, in bold, underlined by a dotted rule of the colour of a link; the data compared, in that colour. */
+.criteria-hole {
+    padding: 0;
+    border: 0;
+    border-block-end: 1px dotted var(--color-accent-text);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--font-weight-strong);
+}
+
+.criteria-hole[data-data] {
+    color: var(--color-accent-text);
+}
+
+.criteria-hole[data-missing] {
+    border-block-end: 2px solid var(--color-alert);
+}
+
+button.criteria-hole {
+    cursor: pointer;
+}
+
+/* What the plan says in text only, after the holes: case and accents respected, variable. */
+.criteria-mark {
+    color: var(--color-text-secondary);
+}
+
+/* A list within the sentence, with the look of its words: no frame nor arrow, at the width of its word
+   (visuel/charte-graphique/convivialite-et-efficacite.md, liste déroulante dans une phrase à trous). */
+.criteria-word {
+    appearance: none;
+    field-sizing: content;
+    inline-size: auto;
+    block-size: auto;
+    min-block-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-block-end: 1px dotted var(--color-accent-text);
+    border-radius: 0;
+    background: transparent none;
+    line-height: inherit;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--font-weight-strong);
+    cursor: pointer;
+}
+
+/* The cross of a line, discreet, at its end. */
+.criteria-remove {
+    flex: none;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+
+.criteria-remove ::deep .icon {
+    inline-size: 1em;
+    block-size: 1em;
+}
+
+/* The conditions of a group or of a linked list, set in, bordered on their side by a rule of the colour of the rules, so that the
+   structure of the criteria reads at a glance. */
+.criteria-nest {
+    margin-inline-start: 1.875rem;
+    padding-inline-start: var(--space-s);
+    border-inline-start: 2px solid var(--color-rule);
+}
+
+/* « Ajouter une condition · un groupe », under each group. */
+.criteria-adds {
+    padding: 0.125rem var(--space-s) var(--space-xs) calc(1.75rem + 2 * var(--space-s));
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+.criteria-plan > .criteria-adds {
+    padding-inline-start: var(--space-s);
+    padding-block-start: var(--space-s);
+}
+
+/* The additions and the restoring of a removal are links. */
+.criteria-add-link {
     padding: 0;
     border: 0;
     background: none;
     color: var(--color-accent-text);
     font: inherit;
-    font-style: normal;
-    font-weight: var(--font-weight-strong);
     text-decoration: underline;
     cursor: pointer;
 }
 
-/* The removal of a group at the end of its head, apart from the crosses of the conditions. */
-.criteria-remove-group {
-    margin-inline-start: auto;
-}
-
 /* The line a removal leaves in its place, which restores it. */
 .criteria-removed {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-s);
-    min-block-size: var(--control-height);
     color: var(--color-text-muted);
     font-style: italic;
 }
 
-.criteria-rule {
-    display: grid;
-    grid-template-columns: minmax(0, 16rem) minmax(0, 15rem) minmax(0, 1fr) auto;
-    gap: var(--space-s);
-    align-items: center;
-}
-
-/* For the administrator, a column more before the crosses, that of « Variable », the crosses aligned whether a condition has
-   one or not. */
-.criteria[data-variables] .criteria-rule {
-    grid-template-columns: minmax(0, 16rem) minmax(0, 15rem) minmax(0, 1fr) auto auto;
-}
-
-.criteria[data-variables] .criteria-rule > .criteria-variable {
-    grid-column: 4;
-}
-
-.criteria[data-variables] .criteria-rule > .criteria-remove {
-    grid-column: 5;
-}
-
-/* « Variable »: compact, outlined while the condition is constant, filled with the accent once variable. */
-.criteria-variable {
-    min-block-size: var(--control-height);
-    padding-inline: var(--space-s);
-    border: var(--border-width-control) solid var(--color-control-border);
-    border-radius: var(--radius-control);
-    background: transparent;
-    color: var(--color-text);
-    font: inherit;
-    font-size: var(--font-size-small);
+.criteria-removed .criteria-add-link {
+    font-style: normal;
     font-weight: var(--font-weight-strong);
-    cursor: pointer;
-}
-
-.criteria-variable[aria-pressed="true"] {
-    border-color: var(--color-accent);
-    background: var(--color-accent);
-    color: var(--color-text-on-accent);
-}
-
-.criteria-count-line > .criteria-variable {
-    margin-inline-start: auto;
-}
-
-.criteria-count-line > .criteria-variable + .criteria-remove {
-    margin-inline-start: 0;
-}
-
-
-.criteria-link-test,
-.criteria-link-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-s);
-    min-inline-size: 0;
-}
-
-.criteria-link-test > select {
-    flex: 1 1 0;
-    min-inline-size: 0;
-}
-
-/* The head of the block of a linked record: the condition on its link, or the name of a link to several records, words of a
-   sentence as the head of a group, then its cross. */
-.criteria-link-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-}
-
-.criteria-link-controls select {
-    inline-size: auto;
-    max-inline-size: 100%;
-}
-
-.criteria-count {
-    flex: none;
-    inline-size: 5rem;
-}
-
-/* A link to several records: its numbers and its conditions set in by one step under its name, the conditions by one more under
-   « Qui remplissent ». */
-.criteria-link-part {
-    display: grid;
-    gap: var(--space-s);
-    padding-inline-start: var(--space-l);
-}
-
-.criteria-link-part > .criteria-group > :not(.criteria-group-head) {
-    margin-inline-start: var(--space-l);
-}
-
-/* « Nombre », how it compares, the number, words of a sentence; its cross, as that of the conditions, at the end of its line. */
-.criteria-count-line {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-s);
-}
-
-.criteria-count-lead {
-    font-weight: var(--font-weight-strong);
-}
-
-.criteria-count-line select {
-    inline-size: auto;
-}
-
-.criteria-count-line > .criteria-remove {
-    margin-inline-start: auto;
-}
-
-/* The cross of « Qui remplissent » at the end of its first line, never alone on a line of its own when its words wrap. */
-.criteria-conditions-head {
-    position: relative;
-    padding-inline-end: calc(var(--control-height) + var(--space-s));
-}
-
-.criteria-conditions-head > .criteria-remove {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-end: 0;
-}
-
-/* The path from the entity searched to the linked record, its steps in the colour of a link. */
-.criteria-path {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-xs);
-    margin: 0;
-    color: var(--color-text-muted);
-    font-size: var(--font-size-small);
-}
-
-.criteria-path-step {
-    color: var(--color-accent-text);
-    font-weight: var(--font-weight-strong);
-}
-
-.criteria-values {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-s);
-    min-inline-size: 0;
-}
-
-.criteria-text {
-    flex: 1 1 12rem;
-    min-inline-size: 0;
-}
-
-.criteria-number {
-    inline-size: 8rem;
-}
-
-.criteria-year {
-    inline-size: 5.5rem;
-}
-
-/* A day, the width of its date and of the button of its calendar, not that of the line the theme gives a field. */
-.criteria-day {
-    inline-size: 10.5rem;
-}
-
-.criteria-month {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: var(--space-s);
-}
-
-.criteria-and {
-    color: var(--color-text-muted);
-}
-
-.criteria-check {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-xs);
-    color: var(--color-text-muted);
-    font-size: var(--font-size-small);
-}
-
-.criteria-remove,
-.criteria-add {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-xs);
-    min-block-size: var(--control-height);
-    border: var(--border-width-control) solid var(--color-control-border);
-    background: var(--color-control-background);
-    color: var(--color-text);
-    font: inherit;
-    cursor: pointer;
-}
-
-.criteria-remove ::deep .icon,
-.criteria-add ::deep .icon {
-    flex: none;
-    inline-size: 1em;
-    block-size: 1em;
-}
-
-.criteria-remove {
-    inline-size: var(--control-height);
-    padding: 0;
-    border-radius: var(--radius-control);
-}
-
-.criteria-add {
-    padding-inline: var(--space-m);
-    border-radius: var(--radius-pill);
-    font-size: var(--font-size-small);
-    font-weight: var(--font-weight-strong);
-}
-
-.criteria-group-add {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-s);
 }
 
 /* The bar of the actions, after the block of the criteria, held at the bottom of the screen while they are in view, as the bar
@@ -344,85 +224,15 @@
     margin-inline-start: auto;
 }
 
+/* On a smartphone, each sentence wraps as much as it needs, its cross staying at the end of its line; the set in of the groups
+   narrower (visuel/recherche-avancee/recherche-avancee.md, smartphone). */
 @media (max-width: 47.99rem) {
-    /* The data and its cross on the first line, then the comparison, then the values, each on its own line. */
-    .criteria-rule {
-        grid-template-columns: minmax(0, 1fr) auto;
-        padding-block: var(--space-s);
-        border-block-start: 1px solid var(--color-rule);
-    }
-
-    .criteria-field {
-        grid-column: 1;
-        grid-row: 1;
-    }
-
-    .criteria-rule > .criteria-remove {
-        grid-column: 2;
-        grid-row: 1;
-    }
-
-    /* For the administrator, the data, « Variable » and the cross on the first line. */
-    .criteria[data-variables] .criteria-rule {
-        grid-template-columns: minmax(0, 1fr) auto auto;
-    }
-
-    .criteria[data-variables] .criteria-rule > .criteria-variable {
-        grid-column: 2;
-        grid-row: 1;
-    }
-
-    .criteria[data-variables] .criteria-rule > .criteria-remove {
-        grid-column: 3;
-        grid-row: 1;
-    }
-
-
-    .criteria-comparison,
-    .criteria-link-test,
-    .criteria-values {
-        grid-column: 1 / -1;
-    }
-
-    .criteria-field,
-    .criteria-rule > .criteria-comparison {
-        inline-size: 100%;
-    }
-
-    /* The head of a block likewise: the data and its cross, then the comparison, which take the whole width of the block, the
-       cross leaving its place on the first line only. */
-    .criteria-link-controls {
-        grid-column: 1 / -1;
-        grid-row: 1;
-    }
-
-    .criteria-link-controls select {
-        flex: 1 1 100%;
-    }
-
-    .criteria-link-controls > .criteria-field {
-        flex: 0 0 calc(100% - var(--control-height) - var(--space-s));
-    }
-
-    .criteria-link-head > .criteria-remove {
-        grid-column: 2;
-        grid-row: 1;
-        align-self: start;
-    }
-
-    /* The steps of a link to several records narrower, for the width of its conditions. */
-    .criteria-link-part {
-        padding-inline-start: var(--space-s);
-    }
-
-    .criteria-link-part > .criteria-group > :not(.criteria-group-head) {
+    .criteria-nest {
         margin-inline-start: var(--space-s);
     }
 
-    /* « Nombre » and its cross on the first line, then how it compares and the number. */
-    .criteria-count-line select {
-        flex: 1 1 auto;
-        min-inline-size: 0;
+    .criteria-adds {
+        padding-inline-start: calc(1.75rem + var(--space-s));
     }
 }
 
@@ -446,6 +256,14 @@
     color: var(--color-text-muted);
     font-size: var(--font-size-small);
     font-weight: normal;
+}
+
+.criteria-values {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+    min-inline-size: 0;
 }
 
 .criteria-replay-actions {

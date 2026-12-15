@@ -15,8 +15,8 @@ using static Bdtheque.Contracts.Search.SearchComparison;
 namespace Bdtheque.Frontend.Tests.Search;
 
 /// <summary>
-/// The variable conditions of the advanced search, which the administrator marks by « Variable » on the conditions themselves, and
-/// the API designates by their JSON pointers into the criteria as the screen writes them
+/// The variable conditions of the advanced search, which the administrator sets in the panel of each condition, its line saying it,
+/// and the API designates by their JSON pointers into the criteria as the screen writes them
 /// (fonctionnel/recherche-avancee/recherches-enregistrees.md); « Optimiser », and the panel of the saving that
 /// « Enregistrer la recherche… » opens (visuel/recherche-avancee/recherche-avancee.md).
 /// </summary>
@@ -122,7 +122,7 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
     [Fact]
     public void TwoBlocksOfASameLinkWithVariableConditions_StayTwoBlocks_EachItsOwnValues()
     {
-        SearchLink Block(string count) =>
+        static SearchLink Block(string count) =>
             new("editions", new SearchGroup(SearchOperator.And, [new SearchCriterion("publicationYear", EqualTo)]), new SearchQuantifier(SearchQuantifierKind.Count, EqualTo, [count]));
         var saved = new SearchGroup(SearchOperator.And, [new SearchGroup(SearchOperator.Or, [Block("2"), Block("3")])]);
         string[] variables = ["/conditions/0/conditions/0/condition/conditions/0", "/conditions/0/conditions/1/condition/conditions/0"];
@@ -171,33 +171,49 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
         Assert.Equal(["/conditions/3/conditions/0/condition/conditions/0", "/conditions/3/conditions/1/condition/conditions/0"], CriteriaVariables.Pointers(root));
     }
 
+    // A condition by its path, within the links of its path: its pointer goes through each of them.
     [Fact]
-    public void ForTheAdministrator_EachConditionThatTakesAValue_HasItsToggleBeforeItsCross()
+    public void ThePointerOfAConditionByItsPath_GoesThroughTheLinksOfItsPath()
+    {
+        var criteria = new SearchGroup(SearchOperator.And, [new SearchLink("series", new SearchCriterion("title", Contains, ["brume"]))]);
+        var root = CriteriaGroup.From(criteria, SearchSchemas.Schema, EntityKind.Album);
+
+        CriteriaVariables.Mark(root, ["/conditions/0/condition"]);
+
+        Assert.True(Assert.IsType<CriteriaRule>(Assert.Single(root.Children)).IsVariable);
+        Assert.Equal(["/conditions/0/condition"], CriteriaVariables.Pointers(root));
+    }
+
+    // For the administrator, a variable condition says so on its line, in text only, and is set in its panel, « Condition »
+    // « constante » or « variable » (visuel/recherche-avancee/recherche-avancee.md, #768).
+    [Fact]
+    public async Task ForTheAdministrator_AVariableConditionSaysItOnItsLine_AndIsSetInItsPanel()
     {
         _authorization.SetAuthorized("admin");
 
         var criteria = Open(Everything, EveryPointer[..1]);
 
-        var toggles = criteria.FindAll("button.criteria-variable");
-        Assert.Equal(
-            [
-                "Rendre variable la condition « Titre »", "Rendre variable la condition « Tome »", "Rendre variable la condition « Série »",
-                "Rendre variable la condition « Nombre de Éditions »", "Rendre variable la condition « Nombre de Éditions »",
-                "Rendre variable la condition « Année d'édition »",
-            ],
-            toggles.Select(toggle => toggle.GetAttribute("aria-label")));
-        Assert.Equal(["true", "false", "false", "false", "false", "false"], toggles.Select(toggle => toggle.GetAttribute("aria-pressed")));
-        Assert.All(toggles, toggle => Assert.Equal("Variable", toggle.TextContent.Trim()));
-        Assert.All(toggles, toggle => Assert.Contains("criteria-remove", toggle.NextElementSibling!.ClassName));
+        Assert.Equal("Titre contient « pirate », variable", Lines(criteria)[1]);
+        Assert.Empty(criteria.FindAll(".criteria-plan button.criteria-variable, .criteria-plan select[id$='-variable']"));
+        await OpenAsync(criteria, "Titre contient « pirate », variable");
+        Assert.Equal(["constante", "variable"], criteria.FindAll("#criteria-panel-variable option").Select(o => o.TextContent.Trim()));
+        Assert.Equal("variable", criteria.Find("#criteria-panel-variable option[selected]").TextContent.Trim());
+        await criteria.ClickAsync(() => criteria.FindAll("dialog .button").Single(b => b.TextContent.Trim() == "Annuler"));
+
+        // The numbers of a linked list, each its own setting.
+        await criteria.ClickAsync("button[aria-label='Nombre de « Éditions »']");
+        Assert.Equal(2, criteria.FindAll("dialog select[id$='-variable']").Count);
     }
 
     [Fact]
-    public void ForAVisitor_NoConditionIsVariable_NorIsTheSearchSaved()
+    public async Task ForAVisitor_NoConditionIsVariable_NorIsTheSearchSaved()
     {
         var criteria = Open(Everything, EveryPointer);
 
-        Assert.Empty(criteria.FindAll("button.criteria-variable"));
-        Assert.Equal(["Rechercher", "Optimiser", "En clair"], criteria.FindAll(".criteria-actions .button").Select(b => b.TextContent.Trim()));
+        Assert.Equal("Titre contient « pirate »", Lines(criteria)[1]);
+        Assert.Equal(["Rechercher", "Optimiser"], criteria.FindAll(".criteria-actions .button").Select(b => b.TextContent.Trim()));
+        await OpenAsync(criteria, "Titre contient « pirate »");
+        Assert.Empty(criteria.FindAll("#criteria-panel-variable"));
     }
 
     [Fact]
@@ -206,8 +222,10 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
         _authorization.SetAuthorized("admin");
         var criteria = Open(Everything, saved: SavedId);
 
-        await criteria.ClickAsync(() => criteria.FindAll("button.criteria-variable")[1]);
-        await criteria.SubmitAsync("form");
+        await OpenAsync(criteria, "Tome est compris entre 1 et 2");
+        await criteria.ChangeAsync("#criteria-panel-variable", "variable");
+        await criteria.SubmitAsync("form.criteria-panel");
+        await criteria.SubmitAsync("form.criteria");
 
         var address = Address();
         Assert.Equal(["/conditions/1/condition/conditions/0"], address.Variables);
@@ -246,9 +264,7 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
         var request = body.Deserialize<OptimizeSearchRequest>(Json)!;
         Assert.Equal(EntityKind.Album, request.Entity);
         Assert.Equal(["/conditions/0"], request.Variables!);
-        var rule = Assert.Single(criteria.FindAll(".criteria-rule"));
-        Assert.Equal("true", rule.QuerySelector("button.criteria-variable")!.GetAttribute("aria-pressed"));
-        Assert.Equal(["1", "4"], rule.QuerySelectorAll(".criteria-number").Select(input => input.GetAttribute("value")));
+        Assert.Equal(["Tome est compris entre 1 et 4, variable"], Lines(criteria).Skip(1));
     }
 
     // The criteria stay open to changes while the API answers: its answer, about the criteria sent, never takes the place of those
@@ -263,15 +279,26 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
         var criteria = Open(new SearchGroup(SearchOperator.And, [new SearchCriterion("title", Contains, ["pirate"])]));
 
         var optimizing = await criteria.StartClickAsync(() => criteria.FindAll(".criteria-actions .button").Single(b => b.TextContent.Trim() == "Optimiser"));
-        await criteria.InputAsync("input.criteria-text", "corsaire");
+        await OpenAsync(criteria, "Titre contient « pirate »");
+        await criteria.InputAsync("dialog input.criteria-text", "corsaire");
+        await criteria.SubmitAsync("form.criteria-panel");
         answered.SetResult();
         await optimizing.EndAsync("« Optimiser »");
 
         Assert.Single(_api.Written, write => write.Path == "/catalog/search/optimize");
-        var rule = Assert.Single(criteria.FindAll(".criteria-rule"));
-        Assert.Equal("corsaire", rule.QuerySelector("input.criteria-text")!.GetAttribute("value"));
-        Assert.Empty(rule.QuerySelectorAll(".criteria-number"));
+        Assert.Equal(["Titre contient « corsaire »"], Lines(criteria).Skip(1));
     }
+
+    // The panel of the condition whose line reads so.
+    private static Task OpenAsync(IRenderedComponent<AdvancedSearchCriteria> criteria, string line) =>
+        criteria.ClickAsync(() => criteria.FindAll(".criteria-sentence").Single(sentence => Normalized(sentence.TextContent) == line));
+
+    private static List<string> Lines(IRenderedComponent<AdvancedSearchCriteria> criteria) =>
+        [.. criteria.FindAll(".criteria-plan .criteria-line").Select(line => Normalized(line.TextContent))];
+
+    // A text as it reads, its spaces as they show, the options of a list aside.
+    private static string Normalized(string text) =>
+        string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).Replace(" ,", ",", StringComparison.Ordinal);
 
     private AdvancedSearchAddress Address() =>
         AdvancedSearchAddress.Parse(new Uri(Services.GetRequiredService<NavigationManager>().Uri).Query);

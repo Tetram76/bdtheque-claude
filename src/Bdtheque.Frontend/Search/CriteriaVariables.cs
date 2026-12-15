@@ -176,21 +176,21 @@ public static class CriteriaVariables
                 }
                 break;
             case CriteriaRule rule when rule.TakesValues:
-                yield return (pointer, rule);
+                yield return (Within(rule, pointer), rule);
                 break;
             case CriteriaLink { IsMultiple: true } link:
-                foreach (var place in Counted(link, pointer))
+                foreach (var place in Counted(link, Within(link, pointer)))
                     yield return place;
                 break;
             case CriteriaLink { TakesValues: true } link:
-                yield return ($"{pointer}/condition", link);
-                break;
-            case CriteriaLink { IsBlock: true, Block.Children.Count: > 0 } link:
-                foreach (var place in Places(link.Block, $"{pointer}/condition"))
-                    yield return place;
+                yield return ($"{Within(link, pointer)}/condition", link);
                 break;
         }
     }
+
+    // The pointer of the own condition of a condition, within the links of its path (CriteriaCondition.ToCondition).
+    private static string Within(CriteriaCondition condition, string pointer) =>
+        pointer + string.Concat(Enumerable.Repeat("/condition", condition.Path.Count));
 
     // A link to several records: one link without number; one link per number, joined by OR when there are several.
     private static IEnumerable<(string Pointer, object Condition)> Counted(CriteriaLink link, string pointer)

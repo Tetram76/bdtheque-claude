@@ -185,12 +185,17 @@ public sealed class CriteriaExplanationTests : IDisposable
         Assert.Equal(["dont le titre contient « Épée » (majuscules et accents respectés)."], Lines(explanation));
     }
 
+    // A condition by its path (« Série › Titre contient « brume » »), set in under each linked record of its path.
     [Fact]
-    public void ABlockOnALinkToASingleRecord_IsSetIn()
+    public void AConditionByItsPath_IsSetInUnderEachLinkedRecord()
     {
         var explanation = Explain(new SearchLink("series", new SearchGroup(SearchOperator.And, [new SearchCriterion("title", Contains, ["brume"])])));
+        var deeper = Explain(new SearchLink("album", new SearchLink("series", new SearchCriterion("title", Contains, ["brume"]))), entity: EntityKind.Edition);
 
         Assert.Equal(["dont la série remplit cette condition :", "  dont le titre contient « brume »."], Lines(explanation));
+        Assert.Equal(
+            ["dont l'album remplit cette condition :", "  dont la série remplit cette condition :", "    dont le titre contient « brume »."],
+            Lines(deeper));
     }
 
     // Each comparison said by its exact opposite in a group « aucune »: « ne commence pas par », which no comparison of the screen
@@ -321,16 +326,14 @@ public sealed class CriteriaExplanationTests : IDisposable
         ], Lines(explanation));
     }
 
-    // A block whose conditions the screen has all removed, but a group left empty.
+    // The block of a linked list whose conditions the screen has all removed, but a group left empty.
     [Fact]
     public void ABlockWithoutCondition_SaysThatThereIsALinkedRecord()
     {
         SearchGroup empty = new(SearchOperator.And, [new SearchGroup(SearchOperator.Or, [])]);
-        var explanation = Explain(And(
-            new SearchLink("series", empty),
-            new SearchLink("editions", empty, new SearchQuantifier(SearchQuantifierKind.Any))));
+        var explanation = Explain(And(new SearchLink("editions", empty, new SearchQuantifier(SearchQuantifierKind.Any))));
 
-        Assert.Equal(["qui ont une série ;", "et qui ont au moins une édition."], Lines(explanation));
+        Assert.Equal(["qui ont au moins une édition."], Lines(explanation));
     }
 
     [Fact]

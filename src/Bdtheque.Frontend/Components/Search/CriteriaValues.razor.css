@@ -1,0 +1,35 @@
+/* Built on the contracts of the theme only (choix-implementation/socle/themes.md): each field at the width of what it holds. */
+.criteria-text {
+    flex: 1 1 12rem;
+    min-inline-size: 0;
+}
+
+.criteria-number {
+    inline-size: 8rem;
+}
+
+.criteria-year {
+    inline-size: 5.5rem;
+}
+
+/* A day, the width of its date and of the button of its calendar, not that of the line the theme gives a field. */
+.criteria-day {
+    inline-size: 10.5rem;
+}
+
+.criteria-month,
+.criteria-members {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+}
+
+.criteria-precision,
+.criteria-member {
+    inline-size: auto;
+}
+
+.criteria-and {
+    color: var(--color-text-muted);
+}
