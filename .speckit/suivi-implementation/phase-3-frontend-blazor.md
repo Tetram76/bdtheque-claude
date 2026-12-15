@@ -1,8 +1,8 @@
 ---
 type: Plan d'implémentation
 title: 'Phase 3 — Frontend Blazor'
-description: 'Phase 3, frontend Blazor : partie 1 (v0.1.0), partie 2, consultation et écrans restants de l''administration (v0.2.0), et partie 3, recherche avancée (v0.3.0), et leurs chantiers ; objet des parties suivantes (documentation utilisateur, reste éventuel), première version livrable à leur issue, et leurs notes.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T17:30:00Z }
+description: 'Phase 3, frontend Blazor : partie 1 (v0.1.0), partie 2, consultation et écrans restants de l''administration (v0.2.0), et partie 3, recherche avancée et thèmes restants (v0.3.0), et leurs chantiers ; objet des parties suivantes (documentation utilisateur, reste éventuel), première version livrable à leur issue, et leurs notes.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T11:00:00Z }
 ---
 
 # Phase 3 — Frontend Blazor
@@ -12,8 +12,8 @@ Pages de consultation (public) et d'administration (authentifié), composants pa
 La phase est réalisée en quatre parties, ou cinq si nécessaire, découpées l'une après l'autre ; les parties 1 à 3 le sont à ce stade. À l'issue de la partie 4, ou de la partie 5 si elle a lieu, la **première version de l'application est livrable** (décision de l'utilisateur).
 
 - **Pages non implémentées** : tant qu'une page n'est pas implémentée, tout lien qui y mène affiche une page « Pas encore implémenté » (#238). Le chantier qui réalise une page remplace par le vrai lien tous les liens qui y mènent.
-- **Validation fonctionnelle** : les chantiers qui réalisent ce que l'utilisateur voit et utilise sont validés par lui avant fusion ([Validation fonctionnelle](../gestion-projet/revue-tickets/validation-fonctionnelle.md)), avec l'environnement de validation (#214), réalisé avant le premier d'entre eux ; chaque ticket précise s'il y est soumis.
-- **Thèmes** : la partie 1 réalise le thème de base et trois thèmes. « La planche encrée » et « La gazette » sont retenus pour s'opposer sur presque tout (blocs encadrés et ouverts, une couleur par bloc et une seule surface, bords dessinés et filets, titre en bulle et mention au-dessus du titre, désordre ponctuel et sobriété), pour que les contrats du thème de base couvrent ces extrêmes. « La couverture du jour » l'est pour ses couleurs, tirées chaque jour de la couverture de l'édition à la une, que les contrats accueillent sans les connaître d'avance ; il est réalisé avant les écrans qui restent, écrits ainsi sur des contrats qui le couvrent déjà. Un thème ajouté après des écrans déjà réalisés, dans la partie 1 comme dans une partie ultérieure, est décliné sur chacun d'eux.
+- **Validation fonctionnelle** : les chantiers qui réalisent ce que l'utilisateur voit et utilise sont validés par lui avant fusion ([Validation fonctionnelle](../gestion-projet/revue-tickets/validation-fonctionnelle.md)), avec l'environnement de validation (#214), réalisé avant le premier d'entre eux ; la session de chaque chantier établit s'il y est soumis, d'après ce que réalise sa Pull Request.
+- **Thèmes** : la partie 1 réalise le thème de base et trois thèmes. « La planche encrée » et « La gazette » sont retenus pour s'opposer sur presque tout (blocs encadrés et ouverts, une couleur par bloc et une seule surface, bords dessinés et filets, titre en bulle et mention au-dessus du titre, désordre ponctuel et sobriété), pour que les contrats du thème de base couvrent ces extrêmes. « La couverture du jour » l'est pour ses couleurs, tirées chaque jour de la couverture de l'édition à la une, que les contrats accueillent sans les connaître d'avance ; il est réalisé avant les écrans qui restent, écrits ainsi sur des contrats qui le couvrent déjà. La partie 3 réalise les cinq autres alternatives des maquettes (décision de l'utilisateur). Un thème ajouté après des écrans déjà réalisés, dans la partie 1 comme dans une partie ultérieure, est décliné sur chacun d'eux.
 
 ## Partie 1 — Éléments de base
 
@@ -90,13 +90,13 @@ La liste des albums de la consultation (#603) est réalisée la première : elle
 | ~~#646~~ | Fusion de deux albums |
 | ~~#647~~ | Fusion de deux éditions |
 
-## Partie 3 — Recherche avancée
+## Partie 3 — Recherche avancée et thèmes restants
 
 **Version** : `v0.3.0`.
 
-Les écrans de la recherche avancée ([Recherche avancée](../fonctionnel/recherche-avancee/recherche-avancee.md)), dont l'API est réalisée : le formulaire de construction des critères, utilisable sans aucune connaissance de SQL et qui met en évidence le chemin suivi entre entités, y compris vers l'autre donnée d'une comparaison entre deux données ([Recherche avancée : mise en œuvre](../choix-implementation/recherche-avancee/recherche-avancee-mise-en-oeuvre.md)), le rejeu des recherches enregistrées avec la saisie de leurs variables, et la page d'administration des recherches enregistrées (décision de l'utilisateur).
+Les écrans de la recherche avancée ([Recherche avancée](../fonctionnel/recherche-avancee/recherche-avancee.md)), dont l'API est réalisée : le formulaire de construction des critères, utilisable sans aucune connaissance de SQL et qui met en évidence le chemin suivi entre entités, y compris vers l'autre donnée d'une comparaison entre deux données ([Recherche avancée : mise en œuvre](../choix-implementation/recherche-avancee/recherche-avancee-mise-en-oeuvre.md)), le rejeu des recherches enregistrées avec la saisie de leurs variables, et la page d'administration des recherches enregistrées (décision de l'utilisateur). Puis les cinq thèmes des maquettes qui restent à réaliser, « Le sommaire de magazine », « Le festival en métro », « Le fanzine en risographie », « La vitrine de librairie » et « L'album de vignettes » ([Dashboard](../visuel/dashboard/index.md)), chacun décliné sur tous les écrans réalisés (décision de l'utilisateur).
 
-Le critère de la possession d'un album reçoit d'abord ses trois états nommés (#634), avant tout écran qui le présente. L'écran de la recherche avancée est ensuite réalisé en trois chantiers, qui le complètent l'un après l'autre : les critères sur les données de l'entité recherchée, leur combinaison et les résultats (#749), puis les critères sur les entités liées (#750), enfin la comparaison entre deux données (#751). L'enregistrement des recherches et leur page d'administration (#752) suivent, puis leur rejeu dans la consultation (#753). L'explication en clair de ce que retiennent les critères (#763), demandée par l'utilisateur à la validation de #749, vient après eux, pour couvrir les liens, la comparaison entre deux données et les variables d'une recherche enregistrée. `visuel/` n'ayant aucune maquette de ces écrans, la présentation de chacun est soumise à l'utilisateur au démarrage de son chantier. Chaque chantier qui réalise un écran est soumis à la validation fonctionnelle.
+Le critère de la possession d'un album reçoit d'abord ses trois états nommés (#634), avant tout écran qui le présente. L'écran de la recherche avancée est ensuite réalisé en trois chantiers, qui le complètent l'un après l'autre : les critères sur les données de l'entité recherchée, leur combinaison et les résultats (#749), puis les critères sur les entités liées (#750), enfin la comparaison entre deux données (#751). L'enregistrement des recherches et leur page d'administration (#752) suivent, puis leur rejeu dans la consultation (#753). L'explication en clair de ce que retiennent les critères (#763), demandée par l'utilisateur à la validation de #749, vient après eux, pour couvrir les liens, la comparaison entre deux données et les variables d'une recherche enregistrée. `visuel/` n'ayant aucune maquette de ces écrans, la présentation de chacun est soumise à l'utilisateur au démarrage de son chantier. Chaque chantier qui réalise un écran est soumis à la validation fonctionnelle. Les cinq thèmes (#805 à #809) sont indépendants l'un de l'autre ; chacun est décliné sur les écrans réalisés à son démarrage, et un écran réalisé ou refait après lui l'est dans ce thème.
 
 | Ticket | Titre |
 | --- | --- |
@@ -107,6 +107,11 @@ Le critère de la possession d'un album reçoit d'abord ses trois états nommés
 | ~~#752~~ | Recherches enregistrées : enregistrement avec variables et page de l'administration |
 | ~~#753~~ | Recherches enregistrées dans la consultation : rejeu avec ses variables et modèle d'une nouvelle recherche |
 | ~~#763~~ | Recherche avancée : explication en clair de ce que retiennent les critères |
+| #805 | Thème « Le sommaire de magazine » |
+| #806 | Thème « Le festival en métro » |
+| #807 | Thème « Le fanzine en risographie » |
+| #808 | Thème « La vitrine de librairie » |
+| #809 | Thème « L'album de vignettes » |
 
 ## Parties suivantes
 
@@ -119,7 +124,7 @@ L'objet de chaque partie est fixé (décision de l'utilisateur) ; son contenu d�
   - règle du `.speckit/` : tout ajout ou toute modification d'une fonction visible dans l'application entraîne la création ou la modification de la documentation utilisateur correspondante.
 - **Partie 5 — Le reste, si nécessaire** : ce qui manquerait encore à la première version livrable, à inventorier, dont déjà la recherche d'une édition par son ISBN dans les sources externes, qui crée ou complète les fiches à partir d'elles ([Contenu](../visuel/administration/contenu.md), « Saisir à partir d'un ISBN » ; [Structure de l'application](../fonctionnel/structure-de-l-application.md)) (décision de l'utilisateur).
 
-- **Note — contraste des thèmes** : le texte courant du thème « fanzine en risographie » (bleu `#0078BF` sur papier `#F4EFE4`, [`visuel/dashboard/`](../visuel/dashboard/index.md)) n'atteint que 4,1:1, sous les 4,5:1 attendus pour du texte courant. La couleur relevant de l'identité du thème, sa correction est soumise à l'utilisateur lors du découpage de la partie qui le réalise, avec la vérification des contrastes des thèmes qu'elle ajoute.
+- **Note — contraste des thèmes** : chacun des cinq thèmes de la partie 3 a des couleurs de texte sous les 4,5:1 attendus pour un texte courant ([`visuel/dashboard/`](../visuel/dashboard/index.md)), relevées dans son ticket (ex. le texte du « fanzine en risographie », bleu `#0078BF` sur papier `#F4EFE4`, à 4,1:1). Ces couleurs relevant de l'identité du thème, leur correction est soumise à l'utilisateur au démarrage du chantier de chaque thème, avec la teinte et la barre de la ligne d'une fiche enregistrée dans ce thème ([Déclinaison par thème](../visuel/listes/declinaison-par-theme.md)), qui ne sont pas encore définies (décision de l'utilisateur).
 - **Note — style des contrôles** : dans chaque thème, le texte indicatif (*placeholder*) des champs garde un contraste d'au moins 4,5:1, et l'indicateur de focus clavier contraste à la fois avec le contrôle et avec la surface qui l'entoure, y compris sur un bouton à fond coloré. Les maquettes de l'administration (`visuel/maquettes/administration/`) ne respectent pas ces deux points (texte indicatif atténué par une opacité, contour de focus dans la couleur du texte du contrôle). Le style des contrôles relève des contrats du thème de base (#194, réalisé par #256), que tout thème ajouté respecte.
 - **Note — paramétrage de l'application** : le modèle de domaine et l'API du paramétrage sont réalisés par la partie 1 (#193), dont la page d'accueil de l'administration présente les valeurs ; l'écran qui le modifie est réalisé par la partie 2 (#610).
 - **Note — mesure d'audience de l'interface web** : la partie 1 réalise le relevé, les visites, l'information des visiteurs et leur opposition (#197), et chaque écran ajoute ses fonctions à la liste des fonctions suivies ; l'écran de l'administration qui présente les indicateurs est réalisé par la partie 2 (#611).
