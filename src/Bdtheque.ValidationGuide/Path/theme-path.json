@@ -1,5 +1,5 @@
 {
-  "fingerprint": "23c5bf60ee594a70a76cebc7a5570eed44812f6994c4016f42272336bcb8259e",
+  "fingerprint": "ed91eab54f271fe17d52d6855fa2bd676d20f3334f46d4ce3670cfb74c205e13",
   "contractCount": 232,
   "steps": [
     {
@@ -174,6 +174,19 @@
       "interactionsOrNone": []
     },
     {
+      "state": "author-record-colorist",
+      "new": 4,
+      "alsoCovers": [],
+      "files": [
+        "src/Bdtheque.Frontend/Components/Presentation/Monogram.razor",
+        "src/Bdtheque.Frontend/Components/Presentation/Monogram.razor.css",
+        "src/Bdtheque.Frontend/Components/Records/Bibliography.razor",
+        "src/Bdtheque.Frontend/Components/Records/Bibliography.razor.css"
+      ],
+      "interactions": [],
+      "interactionsOrNone": []
+    },
+    {
       "state": "admin-album-delete",
       "new": 4,
       "alsoCovers": [
@@ -243,7 +256,7 @@
     },
     {
       "state": "admin-author-panel",
-      "new": 12,
+      "new": 10,
       "alsoCovers": [
         "authors",
         "admin-authors",
@@ -295,10 +308,7 @@
       "interactionsOrNone": []
     }
   ],
-  "uncovered": [
-    "contract --color-role-colorist",
-    "contract --color-text-on-role-colorist"
-  ],
+  "uncovered": [],
   "themeSteps": {
     "planche": [],
     "gazette": [],
