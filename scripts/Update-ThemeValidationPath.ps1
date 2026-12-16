@@ -66,6 +66,17 @@ $env:Measure__Guide = "http://localhost:$($settings.GUIDE_PORT)"
 $env:Measure__Login = $settings.ADMIN_LOGIN
 $env:Measure__Password = $settings.ADMIN_PASSWORD
 
+# The environment of validation is shared: the computation never touches one it did not start, which may be a validation
+# in progress (another pull request, or this commit validated by the user), and stops only the one it started.
+Import-Module (Join-Path $PSScriptRoot 'ValidationEnvironment.psm1') -Force
+Assert-ValidationDocker
+$running = Get-ValidationVersion | Select-Object -First 1
+if ($null -ne $running) {
+    Remove-Item $work -Recurse -Force -ErrorAction Ignore
+    throw "The validation environment runs $(Format-ValidationVersion $running): the path is computed in it alone. Stop it with ./scripts/Stop-Validation.ps1 once its validation is over, then run this command again."
+}
+
+$started = $false
 try {
     Write-Host 'Installing the browser of the measurement.'
     dotnet run --project $tool --no-build -- install
@@ -74,6 +85,7 @@ try {
     # The guide gives the measurement the landmarks of the records of the data; nobody validates a theme with it here.
     & (Join-Path $PSScriptRoot 'Start-Validation.ps1') @target -Theme
     if ($LASTEXITCODE) { throw 'The validation environment did not start.' }
+    $started = $true
     dotnet run --project $tool --no-build -- measure data (Join-Path $work 'data.json')
 
     Write-Host 'Measuring the states of an empty collection.'
@@ -85,7 +97,7 @@ try {
     dotnet run --project $tool --no-build -- select (Join-Path $work 'data.json') (Join-Path $work 'empty.json')
 }
 finally {
-    if (-not $KeepRunning) {
+    if ($started -and -not $KeepRunning) {
         & (Join-Path $PSScriptRoot 'Stop-Validation.ps1')
     }
     Remove-Item $work -Recurse -Force -ErrorAction Ignore
