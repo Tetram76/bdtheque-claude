@@ -180,6 +180,8 @@ public static class GuidePages
     private static string Page(string title, GuideOptions options, string body, ThemeGuide? guide = null, GuideStep? step = null)
     {
         // What the script of the guide needs, as data rather than as a script: the policy of the page refuses any inline script.
+        // Written as it is, never encoded for HTML: the content of a script is no HTML, its entities are not decoded. The encoder
+        // of the serializer escapes <, > and &, so that the data never closes its element.
         var data = guide is null
             ? ""
             : JsonSerializer.Serialize(new
@@ -205,7 +207,7 @@ public static class GuidePages
             {body}
             </main>
             <footer class="muted">Version en validation : <code>{Encode(options.Commit)}</code> · guide servi par l'environnement de validation seul</footer>
-            {(data.Length > 0 ? $"""<script type="application/json" id="guide-data">{Html.Encode(data)}</script>""" : "")}
+            {(data.Length > 0 ? $"""<script type="application/json" id="guide-data">{data}</script>""" : "")}
             </body>
             </html>
             """;

@@ -1,4 +1,6 @@
 using System.Net;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 using Bdtheque.ValidationGuide;
 using Microsoft.AspNetCore.Mvc.Testing;
 
@@ -28,5 +30,17 @@ public sealed class GuideHostTests(WebApplicationFactory<GuideContent> factory) 
 
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         }
+    }
+
+    [Fact]
+    public async Task Get_GivesTheScriptOfAStep_ItsDataAsJson_NotEncodedForHtml()
+    {
+        var page = await factory.CreateClient().GetStringAsync(new Uri("/magazine/1", UriKind.Relative));
+        var data = Regex.Match(page, """<script type="application/json" id="guide-data">(?<data>.*?)</script>""", RegexOptions.Singleline);
+
+        Assert.True(data.Success);
+        using var json = JsonDocument.Parse(data.Groups["data"].Value);
+        Assert.Equal("magazine", json.RootElement.GetProperty("theme").GetString());
+        Assert.Equal("Le sommaire de magazine", json.RootElement.GetProperty("name").GetString());
     }
 }
