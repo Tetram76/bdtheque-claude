@@ -1,10 +1,10 @@
 {
-  "fingerprint": "54265473c726d188bedb0759f02a154f8715d5a053527fdcac7b2e259fdba639",
-  "contractCount": 238,
+  "fingerprint": "23c5bf60ee594a70a76cebc7a5570eed44812f6994c4016f42272336bcb8259e",
+  "contractCount": 232,
   "steps": [
     {
       "state": "dashboard",
-      "new": 116,
+      "new": 115,
       "alsoCovers": [
         "not-yet-implemented"
       ],
@@ -23,12 +23,8 @@
         "src/Bdtheque.Frontend/Components/Layout/HeaderSearch.razor.css",
         "src/Bdtheque.Frontend/Components/Layout/HelpLink.razor",
         "src/Bdtheque.Frontend/Components/Layout/HelpLink.razor.css",
-        "src/Bdtheque.Frontend/Components/Layout/ReconnectModal.razor",
-        "src/Bdtheque.Frontend/Components/Layout/ReconnectModal.razor.css",
         "src/Bdtheque.Frontend/Components/Layout/SavedSearchesMenu.razor",
         "src/Bdtheque.Frontend/Components/Layout/SavedSearchesMenu.razor.css",
-        "src/Bdtheque.Frontend/Components/Layout/UnhandledErrorBanner.razor",
-        "src/Bdtheque.Frontend/Components/Layout/UnhandledErrorBanner.razor.css",
         "src/Bdtheque.Frontend/Components/Navigation/ScrollRow.razor",
         "src/Bdtheque.Frontend/Components/Navigation/ScrollRow.razor.css",
         "src/Bdtheque.Frontend/Components/Presentation/Cover.razor",
@@ -74,7 +70,9 @@
       "new": 4,
       "alsoCovers": [
         "series-record-short",
-        "search"
+        "search",
+        "album-record-in-series",
+        "album-record-out"
       ],
       "files": [
         "src/Bdtheque.Frontend/Components/Pages/SeriesRecord.razor",
@@ -94,7 +92,8 @@
         "acquisition-intents",
         "audience",
         "not-found",
-        "admin-login"
+        "admin-login",
+        "admin-logout"
       ],
       "files": [
         "src/Bdtheque.Frontend/Components/Pages/AuthorRecord.razor",
@@ -136,10 +135,9 @@
     },
     {
       "state": "admin-home",
-      "new": 17,
+      "new": 18,
       "alsoCovers": [
         "admin-search",
-        "admin-saved-search",
         "admin-statistics",
         "empty-admin-home",
         "empty-admin-albums"
@@ -154,14 +152,34 @@
       "interactionsOrNone": []
     },
     {
+      "state": "album-record-intent",
+      "new": 2,
+      "alsoCovers": [],
+      "files": [
+        "src/Bdtheque.Frontend/Components/Presentation/CollectionStatus.razor",
+        "src/Bdtheque.Frontend/Components/Presentation/CollectionStatus.razor.css"
+      ],
+      "interactions": [],
+      "interactionsOrNone": []
+    },
+    {
+      "state": "author-record-unfolded",
+      "new": 2,
+      "alsoCovers": [],
+      "files": [
+        "src/Bdtheque.Frontend/Components/Records/Bibliography.razor",
+        "src/Bdtheque.Frontend/Components/Records/Bibliography.razor.css"
+      ],
+      "interactions": [],
+      "interactionsOrNone": []
+    },
+    {
       "state": "admin-album-delete",
       "new": 4,
       "alsoCovers": [
         "admin-albums",
         "admin-album-merge-dialog",
         "admin-album-editions",
-        "admin-edition-form",
-        "admin-purchase-confirmation",
         "admin-series",
         "admin-editions",
         "admin-edition-move",
@@ -192,12 +210,12 @@
       "state": "admin-series-new",
       "new": 6,
       "alsoCovers": [
-        "admin-album-form",
         "admin-album-new",
+        "admin-edition-form",
         "admin-edition-new",
         "admin-intent-new",
+        "admin-purchase-confirmation",
         "admin-intent-conversion",
-        "admin-series-form",
         "admin-publisher-form",
         "admin-publisher-new",
         "admin-saved-search-new",
@@ -208,7 +226,8 @@
         "admin-merge-authors",
         "admin-merge-publishers",
         "admin-merge-genres",
-        "admin-merge-universes"
+        "admin-merge-universes",
+        "admin-album-refused"
       ],
       "files": [
         "src/Bdtheque.Frontend/Components/Controls/EntryForm.razor",
@@ -240,6 +259,31 @@
       "interactionsOrNone": []
     },
     {
+      "state": "admin-album-modified",
+      "new": 3,
+      "alsoCovers": [
+        "admin-album-form",
+        "admin-series-form",
+        "admin-saved-search"
+      ],
+      "files": [
+        "src/Bdtheque.Frontend/Components/Controls/ModifiedMark.razor",
+        "src/Bdtheque.Frontend/Components/Controls/ModifiedMark.razor.css"
+      ],
+      "interactions": [],
+      "interactionsOrNone": []
+    },
+    {
+      "state": "admin-publishers-saved",
+      "new": 3,
+      "alsoCovers": [],
+      "files": [
+        "src/Bdtheque.Frontend/wwwroot/themes/base.css"
+      ],
+      "interactions": [],
+      "interactionsOrNone": []
+    },
+    {
       "state": "empty-dashboard",
       "new": 33,
       "alsoCovers": [],
@@ -252,24 +296,8 @@
     }
   ],
   "uncovered": [
-    "contract --color-info",
-    "contract --color-modified",
-    "contract --color-modified-border",
-    "contract --color-redo",
-    "contract --color-redo-border",
     "contract --color-role-colorist",
-    "contract --color-role-illustrator",
-    "contract --color-saved-row",
-    "contract --color-saved-row-mark",
-    "contract --color-text-on-info",
-    "contract --color-text-on-modified",
-    "contract --color-text-on-redo",
-    "contract --color-text-on-role-colorist",
-    "contract --color-text-on-role-illustrator",
-    "contract --home-spotlight-summary-display",
-    "contract --home-spotlight-summary-lines",
-    "contract --home-spotlight-summary-overflow",
-    "contract --saved-row-mark-width"
+    "contract --color-text-on-role-colorist"
   ],
   "themeSteps": {
     "planche": [],
@@ -281,8 +309,6 @@
     "planche": [],
     "gazette": [],
     "couverture": [],
-    "magazine": [
-      "src/Bdtheque.Frontend/wwwroot/themes/magazine.css ::  :: [data-theme=\"magazine\"] [data-area=\"spotlight\"] .cover-volume svg.cover"
-    ]
+    "magazine": []
   }
 }

@@ -74,14 +74,14 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-16T18:00:00Z }
 
 ## Validation d'un thème
 
-- **Chaque thème proposé a son guide de validation, sans rien d'autre à écrire** ([Validation fonctionnelle](../../gestion-projet/revue-tickets/validation-fonctionnelle.md), thème ajouté) : le guide compile le catalogue des thèmes du frontend, et son parcours, le même pour tous les thèmes, couvre les feuilles qu'ils partagent (mise en œuvre : [Environnement de validation fonctionnelle](../deploiement/environnement-de-validation-fonctionnelle.md)). Un thème ajouté ne change donc pas le parcours ; un écran ajouté ou dont les sélecteurs changent le fait calculer de nouveau (`scripts/Update-ThemeValidationPath.ps1`).
+- **Chaque thème proposé a son guide de validation, sans rien d'autre à écrire** ([Validation fonctionnelle](../../gestion-projet/revue-tickets/validation-fonctionnelle.md), thème ajouté) : le guide compile le catalogue des thèmes du frontend (mise en œuvre : [Environnement de validation fonctionnelle](../deploiement/environnement-de-validation-fonctionnelle.md)). Son parcours couvre ce qu'un thème change, jamais chaque règle de chaque écran : un thème donne ses valeurs aux contrats du thème de base, que lisent les écrans, et dessine dans sa feuille ce qu'il a en propre. Les étapes communes à tous les thèmes montrent chaque contrat qu'un écran lit ; les étapes propres à un thème ajoutent ce que sa feuille dessine et que celles-là ne montrent pas dans ce thème. Le parcours est donc calculé de nouveau (`scripts/Update-ThemeValidationPath.ps1`) par le chantier qui ajoute un thème, ou qui change les contrats que lit un écran, les sélecteurs d'une feuille ou les états du parcours ; le test qui compare son empreinte aux sources l'exige.
+  - **Alternative écartée (chaque règle de chaque composant)** : 45 étapes, que personne ne valide ; un composant qui ne lit que les contrats se juge à travers eux, comme le veut un parcours factorisé.
 - **Ce qu'un thème a en propre, dans son extension** : un fichier `src/Bdtheque.ValidationGuide/Themes/<clé>.json`, facultatif, et dont chaque partie l'est aussi :
   - `name`, le nom du thème que le guide présente (« Le sommaire de magazine ») ; sans lui, sa clé ;
-  - `notes`, une note sur une étape du parcours (`step`, l'état de l'étape ; `text`), pour ce que la feuille ou le script du thème y dessine en propre (une animation, une touche du script, un survol propre au thème) et comment le faire paraître ;
-  - `steps`, des étapes propres au thème, ajoutées après celles du parcours, décrites comme les états du parcours (`Path/states.json`), pour ce qu'aucune étape ne montre.
+  - `notes`, une note sur une étape du parcours (`step`, l'état de l'étape ; `text`), pour ce que le thème y fait paraître et que la mesure des feuilles ne voit pas (une touche de son script, une animation à l'arrivée sur la page) et comment le faire paraître ;
+  - `steps`, des étapes propres au thème, décrites comme les états du parcours (`Path/states.json`), pour ce qu'aucun état ne montre.
 
-  Les règles de la feuille d'un thème qu'aucune étape ne montre dans ce thème sont celles que liste `scripts/Update-ThemeValidationPath.ps1` : le chantier d'un thème les lit, et donne une note ou une étape à celles qui dessinent quelque chose que l'utilisateur doit juger. Une note sur une étape que le parcours n'a plus fait échouer le démarrage du guide et ses tests.
-  - **Alternative écartée (parcours propre à chaque thème)** : un thème ajouté demanderait un parcours calculé de nouveau, et deux thèmes ne se valideraient plus sur les mêmes écrans, qui sont ce qui se compare.
+  Une note sur une étape que le guide du thème n'a plus fait échouer le démarrage du guide et ses tests. Une règle de la feuille d'un thème qu'aucun état ne montre reçoit un état, ou est écartée avec sa raison (`excludedRules` de `Path/states.json`).
 
 ## Captures de référence
 

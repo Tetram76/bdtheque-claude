@@ -130,6 +130,7 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         var vanSluys = await data.AuthorAsync("Van Sluys", "Jeanne", nationality: "Belge");
         data.Landmark("author.vanSluys", vanSluys);
         var ostrova = await data.AuthorAsync("Ostrova", "Mina");
+        data.Landmark("author.ostrova", ostrova);
         var brume = await data.AuthorAsync(pseudonym: "Brume");
         var pinceau = await data.AuthorAsync(pseudonym: "Les Frères Pinceau", biography: "Duo de dessinateurs signant d'un nom commun.");
         var kador = await data.AuthorAsync("Kervella", "Antoine", "Kador");

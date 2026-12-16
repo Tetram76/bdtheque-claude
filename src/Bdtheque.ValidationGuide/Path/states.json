@@ -168,6 +168,12 @@
       ]
     },
     {
+      "id": "author-record-colorist",
+      "screen": "Fiche d'une coloriste",
+      "discovers": "La marque du rôle de coloriste dans la bibliographie d'un auteur.",
+      "address": "/authors/{author.ostrova}"
+    },
+    {
       "id": "admin-login",
       "screen": "Connexion à l'administration",
       "discovers": "La page de connexion, telle que le visiteur la voit avant de s'identifier.",
