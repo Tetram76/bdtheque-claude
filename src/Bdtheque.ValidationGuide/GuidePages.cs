@@ -107,6 +107,15 @@ public static class GuidePages
             <span class="copied" hidden>Copié.</span></p>
             """, guide);
 
+    /// <summary>
+    /// The address of the real screen of a state, in the environment as it runs; null when it cannot show it: a state of the
+    /// data without them, of an empty collection with them, or whose landmarks the data loaded miss.
+    /// </summary>
+    public static string? AddressToOpen(ValidationState state, IReadOnlyDictionary<string, Guid>? landmarks) =>
+        (state.Environment == StateEnvironment.Empty) == (landmarks is null)
+            ? GuideContent.Resolve(state, landmarks ?? new Dictionary<string, Guid>()).Address
+            : null;
+
     public static string NotFound(GuideOptions options, string what) =>
         Page("Introuvable", options, $"""<h1>Introuvable</h1><p>{Encode(what)}</p><p><a href="/">Retour aux thèmes</a></p>""");
 
@@ -132,7 +141,7 @@ public static class GuidePages
                 """;
         }
 
-        if (landmarks is not null && GuideContent.Resolve(state, landmarks).Address is null)
+        if (AddressToOpen(state, landmarks) is null)
         {
             return $"""
                 <p class="notice">Les données de validation de l'environnement ont été chargées par une version qui ne connaît pas

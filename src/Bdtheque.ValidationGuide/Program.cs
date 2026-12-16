@@ -53,9 +53,8 @@ app.MapGet("/{theme}/{number:int}/open/{window}", (
 {
     if (StepOf(content, theme, number) is not { } found || !GuidePages.Windows.ContainsKey(window))
         return NotFound(options.Value, $"Le guide du thème « {theme} » n'a pas d'étape {number} à ouvrir ainsi.");
-    var landmarks = options.Value.ReadLandmarks() ?? new Dictionary<string, Guid>();
-    var (address, _) = GuideContent.Resolve(found.Step.State, landmarks);
-    return address is null
+    // The step itself when the environment cannot show its screen: it says how to start it again.
+    return GuidePages.AddressToOpen(found.Step.State, options.Value.ReadLandmarks()) is not { } address
         ? Results.Redirect($"/{Uri.EscapeDataString(theme)}/{number}")
         : Results.Redirect(options.Value.FrontendAddress.TrimEnd('/') + GuideContent.InTheme(address, theme));
 });
@@ -63,7 +62,7 @@ app.MapGet("/{theme}/{number:int}/open/{window}", (
 // The landmarks of the data loaded, for the computation of the path (scripts/Update-ThemeValidationPath.ps1).
 app.MapGet("/landmarks", (IOptionsSnapshot<GuideOptions> options) => Results.Json(options.Value.ReadLandmarks()));
 
-app.Run();
+await app.RunAsync();
 
 static (ThemeGuide Guide, GuideStep Step)? StepOf(GuideContent content, string theme, int number) =>
     content.GuideOf(theme) is { } guide && number >= 1 && number <= guide.Steps.Count ? (guide, guide.Steps[number - 1]) : null;

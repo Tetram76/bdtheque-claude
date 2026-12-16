@@ -90,7 +90,7 @@ public sealed partial class GuideContent
         $"{address}{(address.Contains('?', StringComparison.Ordinal) ? '&' : '?')}theme={Uri.EscapeDataString(themeKey)}";
 
     private static ThemeGuide GuideOf(
-        Theme theme, ThemePath path, IReadOnlyDictionary<string, ValidationState> states, ThemeExtension? extension)
+        Theme theme, ThemePath path, Dictionary<string, ValidationState> states, ThemeExtension? extension)
     {
         var notes = (extension?.Notes ?? []).ToLookup(note => note.Step, note => note.Text, StringComparer.Ordinal);
         // The steps of every theme, then those the theme adds by its own sheet and by its extension; the screens of an empty
