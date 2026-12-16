@@ -1,12 +1,12 @@
 ---
 type: Gouvernance
 title: 'Traitement des relevés de consommation'
-description: 'Traitement périodique des relevés de consommation des sessions : relevés réunis, analyse sur plusieurs sources, sources d''erreur en tête, ticket de suivi, une Pull Request au plus, analyse du coût en dollars (Pull Request et complexité, parties de l''application, surcoût du relevé) dans un artefact claude.ai ; à lire quand le traitement est dû.'
+description: 'Traitement périodique des relevés de consommation des sessions : relevés réunis, analyse sur plusieurs sources, sources d''erreur en tête, correction seulement pour un gain significatif (toujours pour ce qui induit en erreur), ticket de suivi, une Pull Request au plus, analyse du coût en dollars (Pull Request et complexité, parties de l''application, surcoût du relevé) dans un artefact claude.ai ; à lire quand le traitement est dû.'
 applies_to:
   - 'scripts/Get-ConsumptionReports.ps1'
   - 'scripts/ConsumptionJudgement.psm1'
   - 'scripts/consumption-parts.json'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-16T12:00:00Z }
 ---
 
 # Traitement des relevés de consommation
@@ -27,6 +27,9 @@ Sur l'ensemble des relevés, dans cet ordre :
 4. **Coûts récurrents** : relectures, résultats lourds (ex. une commande trop verbeuse), sous-agents.
 
 Chaque constat est traité comme un retour de revue ([Revue de code](../revue-tickets/revue-de-code.md)) : contre-vérification dans le dépôt, cause de fond, puis correction, report tracé ou rejet justifié.
+
+- **Un gain significatif, sinon rien** (exigence de l'utilisateur) : on n'optimise pas pour pouvoir dire qu'on a optimisé. Un constat n'appelle une correction que si l'on estime qu'elle apportera un gain significatif ; sinon, il est rejeté avec sa raison, comme tout problème aux conséquences négligeables ([Harnais à la reprise du travail](harnais-a-la-reprise-du-travail.md), objet d'un harnais), et un traitement qui ne trouve rien qui vaille d'être corrigé le constate, sans Pull Request. Le gain estimé est un jugement, établi sur des faits ([Règles de travail de l'agent](regles-de-travail-de-l-agent.md), un jugement est une affirmation) : ce que mesurent les relevés (tokens, dollars, erreurs et leur coût) et la fréquence du constat d'un relevé à l'autre.
+  - **Ce qui induit en erreur, toujours** (exigence de l'utilisateur) : corriger une source qui induit en erreur est toujours un gain significatif, quel que soit le nombre de relevés qui la citent.
 
 - **Correction de la forme du `.speckit/`**, du code, des scripts ou de la documentation technique : faite par l'agent ([Maintenance du .speckit](maintenance-du-speckit.md)), sans rien modifier de ce dont l'utilisateur est seul décisionnaire ([Qui décide du contenu](gouvernance-documentaire.md#qui-décide-du-contenu)).
 - **Ce qui est hors du dépôt** (instructions et rules globales de l'utilisateur, plugins, environnement cloud) : proposé à l'utilisateur, un point à la fois ([Prise de décision](prise-de-decision.md)).
