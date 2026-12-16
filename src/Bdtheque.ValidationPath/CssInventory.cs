@@ -30,6 +30,9 @@ public static partial class CssInventory
     /// <summary>The sheets every theme loads (Components/App.razor), besides its own and the scoped styles of the components.</summary>
     public static readonly IReadOnlyList<string> SharedSheets = ["wwwroot/app.css", "wwwroot/themes/base.css"];
 
+    // The separators of the paths of the machine, to split one into its folders.
+    private static readonly char[] PathSeparators = [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar];
+
     /// <summary>The bundle of the scoped styles, as the browser loads it.</summary>
     public const string ScopedBundle = "Bdtheque.Frontend.styles.css";
 
@@ -44,7 +47,7 @@ public static partial class CssInventory
         foreach (var sheet in SharedSheets)
             rules.AddRange(Read(SourceFile(sheet), File.ReadAllText(Path.Combine(frontend, sheet))));
         var components = Directory.EnumerateFiles(frontend, "*.razor.css", SearchOption.AllDirectories)
-            .Where(file => !file.Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar]).Any(part => part is "bin" or "obj"))
+            .Where(file => !file.Split(PathSeparators).Any(part => part is "bin" or "obj"))
             .Select(file => Path.GetRelativePath(frontend, file).Replace('\\', '/'))
             .Order(StringComparer.Ordinal);
         foreach (var component in components)
@@ -96,7 +99,7 @@ public static partial class CssInventory
 
     /// <summary>The style rules of a text of CSS, between two offsets.</summary>
     public static IReadOnlyList<CssRule> Read(string file, string text, int from = 0, int to = -1) =>
-        new SheetReader(file, text, from, to < 0 ? text.Length : to).Read();
+        new SheetReader(file, text, from, to < 0 ? text.Length : to).Rules();
 
     /// <summary>
     /// A reading of a text of CSS, character by character: comments and strings skipped, at-rules stacked as the context of the
@@ -113,7 +116,7 @@ public static partial class CssInventory
         private int _position = from;
         private int _preludeStart = from;
 
-        public List<CssRule> Read()
+        public List<CssRule> Rules()
         {
             while (_position < to)
             {

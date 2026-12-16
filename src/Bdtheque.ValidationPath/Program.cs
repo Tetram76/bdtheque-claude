@@ -25,7 +25,7 @@ return args switch
 static async Task<int> MeasureAsync(StateEnvironment environment, string file, string[] only)
 {
     var catalog = GuideContent.Load(Repository.GuideFolder).Catalog;
-    var landmarks = environment == StateEnvironment.Data ? await LandmarksAsync() : new Dictionary<string, Guid>();
+    var landmarks = environment == StateEnvironment.Data ? await LandmarksAsync() : [];
     var named = only.ToHashSet(StringComparer.Ordinal);
     var states = catalog.States.Where(state => state.Environment == environment && (named.Count == 0 || named.Contains(state.Id))).ToList();
     if (named.Count > 0 && states.Count != named.Count)
