@@ -2,6 +2,7 @@
 
 ## 2026-12-16
 
+* **Exigence de l'utilisateur** (#833) : le traitement des relevés de consommation n'optimise pas pour pouvoir dire qu'il a optimisé ; un constat n'est corrigé que pour un gain estimé significatif, et la correction d'une source qui induit en erreur l'est toujours ([Traitement des relevés de consommation](gestion-projet/gouvernance/traitement-des-releves-de-consommation.md)).
 * **Piste envisagée par l'utilisateur, non statuée** (#831) : la reprise des données par un ou plusieurs traitements agentiques qui s'appuieraient sur la couche MCP de l'application ; **décisions de l'utilisateur** : le choix entre une seule opération (*one-shot*) et une reprise incrémentale reste ouvert jusqu'à la préparation de la reprise ; la base existante n'est plus alimentée et ne le sera plus ; elle est fournie dans un dossier qui contient ce qu'il faut pour s'y connecter, sans l'application ([Reprise des données](contraintes-techniques/reprise-donnees/reprise-des-donnees.md)) ; **choix** : la base est lue avec le Firebird embarqué et l'ICU de ce dossier ; **exigence de l'utilisateur** : ces éléments sont vérifiés, et les kits officiels peuvent être utilisés s'ils ne sont pas suffisants ou ne correspondent pas ([Accès à la base existante (Firebird)](choix-implementation/reprise-donnees/acces-a-la-base-existante-firebird.md)).
 
 ## 2026-12-15
