@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Bdtheque.ValidationData\Bdtheque.ValidationData.csproj" />
+    <ProjectReference Include="..\..\src\Bdtheque.ValidationGuide\Bdtheque.ValidationGuide.csproj" />
     <ProjectReference Include="..\Bdtheque.Testing\Bdtheque.Testing.csproj" />
   </ItemGroup>
 

@@ -29,6 +29,10 @@ $VersionLabel = 'bdtheque.validation.version'
 $lockPath = Join-Path ([IO.Path]::GetTempPath()) "$ProjectName.lock"
 $holderPath = Join-Path ([IO.Path]::GetTempPath()) "$ProjectName.holder"
 
+# The commit the environment started last, with its version and the commit it was compared to: kept when it stops, for the
+# guide of the validation of a theme to tell, at the next start of the same version, the steps to review after a correction.
+$commitPath = Join-Path ([IO.Path]::GetTempPath()) "$ProjectName.commit"
+
 # The error of a refusal, whose message already says why and what to do, unlike the failure of a step.
 $RefusalId = 'ValidationEnvironmentRefused'
 
@@ -207,6 +211,29 @@ function Format-ValidationVersion {
         '^commit:(\w+)$' { "commit $($Matches[1])" }
         default { 'a version started before the environment named its version' }
     }
+}
+
+function Get-ValidationBase {
+    <#
+    .SYNOPSIS
+        The commit a start of this version compares its own to, for the steps to review after a correction: the commit it
+        ran before, or, starting the same commit again (with or without the data), the one that commit was compared to.
+    .OUTPUTS
+        The commit, none for a first start of the version.
+    #>
+    param([Parameter(Mandatory)] [string] $Version, [Parameter(Mandatory)] [string] $Commit)
+
+    $last = @(Get-Content $commitPath -ErrorAction Ignore)
+    if ($last.Count -ge 2 -and $last[0] -eq $Version) {
+        if ($last[1] -ne $Commit) { $last[1] } elseif ($last.Count -ge 3 -and $last[2]) { $last[2] }
+    }
+}
+
+function Set-ValidationBase {
+    <# Notes the commit a version started, and the one it was compared to (Get-ValidationBase). #>
+    param([Parameter(Mandatory)] [string] $Version, [Parameter(Mandatory)] [string] $Commit, [string] $Base)
+
+    Set-Content $commitPath @($Version, $Commit, $Base)
 }
 
 Export-ModuleMember -Function * -Variable ProjectName

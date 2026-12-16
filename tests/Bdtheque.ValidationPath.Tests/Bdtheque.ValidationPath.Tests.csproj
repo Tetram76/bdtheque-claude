@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Bdtheque.ValidationPath.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Bdtheque.ValidationPath\Bdtheque.ValidationPath.csproj" />
+    <!-- The pages of the frontend, whose routes the states of the guide must all open. -->
+    <ProjectReference Include="..\..\src\Bdtheque.Frontend\Bdtheque.Frontend.csproj" />
+  </ItemGroup>
+
+</Project>

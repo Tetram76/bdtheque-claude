@@ -12,8 +12,11 @@ public abstract class LoadedApiFixture(bool paleCoverInTheSpotlight) : ApiHostFa
     async Task IAsyncLifetime.InitializeAsync()
     {
         await InitializeAsync();
-        await new ValidationDataLoader(CreateApiClient(), Clock).LoadAsync(paleCoverInTheSpotlight, CancellationToken.None);
+        Landmarks = await new ValidationDataLoader(CreateApiClient(), Clock).LoadAsync(paleCoverInTheSpotlight, CancellationToken.None);
     }
+
+    /// <summary>The records the guide of validation opens, by their landmarks (src/Bdtheque.ValidationGuide/Path/states.json).</summary>
+    public IReadOnlyDictionary<string, Guid> Landmarks { get; private set; } = new Dictionary<string, Guid>();
 
     Task IAsyncLifetime.DisposeAsync() => DisposeAsync().AsTask();
 }

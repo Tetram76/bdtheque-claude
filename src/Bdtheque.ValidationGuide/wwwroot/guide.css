@@ -1,0 +1,145 @@
+/* The guide of validation: a tool of the validation environment, deliberately plain, so that nothing of it is mistaken for
+   the theme it leads to judge. */
+:root {
+  color-scheme: light dark;
+  --text: #1f2328;
+  --muted: #59636e;
+  --surface: #ffffff;
+  --sunken: #f6f8fa;
+  --line: #d1d9e0;
+  --accent: #0b5cad;
+  --on-accent: #ffffff;
+  --warning: #8a4b00;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #e6edf3;
+    --muted: #9198a1;
+    --surface: #0d1117;
+    --sunken: #161b22;
+    --line: #3d444d;
+    --accent: #4493f8;
+    --on-accent: #0d1117;
+    --warning: #e3b341;
+  }
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--surface);
+}
+
+main,
+footer {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+h1 {
+  margin-top: 0.25rem;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+code,
+pre {
+  font-family: ui-monospace, monospace;
+  background: var(--sunken);
+}
+
+pre {
+  padding: 0.75rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+}
+
+.muted,
+.where {
+  color: var(--muted);
+}
+
+.where {
+  margin-bottom: 0;
+}
+
+.review,
+.notice,
+.unseen {
+  color: var(--warning);
+}
+
+.review {
+  display: block;
+}
+
+.mark {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.themes li,
+.steps li {
+  margin: 0.375rem 0;
+}
+
+.open,
+.navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  color: var(--text);
+  background: var(--sunken);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button.primary {
+  border-color: var(--accent);
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.button:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  color: var(--text);
+  background: var(--sunken);
+  font: inherit;
+}

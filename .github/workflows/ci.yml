@@ -62,10 +62,11 @@ jobs:
           not_sources='^(\.speckit/|\.claude/|poc/|docs/|scripts/|docker/|\.github/|tests/Bdtheque\.Documentation\.Tests/|[^/]+\.md$|docker-compose\.yml$|\.env\.example$|\.dockerignore$|\.gitignore$)'
           { grep -vE "$not_sources" changed.txt || true; grep -xE '\.github/workflows/ci\.yml|docs/tech/references/(openapi-v1\.json|schema-de-la-base\.md)' changed.txt || true; } > sources.txt
           # The tests without a browser render no screen, nor do the references they compare.
-          grep -vE '^(tests/Bdtheque\.(Api|Domain|Frontend|Infrastructure|ValidationData)\.Tests/|docs/)' sources.txt > rendering.txt || true
+          grep -vE '^(tests/Bdtheque\.(Api|Domain|Frontend|Infrastructure|ValidationData|ValidationPath)\.Tests/|docs/)' sources.txt > rendering.txt || true
           # What the images built below are made of: their build context, their Dockerfiles and this workflow, which
-          # builds and analyzes them. The images of the validation data and of the technical documentation are not built here.
-          not_images='^(\.speckit/|\.claude/|poc/|docs/|scripts/|tests/|\.github/|docker/validation-data/|docker/validation-docs/|[^/]+\.md$|docker-compose\.yml$|\.env\.example$|\.gitignore$)'
+          # builds and analyzes them. The images of the validation data, of the technical documentation and of the guide of the
+          # validation of a theme are not built here.
+          not_images='^(\.speckit/|\.claude/|poc/|docs/|scripts/|tests/|\.github/|docker/validation-data/|docker/validation-docs/|docker/validation-guide/|[^/]+\.md$|docker-compose\.yml$|\.env\.example$|\.gitignore$)'
           { grep -vE "$not_images" changed.txt || true; grep -xF .github/workflows/ci.yml changed.txt || true; } > images.txt
           # What the site of the technical documentation is built and tested from: its pages, its scripts, its tests, their
           # tools and packages, and this workflow.

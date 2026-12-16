@@ -8,6 +8,8 @@
     <Project Path="src/Bdtheque.HealthProbe/Bdtheque.HealthProbe.csproj" />
     <Project Path="src/Bdtheque.Infrastructure/Bdtheque.Infrastructure.csproj" />
     <Project Path="src/Bdtheque.ValidationData/Bdtheque.ValidationData.csproj" />
+    <Project Path="src/Bdtheque.ValidationGuide/Bdtheque.ValidationGuide.csproj" />
+    <Project Path="src/Bdtheque.ValidationPath/Bdtheque.ValidationPath.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Bdtheque.Api.Tests/Bdtheque.Api.Tests.csproj" />
@@ -18,5 +20,6 @@
     <Project Path="tests/Bdtheque.Infrastructure.Tests/Bdtheque.Infrastructure.Tests.csproj" />
     <Project Path="tests/Bdtheque.Testing/Bdtheque.Testing.csproj" />
     <Project Path="tests/Bdtheque.ValidationData.Tests/Bdtheque.ValidationData.Tests.csproj" />
+    <Project Path="tests/Bdtheque.ValidationPath.Tests/Bdtheque.ValidationPath.Tests.csproj" />
   </Folder>
 </Solution>

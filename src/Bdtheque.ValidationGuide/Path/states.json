@@ -1,0 +1,449 @@
+{
+  "states": [
+    {
+      "id": "dashboard",
+      "screen": "Accueil de la consultation",
+      "discovers": "Le tableau de bord : la mise en avant, les derniers ajouts, les séries en cours et les chiffres de la collection. C'est la première impression du thème.",
+      "address": "/",
+      "identity": true
+    },
+    {
+      "id": "album-record",
+      "screen": "Fiche d'un album",
+      "discovers": "La fiche d'un album à deux éditions : sa couverture mise en avant, ses auteurs, ses genres, ses éditions avec leurs visuels, le reste de sa série.",
+      "address": "/albums/{album.lighthouse}",
+      "identity": true
+    },
+    {
+      "id": "series-record",
+      "screen": "Fiche d'une série",
+      "discovers": "La fiche d'une longue série : sa pile de couvertures, ses tomes, ses hors-séries et ses tomes manquants.",
+      "address": "/series/{series.longSeries}",
+      "identity": true
+    },
+    {
+      "id": "author-record",
+      "screen": "Fiche d'un auteur",
+      "discovers": "La fiche d'un auteur : sa présentation et sa bibliographie, par série et par rôle.",
+      "address": "/authors/{author.arnaud}",
+      "identity": true
+    },
+    {
+      "id": "universe-record",
+      "screen": "Fiche d'un univers",
+      "discovers": "La fiche d'un univers : sa place parmi les univers, ses séries et ses albums.",
+      "address": "/universes/{universe.ombrelune}",
+      "identity": true
+    },
+    {
+      "id": "advanced-search",
+      "screen": "Recherche avancée",
+      "discovers": "La recherche avancée : le choix de l'entité, le panneau des critères et ses résultats.",
+      "address": "/advanced-search",
+      "identity": true
+    },
+    {
+      "id": "admin-home",
+      "screen": "Accueil de l'administration",
+      "discovers": "L'accueil de l'administration : son en-tête et son menu, les contrôles à faire et les dernières modifications.",
+      "address": "/admin",
+      "identity": true
+    },
+    {
+      "id": "album-visual",
+      "screen": "Visionneuse d'un visuel",
+      "discovers": "Le visuel d'une édition agrandi au-dessus de la fiche de l'album, avec ses flèches pour passer d'un visuel à l'autre.",
+      "address": "/albums/{album.lighthouse}?edition={edition.lighthouseFirst}&visual=1"
+    },
+    {
+      "id": "album-record-wished",
+      "screen": "Fiche d'un album souhaité",
+      "discovers": "La fiche d'un album possédé sans couverture, souhaité dans une autre édition : l'intention d'achat et le résumé de l'édition souhaitée.",
+      "address": "/albums/{album.fog}"
+    },
+    {
+      "id": "series-record-short",
+      "screen": "Fiche d'une série courte",
+      "discovers": "La fiche d'une série de quelques albums, à comparer à celle d'une longue série.",
+      "address": "/series/{series.moons}"
+    },
+    {
+      "id": "author-record-entry",
+      "screen": "Saisie d'un auteur depuis sa fiche",
+      "discovers": "Le panneau de saisie de l'auteur, ouvert par l'administrateur au-dessus de sa fiche.",
+      "address": "/authors/{author.arnaud}?edit=open",
+      "administrator": true
+    },
+    {
+      "id": "universe-record-entry",
+      "screen": "Saisie d'un univers depuis sa fiche",
+      "discovers": "Le panneau de saisie de l'univers, ouvert par l'administrateur au-dessus de sa fiche.",
+      "address": "/universes/{universe.ombrelune}?edit=open",
+      "administrator": true
+    },
+    {
+      "id": "albums",
+      "screen": "Liste des albums",
+      "discovers": "La liste des albums de la consultation : sa recherche, ses filtres, sa navigation par initiale et sa pagination.",
+      "address": "/albums"
+    },
+    {
+      "id": "series-list",
+      "screen": "Liste des séries",
+      "discovers": "La liste des séries de la consultation, chacune avec sa pile de couvertures.",
+      "address": "/series"
+    },
+    {
+      "id": "authors",
+      "screen": "Liste des auteurs",
+      "discovers": "La liste des auteurs de la consultation.",
+      "address": "/authors"
+    },
+    {
+      "id": "acquisition-intents",
+      "screen": "Liste des intentions d'achat",
+      "discovers": "La liste publique des albums souhaités.",
+      "address": "/acquisition-intents"
+    },
+    {
+      "id": "search",
+      "screen": "Recherche simple",
+      "discovers": "Les résultats de la recherche de l'en-tête, quel que soit leur type.",
+      "address": "/search?q=port"
+    },
+    {
+      "id": "saved-search-replay",
+      "screen": "Rejeu d'une recherche enregistrée",
+      "discovers": "Une recherche enregistrée rejouée, avec la valeur de sa condition variable et ses résultats.",
+      "address": "/advanced-search/saved/{savedSearch.omegaByVolume}"
+    },
+    {
+      "id": "audience",
+      "screen": "Mesure d'audience",
+      "discovers": "L'information du visiteur sur la mesure d'audience, et son opposition.",
+      "address": "/audience"
+    },
+    {
+      "id": "not-found",
+      "screen": "Page introuvable",
+      "discovers": "La page d'une adresse qui ne mène à rien.",
+      "address": "/not-found"
+    },
+    {
+      "id": "not-yet-implemented",
+      "screen": "Page à venir",
+      "discovers": "La page d'une fonction qui n'existe pas encore, où mène par exemple l'aide.",
+      "address": "/not-yet-implemented"
+    },
+    {
+      "id": "admin-login",
+      "screen": "Connexion à l'administration",
+      "discovers": "La page de connexion, telle que le visiteur la voit avant de s'identifier.",
+      "address": "/admin/login",
+      "anonymous": true
+    },
+    {
+      "id": "admin-search",
+      "screen": "Recherche de l'administration",
+      "discovers": "Les fiches trouvées par la recherche de l'en-tête de l'administration, chacune menant à sa saisie.",
+      "address": "/admin/search?q=port"
+    },
+    {
+      "id": "admin-albums",
+      "screen": "Administration · Albums",
+      "discovers": "La liste des albums de l'administration : ses colonnes, ses actions et ses filtres.",
+      "address": "/admin/albums"
+    },
+    {
+      "id": "admin-album-delete",
+      "screen": "Administration · Suppression d'un album",
+      "discovers": "Le dialogue qui confirme la suppression d'un album, au-dessus de la liste.",
+      "address": "/admin/albums?delete={album.fog}"
+    },
+    {
+      "id": "admin-album-merge-dialog",
+      "screen": "Administration · Choix de l'album à fusionner",
+      "discovers": "Le dialogue qui cherche l'album avec lequel fusionner, au-dessus de la liste.",
+      "address": "/admin/albums?merge={album.lighthouse}"
+    },
+    {
+      "id": "admin-album-form",
+      "screen": "Administration · Saisie d'un album",
+      "discovers": "Le formulaire d'un album : ses blocs, ses champs, ses listes de choix et ses étiquettes.",
+      "address": "/admin/albums/{album.lighthouse}"
+    },
+    {
+      "id": "admin-album-new",
+      "screen": "Administration · Nouvel album",
+      "discovers": "Le formulaire d'un nouvel album, vide.",
+      "address": "/admin/albums/new"
+    },
+    {
+      "id": "admin-album-editions",
+      "screen": "Administration · Éditions d'un album",
+      "discovers": "Les éditions possédées et les intentions d'achat d'un album.",
+      "address": "/admin/albums/{album.lighthouse}/editions"
+    },
+    {
+      "id": "admin-edition-form",
+      "screen": "Administration · Saisie d'une édition",
+      "discovers": "Le formulaire d'une édition possédée : ses visuels, son acquisition et sa valeur.",
+      "address": "/admin/albums/{album.lighthouse}/editions/{edition.lighthouseFirst}"
+    },
+    {
+      "id": "admin-edition-new",
+      "screen": "Administration · Nouvelle édition",
+      "discovers": "Le formulaire d'une nouvelle édition possédée d'un album.",
+      "address": "/admin/albums/{album.lighthouse}/editions/new"
+    },
+    {
+      "id": "admin-intent-new",
+      "screen": "Administration · Nouvelle intention d'achat",
+      "discovers": "Le formulaire d'une intention d'achat sur une nouvelle édition.",
+      "address": "/admin/albums/{album.fog}/acquisition-intents/new"
+    },
+    {
+      "id": "admin-purchase-confirmation",
+      "screen": "Administration · Confirmation d'un achat",
+      "discovers": "Le formulaire qui confirme l'achat d'une édition souhaitée.",
+      "address": "/admin/albums/{album.fog}/acquisition-intents/{intent.fog}/confirmation"
+    },
+    {
+      "id": "admin-intent-conversion",
+      "screen": "Administration · Intention reportée sur une édition",
+      "discovers": "Le formulaire qui reporte l'intention d'achat d'un album entier sur une nouvelle édition.",
+      "address": "/admin/albums/{album.convoy}/acquisition-intents/{intent.convoy}/edition"
+    },
+    {
+      "id": "admin-series",
+      "screen": "Administration · Séries",
+      "discovers": "La liste des séries de l'administration.",
+      "address": "/admin/series"
+    },
+    {
+      "id": "admin-series-form",
+      "screen": "Administration · Saisie d'une série",
+      "discovers": "Le formulaire d'une série et de ses valeurs par défaut.",
+      "address": "/admin/series/{series.moons}"
+    },
+    {
+      "id": "admin-series-new",
+      "screen": "Administration · Nouvelle série",
+      "discovers": "Le formulaire d'une nouvelle série, vide.",
+      "address": "/admin/series/new"
+    },
+    {
+      "id": "admin-editions",
+      "screen": "Administration · Éditions",
+      "discovers": "La liste de toutes les éditions possédées.",
+      "address": "/admin/editions"
+    },
+    {
+      "id": "admin-edition-move",
+      "screen": "Administration · Déplacement d'une édition",
+      "discovers": "Le dialogue qui déplace une édition vers un autre album.",
+      "address": "/admin/editions?move={edition.lighthouseFirst}"
+    },
+    {
+      "id": "admin-acquisition-intents",
+      "screen": "Administration · Intentions d'achat",
+      "discovers": "La liste des intentions d'achat de l'administration.",
+      "address": "/admin/acquisition-intents"
+    },
+    {
+      "id": "admin-authors",
+      "screen": "Administration · Auteurs",
+      "discovers": "La liste des auteurs de l'administration.",
+      "address": "/admin/authors"
+    },
+    {
+      "id": "admin-author-panel",
+      "screen": "Administration · Saisie d'un auteur",
+      "discovers": "Le panneau de saisie d'un auteur, au-dessus de la liste.",
+      "address": "/admin/authors?edit={author.arnaud}"
+    },
+    {
+      "id": "admin-author-new",
+      "screen": "Administration · Nouvel auteur",
+      "discovers": "Le panneau d'un nouvel auteur, vide.",
+      "address": "/admin/authors?new=open"
+    },
+    {
+      "id": "admin-publishers",
+      "screen": "Administration · Éditeurs",
+      "discovers": "La liste des éditeurs de l'administration.",
+      "address": "/admin/publishers"
+    },
+    {
+      "id": "admin-publisher-form",
+      "screen": "Administration · Saisie d'un éditeur",
+      "discovers": "Le formulaire d'un éditeur et de ses collections.",
+      "address": "/admin/publishers/{publisher.lagoon}"
+    },
+    {
+      "id": "admin-publisher-new",
+      "screen": "Administration · Nouvel éditeur",
+      "discovers": "Le formulaire d'un nouvel éditeur, vide.",
+      "address": "/admin/publishers/new"
+    },
+    {
+      "id": "admin-genres",
+      "screen": "Administration · Genres",
+      "discovers": "La liste des genres de l'administration.",
+      "address": "/admin/genres"
+    },
+    {
+      "id": "admin-genre-edit",
+      "screen": "Administration · Saisie d'un genre",
+      "discovers": "Un genre modifié dans sa ligne de la liste.",
+      "address": "/admin/genres?edit={genre.scienceFiction}"
+    },
+    {
+      "id": "admin-genre-new",
+      "screen": "Administration · Nouveau genre",
+      "discovers": "Le cadre d'un nouveau genre, au-dessus de la liste.",
+      "address": "/admin/genres?new=open"
+    },
+    {
+      "id": "admin-universes",
+      "screen": "Administration · Univers",
+      "discovers": "La liste des univers de l'administration.",
+      "address": "/admin/universes"
+    },
+    {
+      "id": "admin-universe-panel",
+      "screen": "Administration · Saisie d'un univers",
+      "discovers": "Le panneau de saisie d'un univers, au-dessus de la liste.",
+      "address": "/admin/universes?edit={universe.ombrelune}"
+    },
+    {
+      "id": "admin-universe-new",
+      "screen": "Administration · Nouvel univers",
+      "discovers": "Le panneau d'un nouvel univers, vide.",
+      "address": "/admin/universes?new=open"
+    },
+    {
+      "id": "admin-saved-searches",
+      "screen": "Administration · Recherches enregistrées",
+      "discovers": "La liste des recherches enregistrées.",
+      "address": "/admin/saved-searches"
+    },
+    {
+      "id": "admin-saved-search",
+      "screen": "Administration · Saisie d'une recherche enregistrée",
+      "discovers": "La recherche avancée d'une recherche enregistrée, à modifier.",
+      "address": "/admin/saved-searches/{savedSearch.omegaByVolume}"
+    },
+    {
+      "id": "admin-saved-search-new",
+      "screen": "Administration · Nouvelle recherche enregistrée",
+      "discovers": "La recherche avancée de l'administration, vierge.",
+      "address": "/admin/saved-searches/new"
+    },
+    {
+      "id": "admin-settings",
+      "screen": "Administration · Paramétrage",
+      "discovers": "Le formulaire du paramétrage de l'application.",
+      "address": "/admin/settings"
+    },
+    {
+      "id": "admin-statistics",
+      "screen": "Administration · Statistiques",
+      "discovers": "Les indicateurs de la mesure d'audience.",
+      "address": "/admin/statistics"
+    },
+    {
+      "id": "admin-change-log",
+      "screen": "Administration · Journal des modifications",
+      "discovers": "Le journal des modifications, de la plus récente à la plus ancienne.",
+      "address": "/admin/change-log"
+    },
+    {
+      "id": "admin-invalid-isbns",
+      "screen": "Administration · ISBN à vérifier",
+      "discovers": "Les éditions dont l'ISBN a une clé de contrôle qui ne lui correspond pas.",
+      "address": "/admin/invalid-isbns"
+    },
+    {
+      "id": "admin-merge-albums",
+      "screen": "Administration · Fusion de deux albums",
+      "discovers": "La comparaison de deux fiches d'album, champ par champ, avant leur fusion.",
+      "address": "/admin/albums/merge?album={album.lighthouse}&other={album.lighthouseTwin}"
+    },
+    {
+      "id": "admin-merge-series",
+      "screen": "Administration · Fusion de deux séries",
+      "discovers": "La comparaison de deux séries avant leur fusion.",
+      "address": "/admin/series/merge?series={series.moons}&other={series.moonsTwin}"
+    },
+    {
+      "id": "admin-merge-editions",
+      "screen": "Administration · Fusion de deux éditions",
+      "discovers": "La comparaison de deux éditions avant leur fusion.",
+      "address": "/admin/editions/merge?edition={edition.lighthouseFirst}&other={edition.lighthouseFirstTwin}"
+    },
+    {
+      "id": "admin-merge-authors",
+      "screen": "Administration · Fusion de deux auteurs",
+      "discovers": "La comparaison de deux auteurs avant leur fusion.",
+      "address": "/admin/authors/merge?author={author.arnaud}&other={author.arnaut}"
+    },
+    {
+      "id": "admin-merge-publishers",
+      "screen": "Administration · Fusion de deux éditeurs",
+      "discovers": "La comparaison de deux éditeurs et de leurs collections avant leur fusion.",
+      "address": "/admin/publishers/merge?publisher={publisher.lagoon}&other={publisher.lagoonTwin}"
+    },
+    {
+      "id": "admin-merge-genres",
+      "screen": "Administration · Fusion de deux genres",
+      "discovers": "La comparaison de deux genres avant leur fusion.",
+      "address": "/admin/genres/merge?genre={genre.scienceFiction}&other={genre.sf}"
+    },
+    {
+      "id": "admin-merge-universes",
+      "screen": "Administration · Fusion de deux univers",
+      "discovers": "La comparaison de deux univers avant leur fusion.",
+      "address": "/admin/universes/merge?universe={universe.ombrelune}&other={universe.ombreluneTwin}"
+    },
+    {
+      "id": "empty-dashboard",
+      "screen": "Accueil d'une collection vide",
+      "discovers": "L'accueil d'une collection qui ne contient encore rien : son invitation à commencer.",
+      "address": "/",
+      "identity": true,
+      "environment": "empty"
+    },
+    {
+      "id": "empty-albums",
+      "screen": "Liste des albums d'une collection vide",
+      "discovers": "Une liste de la consultation sans rien à montrer.",
+      "address": "/albums",
+      "environment": "empty"
+    },
+    {
+      "id": "empty-admin-home",
+      "screen": "Accueil de l'administration d'une collection vide",
+      "discovers": "L'accueil de l'administration sans contrôle à faire ni modification.",
+      "address": "/admin",
+      "environment": "empty"
+    },
+    {
+      "id": "empty-admin-albums",
+      "screen": "Administration · Albums d'une collection vide",
+      "discovers": "Une liste de l'administration vide, qui propose de créer la première fiche.",
+      "address": "/admin/albums",
+      "environment": "empty"
+    }
+  ],
+  "excludedRoutes": [
+    {
+      "route": "/admin/logout",
+      "reason": "La déconnexion ne montre rien : elle ramène à la consultation."
+    },
+    {
+      "route": "/Error",
+      "reason": "La page d'une erreur du serveur, qu'aucune action de l'utilisateur ne produit dans l'environnement de validation."
+    }
+  ]
+}
