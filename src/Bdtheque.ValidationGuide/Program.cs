@@ -24,6 +24,9 @@ app.Use(async (context, next) =>
     await next(context);
 });
 app.UseStaticFiles();
+// Routing after the files of wwwroot: matched first, the route of a theme (/{theme}) would take /guide.css for a theme,
+// and the files, which serve no request already given an endpoint, would never be served.
+app.UseRouting();
 
 app.MapGet("/", (GuideContent content, IOptionsSnapshot<GuideOptions> options) =>
     Html(GuidePages.Home(content, options.Value)));
