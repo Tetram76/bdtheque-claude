@@ -31,6 +31,12 @@ public sealed class GuideOptions
     /// </summary>
     public string? ChangedFiles { get; set; }
 
+    /// <summary>
+    /// The commit the environment ran before, for the same pull request, against which <see cref="ChangedFiles"/> are
+    /// counted: a step seen on it, and not to review, stays seen. None for a first start.
+    /// </summary>
+    public string? BaseCommit { get; set; }
+
     public IReadOnlySet<string> ChangedFileSet =>
         (ChangedFiles ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(StringComparer.Ordinal);
 

@@ -124,6 +124,8 @@ try {
             $base = $null
         }
     }
+    # That commit itself: a step the user saw on it, and which shows nothing changed since, stays seen.
+    $env:GUIDE_BASE_COMMIT = $base
 
     $compose = @(
         'compose', '--project-name', $ProjectName, '--project-directory', $sources,

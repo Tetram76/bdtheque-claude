@@ -167,9 +167,12 @@ public static class GuidePages
     // A step to review after a correction: the files it shows first changed, or the sheet or the script of the theme, which
     // every step shows.
     private static string ReviewMark(ThemeGuide guide, GuideStep step, GuideOptions options) =>
-        step.Files.Concat(ThemeFiles(guide)).Any(options.ChangedFileSet.Contains)
+        IsToReview(guide, step, options)
             ? """ <strong class="review">À revoir : ce qu'elle montre a changé depuis la version précédente.</strong>"""
             : "";
+
+    private static bool IsToReview(ThemeGuide guide, GuideStep step, GuideOptions options) =>
+        step.Files.Concat(ThemeFiles(guide)).Any(options.ChangedFileSet.Contains);
 
     private static IEnumerable<string> ThemeFiles(ThemeGuide guide) =>
         new[] { guide.Theme.Stylesheet, guide.Theme.Script }.OfType<string>().Select(file => $"src/Bdtheque.Frontend/wwwroot/{file}");
@@ -198,8 +201,10 @@ public static class GuidePages
                 theme = guide.Theme.Key,
                 name = guide.Name,
                 commit = options.Commit,
+                // What the user saw on the version before stays seen, for the steps that show nothing changed since.
+                baseCommit = string.IsNullOrEmpty(options.BaseCommit) ? null : options.BaseCommit,
                 step = step?.State.Id,
-                steps = guide.Steps.Select(s => new { number = s.Number, state = s.State.Id, screen = s.State.Screen }),
+                steps = guide.Steps.Select(s => new { number = s.Number, state = s.State.Id, screen = s.State.Screen, review = IsToReview(guide, s, options) }),
             });
         return $"""
             <!DOCTYPE html>

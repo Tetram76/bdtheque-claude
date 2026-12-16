@@ -104,6 +104,29 @@ public sealed partial class GuidePagesTests : IClassFixture<WebApplicationFactor
     }
 
     [Fact]
+    public async Task ScriptData_GiveTheVersionBefore_AndTheStepsToReview_SoThatOnlyTheirOpeningsOnItStaySeen()
+    {
+        var step = Guide.Steps.First(step => step.Files.Count > 0);
+
+        var page = await Client(changed: step.Files[0], baseCommit: "abc1234").GetStringAsync(new Uri($"/{Theme}/recap", UriKind.Relative));
+
+        using var data = JsonDocument.Parse(GuideDataPattern().Match(page).Groups["data"].Value);
+        Assert.Equal("abc1234", data.RootElement.GetProperty("baseCommit").GetString());
+        var toReview = data.RootElement.GetProperty("steps").EnumerateArray()
+            .Where(item => item.GetProperty("review").GetBoolean()).Select(item => item.GetProperty("state").GetString());
+        Assert.Equal(Guide.Steps.Where(other => other.Files.Contains(step.Files[0])).Select(other => other.State.Id), toReview);
+    }
+
+    [Fact]
+    public async Task ScriptData_GiveNoVersionBefore_ForAFirstStart()
+    {
+        var page = await Client().GetStringAsync(new Uri($"/{Theme}/recap", UriKind.Relative));
+
+        using var data = JsonDocument.Parse(GuideDataPattern().Match(page).Groups["data"].Value);
+        Assert.Equal(JsonValueKind.Null, data.RootElement.GetProperty("baseCommit").ValueKind);
+    }
+
+    [Fact]
     public async Task Recap_GivesItsTextToCopy()
     {
         var page = await Client().GetStringAsync(new Uri($"/{Theme}/recap", UriKind.Relative));
@@ -140,14 +163,15 @@ public sealed partial class GuidePagesTests : IClassFixture<WebApplicationFactor
     public void InteractionInstruction_RefusesAnInteractionWithoutOne() =>
         Assert.Throws<InvalidDataException>(() => GuidePages.InteractionInstruction("drag"));
 
-    private HttpClient Client(string? changed = null) =>
+    private HttpClient Client(string? changed = null, string? baseCommit = null) =>
         _factory.WithWebHostBuilder(builder => builder
             .UseSetting("Guide:LandmarksFile", _landmarks)
             .UseSetting("Guide:FrontendAddress", "http://frontend.test")
             .UseSetting("Guide:StartCommand", StartCommand)
             .UseSetting("Guide:AdminLogin", "admin")
             .UseSetting("Guide:AdminPassword", "validation")
-            .UseSetting("Guide:ChangedFiles", changed ?? ""))
+            .UseSetting("Guide:ChangedFiles", changed ?? "")
+            .UseSetting("Guide:BaseCommit", baseCommit ?? ""))
             .CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
     // The landmarks every state names, as the load of the validation data writes them.
@@ -166,6 +190,9 @@ public sealed partial class GuidePagesTests : IClassFixture<WebApplicationFactor
 
     [GeneratedRegex(@"\{(?<name>[\w.]+)\}")]
     private static partial Regex LandmarkPattern();
+
+    [GeneratedRegex("""<script type="application/json" id="guide-data">(?<data>.*?)</script>""", RegexOptions.Singleline)]
+    private static partial Regex GuideDataPattern();
 
     [GeneratedRegex("""<strong class="review">""")]
     private static partial Regex ReviewPattern();

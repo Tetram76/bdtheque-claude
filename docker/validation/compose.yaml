@@ -59,6 +59,7 @@ services:
       # the data, and the files changed since the commit validated before for the same pull request.
       Guide__StartCommand: ${GUIDE_START_COMMAND:-pwsh ./scripts/Start-Validation.ps1}
       Guide__ChangedFiles: ${GUIDE_CHANGED_FILES:-}
+      Guide__BaseCommit: ${GUIDE_BASE_COMMIT:-}
       Guide__AdminLogin: ${ADMIN_LOGIN}
       Guide__AdminPassword: ${ADMIN_PASSWORD}
     volumes:

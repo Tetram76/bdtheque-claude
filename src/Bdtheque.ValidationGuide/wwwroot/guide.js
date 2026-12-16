@@ -22,8 +22,19 @@
   const hasRemark = (entry) => (entry?.text ?? "").trim().length > 0;
   const fromAnotherVersion = (entry) => hasRemark(entry) && entry.commit && entry.commit !== guide.commit;
 
-  // A step is seen once its screen has been opened at both widths, on the version in validation.
+  // A step is seen once its screen has been opened at both widths, on the version in validation. What the user opened on
+  // the version before stays seen for a step that shows nothing changed since; a step to review is opened again.
   const widths = { wide: "sur grand écran", phone: "à la largeur d'un smartphone" };
+  const carryOver = () => {
+    if (!guide.baseCommit) return;
+    for (const step of guide.steps.filter((step) => !step.review)) {
+      const opened = record.steps[step.state]?.opened ?? {};
+      for (const width of Object.keys(widths)) {
+        if (opened[width] === guide.baseCommit) opened[width] = guide.commit;
+      }
+    }
+    save(record);
+  };
   const openedWidths = (entry) => Object.keys(widths).filter((width) => entry?.opened?.[width] === guide.commit);
   const isSeen = (entry) => openedWidths(entry).length === Object.keys(widths).length;
 
@@ -121,6 +132,7 @@
     copyOnClick(recap);
   };
 
+  carryOver();
   if (guide.step) followStep(guide.step);
   document.querySelectorAll("[data-window]").forEach(openInWindow);
   document.querySelectorAll("[data-theme-steps] [data-state]").forEach(markStep);
