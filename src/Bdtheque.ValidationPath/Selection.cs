@@ -188,24 +188,24 @@ public static class Selection
         var hosts = ordered.ToDictionary(state => state.Id, _ => new List<string>(), StringComparer.Ordinal);
         if (alsoCovers && ordered.Count > 0)
         {
-            foreach (var state in catalog.States.Where(state => !chosen.Contains(state) && shows.Of(state.Id).Count > 0))
+            foreach (var left in catalog.States.Where(state => !chosen.Contains(state)).Select(state => state.Id).Where(id => shows.Of(id).Count > 0))
             {
-                var host = ordered.MaxBy(step => shows.Of(step.Id).Count(shows.Of(state.Id).Contains))!;
-                hosts[host.Id].Add(state.Id);
+                var host = ordered.MaxBy(step => shows.Of(step.Id).Count(shows.Of(left).Contains))!;
+                hosts[host.Id].Add(left);
             }
         }
 
         var steps = new List<PathStep>();
-        foreach (var state in ordered)
+        foreach (var id in ordered.Select(state => state.Id))
         {
-            var first = shows.Of(state.Id).Where(item => !seen.Contains(item)).ToList();
-            seen.UnionWith(shows.Of(state.Id));
-            var interactions = first.Where(item => shows.ByInteractionOnly(state.Id, item))
-                .SelectMany(item => shows.Rules(state.Id, item)).SelectMany(rule => Interactions.Of(rule.Selector))
+            var first = shows.Of(id).Where(item => !seen.Contains(item)).ToList();
+            seen.UnionWith(shows.Of(id));
+            var interactions = first.Where(item => shows.ByInteractionOnly(id, item))
+                .SelectMany(item => shows.Rules(id, item)).SelectMany(rule => Interactions.Of(rule.Selector))
                 .Distinct().Order(StringComparer.Ordinal).ToList();
-            var files = first.SelectMany(item => shows.Rules(state.Id, item)).Select(rule => rule.File)
+            var files = first.SelectMany(item => shows.Rules(id, item)).Select(rule => rule.File)
                 .SelectMany(Companions).Distinct().Order(StringComparer.Ordinal).ToList();
-            steps.Add(new PathStep(state.Id, first.Count, hosts[state.Id], files, interactions));
+            steps.Add(new PathStep(id, first.Count, hosts[id], files, interactions));
         }
         return steps;
     }
@@ -218,6 +218,7 @@ public static class Selection
     private sealed class Coverage
     {
         private static readonly HashSet<string> None = [];
+        private static readonly HashSet<CssRule> NoRule = [];
         private readonly Dictionary<string, HashSet<string>> _items = new(StringComparer.Ordinal);
         private readonly Dictionary<(string State, string Item), HashSet<CssRule>> _rules = [];
         private readonly HashSet<(string State, string Item)> _plain = [];
@@ -234,9 +235,9 @@ public static class Selection
                 _plain.Add((state, item));
         }
 
-        public IReadOnlySet<string> Of(string state) => _items.TryGetValue(state, out var items) ? items : None;
+        public HashSet<string> Of(string state) => _items.TryGetValue(state, out var items) ? items : None;
 
-        public IEnumerable<CssRule> Rules(string state, string item) => _rules.TryGetValue((state, item), out var rules) ? rules : [];
+        public HashSet<CssRule> Rules(string state, string item) => _rules.TryGetValue((state, item), out var rules) ? rules : NoRule;
 
         public bool ByInteractionOnly(string state, string item) => !_plain.Contains((state, item));
     }
