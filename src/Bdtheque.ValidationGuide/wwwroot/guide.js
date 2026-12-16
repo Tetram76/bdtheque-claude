@@ -22,11 +22,14 @@
   const hasRemark = (entry) => (entry?.text ?? "").trim().length > 0;
   const fromAnotherVersion = (entry) => hasRemark(entry) && entry.commit && entry.commit !== guide.commit;
 
-  // A step: its remark, kept as it is typed, and the step marked as seen.
+  // A step is seen once its screen has been opened at both widths, on the version in validation.
+  const widths = { wide: "sur grand écran", phone: "à la largeur d'un smartphone" };
+  const openedWidths = (entry) => Object.keys(widths).filter((width) => entry?.opened?.[width] === guide.commit);
+  const isSeen = (entry) => openedWidths(entry).length === Object.keys(widths).length;
+
+  // A step: its remark, kept as it is typed.
   const followStep = (state) => {
     const entry = entryOf(state);
-    entry.seen = guide.commit;
-    save(record);
     const remark = document.querySelector("[data-remark]");
     if (remark) {
       remark.value = entry.text ?? "";
@@ -40,9 +43,13 @@
   };
 
   // The real screen, in a window of the width to look at it in: a window of its own, the frontend refusing to be framed.
+  // Its opening is what makes the step seen at that width.
   const openInWindow = (button) => {
     button.addEventListener("click", (event) => {
       event.preventDefault();
+      const entry = entryOf(guide.step);
+      (entry.opened ??= {})[button.dataset.window] = guide.commit;
+      save(record);
       const features = `popup,width=${button.dataset.width},height=${button.dataset.height}`;
       const opened = window.open(button.href, button.target, features);
       if (opened) opened.focus();
@@ -54,7 +61,9 @@
   const markOf = (entry) => {
     if (fromAnotherVersion(entry)) return "à revoir (remarque sur une version précédente)";
     if (hasRemark(entry)) return "remarque notée";
-    return entry.seen ? "vue" : "";
+    if (isSeen(entry)) return "vue";
+    const opened = openedWidths(entry);
+    return opened.length > 0 ? `vue ${widths[opened[0]]} seulement` : "";
   };
 
   const markStep = (item) => {
@@ -76,7 +85,7 @@
     }
     if (unseen.length === 0) {
       return [
-        `Je valide le thème « ${guide.name} » (version ${guide.commit}) : j'ai parcouru les ${guide.steps.length} étapes du guide, sans remarque.`,
+        `Je valide le thème « ${guide.name} » (version ${guide.commit}) : j'ai ouvert les ${guide.steps.length} étapes du guide aux deux largeurs, sans remarque.`,
       ];
     }
     return [`Thème « ${guide.name} » (version ${guide.commit}) : parcours inachevé, aucune remarque pour l'instant.`];
@@ -99,13 +108,13 @@
 
   const writeRecap = (recap) => {
     const remarks = guide.steps.filter((step) => hasRemark(record.steps[step.state]));
-    const unseen = guide.steps.filter((step) => !record.steps[step.state]?.seen);
+    const unseen = guide.steps.filter((step) => !isSeen(record.steps[step.state]));
     const lines = recapLines(remarks, unseen);
     if (unseen.length > 0) {
       const names = unseen.map((step) => `${step.number} (${step.screen})`).join(", ");
-      lines.push("", `Étapes non ouvertes : ${names}.`);
+      lines.push("", `Étapes non ouvertes aux deux largeurs sur cette version : ${names}.`);
       const warning = document.querySelector(".unseen");
-      warning.textContent = `Vous n'avez pas encore ouvert ${unseen.length === 1 ? "l'étape" : "les étapes"} ${names} : une validation demande le parcours entier.`;
+      warning.textContent = `Vous n'avez pas encore ouvert aux deux largeurs, sur cette version, ${unseen.length === 1 ? "l'étape" : "les étapes"} ${names} : une validation demande le parcours entier.`;
       warning.removeAttribute("hidden");
     }
     recap.value = lines.join("\n").trimEnd();
