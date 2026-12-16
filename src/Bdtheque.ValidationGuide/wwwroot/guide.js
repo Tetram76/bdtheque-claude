@@ -59,7 +59,8 @@
     button.addEventListener("click", (event) => {
       event.preventDefault();
       const entry = entryOf(guide.step);
-      (entry.opened ??= {})[button.dataset.window] = guide.commit;
+      entry.opened ??= {};
+      entry.opened[button.dataset.window] = guide.commit;
       save(record);
       const features = `popup,width=${button.dataset.width},height=${button.dataset.height}`;
       const opened = window.open(button.href, button.target, features);
