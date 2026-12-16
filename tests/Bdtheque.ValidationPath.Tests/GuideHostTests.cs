@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 namespace Bdtheque.ValidationPath.Tests;
 
 /// <summary>The guide serves its pages and its own files, which its routes must not take for a theme.</summary>
-public sealed class GuideHostTests(WebApplicationFactory<GuideContent> factory) : IClassFixture<WebApplicationFactory<GuideContent>>
+public sealed partial class GuideHostTests(WebApplicationFactory<GuideContent> factory) : IClassFixture<WebApplicationFactory<GuideContent>>
 {
     [Theory]
     [InlineData("/guide.css", "text/css")]
@@ -36,11 +36,14 @@ public sealed class GuideHostTests(WebApplicationFactory<GuideContent> factory) 
     public async Task Get_GivesTheScriptOfAStep_ItsDataAsJson_NotEncodedForHtml()
     {
         var page = await factory.CreateClient().GetStringAsync(new Uri("/magazine/1", UriKind.Relative));
-        var data = Regex.Match(page, """<script type="application/json" id="guide-data">(?<data>.*?)</script>""", RegexOptions.Singleline);
+        var data = GuideDataPattern().Match(page);
 
         Assert.True(data.Success);
         using var json = JsonDocument.Parse(data.Groups["data"].Value);
         Assert.Equal("magazine", json.RootElement.GetProperty("theme").GetString());
         Assert.Equal("Le sommaire de magazine", json.RootElement.GetProperty("name").GetString());
     }
+
+    [GeneratedRegex("""<script type="application/json" id="guide-data">(?<data>.*?)</script>""", RegexOptions.Singleline)]
+    private static partial Regex GuideDataPattern();
 }

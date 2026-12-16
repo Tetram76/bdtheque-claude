@@ -20,6 +20,9 @@ public sealed class SelectionTests
 
     private static readonly IReadOnlySet<string> Contracts = new HashSet<string> { "--ink", "--paper", "--accent", "--rule", "--hover", "--motion" };
 
+    // The contracts the rules of the identity alone leave unshown, in their order.
+    private static readonly string[] Unshown = ["--accent", "--hover", "--paper", "--rule"];
+
     private static readonly CssRule[] MagazineRules = [Rule(Magazine, "[data-theme=\"magazine\"] .mast"), Rule(Magazine, "[data-theme=\"magazine\"] .spot")];
 
     private static readonly StateCatalog Catalog = new(
@@ -54,7 +57,7 @@ public sealed class SelectionTests
     {
         var path = Choose(Usage("home", ["a", "g"]), Usage("small", []), Usage("large", []), Usage("spot", []), Usage("empty", []));
 
-        Assert.Equal(new[] { "--accent", "--hover", "--paper", "--rule" }.Select(name => Selection.ContractPrefix + name), path.Uncovered);
+        Assert.Equal(Unshown.Select(name => Selection.ContractPrefix + name), path.Uncovered);
     }
 
     [Fact]
