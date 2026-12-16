@@ -56,11 +56,11 @@ public sealed class Measurement(Uri frontend, string login, string password, Tex
         var known = CssInventory.SharedRules(Repository.Root).Select(rule => rule.Key)
             .Concat(ThemeCatalog.Offered.SelectMany(theme => CssInventory.ThemeRules(Repository.Root, theme.Stylesheet)).Select(rule => rule.Key))
             .ToHashSet(StringComparer.Ordinal);
-        foreach (var theme in ThemeCatalog.Offered)
+        foreach (var theme in ThemeCatalog.Offered.Select(theme => theme.Key))
         {
             foreach (var (width, height) in Windows)
             {
-                log.WriteLine($"{environment} · {theme.Key} · {width} px");
+                await log.WriteLineAsync($"{environment} · {theme} · {width} px");
                 await using var context = await browser.NewContextAsync(new()
                 {
                     BaseURL = frontend.ToString(),
@@ -71,7 +71,7 @@ public sealed class Measurement(Uri frontend, string login, string password, Tex
                 });
                 var page = await context.NewPageAsync();
                 await using var session = new TrackedPage(page, await context.NewCDPSessionAsync(page));
-                await GotoAsync(page, GuideContent.InTheme("/", theme.Key));
+                await GotoAsync(page, GuideContent.InTheme("/", theme));
                 await session.EnableAsync();
                 var signedIn = false;
                 // The pages a visitor sees before signing in, the sign-in page among them; then those of the administrator.
@@ -86,10 +86,10 @@ public sealed class Measurement(Uri frontend, string login, string password, Tex
                     var (address, missing) = GuideContent.Resolve(state, landmarks);
                     if (address is null)
                         throw new InvalidOperationException($"The state '{state.Id}' needs landmarks the data did not load: {string.Join(", ", missing)}.");
-                    var usage = await MeasureAsync(page, session, GuideContent.InTheme(address, theme.Key), state, width == Windows[0].Width);
-                    usages.Add(new StateUsage(theme.Key, width, state.Id, usage.Used, usage.Forced));
+                    var usage = await MeasureAsync(page, session, GuideContent.InTheme(address, theme), state, width == Windows[0].Width);
+                    usages.Add(new StateUsage(theme, width, state.Id, usage.Used, usage.Forced));
                     unmatched.UnionWith(usage.Used.Concat(usage.Forced).Where(key => !known.Contains(key)));
-                    log.WriteLine($"  {state.Id}: {usage.Used.Count} rules, {usage.Forced.Count} by interaction");
+                    await log.WriteLineAsync($"  {state.Id}: {usage.Used.Count} rules, {usage.Forced.Count} by interaction");
                 }
             }
         }
@@ -169,7 +169,7 @@ public sealed class Measurement(Uri frontend, string login, string password, Tex
             await session.SendAsync("CSS.enable");
         }
 
-        public Task StartAsync() => session.SendAsync("CSS.startRuleUsageTracking");
+        public async Task StartAsync() => await session.SendAsync("CSS.startRuleUsageTracking");
 
         /// <summary>The rules used since the tracking started or was last taken.</summary>
         public async Task<IReadOnlyList<string>> TakeAsync() =>
@@ -183,15 +183,15 @@ public sealed class Measurement(Uri frontend, string login, string password, Tex
         {
             var document = (await session.SendAsync("DOM.getDocument", new() { ["depth"] = 0 }))!.Value.GetProperty("root").GetProperty("nodeId").GetInt32();
             var forced = new Dictionary<int, HashSet<string>>();
-            foreach (var rule in await LoadedRulesAsync())
+            foreach (var selector in (await LoadedRulesAsync()).Select(rule => rule.Selector))
             {
-                var classes = Interactions.Forced(rule.Selector).Where(name => pointer || name is not ("hover" or "active")).ToList();
+                var classes = Interactions.Forced(selector).Where(name => pointer || name is not ("hover" or "active")).ToList();
                 if (classes.Count == 0)
                     continue;
                 JsonElement? found;
                 try
                 {
-                    found = await session.SendAsync("DOM.querySelectorAll", new() { ["nodeId"] = document, ["selector"] = Interactions.ElementsOf(rule.Selector) });
+                    found = await session.SendAsync("DOM.querySelectorAll", new() { ["nodeId"] = document, ["selector"] = Interactions.ElementsOf(selector) });
                 }
                 catch (PlaywrightException)
                 {
