@@ -194,6 +194,8 @@ public static class GuidePages
         // What the script of the guide needs, as data rather than as a script: the policy of the page refuses any inline script.
         // Written as it is, never encoded for HTML: the content of a script is no HTML, its entities are not decoded. The encoder
         // of the serializer escapes <, > and &, so that the data never closes its element.
+        // What the user saw on the version before stays seen, for the steps that show nothing changed since.
+        var baseCommit = string.IsNullOrEmpty(options.BaseCommit) ? null : options.BaseCommit;
         var data = guide is null
             ? ""
             : JsonSerializer.Serialize(new
@@ -201,8 +203,7 @@ public static class GuidePages
                 theme = guide.Theme.Key,
                 name = guide.Name,
                 commit = options.Commit,
-                // What the user saw on the version before stays seen, for the steps that show nothing changed since.
-                baseCommit = string.IsNullOrEmpty(options.BaseCommit) ? null : options.BaseCommit,
+                baseCommit,
                 step = step?.State.Id,
                 steps = guide.Steps.Select(s => new { number = s.Number, state = s.State.Id, screen = s.State.Screen, review = IsToReview(guide, s, options) }),
             });
