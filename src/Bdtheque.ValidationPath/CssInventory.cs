@@ -44,7 +44,7 @@ public static partial class CssInventory
         foreach (var sheet in SharedSheets)
             rules.AddRange(Read(SourceFile(sheet), File.ReadAllText(Path.Combine(frontend, sheet))));
         var components = Directory.EnumerateFiles(frontend, "*.razor.css", SearchOption.AllDirectories)
-            .Where(file => !file.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+            .Where(file => !file.Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar]).Any(part => part is "bin" or "obj"))
             .Select(file => Path.GetRelativePath(frontend, file).Replace('\\', '/'))
             .Order(StringComparer.Ordinal);
         foreach (var component in components)
@@ -95,77 +95,102 @@ public static partial class CssInventory
     }
 
     /// <summary>The style rules of a text of CSS, between two offsets.</summary>
-    public static IReadOnlyList<CssRule> Read(string file, string text, int from = 0, int to = -1)
+    public static IReadOnlyList<CssRule> Read(string file, string text, int from = 0, int to = -1) =>
+        new SheetReader(file, text, from, to < 0 ? text.Length : to).Read();
+
+    /// <summary>
+    /// A reading of a text of CSS, character by character: comments and strings skipped, at-rules stacked as the context of the
+    /// rules they hold, and each style rule named by its key.
+    /// </summary>
+    private sealed class SheetReader(string file, string text, int from, int to)
     {
-        to = to < 0 ? text.Length : to;
-        var rules = new List<CssRule>();
-        var occurrences = new Dictionary<string, int>(StringComparer.Ordinal);
-        var context = new Stack<(string Prelude, bool Opaque)>();
-        var position = from;
-        var preludeStart = from;
-        while (position < to)
+        private static readonly HashSet<string> OpaqueAtRules =
+            new(["@keyframes", "@font-face", "@page", "@property", "@counter-style"], StringComparer.Ordinal);
+
+        private readonly List<CssRule> _rules = [];
+        private readonly Dictionary<string, int> _occurrences = new(StringComparer.Ordinal);
+        private readonly Stack<(string Prelude, bool Opaque)> _context = new();
+        private int _position = from;
+        private int _preludeStart = from;
+
+        public List<CssRule> Read()
         {
-            var character = text[position];
-            if (character == '/' && position + 1 < to && text[position + 1] == '*')
+            while (_position < to)
             {
-                var close = text.IndexOf("*/", position + 2, StringComparison.Ordinal);
-                position = close < 0 ? to : close + 2;
-                if (text.AsSpan(preludeStart, Math.Max(0, position - preludeStart)).Trim().StartsWith("/*"))
-                    preludeStart = position;
-                continue;
-            }
-
-            if (character is '"' or '\'')
-            {
-                position = SkipString(text, position, to);
-                continue;
-            }
-
-            if (character == ';')
-            {
-                // A statement at-rule (@import, @charset): no block.
-                preludeStart = position + 1;
-            }
-            else if (character == '{')
-            {
-                var prelude = Normalize(StripComments(text[preludeStart..position]));
-                var opaque = context.Count > 0 && context.Peek().Opaque;
-                if (prelude.StartsWith('@'))
-                {
-                    // The blocks whose content is no style rule: the steps of a keyframe, the descriptors of a font.
-                    var name = prelude.Split(' ', 2)[0];
-                    context.Push((prelude, opaque || name is "@keyframes" or "@font-face" or "@page" or "@property" or "@counter-style"));
-                    preludeStart = position + 1;
-                }
+                var character = text[_position];
+                if (CommentEnd(text, _position, to) is var close and >= 0)
+                    SkipComment(close);
+                else if (character is '"' or '\'')
+                    _position = SkipString(text, _position, to);
+                else if (character == '{')
+                    Open();
                 else
                 {
-                    var end = BlockEnd(text, position, to);
-                    if (!opaque)
-                    {
-                        var selector = text[preludeStart..position].Trim();
-                        var under = string.Join(" | ", context.Reverse().Select(entry => entry.Prelude));
-                        var identity = $"{file} :: {under} :: {SourceSelector(selector)}";
-                        occurrences[identity] = occurrences.GetValueOrDefault(identity) + 1;
-                        var key = occurrences[identity] == 1 ? identity : $"{identity} #{occurrences[identity]}";
-                        var contracts = ReadVariables(StripComments(text[(position + 1)..Math.Max(position + 1, end - 1)]));
-                        rules.Add(new CssRule(key, file, StripComments(selector), SkipBlank(text, preludeStart), end, contracts));
-                    }
-                    position = end;
-                    preludeStart = position;
-                    continue;
+                    if (character == ';')
+                        // A statement at-rule (@import, @charset): no block.
+                        _preludeStart = _position + 1;
+                    else if (character == '}')
+                        Close();
+                    _position++;
                 }
             }
-            else if (character == '}')
-            {
-                if (context.Count > 0)
-                    context.Pop();
-                preludeStart = position + 1;
-            }
-
-            position++;
+            return _rules;
         }
 
-        return rules;
+        // A comment before a prelude is no part of it.
+        private void SkipComment(int close)
+        {
+            _position = close;
+            if (text.AsSpan(_preludeStart, Math.Max(0, _position - _preludeStart)).Trim().StartsWith("/*"))
+                _preludeStart = _position;
+        }
+
+        private void Open()
+        {
+            var prelude = Normalize(StripComments(text[_preludeStart.._position]));
+            var opaque = _context.Count > 0 && _context.Peek().Opaque;
+            if (prelude.StartsWith('@'))
+            {
+                // The blocks whose content is no style rule: the steps of a keyframe, the descriptors of a font.
+                _context.Push((prelude, opaque || OpaqueAtRules.Contains(prelude.Split(' ', 2)[0])));
+                _position++;
+                _preludeStart = _position;
+                return;
+            }
+
+            var end = BlockEnd(text, _position, to);
+            if (!opaque)
+                _rules.Add(RuleOf(end));
+            _position = end;
+            _preludeStart = end;
+        }
+
+        private void Close()
+        {
+            if (_context.Count > 0)
+                _context.Pop();
+            _preludeStart = _position + 1;
+        }
+
+        private CssRule RuleOf(int end)
+        {
+            var selector = text[_preludeStart.._position].Trim();
+            var under = string.Join(" | ", _context.Reverse().Select(entry => entry.Prelude));
+            var identity = $"{file} :: {under} :: {SourceSelector(selector)}";
+            var rank = _occurrences[identity] = _occurrences.GetValueOrDefault(identity) + 1;
+            var key = rank == 1 ? identity : $"{identity} #{rank}";
+            var contracts = ReadVariables(StripComments(text[(_position + 1)..Math.Max(_position + 1, end - 1)]));
+            return new CssRule(key, file, StripComments(selector), SkipBlank(text, _preludeStart), end, contracts);
+        }
+    }
+
+    // The offset after the comment that starts at the given one, or -1 if none starts there.
+    private static int CommentEnd(string text, int position, int to)
+    {
+        if (text[position] != '/' || position + 1 >= to || text[position + 1] != '*')
+            return -1;
+        var close = text.IndexOf("*/", position + 2, StringComparison.Ordinal);
+        return close < 0 ? to : close + 2;
     }
 
     /// <summary>
@@ -191,10 +216,9 @@ public static partial class CssInventory
             {
                 position++;
             }
-            else if (text[position] == '/' && position + 1 < text.Length && text[position + 1] == '*')
+            else if (CommentEnd(text, position, text.Length) is var close and >= 0)
             {
-                var close = text.IndexOf("*/", position + 2, StringComparison.Ordinal);
-                position = close < 0 ? text.Length : close + 2;
+                position = close;
             }
             else
             {
@@ -227,10 +251,9 @@ public static partial class CssInventory
                 position = SkipString(text, position, to);
                 continue;
             }
-            if (character == '/' && position + 1 < to && text[position + 1] == '*')
+            if (CommentEnd(text, position, to) is var close and >= 0)
             {
-                var close = text.IndexOf("*/", position + 2, StringComparison.Ordinal);
-                position = close < 0 ? to : close + 2;
+                position = close;
                 continue;
             }
             if (character == '{')
