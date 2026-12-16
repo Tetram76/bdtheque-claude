@@ -1,18 +1,19 @@
 ---
 type: Contrainte technique
 title: 'Reprise des données'
-description: 'Migration unique depuis Firebird : base existante, données non reprises, correspondances particulières ; à lire pour la reprise ou un changement du modèle qui la touche.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-07T10:09:22Z }
+description: 'Migration depuis Firebird, par traitements agentiques sur la couche MCP envisagée, en une fois ou incrémentale : base existante figée, données non reprises, correspondances particulières ; à lire pour la reprise ou un changement du modèle qui la touche.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-16T14:53:57Z }
 ---
 
 # Reprise des données
 
 - Des données existantes sont stockées dans la base Firebird 2.5 de l'application client lourd.
+- La base existante **n'est plus alimentée et ne le sera plus** (décision de l'utilisateur) : ses données ne changent plus. Une migration incrémentale n'en reprend donc pas des états successifs, mais les mêmes données en plusieurs parties.
 - Une **migration de données** depuis Firebird vers la base cible devra être possible lorsque la nouvelle application sera suffisamment mature.
 - La conception du modèle de données cible doit tenir compte de cette migration future : préserver la sémantique des données existantes et ne pas rendre la migration inutilement complexe.
-- La migration est une **opération unique** (*one-shot*) : aucun import successif ni partiel. Elle **fusionne** les données importées avec les données déjà présentes dans la base cible lorsqu'il y a correspondance (pas de doublons, mise à jour des éléments existants).
+- La migration est **envisagée** par **un ou plusieurs traitements agentiques**, qui s'appuieraient sur la **couche MCP** de l'application ([Outil pour agents IA](../../choix-implementation/agents-ia.md)) ; rien n'est statué à ce stade. Elle ne donne lieu à aucun outil de migration maintenu : c'est une opération préparée le moment venu.
+- **Une opération unique ou des opérations successives, choix ouvert** : la migration se fait soit en une seule opération (*one-shot*), soit de façon **incrémentale**, en plusieurs imports successifs. Le choix entre les deux est fait lors de la préparation de la migration (décision de l'utilisateur). Dans les deux cas, elle **fusionne** les données importées avec celles qui sont déjà dans la base cible quand elles se correspondent : pas de doublons, et les éléments existants sont mis à jour.
 - La migration est **unidirectionnelle** : aucun retour en arrière, aucune synchronisation vers l'application client lourd.
-- Elle ne donne lieu à aucun outil de migration maintenu : c'est une opération ponctuelle, préparée le moment venu.
 
 ## Base existante
 
@@ -20,7 +21,7 @@ Caractéristiques de la base Firebird de l'application existante, que la migrati
 
 | Élément | Valeur |
 | --- | --- |
-| Fichier | Copie de la base de production, fournie hors dépôt sous un nom non fixé (ex. `BD.GDB`), accompagnée de `BDT_UDF.dll` |
+| Fichier | Copie de la base de production, fournie hors dépôt sous un nom non fixé (ex. `BD.GDB`), dans un dossier qui contient ce qu'il faut pour s'y connecter (Firebird embarqué, ICU, `BDT_UDF.dll`…), sans l'application elle-même |
 | Format | ODS 11.2 (Firebird 2.5), pages de 16 Ko |
 | Tables | `ALBUMS`, `ALBUMS_UNIVERS`, `AUTEURS`, `AUTEURS_PARABD`, `AUTEURS_SERIES`, `COLLECTIONS`, `CONVERSIONS`, `COTES`, `COTES_PARABD`, `COUVERTURES`, `CRITERES`, `EDITEURS`, `EDITIONS`, `EMPRUNTEURS`, `GENRES`, `GENRESERIES`, `IMPORT_ASSOCIATIONS`, `LISTES`, `OPTIONS`, `OPTIONS_SCRIPTS`, `PARABD`, `PARABD_UNIVERS`, `PERSONNES`, `PHOTOS`, `SERIES`, `SERIES_UNIVERS`, `STATUT`, `SUPPRESSIONS`, `UNIVERS` |
 | Texte | Jeu de caractères `UTF8` |

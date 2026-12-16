@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2026-12-16
+
+* **Piste envisagée par l'utilisateur, non statuée** (#831) : la reprise des données par un ou plusieurs traitements agentiques qui s'appuieraient sur la couche MCP de l'application ; **décisions de l'utilisateur** : le choix entre une seule opération (*one-shot*) et une reprise incrémentale reste ouvert jusqu'à la préparation de la reprise ; la base existante n'est plus alimentée et ne le sera plus ; elle est fournie dans un dossier qui contient ce qu'il faut pour s'y connecter, sans l'application ([Reprise des données](contraintes-techniques/reprise-donnees/reprise-des-donnees.md)) ; **choix** : la base est lue avec le Firebird embarqué et l'ICU de ce dossier ; **exigence de l'utilisateur** : ces éléments sont vérifiés, et les kits officiels peuvent être utilisés s'ils ne sont pas suffisants ou ne correspondent pas ([Accès à la base existante (Firebird)](choix-implementation/reprise-donnees/acces-a-la-base-existante-firebird.md)).
+
 ## 2026-12-15
 
 * **Exigence de l'utilisateur** (#828) : une correction de couleur que l'œil nu ne distingue pas de la couleur d'origine n'est pas soumise à l'utilisateur, l'agent la tranche lui-même ([Phase 3 — Frontend Blazor](suivi-implementation/phase-3-frontend-blazor.md)) ; le rouge du « sommaire de magazine » devient `#DE1C2B`, assez sombre pour un texte blanc et pour un texte sur le papier ([Le sommaire de magazine](visuel/dashboard/le-sommaire-de-magazine.md), maquettes de référence) ; **décision de l'utilisateur** : sa ligne d'une fiche enregistrée est d'un jaune clair à la barre d'encre noire ([Déclinaison par thème](visuel/listes/declinaison-par-theme.md)), et ses champs et ses boutons prennent un filet fin, distinct de celui des cadres, les boutons une petite ombre noire décalée ([Déclinaison par thème](visuel/administration/declinaison-par-theme.md), maquettes de référence).
