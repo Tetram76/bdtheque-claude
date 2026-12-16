@@ -10,7 +10,8 @@ namespace Bdtheque.ValidationPath;
 /// <param name="Selector">Its selector, as the browser reads it (scope attributes included), to find its elements in a page.</param>
 /// <param name="Start">The offset of its selector in the text of its sheet.</param>
 /// <param name="End">The offset of the end of its block.</param>
-public sealed record CssRule(string Key, string File, string Selector, int Start, int End)
+/// <param name="Contracts">The custom properties its declarations read (<c>var(--…)</c>): the contracts of the themes among them.</param>
+public sealed record CssRule(string Key, string File, string Selector, int Start, int End, IReadOnlyList<string> Contracts)
 {
     /// <summary>The interactions its selector waits for, which the measurement brings about (<see cref="Interactions"/>).</summary>
     public IReadOnlyList<string> States => Interactions.Of(Selector);
@@ -146,7 +147,8 @@ public static partial class CssInventory
                         var identity = $"{file} :: {under} :: {SourceSelector(selector)}";
                         occurrences[identity] = occurrences.GetValueOrDefault(identity) + 1;
                         var key = occurrences[identity] == 1 ? identity : $"{identity} #{occurrences[identity]}";
-                        rules.Add(new CssRule(key, file, StripComments(selector), SkipBlank(text, preludeStart), end));
+                        var contracts = ReadVariables(StripComments(text[(position + 1)..Math.Max(position + 1, end - 1)]));
+                        rules.Add(new CssRule(key, file, StripComments(selector), SkipBlank(text, preludeStart), end, contracts));
                     }
                     position = end;
                     preludeStart = position;
@@ -240,6 +242,29 @@ public static partial class CssInventory
         return to;
     }
 
+    /// <summary>
+    /// The contracts of the themes: the custom properties the base theme declares (choix-implementation/socle/themes.md), which
+    /// every theme gives its values and the screens read.
+    /// </summary>
+    public static IReadOnlySet<string> Contracts(string repository) =>
+        DeclarationPattern().Matches(StripComments(File.ReadAllText(Path.Combine(repository, FrontendFolder, "wwwroot", "themes", "base.css"))))
+            .Select(match => match.Groups["name"].Value).ToHashSet(StringComparer.Ordinal);
+
+    // The custom properties the declarations of a block read, those that declare a custom property excepted: a value given to
+    // a custom property is not drawn by the rule, but by the rules that read it.
+    private static List<string> ReadVariables(string block) =>
+        [.. block.Split(';')
+            .Select(declaration => declaration.Split(':', 2))
+            .Where(parts => parts.Length == 2 && !parts[0].Trim().StartsWith("--", StringComparison.Ordinal))
+            .SelectMany(parts => VariablePattern().Matches(parts[1]).Select(match => match.Groups["name"].Value))
+            .Distinct(StringComparer.Ordinal)];
+
+    [GeneratedRegex(@"var\(\s*(?<name>--[\w-]+)")]
+    private static partial Regex VariablePattern();
+
+    [GeneratedRegex(@"(?<![\w-])(?<name>--[\w-]+)\s*:")]
+    private static partial Regex DeclarationPattern();
+
     [GeneratedRegex(@"/\*.*?\*/", RegexOptions.Singleline)]
     private static partial Regex CommentPattern();
 
@@ -257,6 +282,8 @@ public static partial class CssInventory
     [GeneratedRegex(@"\.[a-z0-9]{10}((?:\.[a-z]+)+)$")]
     private static partial Regex FingerprintPattern();
 
-    [GeneratedRegex(@"/\* _content/Bdtheque\.Frontend/(?<file>[^ ]+\.razor)\.rz\.scp\.css \*/")]
+    // The comment the compilation of the scoped styles puts before the rules of each component, its path from the root of the
+    // project (/Components/…), or from its static assets when the bundle is that of a library (_content/<project>/…).
+    [GeneratedRegex(@"/\* (?:_content/Bdtheque\.Frontend)?/(?<file>[^ ]+\.razor)\.rz\.scp\.css \*/")]
     private static partial Regex ComponentMarkPattern();
 }

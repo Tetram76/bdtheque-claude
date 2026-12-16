@@ -1,1 +1,288 @@
-{ "fingerprint": "not-computed", "ruleCount": 0, "steps": [], "uncovered": [] }
+{
+  "fingerprint": "54265473c726d188bedb0759f02a154f8715d5a053527fdcac7b2e259fdba639",
+  "contractCount": 238,
+  "steps": [
+    {
+      "state": "dashboard",
+      "new": 116,
+      "alsoCovers": [
+        "not-yet-implemented"
+      ],
+      "files": [
+        "src/Bdtheque.Frontend/Components/Dashboard/DashboardBoard.razor",
+        "src/Bdtheque.Frontend/Components/Dashboard/DashboardBoard.razor.css",
+        "src/Bdtheque.Frontend/Components/Dashboard/MagazineMasthead.razor",
+        "src/Bdtheque.Frontend/Components/Dashboard/MagazineMasthead.razor.css",
+        "src/Bdtheque.Frontend/Components/Layout/AppFooter.razor",
+        "src/Bdtheque.Frontend/Components/Layout/AppFooter.razor.css",
+        "src/Bdtheque.Frontend/Components/Layout/ConsultationHeader.razor",
+        "src/Bdtheque.Frontend/Components/Layout/ConsultationHeader.razor.css",
+        "src/Bdtheque.Frontend/Components/Layout/FooterAdministrationLink.razor",
+        "src/Bdtheque.Frontend/Components/Layout/FooterAdministrationLink.razor.css",
+        "src/Bdtheque.Frontend/Components/Layout/HeaderSearch.razor",
+        "src/Bdtheque.Frontend/Components/Layout/HeaderSearch.razor.css",
+        "src/Bdtheque.Frontend/Components/Layout/HelpLink.razor",
+        "src/Bdtheque.Frontend/Components/Layout/HelpLink.razor.css",
+        "src/Bdtheque.Frontend/Components/Layout/ReconnectModal.razor",
+        "src/Bdtheque.Frontend/Components/Layout/ReconnectModal.razor.css",
+        "src/Bdtheque.Frontend/Components/Layout/SavedSearchesMenu.razor",
+        "src/Bdtheque.Frontend/Components/Layout/SavedSearchesMenu.razor.css",
+        "src/Bdtheque.Frontend/Components/Layout/UnhandledErrorBanner.razor",
+        "src/Bdtheque.Frontend/Components/Layout/UnhandledErrorBanner.razor.css",
+        "src/Bdtheque.Frontend/Components/Navigation/ScrollRow.razor",
+        "src/Bdtheque.Frontend/Components/Navigation/ScrollRow.razor.css",
+        "src/Bdtheque.Frontend/Components/Presentation/Cover.razor",
+        "src/Bdtheque.Frontend/Components/Presentation/Cover.razor.css",
+        "src/Bdtheque.Frontend/wwwroot/themes/base.css"
+      ],
+      "interactions": [
+        "hover"
+      ],
+      "interactionsOrNone": [
+        "hover"
+      ]
+    },
+    {
+      "state": "album-record",
+      "new": 16,
+      "alsoCovers": [
+        "album-visual",
+        "album-record-wished"
+      ],
+      "files": [
+        "src/Bdtheque.Frontend/Components/Pages/AlbumRecord.razor",
+        "src/Bdtheque.Frontend/Components/Pages/AlbumRecord.razor.css",
+        "src/Bdtheque.Frontend/Components/Presentation/Classification.razor",
+        "src/Bdtheque.Frontend/Components/Presentation/Classification.razor.css",
+        "src/Bdtheque.Frontend/Components/Presentation/Tag.razor",
+        "src/Bdtheque.Frontend/Components/Presentation/Tag.razor.css",
+        "src/Bdtheque.Frontend/Components/Presentation/UniverseChain.razor",
+        "src/Bdtheque.Frontend/Components/Presentation/UniverseChain.razor.css",
+        "src/Bdtheque.Frontend/Components/Records/EditionVisuals.razor",
+        "src/Bdtheque.Frontend/Components/Records/EditionVisuals.razor.css",
+        "src/Bdtheque.Frontend/wwwroot/themes/base.css"
+      ],
+      "interactions": [
+        "hover"
+      ],
+      "interactionsOrNone": [
+        "hover"
+      ]
+    },
+    {
+      "state": "series-record",
+      "new": 4,
+      "alsoCovers": [
+        "series-record-short",
+        "search"
+      ],
+      "files": [
+        "src/Bdtheque.Frontend/Components/Pages/SeriesRecord.razor",
+        "src/Bdtheque.Frontend/Components/Pages/SeriesRecord.razor.css"
+      ],
+      "interactions": [],
+      "interactionsOrNone": []
+    },
+    {
+      "state": "author-record",
+      "new": 10,
+      "alsoCovers": [
+        "author-record-entry",
+        "universe-record-entry",
+        "albums",
+        "series-list",
+        "acquisition-intents",
+        "audience",
+        "not-found",
+        "admin-login"
+      ],
+      "files": [
+        "src/Bdtheque.Frontend/Components/Pages/AuthorRecord.razor",
+        "src/Bdtheque.Frontend/Components/Pages/AuthorRecord.razor.css",
+        "src/Bdtheque.Frontend/Components/Presentation/Button.razor",
+        "src/Bdtheque.Frontend/Components/Presentation/Button.razor.css",
+        "src/Bdtheque.Frontend/Components/Presentation/Cover.razor",
+        "src/Bdtheque.Frontend/Components/Presentation/Cover.razor.css",
+        "src/Bdtheque.Frontend/Components/Presentation/Monogram.razor",
+        "src/Bdtheque.Frontend/Components/Presentation/Monogram.razor.css",
+        "src/Bdtheque.Frontend/Components/Records/Bibliography.razor",
+        "src/Bdtheque.Frontend/Components/Records/Bibliography.razor.css"
+      ],
+      "interactions": [],
+      "interactionsOrNone": []
+    },
+    {
+      "state": "universe-record",
+      "alsoCovers": [],
+      "files": [],
+      "interactions": [],
+      "interactionsOrNone": []
+    },
+    {
+      "state": "advanced-search",
+      "new": 2,
+      "alsoCovers": [
+        "saved-search-replay",
+        "empty-albums"
+      ],
+      "files": [
+        "src/Bdtheque.Frontend/Components/Search/AdvancedSearchCriteria.razor",
+        "src/Bdtheque.Frontend/Components/Search/AdvancedSearchCriteria.razor.css",
+        "src/Bdtheque.Frontend/Components/Search/AdvancedSearchScreen.razor",
+        "src/Bdtheque.Frontend/Components/Search/AdvancedSearchScreen.razor.css"
+      ],
+      "interactions": [],
+      "interactionsOrNone": []
+    },
+    {
+      "state": "admin-home",
+      "new": 17,
+      "alsoCovers": [
+        "admin-search",
+        "admin-saved-search",
+        "admin-statistics",
+        "empty-admin-home",
+        "empty-admin-albums"
+      ],
+      "files": [
+        "src/Bdtheque.Frontend/Components/Layout/AdminHeader.razor",
+        "src/Bdtheque.Frontend/Components/Layout/AdminHeader.razor.css",
+        "src/Bdtheque.Frontend/Components/Pages/Admin/AdminHome.razor",
+        "src/Bdtheque.Frontend/Components/Pages/Admin/AdminHome.razor.css"
+      ],
+      "interactions": [],
+      "interactionsOrNone": []
+    },
+    {
+      "state": "admin-album-delete",
+      "new": 4,
+      "alsoCovers": [
+        "admin-albums",
+        "admin-album-merge-dialog",
+        "admin-album-editions",
+        "admin-edition-form",
+        "admin-purchase-confirmation",
+        "admin-series",
+        "admin-editions",
+        "admin-edition-move",
+        "admin-acquisition-intents",
+        "admin-publishers",
+        "admin-genres",
+        "admin-genre-edit",
+        "admin-genre-new",
+        "admin-universes",
+        "admin-saved-searches",
+        "admin-change-log",
+        "admin-invalid-isbns"
+      ],
+      "files": [
+        "src/Bdtheque.Frontend/Components/Controls/ActionsMenu.razor",
+        "src/Bdtheque.Frontend/Components/Controls/ActionsMenu.razor.css",
+        "src/Bdtheque.Frontend/Components/Presentation/Button.razor",
+        "src/Bdtheque.Frontend/Components/Presentation/Button.razor.css"
+      ],
+      "interactions": [
+        "hover"
+      ],
+      "interactionsOrNone": [
+        "hover"
+      ]
+    },
+    {
+      "state": "admin-series-new",
+      "new": 6,
+      "alsoCovers": [
+        "admin-album-form",
+        "admin-album-new",
+        "admin-edition-new",
+        "admin-intent-new",
+        "admin-intent-conversion",
+        "admin-series-form",
+        "admin-publisher-form",
+        "admin-publisher-new",
+        "admin-saved-search-new",
+        "admin-settings",
+        "admin-merge-albums",
+        "admin-merge-series",
+        "admin-merge-editions",
+        "admin-merge-authors",
+        "admin-merge-publishers",
+        "admin-merge-genres",
+        "admin-merge-universes"
+      ],
+      "files": [
+        "src/Bdtheque.Frontend/Components/Controls/EntryForm.razor",
+        "src/Bdtheque.Frontend/Components/Controls/EntryForm.razor.css",
+        "src/Bdtheque.Frontend/Components/Controls/RoleCredits.razor",
+        "src/Bdtheque.Frontend/Components/Controls/RoleCredits.razor.css",
+        "src/Bdtheque.Frontend/Components/Presentation/Notice.razor",
+        "src/Bdtheque.Frontend/Components/Presentation/Notice.razor.css",
+        "src/Bdtheque.Frontend/wwwroot/themes/base.css"
+      ],
+      "interactions": [],
+      "interactionsOrNone": []
+    },
+    {
+      "state": "admin-author-panel",
+      "new": 12,
+      "alsoCovers": [
+        "authors",
+        "admin-authors",
+        "admin-author-new",
+        "admin-universe-panel",
+        "admin-universe-new"
+      ],
+      "files": [
+        "src/Bdtheque.Frontend/Components/Presentation/Monogram.razor",
+        "src/Bdtheque.Frontend/Components/Presentation/Monogram.razor.css"
+      ],
+      "interactions": [],
+      "interactionsOrNone": []
+    },
+    {
+      "state": "empty-dashboard",
+      "new": 33,
+      "alsoCovers": [],
+      "files": [
+        "src/Bdtheque.Frontend/Components/Dashboard/EmptyCollectionWelcome.razor",
+        "src/Bdtheque.Frontend/Components/Dashboard/EmptyCollectionWelcome.razor.css"
+      ],
+      "interactions": [],
+      "interactionsOrNone": []
+    }
+  ],
+  "uncovered": [
+    "contract --color-info",
+    "contract --color-modified",
+    "contract --color-modified-border",
+    "contract --color-redo",
+    "contract --color-redo-border",
+    "contract --color-role-colorist",
+    "contract --color-role-illustrator",
+    "contract --color-saved-row",
+    "contract --color-saved-row-mark",
+    "contract --color-text-on-info",
+    "contract --color-text-on-modified",
+    "contract --color-text-on-redo",
+    "contract --color-text-on-role-colorist",
+    "contract --color-text-on-role-illustrator",
+    "contract --home-spotlight-summary-display",
+    "contract --home-spotlight-summary-lines",
+    "contract --home-spotlight-summary-overflow",
+    "contract --saved-row-mark-width"
+  ],
+  "themeSteps": {
+    "planche": [],
+    "gazette": [],
+    "couverture": [],
+    "magazine": []
+  },
+  "themeUncovered": {
+    "planche": [],
+    "gazette": [],
+    "couverture": [],
+    "magazine": [
+      "src/Bdtheque.Frontend/wwwroot/themes/magazine.css ::  :: [data-theme=\"magazine\"] [data-area=\"spotlight\"] .cover-volume svg.cover"
+    ]
+  }
+}

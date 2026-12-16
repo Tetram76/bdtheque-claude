@@ -74,37 +74,78 @@ public sealed record ExcludedRoute(string Route, string Reason);
 /// <param name="File">Its source file, from the root of the repository.</param>
 public sealed record ExcludedSheet(string File, string Reason);
 
-/// <summary>The states the path is chosen from, and the routes and sheets left out of it (<c>Path/states.json</c>).</summary>
-public sealed record StateCatalog(
-    IReadOnlyList<ValidationState> States, IReadOnlyList<ExcludedRoute> ExcludedRoutes, IReadOnlyList<ExcludedSheet>? ExcludedSheets = null)
+/// <summary>
+/// Rules of a stylesheet that no state shows, and why: what no simple state of the screens produces (e.g. a file being sent,
+/// a container narrower than any width of the validation).
+/// </summary>
+/// <param name="File">Their source file, from the root of the repository.</param>
+/// <param name="Rules">
+/// Each rule by its selector, as the inventory of the stylesheets writes it; preceded by its at-rule context when it has one
+/// (<c>@media (…) :: selector</c>).
+/// </param>
+public sealed record ExcludedRules(string File, IReadOnlyList<string> Rules, string Reason)
 {
-    public IReadOnlyList<ExcludedSheet> ExcludedSheetsOrNone => ExcludedSheets ?? [];
+    /// <summary>The keys of the rules, as the inventory of the stylesheets names them.</summary>
+    public IEnumerable<string> Keys => Rules.Select(rule => rule.Contains(" :: ", StringComparison.Ordinal) ? $"{File} :: {rule}" : $"{File} ::  :: {rule}");
 }
 
 /// <summary>
-/// The path of validation of a theme, computed once from the screens (<c>Path/theme-path.json</c>,
-/// scripts/Update-ThemeValidationPath.ps1): the same for every theme, the screens and their components being the same.
+/// Contracts of the base theme that no state shows, and why: what only a case no simple state produces reads (e.g. a save in
+/// conflict, a lost connection).
+/// </summary>
+/// <param name="Contracts">Their names (<c>--color-redo</c>).</param>
+public sealed record ExcludedContracts(IReadOnlyList<string> Contracts, string Reason);
+
+/// <summary>
+/// The states the path is chosen from, and the routes, sheets, rules and contracts left out of it (<c>Path/states.json</c>).
+/// </summary>
+public sealed record StateCatalog(
+    IReadOnlyList<ValidationState> States, IReadOnlyList<ExcludedRoute> ExcludedRoutes, IReadOnlyList<ExcludedSheet>? ExcludedSheets = null,
+    IReadOnlyList<ExcludedRules>? ExcludedRules = null, IReadOnlyList<ExcludedContracts>? ExcludedContracts = null)
+{
+    public IReadOnlyList<ExcludedSheet> ExcludedSheetsOrNone => ExcludedSheets ?? [];
+
+    public IReadOnlyList<ExcludedRules> ExcludedRulesOrNone => ExcludedRules ?? [];
+
+    public IReadOnlyList<ExcludedContracts> ExcludedContractsOrNone => ExcludedContracts ?? [];
+}
+
+/// <summary>
+/// The path of validation of a theme, computed from the screens (<c>Path/theme-path.json</c>, scripts/Update-ThemeValidationPath.ps1):
+/// what a theme changes, never every rule of every screen. Steps shared by every theme show each contract of the base theme
+/// that the screens read; the steps of a theme add what its own sheet draws and those do not show.
 /// </summary>
 /// <param name="Fingerprint">
-/// The fingerprint of what the path was computed from (the rules of the stylesheets and the states), which the tests compare to
-/// that of the sources: a path that no longer matches them is computed again.
+/// The fingerprint of what the path was computed from (the rules of the stylesheets, the contracts they read, the states), which
+/// the tests compare to that of the sources: a path that no longer matches them is computed again.
 /// </param>
-/// <param name="RuleCount">The rules of the stylesheets to cover.</param>
-/// <param name="Steps">The steps, in their order.</param>
-/// <param name="Uncovered">The rules that no state covers, to give a state to.</param>
-public sealed record ThemePath(string Fingerprint, int RuleCount, IReadOnlyList<PathStep> Steps, IReadOnlyList<string> Uncovered);
+/// <param name="ContractCount">The contracts to show.</param>
+/// <param name="Steps">The steps of every theme, in their order.</param>
+/// <param name="Uncovered">The contracts that no state shows, to give a state to or to leave out with their reason.</param>
+/// <param name="ThemeSteps">For each theme, its own steps, after those of every theme.</param>
+/// <param name="ThemeUncovered">For each theme, the rules of its sheet that no state shows in it.</param>
+public sealed record ThemePath(
+    string Fingerprint, int ContractCount, IReadOnlyList<PathStep> Steps, IReadOnlyList<string> Uncovered,
+    IReadOnlyDictionary<string, IReadOnlyList<PathStep>>? ThemeSteps = null, IReadOnlyDictionary<string, IReadOnlyList<string>>? ThemeUncovered = null)
+{
+    /// <summary>The own steps of a theme, none for a theme added since the path was computed.</summary>
+    public IReadOnlyList<PathStep> StepsOf(string theme) => ThemeSteps?.GetValueOrDefault(theme) ?? [];
+
+    /// <summary>The rules of the sheet of a theme that no state shows in it.</summary>
+    public IReadOnlyList<string> UncoveredOf(string theme) => ThemeUncovered?.GetValueOrDefault(theme) ?? [];
+}
 
 /// <summary>A step of the path.</summary>
 /// <param name="State">The state it opens.</param>
-/// <param name="NewRules">The rules that this step shows first.</param>
+/// <param name="New">What this step shows first: contracts of the base theme, or rules of the sheet of its theme.</param>
 /// <param name="AlsoCovers">The states left out of the path because the steps show all they show, this one most of it.</param>
-/// <param name="Files">The source files of the rules this step shows first: a change to one of them designates it for review.</param>
+/// <param name="Files">The source files of the rules that show first what it shows: a change to one of them designates it for review.</param>
 /// <param name="Interactions">
-/// The interactions some of the rules it shows first wait for (<c>hover</c>: the pointer over an element; <c>keyboard</c>: the
+/// The interactions some of what it shows first waits for (<c>hover</c>: the pointer over an element; <c>keyboard</c>: the
 /// focus of the keyboard), which the guide asks the user to bring about.
 /// </param>
 public sealed record PathStep(
-    string State, int NewRules, IReadOnlyList<string> AlsoCovers, IReadOnlyList<string> Files, IReadOnlyList<string>? Interactions = null)
+    string State, int New, IReadOnlyList<string> AlsoCovers, IReadOnlyList<string> Files, IReadOnlyList<string>? Interactions = null)
 {
     public IReadOnlyList<string> InteractionsOrNone => Interactions ?? [];
 }

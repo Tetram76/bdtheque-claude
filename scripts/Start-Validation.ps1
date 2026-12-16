@@ -7,7 +7,7 @@
     Validation environment of choix-implementation/deploiement/environnement-de-validation-fonctionnelle.md:
     the whole application (frontend, api, db), built from the sources of the pull request by Docker alone,
     with the validation data, the technical documentation of the same commit (docs), and the guide of the validation of a
-    theme (validation-guide). Each start begins from an empty database, so that nothing is left from one
+    theme (validation-guide) when -Theme asks for it, to validate a theme. Each start begins from an empty database, so that nothing is left from one
     validation to the next: starting again resets the environment. Stopped by Stop-Validation.ps1.
 
     The machine has one validation environment, whatever the clone or worktree it is started from: a start is refused
@@ -22,6 +22,10 @@
 .EXAMPLE
     ./scripts/Start-Validation.ps1 -PullRequest 245 -Empty
     Without the validation data: the home screen of an empty collection.
+
+.EXAMPLE
+    ./scripts/Start-Validation.ps1 -PullRequest 806 -Theme
+    With the guide of the validation of a theme, to validate the theme the pull request adds.
 
 .EXAMPLE
     ./scripts/Start-Validation.ps1 -PullRequest 245 -PaleCoverSpotlight
@@ -45,7 +49,10 @@ param(
 
     # Loads the validation data with their pale cover in the spotlight of the days around the start, the most demanding
     # case of the theme « La couverture du jour », rather than leaving the draw to the application.
-    [switch] $PaleCoverSpotlight
+    [switch] $PaleCoverSpotlight,
+
+    # Starts also the guide of the validation of a theme, to validate a theme: the validation of a screen does not need it.
+    [switch] $Theme
 )
 
 $ErrorActionPreference = 'Stop'
@@ -105,7 +112,7 @@ try {
     # For the guide of the validation of a theme: the command that started the environment, to start it again with or
     # without the data; and the files changed since the commit this version ran before, whose steps are to review after a
     # correction. None for a first start, nor when that commit is no longer known here (a history rewritten).
-    $env:GUIDE_START_COMMAND = if ($PullRequest) { "pwsh ./scripts/Start-Validation.ps1 -PullRequest $PullRequest" } else { "pwsh ./scripts/Start-Validation.ps1 -Ref $commit" }
+    $env:GUIDE_START_COMMAND = if ($PullRequest) { "pwsh ./scripts/Start-Validation.ps1 -PullRequest $PullRequest -Theme" } else { "pwsh ./scripts/Start-Validation.ps1 -Ref $commit -Theme" }
     $base = Get-ValidationBase $version $commit
     $env:GUIDE_CHANGED_FILES = $null
     if ($base) {
@@ -124,10 +131,15 @@ try {
         '--env-file', (Join-Path $sources 'docker/validation/validation.env')
     )
     $compose += '--file', (New-ValidationVersionOverride $compose $version (Join-Path $sources 'validation-version.yaml'))
+    # The services every start removes, those of every profile; and the guide of a theme, started on demand only.
+    $everyService = $compose + @('--profile', '*')
+    if ($Theme) {
+        $compose += '--profile', 'theme'
+    }
 
     if (-not $KeepData) {
         Show-ValidationStep ($step = 'Removing the environment that ran before, with its data')
-        docker @compose down --volumes --remove-orphans
+        docker @everyService down --volumes --remove-orphans
     }
     Show-ValidationStep ($step = 'Building the images and starting the services (a few minutes at the first start)')
     docker @compose up --detach --build --wait
@@ -166,8 +178,8 @@ Write-Host "API documentation: http://localhost:$($settings.API_PORT)/scalar/v1"
 if ($settings.DOCS_PORT) {
     Write-Host "Technical docs:    http://localhost:$($settings.DOCS_PORT)/"
 }
-# The guide of the validation of a theme, for the versions that have one.
-if ($settings.GUIDE_PORT) {
+# The guide of the validation of a theme, when started for it, for the versions that have one.
+if ($Theme -and $settings.GUIDE_PORT) {
     Write-Host "Theme guide:       http://localhost:$($settings.GUIDE_PORT)/"
 }
 # The account of the administration, fixed and fictitious, for the versions that have one.

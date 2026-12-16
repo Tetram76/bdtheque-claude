@@ -10,7 +10,11 @@
     It is computed from the real screens, in the validation environment, and kept in
     src/Bdtheque.ValidationGuide/Path/theme-path.json, which the tests compare to the stylesheets and the states as they are.
 
-    This script starts the validation environment on the commit (its committed sources, as every validation), measures with
+    The validation environment is started only when it is needed (validation-fonctionnelle.md): the script first compares the
+    path kept in the guide with the stylesheets and the states of the working copy, as the tests do, and starts nothing when
+    it is current, unless -Force asks to compute it all the same.
+
+    Otherwise it starts the validation environment on the commit checked out (its committed sources, as every validation), measures with
     Chromium the rules each state of src/Bdtheque.ValidationGuide/Path/states.json uses, in every offered theme, at the two
     widths of the reference captures, with the validation data then with an empty collection; chooses the path; writes it;
     and stops the environment. Its output is all there is to read: the steps, the rules no state shows (to give a state to,
@@ -19,22 +23,16 @@
 
     Requires git, a running Docker service, and the .NET SDK. About twenty minutes.
 
+    Measured on the commit checked out (HEAD): the branch that changes the screens, its changes committed, whose working copy
+    is also the one the path is compared with and written to.
+
 .EXAMPLE
     ./scripts/Update-ThemeValidationPath.ps1
-    The path of the commit checked out (HEAD), its changes committed.
-
-.EXAMPLE
-    ./scripts/Update-ThemeValidationPath.ps1 -PullRequest 832
 #>
-[CmdletBinding(DefaultParameterSetName = 'Ref')]
+[CmdletBinding()]
 param(
-    # The pull request whose head commit is measured.
-    [Parameter(Mandatory, ParameterSetName = 'PullRequest')]
-    [int] $PullRequest,
-
-    # Or any commit of the repository: the current one by default.
-    [Parameter(ParameterSetName = 'Ref')]
-    [string] $Ref = 'HEAD',
+    # Computes the path again even when it is current.
+    [switch] $Force,
 
     # Leaves the environment running at the end, without its data, rather than stopping it.
     [switch] $KeepRunning
@@ -46,9 +44,19 @@ $repository = Split-Path $PSScriptRoot -Parent
 $tool = Join-Path $repository 'src/Bdtheque.ValidationPath/Bdtheque.ValidationPath.csproj'
 $work = Join-Path ([IO.Path]::GetTempPath()) "bdtheque-theme-path-$PID"
 New-Item -ItemType Directory $work -Force | Out-Null
-$target = if ($PullRequest) { @{ PullRequest = $PullRequest } } else { @{ Ref = (git -C $repository rev-parse --verify "$Ref^{commit}") } }
+$target = @{ Ref = (git -C $repository rev-parse --verify 'HEAD^{commit}') }
 
-if (-not $PullRequest -and (git -C $repository status --porcelain)) {
+Write-Host 'Building the computation of the path.'
+dotnet build $tool --nologo --verbosity quiet
+# The exit code says whether the path is current: not a failure.
+$current = & { $PSNativeCommandUseErrorActionPreference = $false; dotnet run --project $tool --no-build -- check; $LASTEXITCODE -eq 0 }
+if ($current -and -not $Force) {
+    Write-Host 'The path of validation of a theme is current: nothing to compute, the validation environment is not started.'
+    Remove-Item $work -Recurse -Force -ErrorAction Ignore
+    return
+}
+
+if (git -C $repository status --porcelain) {
     Write-Warning 'The working copy has uncommitted changes: the validation environment measures the committed sources alone.'
 }
 
@@ -59,12 +67,12 @@ $env:Measure__Login = $settings.ADMIN_LOGIN
 $env:Measure__Password = $settings.ADMIN_PASSWORD
 
 try {
-    Write-Host 'Building the computation of the path and installing its browser.'
-    dotnet build $tool --nologo --verbosity quiet
+    Write-Host 'Installing the browser of the measurement.'
     dotnet run --project $tool --no-build -- install
 
     Write-Host 'Measuring the states with the validation data.'
-    & (Join-Path $PSScriptRoot 'Start-Validation.ps1') @target
+    # The guide gives the measurement the landmarks of the records of the data; nobody validates a theme with it here.
+    & (Join-Path $PSScriptRoot 'Start-Validation.ps1') @target -Theme
     if ($LASTEXITCODE) { throw 'The validation environment did not start.' }
     dotnet run --project $tool --no-build -- measure data (Join-Path $work 'data.json')
 

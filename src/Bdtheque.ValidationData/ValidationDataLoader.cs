@@ -128,6 +128,7 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         var arnaud = await data.AuthorAsync("Arnaud", "Émile", nationality: "Française", biography: "Scénariste au long cours, conteur des marées d'Ombrelune.");
         data.Landmark("author.arnaud", arnaud);
         var vanSluys = await data.AuthorAsync("Van Sluys", "Jeanne", nationality: "Belge");
+        data.Landmark("author.vanSluys", vanSluys);
         var ostrova = await data.AuthorAsync("Ostrova", "Mina");
         var brume = await data.AuthorAsync(pseudonym: "Brume");
         var pinceau = await data.AuthorAsync(pseudonym: "Les Frères Pinceau", biography: "Duo de dessinateurs signant d'un nom commun.");
@@ -218,6 +219,7 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         var omega = await data.SeriesAsync(Series("Ωmega", null, Template(null, null, null), [scienceFiction], [],
             [Credit(lund, ContributionRole.Scenarist), Credit(tanabe, ContributionRole.Illustrator)]));
         var pointZero = await data.AlbumAsync(Album("Point zéro", omega, 1, 2024));
+        data.Landmark("album.pointZero", pointZero.Id);
         // Designated by a saved search: the deletion of the album is refused while the search designates it.
         await data.SavedSearchAsync("Albums à suivre", pointZero.Id);
         // A saved search described, of which a condition is variable: its list shows the description under its name, and the
@@ -568,6 +570,9 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         var title = LongSeriesVolumeTitles[volume - 1];
         var album = await data.AlbumAsync(Album(title.Length > 0 ? title : null, series, volume, year,
             month: volume % 3 == 0 ? 1 + volume % 12 : null, rating: volume % 4 == 0 ? null : (AlbumRating)(1 + volume % 5)));
+        // A volume of the long series, for its record in the series and its intents (guide of validation of a theme).
+        if (volume == 23)
+            data.Landmark("album.ultimateWatch", album.Id);
 
         switch (volume)
         {

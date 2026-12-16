@@ -1,3 +1,5 @@
+using System.Reflection;
+
 namespace Bdtheque.ValidationPath.Tests;
 
 /// <summary>The rules of a stylesheet are named alike in their source and in the text the browser receives.</summary>
@@ -28,9 +30,10 @@ public sealed class CssInventoryTests
         .list { margin: 0; }
         """;
 
-    // As the compilation of the scoped styles writes it into the bundle: a scope attribute on each selector, ::deep resolved.
+    // As the compilation of the scoped styles writes it into the bundle: a scope attribute on each selector, after its pseudo-
+    // classes, ::deep resolved.
     private const string Bundle = """
-        /* _content/Bdtheque.Frontend/Components/List.razor.rz.scp.css */
+        /* /Components/List.razor.rz.scp.css */
         /* The list. */
         .list[b-abcde12345] { color: red; }
 
@@ -53,7 +56,7 @@ public sealed class CssInventoryTests
         }
 
         .list[b-abcde12345] { margin: 0; }
-        /* _content/Bdtheque.Frontend/Components/Other.razor.rz.scp.css */
+        /* /Components/Other.razor.rz.scp.css */
         .other[b-0123456789] { color: blue; }
         """;
 
@@ -108,6 +111,20 @@ public sealed class CssInventoryTests
         Assert.Contains("src/Bdtheque.Frontend/wwwroot/app.css", files);
         Assert.Contains(files, file => file.EndsWith(".razor.css", StringComparison.Ordinal));
         Assert.DoesNotContain(files, file => file.Contains("/themes/", StringComparison.Ordinal) && !file.EndsWith("base.css", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Received_NamesEveryRuleOfTheBundleTheFrontendCompiles_AsInItsSource()
+    {
+        // The bundle of the scoped styles of the build of the tests, as the compilation of Razor writes it.
+        var configuration = typeof(CssInventoryTests).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>()!.Configuration;
+        var bundle = Path.Combine(Repository.Root, CssInventory.FrontendFolder, "obj", configuration, "net10.0", "scopedcss", "bundle", CssInventory.ScopedBundle);
+        var sources = CssInventory.SharedRules(Repository.Root).Select(rule => rule.Key).ToHashSet(StringComparer.Ordinal);
+
+        var received = CssInventory.Received("http://localhost:8180/Bdtheque.Frontend.lcki5ach3u.styles.css", File.ReadAllText(bundle));
+
+        Assert.NotEmpty(received);
+        Assert.All(received, rule => Assert.Contains(rule.Key, sources));
     }
 
     [Theory]

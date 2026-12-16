@@ -5,8 +5,10 @@ using Bdtheque.ValidationGuide;
 using Bdtheque.ValidationPath;
 
 // The computation of the path of validation of a theme (scripts/Update-ThemeValidationPath.ps1, which runs it):
+//   check                                whether the path kept in the guide is current (exit code 0), or must be computed again (1);
 //   install                              the browser of the measurement;
-//   measure <environment> <file>         measures the states of the environment running (data or empty) into the file;
+//   measure <environment> <file> [id…]   measures the states of the environment running (data or empty) into the file,
+//                                        or those named alone, whose measurement then replaces the former one at selection;
 //   select <file>...                     chooses the path from the measurements, writes it to the guide, and reports.
 // The frontend, the guide and the account of the administration are those of the validation environment, given by
 // Measure__Frontend, Measure__Guide, Measure__Login and Measure__Password.
@@ -15,10 +17,13 @@ if (args.Length == 0)
 
 switch (args[0])
 {
+    case "check":
+        return Selection.IsCurrent(Repository.Root, GuideContent.Load(Repository.GuideFolder)) ? 0 : 1;
+
     case "install":
         return Microsoft.Playwright.Program.Main(["install", "--only-shell", "chromium"]);
 
-    case "measure" when args.Length == 3 && Enum.TryParse<StateEnvironment>(args[1], ignoreCase: true, out var environment):
+    case "measure" when args.Length >= 3 && Enum.TryParse<StateEnvironment>(args[1], ignoreCase: true, out var environment):
     {
         var catalog = GuideContent.Load(Repository.GuideFolder).Catalog;
         var frontend = new Uri(Setting("Frontend"));
@@ -30,7 +35,10 @@ switch (args[0])
                 ?? throw new InvalidOperationException("The validation environment runs without its data: start it with them.");
         }
 
-        var states = catalog.States.Where(state => state.Environment == environment).ToList();
+        var only = args[3..].ToHashSet(StringComparer.Ordinal);
+        var states = catalog.States.Where(state => state.Environment == environment && (only.Count == 0 || only.Contains(state.Id))).ToList();
+        if (only.Count > 0 && states.Count != only.Count)
+            throw new InvalidOperationException($"States unknown in this environment: {string.Join(", ", only.Except(states.Select(state => state.Id)))}.");
         var measurement = new Measurement(frontend, Setting("Login"), Setting("Password"), Console.Out);
         var measurements = await measurement.MeasureAsync(environment, states, landmarks);
         await File.WriteAllTextAsync(args[2], JsonSerializer.Serialize(measurements, GuideJson.Options));
@@ -49,19 +57,22 @@ switch (args[0])
     {
         var content = GuideContent.Load(Repository.GuideFolder);
         var measurements = args[1..].Select(file => JsonSerializer.Deserialize<Measurements>(File.ReadAllText(file), GuideJson.Options)!).ToList();
-        var themeRules = ThemeCatalog.Offered.ToDictionary(
-            theme => theme.Key, theme => CssInventory.ThemeRules(Repository.Root, theme.Stylesheet), StringComparer.Ordinal);
-        var selected = Selection.Choose(content.Catalog, CssInventory.SharedRules(Repository.Root), themeRules, measurements);
+        var path = Selection.Choose(Repository.Root, content.Catalog, measurements);
         var file = Path.Combine(Repository.GuideFolder, GuideContent.PathFile);
-        await File.WriteAllTextAsync(file, JsonSerializer.Serialize(selected.Path, GuideJson.Options) + "\n");
+        await File.WriteAllTextAsync(file, JsonSerializer.Serialize(path, GuideJson.Options) + "\n");
 
-        var path = selected.Path;
-        Console.WriteLine($"Path: {path.Steps.Count} steps of {content.Catalog.States.Count} states, for {path.RuleCount} rules: {file}.");
+        Console.WriteLine($"Path: {path.Steps.Count} steps of every theme, of {content.Catalog.States.Count} states, for {path.ContractCount} contracts: {file}.");
         foreach (var step in path.Steps)
-            Console.WriteLine($"  {step.State}: {step.NewRules} rules shown first{(step.AlsoCovers.Count > 0 ? $", covers {string.Join(", ", step.AlsoCovers)}" : "")}");
-        Report("Rules no state shows (give them a state, or exclude their sheet with its reason)", path.Uncovered);
-        foreach (var (theme, left) in selected.ThemeRulesLeft)
-            Report($"Rules of the sheet of the theme '{theme}' no step shows in it (a note or a step of its extension, if they draw something)", left);
+            Console.WriteLine($"  {step.State}: {step.New} contracts shown first{(step.AlsoCovers.Count > 0 ? $", covers {string.Join(", ", step.AlsoCovers)}" : "")}");
+        Report("Contracts no state shows (give them a state, or leave them out with their reason)", path.Uncovered);
+        foreach (var theme in ThemeCatalog.Offered)
+        {
+            var own = path.StepsOf(theme.Key);
+            Console.WriteLine($"Theme '{theme.Key}': {own.Count} steps of its own.");
+            foreach (var step in own)
+                Console.WriteLine($"  {step.State}: {step.New} rules of its sheet shown first");
+            Report($"Rules of the sheet of the theme '{theme.Key}' no state shows in it (give them a state, or leave them out with their reason)", path.UncoveredOf(theme.Key));
+        }
         return 0;
     }
 
@@ -85,6 +96,6 @@ static string Setting(string name) =>
 
 static int Usage()
 {
-    Console.Error.WriteLine("Usage: install | measure <data|empty> <file> | select <file>...");
+    Console.Error.WriteLine("Usage: check | install | measure <data|empty> <file> [state…] | select <file>...");
     return 2;
 }

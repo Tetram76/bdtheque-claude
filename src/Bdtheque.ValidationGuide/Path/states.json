@@ -136,6 +136,38 @@
       "address": "/not-yet-implemented"
     },
     {
+      "id": "album-record-in-series",
+      "screen": "Fiche d'un tome d'une longue série",
+      "discovers": "Un tome dans sa série, vu par l'administrateur : son numéro, la suite de la série repliée, ses intentions d'acquisition et les liens de modification.",
+      "address": "/albums/{album.ultimateWatch}",
+      "administrator": true
+    },
+    {
+      "id": "album-record-out",
+      "screen": "Fiche d'un album hors de la collection",
+      "discovers": "L'état d'un album catalogué, ni possédé ni souhaité.",
+      "address": "/albums/{album.pointZero}"
+    },
+    {
+      "id": "album-record-intent",
+      "screen": "Fiche d'un album à acquérir",
+      "discovers": "L'état d'un album que l'on prévoit d'acquérir.",
+      "address": "/albums/{album.convoy}"
+    },
+    {
+      "id": "author-record-unfolded",
+      "screen": "Bibliographie dépliée",
+      "discovers": "La bibliographie d'une dessinatrice, toutes ses séries dépliées, avec la couleur de chaque rôle.",
+      "address": "/authors/{author.vanSluys}",
+      "actions": [
+        {
+          "kind": "click",
+          "target": "[data-fold-all=\"unfold\"]",
+          "instruction": "Cliquez sur « Tout déplier »."
+        }
+      ]
+    },
+    {
       "id": "admin-login",
       "screen": "Connexion à l'administration",
       "discovers": "La page de connexion, telle que le visiteur la voit avant de s'identifier.",
@@ -407,6 +439,66 @@
       "address": "/admin/universes/merge?universe={universe.ombrelune}&other={universe.ombreluneTwin}"
     },
     {
+      "id": "admin-logout",
+      "screen": "Déconnexion",
+      "discovers": "La page qui propose la déconnexion.",
+      "address": "/admin/logout"
+    },
+    {
+      "id": "admin-album-refused",
+      "screen": "Nouvel album refusé",
+      "discovers": "Un enregistrement refusé : le message d'erreur, le champ en erreur et son explication.",
+      "address": "/admin/albums/new",
+      "actions": [
+        {
+          "kind": "click",
+          "target": ".entry-form[data-interactive] .save-bar button[type=\"submit\"]",
+          "instruction": "Cliquez sur « Enregistrer » sans rien saisir.",
+          "await": ".error-message[data-error-category=\"business\"]"
+        }
+      ]
+    },
+    {
+      "id": "admin-album-modified",
+      "screen": "Album en cours de modification",
+      "discovers": "Une saisie en cours : les marques de modification, la plage d'une intégrale, un genre retiré et l'ajout d'un genre.",
+      "address": "/admin/albums/{album.ultimateWatch}",
+      "actions": [
+        {
+          "kind": "click",
+          "target": ".entry-form[data-interactive] .album-flag input[type=\"checkbox\"]",
+          "instruction": "Cochez « Intégrale ».",
+          "await": ".album-range"
+        },
+        {
+          "kind": "click",
+          "target": ".record-tags .tag-remove",
+          "instruction": "Retirez un genre.",
+          "await": ".tag[data-variant=\"removed\"]"
+        },
+        {
+          "kind": "click",
+          "target": ".record-tags-add",
+          "instruction": "Cliquez sur « Ajouter » d'un genre.",
+          "await": ".record-tags-picker"
+        }
+      ]
+    },
+    {
+      "id": "admin-publishers-saved",
+      "screen": "Éditeur enregistré",
+      "discovers": "La ligne de la fiche qu'on vient d'enregistrer, et le lien vers le site d'un éditeur dans son menu.",
+      "address": "/admin/publishers?saved={publisher.lagoon}",
+      "actions": [
+        {
+          "kind": "click",
+          "target": ".publisher-row:has(.publisher-website a) .actions-menu-toggle",
+          "instruction": "Ouvrez le menu « ⋯ » d'un éditeur qui a un site.",
+          "await": ".actions-menu-panel .external-mark"
+        }
+      ]
+    },
+    {
       "id": "empty-dashboard",
       "screen": "Accueil d'une collection vide",
       "discovers": "L'accueil d'une collection qui ne contient encore rien : son invitation à commencer.",
@@ -438,12 +530,35 @@
   ],
   "excludedRoutes": [
     {
-      "route": "/admin/logout",
-      "reason": "La déconnexion ne montre rien : elle ramène à la consultation."
-    },
-    {
       "route": "/Error",
       "reason": "La page d'une erreur du serveur, qu'aucune action de l'utilisateur ne produit dans l'environnement de validation."
+    }
+  ],
+  "excludedSheets": [
+    {
+      "file": "src/Bdtheque.Frontend/Components/Layout/ReconnectModal.razor.css",
+      "reason": "Le dialogue de reconnexion ne paraît que lorsque la connexion au serveur d'un écran interactif est perdue, ce qu'aucun écran ne produit."
+    },
+    {
+      "file": "src/Bdtheque.Frontend/Components/Layout/UnhandledErrorBanner.razor.css",
+      "reason": "Le bandeau d'une erreur imprévue ne paraît qu'après une erreur du circuit d'un écran interactif, qu'aucune action de l'utilisateur ne produit."
+    }
+  ],
+  "excludedContracts": [
+    {
+      "contracts": ["--color-redo", "--color-redo-border", "--color-text-on-redo"],
+      "reason": "La ligne qui propose de refaire une saisie ne paraît qu'après un enregistrement refusé pour conflit, suivi du rechargement de la fiche : aucun état simple ne la produit."
+    },
+    {
+      "contracts": ["--home-spotlight-summary-display", "--home-spotlight-summary-lines", "--home-spotlight-summary-overflow"],
+      "reason": "Le résumé de l'édition à la une ne paraît que pour une édition qui en a un, tirée au hasard chaque jour : le parcours ne peut pas compter sur elle."
+    }
+  ],
+  "excludedRules": [
+    {
+      "file": "src/Bdtheque.Frontend/wwwroot/themes/magazine.css",
+      "rules": ["[data-theme=\"magazine\"] [data-area=\"spotlight\"] .cover-volume svg.cover"],
+      "reason": "La couverture dessinée d'un tome à la une ne paraît que pour une édition sans visuel tirée au hasard chaque jour : le parcours ne peut pas compter sur elle."
     }
   ]
 }

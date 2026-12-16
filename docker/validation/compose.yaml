@@ -43,12 +43,14 @@ services:
 
   # The guide of the validation of a theme (src/Bdtheque.ValidationGuide): the steps of the path of validation, each opening a
   # real screen of the frontend in the theme judged. It reaches nothing: the browser of the user opens the screens; the
-  # landmarks of the records of the data, written by their load, are read from their volume.
+  # landmarks of the records of the data, written by their load, are read from their volume. Started only to validate a
+  # theme (scripts/Start-Validation.ps1 -Theme): the validation of a screen does not start it.
   validation-guide:
     image: bdtheque-validation-guide
     build:
       context: .
       dockerfile: docker/validation-guide/Dockerfile
+    profiles: [theme]
     environment:
       Guide__FrontendAddress: http://localhost:${FRONTEND_PORT}
       Guide__LandmarksFile: /landmarks/landmarks.json

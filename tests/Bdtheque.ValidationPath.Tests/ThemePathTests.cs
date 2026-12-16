@@ -17,20 +17,33 @@ public sealed class ThemePathTests
     [Fact]
     public void Path_IsComputedFromTheStylesheetsAndTheStatesAsTheyAre()
     {
-        var toCover = Selection.RulesToCover(CssInventory.SharedRules(Repository.Root), Content.Catalog);
-
         Assert.True(
-            Selection.Fingerprint(toCover, Content.Catalog) == Content.Path.Fingerprint,
+            Selection.IsCurrent(Repository.Root, Content),
             "The stylesheets of the screens or the states of the guide changed since the path of validation of a theme was computed: "
             + "run pwsh ./scripts/Update-ThemeValidationPath.ps1 and commit src/Bdtheque.ValidationGuide/Path/theme-path.json.");
     }
 
     [Fact]
-    public void Path_ShowsEveryRuleOfTheSharedSheets()
+    public void Path_ShowsEveryContract_AndWhatTheSheetOfEachThemeDraws()
     {
-        // A rule no state shows is given a state, or its sheet is left out with its reason (Path/states.json).
+        // A contract or a rule of a theme no state shows is given a state, or left out with its reason (Path/states.json).
         Assert.Empty(Content.Path.Uncovered);
-        Assert.Equal(Content.Path.RuleCount, Content.Path.Steps.Sum(step => step.NewRules));
+        Assert.Equal(Content.Path.ContractCount, Content.Path.Steps.Sum(step => step.New));
+        Assert.All(Content.Guides, guide => Assert.Empty(Content.Path.UncoveredOf(guide.Theme.Key)));
+    }
+
+    [Fact]
+    public void EverySheetRuleAndContractLeftOut_IsOneOfTheStylesheets()
+    {
+        // What is left out is left out by its name: a sheet, a rule or a contract renamed or removed is not left out silently, again.
+        var rules = CssInventory.SharedRules(Repository.Root).Concat(Selection.ThemeSheets(Repository.Root).SelectMany(sheet => sheet.Value)).ToList();
+        var files = rules.Select(rule => rule.File).ToHashSet(StringComparer.Ordinal);
+        var keys = rules.Select(rule => rule.Key).ToHashSet(StringComparer.Ordinal);
+        var contracts = CssInventory.Contracts(Repository.Root);
+
+        Assert.All(Content.Catalog.ExcludedSheetsOrNone, sheet => Assert.Contains(sheet.File, files));
+        Assert.All(Content.Catalog.ExcludedRulesOrNone.SelectMany(excluded => excluded.Keys), key => Assert.Contains(key, keys));
+        Assert.All(Content.Catalog.ExcludedContractsOrNone.SelectMany(excluded => excluded.Contracts), name => Assert.Contains(name, contracts));
     }
 
     [Fact]
@@ -62,13 +75,15 @@ public sealed class ThemePathTests
     }
 
     [Fact]
-    public void EveryOfferedTheme_HasItsGuide_WithEveryStepOfThePath_AndItsName()
+    public void EveryOfferedTheme_HasItsGuide_WithTheStepsOfEveryThemeAndItsOwn()
     {
         Assert.NotEmpty(Content.Guides);
         foreach (var guide in Content.Guides)
         {
-            Assert.Equal(Content.Path.Steps.Select(step => step.State), guide.Steps.Take(Content.Path.Steps.Count).Select(step => step.State.Id));
-            Assert.NotEqual(guide.Theme.Key, guide.Name);
+            var computed = Content.Path.Steps.Concat(Content.Path.StepsOf(guide.Theme.Key)).Select(step => step.State).ToHashSet(StringComparer.Ordinal);
+            Assert.Equal(computed.Order(StringComparer.Ordinal), guide.Steps.Select(step => step.State.Id).Where(computed.Contains).Order(StringComparer.Ordinal));
+            // The screens of an empty collection last, which ask to start the environment again without its data.
+            Assert.Equal(guide.Steps.OrderBy(step => step.State.Environment == StateEnvironment.Empty), guide.Steps);
         }
     }
 

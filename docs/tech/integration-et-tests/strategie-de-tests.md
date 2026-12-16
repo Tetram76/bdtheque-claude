@@ -21,7 +21,7 @@ Cette page explique comment les tests de BDthèque sont répartis entre projets,
 
 ## Les projets de tests et ce dont ils ont besoin
 
-Tous les tests sont écrits avec xunit. Ils se répartissent en sept projets, que le CI exécute dans trois jobs distincts :
+Tous les tests sont écrits avec xunit. Ils se répartissent en huit projets, que le CI exécute dans trois jobs distincts :
 
 | Projet | Ce qu'il exerce | Job du CI qui l'exécute |
 | --- | --- | --- |
@@ -30,10 +30,11 @@ Tous les tests sont écrits avec xunit. Ils se répartissent en sept projets, qu
 | `Bdtheque.Infrastructure.Tests` | La persistance sur une vraie base PostgreSQL, ainsi que les tests du dépôt (ci-dessous). | `Build & tests (.NET)` |
 | `Bdtheque.Api.Tests` | Les endpoints de l'API, appelés sur un hôte en mémoire relié à une vraie base. | `Build & tests (.NET)` |
 | `Bdtheque.ValidationData.Tests` | Le chargement des données fictives de l'environnement de validation. | `Build & tests (.NET)` |
+| `Bdtheque.ValidationPath.Tests` | Le parcours de validation d'un thème, qui doit correspondre aux feuilles de style et aux états des écrans tels qu'ils sont, et son calcul. | `Build & tests (.NET)` |
 | `Bdtheque.EndToEnd.Tests` | L'application complète, `api` et `frontend`, pilotée dans un navigateur par Playwright. | `End-to-end tests`, un job par thème |
 | `Bdtheque.Documentation.Tests` | Le site de la documentation technique, construit puis ouvert dans un navigateur. | `Technical documentation` |
 
-Certains de ces projets ont besoin de ressources extérieures au processus de test. Le schéma suivant, tracé à la main d'après les projets de `tests/`, répond à une seule question : de quelle ressource extérieure chaque projet a-t-il besoin pour s'exécuter ? Les projets qui n'en demandent aucune, `Domain.Tests` et `Frontend.Tests`, n'y figurent pas.
+Certains de ces projets ont besoin de ressources extérieures au processus de test. Le schéma suivant, tracé à la main d'après les projets de `tests/`, répond à une seule question : de quelle ressource extérieure chaque projet a-t-il besoin pour s'exécuter ? Les projets qui n'en demandent aucune, `Domain.Tests`, `Frontend.Tests` et `ValidationPath.Tests`, n'y figurent pas.
 
 ```mermaid
 flowchart LR

@@ -52,7 +52,8 @@ pwsh ./scripts/Get-TechnicalDocumentationImpact.ps1
 │   ├── frontend/Dockerfile
 │   ├── validation/                # Environnement de validation fonctionnelle (surcharge Compose, valeurs)
 │   ├── validation-data/Dockerfile # Chargement des données de validation
-│   └── validation-docs/Dockerfile # Site de la documentation technique, en validation
+│   ├── validation-docs/Dockerfile # Site de la documentation technique, en validation
+│   └── validation-guide/Dockerfile # Guide de validation d'un thème
 ├── docs/tech/                     # Documentation technique (cf. § Documentation technique)
 ├── scripts/                       # Relevé des dépendances, validation, documentation technique
 ├── src/
@@ -63,7 +64,9 @@ pwsh ./scripts/Get-TechnicalDocumentationImpact.ps1
 │   ├── Bdtheque.Api/              # Conteneur api : endpoints, sécurité, règles applicatives
 │   ├── Bdtheque.Frontend/         # Conteneur frontend : composants Blazor, auth cookie
 │   ├── Bdtheque.HealthProbe/      # Sonde du bilan de santé des images (sans shell ni curl)
-│   └── Bdtheque.ValidationData/   # Données fictives de l'environnement de validation, chargées par l'API
+│   ├── Bdtheque.ValidationData/   # Données fictives de l'environnement de validation, chargées par l'API
+│   ├── Bdtheque.ValidationGuide/  # Guide de validation d'un thème, et son parcours calculé (Path/)
+│   └── Bdtheque.ValidationPath/   # Calcul du parcours de validation d'un thème (Playwright), sur le poste
 ├── tests/
 │   ├── Bdtheque.Domain.Tests/         # Tests unitaires du domaine
 │   ├── Bdtheque.Infrastructure.Tests/ # Tests de persistance (migrations, contraintes) sur PostgreSQL
@@ -71,6 +74,7 @@ pwsh ./scripts/Get-TechnicalDocumentationImpact.ps1
 │   ├── Bdtheque.Frontend.Tests/       # Tests des composants Blazor (bUnit)
 │   ├── Bdtheque.EndToEnd.Tests/       # Tests de bout en bout dans Chromium (Playwright), application complète
 │   ├── Bdtheque.ValidationData.Tests/ # Chargement des données de validation par l'API
+│   ├── Bdtheque.ValidationPath.Tests/ # Parcours de validation d'un thème à jour, contenu du guide
 │   ├── Bdtheque.Documentation.Tests/  # Site de la documentation technique, rendu de ses diagrammes, scripts
 │   └── Bdtheque.Testing/              # Support partagé : conteneur PostgreSQL de test, hôte de l'API
 └── .speckit/                      # Source de vérité du projet (cf. § Spécifications)
@@ -169,7 +173,8 @@ Le premier lancement construit les images, en quelques minutes ; les suivants ne
 
 - l'application : `http://localhost:8180` ;
 - la documentation de l'API (Scalar), pour information : `http://localhost:8181/scalar/v1`. Pour y essayer un appel, lui ajouter l'en-tête `X-Internal-Api-Key` avec la valeur de `INTERNAL_API_KEY` de `validation.env` ;
-- la documentation technique du commit validé, dont l'empreinte figure au pied de chaque page : `http://localhost:8182/`.
+- la documentation technique du commit validé, dont l'empreinte figure au pied de chaque page : `http://localhost:8182/` ;
+- avec l'option `-Theme`, le guide de validation d'un thème, qui mène d'une étape à l'autre du parcours de validation d'un thème, chaque étape ouvrant l'écran réel dans le thème, sur grand écran et à la largeur d'un smartphone : `http://localhost:8183/`.
 
 Ces ports ne sont ouverts qu'au poste lui-même.
 
@@ -184,6 +189,7 @@ Le thème, tiré au hasard à chaque visite en production, se choisit ici par l'
 | `-Empty` | Sans les données de validation : écran d'accueil d'une collection vide. |
 | `-KeepData` | Conserve les données du lancement précédent (arrêté lui aussi avec `-KeepData`), au lieu de repartir d'une base vide. |
 | `-PaleCoverSpotlight` | Met à la une la couverture pâle des données de validation, cas le plus exigeant du thème `couverture`, au lieu de l'édition que tire l'application au premier affichage de la journée parmi toutes les éditions possédées. Incompatible avec `-Empty` et `-KeepData`, qui ne chargent pas les données. |
+| `-Theme` | Démarre aussi le guide de validation d'un thème, pour la validation d'un nouveau thème (ou, par exception, de modifications qui touchent plusieurs thèmes ou changent le parcours de façon significative) ; une validation habituelle n'en a pas besoin. |
 | `-Ref <commit>` | Au lieu d'une Pull Request, n'importe quel commit du dépôt : branche, tag, empreinte. Sans `-PullRequest` ni `-Ref`, le commit courant (`HEAD`), sans les modifications non commitées. |
 
 ### Un seul environnement sur le poste
@@ -203,7 +209,15 @@ pwsh ./scripts/Stop-Validation.ps1
 
 Le script affiche la version qu'il a arrêtée, qui peut avoir été lancée depuis un autre clone ou worktree, ou dit qu'il n'y avait rien à arrêter.
 
-Les images construites restent sur le poste, pour accélérer la validation suivante ; `docker image rm bdtheque-validation-api bdtheque-validation-frontend bdtheque-validation-data bdtheque-validation-docs` les supprime.
+Les images construites restent sur le poste, pour accélérer la validation suivante ; `docker image rm bdtheque-validation-api bdtheque-validation-frontend bdtheque-validation-data bdtheque-validation-docs bdtheque-validation-guide` les supprime.
+
+### Parcours de validation d'un thème
+
+Le parcours que présente le guide est calculé d'après les écrans réels, et gardé dans `src/Bdtheque.ValidationGuide/Path/theme-path.json` ; un test vérifie qu'il correspond aux feuilles de style et aux états des écrans. Quand ce test échoue (sélecteur, écran ou état ajouté, changé ou retiré), le script suivant le calcule de nouveau, sur le commit courant, ses changements commités : il lance l'environnement de validation, mesure chaque état dans Chromium, choisit le parcours, l'écrit, puis arrête l'environnement. Il vérifie d'abord, comme le test, que le parcours est à recalculer : s'il est à jour, il ne lance rien, sauf avec l'option `-Force`. Il demande le SDK .NET, et une vingtaine de minutes.
+
+```bash
+pwsh ./scripts/Update-ThemeValidationPath.ps1
+```
 
 ## Publication des images
 

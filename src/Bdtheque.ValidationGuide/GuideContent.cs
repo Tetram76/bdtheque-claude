@@ -93,17 +93,21 @@ public sealed partial class GuideContent
         Theme theme, ThemePath path, IReadOnlyDictionary<string, ValidationState> states, ThemeExtension? extension)
     {
         var notes = (extension?.Notes ?? []).ToLookup(note => note.Step, note => note.Text, StringComparer.Ordinal);
+        // The steps of every theme, then those the theme adds by its own sheet and by its extension; the screens of an empty
+        // collection last, which ask to start the environment again without its data.
+        var computed = path.Steps.Concat(path.StepsOf(theme.Key)).Select(step => (
+            State: states.GetValueOrDefault(step.State)
+                ?? throw new InvalidDataException($"The step '{step.State}' of {PathFile} is no state of {StatesFile}."),
+            Step: step)).ToList();
+        var ordered = computed.Where(entry => entry.State.Environment != StateEnvironment.Empty)
+            .Concat((extension?.Steps ?? []).Select(own => (State: own, Step: new PathStep(own.Id, 0, [], []))))
+            .Concat(computed.Where(entry => entry.State.Environment == StateEnvironment.Empty));
         var steps = new List<GuideStep>();
-        foreach (var step in path.Steps)
+        foreach (var (state, step) in ordered)
         {
-            var state = states.GetValueOrDefault(step.State)
-                ?? throw new InvalidDataException($"The step '{step.State}' of {PathFile} is no state of {StatesFile}.");
             var alsoCovers = step.AlsoCovers.Select(id => states.TryGetValue(id, out var covered) ? covered.Screen : id).Distinct().ToList();
-            steps.Add(new GuideStep(steps.Count + 1, state, alsoCovers, [.. notes[step.State]], step.Files, step.InteractionsOrNone));
+            steps.Add(new GuideStep(steps.Count + 1, state, alsoCovers, [.. notes[state.Id]], step.Files, step.InteractionsOrNone));
         }
-
-        foreach (var own in extension?.Steps ?? [])
-            steps.Add(new GuideStep(steps.Count + 1, own, [], [.. notes[own.Id]], [], []));
 
         var unknown = notes.Select(group => group.Key).Where(key => steps.All(step => step.State.Id != key)).ToList();
         if (unknown.Count > 0)

@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Validation fonctionnelle'
 description: 'Quand un chantier est validé par l''utilisateur, avec quel environnement, à quel moment et comment la demander ; thème ajouté validé sur un parcours factorisé d''écrans réels, présenté par un guide de validation.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-16T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-16T19:30:00Z }
 ---
 
 # Validation fonctionnelle
@@ -18,6 +18,8 @@ Un chantier dont l'utilisateur est le décisionnaire, c'est-à-dire qui réalise
 
   **Un guide qui mène l'utilisateur, et non une liste de consignes** (exigence de l'utilisateur) : le parcours lui est présenté par un guide de validation, servi par l'environnement de validation seul, qui le prend par la main d'une étape à l'autre, dans l'ordre du parcours. La demande de validation ne lui donne que les commandes et l'adresse du guide ; aucune adresse à taper ni réglage du navigateur à faire. À chaque étape, le guide dit où il se trouve (étape et écran), ce que l'étape lui fait découvrir de nouveau, et ce qu'elle couvre aussi ; il ouvre l'écran réel, déjà dans le thème et dans son état, sur grand écran comme à la largeur d'un smartphone, et recueille sa remarque éventuelle. À la fin, il récapitule les remarques, étape par étape, ou une validation explicite, que l'utilisateur transmet à l'agent ; après une correction, il désigne les étapes à revoir. Une étape peut lui indiquer une ou plusieurs actions simples pour affiner la validation (survoler un élément, ouvrir un panneau, enregistrer une fiche incomplète), **seulement si nécessaire** (exigence de l'utilisateur). Le guide n'est jamais présent dans l'application de production, et ne change rien aux écrans qu'il ouvre.
   - **Alternative écartée (demande de validation qui liste les étapes, avec leurs adresses et leurs largeurs)** : elle dit à l'utilisateur quoi faire, au lieu de le guider (décision de l'utilisateur).
+
+  **La validation de thème n'est lancée que si elle est nécessaire** (exigences de l'utilisateur). Le parcours est gardé dans le dépôt ; il est donc mis à jour dans la modification même qui le change, et n'est recalculé que lorsque le code de production a changé ce dont il dépend. Une modification du parcours ne justifie pas, à elle seule, le lancement de la validation de thème : la validation fonctionnelle habituelle de ce que change le chantier suffit. Seule la réalisation d'un nouveau thème la justifie. Par exception, elle peut aussi être lancée pour des modifications qui touchent plusieurs thèmes à la fois, ou qui changent le parcours de façon significative. Hors de ces cas, l'agent ne lance pas la validation de thème.
 
   Le parcours ne dispense de rien : l'agent vérifie lui-même le rendu de chaque écran dans le thème ([Rendu vérifié par l'agent](../gouvernance/rendu-verifie-par-l-agent.md)), et les captures de référence fixent, une fois le thème validé, chaque état de chaque écran ([Thèmes](../../choix-implementation/socle/themes.md), captures de référence).
   - **Alternative écartée (validation de chaque mécanisme isolé, composant par composant)** : elle ne dit rien de la cohérence entre les éléments du thème, qui est ce qui se juge (décision de l'utilisateur).
