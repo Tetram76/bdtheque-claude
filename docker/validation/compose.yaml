@@ -41,16 +41,48 @@ services:
     ports:
       - "127.0.0.1:${DOCS_PORT}:8080"
 
-  # Loads the validation data through the API, once, into an empty database: started only on demand.
+  # The guide of the validation of a theme (src/Bdtheque.ValidationGuide): the steps of the path of validation, each opening a
+  # real screen of the frontend in the theme judged. It reaches nothing: the browser of the user opens the screens; the
+  # landmarks of the records of the data, written by their load, are read from their volume. Started only to validate a
+  # theme (scripts/Start-Validation.ps1 -Theme): the validation of a screen does not start it.
+  validation-guide:
+    image: bdtheque-validation-guide
+    build:
+      context: .
+      dockerfile: docker/validation-guide/Dockerfile
+    profiles: [theme]
+    environment:
+      Guide__FrontendAddress: http://localhost:${FRONTEND_PORT}
+      Guide__LandmarksFile: /landmarks/landmarks.json
+      Guide__Commit: ${SOURCE_COMMIT:-unknown}
+      # Set by scripts/Start-Validation.ps1: the command that started the environment, to start it again with or without
+      # the data, and the files changed since the commit validated before for the same pull request.
+      Guide__StartCommand: ${GUIDE_START_COMMAND:-pwsh ./scripts/Start-Validation.ps1}
+      Guide__ChangedFiles: ${GUIDE_CHANGED_FILES:-}
+      Guide__BaseCommit: ${GUIDE_BASE_COMMIT:-}
+      Guide__AdminLogin: ${ADMIN_LOGIN}
+      Guide__AdminPassword: ${ADMIN_PASSWORD}
+    volumes:
+      - landmarks:/landmarks:ro
+    # From this machine only.
+    ports:
+      - "127.0.0.1:${GUIDE_PORT}:8080"
+
+  # Loads the validation data through the API, once, into an empty database: started only on demand. It writes the
+  # landmarks of the records the guide opens into their volume, as root, whom the volume Docker creates belongs to.
   validation-data:
     image: bdtheque-validation-data
     build:
       context: .
       dockerfile: docker/validation-data/Dockerfile
     profiles: [data]
+    user: "0"
     environment:
       Api__BaseUrl: http://api:8080
       InternalApiKey__Key: ${INTERNAL_API_KEY}
+      Landmarks__File: /landmarks/landmarks.json
+    volumes:
+      - landmarks:/landmarks
     depends_on:
       api:
         condition: service_healthy
@@ -59,3 +91,5 @@ services:
 
 volumes:
   visuels:
+  # The landmarks of the validation data: removed with the data, kept with them (-KeepData), absent without them (-Empty).
+  landmarks:

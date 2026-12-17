@@ -77,7 +77,11 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
     /// all the owned editions at the first display of the day, as in production.
     /// </param>
     /// <param name="cancellationToken">Stops the load.</param>
-    public async Task LoadAsync(bool paleCoverInTheSpotlight, CancellationToken cancellationToken)
+    /// <returns>
+    /// The landmarks of the data: the records that the steps of the guide of validation of a theme open, under their key
+    /// (src/Bdtheque.ValidationGuide/Path/states.json), their identifiers being drawn by the API at each load.
+    /// </returns>
+    public async Task<IReadOnlyDictionary<string, Guid>> LoadAsync(bool paleCoverInTheSpotlight, CancellationToken cancellationToken)
     {
         // The day of the load, read once: the data around it (the spotlight of the days around it on demand, a volume to be published
         // the year after) is consistent even when the load runs over midnight.
@@ -90,12 +94,14 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         var history = await data.GenreAsync("Historique");
         var western = await data.GenreAsync("Western");
         await data.GenreAsync("Policier");
+        data.Landmark("genre.scienceFiction", scienceFiction);
         // Accented and without album: the list of the genres refuses « epopee » as already taken (modele-metier/genre.md).
         await data.GenreAsync(AccentedGenre);
         // Filed under « @ » by the navigation by initial of the genres (visuel/listes/liste-par-liste.md).
         await data.GenreAsync("(Auto)fiction");
 
         var ombrelune = await data.UniverseAsync("Ombrelune", "Monde imaginaire de lunes et de marées.", null);
+        data.Landmark("universe.ombrelune", ombrelune);
         var archipelago = await data.UniverseAsync("Archipel des Brumes", "Îles perdues aux confins d'Ombrelune.", ombrelune);
         var greyPort = await data.UniverseAsync("Port-Grisé", null, archipelago);
         var watchersCity = await data.UniverseAsync("Cité des Veilleurs", null, ombrelune);
@@ -105,6 +111,8 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
 
         var lagoon = await data.PublisherAsync("Éditions du Lagon", "https://www.example.org/lagon", "Grand Large", "Escales");
         var bubbles = await data.PublisherAsync(DesignatedCollectionPublisherName, null, "Petit Format", DesignatedCollectionName);
+        data.Landmark("publisher.lagoon", lagoon.Id);
+        data.Landmark("publisher.bubbles", bubbles.Id);
         // A collection that only a saved search designates, next to one its editions designate: its form counts the search,
         // and the collection cannot be removed (visuel/saisie-editeur/contenu.md).
         await data.SavedSearchOfCollectionAsync($"Éditions de la collection {DesignatedCollectionName}", bubbles.Collections[1]);
@@ -118,8 +126,11 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         var horizon = await data.PublisherAsync(IntendedPublisherName, "https://www.example.org/horizon");
 
         var arnaud = await data.AuthorAsync("Arnaud", "Émile", nationality: "Française", biography: "Scénariste au long cours, conteur des marées d'Ombrelune.");
+        data.Landmark("author.arnaud", arnaud);
         var vanSluys = await data.AuthorAsync("Van Sluys", "Jeanne", nationality: "Belge");
+        data.Landmark("author.vanSluys", vanSluys);
         var ostrova = await data.AuthorAsync("Ostrova", "Mina");
+        data.Landmark("author.ostrova", ostrova);
         var brume = await data.AuthorAsync(pseudonym: "Brume");
         var pinceau = await data.AuthorAsync(pseudonym: "Les Frères Pinceau", biography: "Duo de dessinateurs signant d'un nom commun.");
         var kador = await data.AuthorAsync("Kervella", "Antoine", "Kador");
@@ -159,6 +170,7 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         {
             TheoreticalVolumeCount = 3, IsComplete = true,
         });
+        data.Landmark("series.moons", moons);
         var redMoon = await data.AlbumAsync(Album("Lune rousse", moons, 1, 1985, rating: AlbumRating.Good));
         var redMoonEdition = await data.EditionAsync(redMoon, Owned(blackPlate.Id, null, 1985, AcquisitionMode.Purchase, new DateOnly(2005, 6, 18)) with
         {
@@ -208,11 +220,12 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         var omega = await data.SeriesAsync(Series("Ωmega", null, Template(null, null, null), [scienceFiction], [],
             [Credit(lund, ContributionRole.Scenarist), Credit(tanabe, ContributionRole.Illustrator)]));
         var pointZero = await data.AlbumAsync(Album("Point zéro", omega, 1, 2024));
+        data.Landmark("album.pointZero", pointZero.Id);
         // Designated by a saved search: the deletion of the album is refused while the search designates it.
         await data.SavedSearchAsync("Albums à suivre", pointZero.Id);
         // A saved search described, of which a condition is variable: its list shows the description under its name, and the
         // advanced search, opening it, marks its variable condition (fonctionnel/recherche-avancee/recherches-enregistrees.md).
-        await data.SavedSearchAsync(
+        await data.SavedSearchAsync("savedSearch.omegaByVolume",
             "Albums d'Ωmega par tome", EntityKind.Album,
             new SearchGroup(SearchOperator.And,
                 [new SearchLink("series", new SearchCriterion("record", SearchComparison.Is, [omega.ToString()])), new SearchCriterion("volumeNumber", SearchComparison.Between, ["1", "3"])]),
@@ -247,12 +260,14 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         {
             Rating = AlbumRating.VeryGood, PersonalNotes = "Le préféré de la collection.",
         });
+        data.Landmark("album.lighthouse", lighthouse.Id);
         var lighthouseFirst = await data.EditionAsync(lighthouse, Owned(blackPlate.Id, null, 1989, AcquisitionMode.Purchase, new DateOnly(1990, 2, 14)) with
         {
             Isbn = Isbn("978290512302"), Category = EditionCategory.FirstEdition, IsDedicated = true, PageCount = 62,
             PersonalNotes = "Exemplaire dédicacé lors d'un festival.",
             AcquisitionAmount = 89m, AcquisitionCurrency = "FRF", InitialValueAmount = 79m, InitialValueCurrency = "FRF",
         });
+        data.Landmark("edition.lighthouseFirst", lighthouseFirst);
         await data.VisualAsync(lighthouse, lighthouseFirst, VisualType.Cover, Images.Portrait(0.55));
         await data.VisualAsync(lighthouse, lighthouseFirst, VisualType.Cover, Images.Portrait(0.58));
         await data.VisualAsync(lighthouse, lighthouseFirst, VisualType.Dedication, Images.Landscape(0.08));
@@ -301,6 +316,7 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
 
         // A free gift, without cover.
         var fog = await data.AlbumAsync(OneShot("Brouillard sur Ombrelune", 2008, null, [fantasy], [ombrelune], [Credit(brume, ContributionRole.Scenarist), Credit(pinceau, ContributionRole.Illustrator)]));
+        data.Landmark("album.fog", fog.Id);
         await data.EditionAsync(fog, Owned(lagoon.Id, null, 2008, AcquisitionMode.Gift, new DateOnly(2008, 12, 24)) with { IsFree = true });
         // Owned, and wished for again from another publisher, which no owned edition names. The edition wished for has a cover:
         // the cover of the album in the list of all the albums, the generic visual in the list of the owned ones, which presents
@@ -311,12 +327,15 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
             horizon.Id, null, 2023, "2-905123-02-4", BindingType.Hardcover, BookOrientation.Landscape, ReadingDirection.RightToLeft,
             EditionFormat.Large, 48, EditionCategory.SpecialEdition, false));
         var fogWished = fogIntents.Intents.Single().EditionId!.Value;
+        data.Landmark("intent.fog", fogIntents.Intents.Single().Id);
         await data.VisualAsync(fog, fogWished, VisualType.Cover, Images.Portrait(0.3));
         await data.VisualAsync(fog, fogWished, VisualType.BackCover, Images.Portrait(0.62));
 
         // Wished for as a whole, with no edition known yet.
         var convoy = await data.AlbumAsync(OneShot("Le Dernier Convoi", 2025, 3, [western], [wildWest], [Credit(rambert, ContributionRole.Illustrator), Credit(ganier, ContributionRole.Scenarist), Credit(mareuil, ContributionRole.Colorist)]));
-        await data.IntentOnAlbumAsync(convoy);
+        var convoyIntents = await data.IntentOnAlbumAsync(convoy);
+        data.Landmark("album.convoy", convoy.Id);
+        data.Landmark("intent.convoy", convoyIntents.Intents.Single().Id);
 
         // A series of which nothing is owned, one album wished for in an edition with a cover, its other one catalogued only:
         // found under « Intention » and under the third state, never under « Possédé », in the list of the series, which keeps
@@ -342,6 +361,8 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         // classing an album with the first one and another alone.
         var arnautTwin = await data.AuthorAsync(TwinAuthorLastName, "Émile", biography: "Scénariste.");
         var sf = await data.GenreAsync(TwinGenre);
+        data.Landmark("author.arnaut", arnautTwin);
+        data.Landmark("genre.sf", sf);
         await data.AlbumAsync(OneShot("Les Phares jumeaux", 2023, 5, [scienceFiction, sf], [],
             [Credit(arnaud, ContributionRole.Scenarist), Credit(arnautTwin, ContributionRole.Scenarist), Credit(tanabe, ContributionRole.Illustrator)]));
         await data.AlbumAsync(OneShot("Orbite basse", 2024, 2, [sf], [], [Credit(arnautTwin, ContributionRole.Scenarist)]));
@@ -357,12 +378,14 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         {
             Summary = "Trois lunes se lèvent sur l'archipel, puis une quatrième.",
         });
+        data.Landmark("series.moonsTwin", moonsTwin);
         await data.AlbumAsync(Album("Lune noire", moonsTwin, 4, 1993));
 
         // A publisher saved again under a shortened name, without website, its collections homonymous to two of the first one,
         // one spelled otherwise, the other the same, which the merge makes one, and one of its own; with a series in its own
         // collection, and an edition of its album in the homonym spelled otherwise.
         var lagoonTwin = await data.PublisherAsync(TwinPublisherName, null, "grand large", "Escales", "Récifs");
+        data.Landmark("publisher.lagoonTwin", lagoonTwin.Id);
         var reefs = await data.SeriesAsync(Series("Les Écumeurs du Lagon", SeriesStatus.InProgress,
             Template(lagoonTwin.Id, lagoonTwin.Collections[2], EditionFormat.Standard), [adventure], [], [Credit(arnaud, ContributionRole.Scenarist)]));
         var reef = await data.AlbumAsync(Album("Le Récif d'argent", reefs, 1, 2022, 6));
@@ -377,6 +400,7 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         // Ombrelune, « Ombrelune (ancienne) », under its « Cité des Veilleurs »: its merge with Ombrelune cannot keep its parent,
         // and, when it remains, takes the Cité under itself.
         var ombreluneTwin = await data.UniverseAsync(TwinUniverse, null, wildWest);
+        data.Landmark("universe.ombreluneTwin", ombreluneTwin);
         var archipelagoTwin = await data.UniverseAsync("archipel des brumes", null, ombreluneTwin);
         await data.UniverseAsync("Port-grisé", "Port de pêche noyé de brume.", archipelagoTwin);
         var ashMoon = await data.UniverseAsync("Lune cendrée", null, ombreluneTwin);
@@ -409,6 +433,7 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         {
             Summary = "Un gardien de phare allume chaque nuit mille lanternes.",
         });
+        data.Landmark("album.lighthouseTwin", lighthouseTwin.Id);
         await data.EditionAsync(lighthouseTwin, Owned(blackPlate.Id, null, 2021, AcquisitionMode.Gift, new DateOnly(2021, 12, 24)) with { IsFree = true });
         await data.IntentOnEditionAsync(lighthouseTwin, new PurchaseIntentEditionContent(horizon.Id, null, 2025, null, null, null, null, null, null, null, true));
         // The first edition of « Le Phare aux mille lanternes » saved again with the album in figures, to merge with it
@@ -419,6 +444,7 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
             Isbn = Isbn("978290512302"), Category = EditionCategory.FirstEdition, PageCount = 64, Condition = EditionCondition.Good,
             PersonalReference = TwinEditionReference,
         });
+        data.Landmark("edition.lighthouseFirstTwin", lighthouseFirstTwin);
         await data.VisualAsync(lighthouseTwin, lighthouseFirstTwin, VisualType.Cover, Images.Portrait(0.56));
         await data.VisualAsync(lighthouseTwin, lighthouseFirstTwin, VisualType.Plate, Images.Landscape(0.42));
         // An album wished for as a whole, saved again outside its series: to merge with « Le Récif d'argent », which has an
@@ -443,6 +469,7 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         await data.DeleteGenreAsync(await data.GenreAsync(DeletedGenre));
 
         await LoadAudienceAsync(data, fog.Id, tide.Id, moons, brume);
+        return data.Landmarks;
     }
 
     // The cases of the indicators of the audience measurement (fonctionnel/mesure-audience.md, Indicateurs): visitors on each
@@ -525,6 +552,7 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
             Summary = "Dans la cité d'Ombrelune, les veilleurs gardent les lanternes qui retiennent la marée des songes.",
             PersonalNotes = "Collection commencée en 1999.",
         });
+        data.Landmark("series.longSeries", series);
 
         for (var volume = 1; volume <= LongSeriesVolumeTitles.Length; volume++)
         {
@@ -543,6 +571,9 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         var title = LongSeriesVolumeTitles[volume - 1];
         var album = await data.AlbumAsync(Album(title.Length > 0 ? title : null, series, volume, year,
             month: volume % 3 == 0 ? 1 + volume % 12 : null, rating: volume % 4 == 0 ? null : (AlbumRating)(1 + volume % 5)));
+        // A volume of the long series, for its record in the series and its intents (guide of validation of a theme).
+        if (volume == 23)
+            data.Landmark("album.ultimateWatch", album.Id);
 
         switch (volume)
         {
@@ -662,8 +693,16 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
     /// <summary>The calls to the administration API, which stop the load at the first refusal, with its reason.</summary>
     private sealed class Loading(HttpClient client, DateOnly today, CancellationToken cancellationToken)
     {
+        private readonly SortedDictionary<string, Guid> _landmarks = new(StringComparer.Ordinal);
+
         /// <summary>The day of the load, in universal time.</summary>
         public DateOnly Today => today;
+
+        /// <summary>The records named for the guide of validation of a theme, under their key.</summary>
+        public IReadOnlyDictionary<string, Guid> Landmarks => _landmarks;
+
+        /// <summary>Names a record for the guide of validation of a theme; a key is given once.</summary>
+        public void Landmark(string key, Guid id) => _landmarks.Add(key, id);
 
         public async Task<Guid> GenreAsync(string label) =>
             (await PostAsync<CreateGenreRequest, GenreForm>("/admin/genres", new(label))).Id;
@@ -755,23 +794,28 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         }
 
         /// <summary>A saved search of the editions of a collection of a publisher, which designates it.</summary>
-        public Task SavedSearchOfCollectionAsync(string name, Guid collection) =>
+        public Task<Guid> SavedSearchOfCollectionAsync(string name, Guid collection) =>
             SavedSearchAsync(name, EntityKind.Edition, new SearchLink("publisherCollection", RecordIs(collection)));
 
         /// <summary>A saved search of the albums classed under a genre, which designates it.</summary>
-        public Task SavedSearchOfGenreAsync(string name, Guid genre) =>
+        public Task<Guid> SavedSearchOfGenreAsync(string name, Guid genre) =>
             SavedSearchAsync(name, EntityKind.Album, new SearchLink("genres", RecordIs(genre), new SearchQuantifier(SearchQuantifierKind.Any)));
 
         /// <summary>A saved search of the albums that designates one of them.</summary>
-        public Task SavedSearchAsync(string name, Guid album) => SavedSearchAsync(name, EntityKind.Album, RecordIs(album));
+        public Task<Guid> SavedSearchAsync(string name, Guid album) => SavedSearchAsync(name, EntityKind.Album, RecordIs(album));
 
         /// <summary>
         /// A saved search, described or not, whose <paramref name="variables"/> are the pointers to its variable conditions.
         /// </summary>
-        public async Task SavedSearchAsync(
+        public async Task<Guid> SavedSearchAsync(
             string name, EntityKind entity, SearchCondition criteria, string? description = null, IReadOnlyList<string>? variables = null) =>
-            await PostAsync<SavedSearchContent, SavedSearchForm>(
-                "/admin/saved-searches", new(name, description, entity, criteria, variables ?? []));
+            (await PostAsync<SavedSearchContent, SavedSearchForm>(
+                "/admin/saved-searches", new(name, description, entity, criteria, variables ?? []))).Id;
+
+        /// <summary>A saved search named for the guide of validation of a theme under <paramref name="landmark"/>.</summary>
+        public async Task SavedSearchAsync(
+            string landmark, string name, EntityKind entity, SearchCondition criteria, string? description = null, IReadOnlyList<string>? variables = null) =>
+            Landmark(landmark, await SavedSearchAsync(name, entity, criteria, description, variables));
 
         // The criterion of a saved search that designates a record: the record compared to it.
         private static SearchCriterion RecordIs(Guid record) => new("record", SearchComparison.Is, [record.ToString()]);

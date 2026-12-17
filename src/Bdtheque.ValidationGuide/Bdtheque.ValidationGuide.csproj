@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>Bdtheque.ValidationGuide</RootNamespace>
+    <!-- Its two files of its own served as they are (wwwroot): the static assets of the Web SDK fingerprint them for a
+         cache the guide, served to one user on their machine, has no use for. -->
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+    <!-- The comments of the catalogue of the themes name types of the frontend, which this project does not compile: the
+         frontend checks them. -->
+    <NoWarn>$(NoWarn);CS1574</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The catalogue of the themes of the frontend, compiled as it is: a theme added to it has its guide with nothing else to
+         do (choix-implementation/socle/themes.md). Not the frontend referenced as a whole, which would bring its settings and
+         its static assets into the guide. -->
+    <Compile Include="..\Bdtheque.Frontend\Theming\Theme.cs" Link="Theming\Theme.cs" />
+    <Compile Include="..\Bdtheque.Frontend\Theming\ThemeCatalog.cs" Link="Theming\ThemeCatalog.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The states the path chooses from, the path computed from them, and what a theme adds to its guide: read at start. -->
+    <Content Update="Path\*.json;Themes\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

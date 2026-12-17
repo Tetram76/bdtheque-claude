@@ -1,0 +1,141 @@
+// The script of the guide of validation of a theme: it keeps the remarks of the user in the browser, one set per theme, opens
+// the screens in windows of their width, and writes the recap. Nothing leaves the browser but what the user copies.
+"use strict";
+
+(() => {
+  const source = document.getElementById("guide-data");
+  if (!source) return;
+  const guide = JSON.parse(source.textContent);
+  const storageKey = `bdtheque-guide:${guide.theme}`;
+
+  const load = () => {
+    try {
+      return JSON.parse(localStorage.getItem(storageKey)) ?? { steps: {} };
+    } catch {
+      return { steps: {} };
+    }
+  };
+  const save = (record) => localStorage.setItem(storageKey, JSON.stringify(record));
+  const record = load();
+  record.steps ??= {};
+  const entryOf = (state) => (record.steps[state] ??= {});
+  const hasRemark = (entry) => (entry?.text ?? "").trim().length > 0;
+  const fromAnotherVersion = (entry) => hasRemark(entry) && entry.commit && entry.commit !== guide.commit;
+
+  // A step is seen once its screen has been opened at both widths, on the version in validation. What the user opened on
+  // the version before stays seen for a step that shows nothing changed since; a step to review is opened again.
+  const widths = { wide: "sur grand écran", phone: "à la largeur d'un smartphone" };
+  const carryOver = () => {
+    if (!guide.baseCommit) return;
+    for (const step of guide.steps.filter((step) => !step.review)) {
+      const opened = record.steps[step.state]?.opened ?? {};
+      for (const width of Object.keys(widths)) {
+        if (opened[width] === guide.baseCommit) opened[width] = guide.commit;
+      }
+    }
+    save(record);
+  };
+  const openedWidths = (entry) => Object.keys(widths).filter((width) => entry?.opened?.[width] === guide.commit);
+  const isSeen = (entry) => openedWidths(entry).length === Object.keys(widths).length;
+
+  // A step: its remark, kept as it is typed.
+  const followStep = (state) => {
+    const entry = entryOf(state);
+    const remark = document.querySelector("[data-remark]");
+    if (remark) {
+      remark.value = entry.text ?? "";
+      remark.addEventListener("input", () => {
+        entry.text = remark.value;
+        entry.commit = guide.commit;
+        save(record);
+      });
+    }
+    if (fromAnotherVersion(entry)) document.querySelector(".review-remark")?.removeAttribute("hidden");
+  };
+
+  // The real screen, in a window of the width to look at it in: a window of its own, the frontend refusing to be framed.
+  // Its opening is what makes the step seen at that width.
+  const openInWindow = (button) => {
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      const entry = entryOf(guide.step);
+      entry.opened ??= {};
+      entry.opened[button.dataset.window] = guide.commit;
+      save(record);
+      const features = `popup,width=${button.dataset.width},height=${button.dataset.height}`;
+      const opened = window.open(button.href, button.target, features);
+      if (opened) opened.focus();
+      else window.location.assign(button.href);
+    });
+  };
+
+  // An item of the list of the steps: seen, with a remark, or to review.
+  const markOf = (entry) => {
+    if (fromAnotherVersion(entry)) return "à revoir (remarque sur une version précédente)";
+    if (hasRemark(entry)) return "remarque notée";
+    if (isSeen(entry)) return "vue";
+    const opened = openedWidths(entry);
+    return opened.length > 0 ? `vue ${widths[opened[0]]} seulement` : "";
+  };
+
+  const markStep = (item) => {
+    const entry = record.steps[item.dataset.state];
+    const mark = item.querySelector(".mark");
+    if (mark && entry) mark.textContent = markOf(entry);
+  };
+
+  // The text of the recap: the remarks step by step, or the explicit validation of the theme when there is none.
+  const recapLines = (remarks, unseen) => {
+    if (remarks.length > 0) {
+      const lines = [`Remarques sur le thème « ${guide.name} » (version ${guide.commit}) :`, ""];
+      for (const step of remarks) {
+        const entry = record.steps[step.state];
+        const version = fromAnotherVersion(entry) ? ` (remarque faite sur la version ${entry.commit})` : "";
+        lines.push(`Étape ${step.number} — ${step.screen}${version} :`, entry.text.trim(), "");
+      }
+      return lines;
+    }
+    if (unseen.length === 0) {
+      return [
+        `Je valide le thème « ${guide.name} » (version ${guide.commit}) : j'ai ouvert les ${guide.steps.length} étapes du guide aux deux largeurs, sans remarque.`,
+      ];
+    }
+    return [`Thème « ${guide.name} » (version ${guide.commit}) : parcours inachevé, aucune remarque pour l'instant.`];
+  };
+
+  const copyOnClick = (recap) => {
+    document.querySelector("[data-copy]")?.addEventListener("click", async () => {
+      // Selected as well, for a copy by the keyboard where the browser refuses the clipboard to the page.
+      recap.select();
+      const copied = document.querySelector(".copied");
+      try {
+        await navigator.clipboard.writeText(recap.value);
+        copied.textContent = "Copié.";
+      } catch {
+        copied.textContent = "Le navigateur refuse la copie : le texte est sélectionné, copiez-le au clavier.";
+      }
+      copied.removeAttribute("hidden");
+    });
+  };
+
+  const writeRecap = (recap) => {
+    const remarks = guide.steps.filter((step) => hasRemark(record.steps[step.state]));
+    const unseen = guide.steps.filter((step) => !isSeen(record.steps[step.state]));
+    const lines = recapLines(remarks, unseen);
+    if (unseen.length > 0) {
+      const names = unseen.map((step) => `${step.number} (${step.screen})`).join(", ");
+      lines.push("", `Étapes non ouvertes aux deux largeurs sur cette version : ${names}.`);
+      const warning = document.querySelector(".unseen");
+      warning.textContent = `Vous n'avez pas encore ouvert aux deux largeurs, sur cette version, ${unseen.length === 1 ? "l'étape" : "les étapes"} ${names} : une validation demande le parcours entier.`;
+      warning.removeAttribute("hidden");
+    }
+    recap.value = lines.join("\n").trimEnd();
+    copyOnClick(recap);
+  };
+
+  carryOver();
+  if (guide.step) followStep(guide.step);
+  document.querySelectorAll("[data-window]").forEach(openInWindow);
+  document.querySelectorAll("[data-theme-steps] [data-state]").forEach(markStep);
+  const recap = document.getElementById("recap");
+  if (recap) writeRecap(recap);})();

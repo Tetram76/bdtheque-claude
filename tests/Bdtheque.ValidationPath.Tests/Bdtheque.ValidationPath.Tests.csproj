@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Bdtheque.ValidationPath.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The host of the guide, served in memory: its routes and its own files. -->
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Bdtheque.ValidationPath\Bdtheque.ValidationPath.csproj" />
+    <!-- The pages of the frontend, whose routes the states of the guide must all open. -->
+    <ProjectReference Include="..\..\src\Bdtheque.Frontend\Bdtheque.Frontend.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The computation of the path of validation of a theme, run on the machine of the developer against the validation
+       environment (scripts/Update-ThemeValidationPath.ps1): never deployed, never in an image. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Bdtheque.ValidationPath</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Playwright" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bdtheque.ValidationGuide\Bdtheque.ValidationGuide.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -473,5 +473,15 @@ public sealed class ValidationDataLoaderTests(ValidationDataLoaderTests.LoadedAp
     }
 
     /// <summary>The validation data as a start of the validation environment loads it, without the pale cover in the spotlight.</summary>
+    [Fact]
+    public void Landmarks_OfEveryStateOfTheGuideOfValidation_AreLoaded()
+    {
+        // The states of the guide of validation open records of the data by their landmarks: one the load no longer registers
+        // would leave a step without its screen (choix-implementation/deploiement/environnement-de-validation-fonctionnelle.md).
+        var states = Bdtheque.ValidationGuide.GuideContent.Load(AppContext.BaseDirectory).Catalog.States;
+        var missing = states.SelectMany(state => Bdtheque.ValidationGuide.GuideContent.Resolve(state, api.Landmarks).Missing.Select(key => $"{state.Id}: {key}"));
+        Assert.Empty(missing);
+    }
+
     public sealed class LoadedApi() : LoadedApiFixture(paleCoverInTheSpotlight: false);
 }

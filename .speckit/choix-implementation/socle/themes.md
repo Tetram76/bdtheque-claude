@@ -1,14 +1,15 @@
 ---
 type: Choix d'implémentation
 title: 'Thèmes'
-description: 'Contrats du thème de base, thèmes et scripts, couleurs du jour, thème de la visite, composants de présentation, contrastes, polices, captures de référence ; à lire pour tout écran.'
+description: 'Contrats du thème de base, thèmes et scripts, couleurs du jour, thème de la visite, composants de présentation, contrastes, polices, captures de référence, guide de validation d''un thème et son extension par thème ; à lire pour tout écran.'
 applies_to:
   - 'src/Bdtheque.Frontend/Theming/**'
   - 'src/Bdtheque.Frontend/wwwroot/**'
   - 'src/Bdtheque.Frontend/Components/**'
   - 'tests/Bdtheque.EndToEnd.Tests/**'
   - 'scripts/Test-Captures.ps1'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T15:50:35Z }
+  - 'src/Bdtheque.ValidationGuide/Themes/**'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-16T18:00:00Z }
 ---
 
 # Thèmes
@@ -70,6 +71,17 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-04T15:50:35Z }
   - **Alternative écartée (polices du système)** : un rendu qui change d'un appareil à l'autre, et des captures qui dépendraient des polices installées.
 - **Mouvement réduit traité par chaque composant animé**, qui présente alors un état fixe ; SonarQube Cloud signale une animation qui l'omet.
   - **Alternative écartée (règle globale du thème de base)** : elle ne l'emporte sur les styles isolés qu'avec `!important`, et ne donne pas à chaque composant l'état fixe qui lui convient.
+
+## Validation d'un thème
+
+- **Chaque thème proposé a son guide de validation, sans rien d'autre à écrire** ([Validation fonctionnelle](../../gestion-projet/revue-tickets/validation-fonctionnelle.md), thème ajouté) : le guide compile le catalogue des thèmes du frontend (mise en œuvre : [Environnement de validation fonctionnelle](../deploiement/environnement-de-validation-fonctionnelle.md)). Son parcours couvre ce qu'un thème change, jamais chaque règle de chaque écran : un thème donne ses valeurs aux contrats du thème de base, que lisent les écrans, et dessine dans sa feuille ce qu'il a en propre. Les étapes communes à tous les thèmes montrent chaque contrat qu'un écran lit ; les étapes propres à un thème ajoutent ce que sa feuille dessine et que celles-là ne montrent pas dans ce thème. Le parcours est donc calculé de nouveau (`scripts/Update-ThemeValidationPath.ps1`) par le chantier qui ajoute un thème, ou qui change les contrats que lit un écran, les sélecteurs d'une feuille ou les états du parcours ; le test qui compare son empreinte aux sources l'exige.
+  - **Alternative écartée (chaque règle de chaque composant)** : 45 étapes, que personne ne valide ; un composant qui ne lit que les contrats se juge à travers eux, comme le veut un parcours factorisé.
+- **Ce qu'un thème a en propre, dans son extension** : un fichier `src/Bdtheque.ValidationGuide/Themes/<clé>.json`, facultatif, et dont chaque partie l'est aussi :
+  - `name`, le nom du thème que le guide présente (« Le sommaire de magazine ») ; sans lui, sa clé ;
+  - `notes`, une note sur une étape du parcours (`step`, l'état de l'étape ; `text`), pour ce que le thème y fait paraître et que la mesure des feuilles ne voit pas (une touche de son script, une animation à l'arrivée sur la page) et comment le faire paraître ;
+  - `steps`, des étapes propres au thème, décrites comme les états du parcours (`Path/states.json`), pour ce qu'aucun état ne montre.
+
+  Une note sur une étape que le guide du thème n'a plus fait échouer le démarrage du guide et ses tests. Une règle de la feuille d'un thème qu'aucun état ne montre reçoit un état, ou est écartée avec sa raison (`excludedRules` de `Path/states.json`).
 
 ## Captures de référence
 
