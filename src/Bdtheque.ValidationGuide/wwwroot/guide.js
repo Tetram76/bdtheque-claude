@@ -53,6 +53,17 @@
     if (fromAnotherVersion(entry)) document.querySelector(".review-remark")?.removeAttribute("hidden");
   };
 
+  // Beside each button of a step, whether its screen was opened at that width on the version in validation: the user goes
+  // back and forth between the steps, and judges a width at times over a while, without having to remember which one is done.
+  const showOpened = () => {
+    const opened = openedWidths(record.steps[guide.step]);
+    document.querySelectorAll("[data-opened]").forEach((mark) => {
+      const seen = opened.includes(mark.dataset.opened);
+      mark.textContent = seen ? "✓ vu sur cette version" : "pas encore vu sur cette version";
+      mark.classList.toggle("seen", seen);
+    });
+  };
+
   // The real screen, in a window of the width to look at it in: a window of its own, the frontend refusing to be framed.
   // Its opening is what makes the step seen at that width.
   const openInWindow = (button) => {
@@ -62,6 +73,7 @@
       entry.opened ??= {};
       entry.opened[button.dataset.window] = guide.commit;
       save(record);
+      showOpened();
       const features = `popup,width=${button.dataset.width},height=${button.dataset.height}`;
       const opened = window.open(button.href, button.target, features);
       if (opened) opened.focus();
@@ -103,13 +115,17 @@
     return [`Thème « ${guide.name} » (version ${guide.commit}) : parcours inachevé, aucune remarque pour l'instant.`];
   };
 
-  const copyOnClick = (recap) => {
-    document.querySelector("[data-copy]")?.addEventListener("click", async () => {
+  // A button that copies a text of the page: the recap, or a command to run.
+  const copyOnClick = (button) => {
+    button.addEventListener("click", async () => {
+      const target = document.getElementById(button.dataset.copy);
+      const text = target.value ?? target.textContent;
       // Selected as well, for a copy by the keyboard where the browser refuses the clipboard to the page.
-      recap.select();
-      const copied = document.querySelector(".copied");
+      if (target.select) target.select();
+      else window.getSelection().selectAllChildren(target);
+      const copied = document.querySelector(`[data-copied="${button.dataset.copy}"]`);
       try {
-        await navigator.clipboard.writeText(recap.value);
+        await navigator.clipboard.writeText(text);
         copied.textContent = "Copié.";
       } catch {
         copied.textContent = "Le navigateur refuse la copie : le texte est sélectionné, copiez-le au clavier.";
@@ -130,12 +146,13 @@
       warning.removeAttribute("hidden");
     }
     recap.value = lines.join("\n").trimEnd();
-    copyOnClick(recap);
   };
 
   carryOver();
   if (guide.step) followStep(guide.step);
+  if (guide.step) showOpened();
   document.querySelectorAll("[data-window]").forEach(openInWindow);
+  document.querySelectorAll("[data-copy]").forEach(copyOnClick);
   document.querySelectorAll("[data-theme-steps] [data-state]").forEach(markStep);
   const recap = document.getElementById("recap");
   if (recap) writeRecap(recap);})();

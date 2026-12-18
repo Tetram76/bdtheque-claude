@@ -91,9 +91,36 @@ pre {
   display: block;
 }
 
-.mark {
+.mark,
+.opened {
   color: var(--muted);
   font-size: 0.875rem;
+}
+
+.window {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  align-items: center;
+}
+
+/* Whether the screen of the step was opened at that width: seen in the color of the links, still to see muted. */
+.opened.seen {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* A command to run, its button that copies it beside it. */
+.command {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+}
+
+.command pre {
+  flex: 1 1 20rem;
+  margin: 0;
 }
 
 .themes li,

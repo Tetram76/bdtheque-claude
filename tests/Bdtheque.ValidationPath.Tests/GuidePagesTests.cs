@@ -35,7 +35,7 @@ public sealed partial class GuidePagesTests : IClassFixture<WebApplicationFactor
         var page = await client.GetStringAsync(new Uri($"/{Theme}/{step}", UriKind.Relative));
         using var opened = await client.GetAsync(new Uri($"/{Theme}/{step}/open/wide", UriKind.Relative));
 
-        Assert.Contains($"""href="/{Theme}/{step}/open/wide" data-window="wide" data-width="1440" data-height="900""", page, StringComparison.Ordinal);
+        Assert.Contains($"""<span class="window"><a class="button primary" href="/{Theme}/{step}/open/wide" data-window="wide" data-width="1440" data-height="900""", page, StringComparison.Ordinal);
         Assert.Contains($"""href="/{Theme}/{step}/open/phone" data-window="phone" data-width="414" data-height="896""", page, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.Redirect, opened.StatusCode);
         var location = opened.Headers.Location!.ToString();
@@ -55,7 +55,7 @@ public sealed partial class GuidePagesTests : IClassFixture<WebApplicationFactor
         using var opened = await client.GetAsync(new Uri($"/{Theme}/{step}/open/phone", UriKind.Relative));
 
         Assert.Contains("Cette étape demande les données de validation", page, StringComparison.Ordinal);
-        Assert.Contains($"<pre>{StartCommand}</pre>", page, StringComparison.Ordinal);
+        Assert.Contains(CommandToCopy(StartCommand), page, StringComparison.Ordinal);
         Assert.DoesNotContain("data-window", page, StringComparison.Ordinal);
         Assert.Equal($"/{Theme}/{step}", opened.Headers.Location?.ToString());
     }
@@ -68,7 +68,7 @@ public sealed partial class GuidePagesTests : IClassFixture<WebApplicationFactor
 
         var page = await Client().GetStringAsync(new Uri($"/{Theme}/{step}", UriKind.Relative));
 
-        Assert.Contains($"<pre>{StartCommand} -Empty</pre>", page, StringComparison.Ordinal);
+        Assert.Contains(CommandToCopy($"{StartCommand} -Empty"), page, StringComparison.Ordinal);
         Assert.Contains($"""href="/{Theme}/recap" data-seen>Récapitulatif""", page, StringComparison.Ordinal);
     }
 
@@ -185,6 +185,10 @@ public sealed partial class GuidePagesTests : IClassFixture<WebApplicationFactor
 
     private static IEnumerable<string> LandmarksOf(string address) =>
         LandmarkPattern().Matches(address).Select(match => match.Groups["name"].Value);
+
+    // A command of the guide, with its button that copies it.
+    private static string CommandToCopy(string command) =>
+        $"""<div class="command"><pre id="command-1">{command}</pre><button type="button" class="button" data-copy="command-1">Copier</button>""";
 
     private static int Number(Func<ValidationState, bool> condition) => Guide.Steps.First(step => condition(step.State)).Number;
 

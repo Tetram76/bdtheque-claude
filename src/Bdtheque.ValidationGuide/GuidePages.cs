@@ -104,7 +104,7 @@ public static class GuidePages
             <p class="unseen" hidden></p>
             <textarea id="recap" rows="14" readonly></textarea>
             <p class="navigation"><button type="button" class="button primary" data-copy="recap">Copier</button>
-            <span class="copied" hidden>Copié.</span></p>
+            <span class="copied" data-copied="recap" hidden></span></p>
             """, guide);
 
     /// <summary>
@@ -122,13 +122,12 @@ public static class GuidePages
     private static string Opening(ThemeGuide guide, GuideStep step, GuideOptions options, IReadOnlyDictionary<string, Guid>? landmarks)
     {
         var state = step.State;
-        var command = Encode(options.StartCommand);
         if (state.Environment == StateEnvironment.Empty && landmarks is not null)
         {
             return $"""
                 <p class="notice">Cette étape montre l'écran d'une collection vide : l'environnement tourne avec les données de
                 validation. Relancez-le sans elles, puis revenez à cette étape (vos remarques sont conservées) :</p>
-                <pre>{command} -Empty</pre>
+                {Command($"{options.StartCommand} -Empty")}
                 """;
         }
 
@@ -137,7 +136,7 @@ public static class GuidePages
             return $"""
                 <p class="notice">Cette étape demande les données de validation : l'environnement tourne sans elles. Relancez-le
                 avec elles, puis revenez à cette étape (vos remarques sont conservées) :</p>
-                <pre>{command}</pre>
+                {Command(options.StartCommand)}
                 """;
         }
 
@@ -146,12 +145,13 @@ public static class GuidePages
             return $"""
                 <p class="notice">Les données de validation de l'environnement ont été chargées par une version qui ne connaît pas
                 cet écran. Relancez l'environnement sans garder ses données, puis revenez à cette étape :</p>
-                <pre>{command}</pre>
+                {Command(options.StartCommand)}
                 """;
         }
 
+        // Each button with whether its width was seen on this version, which the script of the guide writes.
         var buttons = string.Join(" ", Windows.Select(window =>
-            $"""<a class="button primary" href="/{Encode(guide.Theme.Key)}/{step.Number}/open/{window.Key}" data-window="{window.Key}" data-width="{window.Value.Width}" data-height="{window.Value.Height}" target="bdtheque-{window.Key}">{Encode(window.Value.Label)}</a>"""));
+            $"""<span class="window"><a class="button primary" href="/{Encode(guide.Theme.Key)}/{step.Number}/open/{window.Key}" data-window="{window.Key}" data-width="{window.Value.Width}" data-height="{window.Value.Height}" target="bdtheque-{window.Key}">{Encode(window.Value.Label)}</a> <span class="opened" data-opened="{window.Key}"></span></span>"""));
         var signIn = state.SignedIn ? Credentials(options) : "";
         return $"""<p class="open">{buttons}</p>{signIn}""";
     }
@@ -181,6 +181,10 @@ public static class GuidePages
         options.AdminLogin is { } login
             ? $"""<p class="muted">L'administration demande de se connecter une fois : identifiant <code>{Encode(login)}</code>, mot de passe <code>{Encode(options.AdminPassword ?? "")}</code>.</p>"""
             : "";
+
+    // A command the user runs, with its button that copies it: one per page, the notice of a step giving at most one.
+    private static string Command(string command) =>
+        $"""<div class="command"><pre id="command-1">{Encode(command)}</pre><button type="button" class="button" data-copy="command-1">Copier</button><span class="copied" data-copied="command-1" hidden></span></div>""";
 
     private static string StepHref(ThemeGuide guide, int number) => $"/{Encode(guide.Theme.Key)}/{number}";
 
