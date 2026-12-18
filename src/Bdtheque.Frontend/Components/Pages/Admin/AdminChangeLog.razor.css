@@ -65,6 +65,19 @@
     grid-area: operation;
 }
 
+/* The three operations, one shape on the surface, whatever the tint of the block (decision of the user, #817): the
+   color of deletion is legible on the surface only, and the others keep its look. A creation stands out filled with the
+   color of the text, a modification and a deletion outlined. */
+.log-operation ::deep .tag {
+    background: var(--color-surface);
+}
+
+.log-operation ::deep .tag[data-variant="filled"] {
+    border-color: var(--color-text);
+    background: var(--color-text);
+    color: var(--color-surface);
+}
+
 .log-actions {
     grid-area: actions;
     display: flex;

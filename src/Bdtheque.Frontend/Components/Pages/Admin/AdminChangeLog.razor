@@ -165,8 +165,8 @@
             await Recorder.RecordActionAsync(action.Function, action.Parameters, context.RequestAborted);
     }
 
-    // The operation, told apart at first glance: a creation filled, a modification outlined, a deletion in the color of the
-    // deletions (visuel/journal/journal-des-modifications.md, Entrées).
+    // The operation, told apart at first glance, in one shape on the surface: a creation filled with the color of the text,
+    // a modification outlined, a deletion in the color of the deletions (visuel/journal/journal-des-modifications.md, Entrées).
     private static TagVariant OperationVariant(ChangeLogOperation operation) => operation switch
     {
         ChangeLogOperation.Creation => TagVariant.Filled,
