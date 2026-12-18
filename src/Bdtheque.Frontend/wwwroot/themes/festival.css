@@ -160,6 +160,7 @@
     --record-visual-padding: 0.875rem;
     --record-visual-background: var(--color-accent);
     --record-visual-radius: 1.75rem;
+    --record-pile-padding: 0.5rem;
     --record-pile-step: 1.875rem;
     --color-genre: #1F3A93;
     --color-text-on-genre: #FFFFFF;

@@ -293,6 +293,9 @@
     /* The corners of that frame: those of a cover by default; a theme frames it with corners of its own (the rounded blue
        frame of « Le festival en métro »). */
     --record-visual-radius: var(--radius-cover);
+    /* The frame of each card of that pile, half as wide as the visual: that of the visual by default; a theme whose frame
+       is a broad band of color narrows it there, so as not to outweigh the facts of the record (« Le festival en métro »). */
+    --record-pile-padding: var(--record-visual-padding);
     --record-pile-step: 0.875rem;
     --record-progress-fill: var(--color-accent);
     --record-progress-track: var(--color-rule);
