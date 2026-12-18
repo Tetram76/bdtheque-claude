@@ -1,15 +1,19 @@
 /* Built on the contracts of the theme only (choix-implementation/socle/themes.md); laid out by Field, which writes its
    mention and its error. */
 
-/* The mode, a small mark: filled once the key is entered by hand, which the title no longer changes. */
+/* The mode, a small mark: filled once the key is entered by hand, which the title no longer changes. The box of the mark
+   Modifié (ModifiedMark), which it follows on the line of the label once the key is changed: its size, its margins, its
+   border and its height of line, so that the two pills line up whatever the width of the border of the controls. */
 .sort-key-mode {
-    padding: 0 var(--space-s);
-    border: var(--border-width-control) solid var(--color-control-border);
+    padding: 0 0.6em;
+    border: 1.5px solid var(--color-control-border);
     border-radius: var(--radius-pill);
     font-size: 0.6875rem;
     font-weight: var(--font-weight-strong);
     letter-spacing: 0.04em;
+    line-height: 1.6;
     text-transform: uppercase;
+    white-space: nowrap;
 }
 
 .sort-key-mode[data-mode="manual"] {

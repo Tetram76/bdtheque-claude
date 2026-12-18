@@ -13,6 +13,7 @@
     letter-spacing: 0.04em;
     line-height: 1.6;
     text-transform: uppercase;
-    vertical-align: 0.1em;
+    /* On the baseline of the label: raised, it no longer lines up with a mark beside the label (TitleSortKeyField). */
+    vertical-align: baseline;
     white-space: nowrap;
 }
