@@ -1,6 +1,6 @@
 {
-  "fingerprint": "6d4fed259e01104fe274b6b4769c2e55330dccc1a11043e7f41b28ba66c60941",
-  "contractCount": 239,
+  "fingerprint": "1f701fb65e57554d7610318ddba527f7e166034dae451f9bf1ae127a3fad3cc0",
+  "contractCount": 240,
   "steps": [
     {
       "state": "dashboard",
@@ -43,7 +43,8 @@
       "new": 16,
       "alsoCovers": [
         "album-visual",
-        "album-record-wished"
+        "album-record-wished",
+        "album-record-in-series"
       ],
       "files": [
         "src/Bdtheque.Frontend/Components/Pages/AlbumRecord.razor",
@@ -66,11 +67,10 @@
     },
     {
       "state": "series-record",
-      "new": 4,
+      "new": 5,
       "alsoCovers": [
         "series-record-short",
         "search",
-        "album-record-in-series",
         "album-record-out"
       ],
       "files": [
