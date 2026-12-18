@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Le festival en métro'
 description: 'Alternative « Le festival en métro » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-04T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-18T18:40:00Z }
 ---
 
 # Le festival en métro
@@ -12,8 +12,9 @@ Le dashboard présenté comme un festival de bande dessinée, desservi par une l
 ## Apparence
 
 - **Couleurs** : fond crème `#FFF8EC`, texte bleu nuit `#1B2350`, texte atténué `#5B6290`.
-  - Couleurs du festival : bleu `#1F3A93`, corail `#E8604C` et jaune `#F6C343`.
-  - Elles servent aussi de couleurs de ligne, avec vert `#2E9E6E`, violet `#8E5BB8`, bleu ciel `#3BA7D9`, orange `#F29E4C` et gris `#B8B2A3`. Chacune a une couleur de texte qui reste lisible sur sa pastille : bleu nuit sur le jaune, le bleu ciel, l'orange et le gris, blanc sur les autres.
+  - Couleurs du festival : bleu `#1F3A93`, corail `#E86350` et jaune `#F6C343`.
+  - Elles servent aussi de couleurs de ligne, avec vert `#25815A`, violet `#8E5BB8`, bleu ciel `#3BA7D9`, orange `#F29E4C` et gris `#B8B2A3`. Chacune a une couleur de texte qui reste lisible sur sa pastille : bleu nuit sur le corail, le jaune, le bleu ciel, l'orange et le gris, blanc sur les autres (décision de l'utilisateur, #806).
+  - Un texte corail posé sur le fond crème ou sur le blanc (lien, survol) prend un corail plus sombre, `#BF4F3F`, lisible sur l'un comme sur l'autre ; le corail garde sa teinte partout ailleurs, ligne de la Navette et disques de l'affiche compris (décision de l'utilisateur, #806).
 - **Typographie** : *Bricolage Grotesque*, en gras pour les titres et les grands chiffres.
 - **Mise en page** : aucune inclinaison. Des formes rondes : pastilles, coins arrondis, pilules.
 

@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2026-12-18
+
+* **Décision de l'utilisateur** (#806) : dans « Le festival en métro », le vert devient `#25815A`, qui garde son texte blanc ; le corail garde sa teinte (`#E86350`), son texte devient bleu nuit, et un texte corail sur le fond prend un corail plus sombre, `#BF4F3F` ([Le festival en métro](visuel/dashboard/le-festival-en-metro.md)).
+
 ## 2026-12-16
 
 * **Exigences de l'utilisateur** (#832) : un thème ajouté est validé sur un parcours qui retient les cas d'usage les plus importants : des écrans réels du code de production, jamais une page propre aux tests ; le thème jugé dans son ensemble, sur la cohérence de tous ses éléments graphiques ; un mécanisme mis en œuvre de la même façon sur plusieurs écrans n'y étant vu qu'une fois ; aux deux largeurs, grand écran et smartphone ; animations et survols compris, l'état en mouvement réduit n'étant pas soumis à la validation (décision de l'utilisateur) ; présenté par un guide de validation qui mène l'utilisateur d'une étape à l'autre, ouvre chaque écran dans son état et aux deux largeurs, recueille ses remarques, et ne lui indique une action simple que si nécessaire ; le parcours, gardé dans le dépôt, est mis à jour dans la modification même qui le change ; la validation de thème n'est lancée que pour un nouveau thème, une modification du parcours n'y suffisant pas, la validation habituelle en tenant lieu, sauf, par exception, pour des modifications qui touchent plusieurs thèmes à la fois ou changent le parcours de façon significative ([Validation fonctionnelle](gestion-projet/revue-tickets/validation-fonctionnelle.md)).
