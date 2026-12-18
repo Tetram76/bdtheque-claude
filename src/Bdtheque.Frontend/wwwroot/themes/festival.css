@@ -1,0 +1,650 @@
+/* « Le festival en métro »: a festival of comics served by a metro line (visuel/dashboard/le-festival-en-metro.md), navy
+   text on cream, the blue, coral and yellow of the festival, round shapes and no tilt. On the home page, the coral line of
+   the « Navette du festival » runs down the page, each block one of its stations, a white disk ringed in navy, a coral
+   disk marked « N » at its two terminuses, the name of the station above the title. On the other screens, a station before
+   the title of each block, under a mention « Station … »; the visual of a record in a rounded blue frame
+   (visuel/administration/declinaison-par-theme.md, visuel/fiche-album/declinaison-par-theme.md). Every pair of colors read
+   together is checked by ThemeContrastTests. */
+
+/* Served by the application, SIL Open Font License 1.1 (fonts/bricolage-grotesque/OFL.txt): Bricolage Grotesque, the only
+   font of the theme, in the subsets that cover the names of the catalog. */
+@font-face {
+    font-family: "Bricolage Grotesque";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 200 800;
+    src: url("../fonts/bricolage-grotesque/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Bricolage Grotesque";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 200 800;
+    src: url("../fonts/bricolage-grotesque/bricolage-grotesque-latin-ext-wght-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+[data-theme="festival"] {
+    /* Colors: the cream of the page, white blocks and fields, navy text and borders. The blue of the festival fills the
+       active entries and reads as the links; the coral is the line, read in navy; a coral read as a text on the cream or the
+       white is darker (#BF4F3F, decision of the user, #806). */
+    --color-background: #FFF8EC;
+    --color-surface: #FFFFFF;
+    --color-surface-raised: #FFFFFF;
+    --color-surface-inverse: #1B2350;
+    --color-text-on-inverse: #FFFFFF;
+    --color-text: #1B2350;
+    --color-text-secondary: #5B6290;
+    --color-text-muted: #5B6290;
+    --color-rule: #D9CFBB;
+    --color-control-border: #1B2350;
+    --color-control-background: #FFFFFF;
+    --color-accent: #1F3A93;
+    --color-text-on-accent: #FFFFFF;
+    --color-accent-text: #1F3A93;
+    --color-alert: #C2412F;
+    --color-text-on-alert: #FFFFFF;
+    --color-info: #1F3A93;
+    --color-text-on-info: #FFFFFF;
+    --color-delete: #C2412F;
+    --color-text-on-delete: #FFFFFF;
+    /* The line of what was entered before a reload, and the row of the record just saved: a light blue drawn from the blue
+       of the festival, the row with a bar of that blue, the color of the active entry of the menu (#806). */
+    --color-redo: #E4E9F6;
+    --color-saved-row: #E4E9F6;
+    --color-saved-row-mark: #1F3A93;
+    /* A tag in the yellow of the festival, navy letters. */
+    --color-tag: #F6C343;
+    --color-text-on-tag: #1B2350;
+    --color-feature: #F6C343;
+    --color-text-on-feature: #1B2350;
+    /* The header of the cream of the page; the help, a yellow disk. */
+    --color-header: var(--color-background);
+    --color-help: #F6C343;
+    --color-text-on-help: #1B2350;
+    /* The secondary palette: light tints of the colors of the lines, navy letters on all of them. */
+    --color-palette-1: #C9D3F2;
+    --color-palette-2: #F8CFC6;
+    --color-palette-3: #FBE4A8;
+    --color-palette-4: #C2E1D1;
+    --color-palette-5: #DFD0EC;
+    --color-palette-6: #C4E5F5;
+    --color-palette-7: #FBDDBE;
+    --color-text-on-palette: #1B2350;
+    /* The monograms in the colors of the lines, each with the text that stays legible on it. */
+    --color-monogram-1: #1F3A93;
+    --color-monogram-2: #E86350;
+    --color-monogram-3: #F6C343;
+    --color-monogram-4: #25815A;
+    --color-monogram-5: #8E5BB8;
+    --color-monogram-6: #3BA7D9;
+    --color-monogram-7: #F29E4C;
+    --color-text-on-monogram-1: #FFFFFF;
+    --color-text-on-monogram-2: #1B2350;
+    --color-text-on-monogram-3: #1B2350;
+    --color-text-on-monogram-4: #FFFFFF;
+    --color-text-on-monogram-5: #FFFFFF;
+    --color-text-on-monogram-6: #1B2350;
+    --color-text-on-monogram-7: #1B2350;
+
+    /* Typography: Bricolage Grotesque only, bold for the titles and the large figures. */
+    --font-heading: "Bricolage Grotesque", "Inter", sans-serif;
+    --font-text: "Bricolage Grotesque", "Inter", sans-serif;
+    --font-figures: "Bricolage Grotesque", "Inter", sans-serif;
+    --font-weight-heading: 800;
+    --font-weight-strong: 700;
+
+    /* Shapes: round everywhere, pills, disks and large rounded corners; white blocks without border, a soft navy shadow;
+       fields and buttons ringed in navy. What floats over the page is ringed in navy and shadowed. */
+    --radius-block: 1.5rem;
+    --radius-control: 999px;
+    --radius-multiline: 1rem;
+    --radius-tile: 1.125rem;
+    --radius-cover: 0.25rem;
+    --border-block: 0 solid transparent;
+    --border-width-control: 2px;
+    --border-width-help: 0;
+    --radius-help: 50%;
+    --border-header: 0 solid transparent;
+    --shadow-block: 0 2px 0 rgb(27 35 80 / 0.08);
+    --shadow-raised: 0 2px 0 rgb(27 35 80 / 0.08), 0 18px 36px -22px rgb(27 35 80 / 0.45);
+    --border-floating: 2px solid #1B2350;
+    --shadow-floating: 0 18px 40px -16px rgb(27 35 80 / 0.45);
+    --shadow-save-bar-color: rgb(27 35 80 / 0.12);
+
+    /* The mention above the title of a block, the name of its station. */
+    --block-kicker-display: block;
+
+    /* The home page as the line of the festival: one station under the other, on every screen
+       (visuel/dashboard/le-festival-en-metro.md). */
+    --home-columns: minmax(0, 1fr);
+    --home-areas: "greeting" "counters" "spotlight" "latest" "value" "statistics";
+    --home-empty-columns: minmax(0, 1fr);
+    --home-empty-areas: "main" "construction" "browse" "start";
+    --home-gap: 0;
+    --home-kicker-display: block;
+    --home-poster-tag-display: inline-block;
+    --home-construction-display: flex;
+    --home-browse-arrow-display: none;
+    --color-line: #E86350;
+    --color-text-on-line: #1B2350;
+    --home-shelf-display: none;
+    /* The counters, transfer passes: a pill ringed in navy, the figure before its unit. */
+    --home-counters-display: flex;
+    --home-counter-border: 2px solid #1B2350;
+    --home-counter-background: var(--color-surface);
+    --home-counter-radius: 999px;
+    --home-counter-figure-display: inline;
+    --home-counter-figure-font: var(--font-figures);
+    --home-counter-figure-size: 1.375rem;
+    /* The latest arrivals as cards of a programme; the edition in the spotlight, the headliner of a yellow poster. */
+    --home-latest-columns: repeat(auto-fill, minmax(min(18.75rem, 100%), 1fr));
+    --home-latest-cover-width: 2.25rem;
+    --home-spotlight-cover-width: clamp(6rem, 22vw, 11.25rem);
+    --home-spotlight-album-size: clamp(1.375rem, 3.2vw, 2.125rem);
+    /* An empty collection: the links to the lists as passes, the call to the administration a yellow pill. */
+    --home-browse-link-padding: 0.375rem 1rem 0.375rem 0.375rem;
+    --home-browse-link-fill: var(--color-surface);
+    --home-browse-link-text: var(--color-text);
+    --home-browse-link-weight: var(--font-weight-strong);
+    --home-browse-link-decoration: none;
+    --home-start-button-fill: #F6C343;
+    --home-start-button-text: #1B2350;
+    --home-start-button-border: #1B2350;
+    --home-start-padding: 0;
+
+    /* The records: the visual in a rounded blue frame, never tilted; the genres in blue, the universes in coral
+       (visuel/fiche-album/declinaison-par-theme.md). */
+    --record-visual-padding: 0.875rem;
+    --record-visual-background: var(--color-accent);
+    --record-visual-radius: 1.75rem;
+    --record-pile-step: 1.875rem;
+    --color-genre: #1F3A93;
+    --color-text-on-genre: #FFFFFF;
+    --color-universe: #E86350;
+    --color-text-on-universe: #1B2350;
+    /* The record of an author: the roles in blue, coral and green, as lines; the albums of an unfolded series on a cream a
+       shade darker (visuel/fiche-auteur/). */
+    --color-role-scenarist: #1F3A93;
+    --color-text-on-role-scenarist: #FFFFFF;
+    --color-role-illustrator: #E86350;
+    --color-text-on-role-illustrator: #1B2350;
+    --color-role-colorist: #25815A;
+    --color-text-on-role-colorist: #FFFFFF;
+    --color-nest: #F6EEDF;
+
+    /* The home page of the administration: tiles of the cream of the page, ringed in navy, round chips. */
+    --color-tile: var(--color-background);
+    --admin-tile-border: 2px solid #1B2350;
+    --admin-chip-radius: 999px;
+}
+
+/* The logo, preceded by its coral disk marked « B ». */
+[data-theme="festival"] .app-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 1.375rem;
+}
+
+[data-theme="festival"] .app-logo::before {
+    content: "B" / "";
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.125rem;
+    block-size: 2.125rem;
+    border-radius: 50%;
+    background: var(--color-line);
+    color: var(--color-text-on-line);
+    font-size: 1.1875rem;
+}
+
+/* The mention above the title of a block, the name of its station; on the home page, the full name of the station. */
+[data-theme="festival"] .block-kicker {
+    letter-spacing: 0.08em;
+}
+
+[data-theme="festival"] .block-kicker::before {
+    content: "Station " / "";
+}
+
+[data-theme="festival"] :is(.home-board, .home-board-empty) .block-kicker::before {
+    content: none;
+}
+
+/* A station before the title of each block: a white disk ringed in navy. On the home page, the stations are on the line. */
+[data-theme="festival"] .block-title:not(.visually-hidden)::before {
+    content: "";
+    display: inline-block;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    margin-inline-end: 0.75rem;
+    border: 6px solid var(--color-text);
+    border-radius: 50%;
+    background: var(--color-surface);
+    vertical-align: -0.1875rem;
+}
+
+[data-theme="festival"] :is(.home-board, .home-board-empty) .block-title::before {
+    content: none;
+}
+
+/* The home page: the line runs down its left edge, each block a station on it, without a case of its own; the next station
+   below a station's room on the line (--station-gap). */
+[data-theme="festival"] :is(.home-board, .home-board-empty) {
+    --line-gutter: 2.75rem;
+    --line-space: 0.875rem;
+    --line-width: 0.875rem;
+    --line-reach: calc(-1 * (var(--line-gutter) + var(--line-space)));
+    --station-gap: 2.25rem;
+    --poster-padding: clamp(1.25rem, 3.5vw, 2.25rem);
+    --poster-room: min(8rem, 26%);
+    --kicker-room: 2.3125rem;
+    padding-inline-start: calc(var(--line-gutter) + var(--line-space));
+}
+
+[data-theme="festival"] :is(.home-board, .home-board-empty) .block[data-area] {
+    --block-fill: transparent;
+    --focus-gap: var(--color-background);
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    margin-block-end: var(--station-gap);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+[data-theme="festival"] :is(.home-board, .home-board-empty) .block[data-area] > header {
+    display: contents;
+}
+
+[data-theme="festival"] :is(.home-board, .home-board-empty) .block-kicker {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 800;
+}
+
+[data-theme="festival"] :is(.home-board, .home-board-empty) .block-title {
+    margin: 0;
+    font-size: clamp(1.375rem, 2.6vw, 1.75rem);
+    letter-spacing: -0.01em;
+}
+
+[data-theme="festival"] .home-board-empty .empty-collection-construction {
+    margin-block-end: var(--station-gap);
+}
+
+/* The track, along each block and across the room below it, from the station of the first to the one of the last. */
+[data-theme="festival"] :is(.home-board, .home-board-empty) :is(.block[data-area], .empty-collection-construction) {
+    position: relative;
+}
+
+[data-theme="festival"] :is(.home-board, .home-board-empty) :is(.block[data-area], .empty-collection-construction)::before {
+    content: "";
+    position: absolute;
+    inset-block: 0 calc(-1 * var(--station-gap));
+    inset-inline-start: calc(var(--line-reach) + (var(--line-gutter) - var(--line-width)) / 2);
+    inline-size: var(--line-width);
+    background: var(--color-line);
+}
+
+/* The plan under construction has a border, inside which its track would start: the track goes over it, to stay in line. */
+[data-theme="festival"] .home-board-empty.empty-collection > .empty-collection-construction::before {
+    inset-block: calc(-1 * var(--construction-border)) calc(-1 * (var(--station-gap) + var(--construction-border)));
+    inset-inline-start: calc(var(--line-reach) - var(--construction-border) + (var(--line-gutter) - var(--line-width)) / 2);
+}
+
+/* The station of a block, level with the name of its station: a white disk ringed in navy; at the two terminuses, a coral
+   disk marked « N ». The counters and the plan under construction belong to the station of the entrance: the line passes
+   along them without a station. */
+[data-theme="festival"] :is(.home-board, .home-board-empty) :is([data-area="spotlight"], [data-area="latest"], [data-area="value"], [data-area="browse"])::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc(var(--line-reach) + (var(--line-gutter) - 1.875rem) / 2);
+    inline-size: 1.875rem;
+    block-size: 1.875rem;
+    border: 6px solid var(--color-text);
+    border-radius: 50%;
+    background: var(--color-surface);
+}
+
+[data-theme="festival"] :is(.home-board, .home-board-empty) :is([data-area="greeting"], [data-area="statistics"], [data-area="main"], [data-area="start"])::after {
+    content: "N" / "";
+    position: absolute;
+    inset-block-start: -0.1875rem;
+    inset-inline-start: calc(var(--line-reach) + (var(--line-gutter) - 2.25rem) / 2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: 50%;
+    background: var(--color-line);
+    color: var(--color-text-on-line);
+    font-size: var(--font-size-text);
+    font-weight: var(--font-weight-heading);
+    line-height: 1;
+}
+
+/* The last terminus ends the line. */
+[data-theme="festival"] :is(.home-board, .home-board-empty) .block:is([data-area="statistics"], [data-area="start"]) {
+    margin-block-end: 0;
+}
+
+[data-theme="festival"] :is(.home-board, .home-board-empty) .block:is([data-area="statistics"], [data-area="start"])::before {
+    inset-block-end: auto;
+    block-size: 1.5rem;
+}
+
+/* The poster of the festival, at the terminus of the entrance: blue, with its yellow and coral disks in its corner, its
+   white tag, then the greeting, or the title and the texts of an empty collection, in white. The name of its station stays
+   above it, on the page; what follows it in the station (counters, plan under construction) comes close below it. */
+[data-theme="festival"] :is(.home-board, .home-board-empty) .block:is([data-area="greeting"], [data-area="main"]) {
+    --color-text: #FFFFFF;
+    --color-text-secondary: #FFFFFF;
+    --color-accent-text: #FFFFFF;
+    --focus-gap: #1F3A93;
+    --station-gap: 1rem;
+    gap: 0.75rem;
+    margin-block-start: var(--kicker-room);
+    padding: var(--poster-padding) var(--poster-room) var(--poster-padding) var(--poster-padding);
+    border-radius: 1.5rem;
+    background:
+        radial-gradient(circle at calc(100% - 3.75rem) 3.75rem, #F6C343 0 8.125rem, transparent 8.15rem),
+        radial-gradient(circle at calc(100% - 10.875rem) 10.3125rem, #E86350 0 3.4375rem, transparent 3.46rem),
+        #1F3A93;
+    color: #FFFFFF;
+}
+
+[data-theme="festival"] .home-board-empty .block[data-area="main"] {
+    background:
+        radial-gradient(circle at calc(100% - 2.5rem) 2.5rem, #F6C343 0 7.5rem, transparent 7.525rem),
+        radial-gradient(circle at calc(100% - 5.625rem) 9.125rem, #E86350 0 2.625rem, transparent 2.65rem),
+        #1F3A93;
+}
+
+[data-theme="festival"] :is(.home-board, .home-board-empty) .block:is([data-area="greeting"], [data-area="main"])::before {
+    inset-block-start: calc(1.3125rem - var(--kicker-room));
+}
+
+[data-theme="festival"] :is(.home-board, .home-board-empty) .block:is([data-area="greeting"], [data-area="main"])::after {
+    inset-block-start: calc(-0.1875rem - var(--kicker-room));
+}
+
+[data-theme="festival"] :is(.home-board, .home-board-empty) .block:is([data-area="greeting"], [data-area="main"]) .block-kicker {
+    position: absolute;
+    inset-block-end: calc(100% + 1rem);
+    inset-inline-start: 0;
+    color: #5B6290;
+    white-space: nowrap;
+}
+
+[data-theme="festival"] :is(.dashboard-poster-tag, .empty-collection-poster-tag) {
+    order: -1;
+    inline-size: fit-content;
+    margin: 0;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: #1F3A93;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+[data-theme="festival"] .home-board [data-area="greeting"] .block-title {
+    max-inline-size: 47.5rem;
+    margin-block-start: 0.25rem;
+    font-size: clamp(1.625rem, 4.4vw, 3.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+[data-theme="festival"] .home-board-empty [data-area="main"] .block-title {
+    max-inline-size: 47.5rem;
+    margin-block-start: 0.25rem;
+    font-size: clamp(1.625rem, 4vw, 3rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+[data-theme="festival"] .home-board-empty [data-area="main"] .empty-collection-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+[data-theme="festival"] .home-board-empty [data-area="main"] .empty-collection-text p {
+    max-inline-size: 62ch;
+    margin: 0;
+}
+
+[data-theme="festival"] .home-board-empty [data-area="main"] .empty-collection-lead {
+    font-size: clamp(1.0625rem, 1.8vw, 1.25rem);
+    line-height: 1.3;
+}
+
+/* The aside of the poster, a light blue that stays legible on its blue. */
+[data-theme="festival"] .home-board-empty [data-area="main"] .empty-collection-aside {
+    color: #C9D3F5;
+}
+
+/* The counters: their passes in a row, each with its letter of line in a disk of color. */
+[data-theme="festival"] .home-board .dashboard-counters {
+    gap: 0.75rem;
+    text-align: start;
+}
+
+[data-theme="festival"] .home-board .dashboard-counters li {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem 1rem 0.5rem 0.5rem;
+}
+
+[data-theme="festival"] .home-board .dashboard-counters li::before {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: 50%;
+    font-weight: 800;
+}
+
+[data-theme="festival"] .dashboard-counters li[data-counter="albums"]::before { content: "A" / ""; background: #E86350; color: #1B2350; }
+[data-theme="festival"] .dashboard-counters li[data-counter="series"]::before { content: "S" / ""; background: #25815A; color: #FFFFFF; }
+[data-theme="festival"] .dashboard-counters li[data-counter="editions"]::before { content: "E" / ""; background: #8E5BB8; color: #FFFFFF; }
+
+/* The edition in the spotlight, the headliner: a yellow poster, its cover ringed in white, its tag in white letters on navy,
+   the label of its album in large letters, its edition and its summary, all in navy. */
+[data-theme="festival"] .home-board [data-area="spotlight"] .dashboard-spotlight {
+    --color-accent-text: #1B2350;
+    --color-text-secondary: #1B2350;
+    --focus-gap: #F6C343;
+    gap: clamp(0.875rem, 2.6vw, 1.75rem);
+    padding: clamp(0.875rem, 2.4vw, 1.375rem);
+    border-radius: 1.5rem;
+    background: #F6C343;
+    color: #1B2350;
+}
+
+[data-theme="festival"] .home-board [data-area="spotlight"] .dashboard-spotlight .cover {
+    border: 4px solid #FFFFFF;
+    border-radius: 0.625rem;
+}
+
+[data-theme="festival"] .home-board [data-area="spotlight"] .dashboard-spotlight > div {
+    display: flex;
+    gap: 0.5rem;
+}
+
+[data-theme="festival"] .home-board [data-area="spotlight"] .dashboard-spotlight p {
+    margin: 0;
+}
+
+[data-theme="festival"] .home-board [data-area="spotlight"] .dashboard-poster-tag {
+    background: #1B2350;
+    color: #FFFFFF;
+}
+
+[data-theme="festival"] .home-board [data-area="spotlight"] .dashboard-spotlight-album {
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+[data-theme="festival"] .home-board [data-area="spotlight"] .dashboard-spotlight-edition {
+    font-size: var(--font-size-small);
+    font-weight: 600;
+}
+
+/* The latest arrivals: cards of a programme, white and rounded, the date of the entry first, in bold letters of the color of
+   a line, then the cover, the album and its publisher; the link to the albums in coral. */
+[data-theme="festival"] .home-board .dashboard-latest {
+    gap: 0.5rem;
+    margin: 0;
+}
+
+[data-theme="festival"] .home-board .dashboard-latest li {
+    display: grid;
+    grid-template-columns: auto 2.25rem minmax(0, 1fr);
+    grid-template-areas: "date cover album" "date cover publisher";
+    align-items: center;
+    gap: 0 0.625rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 1rem;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-block);
+    line-height: 1.25;
+}
+
+[data-theme="festival"] .home-board .dashboard-latest li > div,
+[data-theme="festival"] .home-board .dashboard-latest li .dashboard-muted {
+    display: contents;
+}
+
+[data-theme="festival"] .home-board .dashboard-latest .cover-slot {
+    grid-area: cover;
+}
+
+[data-theme="festival"] .home-board .dashboard-latest li > div > a {
+    grid-area: album;
+    align-self: end;
+    font-size: var(--font-size-small);
+    font-weight: 700;
+}
+
+[data-theme="festival"] .home-board .dashboard-latest .publisher {
+    grid-area: publisher;
+    align-self: start;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+[data-theme="festival"] .home-board .dashboard-latest-separator {
+    display: none;
+}
+
+[data-theme="festival"] .home-board .dashboard-latest-date {
+    grid-area: date;
+    color: #1F3A93;
+    font-size: var(--font-size-small);
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+[data-theme="festival"] .home-board .dashboard-latest li:nth-child(4n + 2) .dashboard-latest-date { color: #BF4F3F; }
+[data-theme="festival"] .home-board .dashboard-latest li:nth-child(4n + 3) .dashboard-latest-date { color: #25815A; }
+[data-theme="festival"] .home-board .dashboard-latest li:nth-child(4n) .dashboard-latest-date { color: #8E5BB8; }
+
+[data-theme="festival"] .home-board .dashboard-caption a {
+    color: #BF4F3F;
+}
+
+/* An empty collection: the links to the lists and to the advanced search are passes, each with its letter of line. */
+[data-theme="festival"] .home-board-empty .empty-collection-links {
+    gap: 0.5rem;
+    margin: 0;
+}
+
+[data-theme="festival"] .home-board-empty .empty-collection-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    border: 2px solid #1B2350;
+    border-radius: 999px;
+}
+
+[data-theme="festival"] .home-board-empty .empty-collection-links a::before {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.875rem;
+    block-size: 1.875rem;
+    border-radius: 50%;
+    font-size: 0.875rem;
+    font-weight: 800;
+}
+
+[data-theme="festival"] .empty-collection-links a[data-link="albums"]::before { content: "A" / ""; background: #E86350; color: #1B2350; }
+[data-theme="festival"] .empty-collection-links a[data-link="series"]::before { content: "S" / ""; background: #25815A; color: #FFFFFF; }
+[data-theme="festival"] .empty-collection-links a[data-link="authors"]::before { content: "Au" / ""; background: #8E5BB8; color: #FFFFFF; }
+[data-theme="festival"] .empty-collection-links a[data-link="search"]::before { content: "R" / ""; background: #3BA7D9; color: #1B2350; }
+
+[data-theme="festival"] .home-board-empty [data-area="start"] .empty-collection-start {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.875rem;
+}
+
+[data-theme="festival"] .home-board-empty [data-area="start"] .empty-collection-start p {
+    margin: 0;
+}
+
+@media (min-width: 48rem) {
+    [data-theme="festival"] :is(.home-board, .home-board-empty) {
+        --line-gutter: 5rem;
+        --line-space: 1.5rem;
+    }
+}
+
+/* On a smartphone, the disks of the poster go to its top edge, clear of its text, and the passes tighten to hold on one
+   line. */
+@media (max-width: 47.99rem) {
+    [data-theme="festival"] :is(.home-board, .home-board-empty) .block:is([data-area="greeting"], [data-area="main"]) {
+        padding-inline-end: var(--poster-padding);
+        background:
+            radial-gradient(circle at calc(100% + 0.625rem) -0.625rem, #F6C343 0 3.125rem, transparent 3.15rem),
+            radial-gradient(circle at calc(100% - 4.5rem) -0.125rem, #E86350 0 1.375rem, transparent 1.4rem),
+            #1F3A93;
+    }
+
+    [data-theme="festival"] .home-board-empty .empty-collection-links {
+        gap: 0.375rem;
+    }
+
+    [data-theme="festival"] .home-board-empty .empty-collection-links a {
+        gap: 0.3125rem;
+        padding: 0.1875rem 0.625rem 0.1875rem 0.1875rem;
+        font-size: 0.875rem;
+    }
+
+    [data-theme="festival"] .home-board-empty .empty-collection-links a::before {
+        inline-size: 1.5rem;
+        block-size: 1.5rem;
+        font-size: 0.6875rem;
+    }
+}

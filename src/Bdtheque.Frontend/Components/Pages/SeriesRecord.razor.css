@@ -51,6 +51,7 @@
 .series-pile ::deep .cover {
     padding: var(--record-visual-padding);
     border: var(--record-visual-border);
+    border-radius: var(--record-visual-radius);
     background-color: var(--record-visual-background);
     box-shadow: var(--record-visual-shadow);
     rotate: var(--record-visual-tilt);

@@ -19,22 +19,27 @@
     <div class="dashboard-cover" data-area="cover">
         <MagazineMasthead Issue="@($"{L["Masthead.Issue"]} {Format.Number(Content.Counters.AlbumCount)}")" />
 
-        <Block Title="@L[_greeting]" HeadingLevel="1" data-area="greeting" data-scene />
+        @* The name of the station of each block (Kicker) and the tags of the posters of the festival, which only a theme that
+           shows them presents (--home-kicker-display, --home-poster-tag-display): the tags are a decoration. *@
+        <Block Title="@L[_greeting]" Kicker="@L["Station.Greeting"]" HeadingLevel="1" data-area="greeting" data-scene>
+            <p class="dashboard-poster-tag" aria-hidden="true">@L["Poster.Tag"]</p>
+        </Block>
 
         <Block Title="@L["Counters.Title"]" TitleHidden="true" data-area="counters" data-scene>
             <ul class="dashboard-counters">
                 <li data-counter="albums"><strong>@Format.Number(Content.Counters.AlbumCount)</strong> @Unit(Content.Counters.AlbumCount, "Albums")</li>
-                <li data-counter><strong>@Format.Number(Content.Counters.SeriesCount)</strong> @Unit(Content.Counters.SeriesCount, "Series")</li>
-                <li data-counter><strong>@Format.Number(Content.Counters.EditionCount)</strong> @Unit(Content.Counters.EditionCount, "Editions")</li>
+                <li data-counter="series"><strong>@Format.Number(Content.Counters.SeriesCount)</strong> @Unit(Content.Counters.SeriesCount, "Series")</li>
+                <li data-counter="editions"><strong>@Format.Number(Content.Counters.EditionCount)</strong> @Unit(Content.Counters.EditionCount, "Editions")</li>
             </ul>
         </Block>
 
-        <Block Title="@L["Spotlight.Title"]" Raised="true" data-area="spotlight" data-scene>
+        <Block Title="@L["Spotlight.Title"]" Kicker="@L["Station.Spotlight"]" Raised="true" data-area="spotlight" data-scene>
             @if (Content.Spotlight is { } spotlight)
             {
                 <div class="dashboard-spotlight">
                     <Cover VisualId="spotlight.Cover?.VisualId" Palette="spotlight.Cover?.Palette" Volume="true" />
                     <div>
+                        <p class="dashboard-poster-tag" aria-hidden="true">@L["Spotlight.Tag"]</p>
                         <p class="dashboard-spotlight-album"><a href="@AppPaths.Album(spotlight.Album.Id)">@Labels.Album(spotlight.Album, LabelFormat)</a></p>
                         <p class="dashboard-muted dashboard-spotlight-edition"><EditionLabelText Edition="spotlight.Edition" PublisherWebsite="@spotlight.PublisherWebsite" /></p>
                         @if (spotlight.Summary is { } summary)
@@ -57,7 +62,7 @@
     @* The title of the contents of a magazine, over the blocks that follow, each a heading of its own: a decoration. *@
     <p class="dashboard-contents" data-area="contents" aria-hidden="true">@L["Contents"]</p>
 
-    <Block Title="@L["Latest.Title"]" data-area="latest" data-scene>
+    <Block Title="@L["Latest.Title"]" Kicker="@L["Station.Latest"]" data-area="latest" data-scene>
         <ul class="dashboard-latest">
             @foreach (var entry in Content.LatestEntries)
             {
@@ -65,7 +70,8 @@
                     <Cover VisualId="entry.Cover?.VisualId" Palette="entry.Cover?.Palette" Volume="true" />
                     <div>
                         <a href="@AppPaths.Album(entry.Album.Id)">@Labels.Album(entry.Album, LabelFormat)</a>
-                        <span class="dashboard-muted"><PublisherName Name="@entry.Edition.PublisherName" Website="@entry.PublisherWebsite" /> · @Format.Date(DayOf(entry))</span>
+                        @* The date of the entry apart from its separator, for a theme that sets it first, in a color of its own. *@
+                        <span class="dashboard-muted"><PublisherName Name="@entry.Edition.PublisherName" Website="@entry.PublisherWebsite" /> <span class="dashboard-latest-separator">·</span> <span class="dashboard-latest-date">@Format.Date(DayOf(entry))</span></span>
                     </div>
                 </li>
             }
@@ -73,11 +79,11 @@
         <p class="dashboard-caption"><a href="@AppPaths.Albums">@L["Latest.AllAlbums"] →</a></p>
     </Block>
 
-    <Block Title="@L["Value.Title"]" data-area="value">
+    <Block Title="@L["Value.Title"]" Kicker="@L["Station.Value"]" data-area="value">
         <p class="dashboard-muted">@L["Value.NotYet"]</p>
     </Block>
 
-    <Block Title="@L["Statistics.Title"]" data-area="statistics">
+    <Block Title="@L["Statistics.Title"]" Kicker="@L["Station.Statistics"]" data-area="statistics">
         <p class="dashboard-muted">@L["Statistics.NotYet"]</p>
     </Block>
 </div>

@@ -81,4 +81,25 @@
   <data name="Statistics.NotYet" xml:space="preserve">
     <value>Les statistiques de la collection arriveront dans une prochaine version de BDthèque.</value>
   </data>
+  <data name="Station.Greeting" xml:space="preserve">
+    <value>Navette du festival · Terminus Entrée</value>
+  </data>
+  <data name="Station.Spotlight" xml:space="preserve">
+    <value>Station Grande scène</value>
+  </data>
+  <data name="Station.Latest" xml:space="preserve">
+    <value>Station Scène des nouveautés</value>
+  </data>
+  <data name="Station.Value" xml:space="preserve">
+    <value>Station Billetterie</value>
+  </data>
+  <data name="Station.Statistics" xml:space="preserve">
+    <value>Terminus Expositions</value>
+  </data>
+  <data name="Poster.Tag" xml:space="preserve">
+    <value>Festival permanent · entrée libre</value>
+  </data>
+  <data name="Spotlight.Tag" xml:space="preserve">
+    <value>Tête d'affiche</value>
+  </data>
 </root>
