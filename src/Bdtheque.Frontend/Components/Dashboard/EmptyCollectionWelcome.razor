@@ -75,15 +75,15 @@
     </div>
 
     @* The arrow of the links, apart from their name, for a theme that leaves it out of its passes
-       (--home-browse-arrow-display). *@
+       (--home-browse-arrow-display): a decoration, out of their accessible name, which stays the same in every theme. *@
     <Block Title="@L["Browse.Title"]" Kicker="@L["Station.Browse"]" data-area="browse">
         <p>@L["Browse.Text"]</p>
         <ul class="empty-collection-links">
-            <li><a href="@AppPaths.Albums" data-link="albums">@L["Browse.Albums"] <span class="empty-collection-arrow">→</span></a></li>
-            <li><a href="@AppPaths.Series" data-link="series">@L["Browse.Series"] <span class="empty-collection-arrow">→</span></a></li>
-            <li><a href="@AppPaths.Authors" data-link="authors">@L["Browse.Authors"] <span class="empty-collection-arrow">→</span></a></li>
+            <li><a href="@AppPaths.Albums" data-link="albums">@L["Browse.Albums"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></li>
+            <li><a href="@AppPaths.Series" data-link="series">@L["Browse.Series"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></li>
+            <li><a href="@AppPaths.Authors" data-link="authors">@L["Browse.Authors"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></li>
         </ul>
-        <p class="empty-collection-links"><a href="@AppPaths.AdvancedSearch" data-link="search">@L["Browse.AdvancedSearch"] <span class="empty-collection-arrow">→</span></a></p>
+        <p class="empty-collection-links"><a href="@AppPaths.AdvancedSearch" data-link="search">@L["Browse.AdvancedSearch"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></p>
     </Block>
 
     <Block Title="@L["Start.Title"]" Kicker="@L["Station.Start"]" Raised="true" data-area="start">

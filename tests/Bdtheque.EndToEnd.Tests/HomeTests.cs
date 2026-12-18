@@ -28,7 +28,9 @@ public sealed class EmptyCollectionHomeTests(EmptyCollectionApplication applicat
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Les étagères attendent leur premier album !");
         await Assertions.Expect(page.Locator("header form[role='search']")).ToHaveCountAsync(0);
 
-        await page.GetByRole(AriaRole.Link, new() { Name = "Albums →" }).ClickAsync();
+        // Its name without its arrow, in every theme: a decoration that a theme may leave out (--home-browse-arrow-display),
+        // hidden from assistive technologies; the exact name, the menu of the header having its own link « Albums ».
+        await page.GetByRole(AriaRole.Main).GetByRole(AriaRole.Link, new() { Name = "Albums", Exact = true }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.OfPath(AppPaths.Albums));
     }
 
