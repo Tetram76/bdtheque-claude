@@ -150,8 +150,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    inline-size: 1.5rem;
-    block-size: 1.5rem;
+    /* 24 px, or the smallest size of a button on a smartphone (#825). */
+    inline-size: max(1.5rem, var(--button-min-size));
+    block-size: max(1.5rem, var(--button-min-size));
     padding: 0;
     border: 0;
     background: transparent;

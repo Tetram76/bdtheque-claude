@@ -52,7 +52,8 @@ public sealed partial class HeaderTests(ApplicationHost application) : BrowserTe
         // Through the style of each entry, which the content security policy of the page leaves to scripts, where it refuses
         // a style element without the nonce of the page. The entries are narrowed to a pixel, their content clipped, rather
         // than given a tiny font: their paddings do not follow the font, and the room a theme leaves beside its logo may not
-        // hold them even then (« Le festival en métro »).
+        // hold them even then (« Le festival en métro », or the arrow of the saved searches at the smallest size of a button on
+        // a smartphone, #825).
         var entries = row.Locator(".scroll-row-items > *");
         await entries.EvaluateAllAsync<int>("entries => entries.map(entry => Object.assign(entry.style, { width: '1px', overflow: 'hidden' })).length");
         await Assertions.Expect(row).Not.ToHaveAttributeAsync("data-more-end", "", new() { Timeout = 2000 });
