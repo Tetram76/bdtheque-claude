@@ -3,6 +3,7 @@
 ## 2026-12-18
 
 * **Décision de l'utilisateur** (#806) : dans « Le festival en métro », le vert devient `#25815A`, qui garde son texte blanc ; le corail garde sa teinte (`#E86350`), son texte devient bleu nuit, et un texte corail sur le fond prend un corail plus sombre, `#BF4F3F` ([Le festival en métro](visuel/dashboard/le-festival-en-metro.md)) ; sa ligne d'une fiche enregistrée est d'un bleu clair à la barre bleue ([Déclinaison par thème](visuel/listes/declinaison-par-theme.md)).
+* **Décision de l'utilisateur** (#806) : le chantier d'un thème lit, avant d'écrire sa feuille, celles de tous les thèmes proposés et le prototype du thème dans `poc/theming/`, pour reprendre les mécanismes et les contrats qui existent déjà ; le dernier thème ajouté ne lui sert de modèle que pour la liste de ce qu'un thème ajouté touche ([Thèmes](choix-implementation/socle/themes.md)).
 
 ## 2026-12-16
 
