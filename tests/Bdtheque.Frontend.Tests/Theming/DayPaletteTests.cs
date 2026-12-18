@@ -72,6 +72,18 @@ public sealed partial class DayPaletteTests
         Assert.True(ContrastRatio(White, properties["day-accent"]) >= 4.5);
     }
 
+    // A white cover: its accent, nearly white, is the tint of the tag « Possédé » it fills chips beside; a pale accent of
+    // another hue keeps its colour (PaleAccent_KeepsItsColor_WithANearlyBlackText).
+    [Fact]
+    public void AccentOfThePaleCover_IsDarkenedApartFromTheTint()
+    {
+        var properties = DayPalette.Of(new CoverPalette("#FFFFFF", "#383838", "#FAFAFA")).Properties;
+
+        Assert.NotEqual("#FAFAFA", properties["day-accent"]);
+        Assert.True(ContrastRatio(properties["day-tint"], properties["day-accent"]) >= 1.5);
+        Assert.Equal(DayPalette.Ink, properties["day-text-on-accent"]);
+    }
+
     [Fact]
     public void DeepColorTooLightForAWhiteText_IsDarkened()
     {

@@ -58,8 +58,12 @@ public sealed partial class ThemeContrastTests
         ("alert", "surface", NonText),
         ("alert", "surface-raised", NonText),
         ("alert", "control-background", NonText),
-        // An item of a menu that deletes, in the color of deletion on the menu (visuel/liste-albums/contenu.md).
+        // The color of deletion: an item of a menu that deletes, on the menu (visuel/liste-albums/contenu.md); the operation
+        // « Suppression » of the change log and the removal of a collection of a publisher, laid on the surface, whatever
+        // the tint of their block; a visual refused, on the background of the controls.
         ("delete", "surface-raised", Text),
+        ("delete", "surface", Text),
+        ("delete", "control-background", Text),
         .. Enumerable.Range(1, 7).Select(index => ("text-on-palette", $"palette-{index}", Text)),
         .. Enumerable.Range(1, 7).Select(index => ($"text-on-monogram-{index}", $"monogram-{index}", Text)),
         // The header: its texts, its search field, the tag of the administration and the help button.
@@ -140,6 +144,18 @@ public sealed partial class ThemeContrastTests
     // keep between them (1.59:1, white text on the header of « La couverture du jour »), rounded down.
     private const double PlaceholderApart = 1.5;
 
+    // The muted text (a datum absent, a detail) is attenuated from the text (visuel/charte-graphique/convivialite-et-efficacite.md),
+    // while legible as a text on every block: the tints of the cases of « La planche encrée » leave room only for its black,
+    // lightened to 1.28:1, the smallest gap of the themes, rounded down.
+    private const double MutedApart = 1.25;
+
+    // The filled tag of the possession of an album (« Possédé ») stands apart from the chips of colour presented beside it:
+    // the roles of an author, the genres and the universes of a record. Measured as a colour difference (CIE76 ΔE*ab), the
+    // contrast ratio telling nothing of two hues of the same lightness: at least the smallest gap the validated themes keep
+    // between two chips meant to be told apart (49.7, the amber and the rust of the roles of « La gazette »), rounded down to the ten, the gap DayPalette keeps between the accent and the tint.
+    private static readonly string[] ChipsBesideThePossession = ["role-scenarist", "role-illustrator", "role-colorist", "genre", "universe"];
+    private const double ChipsApart = DayPalette.ChipsApart;
+
     // A theme painted by the day: the stage of the home page, of the deep colour (surface-inverse), white texts and their
     // light version, on the deep colour, on the reflection of the accent in a corner of the stage, and on a field of the header.
     private static readonly (string Foreground, string Background, double Minimum)[] DayPairs =
@@ -207,6 +223,33 @@ public sealed partial class ThemeContrastTests
         Assert.Empty(failures);
     }
 
+    [Theory]
+    [MemberData(nameof(OfferedThemes))]
+    public void MutedText_IsAttenuatedFromTheText(string themeKey, string cover)
+    {
+        var theme = ThemeCatalog.Offered.Single(theme => theme.Key == themeKey);
+        var colors = ColorsOf(theme, theme.PaintedByTheDay ? DayPalette.Of(Covers[cover]) : null);
+
+        var ratio = ContrastRatio(colors["text-muted"], colors["text"]);
+
+        Assert.True(ratio >= MutedApart, $"text-muted against text: {ratio:0.00}:1 < {MutedApart}:1");
+    }
+
+    [Theory]
+    [MemberData(nameof(OfferedThemes))]
+    public void Possession_StandsApartFromTheChipsBesideIt(string themeKey, string cover)
+    {
+        var theme = ThemeCatalog.Offered.Single(theme => theme.Key == themeKey);
+        var colors = ColorsOf(theme, theme.PaintedByTheDay ? DayPalette.Of(Covers[cover]) : null);
+
+        var failures = ChipsBesideThePossession
+            .Select(chip => (chip, difference: ColorDifference(colors["tag"], colors[chip])))
+            .Where(result => result.difference < ChipsApart)
+            .Select(result => $"tag against {result.chip}: ΔE {result.difference:0.0} < {ChipsApart}");
+
+        Assert.Empty(failures);
+    }
+
     // The base theme is never presented on its own (visuel/charte-graphique/theme-de-base.md): its contracts are checked for
     // what each offered theme inherits from them, a value for every color it does not redefine.
     [Fact]
@@ -222,6 +265,15 @@ public sealed partial class ThemeContrastTests
     {
         Assert.Equal(21, ContrastRatio("#000000", "#FFFFFF"), 2);
         Assert.Equal(4.54, ContrastRatio("#767676", "#FFFFFF"), 2);
+    }
+
+    // The values of CIELAB for sRGB (e.g. those of Bruce Lindbloom's calculator, D65): white 100, 0, 0; pure red 53.24,
+    // 80.09, 67.20.
+    [Fact]
+    public void ColorDifference_IsTheOneOfCie76()
+    {
+        Assert.Equal(100, ColorDifference("#000000", "#FFFFFF"), tolerance: 0.1);
+        Assert.Equal(Math.Sqrt(Math.Pow(100 - 53.24, 2) + Math.Pow(80.09, 2) + Math.Pow(67.20, 2)), ColorDifference("#FFFFFF", "#FF0000"), tolerance: 0.1);
     }
 
     // The colours of the day, set by the page on its root element, are read by the declarations of the theme: overlaid on
@@ -260,15 +312,32 @@ public sealed partial class ThemeContrastTests
         return (lighter + 0.05) / (darker + 0.05);
     }
 
-    private static double Luminance(string hex)
-    {
-        double Channel(int start)
-        {
-            var value = int.Parse(hex.AsSpan(start, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture) / 255d;
-            return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
-        }
+    private static double Luminance(string hex) => 0.2126 * Linear(hex, 1) + 0.7152 * Linear(hex, 3) + 0.0722 * Linear(hex, 5);
 
-        return 0.2126 * Channel(1) + 0.7152 * Channel(3) + 0.0722 * Channel(5);
+    // The euclidean distance of two colours in CIELAB (CIE76), under the white point D65 of sRGB.
+    private static double ColorDifference(string first, string second)
+    {
+        var (l1, a1, b1) = Lab(first);
+        var (l2, a2, b2) = Lab(second);
+        return Math.Sqrt(Math.Pow(l1 - l2, 2) + Math.Pow(a1 - a2, 2) + Math.Pow(b1 - b2, 2));
+    }
+
+    private static (double L, double A, double B) Lab(string hex)
+    {
+        var (r, g, b) = (Linear(hex, 1), Linear(hex, 3), Linear(hex, 5));
+        var x = Pivot((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047);
+        var y = Pivot(0.2126 * r + 0.7152 * g + 0.0722 * b);
+        var z = Pivot((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
+        return (116 * y - 16, 500 * (x - y), 200 * (y - z));
+
+        static double Pivot(double t) => t > 216d / 24389 ? Math.Cbrt(t) : (24389d / 27 * t + 16) / 116;
+    }
+
+    // A channel of an sRGB colour, linearized.
+    private static double Linear(string hex, int start)
+    {
+        var value = int.Parse(hex.AsSpan(start, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture) / 255d;
+        return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
     }
 
     [GeneratedRegex(@"--(?<name>[a-z0-9-]+)\s*:\s*(?<value>[^;]+);")]

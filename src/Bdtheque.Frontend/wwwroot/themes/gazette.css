@@ -99,7 +99,8 @@
     --home-start-text: var(--color-text-on-inverse);
 
     /* The records: the visual tilted, on a white background with a pale shadow; the genres in reversed colors, the
-       universes in amber (visuel/fiche-album/declinaison-par-theme.md). */
+       universes in the pale rose of the rules of the paper, the amber being the possession of an album beside them
+       (visuel/fiche-album/declinaison-par-theme.md). */
     --record-visual-padding: 0.5rem;
     --record-visual-border: 1px solid #2B1030;
     --record-visual-background: #FFFFFF;
@@ -111,14 +112,14 @@
     --record-progress-fill: var(--color-tag);
     --color-genre: var(--color-surface-inverse);
     --color-text-on-genre: var(--color-text-on-inverse);
-    --color-universe: var(--color-accent);
-    --color-text-on-universe: var(--color-text-on-accent);
-    /* The record of an author: the roles in ink, amber and rust; the albums of an unfolded series on a paper a shade darker
-       (visuel/fiche-auteur/). */
+    --color-universe: var(--color-rule);
+    --color-text-on-universe: var(--color-text);
+    /* The record of an author: the roles in ink, pale rose and rust, the amber being the possession of an album beside
+       them; the albums of an unfolded series on a paper a shade darker (visuel/fiche-auteur/). */
     --color-role-scenarist: var(--color-surface-inverse);
     --color-text-on-role-scenarist: var(--color-text-on-inverse);
-    --color-role-illustrator: var(--color-accent);
-    --color-text-on-role-illustrator: var(--color-text-on-accent);
+    --color-role-illustrator: var(--color-rule);
+    --color-text-on-role-illustrator: var(--color-text);
     --color-role-colorist: #9A3D12;
     --color-text-on-role-colorist: #FBF3EA;
     --color-nest: #F1E6DC;
