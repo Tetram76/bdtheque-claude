@@ -2,7 +2,7 @@
 
 ## 2026-12-18
 
-* **Choix et décision de l'utilisateur** (#834) : la couleur de suppression est posée sur la surface ou le fond des contrôles, quelle que soit la teinte du bloc ; la bordure d'une option de fusion est celle d'un contrôle ; l'étiquette « Possédé » se distingue d'un écart de couleur des rôles, genres et univers présentés à côté d'elle, l'accent pâle d'une couverture pâle ou grise étant assombri pour s'en distinguer ; le texte atténué se distingue du texte, celui de « La planche encrée » atténué en gardant le contraste d'un texte (décision de l'utilisateur) ([Thèmes](choix-implementation/socle/themes.md)).
+* **Choix et décision de l'utilisateur** (#835) : la couleur de suppression est posée sur la surface ou le fond des contrôles, quelle que soit la teinte du bloc ; la bordure d'une option de fusion est celle d'un contrôle ; l'étiquette « Possédé » se distingue d'un écart de couleur des rôles, genres et univers présentés à côté d'elle, l'accent pâle d'une couverture pâle ou grise étant assombri pour s'en distinguer ; le texte atténué se distingue du texte, celui de « La planche encrée » atténué en gardant le contraste d'un texte (décision de l'utilisateur) ([Thèmes](choix-implementation/socle/themes.md)).
 
 ## 2026-12-16
 
