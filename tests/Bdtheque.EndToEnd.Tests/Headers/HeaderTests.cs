@@ -51,11 +51,13 @@ public sealed partial class HeaderTests(ApplicationHost application) : BrowserTe
 
         // Through the style of each entry, which the content security policy of the page leaves to scripts, where it refuses
         // a style element without the nonce of the page.
+        // Their padding too: the arrow of the saved searches, of the smallest size of a button on a smartphone (#825), leaves
+        // the row too narrow for the entries reduced by their font alone.
         var entries = row.Locator(".scroll-row-items > *");
-        await entries.EvaluateAllAsync<int>("entries => entries.map(entry => entry.style.fontSize = '2px').length");
+        await entries.EvaluateAllAsync<int>("entries => entries.map(entry => { entry.style.fontSize = '2px'; entry.style.setProperty('--nav-entry-padding', '0px'); }).length");
         await Assertions.Expect(row).Not.ToHaveAttributeAsync("data-more-end", "", new() { Timeout = 2000 });
 
-        await entries.EvaluateAllAsync<int>("entries => entries.map(entry => entry.style.fontSize = '').length");
+        await entries.EvaluateAllAsync<int>("entries => entries.map(entry => { entry.style.fontSize = ''; entry.style.removeProperty('--nav-entry-padding'); }).length");
         await Assertions.Expect(row).ToHaveAttributeAsync("data-more-end", "", new() { Timeout = 2000 });
     }
 

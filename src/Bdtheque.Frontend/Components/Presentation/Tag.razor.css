@@ -97,3 +97,14 @@
 .tag-remove:hover {
     background: color-mix(in srgb, currentColor 15%, transparent);
 }
+
+/* On a smartphone, of the smallest size of a button, which a finger touches (#825): the tag grows to hold it. */
+@media (max-width: 47.99rem) {
+    .tag-remove {
+        align-items: center;
+        justify-content: center;
+        min-inline-size: var(--button-min-size);
+        min-block-size: var(--button-min-size);
+        margin-block: 0;
+    }
+}

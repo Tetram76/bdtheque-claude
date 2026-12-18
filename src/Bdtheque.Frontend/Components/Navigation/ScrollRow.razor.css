@@ -28,7 +28,9 @@
     z-index: 1;
     display: none;
     align-items: center;
-    inline-size: 2.25rem;
+    /* 36 px, or the smallest size of a button on a smartphone (#825). */
+    inline-size: max(2.25rem, var(--button-min-size));
+    min-block-size: var(--button-min-size);
     padding: 0;
     border: 0;
     color: inherit;

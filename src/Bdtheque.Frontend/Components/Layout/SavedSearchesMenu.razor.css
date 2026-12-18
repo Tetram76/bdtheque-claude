@@ -9,8 +9,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    inline-size: calc(1rem + 3 * var(--saved-searches-room));
-    block-size: 1.375rem;
+    /* Or the smallest size of a button on a smartphone (#825), the arrow centered in it. */
+    inline-size: max(calc(1rem + 3 * var(--saved-searches-room)), var(--button-min-size));
+    block-size: max(1.375rem, var(--button-min-size));
     margin-inline-end: var(--space-xs);
     padding: 0 0 0 var(--saved-searches-room);
     border: 0;

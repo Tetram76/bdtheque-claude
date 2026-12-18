@@ -50,6 +50,17 @@ public sealed class ControlsPage : ComponentBase
         builder.CloseComponent();
         builder.CloseElement();
 
+        // A removable tag, as an active filter of a list.
+        builder.OpenRegion(16);
+        builder.OpenElement(0, "p");
+        builder.AddContent(1, "Filtre : ");
+        builder.OpenComponent<Tag>(2);
+        builder.AddComponentParameter(3, nameof(Tag.Text), "Aventure");
+        builder.AddComponentParameter(4, nameof(Tag.RemoveHref), Path);
+        builder.CloseComponent();
+        builder.CloseElement();
+        builder.CloseRegion();
+
         builder.OpenComponent<Block>(20);
         builder.AddComponentParameter(21, nameof(Block.Title), "Fiche");
         builder.AddComponentParameter(22, nameof(Block.ChildContent), (RenderFragment)Form);
