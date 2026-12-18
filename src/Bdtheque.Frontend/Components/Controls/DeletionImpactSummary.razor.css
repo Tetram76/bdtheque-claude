@@ -10,7 +10,9 @@
 
 .deletion-impact li {
     padding: var(--space-s) var(--space-m);
-    border-radius: var(--radius-control);
+    /* The corners of the controls, at most those of a pill one line high: a theme of pill controls keeps its pill on one
+       line, and a line that wraps on a smartphone gets rounded corners rather than half-circles at its ends. */
+    border-radius: min(var(--radius-control), calc(var(--space-s) + 0.5lh));
     background: var(--color-tag);
     color: var(--color-text-on-tag);
     /* Drawn as a tag, it wears its border too, without taking room: a theme may give the tag the color of its surfaces. */
