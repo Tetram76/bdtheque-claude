@@ -238,8 +238,10 @@ public sealed class AuthorRecordTests : BunitContext, IDisposable
         Assert.Equal(3, sangre.QuerySelectorAll(".entry-row .cover-pile .cover-slot").Length);
         Assert.Equal(AppPaths.SeriesRecord(SangreId), sangre.QuerySelector(".entry-row a.entry-title")!.GetAttribute("href"));
         Assert.Equal("Crédité sur 6 albums sur 6 · 5 dans la collection", sangre.QuerySelector(".entry-row .entry-meta")!.TextContent.Trim());
+        // Its roles alone, without « Sur la série : »: the line of a series is told apart by its colour, that of its nature
+        // (visuel/fiche-auteur/contenu.md, decision of the user, #806).
         var seriesRoles = sangre.QuerySelector("div.entry-row > .entry-roles")!;
-        Assert.StartsWith("Sur la série :", seriesRoles.TextContent.Trim(), StringComparison.Ordinal);
+        Assert.Equal("Dessin", seriesRoles.TextContent.Trim());
         Assert.Equal(["Dessin"], seriesRoles.QuerySelectorAll(".role").Select(r => r.TextContent.Trim()));
     }
 
@@ -282,7 +284,7 @@ public sealed class AuthorRecordTests : BunitContext, IDisposable
 
         var troy = Entries(page)[3];
         Assert.Equal(3, troy.QuerySelectorAll(".cover-pile .cover-slot").Length);
-        Assert.Equal("Série · crédité sur la série seulement, sur aucun de ses 4 albums", troy.QuerySelector(".entry-meta")!.TextContent.Trim());
+        Assert.Equal("Crédité sur aucun des 4 albums", troy.QuerySelector(".entry-meta")!.TextContent.Trim());
         Assert.Empty(troy.QuerySelectorAll("details"));
     }
 

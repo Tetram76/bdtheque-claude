@@ -54,9 +54,6 @@
   <data name="SeriesAlbums" xml:space="preserve">
     <value>Albums de la série {0}</value>
   </data>
-  <data name="SeriesRoles" xml:space="preserve">
-    <value>Sur la série :</value>
-  </data>
   <data name="Credited.One" xml:space="preserve">
     <value>Crédité sur {0} album sur {1}</value>
   </data>
@@ -70,13 +67,13 @@
     <value>{0} · aucun dans la collection</value>
   </data>
   <data name="SeriesOnly.None" xml:space="preserve">
-    <value>Série · crédité sur la série seulement</value>
+    <value>Crédité sur aucun album</value>
   </data>
   <data name="SeriesOnly.One" xml:space="preserve">
-    <value>Série · crédité sur la série seulement, pas sur son album</value>
+    <value>Crédité sur aucun album sur 1</value>
   </data>
   <data name="SeriesOnly.Other" xml:space="preserve">
-    <value>Série · crédité sur la série seulement, sur aucun de ses {0} albums</value>
+    <value>Crédité sur aucun des {0} albums</value>
   </data>
   <data name="Attached.One" xml:space="preserve">
     <value>{0} album rattaché sur {1}</value>
