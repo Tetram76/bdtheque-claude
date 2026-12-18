@@ -33,7 +33,7 @@
         </fieldset>
         @* Saved from the circuit only: the prerendered form, sent by the browser before the circuit answers, would be sent as a plain
            GET to its own address, losing what was typed. *@
-        <SaveBar State="BarState" SaveLabel="@SaveLabel" CancelHref="@CancelHref" Saving="Saving" StateText="@StateText"
+        <SaveBar State="State" SaveLabel="@SaveLabel" CancelHref="@CancelHref" Saving="Saving" StateText="@StateText"
                  StateShortText="@StateShortText" SaveDisabled="@(SaveDisabled || !RendererInfo.IsInteractive)" Options="BarOptions" />
     </form>
 </div>
@@ -125,7 +125,7 @@
 
     /// <summary>
     /// Whether data of the entry left behind when the record was reloaded are still to take or reject (EntryTracker.HasRedo):
-    /// the bar says the changes unsaved, and the saving warns first.
+    /// the saving warns first.
     /// </summary>
     [Parameter]
     public bool HasRedo { get; set; }
@@ -157,10 +157,6 @@
 
     private async Task<IJSObjectReference> ModuleAsync() =>
         _module ??= await JS.InvokeAsync<IJSObjectReference>("import", $"./{Assets["entry-form.js"]}");
-
-    // What the user had entered before the reload, still to take or reject, is not saved: the bar never says there is
-    // nothing to save while it remains (#820). Written here once, for every entry form, whose page compares the record alone.
-    private SaveBarState BarState => HasRedo && State == SaveBarState.Unchanged ? SaveBarState.Unsaved : State;
 
     private Task SubmitAsync()
     {

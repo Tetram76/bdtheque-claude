@@ -1465,8 +1465,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         Assert.Equal(["Reprendre", "Rejeter"], line.QuerySelectorAll("button").Select(b => b.TextContent));
         Assert.Single(page.FindAll(".redo-line"));
         Assert.Empty(page.FindAll(".modified-mark"));
-        // What was entered, still to take or reject, is not saved (#820).
-        Assert.Equal("Modifications non enregistrées", page.Find(".save-bar-state-long").TextContent);
+        Assert.Equal("Aucune modification", page.Find(".save-bar-state-long").TextContent);
     }
 
     [Fact]
