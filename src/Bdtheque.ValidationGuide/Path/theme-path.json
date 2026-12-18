@@ -1,10 +1,10 @@
 {
-  "fingerprint": "e67984d8a725c223c9adc57ff1ce8897418237e664bfa0d8352c7a135a3795a5",
-  "contractCount": 232,
+  "fingerprint": "6d4fed259e01104fe274b6b4769c2e55330dccc1a11043e7f41b28ba66c60941",
+  "contractCount": 239,
   "steps": [
     {
       "state": "dashboard",
-      "new": 115,
+      "new": 118,
       "alsoCovers": [
         "not-yet-implemented"
       ],
@@ -55,8 +55,7 @@
         "src/Bdtheque.Frontend/Components/Presentation/UniverseChain.razor",
         "src/Bdtheque.Frontend/Components/Presentation/UniverseChain.razor.css",
         "src/Bdtheque.Frontend/Components/Records/EditionVisuals.razor",
-        "src/Bdtheque.Frontend/Components/Records/EditionVisuals.razor.css",
-        "src/Bdtheque.Frontend/wwwroot/themes/base.css"
+        "src/Bdtheque.Frontend/Components/Records/EditionVisuals.razor.css"
       ],
       "interactions": [
         "hover"
@@ -298,7 +297,7 @@
     },
     {
       "state": "empty-dashboard",
-      "new": 33,
+      "new": 37,
       "alsoCovers": [],
       "files": [
         "src/Bdtheque.Frontend/Components/Dashboard/EmptyCollectionWelcome.razor",
@@ -313,12 +312,14 @@
     "planche": [],
     "gazette": [],
     "couverture": [],
-    "magazine": []
+    "magazine": [],
+    "festival": []
   },
   "themeUncovered": {
     "planche": [],
     "gazette": [],
     "couverture": [],
-    "magazine": []
+    "magazine": [],
+    "festival": []
   }
 }
