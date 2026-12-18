@@ -29,6 +29,8 @@
     box-sizing: border-box;
     /* Square on the side of the bar of the accent that marks it, rounded as a nested block on the other. */
     border-radius: 0 var(--radius-nest) var(--radius-nest) 0;
+    /* The touch area of its cross is positioned on it (.criteria-remove::after). */
+    position: relative;
 }
 
 /* « Rechercher des [albums] qui remplissent [toutes] les conditions suivantes : », the head of the plan. */
@@ -169,12 +171,8 @@ button.criteria-hole {
 
 /* Its touch area, on a smartphone (decision of the user, #825): the cross keeps its 24 px, the line stays compact, and the area
    reaches the smallest size of a button in width, over the whole height of its line and never beyond it, so that it never
-   overlaps the next line. Positioned on the line, which it covers from its end: its padding, the cross and the gap before the
-   sentence. None on a wider screen, where --button-min-size is nil. */
-.criteria-line {
-    position: relative;
-}
-
+   overlaps the next line. Positioned on the line (.criteria-line), which it covers from its end: its padding, the cross and the
+   gap before the sentence. None on a wider screen, where --button-min-size is nil. */
 .criteria-remove::after {
     content: "";
     position: absolute;
