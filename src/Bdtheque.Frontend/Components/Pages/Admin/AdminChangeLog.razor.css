@@ -65,6 +65,14 @@
     grid-area: operation;
 }
 
+/* The three operations, one look, outlined on the surface whatever the tint of the block (decisions of the user, #817):
+   the color of deletion is legible on the surface only, and the others keep its look, told apart by their color and
+   their word, none filled. The variant in the selector outweighs the rule of each variant of the tag, which leaves it
+   without fill. */
+.log-operation ::deep .tag[data-variant] {
+    background: var(--color-surface);
+}
+
 .log-actions {
     grid-area: actions;
     display: flex;

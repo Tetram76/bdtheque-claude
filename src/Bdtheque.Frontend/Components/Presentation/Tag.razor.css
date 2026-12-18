@@ -34,9 +34,10 @@
     color: var(--color-text);
 }
 
+/* On the surface, whatever the tint of its block: the color of deletion is legible on it only. */
 .tag[data-variant="deletion"] {
     border-color: var(--color-delete);
-    background: transparent;
+    background: var(--color-surface);
     color: var(--color-delete);
 }
 
