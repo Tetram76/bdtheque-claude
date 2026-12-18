@@ -30,6 +30,14 @@ public sealed class DayPalette
     // ratio: the smallest gap the themes already validated keep between them, rounded down.
     private const double PlaceholderApart = 1.5;
 
+    /// <summary>
+    /// How far the accent, which fills chips (the universes of a record, a role of an author), stands apart from the tint of
+    /// the tag of the possession beside them (« Possédé »), as a colour difference (CIE76 ΔE*ab): the contrast ratio tells
+    /// nothing of two hues of the same lightness. A pale accent of another hue than the dominant colour keeps its colour; a
+    /// pale accent of a pale or grey cover, the tint of its own colour, is darkened.
+    /// </summary>
+    public const double ChipsApart = 40;
+
     private static readonly Rgb White = new(255, 255, 255);
     private static readonly Rgb InkColor = Rgb.Parse(Ink);
 
@@ -52,11 +60,11 @@ public sealed class DayPalette
         var dominant = Rgb.Parse(palette.Dominant);
         // The API draws it dark enough for a white text; ensured here all the same, as everything read on it.
         var deep = Rgb.Parse(palette.Deep).DarkenedUntil(color => color.ContrastWith(White) >= Legible);
-        var (accent, onAccent) = LegibleAccent(Rgb.Parse(palette.Accent));
+        var tint = dominant.Over(White, 0.16);
+        var (accent, onAccent) = LegibleAccent(Rgb.Parse(palette.Accent).DarkenedUntil(color => color.DifferenceWith(tint) >= ChipsApart));
 
         var background = dominant.Over(Paper, 0.09);
         var surface = dominant.Over(White, 0.04);
-        var tint = dominant.Over(White, 0.16);
         var field = dominant.Over(Field, 0.05);
         Rgb[] lightPapers = [background, surface, field];
 
@@ -153,6 +161,28 @@ public sealed class DayPalette
             while (!enough(color) && color != White)
                 color = White.Over(color, Step) is var lighter && lighter == color ? White : lighter;
             return color;
+        }
+
+        /// <summary>The euclidean distance of the two colours in CIELAB (CIE76), under the white point D65 of sRGB.</summary>
+        public double DifferenceWith(Rgb other)
+        {
+            var (l1, a1, b1) = Lab;
+            var (l2, a2, b2) = other.Lab;
+            return Math.Sqrt(Math.Pow(l1 - l2, 2) + Math.Pow(a1 - a2, 2) + Math.Pow(b1 - b2, 2));
+        }
+
+        private (double L, double A, double B) Lab
+        {
+            get
+            {
+                var (r, g, b) = (Linear(R), Linear(G), Linear(B));
+                var x = Pivot((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047);
+                var y = Pivot(0.2126 * r + 0.7152 * g + 0.0722 * b);
+                var z = Pivot((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
+                return (116 * y - 16, 500 * (x - y), 200 * (y - z));
+
+                static double Pivot(double t) => t > 216d / 24389 ? Math.Cbrt(t) : (24389d / 27 * t + 16) / 116;
+            }
         }
 
         private double Luminance => 0.2126 * Linear(R) + 0.7152 * Linear(G) + 0.0722 * Linear(B);

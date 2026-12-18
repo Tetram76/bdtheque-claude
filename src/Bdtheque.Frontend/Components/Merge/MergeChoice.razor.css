@@ -34,7 +34,8 @@
     gap: var(--space-s);
     min-inline-size: 0;
     padding: var(--space-s) var(--space-m);
-    border: var(--border-width-control) solid var(--color-rule);
+    /* A control: its border keeps its contrast, unlike the decorative frame of a value the same in both records. */
+    border: var(--border-width-control) solid var(--color-control-border);
     border-radius: var(--radius-tile);
     cursor: pointer;
 }
@@ -68,7 +69,7 @@
     inline-size: 1.25rem;
     block-size: 1.25rem;
     margin-block-start: 0.125rem;
-    border: var(--border-width-control) solid var(--color-rule);
+    border: var(--border-width-control) solid var(--color-control-border);
     border-radius: var(--radius-pill);
     color: transparent;
 }

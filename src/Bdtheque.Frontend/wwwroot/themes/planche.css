@@ -43,12 +43,14 @@
     --color-text-on-inverse: #FFFFFF;
     --color-text: #111111;
     --color-text-secondary: #111111;
-    --color-text-muted: #111111;
+    /* The muted text, a datum absent or a detail, is the black of the text lightened as much as the darkest tint of the
+       cases, the violet, allows a text (visuel/charte-graphique/convivialite-et-efficacite.md). */
+    --color-text-muted: #282828;
     --color-rule: #111111;
     --color-control-border: #111111;
     --color-control-background: #FFFFFF;
-    /* The muted text is the black of the text: the placeholder is that black, lightened, to stand apart from a typed value
-       (visuel/liste-albums/controles.md). */
+    /* The muted text hardly stands apart from the text: the placeholder, read on the white of a field only, is that black
+       lightened further, to stand apart from a typed value (visuel/liste-albums/controles.md). */
     --color-placeholder: #5C5C5C;
     --color-accent: #111111;
     --color-text-on-accent: #FFFFFF;

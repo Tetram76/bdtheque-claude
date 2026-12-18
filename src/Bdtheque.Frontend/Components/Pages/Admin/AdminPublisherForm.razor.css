@@ -132,7 +132,10 @@
     text-decoration: line-through;
 }
 
+/* On the surface, whatever the tint of its block: the color of deletion is legible on it only. */
 .publisher-collection-remove {
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
     color: var(--color-delete);
     cursor: pointer;
 }
