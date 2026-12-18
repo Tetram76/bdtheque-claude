@@ -1019,6 +1019,21 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         Assert.Empty(page.FindAll(".redo-line"));
     }
 
+    // What the user had entered, still to take or reject, is not saved: the bar never says there is nothing to save (#820).
+    [Fact]
+    public async Task SaveBar_WhileWhatWasEnteredIsNeitherTakenNorRejected_SaysTheChangesUnsaved()
+    {
+        var page = await ReloadedWithATitleEnteredAsync();
+
+        Assert.Equal("unsaved", page.Find(".save-bar-state").GetAttribute("data-state"));
+        Assert.Equal("Modifications non enregistrées", page.Find(".save-bar-state-long").TextContent);
+
+        await page.ClickAsync(() => page.Find("#album-title-redo").QuerySelectorAll("button")[1]);
+
+        Assert.Equal("unchanged", page.Find(".save-bar-state").GetAttribute("data-state"));
+        Assert.Equal("Aucune modification", page.Find(".save-bar-state-long").TextContent);
+    }
+
     [Fact]
     public async Task Saving_WhileWhatWasEnteredIsNeitherTakenNorRejected_WarnsFirst()
     {
