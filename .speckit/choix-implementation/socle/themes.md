@@ -9,7 +9,7 @@ applies_to:
   - 'tests/Bdtheque.EndToEnd.Tests/**'
   - 'scripts/Test-Captures.ps1'
   - 'src/Bdtheque.ValidationGuide/Themes/**'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-18T20:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-18T21:17:39Z }
 ---
 
 # Thèmes
@@ -17,6 +17,9 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-18T20:00:00Z }
 ## Contrats et thèmes
 
 - **Les contrats du thème de base sont des propriétés personnalisées CSS** ([Thème de base](../../visuel/charte-graphique/theme-de-base.md)), à valeur neutre, déclarées par sa feuille, chargée pour tout thème : couleurs, typographie, formes, espacements et tailles, points d'ancrage des touches propres à un thème, et présentation d'un écran quand les thèmes ne la partagent pas. Les espacements et tailles des contrôles sont des propriétés uniques, qui donnent à un bouton la même taille sur toutes les pages ([Convivialité et efficacité](../../visuel/charte-graphique/convivialite-et-efficacite.md)).
+- **Taille minimale d'un bouton sur smartphone portée par un contrat** (`--button-min-size`, [Convivialité et efficacité](../../visuel/charte-graphique/convivialite-et-efficacite.md), #825) : 40 px sur smartphone, nulle au-delà ; un bouton plus petit que les contrôles prend la plus grande de sa propre taille et de ce contrat, si bien qu'il garde la sienne sur grand écran, où un pointeur vise. La croix d'une condition du plan de la recherche avancée garde ses 24 px : sa zone de toucher est un pseudo-élément placé sur sa ligne, qui en couvre la fin sur toute sa hauteur, sur 40 px de large, et jamais au-delà.
+  - **Alternative écartée (taille des contrôles, `--control-height`, pour tout bouton)** : sur grand écran, elle agrandirait aussi les croix et les flèches, que la règle ne vise pas.
+  - **Alternative écartée (zone de toucher de la croix du plan, carré de 40 px centré sur elle)** : sur une ligne compacte, elle déborderait sur la ligne voisine, dont elle prendrait le toucher.
 - **Le thème de base n'est pas un thème proposé** ([Thème de base](../../visuel/charte-graphique/theme-de-base.md)) : jamais présenté seul, ni tiré, ni choisi dans l'environnement de validation, il n'a ni clé ni place au catalogue des thèmes, et tout thème proposé a sa propre feuille, chargée après la sienne. Une visite dont le cookie porte encore le thème de base reçoit un thème tiré de nouveau, comme une visite dont le thème n'est plus proposé (§ Thème de la visite). Tests, contrastes et captures s'exécutent dans chaque thème proposé, qui vérifie aussi ce qu'il hérite des contrats ; le thème de base ne garde en propre que deux vérifications : sa feuille donne une valeur à chaque couleur des paires du test des contrastes, et une page n'est jamais prête sans elle.
   - **Alternative écartée (thème de base gardé dans les tests et les captures, hors du tirage)** : un rendu que personne ne voit, vérifié et capturé dans chaque écran, et un job du CI de plus, pour des contrats que chaque thème proposé exerce déjà.
 - **Un thème ne redéfinit que ces propriétés**, sous son sélecteur, et accroche ses touches aux points d'ancrage, jamais une règle propre à un composant ; les composants ne lisent que les contrats. Un besoin que les contrats ne couvrent pas les fait évoluer, dans le thème de base.

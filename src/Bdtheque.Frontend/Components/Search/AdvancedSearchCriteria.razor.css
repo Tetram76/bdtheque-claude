@@ -167,6 +167,22 @@ button.criteria-hole {
     block-size: 1em;
 }
 
+/* Its touch area, on a smartphone (decision of the user, #825): the cross keeps its 24 px, the line stays compact, and the area
+   reaches the smallest size of a button in width, over the whole height of its line and never beyond it, so that it never
+   overlaps the next line. Positioned on the line, which it covers from its end: its padding, the cross and the gap before the
+   sentence. None on a wider screen, where --button-min-size is nil. */
+.criteria-line {
+    position: relative;
+}
+
+.criteria-remove::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: var(--button-min-size);
+}
+
 /* The conditions of a group or of a linked list, set in, bordered on their side by a rule of the colour of the rules, so that the
    structure of the criteria reads at a glance. */
 .criteria-nest {
