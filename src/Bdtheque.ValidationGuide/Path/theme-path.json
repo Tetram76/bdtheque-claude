@@ -1,10 +1,10 @@
 {
-  "fingerprint": "1f701fb65e57554d7610318ddba527f7e166034dae451f9bf1ae127a3fad3cc0",
-  "contractCount": 240,
+  "fingerprint": "793de82b3ac5f27b549b5f91c1dd833105d793b282c2393cf3db0dea6a4a82a8",
+  "contractCount": 242,
   "steps": [
     {
       "state": "dashboard",
-      "new": 118,
+      "new": 120,
       "alsoCovers": [
         "not-yet-implemented"
       ],
@@ -230,7 +230,6 @@
         "admin-intent-conversion",
         "admin-publisher-form",
         "admin-publisher-new",
-        "admin-saved-search-new",
         "admin-settings",
         "admin-merge-albums",
         "admin-merge-series",
@@ -276,7 +275,8 @@
       "alsoCovers": [
         "admin-album-form",
         "admin-series-form",
-        "admin-saved-search"
+        "admin-saved-search",
+        "admin-saved-search-new"
       ],
       "files": [
         "src/Bdtheque.Frontend/Components/Controls/ModifiedMark.razor",
