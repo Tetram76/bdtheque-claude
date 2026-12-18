@@ -9,7 +9,7 @@
 <style>
 body{margin:0}
 a{text-decoration:none;color:inherit}
-a:hover{color:#E8604C}
+a:hover{color:#BF4F3F}
 @media (max-width: 720px){.stop{grid-template-columns:44px minmax(0,1fr) !important}}
 /* Welcome screen on a phone: the poster discs move to its top edge, clear of the text, and the link
    pills shrink so that Albums, Séries and Auteurs keep to one line. */
@@ -30,7 +30,7 @@ a:hover{color:#E8604C}
 <div style="min-height: 100vh; background: #FFF8EC; color: #1B2350; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 16px; line-height: 1.5">
 
   <header style="position: sticky; top: 0; z-index: 20; background: #FFF8EC; max-width: 1240px; margin: 0 auto; padding: 10px clamp(12px, 3vw, 24px); box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px">
-    <a href="#" style="display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 24px"><span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 50%; background: #E8604C; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 20px">B</span>BDthèque</a>
+    <a href="#" style="display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 24px"><span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 50%; background: #E86350; color: #1B2350; display: flex; align-items: center; justify-content: center; font-size: 20px">B</span>BDthèque</a>
     <nav aria-label="Navigation principale" data-scroll-hint="" style="flex: 999 1 220px; --hint-bg: #FFF8EC"><div data-scroll="">
       <div style="display: flex; gap: 4px; white-space: nowrap; width: max-content; font-weight: 600">
         <a href="#" aria-current="page" style="padding: 9px 16px; border-radius: 999px; background: #1F3A93; color: #FFFFFF">Accueil</a>
@@ -54,14 +54,14 @@ a:hover{color:#E8604C}
     <sc-if value="{{vide}}">
     <section aria-labelledby="h-welcome" class="stop" style="display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 0 24px">
       <div style="position: relative">
-        <span aria-hidden="true" style="position: absolute; top: 24px; bottom: 0; left: 50%; width: 14px; margin-left: -7px; background: #E8604C"></span>
-        <span aria-hidden="true" style="position: absolute; top: 6px; left: 50%; width: 36px; height: 36px; margin-left: -18px; border-radius: 50%; background: #E8604C; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800">N</span>
+        <span aria-hidden="true" style="position: absolute; top: 24px; bottom: 0; left: 50%; width: 14px; margin-left: -7px; background: #E86350"></span>
+        <span aria-hidden="true" style="position: absolute; top: 6px; left: 50%; width: 36px; height: 36px; margin-left: -18px; border-radius: 50%; background: #E86350; color: #1B2350; display: flex; align-items: center; justify-content: center; font-weight: 800">N</span>
       </div>
       <div style="padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px">
         <span style="font-weight: 800; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: #5B6290">Navette du festival · Terminus Entrée</span>
         <div style="position: relative; overflow: hidden; padding: clamp(20px, 3.5vw, 36px); border-radius: 24px; background: #1F3A93; color: #FFFFFF">
           <span aria-hidden="true" class="disc-y" style="position: absolute; right: -80px; top: -80px; width: 240px; height: 240px; border-radius: 50%; background: #F6C343"></span>
-          <span aria-hidden="true" class="disc-c" style="position: absolute; right: 48px; top: 104px; width: 84px; height: 84px; border-radius: 50%; background: #E8604C"></span>
+          <span aria-hidden="true" class="disc-c" style="position: absolute; right: 48px; top: 104px; width: 84px; height: 84px; border-radius: 50%; background: #E86350"></span>
           <!-- The right padding keeps the text clear of the discs, which hold the poster's corner. -->
           <div class="poster-text" style="position: relative; padding-right: 150px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px">
             <span style="display: inline-block; padding: 4px 12px; border-radius: 999px; background: #FFFFFF; color: #1F3A93; font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase">Festival permanent · entrée libre</span>
@@ -78,11 +78,11 @@ a:hover{color:#E8604C}
             <span style="font-weight: 700; font-size: 14px; color: #5B6290">Ligne en construction</span>
           </div>
           <div style="display: flex; align-items: center; padding: 26px 0 24px">
-            <span style="position: relative; flex: none; width: 30px; height: 30px; border-radius: 50%; background: #E8604C; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px">N<span style="position: absolute; left: 0; top: calc(100% + 4px); white-space: nowrap; font-size: 13px; font-weight: 700; color: #1B2350">Entrée</span></span>
-            <span style="flex: 1 1 0; min-width: 12px; height: 8px; background: #E8604C"></span>
+            <span style="position: relative; flex: none; width: 30px; height: 30px; border-radius: 50%; background: #E86350; color: #1B2350; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px">N<span style="position: absolute; left: 0; top: calc(100% + 4px); white-space: nowrap; font-size: 13px; font-weight: 700; color: #1B2350">Entrée</span></span>
+            <span style="flex: 1 1 0; min-width: 12px; height: 8px; background: #E86350"></span>
             <span style="position: relative; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 4px dashed #1B2350; background: #FFFFFF; box-sizing: border-box"><span style="position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; font-size: 13px; font-weight: 700">Premier album</span></span>
             <sc-for list="{{plan}}" as="p" hint-placeholder-count="4">
-              <span style="flex: 1 1 0; min-width: 12px; height: 8px; border-radius: 4px; background: repeating-linear-gradient(90deg, #E8604C 0 12px, transparent 12px 20px); opacity: {{p.fade}}"></span>
+              <span style="flex: 1 1 0; min-width: 12px; height: 8px; border-radius: 4px; background: repeating-linear-gradient(90deg, #E86350 0 12px, transparent 12px 20px); opacity: {{p.fade}}"></span>
               <sc-if value="{{p.barrier}}"><span style="flex: none; width: 44px; height: 18px; border: 2px solid #1B2350; border-radius: 4px; box-sizing: border-box; background: repeating-linear-gradient(-45deg, #F6C343 0 6px, #1B2350 6px 12px)"></span></sc-if>
               <sc-if value="{{p.station}}"><span style="flex: none; width: 26px; height: 26px; border-radius: 50%; border: 4px dashed #1B2350; background: #FFFFFF; box-sizing: border-box; opacity: {{p.fade}}"></span></sc-if>
             </sc-for>
@@ -93,7 +93,7 @@ a:hover{color:#E8604C}
 
     <section aria-labelledby="h-browse" class="stop" style="display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 0 24px">
       <div style="position: relative">
-        <span aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 50%; width: 14px; margin-left: -7px; background: #E8604C"></span>
+        <span aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 50%; width: 14px; margin-left: -7px; background: #E86350"></span>
         <span aria-hidden="true" style="position: absolute; top: 6px; left: 50%; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%; background: #FFFFFF; border: 6px solid #1B2350; box-sizing: border-box"></span>
       </div>
       <div style="padding-bottom: 36px; display: flex; flex-direction: column; gap: 14px">
@@ -113,8 +113,8 @@ a:hover{color:#E8604C}
 
     <section aria-labelledby="h-admin" class="stop" style="display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 0 24px">
       <div style="position: relative">
-        <span aria-hidden="true" style="position: absolute; top: 0; height: 24px; left: 50%; width: 14px; margin-left: -7px; background: #E8604C"></span>
-        <span aria-hidden="true" style="position: absolute; top: 6px; left: 50%; width: 36px; height: 36px; margin-left: -18px; border-radius: 50%; background: #E8604C; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800">N</span>
+        <span aria-hidden="true" style="position: absolute; top: 0; height: 24px; left: 50%; width: 14px; margin-left: -7px; background: #E86350"></span>
+        <span aria-hidden="true" style="position: absolute; top: 6px; left: 50%; width: 36px; height: 36px; margin-left: -18px; border-radius: 50%; background: #E86350; color: #1B2350; display: flex; align-items: center; justify-content: center; font-weight: 800">N</span>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 14px">
         <span style="font-weight: 800; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: #5B6290">Terminus Espace exposants</span>
@@ -130,20 +130,20 @@ a:hover{color:#E8604C}
 
     <section aria-labelledby="h-hero" class="stop" style="display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 0 24px">
       <div style="position: relative">
-        <span aria-hidden="true" style="position: absolute; top: 24px; bottom: 0; left: 50%; width: 14px; margin-left: -7px; background: #E8604C"></span>
-        <span aria-hidden="true" style="position: absolute; top: 6px; left: 50%; width: 36px; height: 36px; margin-left: -18px; border-radius: 50%; background: #E8604C; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800">N</span>
+        <span aria-hidden="true" style="position: absolute; top: 24px; bottom: 0; left: 50%; width: 14px; margin-left: -7px; background: #E86350"></span>
+        <span aria-hidden="true" style="position: absolute; top: 6px; left: 50%; width: 36px; height: 36px; margin-left: -18px; border-radius: 50%; background: #E86350; color: #1B2350; display: flex; align-items: center; justify-content: center; font-weight: 800">N</span>
       </div>
       <div style="padding-bottom: 36px; display: flex; flex-direction: column; gap: 16px">
         <span style="font-weight: 800; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: #5B6290">Navette du festival · Terminus Entrée</span>
         <div style="position: relative; overflow: hidden; padding: clamp(20px, 3.5vw, 36px); border-radius: 24px; background: #1F3A93; color: #FFFFFF">
           <span aria-hidden="true" style="position: absolute; right: -70px; top: -70px; width: 260px; height: 260px; border-radius: 50%; background: #F6C343"></span>
-          <span aria-hidden="true" style="position: absolute; right: 120px; top: 110px; width: 110px; height: 110px; border-radius: 50%; background: #E8604C"></span>
+          <span aria-hidden="true" style="position: absolute; right: 120px; top: 110px; width: 110px; height: 110px; border-radius: 50%; background: #E86350"></span>
           <span style="position: relative; display: inline-block; padding: 4px 12px; border-radius: 999px; background: #FFFFFF; color: #1F3A93; font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase">Festival permanent · entrée libre</span>
           <h1 id="h-hero" style="position: relative; margin: 16px 0 0; max-width: 760px; font-weight: 800; font-size: clamp(26px, 4.4vw, 56px); line-height: .98; letter-spacing: -0.02em">{{heroLine}}</h1>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 12px">
-          <a href="#" style="display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border: 2px solid #1B2350; border-radius: 999px; background: #FFFFFF"><span style="width: 32px; height: 32px; border-radius: 50%; background: #E8604C; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800">A</span><strong style="font-size: 22px">2 847</strong> albums</a>
-          <a href="#" style="display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border: 2px solid #1B2350; border-radius: 999px; background: #FFFFFF"><span style="width: 32px; height: 32px; border-radius: 50%; background: #2E9E6E; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800">S</span><strong style="font-size: 22px">412</strong> séries</a>
+          <a href="#" style="display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border: 2px solid #1B2350; border-radius: 999px; background: #FFFFFF"><span style="width: 32px; height: 32px; border-radius: 50%; background: #E86350; color: #1B2350; display: flex; align-items: center; justify-content: center; font-weight: 800">A</span><strong style="font-size: 22px">2 847</strong> albums</a>
+          <a href="#" style="display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border: 2px solid #1B2350; border-radius: 999px; background: #FFFFFF"><span style="width: 32px; height: 32px; border-radius: 50%; background: #25815A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800">S</span><strong style="font-size: 22px">412</strong> séries</a>
           <a href="#" style="display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border: 2px solid #1B2350; border-radius: 999px; background: #FFFFFF"><span style="width: 32px; height: 32px; border-radius: 50%; background: #8E5BB8; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800">E</span><strong style="font-size: 22px">2 913</strong> éditions</a>
         </div>
       </div>
@@ -151,7 +151,7 @@ a:hover{color:#E8604C}
 
     <section aria-labelledby="h-featured" class="stop" style="display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 0 24px">
       <div style="position: relative">
-        <span aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 50%; width: 14px; margin-left: -7px; background: #E8604C"></span>
+        <span aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 50%; width: 14px; margin-left: -7px; background: #E86350"></span>
         <span aria-hidden="true" style="position: absolute; top: 6px; left: 50%; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%; background: #FFFFFF; border: 6px solid #1B2350; box-sizing: border-box"></span>
       </div>
       <div style="padding-bottom: 36px; display: flex; flex-direction: column; gap: 14px">
@@ -171,14 +171,14 @@ a:hover{color:#E8604C}
 
     <section aria-labelledby="h-recent" class="stop" style="display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 0 24px">
       <div style="position: relative">
-        <span aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 50%; width: 14px; margin-left: -7px; background: #E8604C"></span>
+        <span aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 50%; width: 14px; margin-left: -7px; background: #E86350"></span>
         <span aria-hidden="true" style="position: absolute; top: 6px; left: 50%; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%; background: #FFFFFF; border: 6px solid #1B2350; box-sizing: border-box"></span>
       </div>
       <div style="padding-bottom: 36px; display: flex; flex-direction: column; gap: 14px">
         <span style="font-weight: 800; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: #5B6290">Station Scène des nouveautés</span>
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
           <h2 id="h-recent" style="margin: 0; font-weight: 800; font-size: clamp(22px, 2.6vw, 28px); letter-spacing: -0.01em">Tout juste arrivés !</h2>
-          <a href="#" style="font-weight: 700; color: #E8604C">Tous les albums →</a>
+          <a href="#" style="font-weight: 700; color: #BF4F3F">Tous les albums →</a>
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 8px">
           <sc-for list="{{recents}}" as="r" hint-placeholder-count="6">
@@ -194,7 +194,7 @@ a:hover{color:#E8604C}
 
     <section aria-labelledby="h-value" class="stop" style="display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 0 24px">
       <div style="position: relative">
-        <span aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 50%; width: 14px; margin-left: -7px; background: #E8604C"></span>
+        <span aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 50%; width: 14px; margin-left: -7px; background: #E86350"></span>
         <span aria-hidden="true" style="position: absolute; top: 6px; left: 50%; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%; background: #FFFFFF; border: 6px solid #1B2350; box-sizing: border-box"></span>
       </div>
       <div style="padding-bottom: 36px; display: flex; flex-direction: column; gap: 14px">
@@ -221,7 +221,7 @@ a:hover{color:#E8604C}
 
     <section aria-labelledby="h-type" class="stop" style="display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 0 24px">
       <div style="position: relative">
-        <span aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 50%; width: 14px; margin-left: -7px; background: #E8604C"></span>
+        <span aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 50%; width: 14px; margin-left: -7px; background: #E86350"></span>
         <span aria-hidden="true" style="position: absolute; top: 6px; left: 50%; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%; background: #FFFFFF; border: 6px solid #1B2350; box-sizing: border-box"></span>
       </div>
       <div style="padding-bottom: 36px; display: flex; flex-direction: column; gap: 14px">
@@ -243,7 +243,7 @@ a:hover{color:#E8604C}
 
     <section aria-labelledby="h-genre" class="stop" style="display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 0 24px">
       <div style="position: relative">
-        <span aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 50%; width: 14px; margin-left: -7px; background: #E8604C"></span>
+        <span aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 50%; width: 14px; margin-left: -7px; background: #E86350"></span>
         <span aria-hidden="true" style="position: absolute; top: 6px; left: 50%; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%; background: #FFFFFF; border: 6px solid #1B2350; box-sizing: border-box"></span>
       </div>
       <div style="padding-bottom: 36px; display: flex; flex-direction: column; gap: 12px">
@@ -263,8 +263,8 @@ a:hover{color:#E8604C}
 
     <section aria-labelledby="h-pub" class="stop" style="display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 0 24px">
       <div style="position: relative">
-        <span aria-hidden="true" style="position: absolute; top: 0; height: 24px; left: 50%; width: 14px; margin-left: -7px; background: #E8604C"></span>
-        <span aria-hidden="true" style="position: absolute; top: 6px; left: 50%; width: 36px; height: 36px; margin-left: -18px; border-radius: 50%; background: #E8604C; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800">N</span>
+        <span aria-hidden="true" style="position: absolute; top: 0; height: 24px; left: 50%; width: 14px; margin-left: -7px; background: #E86350"></span>
+        <span aria-hidden="true" style="position: absolute; top: 6px; left: 50%; width: 36px; height: 36px; margin-left: -18px; border-radius: 50%; background: #E86350; color: #1B2350; display: flex; align-items: center; justify-content: center; font-weight: 800">N</span>
       </div>
       <div style="display: flex; flex-direction: column; gap: 12px">
         <span style="font-weight: 800; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: #5B6290">Terminus Allée des exposants</span>
@@ -309,7 +309,7 @@ class View extends Mockup {
   renderVals() {
     const fmt = (v) => v.toLocaleString('fr-FR');
     // Festival colours used as line colours, each with the text colour that stays legible on its badge.
-    const lines = [['#1F3A93', '#FFFFFF'], ['#E8604C', '#FFFFFF'], ['#F6C343', '#1B2350'], ['#2E9E6E', '#FFFFFF'], ['#8E5BB8', '#FFFFFF'], ['#3BA7D9', '#1B2350'], ['#F29E4C', '#1B2350'], ['#B8B2A3', '#1B2350']];
+    const lines = [['#1F3A93', '#FFFFFF'], ['#E86350', '#1B2350'], ['#F6C343', '#1B2350'], ['#25815A', '#FFFFFF'], ['#8E5BB8', '#FFFFFF'], ['#3BA7D9', '#1B2350'], ['#F29E4C', '#1B2350'], ['#B8B2A3', '#1B2350']];
     const genres = [['Aventure', 612], ['Humour', 488], ['Science-fiction', 341], ['Policier', 297], ['Fantastique', 254], ['Historique', 231], ['Western', 118], ['Autres', 506]];
     const pubs = [['Dargaud', 548], ['Dupuis', 506], ['Casterman', 351], ['Glénat', 318], ['Delcourt', 294], ['Le Lombard', 247], ['Soleil', 181], ['Autres', 468]];
     const stands = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'D1', 'D2'];
@@ -323,17 +323,17 @@ class View extends Mockup {
       // The planned stretch of the line fades out past the works.
       plan: [{ station: true, fade: 1 }, { barrier: true, fade: 1 }, { station: true, fade: .6 }, { station: true, fade: .35 }],
       browse: [
-        { letter: 'A', label: 'Albums', c: '#E8604C', tc: '#FFFFFF' },
-        { letter: 'S', label: 'Séries', c: '#2E9E6E', tc: '#FFFFFF' },
+        { letter: 'A', label: 'Albums', c: '#E86350', tc: '#1B2350' },
+        { letter: 'S', label: 'Séries', c: '#25815A', tc: '#FFFFFF' },
         { letter: 'Au', label: 'Auteurs', c: '#8E5BB8', tc: '#FFFFFF' }
       ],
       heroLine: HERO_LINES[this.state?.heroIndex ?? 0],
       recents: [
-        { day: '3', month: 'oct.', label: 'Alors, tout tombe (Blacksad - T. 7)', pub: 'Dargaud', c: '#E8604C' },
+        { day: '3', month: 'oct.', label: 'Alors, tout tombe (Blacksad - T. 7)', pub: 'Dargaud', c: '#BF4F3F' },
         { day: '28', month: 'sept.', label: "L'Iris blanc (Astérix - T. 40)", pub: 'Albert René', c: '#1F3A93' },
-        { day: '21', month: 'sept.', label: 'Les Indes fourbes', pub: 'Delcourt', c: '#2E9E6E' },
+        { day: '21', month: 'sept.', label: 'Les Indes fourbes', pub: 'Delcourt', c: '#25815A' },
         { day: '14', month: 'sept.', label: 'Le Château des étoiles - INT. [1 à 2]', pub: 'Rue de Sèvres', c: '#8E5BB8' },
-        { day: '9', month: 'sept.', label: 'Mister Prairie (Undertaker - T. 7)', pub: 'Dargaud', c: '#E8604C' },
+        { day: '9', month: 'sept.', label: 'Mister Prairie (Undertaker - T. 7)', pub: 'Dargaud', c: '#BF4F3F' },
         { day: '2', month: 'sept.', label: 'Spirou et Fantasio - Hors-série 2', pub: 'Dupuis', c: '#1F3A93' }
       ],
       passes: [
@@ -343,12 +343,12 @@ class View extends Mockup {
       prices: [
         { label: 'Prix moyen', cur: '13,10 €', today: '18,70 €', c: '#3BA7D9' },
         { label: 'Prix médian', cur: '11,90 €', today: '16,40 €', c: '#8E5BB8' },
-        { label: 'Le moins cher', cur: '0,90 €', today: '3,20 €', c: '#2E9E6E' },
-        { label: 'Le plus cher', cur: '189,00 €', today: '214,50 €', c: '#E8604C' }
+        { label: 'Le moins cher', cur: '0,90 €', today: '3,20 €', c: '#25815A' },
+        { label: 'Le plus cher', cur: '189,00 €', today: '214,50 €', c: '#E86350' }
       ],
       pavilions: [
         { label: 'réguliers', n: '2 571', pct: '90 %', flex: 90, c: '#1F3A93', tc: '#FFFFFF' },
-        { label: 'intégrales', n: '184', pct: '6 %', flex: 6, c: '#E8604C', tc: '#FFFFFF' },
+        { label: 'intégrales', n: '184', pct: '6 %', flex: 6, c: '#E86350', tc: '#1B2350' },
         { label: 'hors-séries', n: '92', pct: '3 %', flex: 3, c: '#F6C343', tc: '#1B2350' }
       ],
       genres: genres.map(([name, v], i) => ({ name, n: fmt(v), num: i + 1, c: lines[i][0], tc: lines[i][1], w: Math.round(v / 612 * 100) + '%', step: Math.round(100 / v * 100 * 100) / 100 + '%' })),
