@@ -83,7 +83,7 @@ C'est aussi ce job qui enregistre le cache des packages NuGet que les autres job
 
 ### `End-to-end tests (<thème>)`
 
-Les tests de bout en bout pilotent l'application complète dans un navigateur. Ils s'exécutent dans une matrice d'un job par thème proposé, `theme: [planche, gazette, couverture, magazine, festival]`, dans l'ordre de `ThemeCatalog.Offered`, ce que vérifie `TestThemesTests`, et un thème en échec n'interrompt pas les autres. Quand le rendu peut avoir changé, chaque job enchaîne les étapes suivantes :
+Les tests de bout en bout pilotent l'application complète dans un navigateur. Ils s'exécutent dans une matrice d'un job par thème proposé, `theme: [planche, gazette, couverture, magazine, festival, fanzine]`, dans l'ordre de `ThemeCatalog.Offered`, ce que vérifie `TestThemesTests`, et un thème en échec n'interrompt pas les autres. Quand le rendu peut avoir changé, chaque job enchaîne les étapes suivantes :
 
 1. Il compile le seul projet de bout en bout, à partir des packages du cache.
 2. Il installe Chromium dans sa version sans interface (`playwright.ps1 install --with-deps --only-shell chromium`).
