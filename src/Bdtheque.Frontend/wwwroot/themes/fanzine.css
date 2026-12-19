@@ -293,11 +293,13 @@
 }
 
 /* The counters: three disks that overlap, blue for the albums, pink for the series, yellow for the editions, their inks
-   mixed where they overlap. */
+   mixed where they overlap. As wide as their column, 21.25rem at most: the disks and their figures are proportions of that width,
+   so that they hold in the column whatever the width of the window, a narrow column beside the greeting included (#807). */
 [data-theme="fanzine"] .home-board .dashboard-counters {
     position: relative;
-    inline-size: 21.25rem;
-    block-size: 21.25rem;
+    container-type: inline-size;
+    inline-size: min(21.25rem, 100%);
+    aspect-ratio: 1;
     margin-inline: auto;
 }
 
@@ -316,28 +318,28 @@
 }
 
 [data-theme="fanzine"] .home-board .dashboard-counters li[data-counter="albums"] {
-    --home-counter-figure-size: 3.25rem;
-    inset: 1.875rem auto auto 0;
-    inline-size: 13.125rem;
-    block-size: 13.125rem;
+    --home-counter-figure-size: 15.2941cqi;
+    inset: 8.8235% auto auto 0;
+    inline-size: 61.7647%;
+    aspect-ratio: 1;
     background: #006BAA;
     color: #F4EFE4;
 }
 
 [data-theme="fanzine"] .home-board .dashboard-counters li[data-counter="series"] {
-    --home-counter-figure-size: 2.5rem;
-    inset: 0 auto auto 10rem;
-    inline-size: 9.375rem;
-    block-size: 9.375rem;
+    --home-counter-figure-size: 11.7647cqi;
+    inset: 0 auto auto 47.0588%;
+    inline-size: 44.1176%;
+    aspect-ratio: 1;
     background: #F044A6;
     color: #FFFFFF;
 }
 
 [data-theme="fanzine"] .home-board .dashboard-counters li[data-counter="editions"] {
-    --home-counter-figure-size: 3rem;
-    inset: 9.375rem auto auto 9.375rem;
-    inline-size: 11.875rem;
-    block-size: 11.875rem;
+    --home-counter-figure-size: 14.1176cqi;
+    inset: 44.1176% auto auto 44.1176%;
+    inline-size: 55.8824%;
+    aspect-ratio: 1;
     background: #FFE800;
     color: #006BAA;
 }
@@ -556,9 +558,3 @@
     border-style: solid;
 }
 
-/* On the narrowest smartphones, the disks of the counters are smaller, to hold in the width of the page. */
-@media (max-width: 23.75rem) {
-    [data-theme="fanzine"] .home-board .dashboard-counters {
-        zoom: 0.85;
-    }
-}
