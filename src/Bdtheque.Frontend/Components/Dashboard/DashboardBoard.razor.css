@@ -217,3 +217,8 @@
     rotate: var(--home-spotlight-text-tilt);
     box-shadow: var(--home-spotlight-text-shadow);
 }
+
+/* The masthead of the zine, which only the fanzine prints (--home-zine-display). */
+.dashboard-zine {
+    display: var(--home-zine-display);
+}

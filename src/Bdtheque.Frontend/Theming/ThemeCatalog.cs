@@ -27,6 +27,9 @@ public static class ThemeCatalog
     public static readonly Theme Festival = new(
         "festival", "themes/festival.css", Script: null, "fonts/bricolage-grotesque/bricolage-grotesque-latin-wght-normal.woff2");
 
+    /// <summary>« Le fanzine en risographie », a fanzine printed in risography (visuel/dashboard/le-fanzine-en-risographie.md).</summary>
+    public static readonly Theme Riso = new("riso", "themes/riso.css", Script: null, "fonts/space-grotesk/space-grotesk-latin-wght-normal.woff2");
+
     /// <summary>The themes offered. The reference captures of the screens are taken in each of them.</summary>
-    public static readonly IReadOnlyList<Theme> Offered = [Planche, Gazette, Couverture, Magazine, Festival];
+    public static readonly IReadOnlyList<Theme> Offered = [Planche, Gazette, Couverture, Magazine, Festival, Riso];
 }

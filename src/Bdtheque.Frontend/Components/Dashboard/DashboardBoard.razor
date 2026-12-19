@@ -1,6 +1,7 @@
 @using Bdtheque.Contracts.Catalog
 @using Bdtheque.Contracts.Enums
 @inject IStringLocalizer<DashboardBoard> L
+@inject IStringLocalizer<LayoutText> Layout
 @inject RecordLabels Labels
 @inject DisplayFormatter Format
 @inject BrowserTimeZone TimeZone
@@ -23,6 +24,9 @@
            shows them presents (--home-kicker-display, --home-poster-tag-display): the tags are a decoration. *@
         <Block Title="@L[_greeting]" Kicker="@L["Station.Greeting"]" HeadingLevel="1" data-area="greeting" data-scene>
             <p class="dashboard-poster-tag" aria-hidden="true">@L["Poster.Tag"]</p>
+            @* The masthead of the zine, which only the fanzine prints above its greeting (--home-zine-display): its name and its
+               issue. A decoration, the name being the one of the header and the issue the number of albums of the counters. *@
+            <p class="dashboard-zine" aria-hidden="true"><span class="dashboard-zine-name">@Layout["AppName"]</span> <span class="dashboard-zine-issue">@L["Zine.Issue"] @Format.Number(Content.Counters.AlbumCount) · @L["Zine.Price"]</span></p>
         </Block>
 
         <Block Title="@L["Counters.Title"]" TitleHidden="true" data-area="counters" data-scene>

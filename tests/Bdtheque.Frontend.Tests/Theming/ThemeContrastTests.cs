@@ -7,14 +7,24 @@ namespace Bdtheque.Frontend.Tests.Theming;
 
 /// <summary>
 /// Every pair of colors of the contracts meant to be read together reaches its contrast, in every offered theme: 4.5:1
-/// for a text, 3:1 for the border of a control (WCAG 2.2, 1.4.3 and 1.4.11). A theme only redefines the contracts of the
-/// base theme (choix-implementation/socle/themes.md), so its colors are those of the base theme
-/// overlaid with its own.
+/// for a text, 3:1 for a large text and for the border of a control (WCAG 2.2, 1.4.3 and 1.4.11), never stricter than the
+/// norm. A theme only redefines the contracts of the base theme (choix-implementation/socle/themes.md), so its colors are
+/// those of the base theme overlaid with its own.
 /// </summary>
 public sealed partial class ThemeContrastTests
 {
     private const double Text = 4.5;
+    private const double LargeText = 3;
     private const double NonText = 3;
+
+    // The pairs of colors of its identity for which a theme departs from the contrast of a text, decided by the user, pair
+    // by pair (choix-implementation/socle/themes.md): the threshold of a large text then stands in for it, whatever the size
+    // of the text and whatever the contract that lays it. « Le fanzine en risographie » lays white on its pink and its pink
+    // on its paper (#807).
+    private static readonly Dictionary<string, (string Foreground, string Background)[]> Derogations = new()
+    {
+        ["riso"] = [("#FFFFFF", "#F044A6"), ("#F044A6", "#F4EFE4")],
+    };
 
     private static readonly (string Foreground, string Background, double Minimum)[] Pairs =
     [
@@ -31,6 +41,9 @@ public sealed partial class ThemeContrastTests
         ("accent-text", "surface", Text),
         ("accent-text", "surface-raised", Text),
         ("text-secondary", "surface-raised", Text),
+        // A text set apart in a second ink, on the background or the surface (the edition in the spotlight of the fanzine).
+        ("text-accented", "background", Text),
+        ("text-accented", "surface", Text),
         ("text-on-accent", "accent", Text),
         ("text-on-alert", "alert", Text),
         ("text-on-info", "info", Text),
@@ -201,12 +214,33 @@ public sealed partial class ThemeContrastTests
         var colors = ColorsOf(theme, theme.PaintedByTheDay ? DayPalette.Of(Covers[cover]) : null);
 
         var failures = Pairs.Concat(theme.PaintedByTheDay ? DayPairs : [])
+            .Select(pair => pair.Minimum == Text && IsDerogated(theme, colors, pair) ? pair with { Minimum = LargeText } : pair)
             .Select(pair => (pair, ratio: ContrastRatio(colors[pair.Foreground], colors[pair.Background])))
             .Where(result => result.ratio < result.pair.Minimum)
             .Select(result => $"{result.pair.Foreground} on {result.pair.Background}: {result.ratio:0.00}:1 < {result.pair.Minimum}:1");
 
         Assert.Empty(failures);
     }
+
+    // A derogation names a pair of colors that an offered theme lays as a text the test checks: one that names anything
+    // else would outlive the pair or the theme it was decided for.
+    [Fact]
+    public void Derogations_NameAPairOfColorsOfATextOfAnOfferedTheme()
+    {
+        Assert.All(Derogations, derogation =>
+        {
+            var theme = Assert.Single(ThemeCatalog.Offered, theme => theme.Key == derogation.Key);
+            var colors = ColorsOf(theme);
+            Assert.All(derogation.Value, derogated => Assert.Contains(Pairs, pair =>
+                pair.Minimum == Text && Same(colors[pair.Foreground], derogated.Foreground) && Same(colors[pair.Background], derogated.Background)));
+        });
+    }
+
+    private static bool IsDerogated(Theme theme, Dictionary<string, string> colors, (string Foreground, string Background, double Minimum) pair) =>
+        Derogations.GetValueOrDefault(theme.Key, []).Any(derogated =>
+            Same(colors[pair.Foreground], derogated.Foreground) && Same(colors[pair.Background], derogated.Background));
+
+    private static bool Same(string color, string other) => string.Equals(color, other, StringComparison.OrdinalIgnoreCase);
 
     [Theory]
     [MemberData(nameof(OfferedThemes))]

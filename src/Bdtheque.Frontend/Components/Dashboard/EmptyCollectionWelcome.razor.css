@@ -438,3 +438,13 @@ p.empty-collection-links a {
     text-transform: var(--home-start-button-transform);
     box-shadow: var(--home-start-button-shadow);
 }
+
+/* The masthead of the zine, and the empty place of a cover where the first album will be pasted, which only the fanzine
+   shows (--home-zine-display, --home-paste-display). */
+.empty-collection-zine {
+    display: var(--home-zine-display);
+}
+
+.empty-collection-paste {
+    display: var(--home-paste-display);
+}
