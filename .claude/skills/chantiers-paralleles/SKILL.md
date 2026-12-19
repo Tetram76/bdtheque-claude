@@ -469,12 +469,21 @@ chosen before the others; the whole selection was presented at step 2.4.
   ```bash
   before=$(git rev-parse HEAD)
   git fetch origin main && git merge --ff-only origin/main
-  git diff --name-only "$before" HEAD -- .speckit/ AGENTS.md   # read again, in full, what changed
+  git diff --name-only "$before" HEAD -- .speckit/ AGENTS.md   # what the merge changed
   ```
 
   A refused fast-forward is never worked around by switching branches:
-  establish its cause and report it to the user. Then go on with the
-  cleanup check and step 2 on the updated `.speckit/`.
+  establish its cause and report it to the user. Of the files listed, read
+  again, in full, **only those an action of yours depends on, before that
+  action** (« relecture après modification » of `AGENTS.md`): the choice of
+  the next chantiers, the selection presented and the cleanup check rest on
+  the updated `.speckit/`, so a changed concept or map they use
+  (`chantiers-en-parallele.md`, `sessions-d-un-lot.md`, the plan of `.speckit/suivi-implementation/`,
+  the rules on tickets, versions or cleanup…) is read again before them. A
+  changed concept no action of yours depends on (a screen, a business rule,
+  an implementation choice) is **not** read again: the chantier sessions
+  read what their own work requires. Then go on with the cleanup check and
+  step 2.
 - A note that reports a merged (or abandoned) pull request: **make sure the
   session cleaned up behind itself** (« Ménage des sessions, responsabilité
   de l'orchestrateur » of the concept), before launching the next chantier.
