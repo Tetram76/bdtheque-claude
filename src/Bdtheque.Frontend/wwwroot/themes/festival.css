@@ -166,15 +166,15 @@
     --color-text-on-genre: #FFFFFF;
     --color-universe: #E86350;
     --color-text-on-universe: #1B2350;
-    /* The record of an author: the roles in blue, coral and green, as lines; the albums of an unfolded series on a cream a
-       shade darker (visuel/fiche-auteur/). */
+    /* The record of an author: the roles in blue, coral and green, as lines; every album on a pale blue drawn from the blue
+       of the line, which the white of the series sets apart (decision of the user, #806). */
     --color-role-scenarist: #1F3A93;
     --color-text-on-role-scenarist: #FFFFFF;
     --color-role-illustrator: #E86350;
     --color-text-on-role-illustrator: #1B2350;
     --color-role-colorist: #25815A;
     --color-text-on-role-colorist: #FFFFFF;
-    --color-nest: #F6EEDF;
+    --color-nest: #E6ECF8;
 
     /* The home page of the administration: tiles of the cream of the page, ringed in navy, round chips. */
     --color-tile: var(--color-background);
