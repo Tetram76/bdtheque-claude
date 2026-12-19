@@ -1,8 +1,8 @@
 ---
 type: Référence visuelle
 title: 'Maquettes'
-description: 'Maquettes HTML autonomes, visionneuse, publication sur claude.ai, décisions finales seulement ; maquettes de décision en artefact temporaire, leur report selon la nature de la décision, et leur forme (formes de l''application, forme unique, même cas d''usage, montrer plutôt qu''expliquer, pas à pas, exploration libre) ; à lire pour toute maquette.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T10:00:00Z }
+description: 'Maquettes HTML autonomes, visionneuse, publication sur claude.ai, décisions finales seulement ; changement d''ergonomie proposé et validé avant toute maquette ; maquettes de décision en artefact temporaire, leur report selon la nature de la décision, et leur forme (formes de l''application, forme unique, même cas d''usage, montrer plutôt qu''expliquer, pas à pas, exploration libre) ; à lire pour toute maquette.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T13:00:00Z }
 ---
 
 # Maquettes
@@ -23,6 +23,8 @@ Les maquettes sont des **pages HTML autonomes**, conservées dans [`maquettes/`]
 ## Maquettes de décision
 
 Une maquette nécessaire à une décision demandée à l'utilisateur est une **maquette de décision** (exigence de l'utilisateur) :
+
+- **Changement proposé avant toute maquette** (exigence de l'utilisateur, #819) : tout changement d'ergonomie est d'abord proposé à l'utilisateur, **avant** qu'aucune maquette ne lui soit proposée : le problème, la solution à appliquer et sa raison, expliqués dans le message, et la solution validée avec lui. La maquette ne vient qu'ensuite, et ne montre que la solution validée (§ Montrer plutôt qu'expliquer, pour la façon d'en montrer le rendu) : deux maquettes qui résolvent le même problème ne sont jamais proposées à la place de ce choix (constaté, #819 : deux maquettes proposées pour le même problème, sans explication ni solution validée, la seconde redondante).
 
 - **Artefact temporaire** : elle est présentée dans un artefact claude.ai temporaire, distinct de celui des maquettes de référence, qui porte les propositions soumises à la décision. Cet artefact est **supprimé une fois la décision consignée**.
 - **Report dans les maquettes de référence, selon la nature de la décision** :
