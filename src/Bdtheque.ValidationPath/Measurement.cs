@@ -26,14 +26,16 @@ public sealed class Measurement(Uri frontend, string login, string password, Tex
     /// <summary>The widths of the windows of a step, those of the reference captures (choix-implementation/socle/themes.md).</summary>
     public static readonly IReadOnlyList<(int Width, int Height)> Windows = [(1440, 900), (414, 896)];
 
-    // The page loaded, past the welcome screen of the first request of a browser, and drawn by « La planche encrée »; then
+    // The page loaded, past the welcome screen of the first request of a browser, and drawn by « La planche encrée »; its
+    // interactive forms (an entry, a side panel, the criteria of the advanced search) rendered by their circuit, which draws them
+    // anew once it starts, and would otherwise change the page while it is measured; then
     // its stylesheets applied, its fonts laid out and two frames drawn. The same judgement as the tests of bout en bout
     // (tests/Bdtheque.EndToEnd.Tests/PageReadiness.cs), each by a single call that the driver polls.
     private const string LoadedAndDrawn = """
         () => document.readyState === "complete" && !document.documentElement.hasAttribute("data-welcome")
             && (document.documentElement.dataset.theme !== "planche"
                 || [...document.querySelectorAll(".block")].every(block => block.offsetWidth <= 1 || block.dataset.drawn !== undefined))
-            && !document.querySelector(".entry-form:not([data-interactive]), .side-panel-form:not([data-interactive])")
+            && !document.querySelector(".entry-form:not([data-interactive]), .side-panel-form:not([data-interactive]), form.criteria:not([data-interactive])")
         """;
 
     private const string Settled = """
@@ -179,29 +181,7 @@ public sealed class Measurement(Uri frontend, string login, string password, Tex
             await KeysAsync((await session.SendAsync("CSS.stopRuleUsageTracking"))!.Value.GetProperty("ruleUsage"));
 
         /// <summary>Brings about, on a few elements of each rule that waits for one, the interactions it waits for.</summary>
-        /// <remarks>
-        /// On the page as it is: one drawn again between the finding of its elements and their forcing (a render that ends late)
-        /// no longer has some of them, which the browser refuses to force; their elements are then found again, on the page
-        /// drawn anew, a few times at most.
-        /// </remarks>
         public async Task ForceInteractionsAsync(bool pointer)
-        {
-            const int attempts = 3;
-            for (var attempt = 1; ; attempt++)
-            {
-                try
-                {
-                    await ForceInteractionsOnceAsync(pointer);
-                    return;
-                }
-                catch (PlaywrightException exception) when (attempt < attempts && exception.Message.Contains("Could not find node", StringComparison.Ordinal))
-                {
-                    // The page was drawn again: its elements are found anew at the next attempt.
-                }
-            }
-        }
-
-        private async Task ForceInteractionsOnceAsync(bool pointer)
         {
             var document = (await session.SendAsync("DOM.getDocument", new() { ["depth"] = 0 }))!.Value.GetProperty("root").GetProperty("nodeId").GetInt32();
             var forced = new Dictionary<int, HashSet<string>>();

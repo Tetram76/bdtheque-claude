@@ -76,6 +76,8 @@ public sealed class ButtonSizeTests(ApplicationHost application) : BrowserTest<A
     {
         var page = await NewPageAsync(theme, Smartphone);
         await PageReadiness.GotoAsync(page, AppPaths.AdvancedSearch);
+        // The criteria rendered by their circuit, which draws them anew once it starts: the prerendered cross would be gone.
+        await page.Locator("form.criteria[data-interactive]").WaitForAsync();
         var cross = page.Locator(".criteria-plan .criteria-line .criteria-remove").First;
         await Assertions.Expect(cross).ToBeVisibleAsync();
 
