@@ -104,7 +104,7 @@ public sealed class AdminMergeAlbumsTests : BunitContext, IDisposable
                 "Série", "Titre", "Clé de tri", "Tome", "Type", "Hors-série", "Première publication", "Scénario", "Dessin", "Couleurs",
                 "Genre", "Genre", "Univers", "Résumé", "Notes personnelles", "Appréciation",
             ],
-            page.FindAll(".merge-choice-label").Select(label => label.TextContent.Trim()));
+            page.FindAll(".merge-choice-name").Select(label => label.TextContent.Trim()));
         // The type and the volumes an omnibus covers, together; the year, or the month and the year, of the first publication.
         Assert.Equal(["Régulier", "Intégrale, tomes 1 à 2"], Values(page, "merge-type"));
         Assert.Equal(["1956", "mars 1987"], Values(page, "merge-publication"));
@@ -140,7 +140,7 @@ public sealed class AdminMergeAlbumsTests : BunitContext, IDisposable
         // choose are hidden by the style of the view (visuel/fusion/fusion-de-deux-fiches.md).
         Assert.False(page.Find(".merge-show-all").HasAttribute("checked"));
         Assert.Equal("true", page.Find(".merge-view").GetAttribute("data-reduced"));
-        var reduced = page.FindAll(".merge-choice-label").Select(label => label.TextContent.Trim()).ToList();
+        var reduced = page.FindAll(".merge-choice-name").Select(label => label.TextContent.Trim()).ToList();
         Assert.DoesNotContain("Tome", reduced);
         Assert.DoesNotContain("Hors-série", reduced);
         Assert.DoesNotContain("Scénario", reduced);
@@ -152,7 +152,7 @@ public sealed class AdminMergeAlbumsTests : BunitContext, IDisposable
         await page.ChangeAsync(".merge-show-all", true);
 
         Assert.Null(page.Find(".merge-view").GetAttribute("data-reduced"));
-        Assert.Contains("Tome", page.FindAll(".merge-choice-label").Select(label => label.TextContent.Trim()));
+        Assert.Contains("Tome", page.FindAll(".merge-choice-name").Select(label => label.TextContent.Trim()));
     }
 
     [Fact]

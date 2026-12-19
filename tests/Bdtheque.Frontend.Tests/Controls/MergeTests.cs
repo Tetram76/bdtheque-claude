@@ -39,6 +39,68 @@ public sealed class MergeTests : BunitContext
         Assert.Equal(MergeSide.Second, retained);
     }
 
+    // A data still to choose carries a pill « Conflit » in its name, which leaves as soon as a value is chosen; a data with nothing
+    // to choose never carries it (visuel/fusion/fusion-de-deux-fiches.md, decisions of the user, #819).
+    [Theory]
+    [InlineData("Gotlieb", "Gotlib", null, null, true)]
+    [InlineData("Gotlieb", "Gotlib", MergeSide.First, null, false)]
+    [InlineData("Marcel", "Marcel", null, null, false)]
+    [InlineData("Univers Hugo Pratt", "Corto Maltese", MergeSide.First, MergeSide.Second, false)]
+    public void Choice_StillToChoose_IsMarkedConflict_InItsName(string first, string second, MergeSide? selected, MergeSide? impossible, bool conflict)
+    {
+        var choice = Render<MergeChoice>(parameters => parameters
+            .Add(p => p.Id, "merge-last-name").Add(p => p.Label, "Nom").Add(p => p.FirstRecord, "Gotlib").Add(p => p.SecondRecord, "Marcel Gotlib")
+            .Add(p => p.First, first).Add(p => p.Second, second).Add(p => p.Selected, selected).Add(p => p.Impossible, impossible));
+
+        Assert.Equal(conflict ? ["Conflit"] : [], choice.FindAll(".merge-choice-label .merge-choice-conflict").Select(pill => pill.TextContent));
+    }
+
+    // A long text cut to four lines unfolds in its place by « Lire la suite », which becomes « Réduire »; unfolding it chooses
+    // nothing (decision of the user, #819). The browser alone knows whether the text is cut (wwwroot/clamp-text.js): the button is
+    // there for every long value, shown by the style once the script finds it cut.
+    [Fact]
+    public async Task Choice_OfALongText_UnfoldsIt_WithoutChoosingIt()
+    {
+        var chosen = false;
+        var choice = Render<MergeChoice>(parameters => parameters
+            .Add(p => p.Id, "merge-biography").Add(p => p.Label, "Biographie").Add(p => p.FirstRecord, "Gotlib").Add(p => p.SecondRecord, "Marcel Gotlib")
+            .Add(p => p.First, "Né à Paris en 1934…").Add(p => p.Second, null).Add(p => p.Long, true)
+            .Add(p => p.SelectedChanged, _ => chosen = true));
+
+        var text = Assert.Single(choice.FindAll("app-clamp-text"));
+        Assert.Equal("Né à Paris en 1934…", text.QuerySelector(".merge-choice-value[data-long]")!.TextContent);
+        Assert.Null(text.QuerySelector("label .merge-choice-more"));
+        var more = text.QuerySelector(".merge-choice-more")!;
+        Assert.Equal(("Lire la suite", "false"), (more.TextContent, more.GetAttribute("aria-expanded")));
+        Assert.False(text.HasAttribute("data-expanded"));
+
+        await choice.ClickAsync(".merge-choice-more");
+
+        text = choice.Find("app-clamp-text");
+        Assert.True(text.HasAttribute("data-expanded"));
+        Assert.Equal(("Réduire", "true"), (text.QuerySelector(".merge-choice-more")!.TextContent, text.QuerySelector(".merge-choice-more")!.GetAttribute("aria-expanded")));
+        Assert.False(chosen);
+
+        await choice.ClickAsync(".merge-choice-more");
+
+        Assert.False(choice.Find("app-clamp-text").HasAttribute("data-expanded"));
+    }
+
+    // A short text, or a long one missing, has nothing to unfold.
+    [Fact]
+    public void Choice_OfAShortText_HasNothingToUnfold()
+    {
+        var choice = Render<MergeChoice>(parameters => parameters
+            .Add(p => p.Id, "merge-name").Add(p => p.Label, "Nom").Add(p => p.FirstRecord, "Gotlib").Add(p => p.SecondRecord, "Marcel Gotlib")
+            .Add(p => p.First, "Gotlieb").Add(p => p.Second, "Gotlib"));
+        var missing = Render<MergeChoice>(parameters => parameters
+            .Add(p => p.Id, "merge-biography").Add(p => p.Label, "Biographie").Add(p => p.FirstRecord, "Gotlib").Add(p => p.SecondRecord, "Marcel Gotlib")
+            .Add(p => p.First, "Né à Paris en 1934…").Add(p => p.Second, null).Add(p => p.Long, true));
+
+        Assert.Empty(choice.FindAll("app-clamp-text, .merge-choice-more"));
+        Assert.Single(missing.FindAll("app-clamp-text"));
+    }
+
     [Fact]
     public void Choice_OfAValueMissingOnOneSide_OffersTheMissingValueToo()
     {
@@ -167,6 +229,21 @@ public sealed class MergeTests : BunitContext
         Assert.Equal(["Clone Wars", "Clone wars"], data.FindAll(".merge-data-head strong").Select(h => h.TextContent));
         Assert.Equal(2, data.FindAll(".merge-data-head-detail").Count);
         Assert.Empty(data.FindAll(".merge-records-detail"));
+        Assert.Empty(data.FindAll(".merge-records-head"));
+    }
+
+    // On a smartphone, the heads of the two merged records, one under the other, precede the data of the first group presented
+    // (decision of the user, #819): they are marked for the style of the view, which presents them there only, as their detail; the
+    // heads of a pair of homonyms are not, each of its values naming its record.
+    [Fact]
+    public void Data_OfTheMergedRecords_MarkTheirHeads_ForTheSmartphone()
+    {
+        var view = Render<MergeView>(parameters => parameters
+            .Add(p => p.First, new MergeRecordHead("Gotlib", "crédité sur 2 séries", Modified))
+            .Add(p => p.Second, new MergeRecordHead("Marcel Gotlib", null, Modified))
+            .AddChildContent<MergeData>());
+
+        Assert.Equal(["Gotlib", "Marcel Gotlib"], view.FindAll(".merge-records-head strong").Select(h => h.TextContent));
     }
 
     // What is attached to a record, in its head, as its list says it; the saved searches designate the record, said with what

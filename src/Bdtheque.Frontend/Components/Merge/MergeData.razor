@@ -2,9 +2,11 @@
 
 @* What the record keeps of the two merged records (visuel/fusion/fusion-de-deux-fiches.md): the heads of the two records above
    their values, a row per data (MergeChoice), then what the data chosen make of the record. Laid out by the width of the block
-   itself (container query): side by side, the values sit under the heads of their records; on a smartphone, the heads go,
-   each value carrying the name of its record. The heads are those the view gives (MergeView), their detail presented in the
-   first group presented only; a pair of homonyms within a block has the heads of its own two records, their detail always. *@
+   itself (container query): side by side, the values sit under the heads of their records; on a smartphone, each value carries
+   the name of its record, and the heads of the two merged records, one under the other, precede the data of the first group
+   presented only (decision of the user, #819). The heads are those the view gives (MergeView), their detail presented in the
+   first group presented only; a pair of homonyms within a block has the heads of its own two records, their detail always,
+   which a smartphone does not present. *@
 @if (Framed)
 {
     <Block Title="@(Title ?? L["Title"])" Kicker="@(Kicker ?? L["Kicker"])" class="merge-data merge-group">
@@ -87,8 +89,10 @@ else
             }
         </text>;
 
+    // The heads of the two merged records are marked for the view, which presents them on a smartphone too, in its first group
+    // presented only; those of a pair of homonyms go there, each value naming its record.
     private RenderFragment Head(MergeRecordHead head) =>
-        @<span class="merge-data-head">
+        @<span class="@(OwnHeads ? "merge-data-head" : "merge-data-head merge-records-head")">
             <strong><LabelText Text="@head.Name" /></strong>
             <span class="@(OwnHeads ? "merge-data-head-detail" : "merge-data-head-detail merge-records-detail")">
                 @if (head.Links is not null)
