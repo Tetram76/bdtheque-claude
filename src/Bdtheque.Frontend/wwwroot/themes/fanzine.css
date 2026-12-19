@@ -48,7 +48,7 @@
     unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-[data-theme="riso"] {
+[data-theme="fanzine"] {
     /* Colors: the cream paper everywhere, blocks included, the fields white; the blue ink for the text, the borders and the
        links; the pink for the accent, white letters on it, and for what is set apart as a text on the paper (#807). */
     --color-background: #F4EFE4;
@@ -218,20 +218,20 @@
 }
 
 /* The logo in the wide capitals of the theme, with its offset pink shadow. */
-[data-theme="riso"] .app-logo {
+[data-theme="fanzine"] .app-logo {
     font-size: 1rem;
     text-transform: uppercase;
     text-shadow: 3px 2px 0 rgb(240 68 166 / 0.85);
 }
 
 @media (min-width: 48rem) {
-    [data-theme="riso"] .app-logo {
+    [data-theme="fanzine"] .app-logo {
         font-size: 1.25rem;
     }
 }
 
 /* The home page: blocks without a frame, laid on the paper, each a column whose titles carry the offset pink shadow. */
-[data-theme="riso"] :is(.home-board, .home-board-empty) .block[data-area] {
+[data-theme="fanzine"] :is(.home-board, .home-board-empty) .block[data-area] {
     --block-fill: transparent;
     --focus-gap: var(--color-background);
     display: flex;
@@ -242,23 +242,23 @@
     box-shadow: none;
 }
 
-[data-theme="riso"] :is(.home-board, .home-board-empty) .block[data-area] > header {
+[data-theme="fanzine"] :is(.home-board, .home-board-empty) .block[data-area] > header {
     display: contents;
 }
 
-[data-theme="riso"] :is(.home-board, .home-board-empty) .block-title {
+[data-theme="fanzine"] :is(.home-board, .home-board-empty) .block-title {
     margin: 0;
     font-size: clamp(1.25rem, 2.4vw, 1.875rem);
 }
 
 /* The masthead of the zine: the name in very large letters, with its offset pink shadow, then its issue in pink. */
-[data-theme="riso"] :is(.dashboard-zine, .empty-collection-zine) {
+[data-theme="fanzine"] :is(.dashboard-zine, .empty-collection-zine) {
     flex-direction: column;
     order: -1;
     margin: 0;
 }
 
-[data-theme="riso"] :is(.dashboard-zine-name, .empty-collection-zine-name) {
+[data-theme="fanzine"] :is(.dashboard-zine-name, .empty-collection-zine-name) {
     font-family: var(--font-heading);
     font-size: clamp(1.875rem, 7.4vw, 6.25rem);
     line-height: 0.9;
@@ -266,7 +266,7 @@
     text-shadow: 6px 4px 0 rgb(240 68 166 / 0.85);
 }
 
-[data-theme="riso"] :is(.dashboard-zine-issue, .empty-collection-zine-issue) {
+[data-theme="fanzine"] :is(.dashboard-zine-issue, .empty-collection-zine-issue) {
     margin-block-start: 0.5rem;
     color: var(--color-text-accented);
     font-family: var(--font-heading);
@@ -275,7 +275,7 @@
 }
 
 /* The greeting, and the title of an empty collection, on a pink band slightly tilted, whose ink mixes with what it covers. */
-[data-theme="riso"] :is(.home-board [data-area="greeting"], .home-board-empty [data-area="main"]) .block-title {
+[data-theme="fanzine"] :is(.home-board [data-area="greeting"], .home-board-empty [data-area="main"]) .block-title {
     inline-size: fit-content;
     margin-block-start: 0.5rem;
     padding: 0.625rem 1rem;
@@ -292,14 +292,14 @@
 
 /* The counters: three disks that overlap, blue for the albums, pink for the series, yellow for the editions, their inks
    mixed where they overlap. */
-[data-theme="riso"] .home-board .dashboard-counters {
+[data-theme="fanzine"] .home-board .dashboard-counters {
     position: relative;
     inline-size: 21.25rem;
     block-size: 21.25rem;
     margin-inline: auto;
 }
 
-[data-theme="riso"] .home-board .dashboard-counters li {
+[data-theme="fanzine"] .home-board .dashboard-counters li {
     position: absolute;
     display: flex;
     flex-direction: column;
@@ -313,7 +313,7 @@
     mix-blend-mode: multiply;
 }
 
-[data-theme="riso"] .home-board .dashboard-counters li[data-counter="albums"] {
+[data-theme="fanzine"] .home-board .dashboard-counters li[data-counter="albums"] {
     --home-counter-figure-size: 2.5rem;
     inset: 1.875rem auto auto 0;
     inline-size: 13.125rem;
@@ -322,7 +322,7 @@
     color: #F4EFE4;
 }
 
-[data-theme="riso"] .home-board .dashboard-counters li[data-counter="series"] {
+[data-theme="fanzine"] .home-board .dashboard-counters li[data-counter="series"] {
     --home-counter-figure-size: 1.875rem;
     inset: 0 auto auto 10rem;
     inline-size: 9.375rem;
@@ -331,7 +331,7 @@
     color: #FFFFFF;
 }
 
-[data-theme="riso"] .home-board .dashboard-counters li[data-counter="editions"] {
+[data-theme="fanzine"] .home-board .dashboard-counters li[data-counter="editions"] {
     --home-counter-figure-size: 2.25rem;
     inset: 9.375rem auto auto 9.375rem;
     inline-size: 11.875rem;
@@ -342,15 +342,15 @@
 
 /* The edition in the spotlight: its cover held by a piece of blue tape; the label of its album in capitals, its edition
    in pink, then its summary under a dashed rule. */
-[data-theme="riso"] .home-board .dashboard-spotlight {
+[data-theme="fanzine"] .home-board .dashboard-spotlight {
     gap: clamp(1.125rem, 3vw, 2.25rem);
 }
 
-[data-theme="riso"] .home-board :is(.dashboard-spotlight, .dashboard-latest) .cover-slot {
+[data-theme="fanzine"] .home-board :is(.dashboard-spotlight, .dashboard-latest) .cover-slot {
     position: relative;
 }
 
-[data-theme="riso"] .home-board :is(.dashboard-spotlight, .dashboard-latest) .cover-slot::after {
+[data-theme="fanzine"] .home-board :is(.dashboard-spotlight, .dashboard-latest) .cover-slot::after {
     content: "";
     position: absolute;
     inset-block-start: -0.625rem;
@@ -362,7 +362,7 @@
     pointer-events: none;
 }
 
-[data-theme="riso"] .home-board .dashboard-spotlight .cover-slot::after {
+[data-theme="fanzine"] .home-board .dashboard-spotlight .cover-slot::after {
     inset-inline-start: calc(50% - 2.5rem);
     inline-size: 5rem;
     block-size: 1.375rem;
@@ -370,80 +370,80 @@
     rotate: 3deg;
 }
 
-[data-theme="riso"] .home-board .dashboard-spotlight > div {
+[data-theme="fanzine"] .home-board .dashboard-spotlight > div {
     display: flex;
     flex-direction: column;
     gap: 0.625rem;
 }
 
-[data-theme="riso"] .home-board .dashboard-spotlight p {
+[data-theme="fanzine"] .home-board .dashboard-spotlight p {
     margin: 0;
 }
 
-[data-theme="riso"] .home-board .dashboard-spotlight-album {
+[data-theme="fanzine"] .home-board .dashboard-spotlight-album {
     line-height: 1.15;
 }
 
-[data-theme="riso"] .home-board .dashboard-spotlight-edition {
+[data-theme="fanzine"] .home-board .dashboard-spotlight-edition {
     --color-accent-text: var(--color-text-accented);
     color: var(--color-text-accented);
     font-weight: var(--font-weight-strong);
 }
 
-[data-theme="riso"] .home-board .dashboard-spotlight-summary {
+[data-theme="fanzine"] .home-board .dashboard-spotlight-summary {
     padding-block-start: 0.625rem;
     border-block-start: 2px dashed var(--color-text);
 }
 
 /* The latest arrivals: their covers tilted, with the offset pink shadow, held by a piece of yellow tape; under each, the
    label of the album, then its publisher and its date in pink. */
-[data-theme="riso"] .home-board .dashboard-latest {
+[data-theme="fanzine"] .home-board .dashboard-latest {
     gap: 1.375rem 1rem;
     padding-inline-end: 0.5rem;
 }
 
-[data-theme="riso"] .home-board .dashboard-latest li {
+[data-theme="fanzine"] .home-board .dashboard-latest li {
     gap: 0.5rem;
 }
 
-[data-theme="riso"] .home-board .dashboard-latest .cover {
+[data-theme="fanzine"] .home-board .dashboard-latest .cover {
     box-shadow: 6px 5px 0 rgb(240 68 166 / 0.85);
 }
 
-[data-theme="riso"] .home-board .dashboard-latest li > div {
+[data-theme="fanzine"] .home-board .dashboard-latest li > div {
     gap: 0.25rem;
 }
 
-[data-theme="riso"] .home-board .dashboard-latest li > div > a {
+[data-theme="fanzine"] .home-board .dashboard-latest li > div > a {
     font-size: var(--font-size-small);
     font-weight: var(--font-weight-strong);
     line-height: 1.25;
 }
 
-[data-theme="riso"] .home-board .dashboard-latest .dashboard-muted {
+[data-theme="fanzine"] .home-board .dashboard-latest .dashboard-muted {
     --color-accent-text: var(--color-text-accented);
     color: var(--color-text-accented);
     font-size: var(--font-size-small);
 }
 
-[data-theme="riso"] .home-board .dashboard-caption a {
+[data-theme="fanzine"] .home-board .dashboard-caption a {
     color: var(--color-text-accented);
     text-decoration: none;
 }
 
 /* An empty collection: the lead in bold, the last text in small under a dashed rule; beside them (under them on a
    smartphone), the empty place of a cover. */
-[data-theme="riso"] .home-board-empty .empty-collection-main {
+[data-theme="fanzine"] .home-board-empty .empty-collection-main {
     flex-wrap: wrap;
     align-items: center;
     gap: 2rem 2.5rem;
 }
 
-[data-theme="riso"] .home-board-empty .empty-collection-text {
+[data-theme="fanzine"] .home-board-empty .empty-collection-text {
     flex: 1 1 22rem;
 }
 
-[data-theme="riso"] .home-board-empty [data-area="main"] .empty-collection-aside {
+[data-theme="fanzine"] .home-board-empty [data-area="main"] .empty-collection-aside {
     max-inline-size: 58ch;
     padding-block-start: 0.625rem;
     border-block-start: 2px dashed var(--color-text);
@@ -453,7 +453,7 @@
 /* The empty place of a cover: a frame in blue dashes, slightly tilted, doubled with pink dashes offset as a print out of
    register, held by two pieces of tape, yellow and blue, over a yellow disk; « Collez ici » in capitals and, in pink, what
    will be pasted there. */
-[data-theme="riso"] .home-board-empty .empty-collection-paste {
+[data-theme="fanzine"] .home-board-empty .empty-collection-paste {
     position: relative;
     flex-direction: column;
     align-items: center;
@@ -467,7 +467,7 @@
     rotate: -3deg;
 }
 
-[data-theme="riso"] .home-board-empty .empty-collection-paste::before {
+[data-theme="fanzine"] .home-board-empty .empty-collection-paste::before {
     content: "";
     position: absolute;
     inset: -3px;
@@ -477,7 +477,7 @@
     pointer-events: none;
 }
 
-[data-theme="riso"] .home-board-empty .empty-collection-paste::after {
+[data-theme="fanzine"] .home-board-empty .empty-collection-paste::after {
     content: "";
     position: absolute;
     inset: auto auto -1.25rem -3.25rem;
@@ -490,14 +490,14 @@
     mix-blend-mode: multiply;
 }
 
-[data-theme="riso"] .home-board-empty .empty-collection-paste-here {
+[data-theme="fanzine"] .home-board-empty .empty-collection-paste-here {
     font-family: var(--font-heading);
     font-size: 1.375rem;
     line-height: 1.1;
     text-transform: uppercase;
 }
 
-[data-theme="riso"] .home-board-empty .empty-collection-paste-cover {
+[data-theme="fanzine"] .home-board-empty .empty-collection-paste-cover {
     padding-inline: 1rem;
     color: var(--color-text-accented);
     font-size: var(--font-size-small);
@@ -505,7 +505,7 @@
     line-height: 1.3;
 }
 
-[data-theme="riso"] .home-board-empty :is(.empty-collection-paste-here, .empty-collection-paste-cover)::before {
+[data-theme="fanzine"] .home-board-empty :is(.empty-collection-paste-here, .empty-collection-paste-cover)::before {
     content: "";
     position: absolute;
     inset-block-start: -0.75rem;
@@ -513,13 +513,13 @@
     block-size: 1.375rem;
 }
 
-[data-theme="riso"] .home-board-empty .empty-collection-paste-here::before {
+[data-theme="fanzine"] .home-board-empty .empty-collection-paste-here::before {
     inset-inline-start: -1.125rem;
     background: rgb(255 232 0 / 0.75);
     rotate: -32deg;
 }
 
-[data-theme="riso"] .home-board-empty .empty-collection-paste-cover::before {
+[data-theme="fanzine"] .home-board-empty .empty-collection-paste-cover::before {
     inset-inline-end: -1.125rem;
     background: rgb(0 107 170 / 0.55);
     rotate: 28deg;
@@ -527,22 +527,22 @@
 
 /* The links to the lists, bands of paper slightly tilted, blue, pink and yellow, then the advanced search on a blue band;
    the call to the administration on a pink band. Their inks mix where they overlap. */
-[data-theme="riso"] .home-board-empty .empty-collection-links {
+[data-theme="fanzine"] .home-board-empty .empty-collection-links {
     gap: 0.625rem;
 }
 
-[data-theme="riso"] .home-board-empty .empty-collection-links a {
+[data-theme="fanzine"] .home-board-empty .empty-collection-links a {
     display: inline-block;
     font-size: var(--font-size-large);
     mix-blend-mode: multiply;
 }
 
-[data-theme="riso"] .empty-collection-links a[data-link="albums"] { background: #006BAA; color: #F4EFE4; rotate: -2deg; }
-[data-theme="riso"] .empty-collection-links a[data-link="series"] { background: #F044A6; color: #FFFFFF; rotate: 1.5deg; }
-[data-theme="riso"] .empty-collection-links a[data-link="authors"] { background: #FFE800; color: #006BAA; rotate: -1deg; }
-[data-theme="riso"] .empty-collection-links a[data-link="search"] { rotate: 1.5deg; }
+[data-theme="fanzine"] .empty-collection-links a[data-link="albums"] { background: #006BAA; color: #F4EFE4; rotate: -2deg; }
+[data-theme="fanzine"] .empty-collection-links a[data-link="series"] { background: #F044A6; color: #FFFFFF; rotate: 1.5deg; }
+[data-theme="fanzine"] .empty-collection-links a[data-link="authors"] { background: #FFE800; color: #006BAA; rotate: -1deg; }
+[data-theme="fanzine"] .empty-collection-links a[data-link="search"] { rotate: 1.5deg; }
 
-[data-theme="riso"] .home-board-empty .empty-collection-start a {
+[data-theme="fanzine"] .home-board-empty .empty-collection-start a {
     font-size: var(--font-size-large);
     rotate: -1.5deg;
     mix-blend-mode: multiply;
@@ -550,7 +550,7 @@
 
 /* On the narrowest smartphones, the disks of the counters are smaller, to hold in the width of the page. */
 @media (max-width: 23.75rem) {
-    [data-theme="riso"] .home-board .dashboard-counters {
+    [data-theme="fanzine"] .home-board .dashboard-counters {
         zoom: 0.85;
     }
 }

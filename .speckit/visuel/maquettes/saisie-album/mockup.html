@@ -396,7 +396,7 @@ const THEMES = {
     kDisp: 'block', kText: '#5B6290', kW: '800', kSize: '13px', kLS: '.08em', kTT: 'uppercase', kPre: (i, label) => 'Station ' + label,
     infoBg: '#1F3A93', infoFg: '#FFFFFF'
   },
-  riso: {
+  fanzine: {
     ...BASE,
     bg: '#F4EFE4', text: '#006BAA', muted: '#006BAA', line: '#006BAA',
     acc: '#006BAA', onAcc: '#F4EFE4', link: '#006BAA', warn: '#F044A6', onWarn: '#FFFFFF', del: '#C4007A', nBg: 'rgba(0,107,170,.12)', nFg: '#00578C',
@@ -684,7 +684,7 @@ class View extends Mockup {
 }
 
 Mockup.mount(View, {
-  theme: { label: 'Thème', editor: 'enum', options: ['planche', 'gazette', 'sommaire', 'festival', 'riso', 'librairie', 'vignettes', 'couverture'], default: 'planche' },
+  theme: { label: 'Thème', editor: 'enum', options: ['planche', 'gazette', 'sommaire', 'festival', 'fanzine', 'librairie', 'vignettes', 'couverture'], default: 'planche' },
   exemple: { label: 'Exemple', editor: 'enum', options: ['modification', 'modifiee', 'rechargee', 'creation', 'integrale'], default: 'modification' },
   cleManuelle: { label: 'Clé de tri manuelle', editor: 'boolean', default: false },
   erreur: { label: 'Erreur', editor: 'enum', options: ['aucune', 'metier', 'fonctionnelle', 'technique'], default: 'aucune' },

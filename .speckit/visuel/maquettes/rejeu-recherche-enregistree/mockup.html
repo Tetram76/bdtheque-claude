@@ -383,7 +383,7 @@ const THEMES = {
     cvPad: '14px', cvR: '28px', cvBg: '#1F3A93', imgR: '16px',
     pal: [['#1F3A93', '#FFFFFF'], ['#E86350', '#1B2350'], ['#F6C343', '#1B2350']]
   },
-  riso: {
+  fanzine: {
     ...BASE,
     bg: '#F4EFE4', text: '#006BAA', muted: '#006BAA', line: '#006BAA',
     acc: '#F044A6', onAcc: '#FFFFFF', link: '#006BAA', colBg: '#FFE800', colFg: '#002284',
@@ -600,7 +600,7 @@ class View extends Mockup {
   }
 }
 
-Mockup.mount(View, {"theme": {"label": "Thème", "editor": "enum", "options": ["planche", "gazette", "sommaire", "festival", "riso", "librairie", "vignettes", "couverture"], "default": "planche"}, "ecran": {"label": "Écran", "editor": "enum", "options": ["menu", "valeurs", "resultats", "sans-variable"], "default": "valeurs"}});
+Mockup.mount(View, {"theme": {"label": "Thème", "editor": "enum", "options": ["planche", "gazette", "sommaire", "festival", "fanzine", "librairie", "vignettes", "couverture"], "default": "planche"}, "ecran": {"label": "Écran", "editor": "enum", "options": ["menu", "valeurs", "resultats", "sans-variable"], "default": "valeurs"}});
 </script>
 </body>
 </html>

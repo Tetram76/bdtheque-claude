@@ -23,7 +23,7 @@ public sealed partial class ThemeContrastTests
     // on its paper (#807).
     private static readonly Dictionary<string, (string Foreground, string Background)[]> Derogations = new()
     {
-        ["riso"] = [("#FFFFFF", "#F044A6"), ("#F044A6", "#F4EFE4")],
+        ["fanzine"] = [("#FFFFFF", "#F044A6"), ("#F044A6", "#F4EFE4")],
     };
 
     private static readonly (string Foreground, string Background, double Minimum)[] Pairs =

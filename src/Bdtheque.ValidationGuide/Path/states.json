@@ -572,13 +572,13 @@
       "reason": "La bulle en étoile d'un titre exclamatif n'est tirée au hasard qu'à certains affichages d'une page, au plus une fois : le parcours ne peut pas compter sur elle."
     },
     {
-      "file": "src/Bdtheque.Frontend/wwwroot/themes/riso.css",
-      "rules": ["[data-theme=\"riso\"] .home-board .dashboard-spotlight-summary"],
+      "file": "src/Bdtheque.Frontend/wwwroot/themes/fanzine.css",
+      "rules": ["[data-theme=\"fanzine\"] .home-board .dashboard-spotlight-summary"],
       "reason": "Le filet en tirets au-dessus du résumé de l'édition à la une ne paraît que pour une édition qui en a un, tirée au hasard chaque jour : le parcours ne peut pas compter sur elle."
     },
     {
-      "file": "src/Bdtheque.Frontend/wwwroot/themes/riso.css",
-      "rules": ["@media (max-width: 23.75rem) :: [data-theme=\"riso\"] .home-board .dashboard-counters"],
+      "file": "src/Bdtheque.Frontend/wwwroot/themes/fanzine.css",
+      "rules": ["@media (max-width: 23.75rem) :: [data-theme=\"fanzine\"] .home-board .dashboard-counters"],
       "reason": "Les disques des compteurs ne sont réduits que sur un écran de moins de 380 px, plus étroit que le smartphone du parcours (414 px), où ils tiennent à leur taille."
     }
   ]

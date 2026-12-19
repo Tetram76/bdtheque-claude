@@ -389,7 +389,7 @@ const THEMES = {
     tagBg: '#F6C343', tagText: '#1B2350', tagB: '0', tagR: '999px',
     kDisp: 'block', kText: '#5B6290', kW: '800', kSize: '13px', kLS: '.08em', kTT: 'uppercase', kPre: (label) => 'Station ' + label
   },
-  riso: {
+  fanzine: {
     ...BASE,
     bg: '#F4EFE4', text: '#006BAA', muted: '#006BAA', line: '#006BAA',
     acc: '#006BAA', onAcc: '#F4EFE4', link: '#006BAA', warn: '#F044A6', onWarn: '#FFFFFF', del: '#C4007A', nBg: 'rgba(0,107,170,.12)', nFg: '#00578C',
@@ -810,7 +810,7 @@ class View extends Mockup {
 }
 
 Mockup.mount(View, {
-  theme: { label: 'Thème', editor: 'enum', options: ['planche', 'gazette', 'sommaire', 'festival', 'riso', 'librairie', 'vignettes', 'couverture'], default: 'planche' },
+  theme: { label: 'Thème', editor: 'enum', options: ['planche', 'gazette', 'sommaire', 'festival', 'fanzine', 'librairie', 'vignettes', 'couverture'], default: 'planche' },
   entite: { label: 'Liste', editor: 'enum', options: ['series', 'editions', 'isbn', 'intentions', 'auteurs', 'editeurs', 'genres', 'univers'], default: 'series' },
   filtres: { label: 'Filtres ouverts', editor: 'boolean', default: false },
   acceptees: { label: 'ISBN acceptés affichés', editor: 'boolean', default: false },

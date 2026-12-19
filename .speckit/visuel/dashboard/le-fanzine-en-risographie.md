@@ -2,12 +2,12 @@
 type: Référence visuelle
 title: 'Le fanzine en risographie'
 description: 'Alternative « Le fanzine en risographie » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-04T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T19:26:00Z }
 ---
 
 # Le fanzine en risographie
 
-Le dashboard présenté comme un fanzine imprimé en risographie : peu d'encres, qui se mélangent là où elles se chevauchent, avec un léger décalage d'impression. Source : `riso.html`.
+Le dashboard présenté comme un fanzine imprimé en risographie : peu d'encres, qui se mélangent là où elles se chevauchent, avec un léger décalage d'impression. Source : `fanzine.html`.
 
 ## Apparence
 

@@ -12,7 +12,7 @@ namespace Bdtheque.EndToEnd.Tests.Theming;
 /// fonts of the theme served by the application.
 /// </summary>
 [Collection(ApplicationCollection.Name)]
-public sealed class RisoThemeTests(ApplicationHost application) : BrowserTest<ApplicationHost>(application)
+public sealed class FanzineThemeTests(ApplicationHost application) : BrowserTest<ApplicationHost>(application)
 {
     private static readonly ViewportSize Desktop = new() { Width = 1440, Height = 900 };
 
@@ -88,7 +88,7 @@ public sealed class RisoThemeTests(ApplicationHost application) : BrowserTest<Ap
 
     private async Task<IPage> OpenAsync(string path)
     {
-        var page = await NewPageInThemeAsync(ThemeCatalog.Riso.Key, Desktop);
+        var page = await NewPageInThemeAsync(ThemeCatalog.Fanzine.Key, Desktop);
         await PageReadiness.GotoAsync(page, path);
         await page.EvaluateAsync("() => document.fonts.ready");
         return page;
