@@ -132,6 +132,51 @@ public sealed partial class AdminMergeTests(MergeApplication application) : Brow
             (kept.LastName, kept.FirstName, kept.Pseudonym, kept.Biography, kept.Nationality));
     }
 
+    // visuel/fusion/fusion-de-deux-fiches.md (#819), on a smartphone and wide: the heads of both records precede the data; a data
+    // still to choose says it by the pill « Conflit », which does not make its line taller (visuel/charte-graphique/
+    // convivialite-et-efficacite.md); a long biography, cut at four lines, unfolds in its place without being chosen, a short one has
+    // nothing to unfold.
+    [Theory]
+    [InEachTheme(414)]
+    [InEachTheme(1440)]
+    public async Task AuthorMerge_MarksTheConflicts_AndUnfoldsALongBiography_WithoutChoosingIt(string theme, int width)
+    {
+        var biography = string.Concat(Enumerable.Repeat("Une vie de dessinateur, de revue en revue, d'album en album. ", 30)).TrimEnd();
+        var first = await CreateAuthorAsync(new($"Franquin {_marker}", "André", null, biography, null));
+        var second = await CreateAuthorAsync(new($"Franquin {_marker}", "Andre", null, "Courte.", null));
+        var page = await NewPageInThemeAsync(theme, new ViewportSize { Width = width, Height = 900 });
+        await ApplicationHost.SignInAsync(page, $"{AppPaths.AdminMergeAuthors}?author={first.Id}&other={second.Id}");
+        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+
+        await Assertions.Expect(page.Locator(".merge-records-head:visible")).ToHaveCountAsync(2);
+        var name = page.Locator(".merge-choice-label", new() { Has = page.Locator(".merge-choice-name", new() { HasText = "Biographie" }) });
+        await Assertions.Expect(name.Locator(".merge-choice-conflict")).ToHaveTextAsync("Conflit");
+        var heights = await name.EvaluateAsync<double[]>("""
+            label => {
+                const pill = label.querySelector('.merge-choice-conflict');
+                const shown = label.getBoundingClientRect().height;
+                pill.style.display = 'none';
+                const hidden = label.getBoundingClientRect().height;
+                pill.style.display = '';
+                return [shown, hidden];
+            }
+            """);
+        Assert.Equal(heights[1], heights[0], 0.01);
+
+        var group = page.GetByRole(AriaRole.Radiogroup, new() { Name = "Biographie" });
+        var more = group.Locator(".merge-choice-more:visible");
+        await Assertions.Expect(more).ToHaveCountAsync(1);
+        await Assertions.Expect(more).ToHaveTextAsync("Lire la suite");
+        await more.ClickAsync();
+
+        await Assertions.Expect(more).ToHaveTextAsync("Réduire");
+        await Assertions.Expect(more).ToHaveAttributeAsync("aria-expanded", "true");
+        var value = group.Locator(".merge-choice-value[data-long]").First;
+        Assert.True(await value.EvaluateAsync<bool>("value => value.scrollHeight <= value.clientHeight + 1"), $"{theme} at {width}px: the biography is still cut.");
+        await Assertions.Expect(group.GetByRole(AriaRole.Radio).First).Not.ToBeCheckedAsync();
+        await Assertions.Expect(page.Locator(".save-bar-state-long")).ToHaveTextAsync("2 données restent à choisir");
+    }
+
     [Theory, InEachTheme]
     public async Task PublisherMerge_FromTheDialogOfTheList_ChoosesTheNameOfTheHomonymousCollections_AndKeepsEachDataChosen(string theme)
     {
