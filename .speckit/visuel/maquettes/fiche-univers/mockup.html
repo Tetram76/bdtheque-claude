@@ -425,7 +425,7 @@ class View extends Mockup {
         .filter(Boolean).join(' · ');
       subs.push({
         name: n.name,
-        meta: what || 'Aucun album rattaché',
+        meta: what || '',
         isCurrent: !!n.current,
         isLink: !n.current,
         branch: !top,

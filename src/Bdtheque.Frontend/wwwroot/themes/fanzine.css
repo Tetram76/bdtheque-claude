@@ -167,6 +167,8 @@
     --home-counters-display: block;
     --home-counter-albums-position: absolute;
     --home-counter-figure-display: block;
+    /* The figures in the font of the text, open enough to be read at a glance: those of the headings fill in (#807). */
+    --home-counter-figure-font: var(--font-text);
     --home-latest-columns: repeat(auto-fill, minmax(min(clamp(6rem, 24vw, 10rem), calc((100% - 2rem) / 3)), 1fr));
     --home-latest-direction: column;
     --home-latest-cover-width: 100%;
@@ -314,7 +316,7 @@
 }
 
 [data-theme="fanzine"] .home-board .dashboard-counters li[data-counter="albums"] {
-    --home-counter-figure-size: 2.5rem;
+    --home-counter-figure-size: 3.25rem;
     inset: 1.875rem auto auto 0;
     inline-size: 13.125rem;
     block-size: 13.125rem;
@@ -323,7 +325,7 @@
 }
 
 [data-theme="fanzine"] .home-board .dashboard-counters li[data-counter="series"] {
-    --home-counter-figure-size: 1.875rem;
+    --home-counter-figure-size: 2.5rem;
     inset: 0 auto auto 10rem;
     inline-size: 9.375rem;
     block-size: 9.375rem;
@@ -332,7 +334,7 @@
 }
 
 [data-theme="fanzine"] .home-board .dashboard-counters li[data-counter="editions"] {
-    --home-counter-figure-size: 2.25rem;
+    --home-counter-figure-size: 3rem;
     inset: 9.375rem auto auto 9.375rem;
     inline-size: 11.875rem;
     block-size: 11.875rem;
@@ -546,6 +548,12 @@
     font-size: var(--font-size-large);
     rotate: -1.5deg;
     mix-blend-mode: multiply;
+}
+
+/* « Ajouter » of a list of records in a solid frame, as the buttons of the theme: its fields and frames are dashed, and so
+   are the tags a record displays through another (by its series), which the dashed action could not be told from (#807). */
+[data-theme="fanzine"] .record-tags .record-tags-add {
+    border-style: solid;
 }
 
 /* On the narrowest smartphones, the disks of the counters are smaller, to hold in the width of the page. */

@@ -153,10 +153,10 @@ public sealed class UniverseRecordTests : BunitContext, IDisposable
         Assert.Equal(
             [("Ordre des Gardiens", AppPaths.UniverseRecord(GrandChildId))],
             tree.QuerySelectorAll(":scope > li > ul > li > ul > li > ul > li > .tree-universe > a").Select(a => (a.TextContent.Trim(), a.GetAttribute("href"))));
-        // What is attached to each, a number at zero left out; nothing at all said as in the facts.
+        // What is attached to each, a number at zero left out; nothing said when nothing is (decision of the user, #807).
         Assert.Equal(
-            ["9 séries · 34 albums", "2 séries · 4 albums", "2 séries · 7 albums", "1 album", "Aucun album rattaché", "1 série · 3 albums"],
-            tree.QuerySelectorAll(".tree-universe-works").Select(w => w.TextContent.Trim()));
+            ["9 séries · 34 albums", "2 séries · 4 albums", "2 séries · 7 albums", "1 album", "", "1 série · 3 albums"],
+            tree.QuerySelectorAll(".tree-universe").Select(u => u.QuerySelector(".tree-universe-works")?.TextContent.Trim() ?? ""));
     }
 
     [Fact]
