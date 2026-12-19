@@ -6,13 +6,20 @@
    one. The same value in both records is presented once, with nothing to choose. Placed in the grid of MergeData, its
    name and its values are cells of the grid, the values side by side under the record they come from, or, on a smartphone,
    one under the other, each preceded by the name of its record. A value or a name that holds the label of an edition keeps its
-   ISBN in a block (LabelText). *@
+   ISBN in a block (LabelText). A data still to choose carries a pill « Conflit » in its name, which leaves as soon as a value is
+   chosen; a long text, cut to four lines, unfolds in its place by « Lire la suite », which chooses nothing (decisions of the
+   user, #819). *@
 @* Left out of the reduced display when there is nothing to choose (MergeView). *@
 @if (Reduced && !MergeView.HasChoice(First, Second, Impossible is not null, Same))
 {
     return;
 }
-<span class="merge-choice-label" id="@LabelId">@Label</span>
+@* The name of the data names the radio group; the pill, beside it, describes the group, which screen readers say with its name:
+   the color is not the only signal, and the name of the group stays that of the data. *@
+<span class="merge-choice-label"><span class="merge-choice-name" id="@LabelId">@Label</span>@if (Conflict)
+    {
+        @(" ")<span class="merge-choice-conflict" id="@ConflictId">@L["Conflict"]</span>
+    }</span>
 @if (IsSame)
 {
     <div class="merge-choice-same">
@@ -22,7 +29,7 @@
 }
 else
 {
-    <div class="merge-choice-options" role="radiogroup" aria-labelledby="@LabelId">
+    <div class="merge-choice-options" role="radiogroup" aria-labelledby="@LabelId" aria-describedby="@(Conflict ? ConflictId : null)">
         @Option(MergeSide.First, FirstRecord, First, FirstPicture)
         @Option(MergeSide.Second, SecondRecord, Second, SecondPicture)
     </div>
@@ -58,15 +65,23 @@ else
     [Parameter]
     public EventCallback<MergeSide?> SelectedChanged { get; set; }
 
-    /// <summary>A long text (a biography, a summary…), presented on a few lines.</summary>
+    /// <summary>A long text (a biography, a summary…), presented on four lines, which unfold in its place.</summary>
     [Parameter]
     public bool Long { get; set; }
+
+    // The values whose long text the user unfolded.
+    private readonly HashSet<MergeSide> _unfolded = [];
+
+    // Still to choose: two values, either of which may be kept, and none retained yet.
+    private bool Conflict => !IsSame && Impossible is null && Selected is null;
 
     /// <summary>Whether the view of the merge presents only the data with a choice to make (MergeView).</summary>
     [CascadingParameter(Name = MergeView.ReducedName)]
     public bool Reduced { get; set; }
 
     private string LabelId => $"{Id}-label";
+
+    private string ConflictId => $"{Id}-conflict";
 
     /// <summary>
     /// Whether the two values are the same, when their texts cannot tell: two series of the same title are two values
@@ -99,7 +114,7 @@ else
 
     // The label of the radio covers the whole option, which a click anywhere chooses; the picture, above it, may hold its own
     // action (the viewer of a visual), which a label cannot hold: a button is labelable, and a label holds no labelable
-    // element but its control (HTML, the label element).
+    // element but its control (HTML, the label element). So does the button that unfolds a long text, after the label.
     private RenderFragment Option(MergeSide side, string record, string? value, RenderFragment? picture) =>
         @<div class="merge-choice-option" data-selected="@(Selected == side)" data-impossible="@(Impossible == side)">
             <input class="merge-choice-radio" id="@($"{Id}-{side}")" type="radio" name="@Id" value="@side" checked="@(Selected == side)"
@@ -109,13 +124,36 @@ else
             {
                 <span class="merge-choice-picture">@picture</span>
             }
-            <label class="merge-choice-text" for="@($"{Id}-{side}")">
-                <span class="merge-choice-record"><LabelText Text="@record" /></span>
-                <span class="merge-choice-value" data-long="@Long">@if (value is null) { <NotSet Brief /> } else { <LabelText Text="@value" /> }</span>
-                @if (Impossible == side)
-                {
-                    <span class="merge-choice-reason">@ImpossibleReason</span>
-                }
-            </label>
+            @if (Long && value is not null)
+            {
+                // Only the browser knows whether the text is cut (wwwroot/clamp-text.js): the button shows once it is.
+                var unfolded = _unfolded.Contains(side);
+                <app-clamp-text class="merge-choice-body" data-expanded="@unfolded">
+                    @Text(side, record, value)
+                    <button type="button" class="merge-choice-more" aria-expanded="@(unfolded ? "true" : "false")" @onclick="() => Unfold(side)">
+                        @(unfolded ? L["Less"] : L["More"])
+                    </button>
+                </app-clamp-text>
+            }
+            else
+            {
+                @Text(side, record, value)
+            }
         </div>;
+
+    private RenderFragment Text(MergeSide side, string record, string? value) =>
+        @<label class="merge-choice-text" for="@($"{Id}-{side}")">
+            <span class="merge-choice-record"><LabelText Text="@record" /></span>
+            <span class="merge-choice-value" data-long="@Long">@if (value is null) { <NotSet Brief /> } else { <LabelText Text="@value" /> }</span>
+            @if (Impossible == side)
+            {
+                <span class="merge-choice-reason">@ImpossibleReason</span>
+            }
+        </label>;
+
+    private void Unfold(MergeSide side)
+    {
+        if (!_unfolded.Remove(side))
+            _unfolded.Add(side);
+    }
 }

@@ -104,7 +104,7 @@ public sealed class AdminMergeSeriesTests : BunitContext, IDisposable
                 "Exclure des estimations de sortie", "Scénario", "Dessin", "Couleurs", "Éditeur et collection", "Genre", "Genre", "Univers",
                 "Résumé", "Notes personnelles", "Catégorie", "État", "Reliure", "Format", "Orientation", "Sens de lecture", "Couleur",
             ],
-            page.FindAll(".merge-choice-label").Select(label => label.TextContent.Trim()));
+            page.FindAll(".merge-choice-name").Select(label => label.TextContent.Trim()));
         Assert.Equal(["Dargaud (Pilote)", "Hachette"], Values(page, "merge-publisher"));
         Assert.Equal(["Asterix", "Auto, calculée à partir du titre"], Values(page, "merge-sort-key"));
         Assert.Equal(["Oui", "Non"], Values(page, "merge-complete"));
@@ -120,7 +120,7 @@ public sealed class AdminMergeSeriesTests : BunitContext, IDisposable
             page.FindAll(".block-title").Where(title => title.Closest(".merge-data") is not null).Select(title => title.TextContent.Trim()));
         Assert.Equal(["Identification", "Suivi", "Réglages", "Contributions", "Publication", "Classement", "Lecture", "Pré-remplissage"],
             page.FindAll(".merge-data .block-kicker").Select(kicker => kicker.TextContent.Trim()));
-        Assert.Equal(["Titre", "Clé de tri", "Statut"], page.FindAll(".merge-data")[0].QuerySelectorAll(".merge-choice-label").Select(label => label.TextContent.Trim()));
+        Assert.Equal(["Titre", "Clé de tri", "Statut"], page.FindAll(".merge-data")[0].QuerySelectorAll(".merge-choice-name").Select(label => label.TextContent.Trim()));
         // The albums and the last modification of each series in the heads of every block, which the style of the view presents
         // in the first block presented only.
         Assert.All(page.FindAll(".merge-data"), block => Assert.Equal(2, block.QuerySelectorAll(".merge-records-detail").Length));
@@ -256,5 +256,5 @@ public sealed class AdminMergeSeriesTests : BunitContext, IDisposable
 
     // The rows presented once, the same in both series, by their label.
     private static List<string> Same(IRenderedComponent<AdminMergeSeries> page) =>
-        [.. page.FindAll(".merge-choice-same").Select(same => same.PreviousElementSibling!.Id!)];
+        [.. page.FindAll(".merge-choice-same").Select(same => same.PreviousElementSibling!.QuerySelector(".merge-choice-name")!.Id!)];
 }

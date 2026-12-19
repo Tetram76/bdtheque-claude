@@ -125,7 +125,15 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         await data.PublisherAsync("13 Bulles", null);
         var horizon = await data.PublisherAsync(IntendedPublisherName, "https://www.example.org/horizon");
 
-        var arnaud = await data.AuthorAsync("Arnaud", "Émile", nationality: "Française", biography: "Scénariste au long cours, conteur des marées d'Ombrelune.");
+        // A biography long enough to be clamped on the merge with his twin, which unfolds it in place
+        // (visuel/fusion/fusion-de-deux-fiches.md).
+        var arnaud = await data.AuthorAsync("Arnaud", "Émile", nationality: "Française", biography:
+            "Scénariste au long cours, conteur des marées d'Ombrelune. Fils d'un gardien de phare de la côte nord, il passe son "
+            + "enfance à relever les noms des bateaux qui rentrent au port et à inventer ceux qui n'en reviennent pas. Après des "
+            + "études de lettres, il écrit d'abord pour la radio des feuilletons de pirates, puis rencontre Jeanne Van Sluys dans "
+            + "un festival de Saint-Malo : de cette rencontre naît « La Cité des veilleurs », qu'ils mènent ensemble depuis plus "
+            + "de vingt ans. Il signe aussi des récits complets, souvent maritimes, et anime chaque été un atelier d'écriture "
+            + "pour les enfants des îles.");
         data.Landmark("author.arnaud", arnaud);
         var vanSluys = await data.AuthorAsync("Van Sluys", "Jeanne", nationality: "Belge");
         data.Landmark("author.vanSluys", vanSluys);
