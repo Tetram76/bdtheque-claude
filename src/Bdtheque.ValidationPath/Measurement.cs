@@ -179,7 +179,29 @@ public sealed class Measurement(Uri frontend, string login, string password, Tex
             await KeysAsync((await session.SendAsync("CSS.stopRuleUsageTracking"))!.Value.GetProperty("ruleUsage"));
 
         /// <summary>Brings about, on a few elements of each rule that waits for one, the interactions it waits for.</summary>
+        /// <remarks>
+        /// On the page as it is: one drawn again between the finding of its elements and their forcing (a render that ends late)
+        /// no longer has some of them, which the browser refuses to force; their elements are then found again, on the page
+        /// drawn anew, a few times at most.
+        /// </remarks>
         public async Task ForceInteractionsAsync(bool pointer)
+        {
+            const int attempts = 3;
+            for (var attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    await ForceInteractionsOnceAsync(pointer);
+                    return;
+                }
+                catch (PlaywrightException exception) when (attempt < attempts && exception.Message.Contains("Could not find node", StringComparison.Ordinal))
+                {
+                    // The page was drawn again: its elements are found anew at the next attempt.
+                }
+            }
+        }
+
+        private async Task ForceInteractionsOnceAsync(bool pointer)
         {
             var document = (await session.SendAsync("DOM.getDocument", new() { ["depth"] = 0 }))!.Value.GetProperty("root").GetProperty("nodeId").GetInt32();
             var forced = new Dictionary<int, HashSet<string>>();
