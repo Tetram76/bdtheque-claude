@@ -1,6 +1,6 @@
 {
-  "fingerprint": "793de82b3ac5f27b549b5f91c1dd833105d793b282c2393cf3db0dea6a4a82a8",
-  "contractCount": 242,
+  "fingerprint": "75a0fb04a2608542ad7d0d1d59077498d33999c2dbcd7c3c4ec1dc2983ff1635",
+  "contractCount": 244,
   "steps": [
     {
       "state": "dashboard",
@@ -82,7 +82,7 @@
     },
     {
       "state": "author-record",
-      "new": 10,
+      "new": 11,
       "alsoCovers": [
         "author-record-entry",
         "universe-record-entry",
@@ -118,7 +118,7 @@
     },
     {
       "state": "advanced-search",
-      "new": 2,
+      "new": 3,
       "alsoCovers": [
         "saved-search-replay",
         "empty-albums"
@@ -129,8 +129,12 @@
         "src/Bdtheque.Frontend/Components/Search/AdvancedSearchScreen.razor",
         "src/Bdtheque.Frontend/Components/Search/AdvancedSearchScreen.razor.css"
       ],
-      "interactions": [],
-      "interactionsOrNone": []
+      "interactions": [
+        "hover"
+      ],
+      "interactionsOrNone": [
+        "hover"
+      ]
     },
     {
       "state": "admin-home",
