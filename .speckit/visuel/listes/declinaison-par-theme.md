@@ -15,4 +15,5 @@ Ligne de la fiche enregistrée ([Principes communs](principes-communs.md), fiche
 - **La planche encrée** : le blanc du papier, qui tranche sur la teinte du bloc de la liste, et une barre d'encre noire ;
 - **La couverture du jour** : la teinte claire de la couleur du jour, et une barre de la couleur du texte ;
 - **Le sommaire de magazine** : un jaune clair, tiré du jaune du thème comme un surlignage, et une barre d'encre noire (#805) ;
-- **Le festival en métro** : un bleu clair, tiré du bleu du festival, et une barre de ce bleu, couleur de l'entrée active du menu (#806).
+- **Le festival en métro** : un bleu clair, tiré du bleu du festival, et une barre de ce bleu, couleur de l'entrée active du menu (#806) ;
+- **Le fanzine en risographie** : un jaune pâle, `#FFF39A`, tiré du jaune du thème comme un coup de surligneur, et une barre du rose du thème (#807).
