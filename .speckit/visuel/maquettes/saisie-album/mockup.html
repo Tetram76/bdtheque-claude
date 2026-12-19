@@ -557,7 +557,7 @@ class View extends Mockup {
   renderVals() {
     const t = THEMES[this.props.theme] ?? THEMES.planche;
     const x = EXAMPLES[this.props.exemple] ?? EXAMPLES.modification;
-    // The data changed since the reading, marked by a green pill after their label, the tags added ringed in green and those
+    // The data changed since the reading, marked by a green pill after their label, the tags added as the others (#807) and those
     // removed struck through until the saving (decisions of the user, #355); what was entered before a reload, under each datum (#329).
     const ex = EXAMPLES[this.props.exemple] ?? EXAMPLES.modification;
     const MODIFIED = '#1E7A3C';
@@ -565,8 +565,7 @@ class View extends Mockup {
     const tagsOf = (list) => list.map((n) => {
       const added = n.startsWith('+'), removed = n.startsWith('-');
       const name = added || removed ? n.slice(1) : n;
-      const style = added ? 'box-shadow: inset 0 0 0 2px ' + MODIFIED + ';'
-        : removed ? 'background: transparent; border: 2px dashed ' + t.line + '; color: ' + t.muted + '; text-decoration: line-through; padding-right: 8px;' : '';
+      const style = removed ? 'background: transparent; border: 2px dashed ' + t.line + '; color: ' + t.muted + '; text-decoration: line-through; padding-right: 8px;' : '';
       return { name, style, kept: !removed, removed };
     });
     const touched = (list) => list.some((n) => n.startsWith('+') || n.startsWith('-'));

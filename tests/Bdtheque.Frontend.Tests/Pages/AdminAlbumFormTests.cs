@@ -955,7 +955,7 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
     }
 
     [Fact]
-    public async Task Tag_Added_IsRinged_AndToldToScreenReaders()
+    public async Task Tag_Added_IsPresentedAsTheOthers_ItsLineMarkedModified()
     {
         var polar = Guid.NewGuid();
         var page = OpenAlbum();
@@ -964,8 +964,10 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         await tags.InvokeAsync(() => tags.Instance.OnAdd.InvokeAsync(new RecordOption(polar, "Polar", null)));
 
         var added = Tag(page.FindAll(".classification-tags")[0], "Polar");
-        Assert.Equal("added", added.GetAttribute("data-variant"));
-        Assert.Equal("ajouté", added.QuerySelector(".visually-hidden")!.TextContent);
+        // One presentation for one meaning, in creation as in modification: the mark of its line alone says the change (#807).
+        Assert.Equal("filled", added.GetAttribute("data-variant"));
+        Assert.Null(added.QuerySelector(".visually-hidden"));
+        Assert.NotNull(page.FindAll(".classification-tags")[0].QuerySelector(".classification-tags-name .modified-mark"));
     }
 
     [Fact]
