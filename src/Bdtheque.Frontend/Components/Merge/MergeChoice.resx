@@ -15,4 +15,13 @@
   <data name="Same" xml:space="preserve">
     <value>Identique dans les deux fiches</value>
   </data>
+  <data name="Conflict" xml:space="preserve">
+    <value>Conflit</value>
+  </data>
+  <data name="More" xml:space="preserve">
+    <value>Lire la suite</value>
+  </data>
+  <data name="Less" xml:space="preserve">
+    <value>Réduire</value>
+  </data>
 </root>

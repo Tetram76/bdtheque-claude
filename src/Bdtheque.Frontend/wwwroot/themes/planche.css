@@ -70,6 +70,8 @@
     --color-notice-border: #111111;
     /* The green pill of a datum modified is ringed with ink, as the tags: its green would not stand out from the cases. */
     --color-modified-border: #111111;
+    /* So is the pill « Conflit » of a merge, in the color of an alert. */
+    --color-alert-border: #111111;
     /* The line of what was entered before a reload, an inset ringed with ink, as a notice. */
     --color-redo: #FFFFFF;
     /* The row of the record just saved: white paper over the tint of its block, edged in ink (#346). */
