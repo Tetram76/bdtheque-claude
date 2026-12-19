@@ -113,6 +113,10 @@
       : { mark: "", text: "pas encore vue" };
   };
 
+  // A word in the plural from two on, as French has it; and a count with its noun: « 1 remarque », « 2 remarques ».
+  const plural = (count, word) => (count > 1 ? `${word}s` : word);
+  const counted = (count, noun) => `${count} ${plural(count, noun)}`;
+
   // The state of the whole path, on every step and on the recap: each step marked, and what is seen and noted out of the
   // whole.
   const showProgress = () => {
@@ -128,8 +132,8 @@
     if (!count) return;
     const seen = guide.steps.filter((step) => isSeen(record.steps[step.state])).length;
     const remarks = guide.steps.filter((step) => hasRemark(record.steps[step.state])).length;
-    const noted = remarks === 0 ? "aucune remarque" : remarks === 1 ? "1 remarque" : `${remarks} remarques`;
-    count.textContent = `${seen} étape${seen > 1 ? "s" : ""} sur ${guide.steps.length} vue${seen > 1 ? "s" : ""} aux deux largeurs · ${noted}.`;
+    const noted = remarks === 0 ? "aucune remarque" : counted(remarks, "remarque");
+    count.textContent = `${counted(seen, "étape")} sur ${guide.steps.length} ${plural(seen, "vue")} aux deux largeurs · ${noted}.`;
   };
 
   // The text of the recap: the remarks step by step, or the explicit validation of the theme when there is none.
