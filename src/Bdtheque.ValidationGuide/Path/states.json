@@ -570,6 +570,11 @@
       "file": "src/Bdtheque.Frontend/wwwroot/themes/planche.css",
       "rules": ["[data-theme=\"planche\"] .block-title[data-shape=\"star\"]"],
       "reason": "La bulle en étoile d'un titre exclamatif n'est tirée au hasard qu'à certains affichages d'une page, au plus une fois : le parcours ne peut pas compter sur elle."
+    },
+    {
+      "file": "src/Bdtheque.Frontend/wwwroot/themes/fanzine.css",
+      "rules": ["[data-theme=\"fanzine\"] .home-board .dashboard-spotlight-summary"],
+      "reason": "Le filet en tirets au-dessus du résumé de l'édition à la une ne paraît que pour une édition qui en a un, tirée au hasard chaque jour : le parcours ne peut pas compter sur elle."
     }
   ]
 }

@@ -172,7 +172,7 @@ jobs:
       fail-fast: false
       matrix:
         # The offered themes, in the order of the catalog (ThemeCatalog.Offered, TestThemesTests).
-        theme: [planche, gazette, couverture, magazine, festival]
+        theme: [planche, gazette, couverture, magazine, festival, fanzine]
     env:
       BDTHEQUE_TEST_THEME: ${{ matrix.theme }}
     steps:

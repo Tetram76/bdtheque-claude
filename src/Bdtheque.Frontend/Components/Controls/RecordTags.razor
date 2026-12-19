@@ -12,9 +12,8 @@
         @foreach (var item in Items)
         {
             var error = ErrorOf?.Invoke(item);
-            var added = Read is not null && Read.All(r => r.Id != item.Id);
+            @* Added or not, a record has the same tag: the label of its line says that the list is modified (#807). *@
             <Tag Text="@item.Label" OnRemove="() => OnRemove.InvokeAsync(item)" RemoveLabel="@RemoveLabel?.Invoke(item)"
-                 Variant="@(added ? TagVariant.Added : TagVariant.Filled)" Note="@(added ? L["Added"].Value : null)"
                  Invalid="@(error is not null)" DescribedBy="@(error is null ? null : ErrorId(errors, error))" />
         }
         @foreach (var item in Removed)
@@ -43,7 +42,7 @@
     private bool _adding;
 
     /// <summary>
-    /// The records as the form read them, for a record already saved: a record added since is ringed, one removed is presented
+    /// The records as the form read them, for a record already saved: a record added since is presented as the others, the mark of its line saying that the list is modified (#807); one removed is presented
     /// until the saving, struck through, with « Rétablir » (visuel/saisie-album/contenu.md, données modifiées, #355); none for a
     /// new record, all of whose records are new.
     /// </summary>

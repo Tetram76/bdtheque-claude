@@ -26,14 +26,16 @@ public sealed class Measurement(Uri frontend, string login, string password, Tex
     /// <summary>The widths of the windows of a step, those of the reference captures (choix-implementation/socle/themes.md).</summary>
     public static readonly IReadOnlyList<(int Width, int Height)> Windows = [(1440, 900), (414, 896)];
 
-    // The page loaded, past the welcome screen of the first request of a browser, and drawn by « La planche encrée »; then
+    // The page loaded, past the welcome screen of the first request of a browser, and drawn by « La planche encrée »; its
+    // interactive forms (an entry, a side panel, the criteria of the advanced search) rendered by their circuit, which draws them
+    // anew once it starts, and would otherwise change the page while it is measured; then
     // its stylesheets applied, its fonts laid out and two frames drawn. The same judgement as the tests of bout en bout
     // (tests/Bdtheque.EndToEnd.Tests/PageReadiness.cs), each by a single call that the driver polls.
     private const string LoadedAndDrawn = """
         () => document.readyState === "complete" && !document.documentElement.hasAttribute("data-welcome")
             && (document.documentElement.dataset.theme !== "planche"
                 || [...document.querySelectorAll(".block")].every(block => block.offsetWidth <= 1 || block.dataset.drawn !== undefined))
-            && !document.querySelector(".entry-form:not([data-interactive]), .side-panel-form:not([data-interactive])")
+            && !document.querySelector(".entry-form:not([data-interactive]), .side-panel-form:not([data-interactive]), form.criteria:not([data-interactive])")
         """;
 
     private const string Settled = """

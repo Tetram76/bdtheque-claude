@@ -389,18 +389,18 @@ const THEMES = {
     tagBg: '#F6C343', tagText: '#1B2350', tagB: '0', tagR: '999px',
     kDisp: 'block', kText: '#5B6290', kW: '800', kSize: '13px', kLS: '.08em', kTT: 'uppercase', kPre: (label) => 'Station ' + label
   },
-  riso: {
+  fanzine: {
     ...BASE,
-    bg: '#F4EFE4', text: '#0078BF', muted: '#0078BF', line: '#0078BF',
-    acc: '#0078BF', onAcc: '#F4EFE4', link: '#0078BF', warn: '#FF48B0', onWarn: '#002284', del: '#C4007A', nBg: 'rgba(0,120,191,.12)', nFg: '#00578C',
+    bg: '#F4EFE4', text: '#006BAA', muted: '#006BAA', line: '#006BAA',
+    acc: '#006BAA', onAcc: '#F4EFE4', link: '#006BAA', warn: '#F044A6', onWarn: '#FFFFFF', del: '#C4007A', nBg: 'rgba(0,107,170,.12)', nFg: '#00578C',
     fd: "'Rubik Mono One', sans-serif", fdw: '400', fb: "'Space Grotesk', system-ui, sans-serif", h1size: 'clamp(20px, 2.4vw, 28px)',
-    cBg: 'transparent', cB: '2px dashed #0078BF', cBT: '2px dashed #0078BF', cR: '0', cPad: 'clamp(14px, 2.2vw, 22px)', hiSh: '7px 6px 0 rgba(255,72,176,.85)',
-    tBg: 'rgba(0,120,191,.07)', tB: '0', tR: '0', rowB: '2px dotted #FF48B0',
-    inBg: 'transparent', inB: '2px dashed #0078BF', inR: '0', btnR: '0', secB: '2px solid #0078BF', secText: '#0078BF', thR: '0',
-    hBg: 'transparent', hText: '#0078BF', hLine: '2px dashed #0078BF', hInBg: 'transparent', hInB: '2px dashed #0078BF', hInText: '#0078BF',
-    helpBg: '#0078BF', helpText: '#F4EFE4', helpR: '50%', helpB: '0',
-    lgText: '#0078BF', lgTSh: '3px 2px 0 rgba(255,72,176,.85)', lgFont: "400 20px 'Rubik Mono One', sans-serif", lgTT: 'uppercase', lgDot: '#FF48B0',
-    tagBg: 'transparent', tagText: '#0078BF', tagB: '2px solid #FF48B0', tagR: '0'
+    cBg: 'transparent', cB: '2px dashed #006BAA', cBT: '2px dashed #006BAA', cR: '0', cPad: 'clamp(14px, 2.2vw, 22px)', hiSh: '7px 6px 0 rgba(240,68,166,.85)',
+    tBg: 'rgba(0,107,170,.07)', tB: '0', tR: '0', rowB: '2px dotted #F044A6',
+    inBg: 'transparent', inB: '2px dashed #006BAA', inR: '0', btnR: '0', secB: '2px solid #006BAA', secText: '#006BAA', thR: '0',
+    hBg: 'transparent', hText: '#006BAA', hLine: '2px dashed #006BAA', hInBg: 'transparent', hInB: '2px dashed #006BAA', hInText: '#006BAA',
+    helpBg: '#006BAA', helpText: '#F4EFE4', helpR: '50%', helpB: '0',
+    lgText: '#006BAA', lgTSh: '3px 2px 0 rgba(240,68,166,.85)', lgFont: "400 20px 'Rubik Mono One', sans-serif", lgTT: 'uppercase', lgDot: '#F044A6',
+    tagBg: 'transparent', tagText: '#006BAA', tagB: '2px solid #F044A6', tagR: '0'
   },
   librairie: {
     ...BASE,
@@ -810,7 +810,7 @@ class View extends Mockup {
 }
 
 Mockup.mount(View, {
-  theme: { label: 'Thème', editor: 'enum', options: ['planche', 'gazette', 'sommaire', 'festival', 'riso', 'librairie', 'vignettes', 'couverture'], default: 'planche' },
+  theme: { label: 'Thème', editor: 'enum', options: ['planche', 'gazette', 'sommaire', 'festival', 'fanzine', 'librairie', 'vignettes', 'couverture'], default: 'planche' },
   entite: { label: 'Liste', editor: 'enum', options: ['series', 'editions', 'isbn', 'intentions', 'auteurs', 'editeurs', 'genres', 'univers'], default: 'series' },
   filtres: { label: 'Filtres ouverts', editor: 'boolean', default: false },
   acceptees: { label: 'ISBN acceptés affichés', editor: 'boolean', default: false },

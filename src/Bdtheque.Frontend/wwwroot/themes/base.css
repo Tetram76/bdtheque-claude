@@ -82,6 +82,10 @@
     --color-accent: #2D5DA1;
     --color-text-on-accent: #FFFFFF;
     --color-accent-text: #2D5DA1;
+    /* A text a theme sets apart in a second ink, on its background or its surface (the edition in the spotlight, the date of
+       an entry, the link to the albums of the home page of « Le fanzine en risographie »): the color of the links by
+       default. */
+    --color-text-accented: var(--color-accent-text);
     /* A state that is on (e.g. the audience measurement, active for this browser): the accent, unless the accent of the
        theme cannot tell it from the text. */
     --color-state-on: var(--color-accent);
@@ -207,6 +211,9 @@
     --font-size-page-title: 1.625rem;
     --line-height-text: 1.5;
     --line-height-heading: 1.2;
+    /* The shadow of the titles of a page and of its blocks: none by default; the other ink, offset as a print out of register,
+       in « Le fanzine en risographie ». */
+    --heading-shadow: none;
 
     /* Shapes */
     --radius-block: 0.5rem;
@@ -226,6 +233,9 @@
     --border-block: 1px solid var(--color-rule);
     /* The border of a control, a button or a tag, and of an entry of the menu of the consultation (none by default). */
     --border-width-control: 1px;
+    /* The style of the border of a field, a list or a box of text: solid by default, dashed in a theme whose frames are
+       (« Le fanzine en risographie »). Its width and color are those of a control. */
+    --border-style-field: solid;
     /* The ring of ink around a state dot, none by default. */
     --border-width-state-dot: 0;
     /* A length, which the rule of the arrow of the saved searches compares (SavedSearchesMenu.razor.css). */
@@ -299,6 +309,10 @@
     --record-visual-background: transparent;
     --record-visual-shadow: none;
     --record-visual-tilt: 0deg;
+    /* A piece of tape that holds the visual, across its top edge, in a theme that pastes it (« Le fanzine en risographie »):
+       none by default (--record-visual-tape-display), and its color. */
+    --record-visual-tape-display: none;
+    --record-visual-tape: transparent;
     /* The corners of that frame: those of a cover by default; a theme frames it with corners of its own (the rounded blue
        frame of « Le festival en métro »). */
     --record-visual-radius: var(--radius-cover);
@@ -326,9 +340,10 @@
     --color-text-on-role-colorist: var(--color-text-on-palette);
     --color-nest: #F2F1ED;
     /* The lines of a bibliography, each in the colour of its nature, never of its level (visuel/fiche-auteur/contenu.md,
-       #806): an album on the tint of the box of the albums of a series, a series on the block, unless the theme gives others. */
-    --color-bibliography-album: var(--color-nest);
-    --color-bibliography-series: transparent;
+       #806, #807): a series on a tint, an album, with the box of the albums of a series, on the colour of the block, so that
+       the many albums do not load the page; unless the theme gives others. */
+    --color-bibliography-album: var(--color-surface);
+    --color-bibliography-series: var(--color-nest);
     --radius-nest: var(--radius-tile);
 
     /* The home page, whose layout each theme presents its own way (visuel/dashboard/): on a wide screen, the grid of its
@@ -442,6 +457,11 @@
     --home-poster-tag-display: none;
     --home-construction-display: none;
     --home-browse-arrow-display: inline;
+    /* The fanzine (visuel/dashboard/le-fanzine-en-risographie.md): the masthead of the zine above the greeting, its name
+       and its issue (« Zine n° … · Prix libre », « Numéro zéro » for an empty collection); for an empty collection, the
+       empty place of a cover where the first album will be pasted. Decorations, which only that theme shows. */
+    --home-zine-display: none;
+    --home-paste-display: none;
     /* The color of the line of the festival, which serves its stations, and the text read on it (« N » of a terminus). */
     --color-line: var(--color-accent);
     --color-text-on-line: var(--color-text-on-accent);
@@ -526,6 +546,11 @@ h3 {
     line-height: var(--line-height-heading);
 }
 
+h1,
+h2 {
+    text-shadow: var(--heading-shadow);
+}
+
 h1 {
     font-size: var(--font-size-page-title);
 }
@@ -571,7 +596,7 @@ textarea {
     inline-size: 100%;
     min-inline-size: 0;
     padding: 0 var(--control-padding-inline);
-    border: var(--border-width-control) solid var(--color-control-border);
+    border: var(--border-width-control) var(--border-style-field) var(--color-control-border);
     border-radius: var(--radius-control);
     background-color: var(--color-control-background);
     color: var(--color-text);

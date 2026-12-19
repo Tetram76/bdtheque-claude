@@ -102,4 +102,16 @@
   <data name="Start.Login" xml:space="preserve">
     <value>La connexion est demandée à l'ouverture.</value>
   </data>
+  <data name="Zine.IssueZero" xml:space="preserve">
+    <value>Numéro zéro</value>
+  </data>
+  <data name="Zine.Price" xml:space="preserve">
+    <value>Prix libre</value>
+  </data>
+  <data name="Paste.Here" xml:space="preserve">
+    <value>Collez ici</value>
+  </data>
+  <data name="Paste.Cover" xml:space="preserve">
+    <value>la couverture du premier album</value>
+  </data>
 </root>

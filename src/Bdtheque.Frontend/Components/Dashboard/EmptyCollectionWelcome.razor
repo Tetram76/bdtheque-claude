@@ -1,4 +1,5 @@
 @inject IStringLocalizer<EmptyCollectionWelcome> L
+@inject IStringLocalizer<LayoutText> Layout
 
 @* The welcome screen of an empty collection (visuel/dashboard/collection-vide.md), in place of the dashboard, which would
    have nothing to show: no counter, and no search in the header, which would have almost nothing to find. Each block
@@ -28,6 +29,9 @@
         @* The label of the editorial, above the title in a magazine (--home-editorial-display): a decoration. *@
         <p class="empty-collection-editorial" aria-hidden="true">@L["Editorial"]</p>
         <p class="empty-collection-poster-tag" aria-hidden="true">@L["Poster.Tag"]</p>
+        @* The masthead of the zine, which only the fanzine prints above its title (--home-zine-display): its name and its issue
+           zero. A decoration. *@
+        <p class="empty-collection-zine" aria-hidden="true"><span class="empty-collection-zine-name">@Layout["AppName"]</span> <span class="empty-collection-zine-issue">@L["Zine.IssueZero"] · @L["Zine.Price"]</span></p>
         <div class="empty-collection-main">
             @* The place of the first album on the front page, as a page is laid out before its photo arrives. *@
             <div class="empty-collection-photo" aria-hidden="true">
@@ -51,6 +55,12 @@
                     <rect class="shelf-end" x="138" y="40" width="6" height="38" />
                     <line class="shelf-board" x1="8" y1="80" x2="152" y2="80" />
                 </svg>
+            </div>
+            @* The empty place of a cover where the first album will be pasted, which only the fanzine shows (--home-paste-display),
+               beside the texts. A decoration, which says nothing the texts do not say. *@
+            <div class="empty-collection-paste" aria-hidden="true">
+                <span class="empty-collection-paste-here">@L["Paste.Here"]</span>
+                <span class="empty-collection-paste-cover">@L["Paste.Cover"]</span>
             </div>
         </div>
     </Block>

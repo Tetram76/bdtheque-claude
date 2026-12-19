@@ -3,6 +3,7 @@
    (--record-visual-track, set by the page when that width depends on the room, e.g. the cover of an album), centred in the
    column of the head: the mention, at its start, is on the left edge of the visual, which stretches over the column. */
 .record-visual {
+    position: relative;
     display: grid;
     grid-row: span 2;
     grid-template-rows: subgrid;
@@ -21,4 +22,21 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--color-text-muted);
+}
+
+/* The piece of tape that holds the visual, across the middle of its top edge, in a theme that pastes it
+   (--record-visual-tape-display): placed in the row of the visual, whose area is its containing block. A decoration. */
+.record-visual::after {
+    content: "";
+    display: var(--record-visual-tape-display);
+    position: absolute;
+    grid-row: 2;
+    grid-column: 1;
+    inset-block-start: -0.625rem;
+    inset-inline-start: calc(50% - 2rem);
+    inline-size: 4rem;
+    block-size: 1.25rem;
+    background: var(--record-visual-tape);
+    rotate: -4deg;
+    pointer-events: none;
 }

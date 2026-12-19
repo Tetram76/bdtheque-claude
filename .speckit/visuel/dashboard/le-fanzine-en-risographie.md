@@ -2,21 +2,22 @@
 type: Référence visuelle
 title: 'Le fanzine en risographie'
 description: 'Alternative « Le fanzine en risographie » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-04T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T20:02:00Z }
 ---
 
 # Le fanzine en risographie
 
-Le dashboard présenté comme un fanzine imprimé en risographie : peu d'encres, qui se mélangent là où elles se chevauchent, avec un léger décalage d'impression. Source : `riso.html`.
+Le dashboard présenté comme un fanzine imprimé en risographie : peu d'encres, qui se mélangent là où elles se chevauchent, avec un léger décalage d'impression. Source : `fanzine.html`.
 
 ## Apparence
 
 - **Couleurs** : papier écru `#F4EFE4` et trois encres.
-  - Le bleu `#0078BF` est la couleur du texte. Le rose fluo `#FF48B0` sert d'accent, et le jaune `#FFE800` sert de troisième couleur.
+  - Le bleu `#006BAA` est la couleur du texte. Le rose fluo `#F044A6` sert d'accent, et le jaune `#FFE800` sert de troisième couleur. Le bleu et le rose de la maquette (`#0078BF`, `#FF48B0`) sont à peine assombris, sans changement visible, pour que le bleu se lise comme un texte sur le papier et sur le jaune, et que le rose atteigne le contraste d'un grand texte sur le papier.
+  - Le texte posé sur le rose est blanc, et un texte rose est posé sur le papier, quelle que soit leur taille, petits textes compris (entrée active du menu, libellé d'un compteur, libellé de l'édition, liens) : ce thème déroge, pour ces deux paires seulement, au contraste d'un texte courant, que le seuil d'un grand texte remplace (décision de l'utilisateur, #807).
   - Les aplats qui se chevauchent se mélangent, comme deux encres superposées.
   - Les gros titres portent une ombre décalée de l'autre encre, qui imite le décalage d'impression.
-- **Typographie** : *Rubik Mono One*, une police large en capitales, pour le nom, les titres et les grands chiffres ; *Space Grotesk* pour le texte.
-- **Mise en page** : un collage. Bandes de papier et couvertures sont légèrement inclinées, les couvertures sont tenues par un morceau de scotch, et les traits de séparation sont en pointillés.
+- **Typographie** : *Rubik Mono One*, une police large en capitales, pour le nom, les titres et les grands chiffres ; *Space Grotesk* pour le texte, et pour les chiffres des compteurs de l'accueil, que les contre-formes étroites de *Rubik Mono One* rendraient illisibles à leur taille (décision de l'utilisateur, #807).
+- **Mise en page** : un collage. Bandes de papier et couvertures sont légèrement inclinées, les couvertures sont tenues par un morceau de scotch, et les traits de séparation sont en pointillés. Les cadres et les champs l'étant aussi, comme ce qu'une fiche affiche par une autre (les genres et univers d'un album hérités de sa série), une action qui ajoute à une liste, « + Ajouter », a un cadre plein, comme les boutons du thème, pour ne pas s'y confondre (décision de l'utilisateur, #807).
 
 ## Présentation
 

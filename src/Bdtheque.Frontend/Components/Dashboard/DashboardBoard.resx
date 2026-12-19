@@ -102,4 +102,10 @@
   <data name="Spotlight.Tag" xml:space="preserve">
     <value>Tête d'affiche</value>
   </data>
+  <data name="Zine.Issue" xml:space="preserve">
+    <value>Zine n°</value>
+  </data>
+  <data name="Zine.Price" xml:space="preserve">
+    <value>Prix libre</value>
+  </data>
 </root>

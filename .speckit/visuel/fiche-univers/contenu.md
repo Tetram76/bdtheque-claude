@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Contenu'
 description: 'Contenu de la fiche d''un univers : univers parents, description, arborescence de son univers de premier niveau, séries et albums rattachés.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-26T14:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T20:02:00Z }
 ---
 
 # Contenu
@@ -16,7 +16,7 @@ Ce qui n'est pas renseigné n'est pas affiché ([Convivialité et efficacité](.
 - **Où se situe-t-il ?** (mention « Arborescence ») : toute l'arborescence de son univers de premier niveau, lui-même compris, dans un bloc à elle, entre sa description et ses séries et albums : l'univers parmi ses frères, ses parents parmi les leurs, et les sous-univers de chacun, à tous les niveaux (décisions de l'utilisateur, #607, maquette à l'appui) ; un univers de premier niveau sans sous-univers n'a pas de bloc, qui ne présenterait que lui :
   - un résumé en tête, comme celui de la bibliographie : le nombre d'univers de l'arborescence, celui de ses niveaux, et leur ordre (« L'arborescence de son univers de premier niveau : 10 univers, sur 4 niveaux, chacun sous son parent, frères par ordre alphabétique. ») ;
   - l'**arborescence**, dessinée par ses branches, de l'univers de premier niveau, sans branche qui y mène : chacun en retrait sous son parent et suivi de ses propres sous-univers, frères par ordre alphabétique, comme dans la liste des univers de l'administration ([Liste par liste](../listes/liste-par-liste.md)) ; une branche relie chaque univers à son parent, et s'arrête au dernier de ses frères ;
-  - une ligne par univers, peu espacée de la suivante : son **nom**, souligné en permanence, qui mène à sa fiche, puis, sur la même ligne et en texte atténué, ce qui lui est rattaché, ses propres sous-univers compris, tel que les étiquettes de sa propre fiche le disent, sous la forme de la colonne « Contenu » de la liste des univers, un nombre nul omis (« 2 séries · 7 albums », « 1 album ») ; rien ne lui étant rattaché, « Aucun album rattaché », comme dans les étiquettes de l'en-tête ; le décompte passe sous le nom quand la place manque ;
+  - une ligne par univers, peu espacée de la suivante : son **nom**, souligné en permanence, qui mène à sa fiche, puis, sur la même ligne et en texte atténué, ce qui lui est rattaché, ses propres sous-univers compris, tel que les étiquettes de sa propre fiche le disent, sous la forme de la colonne « Contenu » de la liste des univers, un nombre nul omis (« 2 séries · 7 albums », « 1 album ») ; rien ne lui étant rattaché, rien n'est dit : une mention qui se répéterait de ligne en ligne n'apporterait rien (décision de l'utilisateur, #807) ; le décompte passe sous le nom quand la place manque ;
   - l'**univers de la fiche** mis en évidence, son nom dans une étiquette pleine de la couleur d'accent, sans lien, la page étant la sienne ;
   - pas d'icône devant chaque univers : la bulle de pensée n'y apporterait aucune information, le bloc disant déjà ce qu'il présente (décision de l'utilisateur).
 - **Quelles séries, quels albums ?** : ses séries et ses albums, sous-univers compris, présentés comme la bibliographie d'un auteur ([Contenu](../fiche-auteur/contenu.md), « Sur quels albums ? »), sans les rôles, que rien ne crédite ici :
