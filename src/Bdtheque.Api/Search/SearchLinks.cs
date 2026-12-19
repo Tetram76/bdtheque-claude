@@ -31,11 +31,13 @@ internal sealed record SearchScope(BdthequeDbContext Context, int UniverseAncest
 /// </param>
 /// <param name="IsOptional">For a link to one record: whether a record may have none (e.g. an album without series).</param>
 /// <param name="FollowsUniverseHierarchy">Whether <paramref name="Related"/> needs the depth of the hierarchy of the universes.</param>
+/// <param name="Reverse">The link of the target leading back, where the model has one (<see cref="SearchLinkDescription.Reverse"/>).</param>
+/// <param name="Unset">The links of the target never set through this one (<see cref="SearchLinkDescription.Unset"/>).</param>
 internal sealed record SearchLinkDefinition(
     string Key, EntityKind Target, bool IsMultiple, Func<SearchScope, LambdaExpression> Related, bool IsOptional = false,
-    bool FollowsUniverseHierarchy = false)
+    bool FollowsUniverseHierarchy = false, string? Reverse = null, IReadOnlyList<string>? Unset = null)
 {
-    public SearchLinkDescription Describe() => new(Key, Target, IsMultiple, IsOptional);
+    public SearchLinkDescription Describe() => new(Key, Target, IsMultiple, IsOptional, Reverse, Unset);
 }
 
 /// <summary>

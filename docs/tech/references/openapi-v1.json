@@ -21454,6 +21454,23 @@
             "type": "boolean",
             "description": "For a link to one record: whether a record may have none, which \"is set\" and \"is not set\" then ask.",
             "default": false
+          },
+          "reverse": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The link of the target leading back to the records it is reached from; `null` where the model has none."
+          },
+          "unset": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The links of the target to a single record never set on a record reached through this one, which the constraints of the model\nrule out (the edition of the intent on an album itself); `null` for none."
           }
         },
         "description": "A link of the model from an entity to related records (fonctionnel/recherche-avancee/liens-entre-entites.md)."

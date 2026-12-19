@@ -37,7 +37,13 @@ public sealed record SearchFieldDescription(
 /// <summary>A link of the model from an entity to related records (fonctionnel/recherche-avancee/liens-entre-entites.md).</summary>
 /// <param name="IsMultiple">Whether it leads to several records, its condition then being quantified.</param>
 /// <param name="IsOptional">For a link to one record: whether a record may have none, which "is set" and "is not set" then ask.</param>
-public sealed record SearchLinkDescription(string Key, EntityKind Target, bool IsMultiple, bool IsOptional = false);
+/// <param name="Reverse">The link of the target leading back to the records it is reached from; <c>null</c> where the model has none.</param>
+/// <param name="Unset">
+/// The links of the target to a single record never set on a record reached through this one, which the constraints of the model
+/// rule out (the edition of the intent on an album itself); <c>null</c> for none.
+/// </param>
+public sealed record SearchLinkDescription(
+    string Key, EntityKind Target, bool IsMultiple, bool IsOptional = false, string? Reverse = null, IReadOnlyList<string>? Unset = null);
 
 /// <summary>Type of a data, which determines its comparisons and how its values are written.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<SearchDataType>))]

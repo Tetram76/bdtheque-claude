@@ -105,9 +105,10 @@ public sealed class CriteriaGroup : CriteriaNode
             _ => NodeOf(condition, context) as CriteriaGroup ?? With(GroupMode.All, NodeOf(condition, context)),
         };
 
-    // The conditions on the records of a link to several: the records themselves designated there.
-    internal static CriteriaGroup Block(SearchCondition? condition, SearchSchema schema, SearchEntityDescription target, VariableConditions variables) =>
-        From(condition, new Context(schema, target, Designates: true, variables));
+    // The conditions on the records of a link to several: the records themselves designated there, reached through the link.
+    internal static CriteriaGroup Block(
+        SearchCondition? condition, SearchSchema schema, SearchLinkDescription link, SearchEntityDescription target, VariableConditions variables) =>
+        From(condition, new Context(schema, target, Designates: true, variables, link));
 
     private static CriteriaNode? NodeOf(SearchCondition condition, Context context) =>
         condition switch
@@ -120,7 +121,7 @@ public sealed class CriteriaGroup : CriteriaNode
             SearchNot { Condition: SearchLink link } => (CriteriaNode?)CriteriaLink.NotSet(link, context.Schema, context.Entity) ?? With(GroupMode.None, NodeOf(link, context)),
             SearchNot not => With(GroupMode.None, NodeOf(not.Condition, context)),
             SearchCriterion criterion => context.Variables.Built(criterion, CriteriaRule.From(criterion, context.Entity, context.Designates)),
-            SearchDataComparison comparison => CriteriaRule.From(comparison, context.Schema, context.Entity, context.Designates),
+            SearchDataComparison comparison => CriteriaRule.From(comparison, context.Schema, context.Entity, context.Designates, context.Through),
             SearchLink link when context.Entity.Links.FirstOrDefault(l => l.Key == link.Link) is { IsMultiple: false } single => Single(link, single, context),
             SearchLink link => CriteriaLink.From(link, context.Schema, context.Entity, context.Variables),
             _ => null,
@@ -135,7 +136,7 @@ public sealed class CriteriaGroup : CriteriaNode
         if (link.Condition is null || link.Quantifier is not null)
             return null;
 
-        var within = context with { Entity = Describe(context.Schema, description.Target), Designates = false };
+        var within = context with { Entity = Describe(context.Schema, description.Target), Designates = false, Through = description };
         return Prefixed(NodeOf(link.Condition, within), description);
     }
 
@@ -189,9 +190,10 @@ public sealed class CriteriaGroup : CriteriaNode
         return group;
     }
 
-    // What the conditions of a group are on: the schema, the entity, and whether the record itself is designated there, at the
-    // level of the entity searched.
-    private sealed record Context(SearchSchema Schema, SearchEntityDescription Entity, bool Designates, VariableConditions Variables);
+    // What the conditions of a group are on: the schema, the entity, whether the record itself is designated there, at the level of
+    // the entity searched, and the link the record is reached through, which the other data compared never lead back by.
+    private sealed record Context(
+        SearchSchema Schema, SearchEntityDescription Entity, bool Designates, VariableConditions Variables, SearchLinkDescription? Through = null);
 }
 
 /// <summary>A criterion on a data of the entity: its comparison, and its values, written as the contract writes them (<see cref="SearchCriterion"/>).</summary>
@@ -292,8 +294,8 @@ public sealed class CriteriaRule : CriteriaCondition
     /// Whether the comparison may be to another data: one of those the type of the data allows so, all taking a single value, and
     /// some data reached from the record that it compares to (<see cref="CriteriaOperand.For"/>).
     /// </summary>
-    public bool ComparesToData(SearchSchema schema, SearchEntityDescription entity) =>
-        Field.DataComparisons.Contains(Comparison) && CriteriaOperand.For(Field, schema, entity) is not null;
+    public bool ComparesToData(SearchSchema schema, SearchEntityDescription entity, SearchLinkDescription? through) =>
+        Field.DataComparisons.Contains(Comparison) && CriteriaOperand.For(Field, schema, entity, through) is not null;
 
     /// <summary>
     /// Compares the data to <paramref name="other"/>, or to values again for <c>null</c>; a date to another at the precision shown,
@@ -441,11 +443,12 @@ public sealed class CriteriaRule : CriteriaCondition
     /// comparison its type does not allow so, to a data it does not reach (<see cref="CriteriaOperand.Of"/>), or with an option of
     /// another type (a precision for a text, case and accents for a date, none for a date, or one both dates are not known to).
     /// </summary>
-    internal static CriteriaRule? From(SearchDataComparison comparison, SearchSchema schema, SearchEntityDescription entity, bool designates)
+    internal static CriteriaRule? From(
+        SearchDataComparison comparison, SearchSchema schema, SearchEntityDescription entity, bool designates, SearchLinkDescription? through)
     {
         if (CriteriaFields.Of(entity, designates).FirstOrDefault(f => f.Key == comparison.Field) is not { Type: not SearchDataType.Record } field
             || !field.DataComparisons.Contains(comparison.Comparison)
-            || CriteriaOperand.Of(field, schema, entity, comparison.Other) is not { } other
+            || CriteriaOperand.Of(field, schema, entity, through, comparison.Other) is not { } other
             || (comparison.MatchCaseAndAccents && field.Type != SearchDataType.Text)
             || comparison.DatePrecision is null == (field.Type == SearchDataType.Date))
             return null;
@@ -483,12 +486,15 @@ public sealed class CriteriaOperand
     private readonly SearchFieldDescription _compared;
     private readonly SearchSchema _schema;
     private readonly SearchEntityDescription _origin;
+    private readonly SearchLinkDescription? _through;
 
-    private CriteriaOperand(SearchFieldDescription compared, SearchSchema schema, SearchEntityDescription origin, SearchFieldDescription field)
+    private CriteriaOperand(
+        SearchFieldDescription compared, SearchSchema schema, SearchEntityDescription origin, SearchLinkDescription? through, SearchFieldDescription field)
     {
         _compared = compared;
         _schema = schema;
         _origin = origin;
+        _through = through;
         Field = field;
     }
 
@@ -505,19 +511,20 @@ public sealed class CriteriaOperand
     public IEnumerable<SearchFieldDescription> FieldsAt(int step) => Fields(_compared, EntityAt(step), step == 0);
 
     /// <summary>The links <paramref name="step"/> offers: those of the record reached to a single record that lead to some data.</summary>
-    public IEnumerable<SearchLinkDescription> LinksAt(int step) => Leading(_compared, _schema, EntityAt(step));
+    public IEnumerable<SearchLinkDescription> LinksAt(int step) => Leading(_compared, _schema, EntityAt(step), step == 0 ? _through : Links[step - 1]);
 
     /// <summary>
-    /// The first data <paramref name="compared"/> may be compared to from a record of <paramref name="entity"/>: of the record, or
-    /// else through the first link leading to some; <c>null</c> when none can be reached.
+    /// The first data <paramref name="compared"/> may be compared to from a record of <paramref name="entity"/>, reached
+    /// <paramref name="through"/> a link if any: of the record, or else through the first link leading to some; <c>null</c> when none
+    /// can be reached.
     /// </summary>
-    public static CriteriaOperand? For(SearchFieldDescription compared, SearchSchema schema, SearchEntityDescription entity)
+    public static CriteriaOperand? For(SearchFieldDescription compared, SearchSchema schema, SearchEntityDescription entity, SearchLinkDescription? through = null)
     {
         if (compared.Type == SearchDataType.Record || compared.DataComparisons.Count == 0
-            || PathFrom(compared, schema, entity, own: true) is not { } path)
+            || PathFrom(compared, schema, entity, through, own: true) is not { } path)
             return null;
 
-        var operand = new CriteriaOperand(compared, schema, entity, compared);
+        var operand = new CriteriaOperand(compared, schema, entity, through, compared);
         operand.Links.AddRange(path);
         operand.Field = operand.FieldsAt(path.Count).First();
         return operand;
@@ -538,7 +545,7 @@ public sealed class CriteriaOperand
     {
         Links.RemoveRange(step, Links.Count - step);
         Links.Add(link);
-        Links.AddRange(PathFrom(_compared, _schema, EntityAt(Links.Count), own: false)!);
+        Links.AddRange(PathFrom(_compared, _schema, EntityAt(Links.Count), link, own: false)!);
         Field = FieldsAt(Links.Count).First();
     }
 
@@ -547,7 +554,7 @@ public sealed class CriteriaOperand
     /// <summary>The same data, compared from the same record, apart from it.</summary>
     public CriteriaOperand Copy()
     {
-        var copy = new CriteriaOperand(_compared, _schema, _origin, Field);
+        var copy = new CriteriaOperand(_compared, _schema, _origin, _through, Field);
         copy.Links.AddRange(Links);
         return copy;
     }
@@ -582,10 +589,13 @@ public sealed class CriteriaOperand
 
     /// <summary>The links offered after <paramref name="links"/>: those of the record reached to a single record that lead to some data.</summary>
     public IEnumerable<SearchLinkDescription> LinksAlong(IReadOnlyList<SearchLinkDescription> links) =>
-        Leading(_compared, _schema, EntityAlong(links));
+        Leading(_compared, _schema, EntityAlong(links), links.Count == 0 ? _through : links[^1]);
 
     /// <summary>The entity of the record the data compared is on, which the operand starts from.</summary>
     public SearchEntityDescription Origin => _origin;
+
+    /// <summary>The link the record of the data compared is reached through; <c>null</c> for the record of the search.</summary>
+    public SearchLinkDescription? Through => _through;
 
     /// <summary>The data compared, which the operand is compared to.</summary>
     public SearchFieldDescription Compared => _compared;
@@ -597,9 +607,10 @@ public sealed class CriteriaOperand
     /// The other data <paramref name="operand"/> names as the screen offers it; <c>null</c> for one it does not: a link that is not
     /// to a single record or leads to no data, a data it cannot be compared to.
     /// </summary>
-    internal static CriteriaOperand? Of(SearchFieldDescription compared, SearchSchema schema, SearchEntityDescription entity, SearchOperand? operand)
+    internal static CriteriaOperand? Of(
+        SearchFieldDescription compared, SearchSchema schema, SearchEntityDescription entity, SearchLinkDescription? through, SearchOperand? operand)
     {
-        if (operand is null || For(compared, schema, entity) is not { } other)
+        if (operand is null || For(compared, schema, entity, through) is not { } other)
             return null;
 
         other.Links.Clear();
@@ -625,30 +636,35 @@ public sealed class CriteriaOperand
     private static IEnumerable<SearchFieldDescription> Fields(SearchFieldDescription compared, SearchEntityDescription entity, bool own) =>
         CriteriaFields.Of(entity, designates: false).Where(f => Comparable(compared, f) && !(own && f.Key == compared.Key));
 
-    // The links of entity to a single record that lead to some data compared compares to, at their end or further on.
-    private static IEnumerable<SearchLinkDescription> Leading(SearchFieldDescription compared, SearchSchema schema, SearchEntityDescription entity) =>
-        entity.Links.Where(l => !l.IsMultiple && PathFrom(compared, schema, CriteriaGroup.Describe(schema, l.Target), own: false) is not null);
+    // The links of entity, reached through a link, to a single record that lead to some data compared compares to, at their end or
+    // further on: those the record offers (CriteriaMenu.Onward).
+    private static IEnumerable<SearchLinkDescription> Leading(
+        SearchFieldDescription compared, SearchSchema schema, SearchEntityDescription entity, SearchLinkDescription? through) =>
+        CriteriaMenu.Onward(entity, through)
+            .Where(l => !l.IsMultiple && PathFrom(compared, schema, CriteriaGroup.Describe(schema, l.Target), l, own: false) is not null);
 
-    // The shortest path of links to a single record from a record of entity to one carrying some data compared compares to: none
-    // when the record carries one itself (own: the record of the data compared); null when no path leads to one. Breadth first,
-    // each entity looked at once, the links of the model making cycles (a universe and its parent).
-    private static List<SearchLinkDescription>? PathFrom(SearchFieldDescription compared, SearchSchema schema, SearchEntityDescription entity, bool own)
+    // The shortest path of links to a single record from a record of entity, reached through a link, to one carrying some data compared
+    // compares to, through the links each record offers: none when the record carries one itself (own: the record of the data
+    // compared); null when no path leads to one. Breadth first, each entity reached through each link looked at once, the links of the
+    // model making cycles (a universe and its parent).
+    private static List<SearchLinkDescription>? PathFrom(
+        SearchFieldDescription compared, SearchSchema schema, SearchEntityDescription entity, SearchLinkDescription? through, bool own)
     {
         if (Fields(compared, entity, own).Any())
             return [];
 
-        var seen = new HashSet<EntityKind> { entity.Entity };
-        var paths = new Queue<(SearchEntityDescription Entity, List<SearchLinkDescription> Path)>([(entity, [])]);
+        var seen = new HashSet<(EntityKind, string?)> { (entity.Entity, through?.Key) };
+        var paths = new Queue<(SearchEntityDescription Entity, SearchLinkDescription? Through, List<SearchLinkDescription> Path)>([(entity, through, [])]);
         while (paths.TryDequeue(out var reached))
         {
-            foreach (var link in reached.Entity.Links.Where(l => !l.IsMultiple))
+            foreach (var link in CriteriaMenu.Onward(reached.Entity, reached.Through).Where(l => !l.IsMultiple))
             {
                 var target = CriteriaGroup.Describe(schema, link.Target);
                 List<SearchLinkDescription> path = [.. reached.Path, link];
                 if (Fields(compared, target, own: false).Any())
                     return path;
-                if (seen.Add(target.Entity))
-                    paths.Enqueue((target, path));
+                if (seen.Add((target.Entity, link.Key)))
+                    paths.Enqueue((target, link, path));
             }
         }
 
@@ -876,7 +892,7 @@ public sealed class CriteriaLink : CriteriaCondition
         if (condition is null)
             return true;
 
-        Conditions = CriteriaGroup.Block(condition, Schema, Target, _variables);
+        Conditions = CriteriaGroup.Block(condition, Schema, Link, Target, _variables);
         return Conditions.Children.Count > 0;
     }
 

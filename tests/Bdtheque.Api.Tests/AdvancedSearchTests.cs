@@ -71,11 +71,11 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
                 nameof(AlbumRating), Enum.GetNames<AlbumRating>()),
             rating with { Comparisons = [.. rating.Comparisons], Members = [.. rating.Members!] },
             new RecordComparer());
-        Assert.Contains(new SearchLinkDescription("editions", EntityKind.Edition, true), album.Links);
-        Assert.Contains(new SearchLinkDescription("series", EntityKind.Series, false, IsOptional: true), album.Links);
+        Assert.Contains(new SearchLinkDescription("editions", EntityKind.Edition, true, Reverse: "album"), album.Links);
+        Assert.Contains(new SearchLinkDescription("series", EntityKind.Series, false, IsOptional: true, Reverse: "albums"), album.Links);
         var edition = schema.Entities.Single(e => e.Entity == EntityKind.Edition);
         // An edition always has its album: whether it is set says nothing (fonctionnel/recherche-avancee/liens-entre-entites.md).
-        Assert.Contains(new SearchLinkDescription("album", EntityKind.Album, false, IsOptional: false), edition.Links);
+        Assert.Contains(edition.Links, l => l is { Key: "album", Target: EntityKind.Album, IsMultiple: false, IsOptional: false });
         // Its states, named as wherever the possession of an album is presented (fonctionnel/regles-metier/appartenance-a-la-collection.md).
         var albumPossession = album.Fields.Single(f => f.Key == "possession");
         Assert.Equal(
@@ -89,6 +89,56 @@ public sealed class AdvancedSearchTests(ApiWebApplicationFactory factory) : ICla
         var acquisitionPrice = edition.Fields.Single(f => f.Key == "acquisitionPrice");
         Assert.Equal([IsSet, IsNotSet], acquisitionPrice.Comparisons);
         Assert.Empty(acquisitionPrice.DataComparisons);
+    }
+
+    /// <summary>
+    /// Each link names its reverse, which names it back and leads back to its entity, where the model has one: only the genres and
+    /// universes an album is attached to through its series too have none, the albums of a genre or a universe being those attached
+    /// by themselves (visuel/recherche-avancee/recherche-avancee.md, menu de la donnée).
+    /// </summary>
+    [Fact]
+    public async Task Schema_DescribesTheReverseOfEachLink()
+    {
+        var schema = (await _client.GetFromJsonAsync<SearchSchema>("/catalog/search/schema"))!;
+
+        var withoutReverse = new List<string>();
+        foreach (var entity in schema.Entities)
+        {
+            foreach (var link in entity.Links)
+            {
+                if (link.Reverse is null)
+                {
+                    withoutReverse.Add($"{entity.Entity}.{link.Key}");
+                    continue;
+                }
+
+                var reverse = schema.Entities.Single(e => e.Entity == link.Target).Links.Single(l => l.Key == link.Reverse);
+                Assert.Equal((entity.Entity, link.Key), (reverse.Target, reverse.Reverse));
+            }
+        }
+
+        Assert.Equal(["Album.genres", "Album.universes"], withoutReverse);
+    }
+
+    /// <summary>
+    /// The links to a single record never set on a record reached through a link, which the constraints of the purchase intents rule
+    /// out (modele-metier/intention-d-acquisition.md): the intent on an album targets no edition, that on an edition no album, and an
+    /// album with an edition is targeted by no intent on itself.
+    /// </summary>
+    [Fact]
+    public async Task Schema_DescribesTheLinkedRecordsNeverSetThroughALink()
+    {
+        var schema = (await _client.GetFromJsonAsync<SearchSchema>("/catalog/search/schema"))!;
+
+        var unset = schema.Entities
+            .SelectMany(e => e.Links.Where(l => l.Unset is not null).Select(l => $"{e.Entity}.{l.Key}:{string.Join(',', l.Unset!)}"))
+            .Order();
+        Assert.Equal(["Album.purchaseIntent:edition", "Edition.album:purchaseIntent", "Edition.purchaseIntent:album"], unset);
+        foreach (var link in schema.Entities.SelectMany(e => e.Links).Where(l => l.Unset is not null))
+        {
+            var target = schema.Entities.Single(e => e.Entity == link.Target);
+            Assert.All(link.Unset!, key => Assert.Contains(target.Links, l => l.Key == key && !l.IsMultiple));
+        }
     }
 
     /// <summary>
