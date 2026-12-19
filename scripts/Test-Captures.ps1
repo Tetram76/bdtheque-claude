@@ -76,9 +76,9 @@ if (-not $playwright) { throw 'The version of Microsoft.Playwright was not found
 
 # Bounds of a run (gestion-projet/gouvernance/regles-de-travail-de-l-agent.md, durée d'une commande). A test longer than a
 # minute is stuck: a capture takes about a second, the longest test a few seconds, and each action of the browser gives up
-# after 30 s; VSTest then stops the run. The whole run, from the start of the container to its end, lasts about eight
-# minutes on four processors (copy and build, 1 min; the 1,036 captures of four themes took 4 min 50 s, #805, so those of
-# the six themes about 7 min 15 s, #807): past twelve minutes, the container is stopped, whatever holds it (e.g. a Docker
+# after 30 s; VSTest then stops the run. The whole run, from the start of the container to its end, lasts about nine
+# minutes on four processors (copy and build, 1 min; the 1,036 captures of four themes took 4 min 50 s, #805, and the 1,550
+# of the six themes 7 min 50 s, #807): past twelve minutes, the container is stopped, whatever holds it (e.g. a Docker
 # engine that no longer answers), rather than left running without an end.
 $hangTimeout = '1min'
 $runTimeout = [TimeSpan]::FromMinutes(12)
