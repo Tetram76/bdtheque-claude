@@ -12,7 +12,7 @@ Le dashboard présenté comme un fanzine imprimé en risographie : peu d'encres,
 ## Apparence
 
 - **Couleurs** : papier écru `#F4EFE4` et trois encres.
-  - Le bleu `#006CAB` est la couleur du texte. Le rose fluo `#F044A6` sert d'accent, et le jaune `#FFE800` sert de troisième couleur. Le bleu et le rose de la maquette (`#0078BF`, `#FF48B0`) sont à peine assombris, sans changement visible, pour que le bleu se lise comme un texte sur le papier et sur le jaune, et que le rose atteigne le contraste d'un grand texte sur le papier.
+  - Le bleu `#006BAA` est la couleur du texte. Le rose fluo `#F044A6` sert d'accent, et le jaune `#FFE800` sert de troisième couleur. Le bleu et le rose de la maquette (`#0078BF`, `#FF48B0`) sont à peine assombris, sans changement visible, pour que le bleu se lise comme un texte sur le papier et sur le jaune, et que le rose atteigne le contraste d'un grand texte sur le papier.
   - Le texte posé sur le rose est blanc, et un texte rose est posé sur le papier, quelle que soit leur taille, petits textes compris (entrée active du menu, libellé d'un compteur, libellé de l'édition, liens) : ce thème déroge, pour ces deux paires seulement, au contraste d'un texte courant, que le seuil d'un grand texte remplace (décision de l'utilisateur, #807).
   - Les aplats qui se chevauchent se mélangent, comme deux encres superposées.
   - Les gros titres portent une ombre décalée de l'autre encre, qui imite le décalage d'impression.
