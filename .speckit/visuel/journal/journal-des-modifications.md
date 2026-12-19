@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Journal des modifications'
 description: 'Écran de consultation de tout le journal des modifications, dans l''administration : accès, recherche et filtres, entrées groupées par jour, changements d''une modification, menu d''une entrée, pagination, liste vide, smartphone.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-18T21:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T12:30:00Z }
 ---
 
 # Journal des modifications
@@ -37,6 +37,7 @@ De haut en bas :
   - l'**heure** ;
   - le **libellé de la fiche**, tel que l'entrée l'a relevé, selon ses règles ([Libellé d'un album](../../fonctionnel/presentation/libelle-d-un-album.md), libellé complet ; [Libellé d'une édition](../../fonctionnel/presentation/libelle-d-une-edition.md), son ISBN d'un seul bloc), avec son **type de fiche** en petit dessous, pour une édition suivi de son album, cité ([Noms cités dans un message](../../fonctionnel/presentation/noms-cites-dans-un-message.md)) : « Édition de « L'Iris blanc (Astérix - T. 40) » » ;
   - l'**opération**, en étiquette, toutes du même visuel, en contour, posées sur la surface quelle que soit la teinte du bloc, aucune pleine (décisions de l'utilisateur, #817) : « Création » et « Modification » de la couleur du texte, « Suppression » de la couleur de suppression du thème, « Reprise » en tirets ;
+  - pour une écriture faite au travers de l'outil pour agents IA, un **badge** « Outil pour agents IA », qui la distingue d'une écriture de l'administration, sans badge (canal de l'entrée, [Entrée du journal des modifications](../../modele-metier/entree-du-journal-des-modifications.md) ; décision de l'utilisateur) ;
   - le bouton « ⋯ » de son menu (§ Menu d'une entrée).
 - **Changements d'une modification**, tous présentés, sous sa ligne, chacun sur une ligne : l'attribut, puis sa valeur avant, une flèche et sa valeur après (« Bien → Très bien ») ; un ajout, « + » et sa valeur (« + Humour ») ; un retrait, sa valeur barrée, suivie de « retiré » ; une valeur absente, le tiret d'une donnée absente ([Convivialité et efficacité](../charte-graphique/convivialite-et-efficacite.md)) ; un secret, « renouvelée, valeur non consignée », sans valeur avant ni après. Une valeur qui désigne une autre fiche la présente par son libellé.
 - **Aucun texte figé** : type de fiche, opération, attribut, valeurs et libellés sont présentés dans la culture d'affichage en vigueur, toujours de la même façon pour une même entrée ([Entrée du journal des modifications](../../modele-metier/entree-du-journal-des-modifications.md)).
@@ -62,7 +63,7 @@ Selon ce qui le restreint, comme toute liste ([Contenu](../liste-albums/contenu.
 
 ## Smartphone
 
-Chaque entrée tient sur deux lignes, puis ses changements : le libellé, son type dessous, et le bouton « ⋯ » ; puis l'heure et l'opération ; puis les changements, sur toute la largeur, chaque attribut au-dessus de ses valeurs. Le panneau des filtres passe sur deux colonnes.
+Chaque entrée tient sur deux lignes, puis ses changements : le libellé, son type dessous, et le bouton « ⋯ » ; puis l'heure, l'opération et, s'il y en a un, le badge du canal ; puis les changements, sur toute la largeur, chaque attribut au-dessus de ses valeurs. Le panneau des filtres passe sur deux colonnes.
 
 ## Déclinaison par thème
 
