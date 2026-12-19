@@ -18,28 +18,50 @@ public sealed class CriteriaMenuTests
 
     private static readonly SearchFieldDescription Record = SearchSchemas.Record;
 
-    // Albums, their series and its publisher, their editions and theirs; an edition leads back to its album, a publisher to its
-    // series and editions, a series to its albums.
+    // Albums, their series and its publisher, their editions and theirs, each link with its reverse; the intent on an album itself,
+    // or on one of its editions, which an album with editions never has; universes and their parents.
     private static readonly SearchEntityDescription Albums = new(
         EntityKind.Album, [Record, Name("title")],
-        [new("series", EntityKind.Series, false, IsOptional: true), new("editions", EntityKind.Edition, true)]);
+        [
+            new("series", EntityKind.Series, false, IsOptional: true, Reverse: "albums"), new("editions", EntityKind.Edition, true, Reverse: "album"),
+            new("purchaseIntent", EntityKind.PurchaseIntent, false, IsOptional: true, Reverse: "album", Unset: ["edition"]),
+            new("genres", EntityKind.Genre, true), new("ownGenres", EntityKind.Genre, true, Reverse: "albums"),
+        ]);
+
+    private static readonly SearchEntityDescription Genres = new(
+        EntityKind.Genre, [Record with { Record = EntityKind.Genre }, Name("label")], [new("albums", EntityKind.Album, true, Reverse: "ownGenres")]);
 
     private static readonly SearchEntityDescription Series = new(
         EntityKind.Series, [Record with { Record = EntityKind.Series }, Name("title")],
-        [new("albums", EntityKind.Album, true), new("publisher", EntityKind.Publisher, false, IsOptional: true)]);
+        [new("albums", EntityKind.Album, true, Reverse: "series"), new("publisher", EntityKind.Publisher, false, IsOptional: true, Reverse: "series")]);
 
     private static readonly SearchEntityDescription Editions = new(
         EntityKind.Edition, [Name("isbn")],
-        [new("album", EntityKind.Album, false), new("publisher", EntityKind.Publisher, false), new("visuals", EntityKind.EditionVisual, true)]);
+        [
+            new("album", EntityKind.Album, false, Reverse: "editions", Unset: ["purchaseIntent"]), new("publisher", EntityKind.Publisher, false, Reverse: "editions"),
+            new("visuals", EntityKind.EditionVisual, true, Reverse: "edition"),
+            new("purchaseIntent", EntityKind.PurchaseIntent, false, IsOptional: true, Reverse: "edition", Unset: ["album"]),
+        ]);
 
     private static readonly SearchEntityDescription Publishers = new(
         EntityKind.Publisher, [Record with { Record = EntityKind.Publisher }, Name()],
-        [new("series", EntityKind.Series, true), new("editions", EntityKind.Edition, true)]);
+        [new("series", EntityKind.Series, true, Reverse: "publisher"), new("editions", EntityKind.Edition, true, Reverse: "publisher")]);
 
     private static readonly SearchEntityDescription Visuals = new(
-        EntityKind.EditionVisual, [new("type", SearchDataType.Number, false, [EqualTo], [EqualTo])], [new("edition", EntityKind.Edition, false)]);
+        EntityKind.EditionVisual, [new("type", SearchDataType.Number, false, [EqualTo], [EqualTo])], [new("edition", EntityKind.Edition, false, Reverse: "visuals")]);
 
-    private static readonly SearchSchema Schema = new([Albums, Series, Editions, Publishers, Visuals]);
+    private static readonly SearchEntityDescription Intents = new(
+        EntityKind.PurchaseIntent, [new("targetsEdition", SearchDataType.Boolean, false, [SearchComparison.Is], [SearchComparison.Is])],
+        [
+            new("album", EntityKind.Album, false, IsOptional: true, Reverse: "purchaseIntent"),
+            new("edition", EntityKind.Edition, false, IsOptional: true, Reverse: "purchaseIntent"),
+        ]);
+
+    private static readonly SearchEntityDescription Universes = new(
+        EntityKind.Universe, [Record with { Record = EntityKind.Universe }, Name("label")],
+        [new("parent", EntityKind.Universe, false, IsOptional: true, Reverse: "children"), new("children", EntityKind.Universe, true, Reverse: "parent")]);
+
+    private static readonly SearchSchema Schema = new([Albums, Series, Editions, Publishers, Visuals, Intents, Universes, Genres]);
 
     [Fact]
     public void AtAStep_TheDataOfTheRecord_ItsLinkedRecords_ThenItsLinkedLists()
@@ -49,9 +71,53 @@ public sealed class CriteriaMenuTests
         var step = menu.At([]);
         var series = menu.At([Albums.Links[0]]);
 
-        Assert.Equal("record,title|series|editions", Keys(step));
-        // The record of a linked record is designated by its link (« Série est l'une de »): not among its data.
+        Assert.Equal("record,title|series,purchaseIntent|editions,genres,ownGenres", Keys(step));
+        // The record of a linked record is designated by its link (« Série est l'une de »): not among its data. Its albums, a list,
+        // are other records than the one left.
         Assert.Equal("title|publisher|albums", Keys(series));
+    }
+
+    // Never a linked record leading back to the record left by a unique path, nor one never set along the path followed (decision of
+    // the user): the intent on an album leads back to it, and has no edition; that of an edition leads back to it, and has no album.
+    [Fact]
+    public void AtAStep_NeitherTheRecordLeft_NorALinkedRecordNeverSet()
+    {
+        var fromAlbum = new CriteriaMenu(Schema, Albums, Designates: true, Named);
+        var fromEdition = new CriteriaMenu(Schema, Editions, Designates: true, Named);
+
+        Assert.Empty(fromAlbum.At([Link(Albums, "purchaseIntent")]).Records);
+        Assert.Empty(fromEdition.At([Link(Editions, "purchaseIntent")]).Records);
+        // An album with an edition is never targeted by an intent on itself; its series remains.
+        Assert.Equal("series|editions,genres,ownGenres", Keys(fromEdition.At([Link(Editions, "album")])).Split('|', 2)[1]);
+    }
+
+    // The intent searched for itself: both its targets are offered, one or the other set.
+    [Fact]
+    public void AtTheRecordOfTheGroup_EveryLinkedRecord()
+    {
+        var menu = new CriteriaMenu(Schema, Intents, Designates: true, Named);
+
+        Assert.Equal(["album", "edition"], menu.At([]).Records.Select(l => l.Key));
+        Assert.DoesNotContain(menu.At([Link(Intents, "edition")]).Records, l => l.Key == "purchaseIntent");
+    }
+
+    // The grandparent of a universe is another record than the one left: offered, its parent's parent.
+    [Fact]
+    public void AtAStep_ALinkedRecordOfTheSameEntity_ThatIsNotTheReverse()
+    {
+        var menu = new CriteriaMenu(Schema, Universes, Designates: true, Named);
+
+        Assert.Equal(["parent"], menu.At([Link(Universes, "parent")]).Records.Select(l => l.Key));
+    }
+
+    // The conditions on the editions of an album: their album is the record left by a unique path, never offered.
+    [Fact]
+    public void InTheGroupOfALinkedList_NotTheRecordItLeads_BackTo()
+    {
+        var menu = new CriteriaMenu(Schema, Editions, Designates: true, Named, Through: Link(Albums, "editions"));
+
+        Assert.Equal(["publisher", "purchaseIntent"], menu.At([]).Records.Select(l => l.Key));
+        Assert.DoesNotContain(menu.Search("title"), c => Path(c).StartsWith("album›", StringComparison.Ordinal));
     }
 
     // A linked record that may only be gone through (an edition of a visual: no name, always set), offered to go down only.
@@ -89,6 +155,33 @@ public sealed class CriteriaMenuTests
         Assert.DoesNotContain("editions›album›title", found);
         Assert.DoesNotContain("series›albums›series›title", found);
         Assert.Contains("series›albums›title", found);
+    }
+
+    // Through links to a single record too: never back to the record left (the album of the intent on the album), never through a
+    // linked record never set (the edition of the intent on the album).
+    [Fact]
+    public void TheSearch_NeverGoesBackToTheRecordLeft_NorThroughALinkedRecordNeverSet()
+    {
+        var menu = new CriteriaMenu(Schema, Albums, Designates: true, Named);
+
+        var found = menu.Search("i").Select(Path).ToList();
+
+        Assert.DoesNotContain(found, path => path.StartsWith("purchaseIntent›album", StringComparison.Ordinal));
+        Assert.DoesNotContain(found, path => path.StartsWith("purchaseIntent›edition", StringComparison.Ordinal));
+        Assert.Contains("purchaseIntent›targetsEdition", found);
+    }
+
+    // The genres an album is attached to, through its series too, are not the reverse of the albums of a genre, its own genres are:
+    // the reverse is that of the schema, never any link to the entity left.
+    [Fact]
+    public void TheSearch_FollowsALinkToTheEntityLeft_ThatIsNotTheReverse()
+    {
+        var menu = new CriteriaMenu(Schema, Genres, Designates: true, Named);
+
+        var found = menu.Search("label").Select(Path).ToList();
+
+        Assert.Contains("albums›genres›label", found);
+        Assert.DoesNotContain("albums›ownGenres›label", found);
     }
 
     [Fact]
@@ -159,6 +252,20 @@ public sealed class CriteriaMenuTests
         Assert.DoesNotContain("title", found);
         Assert.DoesNotContain(found, path => path.StartsWith("editions", StringComparison.Ordinal));
     }
+
+    // The other data of a data of the edition of an intent: never back to the intent, whose own data remain (its own edition only
+    // leads back to it).
+    [Fact]
+    public void TheOtherData_NeverLeadBackToTheRecordLeft()
+    {
+        var operand = CriteriaOperand.For(Editions.Fields[0], Schema, Editions, through: Link(Intents, "edition"))!;
+
+        Assert.DoesNotContain(operand.LinksAlong([]), l => l.Key == "purchaseIntent");
+        Assert.DoesNotContain(CriteriaMenu.Compared(operand, "isbn", Named).Select(Path), path => path.StartsWith("purchaseIntent", StringComparison.Ordinal));
+        Assert.DoesNotContain(operand.LinksAlong([Link(Editions, "album")]), l => l.Key == "purchaseIntent");
+    }
+
+    private static SearchLinkDescription Link(SearchEntityDescription entity, string key) => entity.Links.Single(l => l.Key == key);
 
     private static readonly MenuNames Named = new((_, field) => field.Key, (_, link) => link.Key);
 

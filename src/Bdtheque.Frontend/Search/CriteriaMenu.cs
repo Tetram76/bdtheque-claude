@@ -70,9 +70,10 @@ public sealed record MenuChoice(IReadOnlyList<SearchLinkDescription> Route, Sear
 /// The menu of the data of a condition (visuel/recherche-avancee/recherche-avancee.md, decision of the user, #768), from the record
 /// of its group (<paramref name="Scope"/>): at each step, the data of the record reached (the record itself first where it is
 /// <paramref name="Designates"/>d, at the record of the group), its linked records, where one goes down step by step, and its
-/// linked lists, whose choice makes a block; and the search of a data at any depth, each result with its path.
+/// linked lists, whose choice makes a block; and the search of a data at any depth, each result with its path. The record of the
+/// group is reached <paramref name="Through"/> the link of its linked list, if any, which the menu never offers to go back by.
 /// </summary>
-public sealed record CriteriaMenu(SearchSchema Schema, SearchEntityDescription Scope, bool Designates, MenuNames Names)
+public sealed record CriteriaMenu(SearchSchema Schema, SearchEntityDescription Scope, bool Designates, MenuNames Names, SearchLinkDescription? Through = null)
 {
     /// <summary>The most results the search presents, the shortest paths first: a query narrows them.</summary>
     public const int MostResults = 50;
@@ -86,10 +87,21 @@ public sealed record CriteriaMenu(SearchSchema Schema, SearchEntityDescription S
     public MenuStep At(IReadOnlyList<SearchLinkDescription> position)
     {
         var entity = EntityAt(position);
+        var links = Onward(entity, position.Count == 0 ? Through : position[^1]).ToList();
         return new MenuStep(
-            entity, [.. CriteriaFields.Of(entity, Designates && position.Count == 0)], [.. entity.Links.Where(l => !l.IsMultiple)],
-            [.. entity.Links.Where(l => l.IsMultiple)]);
+            entity, [.. CriteriaFields.Of(entity, Designates && position.Count == 0)], [.. links.Where(l => !l.IsMultiple)],
+            [.. links.Where(l => l.IsMultiple)]);
     }
+
+    /// <summary>
+    /// The links a record of <paramref name="entity"/> offers once reached <paramref name="through"/> a link (decision of the user,
+    /// visuel/recherche-avancee/recherche-avancee.md): never a linked record leading back to the record left, the reverse of that link to
+    /// a single record, nor one the link says is never set on the records it reaches; all of them from the record of the search.
+    /// </summary>
+    public static IEnumerable<SearchLinkDescription> Onward(SearchEntityDescription entity, SearchLinkDescription? through) =>
+        through is null
+            ? entity.Links
+            : entity.Links.Where(l => l.IsMultiple || (l.Key != through.Reverse && through.Unset?.Contains(l.Key) != true));
 
     /// <summary>The entity of the record reached after <paramref name="route"/>.</summary>
     public SearchEntityDescription EntityAt(IReadOnlyList<SearchLinkDescription> route) =>
@@ -105,7 +117,7 @@ public sealed record CriteriaMenu(SearchSchema Schema, SearchEntityDescription S
     /// The data and the links whose name holds <paramref name="query"/>, case and accents ignored, at any depth, through links to a
     /// single record as to several: the shortest paths first, never the same link twice in the same direction, never straight back
     /// by the reverse of a link to several records (the album of an edition of the album), whose results only say again shorter
-    /// ones (decision of the user, #768).
+    /// ones (decision of the user, #768), and only through the links each record offers (<see cref="Onward"/>).
     /// </summary>
     public IReadOnlyList<MenuChoice> Search(string query)
     {
@@ -114,13 +126,13 @@ public sealed record CriteriaMenu(SearchSchema Schema, SearchEntityDescription S
             return [];
 
         var found = new List<MenuChoice>();
-        Walk(Schema, Scope, (entity, route) =>
+        Walk(Schema, Scope, Through, (entity, route) =>
         {
             var designates = route.Count == 0 ? Designates : route[^1].IsMultiple;
             found.AddRange(CriteriaFields.Of(entity, designates)
                 .Where(field => Folded(Names.Field(entity.Entity, field)).Contains(wanted, StringComparison.Ordinal))
                 .Select(field => new MenuChoice(route, field, null)));
-            found.AddRange(entity.Links
+            found.AddRange(Onward(entity, route.Count == 0 ? Through : route[^1])
                 .Where(link => Choosable(link) && Folded(Names.Link(entity.Entity, link)).Contains(wanted, StringComparison.Ordinal))
                 .Select(link => new MenuChoice(route, null, link)));
             return found.Count < MostResults;
@@ -143,7 +155,7 @@ public sealed record CriteriaMenu(SearchSchema Schema, SearchEntityDescription S
             return [];
 
         var found = new List<MenuChoice>();
-        Walk(operand.Schema, operand.Origin, (entity, route) =>
+        Walk(operand.Schema, operand.Origin, operand.Through, (entity, route) =>
         {
             found.AddRange(operand.FieldsAlong(route)
                 .Where(field => Folded(names.Field(entity.Entity, field)).Contains(wanted, StringComparison.Ordinal))
@@ -153,35 +165,33 @@ public sealed record CriteriaMenu(SearchSchema Schema, SearchEntityDescription S
         return [.. found.Take(MostResults)];
     }
 
-    // The paths from a record, breadth first: each step one link more, the shortest paths visited first, until visit has enough or
-    // the paths looked at reach their bound.
+    // The paths from a record reached through a link, or none, breadth first: each step one link more, the shortest paths visited
+    // first, until visit has enough or the paths looked at reach their bound.
     private static void Walk(
-        SearchSchema schema, SearchEntityDescription from, Func<SearchEntityDescription, IReadOnlyList<SearchLinkDescription>, bool> visit,
-        Func<SearchLinkDescription, bool> follows)
+        SearchSchema schema, SearchEntityDescription from, SearchLinkDescription? through,
+        Func<SearchEntityDescription, IReadOnlyList<SearchLinkDescription>, bool> visit, Func<SearchLinkDescription, bool> follows)
     {
-        var paths = new Queue<Path>([new Path(from, [], [], null)]);
+        var paths = new Queue<Path>([new Path(from, [], [], through)]);
         var looked = 0;
         while (looked++ < MostPaths && paths.TryDequeue(out var path))
         {
             if (!visit(path.Entity, path.Route))
                 return;
 
-            foreach (var link in path.Entity.Links.Where(follows))
+            foreach (var link in Onward(path.Entity, path.Through).Where(follows))
             {
-                if (path.Followed.Contains((path.Entity.Entity, link.Key)) || link.Target == path.BackFrom)
+                if (path.Followed.Contains((path.Entity.Entity, link.Key)) || (path.Through is { IsMultiple: true } list && link.Key == list.Reverse))
                     continue;
                 paths.Enqueue(new Path(
-                    CriteriaGroup.Describe(schema, link.Target), [.. path.Route, link], [.. path.Followed, (path.Entity.Entity, link.Key)],
-                    link.IsMultiple ? path.Entity.Entity : null));
+                    CriteriaGroup.Describe(schema, link.Target), [.. path.Route, link], [.. path.Followed, (path.Entity.Entity, link.Key)], link));
             }
         }
     }
 
-    // A path of the search: the record reached, the links followed and from which entity, and, after a link to several records, the
-    // entity it came from, which the search does not go straight back to.
+    // A path of the search: the record reached, the links followed and from which entity, and the link it was reached through.
     private sealed record Path(
         SearchEntityDescription Entity, IReadOnlyList<SearchLinkDescription> Route, IReadOnlyList<(EntityKind From, string Link)> Followed,
-        EntityKind? BackFrom);
+        SearchLinkDescription? Through);
 
     // A name as the search compares it: case and accents ignored, as the search of a list does.
     private static string Folded(string text)

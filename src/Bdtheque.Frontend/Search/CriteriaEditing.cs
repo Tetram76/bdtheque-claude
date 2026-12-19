@@ -5,9 +5,10 @@ namespace Bdtheque.Frontend.Search;
 /// <summary>
 /// What the conditions of a group are on: an entity, and whether the record itself is designated there, at the level of the entity
 /// searched and in the conditions on the records of a link to several, a record at the end of a link to a single one being
-/// designated by its link (visuel/recherche-avancee/recherche-avancee.md).
+/// designated by its link (visuel/recherche-avancee/recherche-avancee.md); and the link of the linked list it is reached
+/// <paramref name="Through"/>, which its menu never offers to go back by.
 /// </summary>
-public sealed record CriteriaScope(SearchEntityDescription Entity, bool Designates)
+public sealed record CriteriaScope(SearchEntityDescription Entity, bool Designates, SearchLinkDescription? Through = null)
 {
     /// <summary>The data of the entity a condition of the group compares.</summary>
     public IEnumerable<SearchFieldDescription> Fields => CriteriaFields.Of(Entity, Designates);
@@ -53,7 +54,10 @@ public sealed class CriteriaEditing(SearchSchema schema, CriteriaGroup group, Cr
     public string OtherQuery { get; set; } = "";
 
     /// <summary>The menu of the data, from the record of the group.</summary>
-    public CriteriaMenu Menu(MenuNames names) => new(schema, scope.Entity, scope.Designates, names);
+    public CriteriaMenu Menu(MenuNames names) => new(schema, scope.Entity, scope.Designates, names, scope.Through);
+
+    /// <summary>The link the record of the data of the draft is reached through: the last of its route, or that of the group.</summary>
+    public SearchLinkDescription? LeafThrough => Route.Count > 0 ? Route[^1] : scope.Through;
 
     /// <summary>
     /// The record the draft is on before its path: that of the group, or, for a data chosen through linked lists, the record of the

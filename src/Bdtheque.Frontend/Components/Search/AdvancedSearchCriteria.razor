@@ -339,7 +339,7 @@ else
     {
         IReadOnlyList<string> into = [.. Led(links, scope, list), Texts.Of(EntityAt(scope, list).Entity, list.Link)];
         var counts = list.Counts.Where(c => c.IsVariable).Select(count => new ReplayVariable(count, EntityAt(scope, list).Entity, into));
-        return list.Conditions is { } conditions ? counts.Concat(VariablesOf(conditions, new CriteriaScope(list.Target, true), into)) : counts;
+        return list.Conditions is { } conditions ? counts.Concat(VariablesOf(conditions, new CriteriaScope(list.Target, true, list.Link), into)) : counts;
     }
 
     // The names of the links to a condition: those to its group, then those of its path.
@@ -634,7 +634,7 @@ else
         var name = string.Join(L["Path.Separator"], Texts.Path(scope.Entity.Entity, list.Path).Append(Texts.Of(from, list.Link)));
         var (hole, noun, plural) = Counted(list, from);
         var conditions = list.Conditions?.Mode ?? GroupMode.All;
-        var into = new CriteriaScope(list.Target, true);
+        var into = new CriteriaScope(list.Target, true, list.Link);
         return @<div class="criteria-group" @key="list.Key">
             <div class="criteria-line criteria-head" data-selected="@(_editing?.Original == list ? true : null)">
                 @Conjunction(group, index)

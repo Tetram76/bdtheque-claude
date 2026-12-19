@@ -250,7 +250,7 @@
         {
             ("value", L["Panel.Against.Value"], () => CompareTo(rule, data: false, variable: false)),
         };
-        if (rule.ComparesToData(Schema, Editing.Leaf))
+        if (rule.ComparesToData(Schema, Editing.Leaf, Editing.LeafThrough))
             tabs.Add(("data", L["Panel.Against.Data"], () => CompareTo(rule, data: true, variable: false)));
         if (Administrator && CriteriaRule.ValueCount(rule.Comparison).Maximum > 0)
             tabs.Add(("variable", L["Panel.Against.Variable"], () => CompareTo(rule, data: false, variable: true)));
@@ -325,7 +325,7 @@
     {
         Editing.OtherPosition.Clear();
         Editing.OtherQuery = "";
-        rule.CompareTo(data ? CriteriaOperand.For(rule.Field, Schema, Editing.Leaf) : null);
+        rule.CompareTo(data ? CriteriaOperand.For(rule.Field, Schema, Editing.Leaf, Editing.LeafThrough) : null);
     }
 
     // The menu of the other data, anchored under its field: the data that can be compared to the first, then the linked records
