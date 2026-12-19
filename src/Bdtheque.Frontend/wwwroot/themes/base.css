@@ -322,6 +322,10 @@
     --color-role-colorist: var(--color-palette-3);
     --color-text-on-role-colorist: var(--color-text-on-palette);
     --color-nest: #F2F1ED;
+    /* The lines of a bibliography, each in the colour of its nature, never of its level (visuel/fiche-auteur/contenu.md,
+       #806): an album on the tint of the box of the albums of a series, a series on the block, unless the theme gives others. */
+    --color-bibliography-album: var(--color-nest);
+    --color-bibliography-series: transparent;
     --radius-nest: var(--radius-tile);
 
     /* The home page, whose layout each theme presents its own way (visuel/dashboard/): on a wide screen, the grid of its
