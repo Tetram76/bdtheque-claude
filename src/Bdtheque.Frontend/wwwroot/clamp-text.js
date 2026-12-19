@@ -5,12 +5,15 @@
 // as before. The script marks the element: it inserts no node into the page Blazor rendered.
 
 function measure(element) {
-    if (element.hasAttribute("data-expanded"))
+    if ("expanded" in element.dataset)
         return;
     const text = element.querySelector("[data-long]");
     if (!text)
         return;
-    element.toggleAttribute("data-clamped", text.scrollHeight > text.clientHeight + 1);
+    if (text.scrollHeight > text.clientHeight + 1)
+        element.dataset.clamped = "";
+    else
+        delete element.dataset.clamped;
 }
 
 customElements.define("app-clamp-text", class extends HTMLElement {
