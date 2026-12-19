@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2026-12-19
+
+* **Exigences de l'utilisateur** (#806, validation fonctionnelle) : chaque étape du guide de validation d'un thème et son récapitulatif présentent l'état du parcours entier, chaque étape un lien vers elle, marquée selon ce qui en a été vu et noté ; une étape qui porte une remarque propose de l'effacer pour en écrire une autre ([Environnement de validation fonctionnelle](choix-implementation/deploiement/environnement-de-validation-fonctionnelle.md)).
+
 ## 2026-12-18
 
 * **Décisions de l'utilisateur** (#806, validation fonctionnelle) : dans la bibliographie d'un auteur et dans les séries et albums d'un univers, chaque ligne a la couleur de sa nature, jamais de son niveau, tout album sur la teinte de l'encadré, toute série sur le fond du bloc ; les rôles tenus sur une série sont présentés sans « Sur la série : », et une série sur laquelle l'auteur n'est crédité que sur elle-même dit « Crédité sur aucun des N albums » ([Contenu](visuel/fiche-auteur/contenu.md)).

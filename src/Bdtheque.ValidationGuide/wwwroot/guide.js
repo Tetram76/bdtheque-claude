@@ -38,19 +38,36 @@
   const openedWidths = (entry) => Object.keys(widths).filter((width) => entry?.opened?.[width] === guide.commit);
   const isSeen = (entry) => openedWidths(entry).length === Object.keys(widths).length;
 
-  // A step: its remark, kept as it is typed.
+  // A step: its remark, kept as it is typed, and the button that erases it, to write it again, shown while there is one.
   const followStep = (state) => {
     const entry = entryOf(state);
     const remark = document.querySelector("[data-remark]");
+    const erase = document.querySelector("[data-erase-remark]");
+    const reviewRemark = document.querySelector(".review-remark");
+    const showErase = () => erase?.toggleAttribute("hidden", !hasRemark(entry));
     if (remark) {
       remark.value = entry.text ?? "";
       remark.addEventListener("input", () => {
         entry.text = remark.value;
         entry.commit = guide.commit;
         save(record);
+        reviewRemark?.setAttribute("hidden", "");
+        showErase();
+        showProgress();
       });
     }
-    if (fromAnotherVersion(entry)) document.querySelector(".review-remark")?.removeAttribute("hidden");
+    erase?.addEventListener("click", () => {
+      delete entry.text;
+      delete entry.commit;
+      save(record);
+      remark.value = "";
+      reviewRemark?.setAttribute("hidden", "");
+      showErase();
+      showProgress();
+      remark.focus();
+    });
+    showErase();
+    if (fromAnotherVersion(entry)) reviewRemark?.removeAttribute("hidden");
   };
 
   // Beside each button of a step, whether its screen was opened at that width on the version in validation: the user goes
@@ -74,6 +91,7 @@
       entry.opened[button.dataset.window] = guide.commit;
       save(record);
       showOpened();
+      showProgress();
       const features = `popup,width=${button.dataset.width},height=${button.dataset.height}`;
       const opened = window.open(button.href, button.target, features);
       if (opened) opened.focus();
@@ -94,6 +112,33 @@
     const entry = record.steps[item.dataset.state];
     const mark = item.querySelector(".mark");
     if (mark && entry) mark.textContent = markOf(entry);
+  };
+
+  // The state of the whole path, on every step and on the recap: each step marked as the list of the welcome marks it, and
+  // what is seen and noted out of the whole.
+  const progressClass = (entry) => {
+    if (fromAnotherVersion(entry)) return "review";
+    if (hasRemark(entry)) return "remark";
+    if (isSeen(entry)) return "seen";
+    return openedWidths(entry).length > 0 ? "partial" : "";
+  };
+
+  const showProgress = () => {
+    document.querySelectorAll("[data-progress] [data-state]").forEach((item) => {
+      const entry = record.steps[item.dataset.state];
+      const link = item.querySelector("a");
+      const mark = entry ? markOf(entry) : "";
+      item.className = entry ? progressClass(entry) : "";
+      link.dataset.screen ??= link.title;
+      link.title = `${link.dataset.screen} : ${mark || "pas encore vue"}`;
+      link.setAttribute("aria-label", link.title);
+    });
+    const count = document.querySelector("[data-progress-count]");
+    if (!count) return;
+    const seen = guide.steps.filter((step) => isSeen(record.steps[step.state])).length;
+    const remarks = guide.steps.filter((step) => hasRemark(record.steps[step.state])).length;
+    const noted = remarks === 0 ? "aucune remarque" : remarks === 1 ? "1 remarque" : `${remarks} remarques`;
+    count.textContent = `${seen} étape${seen > 1 ? "s" : ""} sur ${guide.steps.length} vue${seen > 1 ? "s" : ""} aux deux largeurs · ${noted}.`;
   };
 
   // The text of the recap: the remarks step by step, or the explicit validation of the theme when there is none.
@@ -154,5 +199,7 @@
   document.querySelectorAll("[data-window]").forEach(openInWindow);
   document.querySelectorAll("[data-copy]").forEach(copyOnClick);
   document.querySelectorAll("[data-theme-steps] [data-state]").forEach(markStep);
+  showProgress();
   const recap = document.getElementById("recap");
-  if (recap) writeRecap(recap);})();
+  if (recap) writeRecap(recap);
+})();

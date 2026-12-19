@@ -83,6 +83,7 @@ public static class GuidePages
 
         return Page($"Étape {step.Number} — {state.Screen}", options, $"""
             <p class="where"><a href="/{themeKey}">« {Encode(guide.Name)} »</a> · étape {step.Number} sur {guide.Steps.Count}</p>
+            {Progress(guide, step)}
             <h1>{Encode(state.Screen)}</h1>
             {ReviewMark(guide, step, options)}<p class="review-remark" hidden>À revoir : vous y aviez fait une remarque sur une version précédente.</p>
             {Opening(guide, step, options, landmarks)}
@@ -90,6 +91,7 @@ public static class GuidePages
             <section>
               <h2><label for="remark">Votre remarque (facultative)</label></h2>
               <textarea id="remark" rows="5" data-remark="{Encode(state.Id)}" placeholder="Ce qui ne va pas, ou ce qui vous surprend, sur cet écran."></textarea>
+              <p class="navigation"><button type="button" class="button" data-erase-remark hidden>Effacer la remarque</button></p>
             </section>
             <p class="navigation">{previous} {next}</p>
             """, guide, step);
@@ -98,6 +100,7 @@ public static class GuidePages
     public static string Recap(ThemeGuide guide, GuideOptions options) =>
         Page($"Récapitulatif — « {guide.Name} »", options, $"""
             <p class="where"><a href="/{Encode(guide.Theme.Key)}">« {Encode(guide.Name)} »</a> · récapitulatif</p>
+            {Progress(guide, null)}
             <h1>Récapitulatif</h1>
             <p>Copiez ce texte et transmettez-le à l'agent : il porte vos remarques, étape par étape, ou votre validation explicite
             du thème s'il n'y en a aucune.</p>
@@ -185,6 +188,27 @@ public static class GuidePages
     // A command the user runs, with its button that copies it: one per page, the notice of a step giving at most one.
     private static string Command(string command) =>
         $"""<div class="command"><pre id="command-1">{Encode(command)}</pre><button type="button" class="button" data-copy="command-1">Copier</button><span class="copied" data-copied="command-1" hidden></span></div>""";
+
+    // The state of the whole path on every step and on the recap, each step a link to it: the user sees what is left to see or
+    // to review, and goes to it at once. The script of the guide marks each step from what it keeps.
+    private static string Progress(ThemeGuide guide, GuideStep? current)
+    {
+        var items = new StringBuilder();
+        foreach (var step in guide.Steps)
+        {
+            var mark = step == current ? " aria-current=\"step\"" : "";
+            items.Append(
+                $"""<li data-state="{Encode(step.State.Id)}"><a href="{StepHref(guide, step.Number)}" title="Étape {step.Number} — {Encode(step.State.Screen)}"{mark}>{step.Number}</a></li>""");
+        }
+
+        var recap = current is null ? "" : $"""<a href="/{Encode(guide.Theme.Key)}/recap">Récapitulatif</a>""";
+        return $"""
+            <nav class="progress" aria-label="Avancement du parcours">
+            <ol data-progress>{items}</ol>
+            <p class="muted"><span data-progress-count></span> {recap}<br>✓ vue · ½ vue à une seule largeur · ✎ remarque · ! remarque sur une version précédente</p>
+            </nav>
+            """;
+    }
 
     private static string StepHref(ThemeGuide guide, int number) => $"/{Encode(guide.Theme.Key)}/{number}";
 

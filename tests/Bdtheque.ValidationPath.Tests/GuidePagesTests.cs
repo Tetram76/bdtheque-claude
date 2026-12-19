@@ -135,6 +135,38 @@ public sealed partial class GuidePagesTests : IClassFixture<WebApplicationFactor
         Assert.Contains("""data-copy="recap">Copier""", page, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Step_GivesTheProgressOfTheWholePath_EachStepALinkToIt_ItselfMarkedCurrent()
+    {
+        var step = Guide.Steps[1];
+
+        var page = await Client().GetStringAsync(new Uri($"/{Theme}/{step.Number}", UriKind.Relative));
+
+        Assert.Contains("""<nav class="progress" aria-label="Avancement du parcours">""", page, StringComparison.Ordinal);
+        foreach (var other in Guide.Steps.Where(other => other != step))
+            Assert.Contains($"""<li data-state="{other.State.Id}"><a href="/{Theme}/{other.Number}" title="Étape {other.Number} — {System.Text.Encodings.Web.HtmlEncoder.Default.Encode(other.State.Screen)}">{other.Number}</a></li>""", page, StringComparison.Ordinal);
+        Assert.Contains($"""<a href="/{Theme}/{step.Number}" title="Étape {step.Number} — """, page, StringComparison.Ordinal);
+        Assert.Contains("""aria-current="step">""", page, StringComparison.Ordinal);
+        Assert.Contains($"""<a href="/{Theme}/recap">Récapitulatif</a>""", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Recap_GivesTheProgressOfTheWholePath()
+    {
+        var page = await Client().GetStringAsync(new Uri($"/{Theme}/recap", UriKind.Relative));
+
+        Assert.Contains("""<nav class="progress" aria-label="Avancement du parcours">""", page, StringComparison.Ordinal);
+        Assert.Contains($"""<li data-state="{Guide.Steps[^1].State.Id}"><a href="/{Theme}/{Guide.Steps[^1].Number}" """, page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Step_HasAButtonThatErasesItsRemark_ToWriteItAgain()
+    {
+        var page = await Client().GetStringAsync(new Uri($"/{Theme}/1", UriKind.Relative));
+
+        Assert.Contains("""<button type="button" class="button" data-erase-remark hidden>Effacer la remarque</button>""", page, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("/unknown")]
     [InlineData("/unknown/recap")]
