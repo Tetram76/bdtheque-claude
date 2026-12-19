@@ -7,6 +7,32 @@
     font-weight: var(--font-weight-strong);
 }
 
+/* A data still to choose (visuel/fusion/fusion-de-deux-fiches.md, #819): a pill in the color of an alert, the form of the pill
+   « Modifié » of an entry form (ModifiedMark), compact. A pill never makes its line taller
+   (visuel/charte-graphique/convivialite-et-efficacite.md): its negative margins take back its own height. On a smartphone, after
+   the name, on its line. */
+.merge-choice-conflict {
+    --merge-conflict-height: 0.9375rem;
+    display: inline-block;
+    box-sizing: border-box;
+    block-size: var(--merge-conflict-height);
+    margin-block: calc(var(--merge-conflict-height) / -2);
+    /* After the space that sets it apart from the name, for screen readers too. */
+    margin-inline-start: 0.25em;
+    padding: 0 0.55em;
+    border: 1.5px solid var(--color-alert-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-alert);
+    color: var(--color-text-on-alert);
+    font-size: 0.625rem;
+    font-weight: var(--font-weight-strong);
+    letter-spacing: 0.04em;
+    line-height: calc(var(--merge-conflict-height) - 3px);
+    text-transform: uppercase;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
 /* The radio group holds no box of its own: its options are cells of the grid. */
 .merge-choice-options {
     display: contents;
@@ -111,7 +137,7 @@
     color: var(--color-text-muted);
 }
 
-/* A long text on a few lines. */
+/* A long text on four lines, which unfold in its place (#819). */
 .merge-choice-value[data-long] {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -119,6 +145,49 @@
     line-clamp: 4;
     overflow: hidden;
     font-size: var(--font-size-small);
+}
+
+.merge-choice-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-xs);
+    min-inline-size: 0;
+}
+
+.merge-choice-body > .merge-choice-text {
+    align-self: stretch;
+}
+
+.merge-choice-body[data-expanded] .merge-choice-value[data-long] {
+    display: block;
+    -webkit-line-clamp: unset;
+    line-clamp: none;
+    overflow: visible;
+}
+
+/* « Lire la suite », as a link, shown once the browser finds the text cut (wwwroot/clamp-text.js), and « Réduire » once it is
+   unfolded; above the label stretched over the option, so that it unfolds the text without choosing it. */
+.merge-choice-more {
+    position: relative;
+    z-index: 1;
+    display: none;
+    align-items: center;
+    min-block-size: var(--button-min-size);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent-text);
+    font: inherit;
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-strong);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    cursor: pointer;
+}
+
+.merge-choice-body:is([data-clamped], [data-expanded]) > .merge-choice-more {
+    display: inline-flex;
 }
 
 /* A value that cannot be kept: presented in dashes, without a mark, with its reason (visuel/fusion/fusion-de-deux-fiches.md). */
@@ -144,6 +213,12 @@
 
     .merge-choice-same {
         grid-column: 2 / -1;
+    }
+
+    /* Wider, under the name, on a line of its own, which its negative bottom margin takes back. */
+    .merge-choice-conflict {
+        display: table;
+        margin: -0.0625rem 0 calc(0.0625rem - var(--merge-conflict-height));
     }
 
     .merge-choice-record {

@@ -98,7 +98,7 @@ public sealed class AdminMergeEditionsTests : BunitContext, IDisposable
                 "Pages", "En couleur", "Acquisition", "État", "D'occasion", "Dédicacée", "Numérotation personnelle", "Notes personnelles",
                 "Visuel", "Visuel", "Visuel",
             ],
-            page.FindAll(".merge-choice-label").Select(label => label.TextContent.Trim()));
+            page.FindAll(".merge-choice-name").Select(label => label.TextContent.Trim()));
         // The album of each edition; the publisher and its collection together; the acquisition whole, its amounts included.
         Assert.Equal(["Spirou à New York", "Spirou a New-York"], Values(page, "merge-album"));
         Assert.Equal(["Dupuis (Spirou)", "Dupuis"], Values(page, "merge-publisher"));
@@ -123,7 +123,7 @@ public sealed class AdminMergeEditionsTests : BunitContext, IDisposable
         Assert.Equal("3 données restent à choisir", page.Find(".save-bar-state-long").TextContent);
         Assert.All(["merge-album", "merge-publisher", "merge-acquisition"], id => Assert.Null(Checked(page, id)));
         // The year, the same in both editions, left out of the reduced display.
-        Assert.DoesNotContain("Année d'édition", page.FindAll(".merge-choice-label").Select(label => label.TextContent.Trim()));
+        Assert.DoesNotContain("Année d'édition", page.FindAll(".merge-choice-name").Select(label => label.TextContent.Trim()));
     }
 
     [Fact]

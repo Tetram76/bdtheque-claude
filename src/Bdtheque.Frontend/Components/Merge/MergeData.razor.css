@@ -4,7 +4,9 @@
     container: merge-data / inline-size;
 }
 
-/* On a smartphone, a single column: the heads go, each value carrying the name of its record. */
+/* On a smartphone, a single column, each value carrying the name of its record: the heads of the two merged records, one under
+   the other, precede the data, in the first group presented only (MergeView, decision of the user, #819); those of a pair of
+   homonyms go. */
 .merge-data-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -12,9 +14,20 @@
     align-items: stretch;
 }
 
-.merge-data-corner,
+.merge-data-corner {
+    display: none;
+}
+
 .merge-data-head {
     display: none;
+    flex-direction: column;
+    padding-block-end: var(--space-xs);
+    border-block-end: 1px solid var(--color-rule);
+    overflow-wrap: anywhere;
+}
+
+.merge-records-head {
+    display: flex;
 }
 
 .merge-data-head-detail {
@@ -45,9 +58,5 @@
 
     .merge-data-head {
         display: flex;
-        flex-direction: column;
-        padding-block-end: var(--space-xs);
-        border-block-end: 1px solid var(--color-rule);
-        overflow-wrap: anywhere;
     }
 }

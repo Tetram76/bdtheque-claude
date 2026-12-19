@@ -91,6 +91,9 @@
     --color-state-on: var(--color-accent);
     --color-alert: #A35200;
     --color-text-on-alert: #FFFFFF;
+    /* The ring of a pill in the color of an alert (« Conflit », a data still to choose in a merge, #819), which sets it apart
+       from what holds it: its own color by default. */
+    --color-alert-border: var(--color-alert);
     --color-info: #1F6E8C;
     --color-text-on-info: #FFFFFF;
     --color-delete: #B42318;
