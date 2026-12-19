@@ -1,8 +1,8 @@
 ---
 type: Référence visuelle
 title: 'Maquettes'
-description: 'Maquettes HTML autonomes, visionneuse, publication sur claude.ai, décisions finales seulement ; maquettes de décision en artefact temporaire, leur report selon la nature de la décision, et leur forme (formes de l''application, forme unique, même cas d''usage, montrer plutôt qu''expliquer, pas à pas, exploration libre) ; à lire pour toute maquette.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T10:00:00Z }
+description: 'Maquettes HTML autonomes, visionneuse, publication sur claude.ai, décisions finales seulement ; changement d''ergonomie retenu avant les maquettes de décision sur ses détails, un seul par problème, alternatives permises et présentables en maquette, suites du contrôle ergonomique comprises ; maquettes de décision en artefact temporaire, leur report selon la nature de la décision, et leur forme (formes de l''application, forme unique, même cas d''usage, montrer plutôt qu''expliquer, pas à pas, exploration libre) ; à lire pour toute maquette.'
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T13:00:00Z }
 ---
 
 # Maquettes
@@ -23,6 +23,10 @@ Les maquettes sont des **pages HTML autonomes**, conservées dans [`maquettes/`]
 ## Maquettes de décision
 
 Une maquette nécessaire à une décision demandée à l'utilisateur est une **maquette de décision** (exigence de l'utilisateur) :
+
+- **Changement retenu avant les maquettes de ses détails** (exigences de l'utilisateur, #819) : tout changement d'ergonomie est d'abord proposé à l'utilisateur et retenu avec lui : le problème, le changement qui le résout, ou ses alternatives (ci-dessous), et la raison de chacun. Les maquettes de décision sur les détails du changement retenu (couleurs, alignements, positions, etc.) ne viennent qu'ensuite, **jamais avant** qu'il ait été retenu (§ Montrer plutôt qu'expliquer, pour la façon d'en montrer le rendu).
+  - **Un problème, un changement** : un problème est résolu par un seul changement. Deux changements cumulés pour résoudre le même problème ne sont jamais proposés : le second est redondant (constaté, #819, suite du contrôle ergonomique : pour les données qui restent à choisir dans une fusion, une pastille sur chacune et un lien dans la barre de fusion vers la première, montrés ensemble dans la même maquette sans avoir été expliqués ni validés, le lien n'apportant rien que la pastille ne donne déjà). Des **alternatives** peuvent en revanche être proposées : plusieurs changements possibles, dont l'utilisateur ne retient qu'un. Une maquette qui les présente est possible, et même souhaitable plutôt qu'une longue description ; le message dit toujours le problème et la raison de chacune.
+  - **Suites du contrôle ergonomique comprises** : la session qui réalise un ticket issu du contrôle propose de même le changement, ou ses alternatives, et le fait retenir avant toute maquette de décision sur ses détails ([Contrôle ergonomique hebdomadaire](../../gestion-projet/revue-tickets/controle-ergonomique-hebdomadaire.md#classement-des-écarts)).
 
 - **Artefact temporaire** : elle est présentée dans un artefact claude.ai temporaire, distinct de celui des maquettes de référence, qui porte les propositions soumises à la décision. Cet artefact est **supprimé une fois la décision consignée**.
 - **Report dans les maquettes de référence, selon la nature de la décision** :
