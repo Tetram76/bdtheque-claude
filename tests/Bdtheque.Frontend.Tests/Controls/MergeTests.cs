@@ -53,6 +53,13 @@ public sealed class MergeTests : BunitContext
             .Add(p => p.First, first).Add(p => p.Second, second).Add(p => p.Selected, selected).Add(p => p.Impossible, impossible));
 
         Assert.Equal(conflict ? ["Conflit"] : [], choice.FindAll(".merge-choice-label .merge-choice-conflict").Select(pill => pill.TextContent));
+        // The radio group, if any, keeps the name of the data as its name, the pill describing it, which screen readers say with
+        // it: the color is not the only signal.
+        if (choice.FindAll("[role=radiogroup]") is [var group])
+        {
+            Assert.Equal("Nom", choice.Find($"#{group.GetAttribute("aria-labelledby")}").TextContent);
+            Assert.Equal(conflict ? "Conflit" : null, group.GetAttribute("aria-describedby") is { } described ? choice.Find($"#{described}").TextContent : null);
+        }
     }
 
     // A long text cut to four lines unfolds in its place by « Lire la suite », which becomes « Réduire »; unfolding it chooses

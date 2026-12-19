@@ -143,7 +143,7 @@ public sealed partial class AdminMergeTests(MergeApplication application) : Brow
     {
         var biography = string.Concat(Enumerable.Repeat("Une vie de dessinateur, de revue en revue, d'album en album. ", 30)).TrimEnd();
         var first = await CreateAuthorAsync(new($"Franquin {_marker}", "André", null, biography, null));
-        var second = await CreateAuthorAsync(new($"Franquin {_marker}", "Andre", null, "Courte.", null));
+        var second = await CreateAuthorAsync(new($"Franquain {_marker}", "André", null, "Courte.", null));
         var page = await NewPageInThemeAsync(theme, new ViewportSize { Width = width, Height = 900 });
         await ApplicationHost.SignInAsync(page, $"{AppPaths.AdminMergeAuthors}?author={first.Id}&other={second.Id}");
         await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);

@@ -14,11 +14,11 @@
 {
     return;
 }
-@* The pill within the name of the radio group, which screen readers read with it, the color not being the only signal, a space
-   apart from it. *@
-<span class="merge-choice-label" id="@LabelId"><span class="merge-choice-name">@Label</span>@if (Conflict)
+@* The name of the data names the radio group; the pill, beside it, describes the group, which screen readers say with its name:
+   the color is not the only signal, and the name of the group stays that of the data. *@
+<span class="merge-choice-label"><span class="merge-choice-name" id="@LabelId">@Label</span>@if (Conflict)
     {
-        @(" ")<span class="merge-choice-conflict">@L["Conflict"]</span>
+        @(" ")<span class="merge-choice-conflict" id="@ConflictId">@L["Conflict"]</span>
     }</span>
 @if (IsSame)
 {
@@ -29,7 +29,7 @@
 }
 else
 {
-    <div class="merge-choice-options" role="radiogroup" aria-labelledby="@LabelId">
+    <div class="merge-choice-options" role="radiogroup" aria-labelledby="@LabelId" aria-describedby="@(Conflict ? ConflictId : null)">
         @Option(MergeSide.First, FirstRecord, First, FirstPicture)
         @Option(MergeSide.Second, SecondRecord, Second, SecondPicture)
     </div>
@@ -80,6 +80,8 @@ else
     public bool Reduced { get; set; }
 
     private string LabelId => $"{Id}-label";
+
+    private string ConflictId => $"{Id}-conflict";
 
     /// <summary>
     /// Whether the two values are the same, when their texts cannot tell: two series of the same title are two values

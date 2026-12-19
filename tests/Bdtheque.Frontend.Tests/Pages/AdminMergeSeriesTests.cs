@@ -256,5 +256,5 @@ public sealed class AdminMergeSeriesTests : BunitContext, IDisposable
 
     // The rows presented once, the same in both series, by their label.
     private static List<string> Same(IRenderedComponent<AdminMergeSeries> page) =>
-        [.. page.FindAll(".merge-choice-same").Select(same => same.PreviousElementSibling!.Id!)];
+        [.. page.FindAll(".merge-choice-same").Select(same => same.PreviousElementSibling!.QuerySelector(".merge-choice-name")!.Id!)];
 }

@@ -323,5 +323,5 @@ public sealed class AdminMergeAlbumsTests : BunitContext, IDisposable
 
     // The rows presented once, the same in both albums, by their label.
     private static List<string> Same(IRenderedComponent<AdminMergeAlbums> page) =>
-        [.. page.FindAll(".merge-choice-same").Select(same => same.PreviousElementSibling!.Id!)];
+        [.. page.FindAll(".merge-choice-same").Select(same => same.PreviousElementSibling!.QuerySelector(".merge-choice-name")!.Id!)];
 }
