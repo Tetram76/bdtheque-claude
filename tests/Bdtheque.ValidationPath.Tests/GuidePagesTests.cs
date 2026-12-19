@@ -84,25 +84,44 @@ public sealed partial class GuidePagesTests : IClassFixture<WebApplicationFactor
     }
 
     [Fact]
-    public async Task Welcome_MarksToReviewEveryStep_WhenTheSheetOfTheThemeChanged_AndGivesTheAccountOfTheAdministration()
+    public async Task Theme_LeadsStraightToItsFirstStep()
     {
-        var page = await Client(changed: $"src/Bdtheque.Frontend/wwwroot/{Guide.Theme.Stylesheet}").GetStringAsync(new Uri($"/{Theme}", UriKind.Relative));
+        using var response = await Client().GetAsync(new Uri($"/{Theme}", UriKind.Relative));
 
-        Assert.Equal(Guide.Steps.Count, ReviewPattern().Count(page));
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal($"/{Theme}/1", response.Headers.Location?.ToString());
+    }
+
+    [Fact]
+    public async Task Home_LeadsToTheFirstStepOfEachTheme_AndGivesTheAccountOfTheAdministration()
+    {
+        var page = await Client().GetStringAsync(new Uri("/", UriKind.Relative));
+
+        Assert.Contains($"""<a href="/{Theme}/1">""", page, StringComparison.Ordinal);
         Assert.Contains("identifiant <code>admin</code>, mot de passe <code>validation</code>", page, StringComparison.Ordinal);
     }
 
     [Fact]
-    public async Task Welcome_MarksToReviewTheStepsWhoseFilesChanged_Only()
+    public async Task Steps_AreAllToReview_WhenTheSheetOfTheThemeChanged()
     {
-        var step = Guide.Steps.First(step => step.Files.Count > 0);
+        var client = Client(changed: $"src/Bdtheque.Frontend/wwwroot/{Guide.Theme.Stylesheet}");
 
-        var page = await Client(changed: step.Files[0]).GetStringAsync(new Uri($"/{Theme}", UriKind.Relative));
-
-        var marked = Guide.Steps.Count(other => other.Files.Contains(step.Files[0]));
-        Assert.Equal(marked, ReviewPattern().Count(page));
+        foreach (var step in Guide.Steps)
+            Assert.Single(ReviewPattern().Matches(await client.GetStringAsync(new Uri($"/{Theme}/{step.Number}", UriKind.Relative))));
     }
 
+    [Fact]
+    public async Task Steps_AreToReview_OnlyWhenTheirFilesChanged()
+    {
+        var changed = Guide.Steps.First(step => step.Files.Count > 0).Files[0];
+        var client = Client(changed: changed);
+
+        foreach (var step in Guide.Steps)
+        {
+            var page = await client.GetStringAsync(new Uri($"/{Theme}/{step.Number}", UriKind.Relative));
+            Assert.Equal(step.Files.Contains(changed) ? 1 : 0, ReviewPattern().Count(page));
+        }
+    }
     [Fact]
     public async Task ScriptData_GiveTheVersionBefore_AndTheStepsToReview_SoThatOnlyTheirOpeningsOnItStaySeen()
     {

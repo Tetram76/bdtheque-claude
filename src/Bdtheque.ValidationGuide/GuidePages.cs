@@ -26,7 +26,7 @@ public static class GuidePages
         foreach (var guide in content.Guides)
         {
             themes.Append(
-                $"""<li><a href="/{Encode(guide.Theme.Key)}">{Encode(guide.Name)}</a> <span class="muted">— {guide.Steps.Count} étapes</span></li>""");
+                $"""<li><a href="{StepHref(guide, 1)}">{Encode(guide.Name)}</a> <span class="muted">— {guide.Steps.Count} étapes</span></li>""");
         }
 
         return Page("Guide de validation d'un thème", options, $"""
@@ -34,32 +34,15 @@ public static class GuidePages
             <p>Ce guide vous mène, étape par étape, sur les écrans réels de la version en validation, dans le thème que vous jugez.
             Chaque étape ouvre un écran déjà dans ce thème et dans l'état à regarder, sur grand écran comme à la largeur d'un
             smartphone ; vous y notez vos remarques, que le guide récapitule à la fin.</p>
+            <p>Le parcours d'un thème retient les écrans qui, ensemble, montrent chaque élément graphique du thème au moins une
+            fois : un mécanisme commun à plusieurs écrans n'est vu qu'une fois, et chaque étape dit ce qu'elle couvre aussi, que
+            vous n'avez pas à ouvrir. À chaque étape, regardez l'écran en entier, sur grand écran puis à la largeur d'un
+            smartphone, et jugez la cohérence de tous ses éléments, entre eux et avec les écrans déjà vus. En tête de chaque étape,
+            l'état du parcours entier vous mène à celles qui restent à voir ou à revoir.</p>
+            {Credentials(options)}
             <h2>Quel thème validez-vous ?</h2>
             <ul class="themes">{themes}</ul>
             """);
-    }
-
-    public static string ThemeWelcome(ThemeGuide guide, GuideOptions options)
-    {
-        var steps = new StringBuilder();
-        foreach (var step in guide.Steps)
-        {
-            steps.Append(
-                $"""<li data-state="{Encode(step.State.Id)}"><a href="{StepHref(guide, step.Number)}">{Encode(step.State.Screen)}</a>{ReviewMark(guide, step, options)} <span class="mark"></span></li>""");
-        }
-
-        return Page($"Valider « {guide.Name} »", options, $"""
-            <h1>Valider « {Encode(guide.Name)} »</h1>
-            <p>Le parcours compte <strong>{guide.Steps.Count} étapes</strong>. Il retient les écrans qui, ensemble, montrent chaque
-            élément graphique du thème au moins une fois : un mécanisme commun à plusieurs écrans n'est vu qu'une fois, et chaque
-            étape dit ce qu'elle couvre aussi, que vous n'avez pas à ouvrir.</p>
-            <p>À chaque étape, regardez l'écran en entier, sur grand écran puis à la largeur d'un smartphone, et jugez la cohérence
-            de tous ses éléments, entre eux et avec les écrans déjà vus.</p>
-            {Credentials(options)}
-            <ol class="steps" data-theme-steps>{steps}</ol>
-            <p class="navigation"><a class="button primary" href="{StepHref(guide, 1)}">Commencer</a>
-            <a class="button" href="/{Encode(guide.Theme.Key)}/recap">Récapitulatif</a></p>
-            """, guide);
     }
 
     public static string Step(ThemeGuide guide, GuideStep step, GuideOptions options, IReadOnlyDictionary<string, Guid>? landmarks)
@@ -82,7 +65,7 @@ public static class GuidePages
             : $"""<a class="button primary" href="/{themeKey}/recap" data-seen>Récapitulatif</a>""";
 
         return Page($"Étape {step.Number} — {state.Screen}", options, $"""
-            <p class="where"><a href="/{themeKey}">« {Encode(guide.Name)} »</a> · étape {step.Number} sur {guide.Steps.Count}</p>
+            <p class="where"><a href="/">Thèmes</a> · « {Encode(guide.Name)} » · étape {step.Number} sur {guide.Steps.Count}</p>
             {Progress(guide, step)}
             <h1>{Encode(state.Screen)}</h1>
             {ReviewMark(guide, step, options)}<p class="review-remark" hidden>À revoir : vous y aviez fait une remarque sur une version précédente.</p>
@@ -99,7 +82,7 @@ public static class GuidePages
 
     public static string Recap(ThemeGuide guide, GuideOptions options) =>
         Page($"Récapitulatif — « {guide.Name} »", options, $"""
-            <p class="where"><a href="/{Encode(guide.Theme.Key)}">« {Encode(guide.Name)} »</a> · récapitulatif</p>
+            <p class="where"><a href="/">Thèmes</a> · « {Encode(guide.Name)} » · récapitulatif</p>
             {Progress(guide, null)}
             <h1>Récapitulatif</h1>
             <p>Copiez ce texte et transmettez-le à l'agent : il porte vos remarques, étape par étape, ou votre validation explicite
@@ -205,7 +188,7 @@ public static class GuidePages
         return $"""
             <nav class="progress" aria-label="Avancement du parcours">
             <ol data-progress>{items}</ol>
-            <p class="muted"><span data-progress-count></span> {recap}<br>✓ vue · ½ vue à une seule largeur · ✎ remarque · ! remarque sur une version précédente</p>
+            <p class="muted"><span data-progress-count></span> {recap}<br>✓ vue · ½ vue à une seule largeur · ↻ à revoir, ce qu'elle montre a changé · ✎ remarque · ! remarque sur une version précédente</p>
             </nav>
             """;
     }

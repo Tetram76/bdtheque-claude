@@ -2,6 +2,7 @@
 
 ## 2026-12-19
 
+* **Décision de l'utilisateur** (#806, validation fonctionnelle) : le guide de validation n'a plus de page propre à un thème, qui ne faisait que lister le parcours : un thème mène droit à sa première étape, dont l'état du parcours marque aussi les étapes à revoir ([Environnement de validation fonctionnelle](choix-implementation/deploiement/environnement-de-validation-fonctionnelle.md)).
 * **Décision de l'utilisateur** (#806, validation fonctionnelle) : dans « Le festival en métro », les lignes d'album d'une bibliographie sont sur un bleu pâle tiré du bleu de la ligne, `#E6ECF8`, plutôt que sur un crème proche du fond ([Le festival en métro](visuel/dashboard/le-festival-en-metro.md)).
 * **Exigences de l'utilisateur** (#806, validation fonctionnelle) : chaque étape du guide de validation d'un thème et son récapitulatif présentent l'état du parcours entier, chaque étape un lien vers elle, marquée selon ce qui en a été vu et noté ; une étape qui porte une remarque propose de l'effacer pour en écrire une autre ([Environnement de validation fonctionnelle](choix-implementation/deploiement/environnement-de-validation-fonctionnelle.md)).
 

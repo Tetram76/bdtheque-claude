@@ -91,7 +91,6 @@ pre {
   display: block;
 }
 
-.mark,
 .opened {
   color: var(--muted);
   font-size: 0.875rem;
@@ -123,8 +122,7 @@ pre {
   margin: 0;
 }
 
-.themes li,
-.steps li {
+.themes li {
   margin: 0.375rem 0;
 }
 
@@ -231,6 +229,15 @@ textarea {
 .progress li.review a {
   border-color: var(--warning);
   color: var(--warning);
+}
+
+.progress li.changed a {
+  border-color: var(--warning);
+  border-style: dashed;
+}
+
+.progress li.changed a::after {
+  content: "↻";
 }
 
 .progress li.remark a::after {

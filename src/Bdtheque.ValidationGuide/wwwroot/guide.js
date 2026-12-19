@@ -99,38 +99,29 @@
     });
   };
 
-  // An item of the list of the steps: seen, with a remark, or to review.
-  const markOf = (entry) => {
-    if (fromAnotherVersion(entry)) return "à revoir (remarque sur une version précédente)";
-    if (hasRemark(entry)) return "remarque notée";
-    if (isSeen(entry)) return "vue";
+  // A step of the path: with a remark, seen, or to review because what it shows changed since the version before.
+  const changed = new Set(guide.steps.filter((step) => step.review).map((step) => step.state));
+  const markOf = (state) => {
+    const entry = record.steps[state];
+    if (fromAnotherVersion(entry)) return { mark: "review", text: "à revoir (remarque sur une version précédente)" };
+    if (hasRemark(entry)) return { mark: "remark", text: "remarque notée" };
+    if (isSeen(entry)) return { mark: "seen", text: "vue" };
     const opened = openedWidths(entry);
-    return opened.length > 0 ? `vue ${widths[opened[0]]} seulement` : "";
+    if (opened.length > 0) return { mark: "partial", text: `vue ${widths[opened[0]]} seulement` };
+    return changed.has(state)
+      ? { mark: "changed", text: "à revoir : ce qu'elle montre a changé" }
+      : { mark: "", text: "pas encore vue" };
   };
 
-  const markStep = (item) => {
-    const entry = record.steps[item.dataset.state];
-    const mark = item.querySelector(".mark");
-    if (mark && entry) mark.textContent = markOf(entry);
-  };
-
-  // The state of the whole path, on every step and on the recap: each step marked as the list of the welcome marks it, and
-  // what is seen and noted out of the whole.
-  const progressClass = (entry) => {
-    if (fromAnotherVersion(entry)) return "review";
-    if (hasRemark(entry)) return "remark";
-    if (isSeen(entry)) return "seen";
-    return openedWidths(entry).length > 0 ? "partial" : "";
-  };
-
+  // The state of the whole path, on every step and on the recap: each step marked, and what is seen and noted out of the
+  // whole.
   const showProgress = () => {
     document.querySelectorAll("[data-progress] [data-state]").forEach((item) => {
-      const entry = record.steps[item.dataset.state];
+      const { mark, text } = markOf(item.dataset.state);
       const link = item.querySelector("a");
-      const mark = entry ? markOf(entry) : "";
-      item.className = entry ? progressClass(entry) : "";
+      item.className = mark;
       link.dataset.screen ??= link.title;
-      link.title = `${link.dataset.screen} : ${mark || "pas encore vue"}`;
+      link.title = `${link.dataset.screen} : ${text}`;
       link.setAttribute("aria-label", link.title);
     });
     const count = document.querySelector("[data-progress-count]");
@@ -198,7 +189,6 @@
   if (guide.step) showOpened();
   document.querySelectorAll("[data-window]").forEach(openInWindow);
   document.querySelectorAll("[data-copy]").forEach(copyOnClick);
-  document.querySelectorAll("[data-theme-steps] [data-state]").forEach(markStep);
   showProgress();
   const recap = document.getElementById("recap");
   if (recap) writeRecap(recap);
