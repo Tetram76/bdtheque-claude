@@ -158,9 +158,15 @@ app-bibliography-folds:not(:defined) .bibliography-actions {
     }
 }
 
-.entry-series-roles-label {
-    font-size: var(--font-size-small);
-    color: var(--color-text-muted);
+/* Each line in the colour of its nature, never of its level (visuel/fiche-auteur/contenu.md, decision of the user, #806): an
+   album without series in that of the albums of a series, a series, with the box of its albums, in its own. */
+.bibliography-entry[data-kind="album"] {
+    --focus-gap: var(--color-bibliography-album);
+    background: var(--color-bibliography-album);
+}
+
+.bibliography-entry[data-kind="series"] {
+    background: var(--color-bibliography-series);
 }
 
 /* Each role in its own colour, ringed as the tags of the theme. */
@@ -191,7 +197,7 @@ app-bibliography-folds:not(:defined) .bibliography-actions {
     color: var(--color-text-on-role-colorist);
 }
 
-/* The chevron of a series, in front of its pile whatever the albums under it: a round of the tint of their box, without a
+/* The chevron of a series, in front of its pile whatever the albums under it: a round of the colour of its albums, without a
    frame, which turns when the series unfolds. */
 .entry-albums > summary {
     position: absolute;
@@ -216,7 +222,7 @@ app-bibliography-folds:not(:defined) .bibliography-actions {
     inline-size: 1.75rem;
     block-size: 1.75rem;
     border-radius: 50%;
-    background: var(--color-nest);
+    background: var(--color-bibliography-album);
     color: var(--color-text);
 }
 
@@ -241,15 +247,15 @@ app-bibliography-folds:not(:defined) .bibliography-actions {
     }
 }
 
-/* The albums of an unfolded series, set in under it, in a tinted box ruled on its left with the accent. */
+/* The albums of an unfolded series, set in under it, in a box of the colour of the albums ruled on its left with the accent. */
 .entry-albums ol {
-    --focus-gap: var(--color-nest);
+    --focus-gap: var(--color-bibliography-album);
     margin: 0 0 var(--space-s) clamp(1.125rem, 5vw, 2.75rem);
     padding: 0.125rem var(--space-m);
     list-style: none;
     border-inline-start: 4px solid var(--color-accent);
     border-radius: 0 var(--radius-nest) var(--radius-nest) 0;
-    background: var(--color-nest);
+    background: var(--color-bibliography-album);
 }
 
 .entry-albums li + li {

@@ -31,9 +31,10 @@ app.UseRouting();
 app.MapGet("/", (GuideContent content, IOptionsSnapshot<GuideOptions> options) =>
     Html(GuidePages.Home(content, options.Value)));
 
+// A theme leads straight to its first step: each step gives the state of the whole path (decision of the user, #806).
 app.MapGet("/{theme}", (string theme, GuideContent content, IOptionsSnapshot<GuideOptions> options) =>
     content.GuideOf(theme) is { } guide
-        ? Html(GuidePages.ThemeWelcome(guide, options.Value))
+        ? Results.Redirect($"/{guide.Theme.Key}/1")
         : NotFound(options.Value, $"Aucun thème offert n'a la clé « {theme} »."));
 
 app.MapGet("/{theme}/recap", (string theme, GuideContent content, IOptionsSnapshot<GuideOptions> options) =>

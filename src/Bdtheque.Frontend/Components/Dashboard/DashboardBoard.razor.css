@@ -41,6 +41,17 @@
     text-transform: uppercase;
 }
 
+/* The name of the station of a block, and the tags of the posters, which only the festival shows: the mention of the blocks
+   of the other pages (.block-kicker, --block-kicker-display) stays hidden on the home page of a theme that shows it there
+   only (visuel/dashboard/le-festival-en-metro.md). */
+.dashboard ::deep .block-kicker {
+    display: var(--home-kicker-display);
+}
+
+.dashboard-poster-tag {
+    display: var(--home-poster-tag-display);
+}
+
 /* The number of the issue, which only a newspaper prints. */
 .dashboard-issue {
     display: var(--home-issue-display);

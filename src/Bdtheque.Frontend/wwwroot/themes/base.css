@@ -296,6 +296,12 @@
     --record-visual-background: transparent;
     --record-visual-shadow: none;
     --record-visual-tilt: 0deg;
+    /* The corners of that frame: those of a cover by default; a theme frames it with corners of its own (the rounded blue
+       frame of « Le festival en métro »). */
+    --record-visual-radius: var(--radius-cover);
+    /* The frame of each card of that pile, half as wide as the visual: that of the visual by default; a theme whose frame
+       is a broad band of color narrows it there, so as not to outweigh the facts of the record (« Le festival en métro »). */
+    --record-pile-padding: var(--record-visual-padding);
     --record-pile-step: 0.875rem;
     --record-progress-fill: var(--color-accent);
     --record-progress-track: var(--color-rule);
@@ -316,6 +322,10 @@
     --color-role-colorist: var(--color-palette-3);
     --color-text-on-role-colorist: var(--color-text-on-palette);
     --color-nest: #F2F1ED;
+    /* The lines of a bibliography, each in the colour of its nature, never of its level (visuel/fiche-auteur/contenu.md,
+       #806): an album on the tint of the box of the albums of a series, a series on the block, unless the theme gives others. */
+    --color-bibliography-album: var(--color-nest);
+    --color-bibliography-series: transparent;
     --radius-nest: var(--radius-tile);
 
     /* The home page, whose layout each theme presents its own way (visuel/dashboard/): on a wide screen, the grid of its
@@ -420,6 +430,18 @@
     --home-start-padding: var(--space-m);
     --home-start-button-transform: none;
     --home-start-button-shadow: none;
+    /* The festival (visuel/dashboard/le-festival-en-metro.md): the name of the station of each block, above its title, in a
+       theme that shows it, never in one that shows the mention of the blocks of the other pages only (« La gazette »); the
+       tags of its posters (« Festival permanent · entrée libre », « Tête d'affiche »); for an empty collection, the plan of a
+       line under construction in place of the counters, and the arrow of the links to the lists of the documentary base,
+       which the festival leaves out of its passes. */
+    --home-kicker-display: none;
+    --home-poster-tag-display: none;
+    --home-construction-display: none;
+    --home-browse-arrow-display: inline;
+    /* The color of the line of the festival, which serves its stations, and the text read on it (« N » of a terminus). */
+    --color-line: var(--color-accent);
+    --color-text-on-line: var(--color-text-on-accent);
     /* An album a page puts forward, which a theme may show as a book in volume (the .cover-volume anchor): its turn, and
        its shadow on the ground. */
     --book-turn: none;

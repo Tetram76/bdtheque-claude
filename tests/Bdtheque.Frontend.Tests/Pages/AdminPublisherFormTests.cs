@@ -375,18 +375,18 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
             "La collection «\u00A0Les Romans (À suivre)\u00A0» ne peut pas être retirée : elle est encore utilisée par",
             error.QuerySelector("[data-error-text]")!.TextContent);
         Assert.Equal(
-            ["2 éditions : rattachez-les à une autre collection, ou supprimez-les ;", "1 recherche enregistrée : retirez la collection de ses critères."],
+            ["2\u00A0éditions : rattachez-les à une autre collection, ou supprimez-les ;", "1\u00A0recherche enregistrée : retirez la collection de ses critères."],
             error.QuerySelectorAll("[data-error-impact] li").Select(item => item.TextContent.Trim()));
         Assert.Empty(page.FindAll("[aria-invalid=true]"));
     }
 
     [Theory]
-    [InlineData(EntityKind.Series, 1, "1 série : retirez la collection des valeurs de ses nouvelles éditions.")]
-    [InlineData(EntityKind.Series, 2, "2 séries : retirez la collection des valeurs de leurs nouvelles éditions.")]
-    [InlineData(EntityKind.Edition, 1, "1 édition : rattachez-la à une autre collection, ou supprimez-la.")]
-    [InlineData(EntityKind.PurchaseIntent, 1, "1 intention d'acquisition : rattachez son édition à une autre collection, ou retirez-la.")]
-    [InlineData(EntityKind.PurchaseIntent, 2, "2 intentions d'acquisition : rattachez leurs éditions à une autre collection, ou retirez-les.")]
-    [InlineData(EntityKind.SavedSearch, 2, "2 recherches enregistrées : retirez la collection de leurs critères.")]
+    [InlineData(EntityKind.Series, 1, "1\u00A0série : retirez la collection des valeurs de ses nouvelles éditions.")]
+    [InlineData(EntityKind.Series, 2, "2\u00A0séries : retirez la collection des valeurs de leurs nouvelles éditions.")]
+    [InlineData(EntityKind.Edition, 1, "1\u00A0édition : rattachez-la à une autre collection, ou supprimez-la.")]
+    [InlineData(EntityKind.PurchaseIntent, 1, "1\u00A0intention d'acquisition : rattachez son édition à une autre collection, ou retirez-la.")]
+    [InlineData(EntityKind.PurchaseIntent, 2, "2\u00A0intentions d'acquisition : rattachez leurs éditions à une autre collection, ou retirez-les.")]
+    [InlineData(EntityKind.SavedSearch, 2, "2\u00A0recherches enregistrées : retirez la collection de leurs critères.")]
     public async Task BusinessError_CollectionInUse_SaysWhatToDoOfEachTypeBlocking(EntityKind kind, int count, string line)
     {
         var page = OpenPublisher();

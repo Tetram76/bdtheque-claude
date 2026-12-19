@@ -49,8 +49,9 @@
 /* Framed as the visual of an album: a background colour only, the generic visual of a volume without cover and the blank
    card of a place without volume being background images, which the shorthand would wipe out. */
 .series-pile ::deep .cover {
-    padding: var(--record-visual-padding);
+    padding: var(--record-pile-padding);
     border: var(--record-visual-border);
+    border-radius: var(--record-visual-radius);
     background-color: var(--record-visual-background);
     box-shadow: var(--record-visual-shadow);
     rotate: var(--record-visual-tilt);

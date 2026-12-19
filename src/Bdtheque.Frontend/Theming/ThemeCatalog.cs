@@ -23,6 +23,10 @@ public static class ThemeCatalog
     /// <summary>« Le sommaire de magazine », the cover and the contents of a magazine (visuel/dashboard/le-sommaire-de-magazine.md).</summary>
     public static readonly Theme Magazine = new("magazine", "themes/magazine.css", Script: null, "fonts/libre-franklin/libre-franklin-latin-wght-normal.woff2");
 
+    /// <summary>« Le festival en métro », a festival of comics served by a metro line (visuel/dashboard/le-festival-en-metro.md).</summary>
+    public static readonly Theme Festival = new(
+        "festival", "themes/festival.css", Script: null, "fonts/bricolage-grotesque/bricolage-grotesque-latin-wght-normal.woff2");
+
     /// <summary>The themes offered. The reference captures of the screens are taken in each of them.</summary>
-    public static readonly IReadOnlyList<Theme> Offered = [Planche, Gazette, Couverture, Magazine];
+    public static readonly IReadOnlyList<Theme> Offered = [Planche, Gazette, Couverture, Magazine, Festival];
 }

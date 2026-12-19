@@ -1,10 +1,10 @@
 {
-  "fingerprint": "96c29fd67c1eff10b539e68de9f39e7babd9cfcfd394dd036f8466f44d64d7d9",
-  "contractCount": 234,
+  "fingerprint": "75a0fb04a2608542ad7d0d1d59077498d33999c2dbcd7c3c4ec1dc2983ff1635",
+  "contractCount": 244,
   "steps": [
     {
       "state": "dashboard",
-      "new": 117,
+      "new": 120,
       "alsoCovers": [
         "not-yet-implemented"
       ],
@@ -43,7 +43,8 @@
       "new": 16,
       "alsoCovers": [
         "album-visual",
-        "album-record-wished"
+        "album-record-wished",
+        "album-record-in-series"
       ],
       "files": [
         "src/Bdtheque.Frontend/Components/Pages/AlbumRecord.razor",
@@ -55,8 +56,7 @@
         "src/Bdtheque.Frontend/Components/Presentation/UniverseChain.razor",
         "src/Bdtheque.Frontend/Components/Presentation/UniverseChain.razor.css",
         "src/Bdtheque.Frontend/Components/Records/EditionVisuals.razor",
-        "src/Bdtheque.Frontend/Components/Records/EditionVisuals.razor.css",
-        "src/Bdtheque.Frontend/wwwroot/themes/base.css"
+        "src/Bdtheque.Frontend/Components/Records/EditionVisuals.razor.css"
       ],
       "interactions": [
         "hover"
@@ -67,11 +67,10 @@
     },
     {
       "state": "series-record",
-      "new": 4,
+      "new": 5,
       "alsoCovers": [
         "series-record-short",
         "search",
-        "album-record-in-series",
         "album-record-out"
       ],
       "files": [
@@ -83,7 +82,7 @@
     },
     {
       "state": "author-record",
-      "new": 10,
+      "new": 11,
       "alsoCovers": [
         "author-record-entry",
         "universe-record-entry",
@@ -119,7 +118,7 @@
     },
     {
       "state": "advanced-search",
-      "new": 2,
+      "new": 3,
       "alsoCovers": [
         "saved-search-replay",
         "empty-albums"
@@ -130,8 +129,12 @@
         "src/Bdtheque.Frontend/Components/Search/AdvancedSearchScreen.razor",
         "src/Bdtheque.Frontend/Components/Search/AdvancedSearchScreen.razor.css"
       ],
-      "interactions": [],
-      "interactionsOrNone": []
+      "interactions": [
+        "hover"
+      ],
+      "interactionsOrNone": [
+        "hover"
+      ]
     },
     {
       "state": "admin-home",
@@ -298,7 +301,7 @@
     },
     {
       "state": "empty-dashboard",
-      "new": 33,
+      "new": 37,
       "alsoCovers": [],
       "files": [
         "src/Bdtheque.Frontend/Components/Dashboard/EmptyCollectionWelcome.razor",
@@ -313,12 +316,14 @@
     "planche": [],
     "gazette": [],
     "couverture": [],
-    "magazine": []
+    "magazine": [],
+    "festival": []
   },
   "themeUncovered": {
     "planche": [],
     "gazette": [],
     "couverture": [],
-    "magazine": []
+    "magazine": [],
+    "festival": []
   }
 }

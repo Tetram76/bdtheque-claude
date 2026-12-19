@@ -78,6 +78,27 @@
   <data name="Start.Open" xml:space="preserve">
     <value>Ouvrir l'administration</value>
   </data>
+  <data name="Station.Main" xml:space="preserve">
+    <value>Navette du festival · Terminus Entrée</value>
+  </data>
+  <data name="Station.Browse" xml:space="preserve">
+    <value>Correspondance Centre de documentation</value>
+  </data>
+  <data name="Station.Start" xml:space="preserve">
+    <value>Terminus Espace exposants</value>
+  </data>
+  <data name="Poster.Tag" xml:space="preserve">
+    <value>Festival permanent · entrée libre</value>
+  </data>
+  <data name="Construction.Soon" xml:space="preserve">
+    <value>Prochainement</value>
+  </data>
+  <data name="Construction.Line" xml:space="preserve">
+    <value>Ligne en construction</value>
+  </data>
+  <data name="Construction.Entrance" xml:space="preserve">
+    <value>Entrée</value>
+  </data>
   <data name="Start.Login" xml:space="preserve">
     <value>La connexion est demandée à l'ouverture.</value>
   </data>

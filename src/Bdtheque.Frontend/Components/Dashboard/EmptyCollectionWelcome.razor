@@ -22,9 +22,12 @@
         <span class="empty-collection-cover-headline">@L["InPreparation"]</span>
     </div>
 
-    <Block Title="@L["Title"]" HeadingLevel="1" data-area="main" data-scene>
+    @* The name of the station of each block (Kicker) and the tag of the poster of the festival, which only a theme that shows
+       them presents (--home-kicker-display, --home-poster-tag-display): the tag is a decoration. *@
+    <Block Title="@L["Title"]" Kicker="@L["Station.Main"]" HeadingLevel="1" data-area="main" data-scene>
         @* The label of the editorial, above the title in a magazine (--home-editorial-display): a decoration. *@
         <p class="empty-collection-editorial" aria-hidden="true">@L["Editorial"]</p>
+        <p class="empty-collection-poster-tag" aria-hidden="true">@L["Poster.Tag"]</p>
         <div class="empty-collection-main">
             @* The place of the first album on the front page, as a page is laid out before its photo arrives. *@
             <div class="empty-collection-photo" aria-hidden="true">
@@ -52,17 +55,38 @@
         </div>
     </Block>
 
-    <Block Title="@L["Browse.Title"]" data-area="browse">
+    @* Where the dashboard has its counters, the plan of a line under construction, which only the festival draws
+       (--home-construction-display): the entrance, the first album to come, and the works beyond. A decoration. *@
+    <div class="empty-collection-construction" data-area="construction" aria-hidden="true">
+        <p class="empty-collection-construction-head"><span>@L["Construction.Soon"]</span> @L["Construction.Line"]</p>
+        <p class="empty-collection-construction-plan">
+            <span class="construction-terminus"><span>@L["Construction.Entrance"]</span></span>
+            <span class="construction-track"></span>
+            <span class="construction-station construction-first"><span>@L["FirstAlbum"]</span></span>
+            <span class="construction-track construction-planned"></span>
+            <span class="construction-station"></span>
+            <span class="construction-track construction-planned"></span>
+            <span class="construction-barrier"></span>
+            <span class="construction-track construction-planned construction-far"></span>
+            <span class="construction-station construction-far"></span>
+            <span class="construction-track construction-planned construction-farthest"></span>
+            <span class="construction-station construction-farthest"></span>
+        </p>
+    </div>
+
+    @* The arrow of the links, apart from their name, for a theme that leaves it out of its passes
+       (--home-browse-arrow-display): a decoration, out of their accessible name, which stays the same in every theme. *@
+    <Block Title="@L["Browse.Title"]" Kicker="@L["Station.Browse"]" data-area="browse">
         <p>@L["Browse.Text"]</p>
         <ul class="empty-collection-links">
-            <li><a href="@AppPaths.Albums">@L["Browse.Albums"] →</a></li>
-            <li><a href="@AppPaths.Series">@L["Browse.Series"] →</a></li>
-            <li><a href="@AppPaths.Authors">@L["Browse.Authors"] →</a></li>
+            <li><a href="@AppPaths.Albums" data-link="albums">@L["Browse.Albums"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></li>
+            <li><a href="@AppPaths.Series" data-link="series">@L["Browse.Series"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></li>
+            <li><a href="@AppPaths.Authors" data-link="authors">@L["Browse.Authors"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></li>
         </ul>
-        <p class="empty-collection-links"><a href="@AppPaths.AdvancedSearch">@L["Browse.AdvancedSearch"] →</a></p>
+        <p class="empty-collection-links"><a href="@AppPaths.AdvancedSearch" data-link="search">@L["Browse.AdvancedSearch"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></p>
     </Block>
 
-    <Block Title="@L["Start.Title"]" Raised="true" data-area="start">
+    <Block Title="@L["Start.Title"]" Kicker="@L["Station.Start"]" Raised="true" data-area="start">
         <div class="empty-collection-start">
             <p>@L["Start.Text"]</p>
             <Button Label="@($"{L["Start.Open"]} →")" Href="@AppPaths.AdminHome" />

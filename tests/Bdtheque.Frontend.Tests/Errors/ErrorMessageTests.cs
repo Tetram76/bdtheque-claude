@@ -104,7 +104,7 @@ public sealed class ErrorMessageTests : BunitContext
             new ApiProblem(ProblemCategory.Business, 422, "Deletion.BlockedByReferences", impact)));
 
         var items = message.FindAll("[data-error-impact] li").Select(item => item.TextContent.Trim()).ToList();
-        Assert.Equal(["1 série", "12 albums"], items);
+        Assert.Equal(["1\u00A0série", "12\u00A0albums"], items);
     }
 
     [Fact]

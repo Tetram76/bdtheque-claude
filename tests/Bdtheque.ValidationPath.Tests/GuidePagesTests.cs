@@ -35,7 +35,7 @@ public sealed partial class GuidePagesTests : IClassFixture<WebApplicationFactor
         var page = await client.GetStringAsync(new Uri($"/{Theme}/{step}", UriKind.Relative));
         using var opened = await client.GetAsync(new Uri($"/{Theme}/{step}/open/wide", UriKind.Relative));
 
-        Assert.Contains($"""href="/{Theme}/{step}/open/wide" data-window="wide" data-width="1440" data-height="900""", page, StringComparison.Ordinal);
+        Assert.Contains($"""<span class="window"><a class="button primary" href="/{Theme}/{step}/open/wide" data-window="wide" data-width="1440" data-height="900""", page, StringComparison.Ordinal);
         Assert.Contains($"""href="/{Theme}/{step}/open/phone" data-window="phone" data-width="414" data-height="896""", page, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.Redirect, opened.StatusCode);
         var location = opened.Headers.Location!.ToString();
@@ -55,7 +55,7 @@ public sealed partial class GuidePagesTests : IClassFixture<WebApplicationFactor
         using var opened = await client.GetAsync(new Uri($"/{Theme}/{step}/open/phone", UriKind.Relative));
 
         Assert.Contains("Cette étape demande les données de validation", page, StringComparison.Ordinal);
-        Assert.Contains($"<pre>{StartCommand}</pre>", page, StringComparison.Ordinal);
+        Assert.Contains(CommandToCopy(StartCommand), page, StringComparison.Ordinal);
         Assert.DoesNotContain("data-window", page, StringComparison.Ordinal);
         Assert.Equal($"/{Theme}/{step}", opened.Headers.Location?.ToString());
     }
@@ -68,7 +68,7 @@ public sealed partial class GuidePagesTests : IClassFixture<WebApplicationFactor
 
         var page = await Client().GetStringAsync(new Uri($"/{Theme}/{step}", UriKind.Relative));
 
-        Assert.Contains($"<pre>{StartCommand} -Empty</pre>", page, StringComparison.Ordinal);
+        Assert.Contains(CommandToCopy($"{StartCommand} -Empty"), page, StringComparison.Ordinal);
         Assert.Contains($"""href="/{Theme}/recap" data-seen>Récapitulatif""", page, StringComparison.Ordinal);
     }
 
@@ -84,25 +84,44 @@ public sealed partial class GuidePagesTests : IClassFixture<WebApplicationFactor
     }
 
     [Fact]
-    public async Task Welcome_MarksToReviewEveryStep_WhenTheSheetOfTheThemeChanged_AndGivesTheAccountOfTheAdministration()
+    public async Task Theme_LeadsStraightToItsFirstStep()
     {
-        var page = await Client(changed: $"src/Bdtheque.Frontend/wwwroot/{Guide.Theme.Stylesheet}").GetStringAsync(new Uri($"/{Theme}", UriKind.Relative));
+        using var response = await Client().GetAsync(new Uri($"/{Theme}", UriKind.Relative));
 
-        Assert.Equal(Guide.Steps.Count, ReviewPattern().Count(page));
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal($"/{Theme}/1", response.Headers.Location?.ToString());
+    }
+
+    [Fact]
+    public async Task Home_LeadsToTheFirstStepOfEachTheme_AndGivesTheAccountOfTheAdministration()
+    {
+        var page = await Client().GetStringAsync(new Uri("/", UriKind.Relative));
+
+        Assert.Contains($"""<a href="/{Theme}/1">""", page, StringComparison.Ordinal);
         Assert.Contains("identifiant <code>admin</code>, mot de passe <code>validation</code>", page, StringComparison.Ordinal);
     }
 
     [Fact]
-    public async Task Welcome_MarksToReviewTheStepsWhoseFilesChanged_Only()
+    public async Task Steps_AreAllToReview_WhenTheSheetOfTheThemeChanged()
     {
-        var step = Guide.Steps.First(step => step.Files.Count > 0);
+        var client = Client(changed: $"src/Bdtheque.Frontend/wwwroot/{Guide.Theme.Stylesheet}");
 
-        var page = await Client(changed: step.Files[0]).GetStringAsync(new Uri($"/{Theme}", UriKind.Relative));
-
-        var marked = Guide.Steps.Count(other => other.Files.Contains(step.Files[0]));
-        Assert.Equal(marked, ReviewPattern().Count(page));
+        foreach (var step in Guide.Steps)
+            Assert.Single(ReviewPattern().Matches(await client.GetStringAsync(new Uri($"/{Theme}/{step.Number}", UriKind.Relative))));
     }
 
+    [Fact]
+    public async Task Steps_AreToReview_OnlyWhenTheirFilesChanged()
+    {
+        var changed = Guide.Steps.First(step => step.Files.Count > 0).Files[0];
+        var client = Client(changed: changed);
+
+        foreach (var step in Guide.Steps)
+        {
+            var page = await client.GetStringAsync(new Uri($"/{Theme}/{step.Number}", UriKind.Relative));
+            Assert.Equal(step.Files.Contains(changed) ? 1 : 0, ReviewPattern().Count(page));
+        }
+    }
     [Fact]
     public async Task ScriptData_GiveTheVersionBefore_AndTheStepsToReview_SoThatOnlyTheirOpeningsOnItStaySeen()
     {
@@ -133,6 +152,38 @@ public sealed partial class GuidePagesTests : IClassFixture<WebApplicationFactor
 
         Assert.Contains("""<textarea id="recap" rows="14" readonly></textarea>""", page, StringComparison.Ordinal);
         Assert.Contains("""data-copy="recap">Copier""", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Step_GivesTheProgressOfTheWholePath_EachStepALinkToIt_ItselfMarkedCurrent()
+    {
+        var step = Guide.Steps[1];
+
+        var page = await Client().GetStringAsync(new Uri($"/{Theme}/{step.Number}", UriKind.Relative));
+
+        Assert.Contains("""<nav class="progress" aria-label="Avancement du parcours">""", page, StringComparison.Ordinal);
+        foreach (var other in Guide.Steps.Where(other => other != step))
+            Assert.Contains($"""<li data-state="{other.State.Id}"><a href="/{Theme}/{other.Number}" title="Étape {other.Number} — {System.Text.Encodings.Web.HtmlEncoder.Default.Encode(other.State.Screen)}">{other.Number}</a></li>""", page, StringComparison.Ordinal);
+        Assert.Contains($"""<a href="/{Theme}/{step.Number}" title="Étape {step.Number} — """, page, StringComparison.Ordinal);
+        Assert.Contains("""aria-current="step">""", page, StringComparison.Ordinal);
+        Assert.Contains($"""<a href="/{Theme}/recap">Récapitulatif</a>""", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Recap_GivesTheProgressOfTheWholePath()
+    {
+        var page = await Client().GetStringAsync(new Uri($"/{Theme}/recap", UriKind.Relative));
+
+        Assert.Contains("""<nav class="progress" aria-label="Avancement du parcours">""", page, StringComparison.Ordinal);
+        Assert.Contains($"""<li data-state="{Guide.Steps[^1].State.Id}"><a href="/{Theme}/{Guide.Steps[^1].Number}" """, page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Step_HasAButtonThatErasesItsRemark_ToWriteItAgain()
+    {
+        var page = await Client().GetStringAsync(new Uri($"/{Theme}/1", UriKind.Relative));
+
+        Assert.Contains("""<button type="button" class="button" data-erase-remark hidden>Effacer la remarque</button>""", page, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -185,6 +236,10 @@ public sealed partial class GuidePagesTests : IClassFixture<WebApplicationFactor
 
     private static IEnumerable<string> LandmarksOf(string address) =>
         LandmarkPattern().Matches(address).Select(match => match.Groups["name"].Value);
+
+    // A command of the guide, with its button that copies it.
+    private static string CommandToCopy(string command) =>
+        $"""<div class="command"><pre id="command-1">{command}</pre><button type="button" class="button" data-copy="command-1">Copier</button>""";
 
     private static int Number(Func<ValidationState, bool> condition) => Guide.Steps.First(step => condition(step.State)).Number;
 

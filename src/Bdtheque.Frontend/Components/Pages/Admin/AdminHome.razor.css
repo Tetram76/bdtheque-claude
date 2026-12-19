@@ -76,9 +76,11 @@
     color: var(--color-text-muted);
 }
 
+/* Four buttons always on one line (visuel/administration/contenu.md), of equal widths where the room allows, never narrower
+   than their label and its margins: a column of a fixed share of the line let a label wider than its share touch the edge
+   of its button on a smartphone, or overflow it, in a theme of wide letters. */
 .admin-create ul {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: flex;
     flex: 1 1 20rem;
     max-inline-size: 34rem;
     gap: var(--space-s);
@@ -87,11 +89,25 @@
     list-style: none;
 }
 
+.admin-create li {
+    flex: 1 1 0;
+    min-inline-size: max-content;
+}
+
 .admin-create ::deep .button {
     inline-size: 100%;
     justify-content: center;
-    padding-inline: var(--space-xs);
+    padding-inline: var(--space-s);
     white-space: nowrap;
+}
+
+/* On a smartphone, the labels at the size of a note, the icon closer, for the line to hold its four buttons and their
+   margins. */
+@media (max-width: 47.99rem) {
+    .admin-create ::deep .button {
+        gap: var(--space-xs);
+        font-size: var(--font-size-small);
+    }
 }
 
 /* Les fiches: a tile per type of record, as many on a line as the width allows. */

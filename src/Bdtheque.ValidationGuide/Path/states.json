@@ -565,6 +565,11 @@
       "file": "src/Bdtheque.Frontend/wwwroot/themes/magazine.css",
       "rules": ["[data-theme=\"magazine\"] [data-area=\"spotlight\"] .cover-volume svg.cover"],
       "reason": "La couverture dessinée d'un tome à la une ne paraît que pour une édition sans visuel tirée au hasard chaque jour : le parcours ne peut pas compter sur elle."
+    },
+    {
+      "file": "src/Bdtheque.Frontend/wwwroot/themes/planche.css",
+      "rules": ["[data-theme=\"planche\"] .block-title[data-shape=\"star\"]"],
+      "reason": "La bulle en étoile d'un titre exclamatif n'est tirée au hasard qu'à certains affichages d'une page, au plus une fois : le parcours ne peut pas compter sur elle."
     }
   ]
 }

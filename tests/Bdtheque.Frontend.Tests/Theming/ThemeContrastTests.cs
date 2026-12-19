@@ -40,6 +40,8 @@ public sealed partial class ThemeContrastTests
         // in the feature color on the inverse surface (the counters on the cover of a magazine).
         ("text-on-feature", "feature", Text),
         ("feature", "surface-inverse", Text),
+        // The line of the festival (visuel/dashboard/le-festival-en-metro.md): the « N » of a terminus, read on its disk.
+        ("text-on-line", "line", Text),
         // What the pointer or the keyboard designates: the active entry of a list of options, which alone tells the entry
         // that Enter chooses, on the floating surface of the list; a quiet control hovered or open, on the surface.
         ("text-on-highlight", "highlight", Text),

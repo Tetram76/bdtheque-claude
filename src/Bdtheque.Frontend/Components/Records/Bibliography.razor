@@ -11,8 +11,10 @@
    same way without roles, nobody being credited on a universe (visuel/fiche-univers/contenu.md), a single list: the series and the albums without
    series at its first level, in the order the API gives them (by sort key, choix-implementation/api/organisation-de-l-api.md).
    Every album has the same representation, in a series or not: its cover, its title, what places it, the roles held on it,
-   its rating and where it stands with regard to the collection. A series is told apart by its pile of three covers, with
-   the albums credited and those of the collection, and the roles held on the series itself; it unfolds on its albums
+   its rating and where it stands with regard to the collection. Each line wears the colour of its nature, never of its
+   level: every album on the tint of the box of the albums of a series, in it or not, every series on the block (#806). A
+   series is told apart by that colour and its pile of three covers, with the albums credited and those of the collection,
+   and the roles held on the series itself, without a mention its colour makes redundant; it unfolds on its albums
    credited, in the order of the series, framed under it, by a disclosure of the browser (details), open on arrival up to
    six albums: no request, nor action followed, to show what the page already holds (choix-implementation/socle/frontend/fiches-de-la-consultation.md).
    « Tout déplier » and « Tout replier » act on the whole list (wwwroot/bibliography-folds.js), and are shown only once the
@@ -50,10 +52,7 @@
                                 </span>
                                 @if (series.Roles.Count > 0)
                                 {
-                                    <span class="entry-roles">
-                                        <span class="entry-series-roles-label">@L["SeriesRoles"]</span>
-                                        @Roles(series.Roles)
-                                    </span>
+                                    <span class="entry-roles">@Roles(series.Roles)</span>
                                 }
                             </div>
                             @if (series.Albums.Count > 0)
