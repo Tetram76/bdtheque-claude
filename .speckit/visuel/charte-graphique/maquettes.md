@@ -1,7 +1,7 @@
 ---
 type: Référence visuelle
 title: 'Maquettes'
-description: 'Maquettes HTML autonomes, visionneuse, publication sur claude.ai, décisions finales seulement ; changement d''ergonomie proposé et validé avant toute maquette ; maquettes de décision en artefact temporaire, leur report selon la nature de la décision, et leur forme (formes de l''application, forme unique, même cas d''usage, montrer plutôt qu''expliquer, pas à pas, exploration libre) ; à lire pour toute maquette.'
+description: 'Maquettes HTML autonomes, visionneuse, publication sur claude.ai, décisions finales seulement ; changement d''ergonomie proposé et validé avant toute maquette, un seul par problème, suites du contrôle ergonomique comprises ; maquettes de décision en artefact temporaire, leur report selon la nature de la décision, et leur forme (formes de l''application, forme unique, même cas d''usage, montrer plutôt qu''expliquer, pas à pas, exploration libre) ; à lire pour toute maquette.'
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T13:00:00Z }
 ---
 
@@ -24,7 +24,9 @@ Les maquettes sont des **pages HTML autonomes**, conservées dans [`maquettes/`]
 
 Une maquette nécessaire à une décision demandée à l'utilisateur est une **maquette de décision** (exigence de l'utilisateur) :
 
-- **Changement proposé avant toute maquette** (exigence de l'utilisateur, #819) : tout changement d'ergonomie est d'abord proposé à l'utilisateur, **avant** qu'aucune maquette ne lui soit proposée : le problème, la solution à appliquer et sa raison, expliqués dans le message, et la solution validée avec lui. La maquette ne vient qu'ensuite, et ne montre que la solution validée (§ Montrer plutôt qu'expliquer, pour la façon d'en montrer le rendu) : deux maquettes qui résolvent le même problème ne sont jamais proposées à la place de ce choix (constaté, #819 : deux maquettes proposées pour le même problème, sans explication ni solution validée, la seconde redondante).
+- **Changement proposé avant toute maquette** (exigence de l'utilisateur, #819) : tout changement d'ergonomie est d'abord proposé à l'utilisateur, **avant** qu'aucune maquette ne lui soit proposée : le problème, le changement qui le résout et sa raison, expliqués dans le message, et le changement validé avec lui. La maquette ne vient qu'ensuite, et ne montre que le changement validé (§ Montrer plutôt qu'expliquer, pour la façon d'en montrer le rendu).
+  - **Un problème, un changement** : un problème est résolu par un seul changement. Deux changements qui résolvent le même problème ne sont jamais proposés ensemble : le second est redondant (constaté, #819, suite du contrôle ergonomique : pour les données qui restent à choisir dans une fusion, une pastille sur chacune et un lien dans la barre de fusion vers la première, montrés dans la même maquette sans avoir été expliqués ni validés, le lien n'apportant rien que la pastille ne donne déjà).
+  - **Suites du contrôle ergonomique comprises** : la session qui réalise un ticket issu du contrôle propose de même le changement avant d'en montrer la maquette ([Contrôle ergonomique hebdomadaire](../../gestion-projet/revue-tickets/controle-ergonomique-hebdomadaire.md#classement-des-écarts)).
 
 - **Artefact temporaire** : elle est présentée dans un artefact claude.ai temporaire, distinct de celui des maquettes de référence, qui porte les propositions soumises à la décision. Cet artefact est **supprimé une fois la décision consignée**.
 - **Report dans les maquettes de référence, selon la nature de la décision** :
