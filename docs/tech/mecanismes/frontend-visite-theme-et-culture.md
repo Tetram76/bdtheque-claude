@@ -78,7 +78,7 @@ Le thème d'une requête est choisi par un service `IThemeSelector`, dont il exi
 - Dans l'environnement de validation seulement, [`ChosenThemeSelector`](../../../src/Bdtheque.Frontend/Theming/ChosenThemeSelector.cs) permet de choisir le thème par le paramètre `?theme=` de l'adresse.
 - Dans les tests de bout en bout, [`RequestThemeSelector`](../../../tests/Bdtheque.EndToEnd.Tests/RequestThemeSelector.cs) impose le thème par l'en-tête `X-Test-Theme`.
 
-Les thèmes reposent sur des *contrats CSS*. La feuille [`themes/base.css`](../../../src/Bdtheque.Frontend/wwwroot/themes/base.css) déclare les propriétés personnalisées CSS, c'est-à-dire les variables de la forme `--nom`, que lisent les composants. Chaque thème se contente de redéfinir ces propriétés sous le sélecteur `[data-theme="…"]`, dans sa propre feuille de [`wwwroot/themes/`](../../../src/Bdtheque.Frontend/wwwroot/themes/). Ainsi, un composant n'a jamais à connaître les thèmes. Les styles propres à un composant sont isolés dans son fichier `.razor.css`.
+Les thèmes reposent sur des *contrats CSS*. La feuille [`themes/base.css`](../../../src/Bdtheque.Frontend/wwwroot/themes/base.css) déclare les propriétés personnalisées CSS, c'est-à-dire les variables de la forme `--nom`, que lisent les composants. Chaque thème se contente de redéfinir ces propriétés sous le sélecteur `[data-theme="…"]`, dans sa propre feuille de [`wwwroot/themes/`](../../../src/Bdtheque.Frontend/wwwroot/themes/). Ainsi, un composant n'a pas à connaître les thèmes pour son apparence. Seul un texte propre à chaque thème lui demande le thème de la requête : le titre de l'écran d'accueil d'une collection vide, que [`EmptyCollectionWelcome`](../../../src/Bdtheque.Frontend/Components/Dashboard/EmptyCollectionWelcome.razor) lit dans la ressource `Title.<clé>` du thème que lui donne `IThemeSelector`. Les styles propres à un composant sont isolés dans son fichier `.razor.css`.
 
 Un thème peut avoir un script. Chaque page charge les scripts de tous les thèmes, mais chacun n'agit que lorsque son thème est actif. Un tel script dessine en SVG et pose son dessin dans une propriété personnalisée, sans insérer de nœud dans la page ; [`planche.js`](../../../src/Bdtheque.Frontend/wwwroot/themes/planche.js) en est l'exemple.
 
@@ -125,6 +125,6 @@ Le comportement dans un vrai navigateur est vérifié par [`WelcomeScreenTests`]
 ## Invariants à préserver
 
 - L'application de production n'impose jamais le thème : seuls l'environnement de validation et les tests peuvent le choisir.
-- Un composant ne lit que les contrats du thème de base ; si ces contrats ne couvrent pas un besoin, c'est `base.css` qui évolue.
+- Un composant ne lit que les contrats du thème de base pour son apparence, et ne demande le thème de la requête que pour un texte propre à chaque thème ; si ces contrats ne couvrent pas un besoin, c'est `base.css` qui évolue.
 - La date du jour du navigateur n'est jamais devinée : sans fuseau horaire, rien n'est décidé ni écrit pour une date.
 - La mesure d'audience ne fait jamais échouer une page, et rien n'est relevé ni écrit pour un visiteur qui s'y oppose.

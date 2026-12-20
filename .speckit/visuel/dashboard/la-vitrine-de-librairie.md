@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'La vitrine de librairie'
 description: 'Alternative « La vitrine de librairie » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T11:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T15:00:00Z }
 ---
 
 # La vitrine de librairie
@@ -41,7 +41,7 @@ Le dashboard présenté comme une librairie de bandes dessinées : la façade, p
 
 ## Collection vide
 
-- **La façade** : l'enseigne et le store restent. Le titre est peint en lettres dorées italiques sur la vitrine, à la place de la phrase d'accueil, et la pancarte de la porte dit « Ouverture prochaine », sans compteur.
+- **La façade** : l'enseigne et le store restent. Le titre, « Rupture de stock : premier arrivage attendu ! », est peint en lettres dorées italiques sur la vitrine, à la place de la phrase d'accueil, et la pancarte de la porte dit « Ouverture prochaine », sans compteur.
 - **Bloc principal**, dans un encadré crème filet de laiton : à gauche, « La collection ne compte encore aucune édition. » en titre de rubrique, puis les textes ; à droite, une bibliothèque en noyer vide, à deux étagères. Sur la première, deux serre-livres en laiton encadrent un carton du libraire, écrit à la main, « Arrivage prochainement » ; sur la seconde, une place en pointillés attend le premier album, au-dessus d'un porte-étiquette vierge.
 - **On jette un œil quand même ?** : trois plaques de rayon vert bouteille encadrées de laiton, Albums, Séries et Auteurs, puis une plaque crème « Au comptoir » qui mène à la recherche avancée.
 - **C'est votre collection ?**, sur une ardoise encadrée de noyer, écrite à la craie : un bouton cerclé de craie jaune « Ouvrir l'administration → ».

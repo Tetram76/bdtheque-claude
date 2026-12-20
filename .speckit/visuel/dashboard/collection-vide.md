@@ -2,16 +2,16 @@
 type: Référence visuelle
 title: 'Collection vide'
 description: 'Écran d''accueil d''une collection vide, commun à toutes les alternatives.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-07T10:09:22Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T15:00:00Z }
 ---
 
 # Collection vide
 
-Sans édition possédée, un **écran d'accueil** remplace le dashboard ([Page d'accueil](../../fonctionnel/page-accueil.md)). Toutes les alternatives en présentent le même contenu, chacune dans son apparence ; les maquettes le montrent avec le réglage « Collection vide ».
+Sans édition possédée, un **écran d'accueil** remplace le dashboard ([Page d'accueil](../../fonctionnel/page-accueil.md)). Toutes les alternatives en présentent le même contenu, chacune dans son apparence et sous son propre titre ; les maquettes le montrent avec le réglage « Collection vide ».
 
 - **En-tête** : celui de l'alternative, **sans le champ de recherche** ([Apparence propre à chaque alternative](../charte-graphique/apparence-propre-a-chaque-alternative.md)) ; le menu et le bouton d'aide restent.
 - **Un bloc principal** :
-  - le titre « Les étagères attendent leur premier album ! » ;
+  - le titre, propre à chaque alternative et tiré de son univers, que donne sa rubrique « Collection vide » (décision de l'utilisateur, #808) ;
   - « La collection ne compte encore aucune édition. », puis « Le tableau de bord s'affichera dès la première édition entrée : l'édition à la une, les dernières arrivées, la valeur de la collection et ses statistiques. » ;
   - en plus discret : « Les albums, séries et auteurs déjà présents dans la base restent consultables, même s'ils ne font pas encore partie de la collection. » ;
   - une illustration, propre à chaque alternative, d'une collection qui attend son premier album.

@@ -1,5 +1,6 @@
 @inject IStringLocalizer<EmptyCollectionWelcome> L
 @inject IStringLocalizer<LayoutText> Layout
+@inject IThemeSelector Themes
 
 @* The welcome screen of an empty collection (visuel/dashboard/collection-vide.md), in place of the dashboard, which would
    have nothing to show: no counter, and no search in the header, which would have almost nothing to find. Each block
@@ -25,7 +26,9 @@
 
     @* The name of the station of each block (Kicker) and the tag of the poster of the festival, which only a theme that shows
        them presents (--home-kicker-display, --home-poster-tag-display): the tag is a decoration. *@
-    <Block Title="@L["Title"]" Kicker="@L["Station.Main"]" HeadingLevel="1" data-area="main" data-scene>
+    @* Its title, the one of the theme of the page (visuel/dashboard/collection-vide.md, decision of the user, #808): a text,
+       which no stylesheet can give, read from the resource named after the key of the theme. *@
+    <Block Title="@L[$"Title.{Themes.Current.Key}"]" Kicker="@L["Station.Main"]" HeadingLevel="1" data-area="main" data-scene>
         @* The label of the editorial, above the title in a magazine (--home-editorial-display): a decoration. *@
         <p class="empty-collection-editorial" aria-hidden="true">@L["Editorial"]</p>
         <p class="empty-collection-poster-tag" aria-hidden="true">@L["Poster.Tag"]</p>

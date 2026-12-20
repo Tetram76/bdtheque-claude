@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'L''album de vignettes'
 description: 'Alternative « L''album de vignettes » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-04T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T15:00:00Z }
 ---
 
 # L'album de vignettes
@@ -40,7 +40,7 @@ Chaque rubrique est une page de l'album, encadrée de bleu canard, avec une past
 ## Collection vide
 
 - **En-tête** : sans le champ de recherche ; sur smartphone, le bouton d'aide reste sur la ligne du menu.
-- **Page 1, Bienvenue** : la mention « Album officiel de la collection », puis le titre sur une grande vignette brillante aux reflets irisés, suivi des textes. À côté, ou dessous sur smartphone, une planche de huit emplacements vides en pointillés, numérotés de 1 à 8, le premier tracé en bleu canard, sur laquelle est posée de travers une pochette de vignettes encore fermée, rose et orange, à bords dentelés.
+- **Page 1, Bienvenue** : la mention « Album officiel de la collection », puis le titre « La première vignette reste à coller ! » sur une grande vignette brillante aux reflets irisés, suivi des textes. À côté, ou dessous sur smartphone, une planche de huit emplacements vides en pointillés, numérotés de 1 à 8, le premier tracé en bleu canard, sur laquelle est posée de travers une pochette de vignettes encore fermée, rose et orange, à bords dentelés.
 - **Page 2, On jette un œil quand même ?** : les liens Albums (rose), Séries (jaune) et Auteurs (vert) sont des vignettes à liseré blanc, légèrement inclinées, puis Recherche avancée, en vignette bleue.
 - **Page 3, C'est votre collection ?** : un bouton bleu canard en pilule « Ouvrir l'administration → ».
 - Les pages 2 et 3 sont côte à côte sur grand écran, et s'empilent sur smartphone.

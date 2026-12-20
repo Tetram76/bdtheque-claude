@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'La couverture du jour'
 description: 'Alternative « La couverture du jour » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T18:19:14Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T15:00:00Z }
 ---
 
 # La couverture du jour
@@ -43,6 +43,6 @@ Le dashboard présenté comme une application de lecture d'aujourd'hui, où les 
 ## Collection vide
 
 - **En-tête** : sans le champ de recherche ; sur smartphone, le bouton d'aide reste sur la ligne du menu.
-- **Sur la scène** : une pastille « Collection à démarrer », le titre en très grand, puis les textes. À droite, ou au-dessus sur smartphone, **la place du premier album** : un album en pointillés, tourné comme l'album à la une, marqué « + Premier album », avec son ombre au sol.
+- **Sur la scène** : une pastille « Collection à démarrer », le titre « Tout commence par un premier album. » en très grand, puis les textes. À droite, ou au-dessus sur smartphone, **la place du premier album** : un album en pointillés, tourné comme l'album à la une, marqué « + Premier album », avec son ombre au sol.
 - **On jette un œil quand même ?**, bloc blanc remonté sur la scène : les liens Albums, Séries et Auteurs, puis Recherche avancée seule sur la ligne suivante, en pilules teintées.
 - **C'est votre collection ?**, à côté, ou dessous sur smartphone : un bloc de la couleur profonde, éclairci, avec un bouton de la couleur d'accent « Ouvrir l'administration → » et la mention de la connexion.

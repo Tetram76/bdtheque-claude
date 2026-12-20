@@ -10,6 +10,8 @@ using Bdtheque.Frontend.Components.Pages;
 using Bdtheque.Frontend.Formatting;
 using Bdtheque.Frontend.Navigation;
 using Bdtheque.Frontend.Tests.Audience;
+using Bdtheque.Frontend.Tests.Theming;
+using Bdtheque.Frontend.Theming;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Bdtheque.Frontend.Tests.Pages;
@@ -34,6 +36,7 @@ public sealed class HomeTests : BunitContext, IDisposable
     private readonly CultureInfo _previous = CultureInfo.CurrentCulture;
     private readonly FakeAudienceApi _audience = new();
     private readonly FakeCatalogApi _catalog;
+    private Theme _theme = ThemeCatalog.Librairie;
 
     public HomeTests()
     {
@@ -47,6 +50,7 @@ public sealed class HomeTests : BunitContext, IDisposable
         Services.AddScoped<DisplayFormatter>();
         Services.AddSingleton<IsbnFormatter>().AddSingleton<RecordLabels>().AddSingleton<Citation>();
         Services.AddSingleton(new Random(7));
+        Services.AddScoped<IThemeSelector>(_ => new FixedThemeSelector(_theme));
     }
 
     void IDisposable.Dispose()
@@ -62,10 +66,36 @@ public sealed class HomeTests : BunitContext, IDisposable
 
         var page = Render<Home>();
 
-        Assert.Equal("Les étagères attendent leur premier album\u202F!", page.Find("h1").TextContent.Trim());
+        Assert.Equal("Rupture de stock\u00A0: premier arrivage attendu\u202F!", page.Find("h1").TextContent.Trim());
         Assert.Single(page.FindComponents<NoHeaderSearch>());
         Assert.Empty(page.FindAll("[data-counter]"));
         Assert.Contains("Le tableau de bord s'affichera dès la première édition entrée", page.Markup);
+    }
+
+    // Each theme its own title, in its own words (visuel/dashboard/collection-vide.md, decision of the user, #808): a theme
+    // offered without one would show the name of its resource.
+    private static readonly Dictionary<string, string> EmptyCollectionTitles = new()
+    {
+        ["planche"] = "Page blanche\u00A0: le premier album reste à encrer\u202F!",
+        ["gazette"] = "Exclusif\u00A0: le premier album fera bientôt la une\u202F!",
+        ["couverture"] = "Tout commence par un premier album.",
+        ["magazine"] = "Le sommaire attend son premier album\u202F!",
+        ["festival"] = "Prochain arrêt\u00A0: premier album\u202F!",
+        ["fanzine"] = "Encre fraîche, pages blanches\u202F!",
+        ["librairie"] = "Rupture de stock\u00A0: premier arrivage attendu\u202F!",
+    };
+
+    public static TheoryData<string> OfferedThemes => new(ThemeCatalog.Offered.Select(theme => theme.Key));
+
+    [Theory, MemberData(nameof(OfferedThemes))]
+    public void EmptyCollection_HasTheTitleOfItsTheme(string key)
+    {
+        _catalog.Dashboard = new Dashboard(null);
+        _theme = ThemeCatalog.Offered.Single(theme => theme.Key == key);
+
+        var page = Render<Home>();
+
+        Assert.Equal(EmptyCollectionTitles[key], page.Find("h1").TextContent.Trim());
     }
 
     [Fact]

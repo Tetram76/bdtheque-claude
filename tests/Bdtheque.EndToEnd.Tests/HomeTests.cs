@@ -19,13 +19,25 @@ namespace Bdtheque.EndToEnd.Tests;
 [Collection(EmptyCollectionApplication.Name)]
 public sealed class EmptyCollectionHomeTests(EmptyCollectionApplication application) : BrowserTest<EmptyCollectionApplication>(application)
 {
+    // The title of each theme (visuel/dashboard/collection-vide.md, decision of the user, #808).
+    private static readonly Dictionary<string, string> Titles = new()
+    {
+        ["planche"] = "Page blanche\u00A0: le premier album reste à encrer\u202F!",
+        ["gazette"] = "Exclusif\u00A0: le premier album fera bientôt la une\u202F!",
+        ["couverture"] = "Tout commence par un premier album.",
+        ["magazine"] = "Le sommaire attend son premier album\u202F!",
+        ["festival"] = "Prochain arrêt\u00A0: premier album\u202F!",
+        ["fanzine"] = "Encre fraîche, pages blanches\u202F!",
+        ["librairie"] = "Rupture de stock\u00A0: premier arrivage attendu\u202F!",
+    };
+
     [Theory, InEachTheme]
     public async Task Visitor_IsWelcomed_AndBrowsesTheDocumentaryBase(string theme)
     {
         var page = await NewPageAsync(theme);
         await page.GotoAsync(AppPaths.Home);
 
-        await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Les étagères attendent leur premier album !");
+        await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync(Titles[theme]);
         await Assertions.Expect(page.Locator("header form[role='search']")).ToHaveCountAsync(0);
 
         // Its name without its arrow, in every theme: a decoration that a theme may leave out (--home-browse-arrow-display),

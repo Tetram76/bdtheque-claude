@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'La gazette'
 description: 'Alternative « La gazette » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-07T10:09:22Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T15:00:00Z }
 ---
 
 # La gazette
@@ -35,7 +35,7 @@ De haut en bas :
 
 - **En-tête de journal** : le bandeau devient « Édition du jour · Numéro zéro », sans le champ de recherche ; le titre et le menu restent.
 - **La une**, sur deux tiers de la largeur :
-  - « Les étagères attendent leur premier album ! » est le gros titre, en italique et entre guillemets ;
+  - « Exclusif : le premier album fera bientôt la une ! » est le gros titre, en italique et entre guillemets ;
   - à gauche, un emplacement de photo réservé, barré en croix et marqué « Photo à venir », dans un cadre ambre incliné comme la couverture à la une ;
   - à droite, « La collection ne compte encore aucune édition. » en chapô, puis le texte, ouvert par une lettrine, et sous un filet la mention de la base consultable ;
   - une étagère vide clôt le texte : les dos des livres à venir y sont tracés en pointillés.

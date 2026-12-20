@@ -28,7 +28,7 @@ public sealed class PageDayColorsTests
     public async Task OtherTheme_HasNone_AndAsksForNone()
     {
         var source = new Source();
-        var colors = new PageDayColors(source, new Fixed(ThemeCatalog.Planche), WelcomeOf(due: false));
+        var colors = new PageDayColors(source, new FixedThemeSelector(ThemeCatalog.Planche), WelcomeOf(due: false));
 
         await colors.LoadAsync(CancellationToken.None);
 
@@ -47,7 +47,7 @@ public sealed class PageDayColorsTests
     }
 
     private static PageDayColors ColorsOf(Theme theme, bool welcomeDue) =>
-        new(new Source(), new Fixed(theme), WelcomeOf(welcomeDue));
+        new(new Source(), new FixedThemeSelector(theme), WelcomeOf(welcomeDue));
 
     // The welcome screen is due for the navigation to a page of a browser that has not given its time zone.
     private static BrowserWelcome WelcomeOf(bool due)
@@ -58,11 +58,6 @@ public sealed class PageDayColorsTests
         if (!due)
             context.Request.Headers.Cookie = $"{BrowserTimeZone.CookieName}=Europe%2FParis";
         return new BrowserWelcome(new HttpContextAccessor { HttpContext = context });
-    }
-
-    private sealed class Fixed(Theme theme) : IThemeSelector
-    {
-        public Theme Current => theme;
     }
 
     private sealed class Source : IDayColorsSource
