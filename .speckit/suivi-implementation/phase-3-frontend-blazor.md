@@ -110,7 +110,7 @@ Le critère de la possession d'un album reçoit d'abord ses trois états nommés
 | ~~#805~~ | Thème « Le sommaire de magazine » |
 | ~~#806~~ | Thème « Le festival en métro » |
 | ~~#807~~ | Thème « Le fanzine en risographie » |
-| #808 | Thème « La vitrine de librairie » |
+| ~~#808~~ | Thème « La vitrine de librairie » |
 | #809 | Thème « L'album de vignettes » |
 
 ## Parties suivantes
