@@ -3,6 +3,7 @@
 ## 2026-12-20
 
 * **Exigence de l'utilisateur** (#818) : tout texte de l'application respecte les règles de grammaire, de ponctuation et d'orthographe de la langue affichée ; en français, une espace fine insécable avant « ; », « ! », « ? » et « % », une espace insécable avant « : » et à l'intérieur des guillemets ([Langue et culture d'affichage](fonctionnel/presentation/langue-et-culture-d-affichage.md)). **Choix** : chaque ressource porte ces caractères, qu'un test vérifie sur toutes les ressources ([Internationalisation](choix-implementation/socle/transverse/internationalisation.md)).
+* **Exigence de l'utilisateur** (#818) : une validation, une acceptation, une approbation ou un accord de l'utilisateur n'existe que s'il l'exprime explicitement ; une absence de réponse n'est pas une réponse, quel que soit le temps écoulé, et il n'existe pas d'acceptation implicite ([Prise de décision](gestion-projet/gouvernance/prise-de-decision.md)).
 
 ## 2026-12-19
 
