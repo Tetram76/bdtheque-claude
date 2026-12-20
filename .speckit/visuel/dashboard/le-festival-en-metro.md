@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Le festival en métro'
 description: 'Alternative « Le festival en métro » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T10:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T14:30:00Z }
 ---
 
 # Le festival en métro
@@ -42,7 +42,7 @@ Une ligne corail, la « Navette du festival », descend le long de la page. Chaq
 La Navette du festival ne dessert plus que trois stations.
 
 - **Terminus Entrée** :
-  - l'**affiche du festival**, sur fond bleu avec ses disques jaune et corail, porte « Festival permanent · entrée libre », le titre, puis les textes ;
+  - l'**affiche du festival**, sur fond bleu avec ses disques jaune et corail, porte « Festival permanent · entrée libre », le titre, « Prochain arrêt : premier album ! », puis les textes ;
   - à la place des compteurs, le **plan d'une ligne en construction** : une carte blanche cerclée de bleu nuit, avec une pilule jaune « Prochainement ». Après la pastille corail « Entrée », la ligne mène à la station « Premier album », cerclée de pointillés, puis se poursuit en pointillés, coupée par une barrière de travaux rayée, vers d'autres stations qui s'estompent.
 - **Correspondance Centre de documentation, On jette un œil quand même ?** : les liens sont des pastilles de correspondance, chacune avec sa lettre de couleur : A corail pour les albums, S vert pour les séries, Au violet pour les auteurs, puis R bleu ciel pour la recherche avancée, seule sur sa ligne.
 - **Terminus Espace exposants, C'est votre collection ?** : le lien vers l'administration est une pilule jaune cerclée de bleu nuit.
