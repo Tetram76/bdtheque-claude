@@ -1,0 +1,816 @@
+/* « La vitrine de librairie »: the home page as a bookshop of comics, its front, then the inside of the shop
+   (visuel/dashboard/la-vitrine-de-librairie.md): bottle green, brass and walnut on a cream ground, the sign in a display
+   serif, the cards of the bookseller written by hand. In the administration and the records, the header bottle green
+   ruled with brass, the titles of the blocks in the italic display serif, the active entry of the menu underlined with
+   brass and the visual of a record set on a walnut shelf (visuel/administration/declinaison-par-theme.md,
+   visuel/fiche-album/declinaison-par-theme.md). Every pair of colors read together is checked by ThemeContrastTests: the
+   muted text, the terracotta of the links and the brass of the small mentions on the green are those that reach the
+   contrast of a text (decision of the user, #808). */
+
+/* Served by the application, SIL Open Font License 1.1 (fonts/dm-serif-display/OFL.txt, fonts/caveat/OFL.txt,
+   fonts/karla/OFL.txt): DM Serif Display, upright and italic, for the name and the titles; Caveat, a handwriting, for the
+   cards of the bookseller; Karla for the text; in the subsets that cover the names of the catalog. */
+@font-face {
+    font-family: "DM Serif Display";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400;
+    src: url("../fonts/dm-serif-display/dm-serif-display-latin-400-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "DM Serif Display";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400;
+    src: url("../fonts/dm-serif-display/dm-serif-display-latin-ext-400-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "DM Serif Display";
+    font-style: italic;
+    font-display: swap;
+    font-weight: 400;
+    src: url("../fonts/dm-serif-display/dm-serif-display-latin-400-italic.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "DM Serif Display";
+    font-style: italic;
+    font-display: swap;
+    font-weight: 400;
+    src: url("../fonts/dm-serif-display/dm-serif-display-latin-ext-400-italic.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Caveat";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400 700;
+    src: url("../fonts/caveat/caveat-latin-wght-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Caveat";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400 700;
+    src: url("../fonts/caveat/caveat-latin-ext-wght-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Karla";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 200 800;
+    src: url("../fonts/karla/karla-latin-wght-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Karla";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 200 800;
+    src: url("../fonts/karla/karla-latin-ext-wght-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+[data-theme="librairie"] {
+    /* Colors: the cream of the shop for the page, a lighter cream for the blocks, the fields white; the brown of the text,
+       muted to the brown that stays legible on every cream (#808); bottle green for the accent, terracotta for the links. */
+    --color-background: #F5EEDF;
+    --color-surface: #FBF7EE;
+    --color-surface-raised: #FBF7EE;
+    --color-surface-inverse: #1E3B2F;
+    --color-text-on-inverse: #F5EEDF;
+    --color-text: #2A2420;
+    --color-text-secondary: #5C4E3D;
+    --color-text-muted: #76654F;
+    --color-placeholder: #76654F;
+    /* The separations, a light brass: decorative. */
+    --color-rule: #E2D6BC;
+    --color-control-border: #A18041;
+    --color-control-background: #FFFFFF;
+    --color-accent: #1E3B2F;
+    --color-text-on-accent: #F5EEDF;
+    --color-accent-text: #A3472F;
+    --color-text-accented: #A3472F;
+    --color-alert: #B5523B;
+    --color-text-on-alert: #FBF7EE;
+    --color-info: #1E3B2F;
+    --color-text-on-info: #F5EEDF;
+    --color-delete: #A3472F;
+    --color-text-on-delete: #FFFFFF;
+    /* The line of what was entered before a reload, a darker cream; the row of the record just saved, a very pale brass on
+       which the muted text stays legible, with a bar of bottle green (decision of the user, #808). */
+    --color-redo: #EFE6D2;
+    --color-saved-row: #F0E7D4;
+    --color-saved-row-mark: #1E3B2F;
+    /* « Possédé » and the active filters, a tag of brass, brown letters; ringed in brass. */
+    --color-tag: #E4C98E;
+    --color-text-on-tag: #2A2420;
+    --color-tag-border: #B8924A;
+    /* The header bottle green, ruled with brass: its texts cream, its search field of the green ringed in brass, the help a
+       ring of brass, its letters gold, filled with brass when hovered; the tag of the administration in brass capitals. */
+    --color-header: #16291F;
+    --color-text-on-header: #F5EEDF;
+    --color-header-field: #16291F;
+    --color-header-field-border: #B8924A;
+    --color-header-placeholder: #D2C3A3;
+    --color-header-icon: #D8C9A8;
+    --color-header-tag: #16291F;
+    --color-text-on-header-tag: #B8924A;
+    --color-help: #16291F;
+    --color-text-on-help: #D8B972;
+    --color-help-hover: #B8924A;
+    --color-text-on-help-hover: #16291F;
+    /* The secondary palette: pale tints of the green, the brass, the terracotta and the walnut, brown letters on all of them. */
+    --color-palette-1: #DCE6DE;
+    --color-palette-2: #F0E2C0;
+    --color-palette-3: #F2DCD3;
+    --color-palette-4: #E6D8CB;
+    --color-palette-5: #E3EAD9;
+    --color-palette-6: #F4EAD2;
+    --color-palette-7: #EADFD6;
+    --color-text-on-palette: #2A2420;
+    /* The monograms: the green, the brass, the terracotta and the walnut of the shop, each with the text that stays legible on
+       it, then the pale tints. */
+    --color-monogram-1: #1E3B2F;
+    --color-monogram-2: #B8924A;
+    --color-monogram-3: #B5523B;
+    --color-monogram-4: #5B3A24;
+    --color-monogram-5: #DCE6DE;
+    --color-monogram-6: #F0E2C0;
+    --color-monogram-7: #F2DCD3;
+    --color-text-on-monogram-1: #F5EEDF;
+    --color-text-on-monogram-2: #2A2420;
+    --color-text-on-monogram-3: #FBF7EE;
+    --color-text-on-monogram-4: #F5EEDF;
+    --color-text-on-monogram-5: #2A2420;
+    --color-text-on-monogram-6: #2A2420;
+    --color-text-on-monogram-7: #2A2420;
+
+    /* Typography: DM Serif Display for the name and the titles, those of the blocks in italic, in bottle green; Karla for
+       the text. */
+    --font-heading: "DM Serif Display", Georgia, serif;
+    --font-text: "Karla", "Inter", sans-serif;
+    --font-figures: "DM Serif Display", Georgia, serif;
+    --font-weight-heading: 400;
+    --font-weight-strong: 700;
+    --font-size-title: 1.4375rem;
+    --font-size-page-title: clamp(1.75rem, 3vw, 2.125rem);
+    --line-height-heading: 1.15;
+
+    /* Shapes: the blocks framed with brass, with corners barely rounded and a soft shadow; the fields and the buttons in
+       pills; the help a ring of brass. */
+    --radius-block: 2px;
+    --radius-control: 1.375rem;
+    --radius-multiline: 2px;
+    --radius-tile: 2px;
+    --radius-cover: 1px;
+    --border-block: 1px solid #B8924A;
+    --shadow-block: 0 1px 4px rgb(42 36 32 / 0.12);
+    --shadow-raised: 0 1px 4px rgb(42 36 32 / 0.12);
+    --border-floating: 1px solid #B8924A;
+    --shadow-floating: 0 4px 14px rgb(42 36 32 / 0.18);
+    --shadow-save-bar-color: rgb(42 36 32 / 0.12);
+    --border-header: 3px solid #B8924A;
+    --border-width-help: 1px;
+    --radius-help: 50%;
+    /* The active entry of the menu underlined with brass, its letters gold. */
+    --nav-entry-current-fill: transparent;
+    --nav-entry-current-text: #D8B972;
+    --nav-entry-current-rule: #B8924A;
+
+    /* The home page as a bookshop (visuel/dashboard/la-vitrine-de-librairie.md): its front, the sign over the awning, the
+       window that holds the greeting beside the door that gives the counters; then, inside the shop, the edition in the
+       spotlight, the latest arrivals on a walnut shelf, the value on a slate beside the statistics. The pieces of the front
+       touch each other, spanning the gaps of the grid that set the other blocks apart (--shop-gap-…). */
+    --shop-gap-row: 2.75rem;
+    --shop-gap-column: 2rem;
+    --home-columns: minmax(0, 1fr) minmax(0, 1fr) clamp(10rem, 20vw, 13.75rem);
+    --home-areas: "sign sign sign" "greeting greeting counters" "spotlight spotlight spotlight" "latest latest latest" "value statistics statistics";
+    --home-empty-columns: minmax(0, 11fr) minmax(0, 10fr);
+    --home-gap: var(--shop-gap-row) var(--shop-gap-column);
+    --home-sign-display: grid;
+    --home-door-display: block;
+    --home-recommended-display: block;
+    --home-bookcase-display: flex;
+    --home-plate-display: block;
+    --home-shelf-display: none;
+    --home-browse-arrow-display: none;
+    --home-counters-display: flex;
+    --home-counter-figure-display: inline;
+    --home-counter-figure-font: var(--font-text);
+    --home-counter-figure-size: inherit;
+    --home-latest-columns: repeat(auto-fill, minmax(min(clamp(6rem, 24vw, 9.375rem), calc((100% - 2 * clamp(0.625rem, 2vw, 1.5rem)) / 3)), 1fr));
+    --home-latest-direction: column;
+    --home-latest-cover-width: 100%;
+    --home-spotlight-cover-width: clamp(6.875rem, 24vw, 12.5rem);
+    --home-spotlight-cover-shadow: 6px 10px 18px rgb(42 36 32 / 0.28);
+    --home-spotlight-album-size: clamp(1.375rem, 3vw, 2rem);
+    --home-spotlight-line-gap: 0;
+    /* An empty collection: the links to the lists as plates of shelves, bottle green ringed with brass, their names in gold;
+       the advanced search on the cream plate of the counter; the call to the administration on a slate, its button ringed
+       with yellow chalk. */
+    --home-browse-link-padding: 0.625rem 0.75rem;
+    --home-browse-link-fill: #1E3B2F;
+    --home-browse-link-text: #D8B972;
+    --home-browse-link-decoration: none;
+    --home-search-link-fill: #FBF7EE;
+    --home-search-link-text: #1E3B2F;
+    --home-start-padding: 0;
+    --home-start-button-fill: transparent;
+    --home-start-button-text: #E8CF8F;
+    --home-start-button-border: #E8CF8F;
+
+    /* The records: the visual set on a walnut shelf, casting its shadow; the genres in bottle green, the universes on
+       walnut; the progress in green on a track of brass (visuel/fiche-album/declinaison-par-theme.md). */
+    --record-visual-shadow: 0 10px 18px rgb(42 36 32 / 0.35);
+    --record-visual-shelf-display: block;
+    --record-visual-shelf: #5B3A24;
+    --record-progress-fill: #1E3B2F;
+    --record-progress-track: #E2D6BC;
+    --color-genre: #1E3B2F;
+    --color-text-on-genre: #F5EEDF;
+    --color-universe: #5B3A24;
+    --color-text-on-universe: #F5EEDF;
+    /* The record of an author: the roles in the green, the terracotta and the walnut of the shop; the box of the albums of an
+       unfolded series, the darker cream of the front of the shop. */
+    --color-role-scenarist: #1E3B2F;
+    --color-text-on-role-scenarist: #F5EEDF;
+    --color-role-illustrator: #B5523B;
+    --color-text-on-role-illustrator: #FBF7EE;
+    --color-role-colorist: #5B3A24;
+    --color-text-on-role-colorist: #F5EEDF;
+    --color-nest: #EFE6D2;
+
+    /* The home page of the administration: tiles of the cream of the page, ringed in brass; square chips. */
+    --color-tile: #F5EEDF;
+    --admin-tile-border: 1px solid #B8924A;
+    --admin-chip-radius: 2px;
+}
+
+/* The name of the bookshop in its display serif, in the gold of the letters of its sign. */
+[data-theme="librairie"] .app-logo {
+    color: #D8B972;
+    font-size: 1.375rem;
+}
+
+@media (min-width: 48rem) {
+    [data-theme="librairie"] .app-logo {
+        font-size: 1.5rem;
+    }
+}
+
+/* The titles of the blocks, in the italic of the display serif, bottle green. */
+[data-theme="librairie"] .block-title {
+    color: var(--color-accent);
+    font-style: italic;
+}
+
+/* The cover of an album laid on the bottom of its place, on its walnut shelf (--record-visual-shelf-display). */
+[data-theme="librairie"] .album-cover .cover-slot {
+    place-items: end center;
+}
+
+/* The home page: the blocks laid on the cream of the shop, without a frame, each a column under its title; of a low
+   specificity, so that the pieces of the front and the slate give themselves their own frame. */
+[data-theme="librairie"] :where(.home-board, .home-board-empty) .block[data-area] {
+    --block-fill: transparent;
+    --focus-gap: var(--color-background);
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+[data-theme="librairie"] :is(.home-board, .home-board-empty) .block-title {
+    margin: 0;
+    font-size: clamp(1.5rem, 2.6vw, 1.875rem);
+    line-height: 1.15;
+}
+
+/* The front of the shop, on a smartphone too: the sign over the whole width, the window beside the door. */
+@media (width < 48rem) {
+    [data-theme="librairie"] .home-board {
+        grid-template-columns: minmax(0, 1fr) clamp(8.5rem, 34vw, 11rem);
+    }
+
+    [data-theme="librairie"] .home-board > :not(.dashboard-cover),
+    [data-theme="librairie"] .home-board [data-area="spotlight"] {
+        grid-column: 1 / -1;
+    }
+
+    [data-theme="librairie"] .home-board [data-area="greeting"] {
+        grid-column: 1;
+    }
+
+    [data-theme="librairie"] .home-board [data-area="counters"] {
+        grid-column: 2;
+    }
+}
+
+/* The sign, over the gap that parts it from the window and the door: between two brass rules, its mention in small
+   capitals of brass, then the name in letters of gold; under it, a brass rule, then the awning striped green and cream,
+   its scalloped edge on the green of the front. */
+[data-theme="librairie"] :is(.dashboard-sign, .empty-collection-sign) {
+    justify-content: center;
+    margin: 0 0 calc(-1 * var(--shop-gap-row));
+    padding: 0.375rem 1rem calc(0.375rem + 3px + 1rem + 0.625rem);
+    background:
+        linear-gradient(#B8924A 0 0) 0 calc(100% - 1.625rem) / 100% 3px no-repeat,
+        repeating-linear-gradient(to right, #2C5442 0 2.75rem, #EFE6D2 2.75rem 5.5rem) 0 calc(100% - 0.625rem) / 100% 1rem no-repeat,
+        radial-gradient(circle at 1.375rem 0, #2C5442 1.375rem, transparent calc(1.375rem + 0.5px)) 0 100% / 5.5rem 0.625rem repeat-x,
+        radial-gradient(circle at 1.375rem 0, #EFE6D2 1.375rem, transparent calc(1.375rem + 0.5px)) 2.75rem 100% / 5.5rem 0.625rem repeat-x,
+        #1E3B2F;
+    text-align: center;
+}
+
+/* In the grid of the front of an empty collection; that of the home page places the sign in its own (« sign »). */
+[data-theme="librairie"] .empty-collection-sign {
+    grid-area: sign;
+    margin: 0;
+}
+
+[data-theme="librairie"] :is(.dashboard-sign-mention, .empty-collection-sign-mention),
+[data-theme="librairie"] :is(.dashboard-sign-name, .empty-collection-sign-name) {
+    padding-inline: clamp(1rem, 3vw, 2rem);
+    border: 0 solid #B8924A;
+}
+
+[data-theme="librairie"] :is(.dashboard-sign-mention, .empty-collection-sign-mention) {
+    padding-block-start: 0.125rem;
+    border-block-start-width: 1px;
+    color: #BC9853;
+    font-size: 0.625rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+}
+
+[data-theme="librairie"] :is(.dashboard-sign-name, .empty-collection-sign-name) {
+    padding-block-end: 0.125rem;
+    border-block-end-width: 1px;
+    color: #D8B972;
+    font-family: var(--font-heading);
+    font-size: clamp(1.75rem, 3.4vw, 2.625rem);
+    line-height: 1.05;
+    text-shadow: 0 1px 0 #8A6A2E;
+}
+
+/* The window, in its dark frame lined with brass, on the green of the front: the greeting, or the title of an empty
+   collection, painted in italic letters of gold, large enough to be read as a large text (3.05:1 on the window). Under the
+   window and the door, the dark sill of the front. */
+[data-theme="librairie"] :is(.home-board [data-area="greeting"], .home-board-empty [data-area="main"] > header) {
+    --shop-front: clamp(0.5rem, 1.6vw, 1.125rem);
+    display: flex;
+    align-self: stretch;
+    align-items: center;
+    justify-content: center;
+    min-block-size: clamp(7rem, 14vw, 10rem);
+    margin-inline-end: calc(-1 * var(--shop-gap-column));
+    padding: calc(var(--shop-front) + clamp(0.875rem, 2.4vw, 1.5rem)) calc(var(--shop-front) + clamp(0.75rem, 2.4vw, 1.75rem));
+    border: var(--shop-front) solid #1E3B2F;
+    border-inline-end-width: 0;
+    outline: 1px solid #B8924A;
+    outline-offset: calc(-1 * var(--shop-front) - 0.75rem);
+    background: #F6EBD3;
+    box-shadow: inset 0 0 0 6px #12241B, 0 0.75rem 0 #12241B;
+    text-align: center;
+}
+
+[data-theme="librairie"] .home-board-empty [data-area="main"] > header {
+    grid-area: window;
+    margin: 0;
+}
+
+[data-theme="librairie"] :is(.home-board [data-area="greeting"], .home-board-empty [data-area="main"]) .block-title {
+    color: #A8803A;
+    font-size: clamp(1.5rem, 2.6vw, 2.125rem);
+    line-height: 1.1;
+    text-shadow: 0 1px 0 #6E5222;
+}
+
+/* The door, of a lighter green in its dark frame: its glass pane, then the sign hung on it, « Ouvert » over the counters of
+   the collection, or « Ouverture prochaine » for an empty collection, then its brass handle. */
+[data-theme="librairie"] :is(.home-board [data-area="counters"], .home-board-empty .empty-collection-door) {
+    --shop-front: clamp(0.5rem, 1.6vw, 1.125rem);
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    align-items: center;
+    gap: 0;
+    margin: 0;
+    padding: calc(var(--shop-front) + 0.5rem) calc(var(--shop-front) + clamp(0.375rem, 1.2vw, 0.625rem)) calc(var(--shop-front) + 0.625rem);
+    border: var(--shop-front) solid #1E3B2F;
+    background: #2A4B3C;
+    box-shadow: inset 0 0 0 6px #12241B, 0 0.75rem 0 #12241B;
+}
+
+[data-theme="librairie"] .home-board-empty .empty-collection-door {
+    grid-area: door;
+}
+
+[data-theme="librairie"] :is(.home-board [data-area="counters"], .home-board-empty .empty-collection-door)::before {
+    content: "";
+    inline-size: 70%;
+    block-size: clamp(0.625rem, 1.6vw, 1.375rem);
+    margin-block-end: 0.5rem;
+    border: 3px solid #12241B;
+    background: #F6EBD3;
+    opacity: 0.9;
+}
+
+[data-theme="librairie"] :is(.home-board [data-area="counters"], .home-board-empty .empty-collection-door)::after {
+    content: "";
+    align-self: flex-end;
+    inline-size: 0.5rem;
+    block-size: 1.125rem;
+    margin-block-start: auto;
+    padding-block-start: 0.5rem;
+    border-radius: 0.25rem;
+    background: #B8924A;
+    background-clip: content-box;
+}
+
+/* The sign of the door, a cream card ringed with brass: its word in the display serif, then the counters, one a line. */
+[data-theme="librairie"] .home-board .dashboard-door,
+[data-theme="librairie"] .home-board-empty .empty-collection-door > span {
+    align-self: stretch;
+    margin: 0;
+    padding: 0.375rem clamp(0.375rem, 1.2vw, 0.625rem);
+    border: 1px solid #B8924A;
+    background: var(--color-surface);
+    color: var(--color-accent);
+    font-family: var(--font-heading);
+    font-size: clamp(1rem, 2.4vw, 1.125rem);
+    line-height: 1.15;
+    text-align: center;
+}
+
+[data-theme="librairie"] .home-board .dashboard-door {
+    padding-block-end: 0;
+    border-block-end: 0;
+}
+
+[data-theme="librairie"] .home-board .dashboard-counters {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0;
+    align-self: stretch;
+    padding: 0 0.625rem 0.375rem;
+    border: 1px solid #B8924A;
+    border-block-start: 0;
+    background: var(--color-surface);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    text-align: start;
+}
+
+[data-theme="librairie"] .home-board .dashboard-counters li {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0;
+    white-space: nowrap;
+}
+
+[data-theme="librairie"] .home-board .dashboard-counters li:first-child {
+    margin-block-start: 0.25rem;
+    padding-block-start: 0.25rem;
+    border-block-start: 1px solid var(--color-rule);
+}
+
+/* The blocks inside the shop, after its front. */
+[data-theme="librairie"] .home-board [data-area="spotlight"] {
+    margin-block-start: 0.75rem;
+}
+
+@media (min-width: 48rem) {
+    [data-theme="librairie"] .home-board [data-area="value"] {
+        align-self: start;
+    }
+}
+
+/* The edition in the spotlight, the bookseller's favourite: in a cream box ringed with brass, its cover on a walnut stand,
+   the card of the bookseller written by hand, the label of its album in the display serif, its edition, its summary. */
+[data-theme="librairie"] .home-board .dashboard-spotlight {
+    gap: clamp(1rem, 3vw, 2rem);
+    padding: clamp(0.875rem, 2.6vw, 1.5rem);
+    border: 1px solid #B8924A;
+    outline: 6px solid var(--color-background);
+    outline-offset: -8px;
+    background: var(--color-surface);
+}
+
+[data-theme="librairie"] .home-board :is(.dashboard-spotlight, .dashboard-latest) .cover-slot {
+    position: relative;
+    place-items: end center;
+}
+
+[data-theme="librairie"] .home-board .dashboard-spotlight .cover-slot {
+    margin-block-end: 0.625rem;
+}
+
+[data-theme="librairie"] .home-board .dashboard-spotlight .cover-slot::after {
+    content: "";
+    position: absolute;
+    inset: 100% 15% auto;
+    block-size: 0.625rem;
+    border-radius: 0 0 3px 3px;
+    background: #5B3A24;
+}
+
+[data-theme="librairie"] .home-board .dashboard-spotlight > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+[data-theme="librairie"] .home-board .dashboard-recommended {
+    align-self: flex-start;
+    padding: 0.125rem 0.625rem 0.25rem;
+    border-block-start: 3px solid #B5523B;
+    background: #FFFFFF;
+    box-shadow: 0 1px 4px rgb(42 36 32 / 0.15);
+    color: #B5523B;
+    font-family: "Caveat", cursive;
+    font-size: 1.375rem;
+    line-height: 1.1;
+    rotate: -2deg;
+}
+
+[data-theme="librairie"] .home-board .dashboard-spotlight-album a {
+    color: var(--color-accent);
+    text-decoration: none;
+}
+
+[data-theme="librairie"] .home-board .dashboard-spotlight-album a:hover {
+    text-decoration: underline;
+}
+
+[data-theme="librairie"] .home-board .dashboard-spotlight-edition {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+/* The latest arrivals: their covers on a walnut shelf, laid on its bottom whatever their format; under each, the card of
+   the bookseller, the date written by hand, then the album and its publisher. */
+[data-theme="librairie"] .home-board .dashboard-latest {
+    gap: 0 clamp(0.625rem, 2vw, 1.5rem);
+    margin: 0;
+}
+
+[data-theme="librairie"] .home-board .dashboard-latest li {
+    gap: 0;
+}
+
+[data-theme="librairie"] .home-board .dashboard-latest .cover {
+    box-shadow: 6px 10px 18px rgb(42 36 32 / 0.28);
+}
+
+[data-theme="librairie"] .home-board .dashboard-latest .cover-slot::after {
+    content: "";
+    position: absolute;
+    inset: 100% calc(-0.5 * clamp(0.625rem, 2vw, 1.5rem)) auto;
+    block-size: 0.875rem;
+    background: #5B3A24;
+    box-shadow: 0 6px 10px -4px rgb(0 0 0 / 0.35);
+}
+
+[data-theme="librairie"] .home-board .dashboard-latest li > div {
+    align-self: start;
+    margin: 1.625rem 0 1.375rem;
+    padding: 0.375rem 0.5rem 0.5rem;
+    border-block-start: 3px solid #B8924A;
+    background: #FFFFFF;
+    box-shadow: 0 1px 4px rgb(42 36 32 / 0.15);
+    line-height: 1.3;
+}
+
+[data-theme="librairie"] .home-board .dashboard-latest li .dashboard-muted {
+    display: contents;
+}
+
+[data-theme="librairie"] .home-board .dashboard-latest li > div > a {
+    color: var(--color-text);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-strong);
+    text-decoration: none;
+}
+
+[data-theme="librairie"] .home-board .dashboard-latest li > div > a:hover {
+    color: var(--color-accent-text);
+    text-decoration: underline;
+}
+
+[data-theme="librairie"] .home-board .dashboard-latest .publisher {
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+}
+
+[data-theme="librairie"] .home-board .dashboard-latest-separator {
+    display: none;
+}
+
+[data-theme="librairie"] .home-board .dashboard-latest-date {
+    order: -1;
+    color: #B5523B;
+    font-family: "Caveat", cursive;
+    font-size: 1.1875rem;
+    line-height: 1.1;
+}
+
+/* The value, and the call to the administration of an empty collection, on a slate framed with walnut, written in chalk:
+   its colors are those of its texts, its links and the focus read on it. */
+[data-theme="librairie"] :is(.home-board [data-area="value"], .home-board-empty [data-area="start"]) {
+    --block-fill: #263129;
+    --focus-gap: #263129;
+    --color-text: #EFEDE4;
+    --color-text-secondary: #BFC4BA;
+    --color-text-muted: #BFC4BA;
+    --color-accent-text: #E8CF8F;
+    gap: 0.75rem;
+    padding: clamp(1rem, 3vw, 1.75rem);
+    border: 10px solid #5B3A24;
+    outline: 1px solid #B8924A;
+    outline-offset: -10px;
+    background: #263129;
+    color: var(--color-text);
+}
+
+[data-theme="librairie"] :is(.home-board [data-area="value"], .home-board-empty [data-area="start"]) .block-title {
+    color: inherit;
+    font-family: "Caveat", cursive;
+    font-size: clamp(2rem, 3vw, 2.5rem);
+    font-style: normal;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+[data-theme="librairie"] .home-board-empty .empty-collection-start p:first-child {
+    font-family: "Caveat", cursive;
+    font-size: 1.5rem;
+    line-height: 1.25;
+}
+
+[data-theme="librairie"] .home-board-empty .empty-collection-start .empty-collection-aside {
+    color: var(--color-text-secondary);
+}
+
+/* An empty collection: the front, the sign over the window and the door; under it, in a cream box ringed with brass, the
+   lead as the title of a section and the texts, beside the empty bookcase (under them on a smartphone). */
+[data-theme="librairie"] .home-board-empty [data-area="main"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(8.5rem, 22vw, 13.75rem);
+    grid-template-areas: "sign sign" "window door" "main main";
+    gap: 0;
+}
+
+[data-theme="librairie"] .home-board-empty .empty-collection-main {
+    grid-area: main;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: clamp(1.125rem, 3vw, 2.25rem);
+    margin-block-start: var(--shop-gap-row);
+    padding: clamp(0.875rem, 2.6vw, 1.75rem);
+    border: 1px solid #B8924A;
+    outline: 6px solid var(--color-background);
+    outline-offset: -8px;
+    background: var(--color-surface);
+}
+
+[data-theme="librairie"] .home-board-empty .empty-collection-text {
+    flex: 1 1 21.25rem;
+}
+
+[data-theme="librairie"] .home-board-empty .empty-collection-text p {
+    max-inline-size: 56ch;
+}
+
+[data-theme="librairie"] .home-board-empty .empty-collection-lead {
+    margin-block-end: 0.625rem;
+    color: var(--color-accent);
+    font-family: var(--font-heading);
+    font-size: clamp(1.375rem, 2.6vw, 1.875rem);
+    font-style: italic;
+    font-weight: var(--font-weight-heading);
+    line-height: 1.15;
+}
+
+[data-theme="librairie"] .home-board-empty [data-area="main"] .empty-collection-aside {
+    color: var(--color-text-muted);
+}
+
+/* The empty bookcase of walnut: on its first shelf, the card of the bookseller, written by hand, between two brass
+   bookends; on the second, the place of the first album, in dashes; under them, a blank label holder. */
+[data-theme="librairie"] .empty-collection-bookcase {
+    flex: 1 1 16.25rem;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-inline-size: 0;
+    max-inline-size: 27.5rem;
+    margin-inline: auto;
+    padding: 0.5rem 0.5rem 0.375rem;
+    background: #5B3A24;
+    box-shadow: 0 18px 30px -18px rgb(42 36 32 / 0.6);
+}
+
+[data-theme="librairie"] .bookcase-shelf {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    block-size: 7.75rem;
+    padding-inline: 0.75rem;
+    background: #3F2818;
+    box-shadow: inset 0 10px 14px -8px rgb(0 0 0 / 0.5);
+}
+
+[data-theme="librairie"] .bookcase-shelf + .bookcase-shelf {
+    justify-content: center;
+    block-size: 6rem;
+}
+
+[data-theme="librairie"] .bookcase-end {
+    inline-size: 1.875rem;
+    block-size: 3.875rem;
+    background: #B8924A;
+    clip-path: polygon(0 0, 28% 0, 28% 80%, 100% 80%, 100% 100%, 0 100%);
+}
+
+[data-theme="librairie"] .bookcase-end:last-child {
+    clip-path: polygon(72% 0, 100% 0, 100% 100%, 0 100%, 0 80%, 72% 80%);
+}
+
+[data-theme="librairie"] .bookcase-card {
+    inline-size: min-content;
+    margin-block-end: 0.375rem;
+    padding: 0.375rem 0.75rem 0.5rem;
+    border-block-start: 3px solid #B5523B;
+    background: #FFFFFF;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+    color: #B5523B;
+    font-family: "Caveat", cursive;
+    font-size: 1.5rem;
+    line-height: 1.05;
+    text-align: center;
+    rotate: -3deg;
+}
+
+[data-theme="librairie"] .bookcase-place {
+    inline-size: 2rem;
+    block-size: 4.625rem;
+    border: 2px dashed rgb(184 146 74 / 0.6);
+    border-block-end: 0;
+    border-radius: 2px 2px 0 0;
+}
+
+[data-theme="librairie"] .bookcase-label {
+    align-self: center;
+    inline-size: 5.25rem;
+    block-size: 0.75rem;
+    border: 1px solid #B8924A;
+    background: #E9DDBF;
+}
+
+/* The links to the lists, plates of shelves side by side: their mention « Rayon » in small capitals of brass, their name
+   in the display serif; the advanced search, the cream plate of the counter. */
+[data-theme="librairie"] .home-board-empty ul.empty-collection-links {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.625rem;
+}
+
+[data-theme="librairie"] .home-board-empty .empty-collection-links a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    border: 1px solid #B8924A;
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    line-height: 1.1;
+}
+
+[data-theme="librairie"] .home-board-empty .empty-collection-plate {
+    color: #BC9853;
+    font-family: var(--font-text);
+    font-size: 0.6875rem;
+    letter-spacing: 0.3em;
+    line-height: 1.4;
+    text-transform: uppercase;
+}
+
+[data-theme="librairie"] .home-board-empty p.empty-collection-links .empty-collection-plate {
+    color: var(--color-text-muted);
+}

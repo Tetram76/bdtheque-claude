@@ -273,8 +273,21 @@ public sealed class HomeTests : BunitContext, IDisposable
     private static AngleSharp.Dom.IElement BlockOf(IRenderedComponent<Home> page, string title) =>
         page.FindAll("section.block").Single(block => block.QuerySelector(".block-title")!.TextContent.Trim() == title);
 
+    // The text of each link as it is read, its decorations hidden from assistive technologies left out (the arrow of a
+    // link to a list, the mention of a plate of the bookshop), and the arrow that ends the label of a button.
     private static IEnumerable<(string Text, string? Href)> LinksOf(IRenderedComponent<Home> page, string block) =>
-        BlockOf(page, block).QuerySelectorAll("a").Select(link => (link.TextContent.Trim().TrimEnd('→').Trim(), link.GetAttribute("href")));
+        BlockOf(page, block).QuerySelectorAll("a").Select(link => (ReadText(link), link.GetAttribute("href")));
+
+    private static string ReadText(AngleSharp.Dom.IElement element)
+    {
+        var copy = (AngleSharp.Dom.IElement)element.Clone();
+        foreach (var hidden in copy.QuerySelectorAll("[aria-hidden='true']").ToList())
+        {
+            hidden.Remove();
+        }
+
+        return copy.TextContent.Trim().TrimEnd('→').Trim();
+    }
 
     private sealed class FixedClock(DateTimeOffset now) : TimeProvider
     {

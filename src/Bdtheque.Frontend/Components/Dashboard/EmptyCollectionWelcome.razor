@@ -29,6 +29,11 @@
         @* The label of the editorial, above the title in a magazine (--home-editorial-display): a decoration. *@
         <p class="empty-collection-editorial" aria-hidden="true">@L["Editorial"]</p>
         <p class="empty-collection-poster-tag" aria-hidden="true">@L["Poster.Tag"]</p>
+        @* The front of the bookshop, which only that theme draws (--home-sign-display, --home-door-display): its sign, the
+           mention and the name of the application, and its door « Ouverture prochaine », beside the title painted on its
+           window. Decorations. *@
+        <p class="empty-collection-sign" aria-hidden="true"><span class="empty-collection-sign-mention">@L["Sign.Mention"]</span> <span class="empty-collection-sign-name">@Layout["AppName"]</span></p>
+        <p class="empty-collection-door" aria-hidden="true"><span>@L["Door.OpeningSoon"]</span></p>
         @* The masthead of the zine, which only the fanzine prints above its title (--home-zine-display): its name and its issue
            zero. A decoration. *@
         <p class="empty-collection-zine" aria-hidden="true"><span class="empty-collection-zine-name">@Layout["AppName"]</span> <span class="empty-collection-zine-issue">@L["Zine.IssueZero"] · @L["Zine.Price"]</span></p>
@@ -55,6 +60,14 @@
                     <rect class="shelf-end" x="138" y="40" width="6" height="38" />
                     <line class="shelf-board" x1="8" y1="80" x2="152" y2="80" />
                 </svg>
+            </div>
+            @* The empty bookcase of the bookshop, which only that theme shows (--home-bookcase-display), beside the texts: on
+               its first shelf, the card of the bookseller between two bookends; on the second, the place of the first album
+               over a blank label holder. A decoration, which says nothing the texts do not say. *@
+            <div class="empty-collection-bookcase" aria-hidden="true">
+                <span class="bookcase-shelf"><span class="bookcase-end"></span><span class="bookcase-card">@L["Bookcase.Arrival"]</span><span class="bookcase-end"></span></span>
+                <span class="bookcase-shelf"><span class="bookcase-place"></span></span>
+                <span class="bookcase-label"></span>
             </div>
             @* The empty place of a cover where the first album will be pasted, which only the fanzine shows (--home-paste-display),
                beside the texts. A decoration, which says nothing the texts do not say. *@
@@ -85,15 +98,16 @@
     </div>
 
     @* The arrow of the links, apart from their name, for a theme that leaves it out of its passes
-       (--home-browse-arrow-display): a decoration, out of their accessible name, which stays the same in every theme. *@
+       (--home-browse-arrow-display), and the mention of their plate in the bookshop (--home-plate-display): decorations,
+       out of their accessible name, which stays the same in every theme. *@
     <Block Title="@L["Browse.Title"]" Kicker="@L["Station.Browse"]" data-area="browse">
         <p>@L["Browse.Text"]</p>
         <ul class="empty-collection-links">
-            <li><a href="@AppPaths.Albums" data-link="albums">@L["Browse.Albums"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></li>
-            <li><a href="@AppPaths.Series" data-link="series">@L["Browse.Series"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></li>
-            <li><a href="@AppPaths.Authors" data-link="authors">@L["Browse.Authors"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></li>
+            <li><a href="@AppPaths.Albums" data-link="albums"><span class="empty-collection-plate" aria-hidden="true">@L["Plate.Shelf"]</span>@L["Browse.Albums"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></li>
+            <li><a href="@AppPaths.Series" data-link="series"><span class="empty-collection-plate" aria-hidden="true">@L["Plate.Shelf"]</span>@L["Browse.Series"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></li>
+            <li><a href="@AppPaths.Authors" data-link="authors"><span class="empty-collection-plate" aria-hidden="true">@L["Plate.Shelf"]</span>@L["Browse.Authors"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></li>
         </ul>
-        <p class="empty-collection-links"><a href="@AppPaths.AdvancedSearch" data-link="search">@L["Browse.AdvancedSearch"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></p>
+        <p class="empty-collection-links"><a href="@AppPaths.AdvancedSearch" data-link="search"><span class="empty-collection-plate" aria-hidden="true">@L["Plate.Counter"]</span>@L["Browse.AdvancedSearch"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></p>
     </Block>
 
     <Block Title="@L["Start.Title"]" Kicker="@L["Station.Start"]" Raised="true" data-area="start">

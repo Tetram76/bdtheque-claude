@@ -54,6 +54,24 @@
     rotate: var(--record-visual-tilt);
 }
 
+/* The shelf on which the cover stands, in a theme that sets it on one (--record-visual-shelf-display): the cover laid on
+   the bottom of its place, whatever its format, the shelf under it, a little wider. A decoration. */
+.album-cover ::deep .cover-slot {
+    position: relative;
+}
+
+.album-cover ::deep .cover-slot::after {
+    content: "";
+    display: var(--record-visual-shelf-display);
+    position: absolute;
+    inset: 100% -0.75rem auto;
+    block-size: 0.625rem;
+    border-radius: 0 0 3px 3px;
+    background: var(--record-visual-shelf);
+    box-shadow: 0 6px 10px -4px rgb(0 0 0 / 0.35);
+    pointer-events: none;
+}
+
 /* A banner for an album not in the collection: filled with the color of information for a purchase intent, dashed and muted
    for an album catalogued only, so that the two read apart at first glance. */
 .album-title h1 {

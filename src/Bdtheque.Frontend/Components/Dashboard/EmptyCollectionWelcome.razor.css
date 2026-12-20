@@ -448,3 +448,22 @@ p.empty-collection-links a {
 .empty-collection-paste {
     display: var(--home-paste-display);
 }
+
+/* The bookshop (visuel/dashboard/la-vitrine-de-librairie.md): its sign and its door, which frame the title painted on its
+   window, its empty bookcase beside the texts and the mention of the plates of the links, which only that theme shows
+   (--home-sign-display, --home-door-display, --home-bookcase-display, --home-plate-display). */
+.empty-collection-sign {
+    display: var(--home-sign-display);
+}
+
+.empty-collection-door {
+    display: var(--home-door-display);
+}
+
+.empty-collection-bookcase {
+    display: var(--home-bookcase-display);
+}
+
+.empty-collection-plate {
+    display: var(--home-plate-display);
+}

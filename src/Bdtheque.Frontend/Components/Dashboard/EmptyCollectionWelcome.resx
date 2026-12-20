@@ -114,4 +114,19 @@
   <data name="Paste.Cover" xml:space="preserve">
     <value>la couverture du premier album</value>
   </data>
+  <data name="Sign.Mention" xml:space="preserve">
+    <value>Librairie · Bandes dessinées</value>
+  </data>
+  <data name="Door.OpeningSoon" xml:space="preserve">
+    <value>Ouverture prochaine</value>
+  </data>
+  <data name="Bookcase.Arrival" xml:space="preserve">
+    <value>Arrivage prochainement</value>
+  </data>
+  <data name="Plate.Shelf" xml:space="preserve">
+    <value>Rayon</value>
+  </data>
+  <data name="Plate.Counter" xml:space="preserve">
+    <value>Au comptoir</value>
+  </data>
 </root>

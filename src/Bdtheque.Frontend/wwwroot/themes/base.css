@@ -313,6 +313,10 @@
        none by default (--record-visual-tape-display), and its color. */
     --record-visual-tape-display: none;
     --record-visual-tape: transparent;
+    /* A shelf on which the cover of an album stands, under its bottom edge and a little wider, in a theme that sets it on
+       one (« La vitrine de librairie »): none by default (--record-visual-shelf-display), and its color. */
+    --record-visual-shelf-display: none;
+    --record-visual-shelf: transparent;
     /* The corners of that frame: those of a cover by default; a theme frames it with corners of its own (the rounded blue
        frame of « Le festival en métro »). */
     --record-visual-radius: var(--radius-cover);
@@ -462,6 +466,17 @@
        empty place of a cover where the first album will be pasted. Decorations, which only that theme shows. */
     --home-zine-display: none;
     --home-paste-display: none;
+    /* The bookshop (visuel/dashboard/la-vitrine-de-librairie.md): the sign above its front, « Librairie · Bandes
+       dessinées » and the name of the application; the « Ouvert » sign of its door, over the counters; the card of the
+       bookseller on the edition in the spotlight (« Le libraire vous le recommande ! »); for an empty collection, its door
+       « Ouverture prochaine », its empty bookcase that waits for the first album, and the mention of the plates of the
+       links to the lists (« Rayon ») and to the advanced search (« Au comptoir »). Decorations, which only that theme
+       shows. */
+    --home-sign-display: none;
+    --home-door-display: none;
+    --home-recommended-display: none;
+    --home-bookcase-display: none;
+    --home-plate-display: none;
     /* The color of the line of the festival, which serves its stations, and the text read on it (« N » of a terminus). */
     --color-line: var(--color-accent);
     --color-text-on-line: var(--color-text-on-accent);

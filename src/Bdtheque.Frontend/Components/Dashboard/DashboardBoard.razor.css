@@ -21,6 +21,7 @@
     .dashboard > ::deep [data-area="statistics"] { grid-area: statistics; }
     .dashboard > .dashboard-cover { grid-area: cover; }
     .dashboard > .dashboard-contents { grid-area: contents; }
+    .dashboard > .dashboard-sign { grid-area: sign; }
 }
 
 /* The cover of a magazine, whose blocks are laid one under the other in the order the theme gives them
@@ -221,4 +222,19 @@
 /* The masthead of the zine, which only the fanzine prints (--home-zine-display). */
 .dashboard-zine {
     display: var(--home-zine-display);
+}
+
+/* The bookshop (visuel/dashboard/la-vitrine-de-librairie.md): the sign above its front, in the area « sign », the sign hung
+   on its door and the card of the bookseller, which only that theme shows (--home-sign-display, --home-door-display,
+   --home-recommended-display). */
+.dashboard-sign {
+    display: var(--home-sign-display);
+}
+
+.dashboard-door {
+    display: var(--home-door-display);
+}
+
+.dashboard-recommended {
+    display: var(--home-recommended-display);
 }

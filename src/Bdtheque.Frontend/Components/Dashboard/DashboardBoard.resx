@@ -108,4 +108,13 @@
   <data name="Zine.Price" xml:space="preserve">
     <value>Prix libre</value>
   </data>
+  <data name="Sign.Mention" xml:space="preserve">
+    <value>Librairie · Bandes dessinées</value>
+  </data>
+  <data name="Door.Open" xml:space="preserve">
+    <value>Ouvert</value>
+  </data>
+  <data name="Spotlight.Recommended" xml:space="preserve">
+    <value>Le libraire vous le recommande !</value>
+  </data>
 </root>

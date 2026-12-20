@@ -15,6 +15,10 @@
 @* Computed in the time zone of the browser (the day of the spotlight, the dates of the entries): marked for the script that
    renders the page again once it knows that time zone (wwwroot/browser-time-zone.js). *@
 <div class="dashboard home-board" data-local>
+    @* The sign of the bookshop above its front, which only a theme that draws a shop shows (--home-sign-display): its
+       mention and the name of the application. A decoration, the name being the one of the header. *@
+    <p class="dashboard-sign" aria-hidden="true"><span class="dashboard-sign-mention">@L["Sign.Mention"]</span> <span class="dashboard-sign-name">@Layout["AppName"]</span></p>
+
     @* The cover of a magazine, which holds the greeting, the counters and the spotlight under its masthead: a box of its own
        only in a theme that prints such a cover (--home-cover-display), transparent to the grid otherwise. *@
     <div class="dashboard-cover" data-area="cover">
@@ -30,6 +34,9 @@
         </Block>
 
         <Block Title="@L["Counters.Title"]" TitleHidden="true" data-area="counters" data-scene>
+            @* The sign hung on the door of the bookshop, over the counters, which only that theme shows (--home-door-display):
+               a decoration. *@
+            <p class="dashboard-door" aria-hidden="true">@L["Door.Open"]</p>
             <ul class="dashboard-counters">
                 <li data-counter="albums"><strong>@Format.Number(Content.Counters.AlbumCount)</strong> @Unit(Content.Counters.AlbumCount, "Albums")</li>
                 <li data-counter="series"><strong>@Format.Number(Content.Counters.SeriesCount)</strong> @Unit(Content.Counters.SeriesCount, "Series")</li>
@@ -44,6 +51,9 @@
                     <Cover VisualId="spotlight.Cover?.VisualId" Palette="spotlight.Cover?.Palette" Volume="true" />
                     <div>
                         <p class="dashboard-poster-tag" aria-hidden="true">@L["Spotlight.Tag"]</p>
+                        @* The card the bookseller lays on the edition, which only the bookshop shows (--home-recommended-display):
+                           a decoration. *@
+                        <p class="dashboard-recommended" aria-hidden="true">@L["Spotlight.Recommended"]</p>
                         <p class="dashboard-spotlight-album"><a href="@AppPaths.Album(spotlight.Album.Id)">@Labels.Album(spotlight.Album, LabelFormat)</a></p>
                         <p class="dashboard-muted dashboard-spotlight-edition"><EditionLabelText Edition="spotlight.Edition" PublisherWebsite="@spotlight.PublisherWebsite" /></p>
                         @if (spotlight.Summary is { } summary)
