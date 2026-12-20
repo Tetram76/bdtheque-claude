@@ -16,7 +16,7 @@ Le dashboard présenté comme une librairie de bandes dessinées : la façade, p
   - Les fonds : crème `#F5EEDF`, plus clair `#FBF7EE` pour la vitrine et les cartons.
   - Le texte est brun `#2A2420`, atténué `#76654F`. La terre cuite `#B5523B` sert d'accent.
   - Pour être lus comme un texte, un lien en terre cuite posé sur le crème prend une terre cuite plus sombre, `#A3472F`, et les petites mentions en laiton posées sur le vert bouteille (« Librairie · Bandes dessinées », « Rayon ») un laiton plus clair, `#BC9853` (décision de l'utilisateur, #808).
-  - Pour que l'on distingue un champ de saisie de son fond, sa bordure prend un laiton plus sombre, `#A68343` (décision de l'utilisateur, #808).
+  - Pour que l'on distingue un champ de saisie de son fond, sa bordure prend un laiton plus sombre, `#A17F41` (décision de l'utilisateur, #808).
   - L'ardoise est vert-noir `#263129`, avec une craie `#EFEDE4` et une craie jaune `#E8CF8F` pour les montants en euros du jour.
 - **Typographie** :
   - *DM Serif Display*, une serif d'enseigne, pour le nom, la phrase d'accueil et les titres de rubrique, en italique ;
