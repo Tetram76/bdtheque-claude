@@ -1,10 +1,10 @@
 {
-  "fingerprint": "1a3e86bfed43fb00be13ce54985f9e20bc44c61adaf123dff9d57ad9187d6e64",
-  "contractCount": 251,
+  "fingerprint": "a463721b1afa249e185933c57b64f2bfd7893b045776a862182d16bcabb59ac0",
+  "contractCount": 267,
   "steps": [
     {
       "state": "dashboard",
-      "new": 123,
+      "new": 127,
       "alsoCovers": [
         "not-yet-implemented"
       ],
@@ -13,6 +13,8 @@
         "src/Bdtheque.Frontend/Components/Dashboard/DashboardBoard.razor.css",
         "src/Bdtheque.Frontend/Components/Dashboard/MagazineMasthead.razor",
         "src/Bdtheque.Frontend/Components/Dashboard/MagazineMasthead.razor.css",
+        "src/Bdtheque.Frontend/Components/Dashboard/ShopSign.razor",
+        "src/Bdtheque.Frontend/Components/Dashboard/ShopSign.razor.css",
         "src/Bdtheque.Frontend/Components/Layout/AppFooter.razor",
         "src/Bdtheque.Frontend/Components/Layout/AppFooter.razor.css",
         "src/Bdtheque.Frontend/Components/Layout/ConsultationHeader.razor",
@@ -40,7 +42,7 @@
     },
     {
       "state": "album-record",
-      "new": 18,
+      "new": 25,
       "alsoCovers": [
         "album-visual",
         "album-record-wished",
@@ -314,7 +316,7 @@
     },
     {
       "state": "empty-dashboard",
-      "new": 38,
+      "new": 43,
       "alsoCovers": [],
       "files": [
         "src/Bdtheque.Frontend/Components/Dashboard/EmptyCollectionWelcome.razor",
@@ -331,7 +333,8 @@
     "couverture": [],
     "magazine": [],
     "festival": [],
-    "fanzine": []
+    "fanzine": [],
+    "librairie": []
   },
   "themeUncovered": {
     "planche": [],
@@ -339,6 +342,9 @@
     "couverture": [],
     "magazine": [],
     "festival": [],
-    "fanzine": []
+    "fanzine": [],
+    "librairie": [
+      "src/Bdtheque.Frontend/wwwroot/themes/librairie.css ::  :: [data-theme=\"librairie\"] .home-board .dashboard-spotlight-summary"
+    ]
   }
 }
