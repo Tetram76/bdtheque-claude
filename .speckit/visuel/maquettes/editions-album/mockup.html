@@ -17,7 +17,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
 .adm-search{flex:1 1 260px;max-width:400px;margin-left:auto}
 .sa-status-sm{display:none}
 /* The album in brief, then its editions, each on a line as dense as a table row. */
-.ea-album{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:start}
+.ea-album{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:start}
 .ea-row{display:grid;grid-template-columns:36px minmax(0,1fr) 300px auto;grid-template-areas:"cover main meta act";align-items:center;column-gap:14px}
 .ea-irow{display:grid;grid-template-columns:minmax(0,1fr) 300px auto;grid-template-areas:"main meta act";align-items:center;column-gap:14px}
 @media (max-width: 640px){
@@ -102,11 +102,6 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
         <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 16px">
           <div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
             <h1 style="margin: 0; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-size: {{t.h1size}}; line-height: 1.05; text-transform: {{t.fdTT}}; color: {{t.text}}">Éditions et intentions d'acquisition</h1>
-            <span style="font-size: 14px; font-weight: 700">{{x.label}}</span>
-          </div>
-          <div style="display: flex; align-items: center; gap: 6px">
-            <a href="#" aria-label="Modifier l'album" style="{{secBtn}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{icons.edit}}"></path></svg><span class="sa-hide-sm">Modifier l'album</span></a>
-            <a href="#" aria-label="Voir dans la consultation" style="{{secBtn}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7 M9 7h8v8"></path></svg><span class="sa-hide-sm">Voir dans la consultation</span></a>
           </div>
         </div>
       </div>
@@ -124,14 +119,19 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
               <span style="{{badge}} {{albumBadge}}">{{x.inCollection}}</span>
             </span>
           </div>
+          <div style="display: flex; flex-direction: column; align-items: stretch; gap: 8px">
+            <a href="#" aria-label="Voir dans la consultation" style="{{secBtn}} justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7 M9 7h8v8"></path></svg><span class="sa-hide-sm">Voir dans la consultation</span></a>
+            <a href="#" aria-label="Modifier" style="{{secBtn}} justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{icons.edit}}"></path></svg><span class="sa-hide-sm">Modifier</span></a>
+          </div>
         </div>
+        <p style="margin: 0; font-size: 12px; color: {{t.muted}}">{{x.meta}}</p>
       </section>
 
       <section aria-labelledby="s-eds" style="{{block}}">
         <span style="{{kickStyle}}">{{k.eds}}</span>
         <h2 id="s-eds" style="{{h2}}"><span aria-hidden="true" style="{{mark}}"></span><span aria-hidden="true" data-tail="" style="{{tail}}"></span>Les éditions</h2>
         <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px">
-          <span style="font-size: 13px; font-weight: 700">{{x.count}}</span>
+          <span style="font-size: 13px; font-weight: 700">{{editionCount}}</span>
           <sc-if value="{{canAddEdition}}"><a href="#" style="{{priBtn}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Nouvelle édition</a></sc-if>
         </div>
 
@@ -162,7 +162,6 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
             </sc-for>
           </div>
         </sc-if>
-        <sc-if value="{{noEdition}}"><span style="padding: 12px; border: 2px dashed {{t.line}}; border-radius: {{t.tR}}; color: {{t.muted}}; font-size: 13px; text-align: center">Aucune édition dans la collection.</span></sc-if>
         <sc-if value="{{editionHelp}}"><span style="{{help}}">{{editionHelp}}</span></sc-if>
       </section>
 
@@ -218,10 +217,8 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
             </sc-for>
           </div>
         </sc-if>
-        <sc-if value="{{noIntent}}"><span style="padding: 12px; border: 2px dashed {{t.line}}; border-radius: {{t.tR}}; color: {{t.muted}}; font-size: 13px; text-align: center">Aucune intention d'acquisition.</span></sc-if>
         <span style="{{help}}">{{intentHelp}}</span>
       </section>
-      <p style="margin: 0; font-size: 12px; color: {{t.muted}}">{{x.meta}}</p>
     </main>
   </div>
 </div>
@@ -542,15 +539,15 @@ class View extends Mockup {
       albumCover: x.cover ? 'hsl(20, 42%, 36%)' : generic,
       badge, albumBadge: x.inCollection === 'Possédé' ? owned : dashed,
       hasEditions: editions.length > 0,
-      noEdition: editions.length === 0,
+      // Without any edition or intent, the sentence stands in place of the count, without an empty frame (#824).
+      editionCount: editions.length === 0 ? 'Aucune édition dans la collection.' : x.count,
       // An album aimed at by an intent on itself has no edition: its first one comes with the purchase.
       canAddEdition: !albumIntent,
       editionHelp: albumIntent
         ? 'L\'album est visé par une intention d\'acquisition : sa première édition s\'ajoute en confirmant l\'acquisition.'
         : '',
       hasIntents: n > 0,
-      noIntent: n === 0,
-      intentCount: n === 0 ? 'Aucune intention d\'acquisition' : n + (n > 1 ? ' intentions d\'acquisition' : ' intention d\'acquisition'),
+      intentCount: n === 0 ? 'Aucune intention d\'acquisition.' : n + (n > 1 ? ' intentions d\'acquisition' : ' intention d\'acquisition'),
       intentHelp: 'Une intention ne vise l\'album entier que tant qu\'il n\'a aucune édition, possédée ou visée ; ensuite, elle vise une édition précise, saisie sans exemplaire ni valeur.',
       // An album aimed at by an intent on itself cannot have its editions aimed at too, and the reverse:
       // the album can be aimed at while nothing is, a new edition while the album itself is not.

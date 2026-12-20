@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2026-12-20
+
+* **Décisions de l'utilisateur** (#824) : plus de mention redondante. La page des éditions et intentions d'acquisition d'un album ne reprend plus le libellé de l'album sous son titre, et, sans édition ou sans intention, la phrase « Aucune édition dans la collection. » ou « Aucune intention d'acquisition. » tient lieu de décompte, sans cadre vide ([Contenu](visuel/editions-album/contenu.md)). Les listes de l'administration n'ont plus de décompte ; le titre garde le total de la collection et la pagination le nombre de fiches de la liste ([Contenu](visuel/liste-albums/contenu.md), [Liste par liste](visuel/listes/liste-par-liste.md), [Journal des modifications](visuel/journal/journal-des-modifications.md)). La fiche d'une série n'a plus de ligne de décompte de ses albums : chaque groupe garde son nombre, et le premier s'intitule selon son contenu, « Tomes », « Intégrales » ou « Tomes et intégrales » avec un décompte par type ([Contenu](visuel/fiche-serie/contenu.md)).
+
 ## 2026-12-19
 
 * **Décision de l'utilisateur** (#843) : au parcours comme à sa recherche, le menu de la donnée ne propose jamais une fiche liée qui ramène à une fiche quittée par un chemin unique, ni une fiche liée qui ne peut qu'être absente par le chemin suivi ([Recherche avancée](visuel/recherche-avancee/recherche-avancee.md)) ; le schéma décrit pour cela le lien inverse de chaque lien et ses fiches liées toujours absentes ([Recherche avancée : mise en œuvre](choix-implementation/recherche-avancee/recherche-avancee-mise-en-oeuvre.md)), que le menu applique selon le lien d'arrivée ([Écran de la recherche avancée : mise en œuvre](choix-implementation/recherche-avancee/ecran-de-la-recherche-avancee-mise-en-oeuvre.md)).

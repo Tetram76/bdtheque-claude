@@ -161,9 +161,7 @@ summary{cursor:pointer}
       <section aria-labelledby="s-albums" style="position: relative; margin-top: {{t.cTop}}; padding: {{t.cPad}}; border: {{t.cB}}; border-top: {{t.cBT}}; border-radius: {{t.cR}}; background: {{t.cBg}}; box-shadow: {{t.cSh}}; display: flex; flex-direction: column; gap: 14px">
         <span style="display: {{t.kDisp}}; position: {{t.kPos}}; top: {{t.kTop}}; left: {{t.kLeft}}; width: max-content; padding: {{t.kPad}}; border-radius: {{t.kR}}; background: {{t.kBg}}; color: {{t.kText}}; font-family: {{t.kFont}}; font-weight: {{t.kW}}; font-size: {{t.kSize}}; letter-spacing: {{t.kLS}}; text-transform: {{t.kTT}}">{{k.albums}}</span>
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: {{t.rowAlign}}; gap: 12px 16px">
-          <h2 id="s-albums" style="position: relative; margin: {{t.h2lift}} 0 0; display: flex; align-items: center; gap: 12px; padding: {{t.h2pad}}; border-radius: {{t.h2r}}; border-bottom: {{t.h2line}}; background: {{t.h2bg}}; color: {{t.h2c}}; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-style: {{t.h2fs}}; font-size: {{t.h2size}}; line-height: 1.15; text-transform: {{t.h2tt}}; text-shadow: {{t.h2sh}}; transform: rotate({{t.h2rot}})"><span aria-hidden="true" style="display: {{t.mkDisp}}; flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 6px solid #1B2350; background: #FFFFFF"></span>Combien d'albums ?<sc-if value="{{t.tail}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" data-tail="" style="position: absolute; left: 26px; bottom: -8px; width: 16px; height: 16px; border-radius: 0 0 14px 0; transform: skewX(-25deg); background: {{t.h2bg}}"></span></sc-if></h2>
-          <sc-if value="{{hasAlbums}}" hint-placeholder-val="{{true}}"><span style="font-size: 13px; color: {{t.muted}}">{{albumsSummary}}</span></sc-if>
-        </div>
+          <h2 id="s-albums" style="position: relative; margin: {{t.h2lift}} 0 0; display: flex; align-items: center; gap: 12px; padding: {{t.h2pad}}; border-radius: {{t.h2r}}; border-bottom: {{t.h2line}}; background: {{t.h2bg}}; color: {{t.h2c}}; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-style: {{t.h2fs}}; font-size: {{t.h2size}}; line-height: 1.15; text-transform: {{t.h2tt}}; text-shadow: {{t.h2sh}}; transform: rotate({{t.h2rot}})"><span aria-hidden="true" style="display: {{t.mkDisp}}; flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 6px solid #1B2350; background: #FFFFFF"></span>Combien d'albums ?<sc-if value="{{t.tail}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" data-tail="" style="position: absolute; left: 26px; bottom: -8px; width: 16px; height: 16px; border-radius: 0 0 14px 0; transform: skewX(-25deg); background: {{t.h2bg}}"></span></sc-if></h2>        </div>
         <sc-if value="{{noAlbums}}" hint-placeholder-val="{{false}}"><p style="margin: 0; color: {{t.muted}}">{{albumsSummary}}</p></sc-if>
         <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
           <div style="display: flex; flex-direction: column; gap: 8px">
@@ -496,12 +494,17 @@ class View extends Mockup {
     const tomes = s.albums.filter((a) => a[2] === 'tome');
     const specials = s.albums.filter((a) => a[2] === 'hs');
     const groups = [];
-    if (tomes.length) groups.push({ title: 'Tomes et intégrales', count: '(' + tomes.length + ')', albums: tomes.map(album) });
+    // Each group is titled by what it holds and followed by its count, even alone (#824): the first one is « Tomes »,
+    // « Intégrales », or « Tomes et intégrales » counted by kind.
+    const kinds = [];
+    if (regular) kinds.push(regular + (regular > 1 ? ' tomes' : ' tome'));
+    if (omnibus) kinds.push(omnibus + (omnibus > 1 ? ' intégrales' : ' intégrale'));
+    if (tomes.length) groups.push({
+      title: regular && omnibus ? 'Tomes et intégrales' : regular ? 'Tomes' : 'Intégrales',
+      count: '(' + (regular && omnibus ? kinds.join(', ') : tomes.length) + ')',
+      albums: tomes.map(album)
+    });
     if (specials.length) groups.push({ title: 'Hors-séries', count: '(' + specials.length + ')', albums: specials.map((a, i) => album(a, i + tomes.length)) });
-    const parts = [];
-    if (regular) parts.push(regular + (regular > 1 ? ' tomes' : ' tome'));
-    if (omnibus) parts.push(omnibus + (omnibus > 1 ? ' intégrales' : ' intégrale'));
-    if (hs) parts.push(hs + (hs > 1 ? ' hors-séries' : ' hors-série'));
     return {
       // The link to the entry form, for the authenticated administrator only (visuel/fiche-album/contenu.md).
       admin: this.props.administrateur,
@@ -566,13 +569,10 @@ class View extends Mockup {
         bg: t.pal[1][0], fg: t.pal[1][1],
         path: chain.map((name, i) => ({ name, sep: i > 0, leaf: i === chain.length - 1, parent: i < chain.length - 1 }))
       })),
-      // The count of the albums stands beside the title; a series without album says so under it, as the
-      // text of the block, rather than in the place of a count.
-      hasAlbums: s.albums.length > 0,
+      // No line counting the albums of the block (#824): each group gives its own; a series without album says so
+      // under the title, as the text of the block.
       noAlbums: s.albums.length === 0,
-      albumsSummary: s.albums.length === 0
-        ? 'Aucun album dans la série pour l\'instant.'
-        : s.albums.length + (s.albums.length > 1 ? ' albums : ' : ' album : ') + parts.join(', '),
+      albumsSummary: 'Aucun album dans la série pour l\'instant.',
       groups
     };
   }
