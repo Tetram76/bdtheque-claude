@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'La vitrine de librairie'
 description: 'Alternative « La vitrine de librairie » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T10:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T11:00:00Z }
 ---
 
 # La vitrine de librairie
@@ -14,7 +14,7 @@ Le dashboard présenté comme une librairie de bandes dessinées : la façade, p
 - **Couleurs** : une seule palette, celle de la boutique.
   - Les surfaces : vert bouteille `#1E3B2F` (plus sombre, `#16291F` et `#12241B`, pour la barre de navigation et les huisseries), laiton `#B8924A` (plus clair, `#D8B972`, pour les lettres de l'enseigne), noyer `#5B3A24` (plus sombre, `#3F2818`, pour le fond des étagères).
   - Les fonds : crème `#F5EEDF`, plus clair `#FBF7EE` pour la vitrine et les cartons.
-  - Le texte est brun `#2A2420`, atténué `#76654F`. La terre cuite `#B5523B` sert d'accent ; un lien en terre cuite posé sur le crème prend une terre cuite plus sombre, `#A3472F`. Les petites mentions en laiton posées sur le vert bouteille (« Librairie · Bandes dessinées », « Rayon ») prennent un laiton à peine éclairci, `#BC9853`. Le texte atténué et ces deux couleurs, plus pâles dans la maquette d'origine (`#8A7A66`, `#B5523B`, `#B8924A`), sont corrigés pour atteindre le contraste d'un texte, comme dans les maquettes des autres écrans (décision de l'utilisateur, #808). L'ardoise est vert-noir `#263129`, avec une craie `#EFEDE4` et une craie jaune `#E8CF8F` pour les montants en euros du jour.
+  - Le texte est brun `#2A2420`, atténué `#76654F`. La terre cuite `#B5523B` sert d'accent ; un lien en terre cuite posé sur le crème prend une terre cuite plus sombre, `#A3472F`. Les petites mentions en laiton posées sur le vert bouteille (« Librairie · Bandes dessinées », « Rayon ») prennent un laiton à peine éclairci, `#BC9853`. Le texte atténué et ces deux couleurs, plus pâles dans la maquette d'origine (`#8A7A66`, `#B5523B`, `#B8924A`), sont corrigés pour atteindre le contraste d'un texte, comme dans les maquettes des autres écrans (décision de l'utilisateur, #808). Le cerne des champs, en laiton dans les maquettes, prend un laiton plus sombre, `#A18041`, le plus clair qui atteigne le contraste d'un contrôle sur chaque fond où un champ se pose, la ligne d'une fiche enregistrée comprise ; l'écart ne se voit pas sur un filet aussi fin (choix, #808). L'ardoise est vert-noir `#263129`, avec une craie `#EFEDE4` et une craie jaune `#E8CF8F` pour les montants en euros du jour.
 - **Typographie** :
   - *DM Serif Display*, une serif d'enseigne, pour le nom, la phrase d'accueil et les titres de rubrique, en italique ;
   - *Caveat*, une écriture manuscrite, seulement pour l'ardoise et la date écrite sur les cartons du libraire ;

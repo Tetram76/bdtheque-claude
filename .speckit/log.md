@@ -4,6 +4,7 @@
 
 * **Décision de l'utilisateur** (#808) : dans « La vitrine de librairie », le texte atténué devient `#76654F`, un lien en terre cuite sur le crème `#A3472F`, et les petites mentions en laiton sur le vert bouteille `#BC9853`, pour atteindre le contraste d'un texte, comme dans les maquettes des autres écrans ; la maquette du dashboard, `librairie.html`, reprend ces couleurs ([La vitrine de librairie](visuel/dashboard/la-vitrine-de-librairie.md)).
 * **Décision de l'utilisateur** (#808) : dans « La vitrine de librairie », la ligne d'une fiche enregistrée est d'un laiton très pâle, `#F0E7D4`, à la barre vert bouteille ([Déclinaison par thème](visuel/listes/declinaison-par-theme.md)) ; la maquette de la liste des albums la reprend.
+* **Choix** (#808) : dans « La vitrine de librairie », le cerne des champs prend un laiton plus sombre, `#A18041`, pour atteindre le contraste d'un contrôle sur chaque fond, l'écart ne se voyant pas sur un filet aussi fin ([La vitrine de librairie](visuel/dashboard/la-vitrine-de-librairie.md)).
 
 ## 2026-12-19
 
