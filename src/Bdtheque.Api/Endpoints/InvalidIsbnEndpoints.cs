@@ -79,8 +79,7 @@ internal static class InvalidIsbnEndpoints
             .ToList();
         return new InvalidIsbnList(
             new Page<InvalidIsbnListItem>(items, rows.Number, rows.Size, rows.TotalCount),
-            await filters.NameAsync(context, cancellationToken),
-            errors.Count(e => e.IsAccepted));
+            await filters.NameAsync(context, cancellationToken));
     }
 
     /// <summary>

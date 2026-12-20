@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Contenu'
 description: 'Contenu de la fiche d''une série : pile de couvertures, avancement, auteurs, albums dans l''ordre de la série.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-03T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T11:30:00Z }
 ---
 
 # Contenu
@@ -22,7 +22,13 @@ De haut en bas :
   - Ce qui n'est pas renseigné (statut, nombre de tomes prévus, éditeur, collection, auteurs, genres, univers) n'est pas affiché, ni sa ligne ni son étiquette ([Convivialité et efficacité](../charte-graphique/convivialite-et-efficacite.md)). Une série sans album n'a pas d'avancement, ni texte ni barre : son bloc **Combien d'albums ?** le dit (« Aucun album dans la série pour l'instant. »), seule exception à la règle, une série sans album ayant peu de sens.
   - Les autres valeurs template et les indicateurs d'exclusion n'y figurent pas ([Structure de l'application](../../fonctionnel/structure-de-l-application.md)).
 - **De quoi ça parle ?** : le résumé, puis les notes personnelles de la série, chacun seulement s'il est renseigné (ni « Non renseigné », ni intitulé des notes sans notes) ; une série sans résumé ni notes n'a pas ce bloc. C'est le même bloc, sous le même titre, que sur la fiche d'un album ([Contenu](../fiche-album/contenu.md)) (décision de l'utilisateur, #719).
-- **Combien d'albums ?** : le décompte (tomes, intégrales, hors-séries), puis les albums **dans l'ordre de la série** ([Ordre des albums dans une série](../../fonctionnel/regles-metier/ordre-des-albums-dans-une-serie.md)), en deux groupes : **Tomes et intégrales**, puis **Hors-séries**. Chaque album est une carte, en grille, qui mène à sa fiche :
+- **Combien d'albums ?** : les albums **dans l'ordre de la série** ([Ordre des albums dans une série](../../fonctionnel/regles-metier/ordre-des-albums-dans-une-serie.md)), en deux groupes, sans ligne de décompte du bloc (décisions de l'utilisateur, #824) :
+  - chaque groupe a pour titre ce qu'il contient, suivi de son nombre d'albums, y compris quand la série n'a qu'un groupe : quand le premier groupe est long, son nombre n'est plus visible en arrivant sur le second, d'où le rappel du nombre de chaque groupe ;
+  - le premier groupe s'intitule **Tomes** quand il ne contient que des tomes (« Tomes (4) »), **Intégrales** quand il ne contient que des intégrales (« Intégrales (2) ») et, quand il contient les deux, **Tomes et intégrales**, avec un décompte par type (« Tomes et intégrales (28 tomes, 2 intégrales) ») ;
+  - le second, **Hors-séries** (« Hors-séries (2) ») ;
+  - un groupe sans album n'est pas présenté.
+
+  Chaque album est une carte, en grille, qui mène à sa fiche :
   - sa couverture, son tome ([Représentation du tome selon le type d'album](../../fonctionnel/presentation/libelle-d-un-album.md#représentation-du-tome-selon-le-type-dalbum)) et son titre ; un album sans titre propre est nommé par son tome seul (« Tome 3 »), la série étant évidente, sans répéter son tome à part ([Libellé d'un album](../../fonctionnel/presentation/libelle-d-un-album.md#série-reprise-selon-le-contexte)) ;
   - son appréciation, en étoiles, lorsqu'elle est renseignée ;
   - sa **possession** : étiquette pleine « Possédé », ou étiquette en tirets « Catalogué » ou « Intention » ([États d'un album](../../fonctionnel/regles-metier/appartenance-a-la-collection.md#états-dun-album)).

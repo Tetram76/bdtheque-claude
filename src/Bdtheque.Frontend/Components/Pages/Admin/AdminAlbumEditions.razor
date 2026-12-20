@@ -37,7 +37,6 @@ else if (_page is { } page)
                consultation nor its entry form is where one goes back up the breadcrumb (visuel/editions-album/contenu.md, #616). *@
             <Breadcrumb Items="@([new(L["Administration"], AppPaths.AdminHome), new(L["Albums"], AppPaths.AdminAlbums), new(AlbumLabel), new(L["Title"])])" />
             <h1>@L["Title"]</h1>
-            <p class="album-editions-subject">@AlbumLabel</p>
         </div>
 
         @if (_intentProblem is not null)
@@ -86,11 +85,8 @@ else if (_page is { } page)
                     <Button Href="@AppPaths.AdminNewAlbumEdition(Id)" Variant="ButtonVariant.Primary" Icon="IconName.Add" Label="@L["NewEdition"]" />
                 }
             </div>
-            @if (page.Editions.Count == 0)
-            {
-                <p class="album-editions-none">@L["Editions.None"]</p>
-            }
-            else
+            @* Without any edition, the sentence in place of the count says so, without an empty frame (#824). *@
+            @if (page.Editions.Count > 0)
             {
                 <div class="edition-rows" role="table" aria-label="@L["Editions.Table"]">
                     @foreach (var row in page.Editions)
@@ -149,11 +145,7 @@ else if (_page is { } page)
                     <Button Href="@AppPaths.AdminNewPurchaseIntent(Id)" Icon="IconName.Add" Label="@L["NewIntentOnEdition"]" />
                 }
             </div>
-            @if (page.PurchaseIntents.Count == 0)
-            {
-                <p class="album-editions-none">@L["Intents.None"]</p>
-            }
-            else
+            @if (page.PurchaseIntents.Count > 0)
             {
                 <div class="intent-rows" role="table" aria-label="@L["Intents.Table"]">
                     @foreach (var row in page.PurchaseIntents)
@@ -478,14 +470,14 @@ else if (_page is { } page)
 
     private string EditionCount() => _page!.Editions.Count switch
     {
-        0 => L["Editions.Count.None"],
+        0 => L["Editions.None"],
         1 => L["Editions.Count.One"],
         var count => L["Editions.Count.Other", Format.Number(count)],
     };
 
     private string IntentCount() => _page!.PurchaseIntents.Count switch
     {
-        0 => L["Intents.Count.None"],
+        0 => L["Intents.None"],
         1 => L["Intents.Count.One"],
         var count => L["Intents.Count.Other", Format.Number(count)],
     };

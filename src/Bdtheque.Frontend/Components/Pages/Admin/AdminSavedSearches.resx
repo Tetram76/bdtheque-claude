@@ -27,15 +27,6 @@
   <data name="Search.Placeholder" xml:space="preserve">
     <value>Nom de la recherche…</value>
   </data>
-  <data name="Count.None" xml:space="preserve">
-    <value>Aucune recherche</value>
-  </data>
-  <data name="Count.One" xml:space="preserve">
-    <value>1 recherche</value>
-  </data>
-  <data name="Count.Other" xml:space="preserve">
-    <value>{0} recherches</value>
-  </data>
   <data name="Order" xml:space="preserve">
     <value>Triées par nom</value>
   </data>

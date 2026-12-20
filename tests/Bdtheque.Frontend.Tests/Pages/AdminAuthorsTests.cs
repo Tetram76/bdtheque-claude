@@ -209,15 +209,16 @@ public sealed class AdminAuthorsTests : BunitContext, IDisposable
     }
 
     [Theory]
-    [InlineData("", "38 auteurs")]
-    [InlineData("entry=G", "38 auteurs sous la lettre G")]
-    [InlineData("q=gib", "38 auteurs sur 1 106")]
-    public void Summary_TheCountUnderTheEntryOrOutOfAllTheAuthors_AndTheOrder(string criteria, string count)
+    [InlineData("")]
+    [InlineData("entry=G")]
+    [InlineData("q=gib")]
+    // No count, as in any list of the administration: its title gives the total of the collection, its pagination the
+    // number of records of the list (#824).
+    public void Summary_TheOrderAlone_WithoutCount(string criteria)
     {
         var summary = Open(criteria).Find(".list-summary");
 
-        Assert.Equal(count, Text(summary.Children[0]));
-        Assert.Equal("Triés par nom, le pseudonyme tenant lieu de nom", Text(summary.Children[1]));
+        Assert.Equal(["Triés par nom, le pseudonyme tenant lieu de nom"], summary.Children.Select(Text));
     }
 
     [Fact]
@@ -685,7 +686,6 @@ public sealed class AdminAuthorsTests : BunitContext, IDisposable
         var page = Open("q=gib");
 
         Assert.Empty(page.FindAll(".list-heading-count"));
-        Assert.Equal("38 auteurs", Text(page.Find(".list-summary").Children[0]));
         Assert.Equal(4, page.FindAll(".author-row:not(.author-row-head)").Count);
     }
 

@@ -27,15 +27,6 @@
   <data name="Search.Placeholder" xml:space="preserve">
     <value>Nom, prénom ou pseudonyme…</value>
   </data>
-  <data name="Count.None" xml:space="preserve">
-    <value>Aucun auteur</value>
-  </data>
-  <data name="Count.One" xml:space="preserve">
-    <value>1 auteur</value>
-  </data>
-  <data name="Count.Other" xml:space="preserve">
-    <value>{0} auteurs</value>
-  </data>
   <data name="Order" xml:space="preserve">
     <value>Triés par nom, le pseudonyme tenant lieu de nom</value>
   </data>

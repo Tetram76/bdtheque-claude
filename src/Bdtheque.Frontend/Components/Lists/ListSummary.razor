@@ -1,17 +1,21 @@
 @inject IStringLocalizer<ListSummary> L
 @inject DisplayFormatter Format
 
-@* The count of a list of the administration and its order, recalled in plain words (visuel/liste-albums/contenu.md):
-   « 143 albums sous la lettre B », « 38 albums sur 2 847 ». *@
+@* The order of a list, recalled in plain words (visuel/liste-albums/contenu.md), after its count in a list of the
+   consultation: « 143 albums sous la lettre B », « 38 albums sur 2 847 ». A list of the administration has no count:
+   its title gives the total of the collection and its pagination the number of records of the list (#824). *@
 <p class="list-summary">
-    <span><strong>@Count</strong> @Detail()</span>
-    <span>@Order</span>
+    @if (Count is not null)
+    {
+        <span><strong>@Count</strong> @Detail()</span>
+    }
+    <span class="list-summary-order">@Order</span>
 </p>
 
 @code {
-    /// <summary>The number of records of the list, in words (e.g. « 143 albums »).</summary>
-    [Parameter, EditorRequired]
-    public string Count { get; set; } = null!;
+    /// <summary>The number of records of the list, in words (e.g. « 143 albums »); none in a list of the administration.</summary>
+    [Parameter]
+    public string? Count { get; set; }
 
     /// <summary>The entry of the navigation by initial the list is under; <c>null</c> for « Toutes ».</summary>
     [Parameter]

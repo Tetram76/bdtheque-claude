@@ -24,14 +24,22 @@ public sealed partial class ListCountTextsTests
         var localizer = (IStringLocalizer)Services.GetRequiredService(typeof(IStringLocalizer<>).MakeGenericType(list));
         var texts = localizer.GetAllStrings(includeParentCultures: true).ToList();
 
-        Assert.Contains(texts, text => GluedNumber().IsMatch(text.Value));
+        // The texts of the list are read, whether or not one of them counts (a list of the administration has no count, #824).
+        Assert.NotEmpty(texts);
         Assert.Empty(texts.Where(text => BreakableNumber().IsMatch(text.Value)).Select(text => $"{text.Name}: {text.Value}"));
+    }
+
+    [Fact]
+    // The pattern takes a number followed by a plain space, never one glued to its word, so the theory above checks something.
+    public void BreakableNumber_TakesThePlainSpaceOnly()
+    {
+        Assert.Equal(
+            (true, false, true, false),
+            (BreakableNumber().IsMatch("{0} albums"), BreakableNumber().IsMatch("{0}\u00A0albums"),
+                BreakableNumber().IsMatch("3 tomes"), BreakableNumber().IsMatch("3\u00A0tomes")));
     }
 
     // A number, written or to come, followed by a word.
     [GeneratedRegex(@"(\{\d+\}|\b\d+) (?=\p{L})")]
     private static partial Regex BreakableNumber();
-
-    [GeneratedRegex(@"(\{\d+\}|\b\d+) (?=\p{L})")]
-    private static partial Regex GluedNumber();
 }

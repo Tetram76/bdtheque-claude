@@ -5,7 +5,7 @@
     gap: var(--admin-gap);
 }
 
-/* The fil d'Ariane above the title, then the label of the album. */
+/* The fil d'Ariane above the title, which stands alone: the album is named by the fil d'Ariane and its block (#824). */
 .album-editions-heading {
     display: grid;
     gap: var(--space-xs);
@@ -13,12 +13,6 @@
 
 .album-editions-heading h1 {
     margin: 0;
-}
-
-.album-editions-subject {
-    margin: 0;
-    font-weight: var(--font-weight-strong);
-    overflow-wrap: anywhere;
 }
 
 .album-editions-help,
@@ -91,12 +85,6 @@
 
 .album-editions-count {
     font-weight: var(--font-weight-strong);
-}
-
-.album-editions-none {
-    margin: 0;
-    padding-block: var(--space-s);
-    color: var(--color-text-muted);
 }
 
 /* The layout of the rows follows the width of their block, not that of the screen: the room the rows have depends on the

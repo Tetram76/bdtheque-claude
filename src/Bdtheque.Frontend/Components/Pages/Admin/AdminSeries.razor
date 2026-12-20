@@ -35,8 +35,7 @@
 
         <InitialNavigation Current="@_query.Entry" EntryHref="@(entry => (ListOnly with { Entry = entry, Page = 1 }).Href())" />
 
-        <ListSummary Count="@CountText()" Entry="@_query.Entry" Narrowed="@(_query.Text is not null || _query.ActiveFilterCount > 0)"
-                     WholeCount="_counts?.Series" Order="@L["Order"]" />
+        <ListSummary Order="@L["Order"]" />
 
         @if (_list!.Series.Items.Count == 0)
         {
@@ -295,13 +294,6 @@
         await Recorder.RecordActionAsync(AudienceFunctions.AdminSeriesDeleted, $"series={_dialogSeries.Id}", HttpContext?.RequestAborted ?? default);
         Navigation.NavigateTo(ListOnly.Href());
     }
-
-    private string CountText() => _list!.Series.TotalCount switch
-    {
-        0 => L["Count.None"],
-        1 => L["Count.One"],
-        var count => L["Count.Other", Format.Number(count)],
-    };
 
     private string CandidateDetail(SeriesAdminListItem candidate) => string.Join(" · ", new[]
     {

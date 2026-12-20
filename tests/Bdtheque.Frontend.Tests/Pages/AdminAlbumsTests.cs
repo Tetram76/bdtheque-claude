@@ -152,16 +152,16 @@ public sealed class AdminAlbumsTests : BunitContext, IDisposable
     }
 
     [Theory]
-    [InlineData("", "143 albums", "")]
-    [InlineData("entry=B", "143 albums sous la lettre B", "")]
-    [InlineData("entry=%23", "143 albums sous « # », commençant par un chiffre", "")]
-    [InlineData("q=tintin", "143 albums sur 2 847", "")]
-    public void Summary_TheCountUnderTheEntryOrOutOfAllTheAlbums_AndTheOrder(string criteria, string count, string _)
+    [InlineData("")]
+    [InlineData("entry=B")]
+    [InlineData("q=tintin")]
+    // No count, as in any list of the administration: its title gives the total of the collection, its pagination the
+    // number of records of the list (#824).
+    public void Summary_TheOrderAlone_WithoutCount(string criteria)
     {
         var summary = Open(criteria).Find(".list-summary");
 
-        Assert.Equal(count, Text(summary.Children[0]));
-        Assert.Equal("Triés par titre, la série tenant lieu de titre aux albums qui n'en ont pas", Text(summary.Children[1]));
+        Assert.Equal(["Triés par titre, la série tenant lieu de titre aux albums qui n'en ont pas"], summary.Children.Select(Text));
     }
 
     // The entry of the navigation by initial is no criterion but a navigation (visuel/liste-albums/contenu.md): the form of

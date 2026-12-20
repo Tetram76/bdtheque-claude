@@ -81,7 +81,6 @@ public sealed class InvalidIsbnListTests(ApiWebApplicationFactory factory) : ICl
         Assert.Equal([toCorrect.Id], byDefault.Editions.Items.Select(r => r.Edition.Id));
         Assert.Equal([accepted.Id], (await ListAsync($"publisherId={publisher.Id}&state=Accepted")).Editions.Items.Select(r => r.Edition.Id));
         Assert.Equal([(toCorrect.Id, false), (accepted.Id, true)], all.Editions.Items.Select(r => (r.Edition.Id, r.IsAccepted)));
-        Assert.Equal((0, 1), (byDefault.AcceptedCount, all.AcceptedCount));
     }
 
     [Fact]

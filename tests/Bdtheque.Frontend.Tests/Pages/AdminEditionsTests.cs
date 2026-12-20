@@ -156,15 +156,16 @@ public sealed class AdminEditionsTests : BunitContext, IDisposable
     }
 
     [Theory]
-    [InlineData("", "2 913 éditions")]
-    [InlineData("entry=B", "2 913 éditions sous la lettre B")]
-    [InlineData("q=978", "2 913 éditions sur 2 913")]
-    public void Summary_TheCountOutOfAllTheEditions_AndTheOrder(string criteria, string count)
+    [InlineData("")]
+    [InlineData("entry=B")]
+    [InlineData("q=978")]
+    // No count, as in any list of the administration: its title gives the total of the collection, its pagination the
+    // number of records of the list (#824).
+    public void Summary_TheOrderAlone_WithoutCount(string criteria)
     {
         var summary = Open(criteria).Find(".list-summary");
 
-        Assert.Equal(count, Text(summary.Children[0]));
-        Assert.Equal("Dans l'ordre des albums, puis par année d'édition", Text(summary.Children[1]));
+        Assert.Equal(["Dans l'ordre des albums, puis par année d'édition"], summary.Children.Select(Text));
     }
 
     [Fact]

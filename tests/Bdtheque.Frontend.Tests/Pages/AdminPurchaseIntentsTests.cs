@@ -264,16 +264,16 @@ public sealed class AdminPurchaseIntentsTests : BunitContext, IDisposable
     }
 
     [Theory]
-    [InlineData("", "18 intentions")]
-    [InlineData("entry=B", "18 intentions sous la lettre B")]
-    [InlineData("q=Bla", "18 intentions sur 18")]
-    [InlineData("genreId=01900000-0000-7000-8000-0000000000f1", "18 intentions sur 18")]
-    public void Summary_TheCountOutOfAllTheIntents_AndTheOrder(string criteria, string count)
+    [InlineData("")]
+    [InlineData("entry=B")]
+    [InlineData("q=Bla")]
+    // No count, as in any list of the administration: its title gives the total of the collection, its pagination the
+    // number of records of the list (#824).
+    public void Summary_TheOrderAlone_WithoutCount(string criteria)
     {
         var summary = Open(criteria).Find(".list-summary");
 
-        Assert.Equal(count, Text(summary.Children[0]));
-        Assert.Equal("Dans l'ordre des albums", Text(summary.Children[1]));
+        Assert.Equal(["Dans l'ordre des albums"], summary.Children.Select(Text));
     }
 
     [Fact]
