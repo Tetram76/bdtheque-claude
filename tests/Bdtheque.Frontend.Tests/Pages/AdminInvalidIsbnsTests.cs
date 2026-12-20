@@ -65,7 +65,7 @@ public sealed class AdminInvalidIsbnsTests : BunitContext, IDisposable
         Services.AddSingleton(TimeProvider.System);
         // The choice of a record imports its script once rendered, which these tests do not exercise.
         JSInterop.Mode = JSRuntimeMode.Loose;
-        Answer([Dargaud, Dupuis, Glenat], acceptedCount: 0);
+        Answer([Dargaud, Dupuis, Glenat]);
     }
 
     void IDisposable.Dispose()
@@ -157,7 +157,7 @@ public sealed class AdminInvalidIsbnsTests : BunitContext, IDisposable
     // finds its form, and the API says why the action no longer holds.
     public void Forms_OnePerAction_RenderedWhateverTheListPresents()
     {
-        Answer([], acceptedCount: 0);
+        Answer([]);
 
         var forms = Open("").FindAll("form[method='post']");
 
@@ -188,7 +188,7 @@ public sealed class AdminInvalidIsbnsTests : BunitContext, IDisposable
     // Shown with those to correct, each error tells its state, an accepted one being accepted no more from its menu.
     public void State_AllTheErrors_EachTellingItsState()
     {
-        Answer([Dargaud, Dupuis with { IsAccepted = true }], acceptedCount: 1);
+        Answer([Dargaud, Dupuis with { IsAccepted = true }]);
 
         var page = Open("state=All");
         var rows = Rows(page);
@@ -197,7 +197,6 @@ public sealed class AdminInvalidIsbnsTests : BunitContext, IDisposable
         Assert.Equal(["À corriger", "Acceptée"], rows.Select(row => Text(row.QuerySelector(".isbn-state")!)));
         Assert.Equal("Ne plus accepter l'erreur", Text(rows[1].QuerySelectorAll(".actions-menu-panel .menu-item")[1]));
         Assert.Equal("isbn-revocation", rows[1].QuerySelector(".actions-menu-panel button[type='submit']")!.GetAttribute("form"));
-        Assert.Equal("2 éditions dont 1 acceptée", Text(page.Find(".list-summary").Children[0]));
         Assert.Contains(_api.Requested, path => path.StartsWith("/admin/editions/invalid-isbns?state=All", StringComparison.Ordinal));
     }
 
@@ -251,7 +250,7 @@ public sealed class AdminInvalidIsbnsTests : BunitContext, IDisposable
     // The state by default is a filter: an empty list under it offers to present every error.
     public void Empty_NoErrorToCorrect_OffersEveryError()
     {
-        Answer([], acceptedCount: 0);
+        Answer([]);
 
         var empty = Open("").Find(".empty-list");
 
@@ -263,7 +262,7 @@ public sealed class AdminInvalidIsbnsTests : BunitContext, IDisposable
     [Fact]
     public void Empty_NoErrorAtAll_SaysThereIsNoIsbnToCheck()
     {
-        Answer([], acceptedCount: 0);
+        Answer([]);
 
         var empty = Open("state=All").Find(".empty-list");
 
@@ -272,12 +271,14 @@ public sealed class AdminInvalidIsbnsTests : BunitContext, IDisposable
     }
 
     [Theory]
-    // Out of every error to correct once searched; the state by default alone narrows nothing.
-    [InlineData("", "3 éditions")]
-    [InlineData("q=978", "3 éditions sur 7")]
-    public void Summary_TheCount_OutOfEveryErrorToCorrectOnceSearched(string criteria, string count)
+    // As in any list of the administration, no count: the title gives the errors to correct, the pagination those of the list (#824).
+    [InlineData("")]
+    [InlineData("q=978&state=All")]
+    public void Summary_TheOrderAlone_WithoutCount(string criteria)
     {
-        Assert.Equal(count, Text(Open(criteria).Find(".list-summary").Children[0]));
+        var summary = Open(criteria).Find(".list-summary");
+
+        Assert.Equal(["list-summary-order"], summary.Children.Select(child => child.ClassName));
     }
 
     [Fact]
@@ -332,9 +333,9 @@ public sealed class AdminInvalidIsbnsTests : BunitContext, IDisposable
         });
     }
 
-    private void Answer(IReadOnlyList<InvalidIsbnListItem> items, int acceptedCount) =>
+    private void Answer(IReadOnlyList<InvalidIsbnListItem> items) =>
         _api.Answers["/admin/editions/invalid-isbns"] = new InvalidIsbnList(
-            new Page<InvalidIsbnListItem>(items, 1, ListQuery.PageSize, items.Count), NoFilters, acceptedCount);
+            new Page<InvalidIsbnListItem>(items, 1, ListQuery.PageSize, items.Count), NoFilters);
 
     private static IReadOnlyList<IElement> Rows(IRenderedComponent<AdminInvalidIsbns> page) =>
         page.FindAll(".isbn-row:not(.isbn-row-head)");

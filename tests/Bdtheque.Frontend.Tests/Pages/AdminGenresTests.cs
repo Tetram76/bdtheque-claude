@@ -120,13 +120,16 @@ public sealed class AdminGenresTests : BunitContext, IDisposable
             row.QuerySelectorAll(".actions-menu-panel .menu-item").Select(item => (Text(item), item.GetAttribute("href"))));
     }
 
-    [Fact]
-    public void Summary_TheCountAndTheOrder()
+    [Theory]
+    [InlineData("entry=A")]
+    [InlineData("q=a")]
+    // No count, as in any list of the administration: its title gives the total of the collection, its pagination the
+    // number of records of the list (#824).
+    public void Summary_TheOrderAlone_WithoutCount(string criteria)
     {
-        var summary = Open("q=a").Find(".list-summary");
+        var summary = Open(criteria).Find(".list-summary");
 
-        Assert.Equal(("3 genres sur 24", "Triés par libellé"), (Text(summary.Children[0]), Text(summary.Children[1])));
-        Assert.Equal("3 genres sous la lettre A", Text(Open("entry=A").Find(".list-summary").Children[0]));
+        Assert.Equal(["Triés par libellé"], summary.Children.Select(Text));
     }
 
     [Fact]

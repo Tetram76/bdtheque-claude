@@ -233,13 +233,15 @@ public sealed class AdminChangeLogTests : BunitContext, IDisposable
     }
 
     [Theory]
-    [InlineData("", "4 entrées")]
-    [InlineData("q=Western", "4 entrées sur 12 408")]
-    public void Summary_TheCount_OutOfTheWholeChangeLogOnceNarrowed(string criteria, string count)
+    [InlineData("")]
+    [InlineData("q=Western")]
+    // No count, as in any list of the administration: its title gives the total of the collection, its pagination the
+    // number of records of the list (#824).
+    public void Summary_TheOrderAlone_WithoutCount(string criteria)
     {
         var summary = Open(criteria).Find(".list-summary");
 
-        Assert.Equal((count, "De la plus récente à la plus ancienne"), (Text(summary.Children[0]), Text(summary.Children[1])));
+        Assert.Equal(["De la plus récente à la plus ancienne"], summary.Children.Select(Text));
     }
 
     [Fact]

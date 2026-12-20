@@ -17678,8 +17678,7 @@
       "InvalidIsbnList": {
         "required": [
           "editions",
-          "filters",
-          "acceptedCount"
+          "filters"
         ],
         "type": "object",
         "properties": {
@@ -17688,18 +17687,9 @@
           },
           "filters": {
             "$ref": "#/components/schemas/EditionListFilters"
-          },
-          "acceptedCount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "description": "How many of the editions of the whole list are errors accepted, which its count tells.",
-            "format": "int32"
           }
         },
-        "description": "The list of the editions whose ISBN has an inconsistent check digit (visuel/listes/liste-par-liste.md): one page of them, what\nthe list presents of the records it is filtered on, and how many of the editions it finds are errors accepted."
+        "description": "The list of the editions whose ISBN has an inconsistent check digit (visuel/listes/liste-par-liste.md): one page of them, what\nthe list presents of the records it is filtered on."
       },
       "InvalidIsbnListItem": {
         "required": [

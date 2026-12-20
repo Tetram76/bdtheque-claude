@@ -168,15 +168,16 @@ public sealed class AdminPublishersTests : BunitContext, IDisposable
     }
 
     [Theory]
-    [InlineData("", "3 éditeurs")]
-    [InlineData("entry=D", "3 éditeurs sous la lettre D")]
-    [InlineData("q=dar", "3 éditeurs sur 96")]
-    public void Summary_TheCountUnderTheEntryOrOutOfAllThePublishers_AndTheOrder(string criteria, string count)
+    [InlineData("")]
+    [InlineData("entry=D")]
+    [InlineData("q=dar")]
+    // No count, as in any list of the administration: its title gives the total of the collection, its pagination the
+    // number of records of the list (#824).
+    public void Summary_TheOrderAlone_WithoutCount(string criteria)
     {
         var summary = Open(criteria).Find(".list-summary");
 
-        Assert.Equal(count, Text(summary.Children[0]));
-        Assert.Equal("Triés par nom", Text(summary.Children[1]));
+        Assert.Equal(["Triés par nom"], summary.Children.Select(Text));
     }
 
     [Fact]

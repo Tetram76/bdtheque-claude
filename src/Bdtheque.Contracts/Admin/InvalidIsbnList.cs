@@ -6,10 +6,9 @@ namespace Bdtheque.Contracts.Admin;
 
 /// <summary>
 /// The list of the editions whose ISBN has an inconsistent check digit (visuel/listes/liste-par-liste.md): one page of them, what
-/// the list presents of the records it is filtered on, and how many of the editions it finds are errors accepted.
+/// the list presents of the records it is filtered on.
 /// </summary>
-/// <param name="AcceptedCount">How many of the editions of the whole list are errors accepted, which its count tells.</param>
-public sealed record InvalidIsbnList(Page<InvalidIsbnListItem> Editions, EditionListFilters Filters, int AcceptedCount);
+public sealed record InvalidIsbnList(Page<InvalidIsbnListItem> Editions, EditionListFilters Filters);
 
 /// <summary>
 /// An edition whose ISBN has an inconsistent check digit, owned or targeted by a purchase intent, as a row of its list presents it

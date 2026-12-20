@@ -29,7 +29,6 @@ public sealed class AdminAlbumEditionsTests(ApplicationHost application) : Brows
         await page.GetByRole(AriaRole.Link, new() { Name = $"Éditions et intentions d'acquisition de « Le Château des étoiles {_marker}" }).ClickAsync();
 
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Éditions et intentions d'acquisition");
-        await Assertions.Expect(page.Locator(".album-editions-subject")).ToHaveTextAsync($"Le Château des étoiles {_marker}");
         var breadcrumb = page.GetByRole(AriaRole.Navigation, new() { Name = "Fil d'Ariane" });
         await Assertions.Expect(breadcrumb).ToContainTextAsync($"Le Château des étoiles {_marker}");
         await Assertions.Expect(breadcrumb.GetByRole(AriaRole.Link, new() { Name = $"Le Château des étoiles {_marker}" })).ToHaveCountAsync(0);
@@ -52,7 +51,7 @@ public sealed class AdminAlbumEditionsTests(ApplicationHost application) : Brows
         await page.GetByRole(AriaRole.Link, new() { Name = $"Éditions et intentions d'acquisition de « Aldébaran {_marker}" }).ClickAsync();
 
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbumEditions(album.Id)));
-        await Assertions.Expect(page.Locator(".album-editions-subject")).ToHaveTextAsync($"Aldébaran {_marker}");
+        await Assertions.Expect(page.Locator(".album-brief-label")).ToHaveTextAsync($"Aldébaran {_marker}");
     }
 
     [Theory, InEachTheme]
@@ -91,7 +90,7 @@ public sealed class AdminAlbumEditionsTests(ApplicationHost application) : Brows
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Supprimer définitivement" }).ClickAsync();
 
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbumEditions(album.Id)));
-        await Assertions.Expect(page.Locator(".album-editions-none").First).ToHaveTextAsync("Aucune édition dans la collection.");
+        await Assertions.Expect(page.Locator(".album-editions-count").First).ToHaveTextAsync("Aucune édition dans la collection.");
         await Assertions.Expect(page.Locator(".album-brief .tag")).ToHaveTextAsync("Catalogué");
     }
 
@@ -128,7 +127,7 @@ public sealed class AdminAlbumEditionsTests(ApplicationHost application) : Brows
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Supprimer définitivement" }).ClickAsync();
 
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbumEditions(album.Id)));
-        await Assertions.Expect(page.Locator(".album-editions-none").Last).ToHaveTextAsync("Aucune intention d'acquisition.");
+        await Assertions.Expect(page.Locator(".album-editions-count").Last).ToHaveTextAsync("Aucune intention d'acquisition.");
         // Without any edition again, the album itself may be targeted: the choice of the two targets is back.
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Nouvelle intention d'acquisition" })).ToBeVisibleAsync();
     }
@@ -157,7 +156,7 @@ public sealed class AdminAlbumEditionsTests(ApplicationHost application) : Brows
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Supprimer définitivement" }).ClickAsync();
 
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbumEditions(album.Id)));
-        await Assertions.Expect(page.Locator(".album-editions-none")).ToHaveTextAsync(["Aucune édition dans la collection.", "Aucune intention d'acquisition."]);
+        await Assertions.Expect(page.Locator(".album-editions-count")).ToHaveTextAsync(["Aucune édition dans la collection.", "Aucune intention d'acquisition."]);
     }
 
     // The edition targeted leaves with its intent, which withdraws the intent on the whole album of destination, said in the

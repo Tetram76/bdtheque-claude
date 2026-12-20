@@ -63,21 +63,6 @@
   <data name="State.Accepted" xml:space="preserve">
     <value>Acceptée</value>
   </data>
-  <data name="Count.None" xml:space="preserve">
-    <value>Aucune édition</value>
-  </data>
-  <data name="Count.One" xml:space="preserve">
-    <value>1 édition</value>
-  </data>
-  <data name="Count.Other" xml:space="preserve">
-    <value>{0} éditions</value>
-  </data>
-  <data name="Count.Accepted.One" xml:space="preserve">
-    <value>{0} dont {1} acceptée</value>
-  </data>
-  <data name="Count.Accepted.Other" xml:space="preserve">
-    <value>{0} dont {1} acceptées</value>
-  </data>
   <data name="Order" xml:space="preserve">
     <value>Dans l&apos;ordre des albums, puis par année d&apos;édition</value>
   </data>

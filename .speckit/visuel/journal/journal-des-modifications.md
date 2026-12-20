@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Journal des modifications'
 description: 'Écran de consultation de tout le journal des modifications, dans l''administration : accès, recherche et filtres, entrées groupées par jour, changements d''une modification, menu d''une entrée, pagination, liste vide, smartphone.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T12:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T11:30:00Z }
 ---
 
 # Journal des modifications
@@ -26,7 +26,7 @@ De haut en bas :
   - le bouton **Filtres**, qui porte le nombre de filtres actifs, et le **panneau des filtres**, replié par défaut : type de fiche, opération et canal (Administration ou Outil pour agents IA, décision de l'utilisateur), choisis dans une liste, et période, « Du » et « Au », deux dates, bornes comprises, un jour s'entendant dans le fuseau horaire du navigateur ([Langue et culture d'affichage](../../fonctionnel/presentation/langue-et-culture-d-affichage.md)) ;
   - les **filtres actifs**, en étiquettes « Nom : valeur » retirables une à une, et « Tout effacer », comme dans toute liste ([Contenu](../liste-albums/contenu.md)) ; le filtre sur une fiche donnée, posé par « Historique de cette fiche » (§ Menu d'une entrée), y figure de même (« Fiche : Album L'Iris blanc (Astérix - T. 40) ») ;
   - ni navigation par initiale, le journal étant chronologique ;
-  - le **décompte** (« 12 408 entrées », « 27 entrées sur 12 408 ») et l'ordre, rappelé en clair : « De la plus récente à la plus ancienne », ordre unique ;
+  - l'ordre, rappelé en clair : « De la plus récente à la plus ancienne », ordre unique ; sans décompte, comme toute liste de l'administration (décision de l'utilisateur, #824, [Contenu](../liste-albums/contenu.md)) ;
   - les **entrées**, groupées par jour (§ Entrées) ;
   - la **pagination** : 50 entrées par page, la position dans le journal (« Entrées 1 à 50 sur 12 408 »), les pages, précédente et suivante. Un jour coupé par une page reprend son titre en tête de la page suivante.
 

@@ -97,7 +97,6 @@ public sealed class AdminInvalidIsbnsTests(ApplicationHost application) : Browse
         await page.GotoAsync($"{AppPaths.AdminInvalidIsbns}?state=All&publisherId={publisher.Id}");
         await PageReadiness.WaitAsync(page);
         await Assertions.Expect(Rows(page).Locator(".isbn-state")).ToHaveTextAsync(["Acceptée"]);
-        await Assertions.Expect(page.Locator(".list-summary")).ToContainTextAsync("1 édition dont 1 acceptée");
 
         await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur « Delcourt {_marker}" }).ClickAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Ne plus accepter l'erreur" }).ClickAsync();
