@@ -95,6 +95,28 @@ public sealed class AdminAlbumFormTests(ApplicationHost application) : BrowserTe
     }
 
     [Theory, InEachTheme]
+    public async Task SortKey_EnteredByHand_ItsModeLinesUpWithTheMarkModified(string theme)
+    {
+        // Two pills side by side on the line of the label, the same box whatever the font of the theme (reported twice, in
+        // « Le festival en métro », #837, then in « La vitrine de librairie », #808).
+        var album = await CreateAlbumAsync(Content($"Album {_marker}"));
+        var page = await OpenAsync(theme, AppPaths.AdminEditAlbum(album.Id));
+        await ControlsPage.WaitUntilInteractiveAsync(page);
+
+        var sortKey = page.GetByLabel("Clé de tri");
+        await sortKey.FillAsync($"Clé {_marker}");
+        var mode = page.GetByText("Manuelle", new() { Exact = true });
+        var modified = page.Locator($"label[for={await sortKey.GetAttributeAsync("id")}] .modified-mark");
+        await Assertions.Expect(mode).ToBeVisibleAsync();
+        await Assertions.Expect(modified).ToBeVisibleAsync();
+
+        var modeBox = await mode.BoundingBoxAsync() ?? throw new InvalidOperationException("The mode of the sort key has no box.");
+        var modifiedBox = await modified.BoundingBoxAsync() ?? throw new InvalidOperationException("The mark Modifié has no box.");
+        Assert.Equal(modifiedBox.Height, modeBox.Height, 0.5);
+        Assert.Equal(modifiedBox.Y, modeBox.Y, 0.5);
+    }
+
+    [Theory, InEachTheme]
     public async Task Author_AddedOnTheSpot_IsCreatedAndCreditedWithTheAlbum(string theme)
     {
         var album = await CreateAlbumAsync(Content($"Album {_marker}"));

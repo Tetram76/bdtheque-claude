@@ -12,10 +12,12 @@
     font-weight: var(--font-weight-strong);
 }
 
+/* What a field shows beside its label (the mode of a sort key) stands on the baseline of the label, as the mark Modifié does
+   inside it: centred, a pill would sit above or below that mark depending on the metrics of the font of the theme (#808). */
 .field-heading {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: baseline;
     gap: var(--space-xs) var(--space-s);
 }
 
