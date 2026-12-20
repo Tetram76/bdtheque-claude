@@ -566,10 +566,13 @@
 }
 
 /* The latest arrivals: their covers on a walnut shelf, laid on its bottom whatever their format; under each, the card of
-   the bookseller, the date written by hand, then the album and its publisher. */
+   the bookseller, the date written by hand, then the album and its publisher. The shelf of each cover runs half a gap
+   beyond it on either side, which the list takes back in its own margins: the shelf starts on the edge of the block, as the
+   rest of the page does, rather than half a gap before it. */
 [data-theme="librairie"] .home-board .dashboard-latest {
-    gap: 0 clamp(0.625rem, 2vw, 1.5rem);
-    margin: 0;
+    --shelf-gap: clamp(0.625rem, 2vw, 1.5rem);
+    gap: 0 var(--shelf-gap);
+    margin: 0 calc(0.5 * var(--shelf-gap));
 }
 
 [data-theme="librairie"] .home-board .dashboard-latest li {
@@ -583,7 +586,7 @@
 [data-theme="librairie"] .home-board .dashboard-latest .cover-slot::after {
     content: "";
     position: absolute;
-    inset: 100% calc(-0.5 * clamp(0.625rem, 2vw, 1.5rem)) auto;
+    inset: 100% calc(-0.5 * var(--shelf-gap)) auto;
     block-size: 0.875rem;
     background: #5B3A24;
     box-shadow: 0 6px 10px -4px rgb(0 0 0 / 0.35);
