@@ -220,6 +220,47 @@ public sealed partial class DashboardHomeTests(CollectionApplication application
     // Its accessible name, which Chromium composes with a space before the mention hidden but to screen readers.
     [GeneratedRegex(@"^Casterman\s*, site externe$")]
     private static partial Regex CastermanLeavingTheApplication();
+
+    // « La vitrine de librairie » sets the latest arrivals on a walnut shelf that runs across the whole block, from its left
+    // edge, where the first cover stands as its title does, to its right edge, beyond the last cover (decision of the user,
+    // #808): read on the pixels of a line across the shelf, above the shadow it casts.
+    [Theory]
+    [InlineData(1440)]
+    [InlineData(375)]
+    public async Task LatestEntries_InTheBookshop_StandOnAShelfAcrossTheWholeBlock(int width)
+    {
+        var page = await NewPageInThemeAsync("librairie", new ViewportSize { Width = width, Height = 900 });
+        await page.GotoAsync(AppPaths.Home);
+        var list = page.Locator(".dashboard-latest");
+        await Assertions.Expect(list.Locator("li")).ToHaveCountAsync(2);
+        await list.ScrollIntoViewIfNeededAsync();
+
+        var block = await list.EvaluateAsync<double[]>("""
+            list => {
+                const parent = list.parentElement, style = getComputedStyle(parent), box = parent.getBoundingClientRect();
+                const cover = list.querySelector('.cover-slot').getBoundingClientRect();
+                const heading = list.closest('section').querySelector('h2').getBoundingClientRect();
+                return [box.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft),
+                        box.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight),
+                        cover.left, cover.bottom, heading.left];
+            }
+            """);
+        var (left, right, coverLeft, coverBottom, headingLeft) = (block[0], block[1], block[2], block[3], block[4]);
+        Assert.Equal(headingLeft, coverLeft, 0.5);
+        Assert.Equal(left, coverLeft, 0.5);
+
+        var line = await page.ScreenshotAsync(new()
+        {
+            Clip = new() { X = (float)Math.Ceiling(left), Y = (float)Math.Round(coverBottom + 3), Width = (float)(Math.Floor(right) - Math.Ceiling(left)), Height = 1 },
+        });
+        using var pixels = SKBitmap.Decode(line);
+        var walnut = SKColor.Parse("#5B3A24");
+        var off = Enumerable.Range(0, pixels.Width).Where(x => !Near(pixels.GetPixel(x, 0), walnut)).ToList();
+        Assert.True(off.Count == 0, $"Not the walnut of the shelf, at {off.Count} of the {pixels.Width} pixels of the block, from {off.FirstOrDefault()}.");
+    }
+
+    private static bool Near(SKColor color, SKColor expected) =>
+        Math.Abs(color.Red - expected.Red) <= 12 && Math.Abs(color.Green - expected.Green) <= 12 && Math.Abs(color.Blue - expected.Blue) <= 12;
 }
 
 /// <summary>An application without any data: the welcome screen of an empty collection.</summary>
