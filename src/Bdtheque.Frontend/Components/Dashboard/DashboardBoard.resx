@@ -108,4 +108,16 @@
   <data name="Zine.Price" xml:space="preserve">
     <value>Prix libre</value>
   </data>
+  <data name="Spotlight.Title.librairie" xml:space="preserve">
+    <value>Le coup de cœur du jour</value>
+  </data>
+  <data name="Spotlight.Recommendation" xml:space="preserve">
+    <value>Le libraire vous le recommande !</value>
+  </data>
+  <data name="Window" xml:space="preserve">
+    <value>En vitrine</value>
+  </data>
+  <data name="Door.Open" xml:space="preserve">
+    <value>Ouvert</value>
+  </data>
 </root>

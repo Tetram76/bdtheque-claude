@@ -10,6 +10,24 @@
     grid-template-columns: var(--record-visual-track, auto);
     justify-content: center;
     min-inline-size: 0;
+    margin-block-end: var(--record-visual-shelf-room);
+}
+
+/* The shelf the visual stands on, in a theme that shelves it (--record-visual-shelf-display, « La vitrine de librairie »):
+   under the row of the visual, whose area is its containing block, wider than it on each side, and the room it takes under
+   the visual (--record-visual-shelf-room). A decoration. */
+.record-visual::before {
+    content: "";
+    display: var(--record-visual-shelf-display);
+    position: absolute;
+    grid-row: 2;
+    grid-column: 1;
+    inset-block-start: 100%;
+    inset-inline: calc(-1 * var(--record-visual-shelf-overhang));
+    block-size: var(--record-visual-shelf-height);
+    background: var(--record-visual-shelf);
+    box-shadow: var(--record-visual-shelf-shadow);
+    pointer-events: none;
 }
 
 /* A mention, as the kind of an entry is told elsewhere: small capitals, muted. */

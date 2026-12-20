@@ -6,6 +6,7 @@
 @inject DisplayFormatter Format
 @inject BrowserTimeZone TimeZone
 @inject Random Draw
+@inject IThemeSelector Themes
 
 @* The dashboard (fonctionnel/page-accueil.md; visuel/dashboard/contenu-commun.md): the four blocks always present, the
    value indicators and the statistics drawn at random being presented without any data until the Phase 4 computes them
@@ -20,16 +21,24 @@
     <div class="dashboard-cover" data-area="cover">
         <MagazineMasthead Issue="@($"{L["Masthead.Issue"]} {Format.Number(Content.Counters.AlbumCount)}")" />
 
+        @* The sign and the awning of a bookshop, over its window, the greeting, and its door, the counters, in a theme that
+           presents its home page as a shop front (--home-shop-sign-display). *@
+        <ShopSign />
+
         @* The name of the station of each block (Kicker) and the tags of the posters of the festival, which only a theme that
            shows them presents (--home-kicker-display, --home-poster-tag-display): the tags are a decoration. *@
         <Block Title="@L[_greeting]" Kicker="@L["Station.Greeting"]" HeadingLevel="1" data-area="greeting" data-scene>
             <p class="dashboard-poster-tag" aria-hidden="true">@L["Poster.Tag"]</p>
+            @* The mention painted on the window of a bookshop, above the greeting (--home-shop-window-display): a decoration. *@
+            <p class="dashboard-window" aria-hidden="true">@L["Window"]</p>
             @* The masthead of the zine, which only the fanzine prints above its greeting (--home-zine-display): its name and its
                issue. A decoration, the name being the one of the header and the issue the number of albums of the counters. *@
             <p class="dashboard-zine" aria-hidden="true"><span class="dashboard-zine-name">@Layout["AppName"]</span> <span class="dashboard-zine-issue">@L["Zine.Issue"] @Format.Number(Content.Counters.AlbumCount) · @L["Zine.Price"]</span></p>
         </Block>
 
         <Block Title="@L["Counters.Title"]" TitleHidden="true" data-area="counters" data-scene>
+            @* The plate hung on the door of a bookshop, above the counters (--home-shop-door-display): a decoration. *@
+            <p class="dashboard-door" aria-hidden="true">@L["Door.Open"]</p>
             <ul class="dashboard-counters">
                 <li data-counter="albums"><strong>@Format.Number(Content.Counters.AlbumCount)</strong> @Unit(Content.Counters.AlbumCount, "Albums")</li>
                 <li data-counter="series"><strong>@Format.Number(Content.Counters.SeriesCount)</strong> @Unit(Content.Counters.SeriesCount, "Series")</li>
@@ -37,13 +46,15 @@
             </ul>
         </Block>
 
-        <Block Title="@L["Spotlight.Title"]" Kicker="@L["Station.Spotlight"]" Raised="true" data-area="spotlight" data-scene>
+        <Block Title="@SpotlightTitle" Kicker="@L["Station.Spotlight"]" Raised="true" data-area="spotlight" data-scene>
             @if (Content.Spotlight is { } spotlight)
             {
                 <div class="dashboard-spotlight">
                     <Cover VisualId="spotlight.Cover?.VisualId" Palette="spotlight.Cover?.Palette" Volume="true" />
                     <div>
                         <p class="dashboard-poster-tag" aria-hidden="true">@L["Spotlight.Tag"]</p>
+                        @* The card of the bookseller, written by hand (--home-recommendation-display): a decoration. *@
+                        <p class="dashboard-recommendation" aria-hidden="true">@L["Spotlight.Recommendation"]</p>
                         <p class="dashboard-spotlight-album"><a href="@AppPaths.Album(spotlight.Album.Id)">@Labels.Album(spotlight.Album, LabelFormat)</a></p>
                         <p class="dashboard-muted dashboard-spotlight-edition"><EditionLabelText Edition="spotlight.Edition" PublisherWebsite="@spotlight.PublisherWebsite" /></p>
                         @if (spotlight.Summary is { } summary)
@@ -107,6 +118,10 @@
     protected override void OnInitialized() => _greeting = Greetings[Draw.Next(Greetings.Length)];
 
     private string Unit(int count, string name) => L[count == 1 ? $"Counter.{name}.One" : $"Counter.{name}.Other"];
+
+    // The title of the spotlight in the words of the theme where it has its own (« Le coup de cœur du jour » of a bookshop,
+    // visuel/dashboard/la-vitrine-de-librairie.md), the common one otherwise.
+    private string SpotlightTitle => L[$"Spotlight.Title.{Themes.Current.Key}"] is { ResourceNotFound: false } own ? own : L["Spotlight.Title"];
 
     // The acquisition date when known, otherwise the day of the entry in the collection, in the time zone of the browser.
     private DateOnly DayOf(LatestEntry entry) =>

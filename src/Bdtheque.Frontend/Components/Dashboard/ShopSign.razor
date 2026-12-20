@@ -1,0 +1,11 @@
+@inject IStringLocalizer<ShopSign> L
+@inject IStringLocalizer<LayoutText> Layout
+
+@* The sign of the bookshop over its window (visuel/dashboard/la-vitrine-de-librairie.md): the name of the application in
+   golden letters between two rules, under the mention of the trade, then the striped awning. Shown only by a theme that
+   presents its home page as a shop front (--home-shop-sign-display, themes/base.css), which draws it: a decoration, the name
+   being the one of the header. *@
+<div class="shop-sign" aria-hidden="true">
+    <p class="shop-sign-board"><span class="shop-sign-plate"><span class="shop-sign-trade">@L["Kicker"]</span> <span class="shop-sign-name">@Layout["AppName"]</span></span></p>
+    <span class="shop-sign-awning"></span>
+</div>

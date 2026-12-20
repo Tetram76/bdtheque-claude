@@ -1,0 +1,4 @@
+/* Shown only by a theme that presents its home page as a shop front, which draws it (themes/librairie.css). */
+.shop-sign {
+    display: var(--home-shop-sign-display);
+}

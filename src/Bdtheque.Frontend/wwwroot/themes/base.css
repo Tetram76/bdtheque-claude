@@ -313,6 +313,15 @@
        none by default (--record-visual-tape-display), and its color. */
     --record-visual-tape-display: none;
     --record-visual-tape: transparent;
+    /* A shelf the visual stands on, under it and wider than it on each side, in a theme that shelves it (« La vitrine de
+       librairie »): none by default (--record-visual-shelf-display); its color, its height, how far it reaches beyond the
+       visual on each side, its shadow, and the room it takes under the visual. */
+    --record-visual-shelf-display: none;
+    --record-visual-shelf: transparent;
+    --record-visual-shelf-height: 0;
+    --record-visual-shelf-overhang: 0;
+    --record-visual-shelf-shadow: none;
+    --record-visual-shelf-room: 0;
     /* The corners of that frame: those of a cover by default; a theme frames it with corners of its own (the rounded blue
        frame of « Le festival en métro »). */
     --record-visual-radius: var(--radius-cover);
@@ -462,6 +471,21 @@
        empty place of a cover where the first album will be pasted. Decorations, which only that theme shows. */
     --home-zine-display: none;
     --home-paste-display: none;
+    /* The bookshop (visuel/dashboard/la-vitrine-de-librairie.md): its sign and its awning (ShopSign); the mention painted on
+       its window above the greeting, and the plate « Ouvert » of its door above the counters; the card of the bookseller in
+       the spotlight; for an empty collection, its front not open yet, the empty bay beside the texts, and the mention of the
+       plates of the links to the lists of the documentary base. Decorations, which only that theme shows. An empty collection
+       also hides from sight the title of its main block, which the window of the shop paints (--home-empty-title-position,
+       --home-empty-title-clip): out of the flow and clipped, never removed, assistive technologies skipping that window. */
+    --home-shop-sign-display: none;
+    --home-shop-window-display: none;
+    --home-shop-door-display: none;
+    --home-recommendation-display: none;
+    --home-shopfront-display: none;
+    --home-bookcase-display: none;
+    --home-browse-mention-display: none;
+    --home-empty-title-position: static;
+    --home-empty-title-clip: none;
     /* The color of the line of the festival, which serves its stations, and the text read on it (« N » of a terminus). */
     --color-line: var(--color-accent);
     --color-text-on-line: var(--color-text-on-accent);

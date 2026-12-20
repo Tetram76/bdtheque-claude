@@ -10,6 +10,7 @@ using Bdtheque.Frontend.Components.Pages;
 using Bdtheque.Frontend.Formatting;
 using Bdtheque.Frontend.Navigation;
 using Bdtheque.Frontend.Tests.Audience;
+using Bdtheque.Frontend.Theming;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Bdtheque.Frontend.Tests.Pages;
@@ -47,7 +48,11 @@ public sealed class HomeTests : BunitContext, IDisposable
         Services.AddScoped<DisplayFormatter>();
         Services.AddSingleton<IsbnFormatter>().AddSingleton<RecordLabels>().AddSingleton<Citation>();
         Services.AddSingleton(new Random(7));
+        Services.AddTransient<IThemeSelector>(_ => new FixedTheme(_theme));
     }
+
+    // The theme of the request, that a test may choose before rendering the page.
+    private Theme _theme = ThemeCatalog.Planche;
 
     void IDisposable.Dispose()
     {
@@ -62,10 +67,46 @@ public sealed class HomeTests : BunitContext, IDisposable
 
         var page = Render<Home>();
 
-        Assert.Equal("Les étagères attendent leur premier album\u202F!", page.Find("h1").TextContent.Trim());
+        Assert.Equal("Page blanche\u00A0: le premier album reste à encrer\u202F!", page.Find("h1").TextContent.Trim());
         Assert.Single(page.FindComponents<NoHeaderSearch>());
         Assert.Empty(page.FindAll("[data-counter]"));
         Assert.Contains("Le tableau de bord s'affichera dès la première édition entrée", page.Markup);
+    }
+
+    // Each theme greets an empty collection in its own words (visuel/dashboard/collection-vide.md): the title of the page, the
+    // only heading of level 1, whatever the decorations that paint it elsewhere (the window of a bookshop).
+    [Theory]
+    [InlineData("planche", "Page blanche\u00A0: le premier album reste à encrer\u202F!")]
+    [InlineData("gazette", "Exclusif\u00A0: le premier album fera bientôt la une\u202F!")]
+    [InlineData("couverture", "Tout commence par un premier album.")]
+    [InlineData("magazine", "Premier album au prochain numéro\u202F!")]
+    [InlineData("festival", "Prochain arrêt\u00A0: premier album\u202F!")]
+    [InlineData("fanzine", "Encre fraîche, pages blanches\u202F!")]
+    [InlineData("librairie", "Rupture de stock\u00A0: premier arrivage bientôt\u202F!")]
+    public void EmptyCollection_IsTitledInTheWordsOfTheTheme(string theme, string title)
+    {
+        _theme = ThemeCatalog.Offered.Single(offered => offered.Key == theme);
+        _catalog.Dashboard = new Dashboard(null);
+
+        var page = Render<Home>();
+
+        Assert.Equal(title, Assert.Single(page.FindAll("h1")).TextContent.Trim());
+    }
+
+    // A theme offered later has its own words too: none falls back on the name of a missing resource.
+    [Fact]
+    public void EveryOfferedTheme_TitlesAnEmptyCollectionInItsOwnWords()
+    {
+        _catalog.Dashboard = new Dashboard(null);
+
+        var titles = ThemeCatalog.Offered.Select(theme =>
+        {
+            _theme = theme;
+            return Render<Home>().Find("h1").TextContent.Trim();
+        }).ToList();
+
+        Assert.DoesNotContain(titles, title => title.StartsWith("Title.", StringComparison.Ordinal));
+        Assert.Equal(titles.Count, titles.Distinct().Count());
     }
 
     [Fact]
@@ -137,6 +178,22 @@ public sealed class HomeTests : BunitContext, IDisposable
             "Pas d'édition à la une sans la date de votre navigateur\u00A0: elle apparaît dès qu'il accepte les cookies et les scripts de BDthèque.",
             spotlight.QuerySelector("p.dashboard-muted")!.TextContent);
         Assert.Equal(3, page.FindAll("[data-counter]").Count);
+    }
+
+    // The edition in the spotlight is the favourite of the bookseller in a bookshop (visuel/dashboard/la-vitrine-de-librairie.md),
+    // and in the common words in the other themes.
+    [Theory]
+    [InlineData("planche", "À la une aujourd'hui\u202F!")]
+    [InlineData("fanzine", "À la une aujourd'hui\u202F!")]
+    [InlineData("librairie", "Le coup de cœur du jour")]
+    public void Spotlight_IsTitledInTheWordsOfTheTheme(string theme, string title)
+    {
+        _theme = ThemeCatalog.Offered.Single(offered => offered.Key == theme);
+        _catalog.Dashboard = Collection();
+
+        var page = Render<Home>();
+
+        Assert.Equal(AppPaths.Album(AlbumId), BlockOf(page, title).QuerySelector("a")!.GetAttribute("href"));
     }
 
     [Fact]
@@ -273,8 +330,22 @@ public sealed class HomeTests : BunitContext, IDisposable
     private static AngleSharp.Dom.IElement BlockOf(IRenderedComponent<Home> page, string title) =>
         page.FindAll("section.block").Single(block => block.QuerySelector(".block-title")!.TextContent.Trim() == title);
 
+    // A link and its name, without its arrow, its decorations hidden from assistive technologies left out (the mention of a
+    // plate of a bookshop).
     private static IEnumerable<(string Text, string? Href)> LinksOf(IRenderedComponent<Home> page, string block) =>
-        BlockOf(page, block).QuerySelectorAll("a").Select(link => (link.TextContent.Trim().TrimEnd('→').Trim(), link.GetAttribute("href")));
+        BlockOf(page, block).QuerySelectorAll("a").Select(link => (ReadText(link).TrimEnd('→').Trim(), link.GetAttribute("href")));
+
+    private static string ReadText(AngleSharp.Dom.INode node) => node switch
+    {
+        AngleSharp.Dom.IElement element when element.GetAttribute("aria-hidden") == "true" => "",
+        AngleSharp.Dom.IElement element => string.Concat(element.ChildNodes.Select(ReadText)).Trim(),
+        _ => node.TextContent,
+    };
+
+    private sealed class FixedTheme(Theme theme) : IThemeSelector
+    {
+        public Theme Current => theme;
+    }
 
     private sealed class FixedClock(DateTimeOffset now) : TimeProvider
     {

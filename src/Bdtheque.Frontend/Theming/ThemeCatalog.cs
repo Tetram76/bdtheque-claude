@@ -30,6 +30,9 @@ public static class ThemeCatalog
     /// <summary>« Le fanzine en risographie », a fanzine printed in risography (visuel/dashboard/le-fanzine-en-risographie.md).</summary>
     public static readonly Theme Fanzine = new("fanzine", "themes/fanzine.css", Script: null, "fonts/space-grotesk/space-grotesk-latin-wght-normal.woff2");
 
+    /// <summary>« La vitrine de librairie », a bookshop of comics, its front and its shelves (visuel/dashboard/la-vitrine-de-librairie.md).</summary>
+    public static readonly Theme Librairie = new("librairie", "themes/librairie.css", Script: null, "fonts/karla/karla-latin-wght-normal.woff2");
+
     /// <summary>The themes offered. The reference captures of the screens are taken in each of them.</summary>
-    public static readonly IReadOnlyList<Theme> Offered = [Planche, Gazette, Couverture, Magazine, Festival, Fanzine];
+    public static readonly IReadOnlyList<Theme> Offered = [Planche, Gazette, Couverture, Magazine, Festival, Fanzine, Librairie];
 }
