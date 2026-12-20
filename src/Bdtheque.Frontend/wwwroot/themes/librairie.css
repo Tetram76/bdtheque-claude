@@ -515,8 +515,11 @@
 }
 
 [data-theme="librairie"] .home-board :is(.dashboard-spotlight, .dashboard-latest) .cover-slot {
-    position: relative;
     place-items: end center;
+}
+
+[data-theme="librairie"] .home-board .dashboard-spotlight .cover-slot {
+    position: relative;
 }
 
 [data-theme="librairie"] .home-board .dashboard-spotlight .cover-slot {
@@ -565,43 +568,46 @@
     font-size: var(--font-size-small);
 }
 
-/* The latest arrivals: their covers on a walnut shelf, laid on its bottom whatever their format; under each, the card of
-   the bookseller, the date written by hand, then the album and its publisher. The covers fill the block from one edge to
-   the other, as the rest of the page does, and the shelf of each row runs across the whole block, under the covers,
-   whatever their number (decision of the user, #808): each cover draws it, set on the list rather than on itself, its
-   bottom on that of the cover, and those of a row are drawn on one another. Its shadow is therefore opaque, the colour of
-   the page, for the shelves laid on one another to look like a single one. */
+/* The latest arrivals, as the mockup lays them (visuel/maquettes/dashboard/librairie.html): each entry spans three rows of
+   the list (cover, shelf, card), which the entries of a row share; the covers rest on the bottom of the first, whatever
+   their format, the shelf fills the second, half a gap beyond each cover on either side, so that the shelves of a row
+   make one, straight and of one thickness; under it, the card of the bookseller, the date written by hand, then the album
+   and its publisher. */
 [data-theme="librairie"] .home-board .dashboard-latest {
-    position: relative;
-    gap: 0 clamp(0.625rem, 2vw, 1.5rem);
+    --shelf-gap: clamp(0.625rem, 2vw, 1.5rem);
+    gap: 0 var(--shelf-gap);
     margin: 0;
 }
 
 [data-theme="librairie"] .home-board .dashboard-latest li {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
     gap: 0;
+}
+
+[data-theme="librairie"] .home-board .dashboard-latest li > .cover-slot {
+    grid-row: 1;
+    align-self: end;
 }
 
 [data-theme="librairie"] .home-board .dashboard-latest .cover {
     box-shadow: 6px 10px 18px rgb(42 36 32 / 0.28);
 }
 
-[data-theme="librairie"] .home-board .dashboard-latest .cover-slot {
-    position: static;
+[data-theme="librairie"] .home-board .dashboard-latest li::after {
+    content: "";
+    grid-row: 2;
+    block-size: 0.875rem;
+    margin: 0 calc(-0.5 * var(--shelf-gap));
+    background: #5B3A24;
+    box-shadow: 0 6px 10px -4px rgb(0 0 0 / 0.35);
 }
 
-[data-theme="librairie"] .home-board .dashboard-latest .cover-slot::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    align-self: end;
-    block-size: calc(0.875rem + 0.5rem);
-    translate: 0 100%;
-    background: linear-gradient(#5B3A24 0.875rem, color-mix(in srgb, #000000 24%, var(--color-background)) 0.875rem,
-        var(--color-background));
-}
 [data-theme="librairie"] .home-board .dashboard-latest li > div {
+    grid-row: 3;
     align-self: start;
-    margin: 1.625rem 0 1.375rem;
+    margin: 0.75rem 0 1.375rem;
     padding: 0.375rem 0.5rem 0.5rem;
     border-block-start: 3px solid #B8924A;
     background: #FFFFFF;

@@ -329,6 +329,8 @@
     --book-thickness: 1rem;
     position: relative;
     aspect-ratio: auto;
+    /* Its height that of its cover, never that of an empty slot (the container of a slot of its own size). */
+    container-type: normal;
     transform: var(--book-turn);
     transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }

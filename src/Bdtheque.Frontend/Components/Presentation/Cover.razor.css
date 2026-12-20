@@ -3,7 +3,8 @@
    to the theme (.cover anchor of themes/base.css), borne by the image itself. The whole cover is shown, never cropped:
    the image keeps its own proportions within the slot, centred in it (decision of the user), so that the frame always hugs
    it, with no gap between the frame and the cover. The slot's single track is definite, for the image to be
-   bounded by its height as well as by its width. */
+   bounded by its height as well as by its width: a container of its own size, whose height its ratio gives whatever
+   its cover, which never heightens it (#808). */
 .cover-slot {
     display: inline-grid;
     grid-template: 100% / 100%;
@@ -11,14 +12,21 @@
     flex: none;
     inline-size: var(--cover-width, 2.5rem);
     aspect-ratio: 3 / 4;
+    container-type: size;
     vertical-align: middle;
 }
 
+/* Bounded by the height of its slot (100cqb), which a percentage of the track of the slot did not give: a cover of
+   another format than 3 / 4 overflowed its slot, or was stretched out of its proportions, and heightened it, so that the
+   covers of a row no longer stood on one line (#808); without a minimum of its own (min-…-size), an item of a grid
+   could not be lower than its natural size. */
 .cover {
     display: block;
     box-sizing: border-box;
+    min-inline-size: 0;
+    min-block-size: 0;
     max-inline-size: 100%;
-    max-block-size: 100%;
+    max-block-size: 100cqb;
 }
 
 /* Its natural size, scaled down within the slot without changing its proportions. */

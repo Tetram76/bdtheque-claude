@@ -221,48 +221,61 @@ public sealed partial class DashboardHomeTests(CollectionApplication application
     [GeneratedRegex(@"^Casterman\s*, site externe$")]
     private static partial Regex CastermanLeavingTheApplication();
 
-    // « La vitrine de librairie » sets the latest arrivals on a walnut shelf that runs across the whole block, from its left
-    // edge, where the first cover stands as its title does, to its right edge, beyond the last cover (decision of the user,
-    // #808): read on the pixels of a line across the shelf, above the shadow it casts.
-    [Theory]
-    [InlineData(1440)]
-    [InlineData(375)]
-    public async Task LatestEntries_InTheBookshop_StandOnAShelfAcrossTheWholeBlock(int width)
+    // A cover keeps its own proportions within its slot, never stretched nor overflowing it, whatever its format; in « La
+    // vitrine de librairie », the covers of a row rest on one line, that of their shelf, as its mockup lays them (#808). A
+    // cover of another format than 3 / 4 (5 / 7, that of many albums) once overflowed its slot or was stretched, and
+    // heightened the slot, so that the shelf broke into steps; the covers of the data of this application are all of
+    // 3 / 4: one of them is replaced by such an image in the page.
+    [Theory, InEachTheme]
+    public async Task LatestEntries_KeepTheFormatOfTheirCovers_WithinTheirSlots(string theme)
     {
-        var page = await NewPageInThemeAsync("librairie", new ViewportSize { Width = width, Height = 900 });
+        var page = await NewPageInThemeAsync(theme, new ViewportSize { Width = 1440, Height = 900 });
         await page.GotoAsync(AppPaths.Home);
         var list = page.Locator(".dashboard-latest");
         await Assertions.Expect(list.Locator("li")).ToHaveCountAsync(2);
-        await list.ScrollIntoViewIfNeededAsync();
 
-        var block = await list.EvaluateAsync<double[]>("""
-            list => {
-                const parent = list.parentElement, style = getComputedStyle(parent), box = parent.getBoundingClientRect();
-                const cover = list.querySelector('.cover-slot').getBoundingClientRect();
-                const heading = list.closest('section').querySelector('h2').getBoundingClientRect();
-                return [box.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft),
-                        box.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight),
-                        cover.left, cover.bottom, heading.left];
+        // Sizes as laid out, before the tilt or the turn some themes give a cover.
+        var sizes = await list.EvaluateAsync<double[]>("""
+            async list => {
+                const canvas = Object.assign(document.createElement('canvas'), { width: 300, height: 420 });
+                canvas.getContext('2d').fillRect(0, 0, 300, 420);
+                const image = Object.assign(document.createElement('img'), { className: 'cover', src: canvas.toDataURL() });
+                await image.decode();
+                const slots = [...list.querySelectorAll('.cover-slot')];
+                // The scope of the style sheet of the component, which its own cover bears.
+                [...slots[1].querySelector('.cover').attributes].filter(a => a.name.startsWith('b-')).forEach(a => image.setAttribute(a.name, ''));
+                slots[1].replaceChildren(image);
+                const style = getComputedStyle(image);
+                const covers = slots.map(slot => slot.querySelector('.cover').getBoundingClientRect());
+                return [slots[1].clientWidth, slots[1].clientHeight, image.offsetWidth, image.offsetHeight,
+                        parseFloat(style.width) - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth),
+                        parseFloat(style.height) - parseFloat(style.borderTopWidth) - parseFloat(style.borderBottomWidth),
+                        covers[0].bottom, covers[1].bottom];
             }
             """);
-        var (left, right, coverLeft, coverBottom, headingLeft) = (block[0], block[1], block[2], block[3], block[4]);
-        Assert.Equal(headingLeft, coverLeft, 0.5);
-        Assert.Equal(left, coverLeft, 0.5);
-
-        var line = await page.ScreenshotAsync(new()
+        var (slotWidth, slotHeight, coverWidth, coverHeight, imageWidth, imageHeight) = (sizes[0], sizes[1], sizes[2], sizes[3], sizes[4], sizes[5]);
+        if (slotWidth == 0)
         {
-            Clip = new() { X = (float)Math.Ceiling(left), Y = (float)Math.Round(coverBottom + 3), Width = (float)(Math.Floor(right) - Math.Ceiling(left)), Height = 1 },
-        });
-        using var pixels = SKBitmap.Decode(line);
-        var walnut = SKColor.Parse("#5B3A24");
-        var off = Enumerable.Range(0, pixels.Width).Where(x => !Near(pixels.GetPixel(x, 0), walnut)).ToList();
-        Assert.True(off.Count == 0, $"Not the walnut of the shelf, at {off.Count} of the {pixels.Width} pixels of the block, from {off.FirstOrDefault()}.");
+            // A theme that shows no cover in the latest entries (« La gazette »).
+            return;
+        }
+
+        // The slot keeps its proportions, but where a theme shows the album as a book of the format of its cover (« La
+        // couverture du jour »).
+        if (theme != "couverture")
+        {
+            Assert.Equal(slotWidth * 4 / 3, slotHeight, 1.0);
+        }
+
+        Assert.Equal(300d / 420, imageWidth / imageHeight, 0.005);
+        Assert.InRange(coverWidth, 1, slotWidth + 0.5);
+        Assert.InRange(coverHeight, 1, slotHeight + 0.5);
+        if (theme == "librairie")
+        {
+            Assert.Equal(sizes[6], sizes[7], 0.5);
+        }
     }
-
-    private static bool Near(SKColor color, SKColor expected) =>
-        Math.Abs(color.Red - expected.Red) <= 12 && Math.Abs(color.Green - expected.Green) <= 12 && Math.Abs(color.Blue - expected.Blue) <= 12;
 }
-
 /// <summary>An application without any data: the welcome screen of an empty collection.</summary>
 public sealed class EmptyCollectionApplication : ApplicationHost
 {
