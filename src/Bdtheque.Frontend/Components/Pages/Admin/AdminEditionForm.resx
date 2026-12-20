@@ -100,7 +100,7 @@
     <value>Choisissez d'abord l'éditeur</value>
   </data>
   <data name="Collection.Unread" xml:space="preserve">
-    <value>Les collections de l'éditeur n'ont pas pu être lues : choisissez-le de nouveau.</value>
+    <value>Les collections de l'éditeur n'ont pas pu être lues : choisissez-le de nouveau.</value>
   </data>
   <data name="Year" xml:space="preserve">
     <value>Année d'édition</value>
@@ -190,16 +190,16 @@
     <value>Une édition achetée n'est jamais gratuite.</value>
   </data>
   <data name="Preset.Defaults" xml:space="preserve">
-    <value>Pré-remplie avec les valeurs proposées pour toute nouvelle édition. Ce ne sont que des propositions : chaque valeur reste modifiable.</value>
+    <value>Pré-remplie avec les valeurs proposées pour toute nouvelle édition. Ce ne sont que des propositions : chaque valeur reste modifiable.</value>
   </data>
   <data name="Preset.Series" xml:space="preserve">
-    <value>Pré-remplie d'après la série {0} : {1}. Ce ne sont que des propositions : chaque valeur reste modifiable.</value>
+    <value>Pré-remplie d'après la série {0} : {1}. Ce ne sont que des propositions : chaque valeur reste modifiable.</value>
   </data>
   <data name="Preset.Fields" xml:space="preserve">
     <value>{0} et {1}</value>
   </data>
   <data name="Preset.Nothing" xml:space="preserve">
-    <value>La série {0} ne propose aucune valeur aux nouvelles éditions : la fiche part de champs vides, à compléter.</value>
+    <value>La série {0} ne propose aucune valeur aux nouvelles éditions : la fiche part de champs vides, à compléter.</value>
   </data>
   <data name="Preset.Publisher" xml:space="preserve">
     <value>éditeur</value>
@@ -253,13 +253,13 @@
     <value>{0} visuels</value>
   </data>
   <data name="Problem.Functional.Conflict" xml:space="preserve">
-    <value>L'album de cette édition a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n'a été écrasé.</value>
+    <value>L'album de cette édition a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n'a été écrasé.</value>
   </data>
   <data name="Problem.Functional.NotFound" xml:space="preserve">
-    <value>Une fiche que cite le formulaire (l'album, l'édition, son éditeur ou sa collection) a été supprimée entre-temps : rien n'a été enregistré.</value>
+    <value>Une fiche que cite le formulaire (l'album, l'édition, son éditeur ou sa collection) a été supprimée entre-temps : rien n'a été enregistré.</value>
   </data>
   <data name="Problem.Technical.Text" xml:space="preserve">
-    <value>L'application n'a pas pu enregistrer l'édition. Vos changements sont toujours là, dans le formulaire : réessayez dans quelques instants.</value>
+    <value>L'application n'a pas pu enregistrer l'édition. Vos changements sont toujours là, dans le formulaire : réessayez dans quelques instants.</value>
   </data>
   <data name="PurchaseIntents" xml:space="preserve">
     <value>Intentions d&apos;acquisition</value>

@@ -34,13 +34,13 @@
     <value>Créer la recherche</value>
   </data>
   <data name="Problem.Functional.Conflict" xml:space="preserve">
-    <value>La recherche enregistrée a été modifiée entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé.</value>
+    <value>La recherche enregistrée a été modifiée entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé.</value>
   </data>
   <data name="Problem.Functional.NotFound" xml:space="preserve">
-    <value>La recherche enregistrée, ou une fiche que désignent ses critères, a été supprimée entre-temps : rien n&apos;a été enregistré.</value>
+    <value>La recherche enregistrée, ou une fiche que désignent ses critères, a été supprimée entre-temps : rien n&apos;a été enregistré.</value>
   </data>
   <data name="Problem.Technical.Text" xml:space="preserve">
-    <value>L&apos;application n&apos;a pas pu enregistrer la recherche. Vos changements sont toujours là, dans le panneau : réessayez dans quelques instants.</value>
+    <value>L&apos;application n&apos;a pas pu enregistrer la recherche. Vos changements sont toujours là, dans le panneau : réessayez dans quelques instants.</value>
   </data>
   <data name="Close" xml:space="preserve">
     <value>Fermer</value>

@@ -111,7 +111,7 @@ public sealed class SaveErrorTests : BunitContext
         var saveError = RenderSaveError(
             new ApiProblem(ProblemCategory.Functional, StatusCodes.Status409Conflict, null, null), staticForm: false, offersEntryAgain: true);
 
-        Assert.Equal("Conflit. Rechargez la fiche pour partir de son état actuel ; ce que vous avez saisi vous sera de nouveau proposé "
+        Assert.Equal("Conflit. Rechargez la fiche pour partir de son état actuel\u202F; ce que vous avez saisi vous sera de nouveau proposé "
             + "sous chaque donnée que vous avez changée.", saveError.Find("[data-error-text]").TextContent.Trim());
     }
 

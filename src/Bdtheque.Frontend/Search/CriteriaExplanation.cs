@@ -454,7 +454,8 @@ public sealed class CriteriaExplanation(
     private string Neither(List<string> items) => string.Join(texts["Word.Neither"], items);
 
     // The last leaf of the explanation ends it, every other one ends its part of the sentence, a line that heads others ends by its colon.
-    private static List<ClearLine> Punctuated(IReadOnlyList<ClearLine> lines, bool last)
+    // Their punctuation is a text of the language, its spacing with it (« ; » after a narrow no-break space in French).
+    private List<ClearLine> Punctuated(IReadOnlyList<ClearLine> lines, bool last)
     {
         var punctuated = new List<ClearLine>();
         for (var index = 0; index < lines.Count; index++)
@@ -464,7 +465,7 @@ public sealed class CriteriaExplanation(
             if (line.Lines.Count > 0)
                 punctuated.Add(line with { Lines = Punctuated(line.Lines, isLast) });
             else
-                punctuated.Add(line with { Sentence = [.. line.Sentence, new ClearPart(isLast ? "." : " ;")] });
+                punctuated.Add(line with { Sentence = [.. line.Sentence, new ClearPart(texts[isLast ? "End.Last" : "End.Part"])] });
         }
 
         return punctuated;

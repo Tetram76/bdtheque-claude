@@ -1,6 +1,6 @@
 ---
 title: 'Frontend : visite, thème, culture et mesure d''audience'
-description: 'Cette page explique ce qui, dans `frontend`, dépend du navigateur plutôt que des données : écran d''accueil de la première requête, cookies, visite et tirage de son thème, thèmes et couleurs du jour, culture et fuseau horaire, relevé de la mesure d''audience et ses indicateurs dans l''administration ; à lire pour toucher à un thème, à la présentation d''une date ou d''un nombre, ou à ce que relève la mesure d''audience.'
+description: 'Cette page explique ce qui, dans `frontend`, dépend du navigateur plutôt que des données : écran d''accueil de la première requête, cookies, visite et tirage de son thème, thèmes et couleurs du jour, culture et fuseau horaire, ponctuation des textes, relevé de la mesure d''audience et ses indicateurs dans l''administration ; à lire pour toucher à un thème, à la présentation d''une date ou d''un nombre, ou à ce que relève la mesure d''audience.'
 code:
   - 'src/Bdtheque.Frontend/Visits/**'
   - 'src/Bdtheque.Frontend/Theming/**'
@@ -12,6 +12,7 @@ code:
   - 'src/Bdtheque.Frontend/Components/Audience/**'
   - 'src/Bdtheque.Frontend/Components/Pages/Admin/AdminStatistics.razor'
   - 'src/Bdtheque.Frontend/wwwroot/themes/**'
+  - 'tests/Bdtheque.Infrastructure.Tests/ResourceTypographyTests.cs'
 ---
 
 # Frontend : visite, thème, culture et mesure d'audience
@@ -87,7 +88,7 @@ Les polices sont servies par l'application elle-même, au format WOFF2, depuis [
 
 ## Culture, fuseau horaire et formatage
 
-La culture d'affichage est fixée au français de France par [`DisplayCulture`](../../../src/Bdtheque.Frontend/Formatting/DisplayCulture.cs). C'est la seule culture que connaît `UseRequestLocalization`, configuré sans fournisseur de culture : la langue que demande le navigateur n'est donc jamais prise en compte. Les textes de l'interface sont dans des fichiers de ressources `.resx` placés à côté de chaque composant, et lus par `IStringLocalizer`. Un texte qui cite un titre ou un nom, comme « Aucun album ne correspond à « Zorglub ». » ou « Modifier « Gotlib » », ne porte dans sa ressource que la place du nom : le composant le cite par [`Citation`](../../../src/Bdtheque.Frontend/Formatting/Citation.cs), qui l'entoure des guillemets de la culture, séparés de lui par des espaces insécables, si bien que les guillemets ne sont écrits qu'à un endroit et qu'une ligne ne coupe jamais entre eux et le nom.
+La culture d'affichage est fixée au français de France par [`DisplayCulture`](../../../src/Bdtheque.Frontend/Formatting/DisplayCulture.cs). C'est la seule culture que connaît `UseRequestLocalization`, configuré sans fournisseur de culture : la langue que demande le navigateur n'est donc jamais prise en compte. Les textes de l'interface sont dans des fichiers de ressources `.resx` placés à côté de chaque composant, et lus par `IStringLocalizer`. Chaque ressource porte elle-même les espaces insécables de la ponctuation française : l'espace fine insécable (U+202F) avant « ; », « ! », « ? » et « % », l'espace insécable (U+00A0) avant « : » et à l'intérieur des guillemets. [`ResourceTypographyTests`](../../../tests/Bdtheque.Infrastructure.Tests/ResourceTypographyTests.cs) relit toutes les ressources sans culture et nomme chaque texte qui s'en écarte ; la ponctuation qu'un composant ajoute à une phrase qu'il compose, comme le « ; » qui termine chaque condition de l'explication d'une recherche avancée, vient elle aussi d'une ressource. Un texte qui cite un titre ou un nom, comme « Aucun album ne correspond à « Zorglub ». » ou « Modifier « Gotlib » », ne porte dans sa ressource que la place du nom : le composant le cite par [`Citation`](../../../src/Bdtheque.Frontend/Formatting/Citation.cs), qui l'entoure des guillemets de la culture, séparés de lui par des espaces insécables, si bien que les guillemets ne sont écrits qu'à un endroit et qu'une ligne ne coupe jamais entre eux et le nom.
 
 Le fuseau horaire est porté par [`BrowserTimeZone`](../../../src/Bdtheque.Frontend/Formatting/BrowserTimeZone.cs). Il est lu dans le cookie de la requête, ou dans l'état persistant lorsque le composant s'exécute dans un circuit, qui n'a pas de cookie. En l'absence de fuseau, les dates sont présentées en temps universel et la date du jour du navigateur reste inconnue. Une page dont le contenu dépend du fuseau porte l'attribut `data-local`, et `browser-time-zone.js` la recharge si sa requête n'a pas transmis le fuseau courant du navigateur.
 

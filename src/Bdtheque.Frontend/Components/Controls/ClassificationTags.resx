@@ -34,6 +34,6 @@
     <value>Créer l&apos;univers {0}</value>
   </data>
   <data name="Failed" xml:space="preserve">
-    <value>La lecture des univers parents n&apos;a pas abouti : l&apos;univers est présenté par son nom seul.</value>
+    <value>La lecture des univers parents n&apos;a pas abouti : l&apos;univers est présenté par son nom seul.</value>
   </data>
 </root>

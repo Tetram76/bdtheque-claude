@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Title" xml:space="preserve">
-    <value>Les étagères attendent leur premier album !</value>
+    <value>Les étagères attendent leur premier album !</value>
   </data>
   <data name="ToStart" xml:space="preserve">
     <value>Collection à démarrer</value>
@@ -31,13 +31,13 @@
     <value>Couverture à venir</value>
   </data>
   <data name="ComingSoon" xml:space="preserve">
-    <value>Bientôt en kiosque !</value>
+    <value>Bientôt en kiosque !</value>
   </data>
   <data name="ComingSoon.Text" xml:space="preserve">
     <value>Le premier album de la collection fera la une.</value>
   </data>
   <data name="InPreparation" xml:space="preserve">
-    <value>Numéro en préparation !</value>
+    <value>Numéro en préparation !</value>
   </data>
   <data name="Editorial" xml:space="preserve">
     <value>L'édito</value>
@@ -46,16 +46,16 @@
     <value>La collection ne compte encore aucune édition.</value>
   </data>
   <data name="Dashboard" xml:space="preserve">
-    <value>Le tableau de bord s'affichera dès la première édition entrée : l'édition à la une, les dernières arrivées, la valeur de la collection et ses statistiques.</value>
+    <value>Le tableau de bord s'affichera dès la première édition entrée : l'édition à la une, les dernières arrivées, la valeur de la collection et ses statistiques.</value>
   </data>
   <data name="Documentary" xml:space="preserve">
     <value>Les albums, séries et auteurs déjà présents dans la base restent consultables, même s'ils ne font pas encore partie de la collection.</value>
   </data>
   <data name="Browse.Title" xml:space="preserve">
-    <value>On jette un œil quand même ?</value>
+    <value>On jette un œil quand même ?</value>
   </data>
   <data name="Browse.Text" xml:space="preserve">
-    <value>La base documentaire se parcourt déjà : fiches d'albums, de séries et d'auteurs, et recherche avancée.</value>
+    <value>La base documentaire se parcourt déjà : fiches d'albums, de séries et d'auteurs, et recherche avancée.</value>
   </data>
   <data name="Browse.Albums" xml:space="preserve">
     <value>Albums</value>
@@ -70,7 +70,7 @@
     <value>Recherche avancée</value>
   </data>
   <data name="Start.Title" xml:space="preserve">
-    <value>C'est votre collection ?</value>
+    <value>C'est votre collection ?</value>
   </data>
   <data name="Start.Text" xml:space="preserve">
     <value>Ajoutez une première édition, ou reprenez les données de l'application existante, depuis l'administration.</value>

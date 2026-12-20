@@ -118,13 +118,13 @@
     <value>intention d'acquisition</value>
   </data>
   <data name="Links.Withdrawn" xml:space="preserve">
-    <value>L'intention d'acquisition de l'édition {0} sera retirée : l'édition sera possédée.</value>
+    <value>L'intention d'acquisition de l'édition {0} sera retirée : l'édition sera possédée.</value>
   </data>
   <data name="Confirm.Title" xml:space="preserve">
-    <value>Fusionner les deux éditions ?</value>
+    <value>Fusionner les deux éditions ?</value>
   </data>
   <data name="Confirm.Withdrawn" xml:space="preserve">
-    <value>l'intention d'acquisition de l'édition {0} : l'édition sera possédée</value>
+    <value>l'intention d'acquisition de l'édition {0} : l'édition sera possédée</value>
   </data>
   <data name="Problem.Conflict" xml:space="preserve">
     <value>L'une des deux éditions a été modifiée depuis l'ouverture de la fusion. Rechargez-la pour choisir de nouveau.</value>
@@ -160,6 +160,6 @@
     <value>Images</value>
   </data>
   <data name="ViewVisual" xml:space="preserve">
-    <value>Voir en grand : {0}</value>
+    <value>Voir en grand : {0}</value>
   </data>
 </root>

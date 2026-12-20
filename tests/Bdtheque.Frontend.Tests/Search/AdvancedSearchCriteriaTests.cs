@@ -133,7 +133,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
                 "et ont au moins 3 genres qui remplissent toutes les conditions suivantes :",
             ],
             Lines(criteria).Skip(1));
-        Assert.Equal(["Nombre de « Éditions »", "Nombre de « Genres »"], criteria.FindAll(".criteria-head .criteria-hole").Select(h => h.GetAttribute("aria-label")));
+        Assert.Equal(["Nombre de «\u00A0Éditions\u00A0»", "Nombre de «\u00A0Genres\u00A0»"], criteria.FindAll(".criteria-head .criteria-hole").Select(h => h.GetAttribute("aria-label")));
     }
 
     // The data compared, in the colour of a link, by its path from the record of the condition.
@@ -257,7 +257,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
 
         var menu = criteria.Find("#criteria-data-menu");
         Assert.Equal("Album › Série", Text(menu.QuerySelector(".criteria-menu-path")!));
-        Assert.Equal("Revenir à « Album »", menu.QuerySelector(".criteria-menu-back")!.GetAttribute("aria-label"));
+        Assert.Equal("Revenir à «\u00A0Album\u00A0»", menu.QuerySelector(".criteria-menu-back")!.GetAttribute("aria-label"));
         Assert.Equal(["Données de la série"], menu.QuerySelectorAll(".criteria-menu-head").Select(Text));
         await ChooseAsync(criteria, "Titre");
         Assert.Equal("Série › Titre", Text(criteria.Find("#criteria-panel-data")));
@@ -329,7 +329,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
     {
         var criteria = Open(new SearchLink("editions", null, new SearchQuantifier(SearchQuantifierKind.Any)));
 
-        await criteria.ClickAsync("button[aria-label='Nombre de « Éditions »']");
+        await criteria.ClickAsync("button[aria-label='Nombre de «\u00A0Éditions\u00A0»']");
         Assert.Equal(["Donnée", "Nombre"], criteria.FindAll("dialog .criteria-panel-label").Select(Text));
         await criteria.ClickAsync(() => criteria.FindAll("dialog button").Single(b => Text(b) == "Ajouter un nombre"));
         Assert.Equal("1", criteria.Find("dialog .criteria-count").GetAttribute("min"));
@@ -522,7 +522,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal(["Titre est renseigné", "et au moins une des conditions suivantes :", "Titre contient …"], Lines(criteria).Skip(1));
         await criteria.ClickAsync("button[aria-label='Retirer le groupe']");
         Assert.Equal(["Titre est renseigné", "Groupe retiré (1 condition) — Rétablir"], Lines(criteria).Skip(1));
-        await criteria.ClickAsync("button[aria-label='Retirer la condition « Titre »']");
+        await criteria.ClickAsync("button[aria-label='Retirer la condition «\u00A0Titre\u00A0»']");
         Assert.Equal(["Condition retirée — Rétablir"], Lines(criteria).Skip(1));
     }
 
@@ -559,7 +559,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
             new SearchLink("editions", new SearchGroup(SearchOperator.And, [new SearchCriterion("publicationYear", IsSet)]), new SearchQuantifier(SearchQuantifierKind.Any)),
         ]));
 
-        await criteria.ClickAsync("button[aria-label='Retirer la condition « Éditions »']");
+        await criteria.ClickAsync("button[aria-label='Retirer la condition «\u00A0Éditions\u00A0»']");
 
         Assert.Equal("Groupe retiré (2 conditions) — Rétablir", Lines(criteria)[2]);
         await criteria.ClickAsync(".criteria-removed button");
@@ -574,7 +574,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         var criteria = Open(new SearchGroup(SearchOperator.And,
             [new SearchCriterion("title", Contains, ["pirate"]), new SearchCriterion("rating", IsSet), new SearchCriterion("rating", IsNotSet)]));
 
-        await criteria.ClickAsync("button[aria-label='Retirer la condition « Titre »']");
+        await criteria.ClickAsync("button[aria-label='Retirer la condition «\u00A0Titre\u00A0»']");
         await OpenAsync(criteria, "Appréciation est renseignée");
         await ActionAsync(criteria, "Annuler");
         Assert.Single(criteria.FindAll(".criteria-removed"));

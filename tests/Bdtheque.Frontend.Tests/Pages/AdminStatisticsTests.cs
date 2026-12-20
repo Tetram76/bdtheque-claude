@@ -313,9 +313,9 @@ public sealed class AdminStatisticsTests : BunitContext, IDisposable
         Assert.Equal("Utilisée 2 mois sur 12", frequency.GetAttribute("aria-label"));
         var months = frequency.QuerySelectorAll(".frequency-month");
         Assert.Equal(12, months.Length);
-        Assert.Equal("décembre 2025 : aucune utilisation", months[0].GetAttribute("title"));
-        Assert.Equal("octobre 2026 : 2 utilisations", months[10].GetAttribute("title"));
-        Assert.Equal("novembre 2026 : 40 utilisations", months[11].GetAttribute("title"));
+        Assert.Equal("décembre 2025\u00A0: aucune utilisation", months[0].GetAttribute("title"));
+        Assert.Equal("octobre 2026\u00A0: 2 utilisations", months[10].GetAttribute("title"));
+        Assert.Equal("novembre 2026\u00A0: 40 utilisations", months[11].GetAttribute("title"));
         // November of the record of an album is the busiest month of the page.
         Assert.Equal("--frequency-level: 1", months[11].GetAttribute("style"));
         Assert.Equal("--frequency-level: 0.05", months[10].GetAttribute("style"));
@@ -331,7 +331,7 @@ public sealed class AdminStatisticsTests : BunitContext, IDisposable
         Assert.Contains(Indicators, _api.Requested);
         var frequency = RowOf(page, "Fiche d'un album").QuerySelector(".frequency")!;
         Assert.Equal("Utilisée 2 mois sur 3", frequency.GetAttribute("aria-label"));
-        Assert.Equal("septembre 2026 : aucune utilisation", frequency.QuerySelector(".frequency-month")!.GetAttribute("title"));
+        Assert.Equal("septembre 2026\u00A0: aucune utilisation", frequency.QuerySelector(".frequency-month")!.GetAttribute("title"));
     }
 
     [Fact]

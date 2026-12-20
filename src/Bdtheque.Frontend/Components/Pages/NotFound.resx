@@ -19,7 +19,7 @@
     <value>Rien à cette adresse</value>
   </data>
   <data name="Message" xml:space="preserve">
-    <value>La page demandée n&apos;existe pas, ou n&apos;existe plus : vérifiez l&apos;adresse, ou repartez de l&apos;accueil.</value>
+    <value>La page demandée n&apos;existe pas, ou n&apos;existe plus : vérifiez l&apos;adresse, ou repartez de l&apos;accueil.</value>
   </data>
   <data name="Home" xml:space="preserve">
     <value>Revenir à l&apos;accueil</value>

@@ -214,7 +214,7 @@ public sealed class AdvancedSearchVariablesTests : BunitContext, IDisposable
         await criteria.ClickAsync(() => criteria.FindAll("dialog .button").Single(b => b.TextContent.Trim() == "Annuler"));
 
         // The numbers of a linked list, each its own setting.
-        await criteria.ClickAsync("button[aria-label='Nombre de « Éditions »']");
+        await criteria.ClickAsync("button[aria-label='Nombre de «\u00A0Éditions\u00A0»']");
         Assert.Equal(2, criteria.FindAll("dialog .criteria-toggle[id$='-variable']").Count);
     }
 

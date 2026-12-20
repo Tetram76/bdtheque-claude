@@ -48,9 +48,9 @@ public sealed class CriteriaExplanationTests : IDisposable
             new SearchCriterion("title", Contains, ["pirate"]),
             new SearchCriterion("rating", IsOneOf, ["VeryGood", "Good"])));
 
-        Assert.Equal("Cette recherche retient les albums qui remplissent toutes les conditions suivantes :", explanation.Lead);
+        Assert.Equal("Cette recherche retient les albums qui remplissent toutes les conditions suivantes\u00A0:", explanation.Lead);
         Assert.Equal(
-            ["Titre contient « pirate » ;", "et Appréciation est l'une de Très bien, Bien."],
+            ["Titre contient «\u00A0pirate\u00A0»\u202F;", "et Appréciation est l'une de Très bien, Bien."],
             Lines(explanation));
     }
 
@@ -69,8 +69,8 @@ public sealed class CriteriaExplanationTests : IDisposable
 
         Assert.Equal(
         [
-            "Appréciation est renseignée et n'est pas Moyen ;",
-            "et Date de première publication est différente de mars 2020, ou n'est pas renseignée ;",
+            "Appréciation est renseignée et n'est pas Moyen\u202F;",
+            "et Date de première publication est différente de mars 2020, ou n'est pas renseignée\u202F;",
             "et Série est renseignée.",
         ], Lines(explanation));
     }
@@ -107,10 +107,10 @@ public sealed class CriteriaExplanationTests : IDisposable
 
         Assert.Equal(
         [
-            "au moins une des conditions suivantes :",
-            "  Tome est inférieur à 3 ;",
-            "  Hors-série est Oui ;",
-            "et ont au moins une édition dont Année d'édition est égale à 2000 ;",
+            "au moins une des conditions suivantes\u00A0:",
+            "  Tome est inférieur à 3\u202F;",
+            "  Hors-série est Oui\u202F;",
+            "et ont au moins une édition dont Année d'édition est égale à 2000\u202F;",
             "et ont au moins 2 genres.",
         ], Lines(explanation));
     }
@@ -127,7 +127,7 @@ public sealed class CriteriaExplanationTests : IDisposable
         ])));
 
         Assert.Equal(
-            ["n'ont aucune édition dont Prix d'acquisition est renseigné ;", "et ont au plus 2 genres."],
+            ["n'ont aucune édition dont Prix d'acquisition est renseigné\u202F;", "et ont au plus 2 genres."],
             Lines(explanation));
     }
 
@@ -143,9 +143,9 @@ public sealed class CriteriaExplanationTests : IDisposable
         var given = Explain(criteria, ["/conditions/2"], askVariables: false);
 
         Assert.Equal(
-            ["est « Les Pirates » ;", "et Série est « Capitaine Brume » ;", "et Titre contient [valeur demandée au rejeu]."],
+            ["est «\u00A0Les Pirates\u00A0»\u202F;", "et Série est «\u00A0Capitaine Brume\u00A0»\u202F;", "et Titre contient [valeur demandée au rejeu]."],
             Lines(asked));
-        Assert.Equal("et Titre contient « ignorée ».", Lines(given)[^1]);
+        Assert.Equal("et Titre contient «\u00A0ignorée\u00A0».", Lines(given)[^1]);
     }
 
     [Fact]
@@ -160,8 +160,8 @@ public sealed class CriteriaExplanationTests : IDisposable
 
         Assert.Equal(
         [
-            "est l'un des [valeurs demandées au rejeu] ;",
-            "et Série est renseignée et n'est aucune des [valeurs demandées au rejeu] ;",
+            "est l'un des [valeurs demandées au rejeu]\u202F;",
+            "et Série est renseignée et n'est aucune des [valeurs demandées au rejeu]\u202F;",
             "et Appréciation est l'une des [valeurs demandées au rejeu].",
         ], Lines(explanation));
     }
@@ -182,7 +182,7 @@ public sealed class CriteriaExplanationTests : IDisposable
     {
         var explanation = Explain(new SearchCriterion("title", Contains, ["Épée"], MatchCaseAndAccents: true));
 
-        Assert.Equal(["Titre contient exactement « Épée »."], Lines(explanation));
+        Assert.Equal(["Titre contient exactement «\u00A0Épée\u00A0»."], Lines(explanation));
     }
 
     // A condition by its path, set in under each linked record of its path, said in the words of the plan (decision of the user, #768).
@@ -192,16 +192,16 @@ public sealed class CriteriaExplanationTests : IDisposable
         var explanation = Explain(new SearchLink("series", new SearchGroup(SearchOperator.And, [new SearchCriterion("title", Contains, ["brume"])])));
         var deeper = Explain(new SearchLink("album", new SearchLink("series", new SearchCriterion("title", Contains, ["brume"]))), entity: EntityKind.Edition);
 
-        Assert.Equal(["Série remplit cette condition :", "  Titre contient « brume »."], Lines(explanation));
-        Assert.Equal(["Album remplit cette condition :", "  Série remplit cette condition :", "    Titre contient « brume »."], Lines(deeper));
+        Assert.Equal(["Série remplit cette condition\u00A0:", "  Titre contient «\u00A0brume\u00A0»."], Lines(explanation));
+        Assert.Equal(["Album remplit cette condition\u00A0:", "  Série remplit cette condition\u00A0:", "    Titre contient «\u00A0brume\u00A0»."], Lines(deeper));
     }
 
     // Each comparison said by its exact opposite in a group « aucune »: « ne commence pas par », which no comparison of the screen
     // says, for « commence par ».
     [Theory]
-    [InlineData("title", Contains, new[] { "pirate" }, "Titre ne contient pas « pirate », ou n'est pas renseigné.")]
-    [InlineData("title", DoesNotContain, new[] { "pirate" }, "Titre contient « pirate », ou n'est pas renseigné.")]
-    [InlineData("title", StartsWith, new[] { "Le" }, "Titre ne commence pas par « Le », ou n'est pas renseigné.")]
+    [InlineData("title", Contains, new[] { "pirate" }, "Titre ne contient pas «\u00A0pirate\u00A0», ou n'est pas renseigné.")]
+    [InlineData("title", DoesNotContain, new[] { "pirate" }, "Titre contient «\u00A0pirate\u00A0», ou n'est pas renseigné.")]
+    [InlineData("title", StartsWith, new[] { "Le" }, "Titre ne commence pas par «\u00A0Le\u00A0», ou n'est pas renseigné.")]
     [InlineData("volumeNumber", NotEqualTo, new[] { "3" }, "Tome est égal à 3.")]
     [InlineData("volumeNumber", LessThan, new[] { "3" }, "Tome est supérieur ou égal à 3.")]
     [InlineData("volumeNumber", GreaterThanOrEqualTo, new[] { "3" }, "Tome est inférieur à 3.")]
@@ -227,14 +227,14 @@ public sealed class CriteriaExplanationTests : IDisposable
         var explanation = Explain(new SearchLink("genres",
             new SearchNot(new SearchGroup(SearchOperator.Or, [new SearchCriterion("record", Is, [Brume.ToString()])])), new SearchQuantifier(SearchQuantifierKind.Any)));
 
-        Assert.Equal(["ont au moins un genre qui n'est pas « Capitaine Brume »."], Lines(explanation));
+        Assert.Equal(["ont au moins un genre qui n'est pas «\u00A0Capitaine Brume\u00A0»."], Lines(explanation));
     }
 
     // In a group « aucune », the opposite of a designation on a link that may not be set retains a record without one, whichever
     // records it designates: the link required by the designation, its opposite does not require it.
     [Theory]
-    [InlineData(Is, "Série n'est pas « Capitaine Brume », ou n'est pas renseignée.")]
-    [InlineData(IsNot, "Série est « Capitaine Brume », ou n'est pas renseignée.")]
+    [InlineData(Is, "Série n'est pas «\u00A0Capitaine Brume\u00A0», ou n'est pas renseignée.")]
+    [InlineData(IsNot, "Série est «\u00A0Capitaine Brume\u00A0», ou n'est pas renseignée.")]
     public void InAGroupNone_TheOppositeOfADesignation_AdmitsNoLinkedRecord(SearchComparison comparison, string expected)
     {
         var explanation = Explain(None(new SearchLink("series", new SearchCriterion("record", comparison, [Brume.ToString()]))));
@@ -262,13 +262,13 @@ public sealed class CriteriaExplanationTests : IDisposable
 
         Assert.Equal(
         [
-            "au moins une des conditions suivantes :",
-            "  Tome est supérieur ou égal à 3 ;",
-            "  Tome est inférieur ou égal à 1 ;",
-            "et Tome est différent de 7 ;",
-            "et Tome est différent de 9 ;",
-            "et au moins une des conditions suivantes :",
-            "  Tome est égal à 5 ;",
+            "au moins une des conditions suivantes\u00A0:",
+            "  Tome est supérieur ou égal à 3\u202F;",
+            "  Tome est inférieur ou égal à 1\u202F;",
+            "et Tome est différent de 7\u202F;",
+            "et Tome est différent de 9\u202F;",
+            "et au moins une des conditions suivantes\u00A0:",
+            "  Tome est égal à 5\u202F;",
             "  Tome est égal à 6.",
         ], Lines(explanation));
     }
@@ -280,7 +280,7 @@ public sealed class CriteriaExplanationTests : IDisposable
             None(new SearchCriterion("record", Is, [Pirates.ToString()])),
             None(new SearchCriterion("record", IsOneOf, [Pirates.ToString(), Brume.ToString()]))));
 
-        Assert.Equal(["n'est pas « Les Pirates » ;", "et n'est aucun de « Les Pirates », « Capitaine Brume »."], Lines(explanation));
+        Assert.Equal(["n'est pas «\u00A0Les Pirates\u00A0»\u202F;", "et n'est aucun de «\u00A0Les Pirates\u00A0», «\u00A0Capitaine Brume\u00A0»."], Lines(explanation));
     }
 
     [Fact]
@@ -341,9 +341,9 @@ public sealed class CriteriaExplanationTests : IDisposable
 
         Assert.Equal(
         [
-            "Série n'est pas « Capitaine Brume », ou n'est pas renseignée ;",
-            "et Série n'est pas renseignée, ou remplit cette condition :",
-            "  Titre ne contient pas « brume ».",
+            "Série n'est pas «\u00A0Capitaine Brume\u00A0», ou n'est pas renseignée\u202F;",
+            "et Série n'est pas renseignée, ou remplit cette condition\u00A0:",
+            "  Titre ne contient pas «\u00A0brume\u00A0».",
         ], Lines(explanation));
     }
 
@@ -369,10 +369,10 @@ public sealed class CriteriaExplanationTests : IDisposable
 
         Assert.Equal(
         [
-            "ont au moins une édition qui remplit toutes les conditions suivantes :",
-            "  Année d'édition est égale à 2000 ;",
-            "  Prix d'acquisition est renseigné ;",
-            "et ont entre 2 et 4 genres ;",
+            "ont au moins une édition qui remplit toutes les conditions suivantes\u00A0:",
+            "  Année d'édition est égale à 2000\u202F;",
+            "  Prix d'acquisition est renseigné\u202F;",
+            "et ont entre 2 et 4 genres\u202F;",
             "et ont un nombre de genres autre que 3.",
         ], Lines(explanation));
     }

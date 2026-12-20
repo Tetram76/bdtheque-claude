@@ -139,7 +139,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
         // A lock where the removal of a collection in use would be.
         Assert.Equal([false, false, true, false], rows.Select(row => row.QuerySelector("button[aria-label^='Retirer']") is not null));
         Assert.Equal([true, true, false, true], rows.Select(row => row.QuerySelector("[role=img]") is not null));
-        Assert.Equal("Utilisée : ne peut pas être retirée", rows[0].QuerySelector("[role=img]")!.GetAttribute("aria-label"));
+        Assert.Equal("Utilisée\u00A0: ne peut pas être retirée", rows[0].QuerySelector("[role=img]")!.GetAttribute("aria-label"));
     }
 
     [Fact]
@@ -290,7 +290,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
     [Theory]
     [InlineData("Publisher.NameRequired", "/name", "publisher-name", "Obligatoire.")]
     [InlineData("Publisher.NameAlreadyUsed", "/name", "publisher-name",
-        "«\u00A0Dargaud\u00A0» est déjà pris : deux noms qui ne diffèrent que par la casse ou les accents désignent le même éditeur.")]
+        "«\u00A0Dargaud\u00A0» est déjà pris\u00A0: deux noms qui ne diffèrent que par la casse ou les accents désignent le même éditeur.")]
     [InlineData("Publisher.WebsiteInvalid", "/website", "publisher-website", "Une adresse web complète, commençant par https:// ou http://.")]
     public async Task BusinessError_ToCorrect_PointsToItsField(string rule, string pointer, string field, string message)
     {
@@ -338,7 +338,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
             page.Find("[role=alert]").QuerySelector("[data-error-text]")!.TextContent);
         var (clashing, renamed) = (page.FindAll("[aria-invalid=true]")[0], page.FindAll("[aria-invalid=true]")[1]);
         Assert.Equal(
-            "«\u00A0écritures\u00A0» est déjà pris : deux noms qui ne diffèrent que par la casse ou les accents désignent la même collection de cet éditeur.",
+            "«\u00A0écritures\u00A0» est déjà pris\u00A0: deux noms qui ne diffèrent que par la casse ou les accents désignent la même collection de cet éditeur.",
             page.Find($"#{renamed.Id}-error").TextContent);
         Assert.Equal("Une autre collection prend aussi ce nom, à la casse ou aux accents près.", page.Find($"#{clashing.Id}-error").TextContent);
         // The focus goes to the field to correct, not to the one it clashes with (wwwroot/entry-form.js).
@@ -372,21 +372,21 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
 
         var error = page.Find("[role=alert]");
         Assert.Equal(
-            "La collection «\u00A0Les Romans (À suivre)\u00A0» ne peut pas être retirée : elle est encore utilisée par",
+            "La collection «\u00A0Les Romans (À suivre)\u00A0» ne peut pas être retirée\u00A0: elle est encore utilisée par",
             error.QuerySelector("[data-error-text]")!.TextContent);
         Assert.Equal(
-            ["2\u00A0éditions : rattachez-les à une autre collection, ou supprimez-les ;", "1\u00A0recherche enregistrée : retirez la collection de ses critères."],
+            ["2\u00A0éditions\u00A0: rattachez-les à une autre collection, ou supprimez-les\u202F;", "1\u00A0recherche enregistrée\u00A0: retirez la collection de ses critères."],
             error.QuerySelectorAll("[data-error-impact] li").Select(item => item.TextContent.Trim()));
         Assert.Empty(page.FindAll("[aria-invalid=true]"));
     }
 
     [Theory]
-    [InlineData(EntityKind.Series, 1, "1\u00A0série : retirez la collection des valeurs de ses nouvelles éditions.")]
-    [InlineData(EntityKind.Series, 2, "2\u00A0séries : retirez la collection des valeurs de leurs nouvelles éditions.")]
-    [InlineData(EntityKind.Edition, 1, "1\u00A0édition : rattachez-la à une autre collection, ou supprimez-la.")]
-    [InlineData(EntityKind.PurchaseIntent, 1, "1\u00A0intention d'acquisition : rattachez son édition à une autre collection, ou retirez-la.")]
-    [InlineData(EntityKind.PurchaseIntent, 2, "2\u00A0intentions d'acquisition : rattachez leurs éditions à une autre collection, ou retirez-les.")]
-    [InlineData(EntityKind.SavedSearch, 2, "2\u00A0recherches enregistrées : retirez la collection de leurs critères.")]
+    [InlineData(EntityKind.Series, 1, "1\u00A0série\u00A0: retirez la collection des valeurs de ses nouvelles éditions.")]
+    [InlineData(EntityKind.Series, 2, "2\u00A0séries\u00A0: retirez la collection des valeurs de leurs nouvelles éditions.")]
+    [InlineData(EntityKind.Edition, 1, "1\u00A0édition\u00A0: rattachez-la à une autre collection, ou supprimez-la.")]
+    [InlineData(EntityKind.PurchaseIntent, 1, "1\u00A0intention d'acquisition\u00A0: rattachez son édition à une autre collection, ou retirez-la.")]
+    [InlineData(EntityKind.PurchaseIntent, 2, "2\u00A0intentions d'acquisition\u00A0: rattachez leurs éditions à une autre collection, ou retirez-les.")]
+    [InlineData(EntityKind.SavedSearch, 2, "2\u00A0recherches enregistrées\u00A0: retirez la collection de leurs critères.")]
     public async Task BusinessError_CollectionInUse_SaysWhatToDoOfEachTypeBlocking(EntityKind kind, int count, string line)
     {
         var page = OpenPublisher();
@@ -576,7 +576,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
         Assert.Equal("Casterman", page.Find("#publisher-name").GetAttribute("value"));
         Assert.Equal("Univers", page.Find($"#publisher-collection-{Univers}").GetAttribute("value"));
         var line = page.Find("#publisher-name-redo");
-        Assert.Equal("Votre saisie : Casterman BD", line.QuerySelector("span")!.TextContent.Trim());
+        Assert.Equal("Votre saisie\u00A0: Casterman BD", line.QuerySelector("span")!.TextContent.Trim());
         Assert.Equal(["Reprendre", "Rejeter"], line.QuerySelectorAll("button").Select(b => b.TextContent));
         Assert.Single(page.FindAll(".redo-line"));
         Assert.Empty(page.FindAll(".modified-mark"));
@@ -612,7 +612,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
         var page = await ReloadedAfterAsync(form => form.InputAsync($"#publisher-collection-{FacSimile}", "Fac-similé (rééditions)"));
 
         var line = page.Find($"#publisher-collection-{FacSimile}-redo");
-        Assert.Equal("Votre saisie : Fac-similé (rééditions)", line.QuerySelector("span")!.TextContent.Trim());
+        Assert.Equal("Votre saisie\u00A0: Fac-similé (rééditions)", line.QuerySelector("span")!.TextContent.Trim());
         Assert.Single(page.FindAll(".redo-line"));
 
         await page.ClickAsync(() => page.Find($"#publisher-collection-{FacSimile}-redo").QuerySelectorAll("button")[0]);
@@ -649,7 +649,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
         Assert.Equal(4, page.FindAll(".publisher-collection").Count);
 
         var line = page.Find("#publisher-collections-redo");
-        Assert.Equal("Votre saisie : Écritures, Fac-similé, Univers d'auteurs, Sakka", line.QuerySelector("span")!.TextContent.Trim());
+        Assert.Equal("Votre saisie\u00A0: Écritures, Fac-similé, Univers d'auteurs, Sakka", line.QuerySelector("span")!.TextContent.Trim());
         Assert.Single(page.FindAll(".redo-line"));
 
         await page.ClickAsync(() => page.Find("#publisher-collections-redo").QuerySelectorAll("button")[0]);

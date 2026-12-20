@@ -103,9 +103,9 @@
     <value>Toutes les recherches enregistrées</value>
   </data>
   <data name="Deletion.Title" xml:space="preserve">
-    <value>Supprimer cette recherche enregistrée ?</value>
+    <value>Supprimer cette recherche enregistrée ?</value>
   </data>
   <data name="Refusal.Lead" xml:space="preserve">
-    <value>La recherche enregistrée est encore utilisée par :</value>
+    <value>La recherche enregistrée est encore utilisée par :</value>
   </data>
 </root>

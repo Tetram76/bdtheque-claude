@@ -127,7 +127,7 @@
     <value>Saisie d&apos;un album · série créée sur place</value>
   </data>
   <data name="admin.album.changes" xml:space="preserve">
-    <value>Saisie d&apos;un album · « Voir mes changements »</value>
+    <value>Saisie d&apos;un album · « Voir mes changements »</value>
   </data>
   <data name="admin.series" xml:space="preserve">
     <value>Liste des séries</value>
@@ -181,7 +181,7 @@
     <value>Saisie d&apos;une série · collection créée sur place</value>
   </data>
   <data name="admin.series-form.changes" xml:space="preserve">
-    <value>Saisie d&apos;une série · « Voir mes changements »</value>
+    <value>Saisie d&apos;une série · « Voir mes changements »</value>
   </data>
   <data name="admin.editions" xml:space="preserve">
     <value>Liste des éditions</value>
@@ -286,7 +286,7 @@
     <value>Saisie d&apos;une édition · enregistrement</value>
   </data>
   <data name="admin.edition-form.changes" xml:space="preserve">
-    <value>Saisie d&apos;une édition · « Voir mes changements »</value>
+    <value>Saisie d&apos;une édition · « Voir mes changements »</value>
   </data>
   <data name="admin.edition-form.publisher-created" xml:space="preserve">
     <value>Saisie d&apos;une édition · éditeur créé sur place</value>
@@ -343,7 +343,7 @@
     <value>Saisie d&apos;une intention d&apos;acquisition · enregistrement</value>
   </data>
   <data name="admin.purchase-intent-form.changes" xml:space="preserve">
-    <value>Saisie d&apos;une intention d&apos;acquisition · « Voir mes changements »</value>
+    <value>Saisie d&apos;une intention d&apos;acquisition · « Voir mes changements »</value>
   </data>
   <data name="admin.purchase-intent-form.publisher-created" xml:space="preserve">
     <value>Saisie d&apos;une intention d&apos;acquisition · éditeur créé sur place</value>
@@ -433,7 +433,7 @@
     <value>Saisie d&apos;un éditeur · enregistrement</value>
   </data>
   <data name="admin.publisher-form.changes" xml:space="preserve">
-    <value>Saisie d&apos;un éditeur · « Voir mes changements »</value>
+    <value>Saisie d&apos;un éditeur · « Voir mes changements »</value>
   </data>
   <data name="admin.genres" xml:space="preserve">
     <value>Liste des genres</value>
@@ -553,7 +553,7 @@
     <value>Saisie du paramétrage · enregistrement</value>
   </data>
   <data name="admin.settings.changes" xml:space="preserve">
-    <value>Saisie du paramétrage · « Voir mes changements »</value>
+    <value>Saisie du paramétrage · « Voir mes changements »</value>
   </data>
   <data name="admin.purchase-intents.conversion" xml:space="preserve">
     <value>Liste des intentions d&apos;acquisition · dialogue de conversion vers l&apos;album ouvert</value>
@@ -574,7 +574,7 @@
     <value>Confirmation d&apos;une acquisition · acquisition confirmée</value>
   </data>
   <data name="admin.purchase-confirmation.changes" xml:space="preserve">
-    <value>Confirmation d&apos;une acquisition · « Voir mes changements »</value>
+    <value>Confirmation d&apos;une acquisition · « Voir mes changements »</value>
   </data>
   <data name="admin.purchase-confirmation.publisher-created" xml:space="preserve">
     <value>Confirmation d&apos;une acquisition · éditeur créé sur place</value>
@@ -604,7 +604,7 @@
     <value>Conversion d&apos;une intention vers une édition · intention convertie</value>
   </data>
   <data name="admin.purchase-intent-conversion.changes" xml:space="preserve">
-    <value>Conversion d&apos;une intention vers une édition · « Voir mes changements »</value>
+    <value>Conversion d&apos;une intention vers une édition · « Voir mes changements »</value>
   </data>
   <data name="admin.purchase-intent-conversion.publisher-created" xml:space="preserve">
     <value>Conversion d&apos;une intention vers une édition · éditeur créé sur place</value>

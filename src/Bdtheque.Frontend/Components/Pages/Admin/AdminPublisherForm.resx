@@ -61,7 +61,7 @@
     <value>Site web</value>
   </data>
   <data name="Website.Help" xml:space="preserve">
-    <value>Dans la consultation, le nom de l&apos;éditeur mène à son site web ; sans site, il n&apos;est pas un lien.</value>
+    <value>Dans la consultation, le nom de l&apos;éditeur mène à son site web ; sans site, il n&apos;est pas un lien.</value>
   </data>
   <data name="Website.Open" xml:space="preserve">
     <value>Ouvrir le site web</value>
@@ -112,7 +112,7 @@
     <value>{0:N0} recherches enregistrées</value>
   </data>
   <data name="Collection.Refusal.Lead" xml:space="preserve">
-    <value>La collection {0} ne peut pas être retirée : elle est encore utilisée par</value>
+    <value>La collection {0} ne peut pas être retirée : elle est encore utilisée par</value>
   </data>
   <data name="Collection.Refusal.Hint.Series.One" xml:space="preserve">
     <value>retirez la collection des valeurs de ses nouvelles éditions</value>
@@ -148,7 +148,7 @@
     <value>Rétablir</value>
   </data>
   <data name="Collection.Locked" xml:space="preserve">
-    <value>Utilisée : ne peut pas être retirée</value>
+    <value>Utilisée : ne peut pas être retirée</value>
   </data>
   <data name="Dates.Created" xml:space="preserve">
     <value>Éditeur créé le</value>
@@ -157,13 +157,13 @@
     <value>, modifié le</value>
   </data>
   <data name="Problem.Functional.Conflict" xml:space="preserve">
-    <value>L&apos;éditeur a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé.</value>
+    <value>L&apos;éditeur a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé.</value>
   </data>
   <data name="Problem.Functional.NotFound" xml:space="preserve">
-    <value>L&apos;éditeur, ou l&apos;une de ses collections, a été supprimé entre-temps : rien n&apos;a été enregistré.</value>
+    <value>L&apos;éditeur, ou l&apos;une de ses collections, a été supprimé entre-temps : rien n&apos;a été enregistré.</value>
   </data>
   <data name="Problem.Technical.Text" xml:space="preserve">
-    <value>L&apos;application n&apos;a pas pu enregistrer l&apos;éditeur. Vos changements sont toujours là, dans le formulaire : réessayez dans quelques instants.</value>
+    <value>L&apos;application n&apos;a pas pu enregistrer l&apos;éditeur. Vos changements sont toujours là, dans le formulaire : réessayez dans quelques instants.</value>
   </data>
   <data name="Changes.Collections" xml:space="preserve">
     <value>Collections</value>

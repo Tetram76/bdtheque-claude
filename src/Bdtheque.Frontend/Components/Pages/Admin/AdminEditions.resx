@@ -43,7 +43,7 @@
     <value>Tous</value>
   </data>
   <data name="Filters.Note" xml:space="preserve">
-    <value>Seules les éditions de la collection figurent ici : une édition visée figure parmi les intentions d&apos;acquisition.</value>
+    <value>Seules les éditions de la collection figurent ici : une édition visée figure parmi les intentions d&apos;acquisition.</value>
   </data>
   <data name="Count.None" xml:space="preserve">
     <value>Aucune édition</value>
@@ -133,16 +133,16 @@
     <value>Toutes les éditions</value>
   </data>
   <data name="Deletion.Title" xml:space="preserve">
-    <value>Supprimer cette édition ?</value>
+    <value>Supprimer cette édition ?</value>
   </data>
   <data name="Refusal.Lead" xml:space="preserve">
-    <value>L'édition est encore désignée par :</value>
+    <value>L'édition est encore désignée par :</value>
   </data>
   <data name="Merge.Title" xml:space="preserve">
     <value>Fusionner deux éditions</value>
   </data>
   <data name="Merge.Lead" xml:space="preserve">
-    <value>Avec quelle édition fusionner celle-ci ?</value>
+    <value>Avec quelle édition fusionner celle-ci ?</value>
   </data>
   <data name="Merge.Search" xml:space="preserve">
     <value>Rechercher l&apos;autre édition</value>

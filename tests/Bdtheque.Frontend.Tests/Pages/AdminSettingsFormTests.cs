@@ -114,14 +114,14 @@ public sealed class AdminSettingsFormTests : BunitContext, IDisposable
     {
         var page = Open();
 
-        Assert.Equal("Exemple : Le Lotus bleu (Tintin - T. 5)", Example(page));
+        Assert.Equal("Exemple\u00A0: Le Lotus bleu (Tintin - T. 5)", Example(page));
         Assert.Equal("Aucune modification", page.Find(".save-bar-state-long").TextContent);
         // The example is read with the list, which it describes.
         Assert.StartsWith("settings-album-label-format-example", page.Find("#settings-album-label-format").GetAttribute("aria-describedby"));
 
         await page.ChangeAsync("#settings-album-label-format", nameof(AlbumLabelFormat.VolumeTitleSeries));
 
-        Assert.Equal("Exemple : T. 5 - Le Lotus bleu (Tintin)", Example(page));
+        Assert.Equal("Exemple\u00A0: T. 5 - Le Lotus bleu (Tintin)", Example(page));
         Assert.Equal("Modifications non enregistrées", page.Find(".save-bar-state-long").TextContent);
 
         await page.ChangeAsync("#settings-album-label-format", nameof(AlbumLabelFormat.TitleSeriesVolume));
@@ -204,7 +204,7 @@ public sealed class AdminSettingsFormTests : BunitContext, IDisposable
 
         Assert.Empty(page.FindAll("[role=alert]"));
         var line = page.Find("#settings-album-label-format-redo");
-        Assert.Equal("Votre saisie : Tome - Album (Série)", line.QuerySelector("span")!.TextContent.Trim());
+        Assert.Equal("Votre saisie\u00A0: Tome - Album (Série)", line.QuerySelector("span")!.TextContent.Trim());
         Assert.Equal(["Reprendre", "Rejeter"], line.QuerySelectorAll("button").Select(b => b.TextContent));
         Assert.Single(page.FindAll(".redo-line"));
         Assert.Empty(page.FindAll(".modified-mark"));

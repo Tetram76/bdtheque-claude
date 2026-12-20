@@ -16,10 +16,10 @@
     <value>Auto</value>
   </data>
   <data name="Help.Auto" xml:space="preserve">
-    <value>Calculée à partir du titre, article reporté à la fin ; la modifier la fige.</value>
+    <value>Calculée à partir du titre, article reporté à la fin ; la modifier la fige.</value>
   </data>
   <data name="Help.Manual" xml:space="preserve">
-    <value>Saisie à la main, elle ne suit plus le titre ; Réinitialiser la recalcule à partir de lui.</value>
+    <value>Saisie à la main, elle ne suit plus le titre ; Réinitialiser la recalcule à partir de lui.</value>
   </data>
   <data name="Label" xml:space="preserve">
     <value>Clé de tri</value>

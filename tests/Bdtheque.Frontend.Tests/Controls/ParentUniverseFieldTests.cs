@@ -185,7 +185,7 @@ public sealed class ParentUniverseFieldTests : BunitContext, IDisposable
         var failure = field.Find("#universe-parent-failure [role=alert]");
         Assert.Equal("technical", failure.GetAttribute("data-error-category"));
         Assert.True(failure.HasAttribute("data-error-compact"));
-        Assert.Equal("La lecture des univers parents n'a pas abouti : l'univers est présenté par son nom seul.", failure.QuerySelector("[data-error-text]")!.TextContent.Trim());
+        Assert.Equal("La lecture des univers parents n'a pas abouti\u00A0: l'univers est présenté par son nom seul.", failure.QuerySelector("[data-error-text]")!.TextContent.Trim());
 
         await field.ClickAsync("button.record-picker-clear");
 
