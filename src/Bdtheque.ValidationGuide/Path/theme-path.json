@@ -1,5 +1,5 @@
 {
-  "fingerprint": "a463721b1afa249e185933c57b64f2bfd7893b045776a862182d16bcabb59ac0",
+  "fingerprint": "8cf4dc9ee7801c8400f151226a53d57ff8e3b073cd16204b5a1bde56da5ea369",
   "contractCount": 267,
   "steps": [
     {
@@ -343,8 +343,6 @@
     "magazine": [],
     "festival": [],
     "fanzine": [],
-    "librairie": [
-      "src/Bdtheque.Frontend/wwwroot/themes/librairie.css ::  :: [data-theme=\"librairie\"] .home-board .dashboard-spotlight-summary"
-    ]
+    "librairie": []
   }
 }
