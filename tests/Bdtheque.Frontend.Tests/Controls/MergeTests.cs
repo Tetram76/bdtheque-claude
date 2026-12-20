@@ -172,7 +172,7 @@ public sealed class MergeTests : BunitContext
     [Fact]
     public void Confirmation_SaysWhatTheMergeWillDo()
     {
-        Assert.Equal("Les deux fiches n'en feront plus qu'une : «\u00A0Gotlib\u00A0».", Texts.OneRecord("Gotlib"));
+        Assert.Equal("Les deux fiches n'en feront plus qu'une\u00A0: «\u00A0Gotlib\u00A0».", Texts.OneRecord("Gotlib"));
         Assert.Equal("les 2 séries et l'album des deux fiches", Texts.Linked(
             [new MergeLinkCount(EntityKind.Series, 2, 2, 1, 1), new MergeLinkCount(EntityKind.Album, 1, 1, 0, 0)]));
         Assert.Null(Texts.Linked([new MergeLinkCount(EntityKind.Album, 0, 0, 0, 0)]));
@@ -298,7 +298,7 @@ public sealed class MergeTests : BunitContext
         Assert.Equal("La fusion est définitive.", confirmation.Find("p").TextContent);
         Assert.Equal(
             [
-                "Les deux fiches n'en feront plus qu'une : «\u00A0Gotlib\u00A0».",
+                "Les deux fiches n'en feront plus qu'une\u00A0: «\u00A0Gotlib\u00A0».",
                 "«\u00A0Gotlib\u00A0» sera crédité sur les 26 albums des deux fiches.",
                 "Les 2 recherches enregistrées des deux fiches désigneront «\u00A0Gotlib\u00A0».",
                 "Autre chose.",
@@ -406,9 +406,9 @@ public sealed class MergeTests : BunitContext
     [Fact]
     public void Homonyms_SayTheDuplicatesMadeOne_UnderTheNameEachKeeps()
     {
-        Assert.Equal("Les collections homonymes n'en feront plus qu'une chacune : « Aire Libre » et « Repérages ».",
+        Assert.Equal("Les collections homonymes n'en feront plus qu'une chacune\u00A0: « Aire Libre » et « Repérages ».",
             Texts.Homonyms(EntityKind.PublisherCollection, ["Aire Libre", "Repérages"]));
-        Assert.Equal("Les sous-univers homonymes n'en feront plus qu'un chacun : « Clone Wars › Les Jedi ».",
+        Assert.Equal("Les sous-univers homonymes n'en feront plus qu'un chacun\u00A0: « Clone Wars › Les Jedi ».",
             Texts.Homonyms(EntityKind.Universe, ["Clone Wars › Les Jedi"]));
         Assert.Null(Texts.Homonyms(EntityKind.PublisherCollection, []));
     }

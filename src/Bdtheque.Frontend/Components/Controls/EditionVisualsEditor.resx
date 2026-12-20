@@ -43,7 +43,7 @@
     <value>En attente</value>
   </data>
   <data name="Upload.Progress" xml:space="preserve">
-    <value>{0} %</value>
+    <value>{0} %</value>
   </data>
   <data name="Upload.Refused" xml:space="preserve">
     <value>Refusé</value>
@@ -58,7 +58,7 @@
     <value>Ce fichier dépasse le poids maximal de {0} Mio.</value>
   </data>
   <data name="Failed.Technical" xml:space="preserve">
-    <value>L&apos;envoi n&apos;a pas pu aboutir : réessayez dans un instant.</value>
+    <value>L&apos;envoi n&apos;a pas pu aboutir : réessayez dans un instant.</value>
   </data>
   <data name="Count.None" xml:space="preserve">
     <value>Aucun visuel</value>
@@ -97,13 +97,13 @@
     <value>Supprimer le visuel…</value>
   </data>
   <data name="Drag" xml:space="preserve">
-    <value>Glissez un visuel pour le réordonner parmi ceux de son type ; les types se suivent toujours dans le même ordre.</value>
+    <value>Glissez un visuel pour le réordonner parmi ceux de son type ; les types se suivent toujours dans le même ordre.</value>
   </data>
   <data name="Removal.Title" xml:space="preserve">
-    <value>Supprimer ce visuel ?</value>
+    <value>Supprimer ce visuel ?</value>
   </data>
   <data name="Removal.Text" xml:space="preserve">
-    <value>Il sera supprimé, avec ses fichiers, à l&apos;enregistrement de la fiche ; « Annuler » le garde.</value>
+    <value>Il sera supprimé, avec ses fichiers, à l&apos;enregistrement de la fiche ; « Annuler » le garde.</value>
   </data>
   <data name="Removal.Confirm" xml:space="preserve">
     <value>Supprimer</value>
@@ -112,7 +112,7 @@
     <value>Visuels retirés de la fiche</value>
   </data>
   <data name="Expired.Text" xml:space="preserve">
-    <value>La fiche est restée ouverte trop longtemps : ces visuels, ajoutés il y a plus de {0} heures et pas encore enregistrés, ne sont plus conservés et ont été retirés. Ajoutez-les de nouveau :</value>
+    <value>La fiche est restée ouverte trop longtemps : ces visuels, ajoutés il y a plus de {0} heures et pas encore enregistrés, ne sont plus conservés et ont été retirés. Ajoutez-les de nouveau :</value>
   </data>
   <data name="Expired.Close" xml:space="preserve">
     <value>J&apos;ai compris</value>

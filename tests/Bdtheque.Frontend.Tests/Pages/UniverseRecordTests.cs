@@ -124,10 +124,10 @@ public sealed class UniverseRecordTests : BunitContext, IDisposable
 
         Assert.Equal(["description", "tree", "bibliography"], page.FindAll("[data-part]").Select(b => b.GetAttribute("data-part")));
         var block = page.Find("[data-part='tree']");
-        Assert.Equal("Où se situe-t-il ?", block.QuerySelector(".block-title")!.TextContent.Trim());
+        Assert.Equal("Où se situe-t-il\u202F?", block.QuerySelector(".block-title")!.TextContent.Trim());
         Assert.Equal("Arborescence", block.QuerySelector(".block-kicker")!.TextContent.Trim());
         Assert.Equal(
-            "L'arborescence de son univers de premier niveau : 6 univers, sur 4 niveaux, chacun sous son parent, frères par ordre alphabétique.",
+            "L'arborescence de son univers de premier niveau\u00A0: 6 univers, sur 4 niveaux, chacun sous son parent, frères par ordre alphabétique.",
             block.QuerySelector(".universe-tree-summary")!.TextContent.Trim());
     }
 
@@ -212,7 +212,7 @@ public sealed class UniverseRecordTests : BunitContext, IDisposable
         var page = Open();
 
         var block = page.Find("[data-part='description']");
-        Assert.Equal("De quoi s'agit-il ?", block.QuerySelector(".block-title")!.TextContent.Trim());
+        Assert.Equal("De quoi s'agit-il\u202F?", block.QuerySelector(".block-title")!.TextContent.Trim());
         Assert.Equal("Un chapelet d'îles battues par les vents.", block.QuerySelector(".universe-description")!.TextContent.Trim());
     }
 
@@ -224,7 +224,7 @@ public sealed class UniverseRecordTests : BunitContext, IDisposable
         var page = Open();
 
         var block = page.Find("[data-part='bibliography']");
-        Assert.Equal("Quelles séries, quels albums ?", block.QuerySelector(".block-title")!.TextContent.Trim());
+        Assert.Equal("Quelles séries, quels albums\u202F?", block.QuerySelector(".block-title")!.TextContent.Trim());
         Assert.Null(page.Find(".bibliography").GetAttribute("data-roles"));
         Assert.Empty(page.FindAll(".entry-roles"));
         // Every album line has its two columns, the rating empty without one (#636).

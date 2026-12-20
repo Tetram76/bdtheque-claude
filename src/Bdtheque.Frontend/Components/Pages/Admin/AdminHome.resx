@@ -34,10 +34,10 @@
     <value>Chercher dans les sources</value>
   </data>
   <data name="Entry.Note" xml:space="preserve">
-    <value>Album, édition et visuels, série, auteurs, éditeur et collection : chaque fiche est créée ou complétée à partir des sources externes, puis relue avant enregistrement.</value>
+    <value>Album, édition et visuels, série, auteurs, éditeur et collection : chaque fiche est créée ou complétée à partir des sources externes, puis relue avant enregistrement.</value>
   </data>
   <data name="Entry.Create" xml:space="preserve">
-    <value>Ou créer directement :</value>
+    <value>Ou créer directement :</value>
   </data>
   <data name="Entry.Create.Album" xml:space="preserve">
     <value>Album</value>
@@ -64,7 +64,7 @@
     <value>Albums</value>
   </data>
   <data name="Records.Albums.Detail" xml:space="preserve">
-    <value>catalogués : {0}</value>
+    <value>catalogués : {0}</value>
   </data>
   <data name="Records.New.Albums" xml:space="preserve">
     <value>Nouvel album</value>
@@ -97,7 +97,7 @@
     <value>Éditeurs</value>
   </data>
   <data name="Records.Publishers.Detail" xml:space="preserve">
-    <value>collections : {0}</value>
+    <value>collections : {0}</value>
   </data>
   <data name="Records.New.Publishers" xml:space="preserve">
     <value>Nouvel éditeur</value>
@@ -232,6 +232,6 @@
     <value>Statistiques</value>
   </data>
   <data name="Statistics.None" xml:space="preserve">
-    <value>Aucune statistique privée n&apos;est encore définie : celles qui le seront apparaîtront ici, réservées au compte administrateur.</value>
+    <value>Aucune statistique privée n&apos;est encore définie : celles qui le seront apparaîtront ici, réservées au compte administrateur.</value>
   </data>
 </root>

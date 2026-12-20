@@ -40,10 +40,10 @@
     <value>aucune</value>
   </data>
   <data name="Group.Rest.All" xml:space="preserve">
-    <value>les conditions suivantes :</value>
+    <value>les conditions suivantes :</value>
   </data>
   <data name="Group.Rest.Other" xml:space="preserve">
-    <value>des conditions suivantes :</value>
+    <value>des conditions suivantes :</value>
   </data>
   <data name="Conjunction.All" xml:space="preserve">
     <value>et</value>
@@ -73,10 +73,10 @@
     <value>Retirer le groupe</value>
   </data>
   <data name="RemoveCondition" xml:space="preserve">
-    <value>Retirer la condition « {0} »</value>
+    <value>Retirer la condition « {0} »</value>
   </data>
   <data name="EditCondition" xml:space="preserve">
-    <value>Modifier la condition « {0} »</value>
+    <value>Modifier la condition « {0} »</value>
   </data>
   <data name="Missing" xml:space="preserve">
     <value>…</value>
@@ -115,10 +115,10 @@
     <value>qui remplit</value>
   </data>
   <data name="List.Mode" xml:space="preserve">
-    <value>Combinaison des conditions sur « {0} »</value>
+    <value>Combinaison des conditions sur « {0} »</value>
   </data>
   <data name="List.Count" xml:space="preserve">
-    <value>Nombre de « {0} »</value>
+    <value>Nombre de « {0} »</value>
   </data>
   <data name="Count.Hole.AtLeastOne" xml:space="preserve">
     <value>au moins un</value>
@@ -232,22 +232,22 @@
     <value>Listes liées</value>
   </data>
   <data name="Menu.Back" xml:space="preserve">
-    <value>Revenir à « {0} »</value>
+    <value>Revenir à « {0} »</value>
   </data>
   <data name="Menu.Nothing" xml:space="preserve">
     <value>Aucune donnée ne correspond.</value>
   </data>
   <data name="Comparison" xml:space="preserve">
-    <value>Comparaison de « {0} »</value>
+    <value>Comparaison de « {0} »</value>
   </data>
   <data name="Value" xml:space="preserve">
-    <value>Valeur de « {0} »</value>
+    <value>Valeur de « {0} »</value>
   </data>
   <data name="Value.Second" xml:space="preserve">
-    <value>Seconde valeur de « {0} »</value>
+    <value>Seconde valeur de « {0} »</value>
   </data>
   <data name="Precision" xml:space="preserve">
-    <value>Précision de « {0} »</value>
+    <value>Précision de « {0} »</value>
   </data>
   <data name="Precision.Year" xml:space="preserve">
     <value>à l'année</value>
@@ -280,7 +280,7 @@
     <value>Choisir…</value>
   </data>
   <data name="AddValue" xml:space="preserve">
-    <value>Ajouter une valeur à « {0} »</value>
+    <value>Ajouter une valeur à « {0} »</value>
   </data>
   <data name="AddValue.Text" xml:space="preserve">
     <value>Ajouter</value>
@@ -322,19 +322,19 @@
     <value>Nombre</value>
   </data>
   <data name="Count.Comparison" xml:space="preserve">
-    <value>Comparaison du nombre de « {0} »</value>
+    <value>Comparaison du nombre de « {0} »</value>
   </data>
   <data name="Count" xml:space="preserve">
-    <value>Nombre de « {0} »</value>
+    <value>Nombre de « {0} »</value>
   </data>
   <data name="Count.Second" xml:space="preserve">
-    <value>Second nombre de « {0} »</value>
+    <value>Second nombre de « {0} »</value>
   </data>
   <data name="Count.Name" xml:space="preserve">
     <value>Nombre de {0}</value>
   </data>
   <data name="RemoveCount" xml:space="preserve">
-    <value>Retirer le nombre de « {0} »</value>
+    <value>Retirer le nombre de « {0} »</value>
   </data>
   <data name="AddRecord.Album" xml:space="preserve">
     <value>Ajouter un album</value>

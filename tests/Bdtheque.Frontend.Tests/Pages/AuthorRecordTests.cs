@@ -163,7 +163,7 @@ public sealed class AuthorRecordTests : BunitContext, IDisposable
     public void Biography_IsPresented_AndItsBlockLeftOutWithout()
     {
         _catalog.Author = Author() with { Biography = "Né à Brest en 1981." };
-        Assert.Equal("Né à Brest en 1981.", BlockOf(Open(), "Qui est-ce ?").QuerySelector(".author-biography")!.TextContent.Trim());
+        Assert.Equal("Né à Brest en 1981.", BlockOf(Open(), "Qui est-ce\u202F?").QuerySelector(".author-biography")!.TextContent.Trim());
 
         _catalog.Author = Author();
         // Data not set is not shown: no block « Qui est-ce ? » either.
@@ -200,7 +200,7 @@ public sealed class AuthorRecordTests : BunitContext, IDisposable
         Assert.Null(album.QuerySelector(".entry-meta"));
         Assert.Equal(["Scénario", "Dessin"], album.QuerySelectorAll(".role").Select(r => r.TextContent.Trim()));
         Assert.Equal(["scenarist", "illustrator"], album.QuerySelectorAll(".role").Select(r => r.GetAttribute("data-role")));
-        Assert.Equal("Appréciation : Bien, 4 sur 5", album.QuerySelector(".rating-stars[role='img']")!.GetAttribute("aria-label"));
+        Assert.Equal("Appréciation\u00A0: Bien, 4 sur 5", album.QuerySelector(".rating-stars[role='img']")!.GetAttribute("aria-label"));
         Assert.Equal("Catalogué", album.QuerySelector(".tag")!.TextContent.Trim());
         // An album has nothing to unfold.
         Assert.Empty(album.QuerySelectorAll("details"));

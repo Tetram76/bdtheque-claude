@@ -16,10 +16,10 @@
     <value>Déplacer vers un autre album</value>
   </data>
   <data name="Lead.Edition" xml:space="preserve">
-    <value>Vers quel album déplacer cette édition ?</value>
+    <value>Vers quel album déplacer cette édition ?</value>
   </data>
   <data name="Lead.Intent" xml:space="preserve">
-    <value>Vers quel album déplacer cette intention, avec l&apos;édition qu&apos;elle vise ?</value>
+    <value>Vers quel album déplacer cette intention, avec l&apos;édition qu&apos;elle vise ?</value>
   </data>
   <data name="Search" xml:space="preserve">
     <value>Rechercher l&apos;album de destination</value>
@@ -40,7 +40,7 @@
     <value>Albums pressentis</value>
   </data>
   <data name="Confirm.Title" xml:space="preserve">
-    <value>Déplacer vers cet album ?</value>
+    <value>Déplacer vers cet album ?</value>
   </data>
   <data name="Sentence.Edition" xml:space="preserve">
     <value>L&apos;édition {0} passera de l&apos;album {1} à l&apos;album {2}.</value>
@@ -52,7 +52,7 @@
     <value>L&apos;album {0} sortira de la collection.</value>
   </data>
   <data name="Withdrawn" xml:space="preserve">
-    <value>l&apos;intention d&apos;acquisition de l&apos;album {0} : l&apos;album aura des éditions</value>
+    <value>l&apos;intention d&apos;acquisition de l&apos;album {0} : l&apos;album aura des éditions</value>
   </data>
   <data name="Confirm.Edition" xml:space="preserve">
     <value>Déplacer l&apos;édition</value>

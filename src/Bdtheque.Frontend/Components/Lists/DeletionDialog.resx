@@ -19,7 +19,7 @@
     <value>Le retrait est définitif.</value>
   </data>
   <data name="ConversionToAlbum.Lead" xml:space="preserve">
-    <value>La conversion est définitive : l&apos;édition visée est supprimée.</value>
+    <value>La conversion est définitive : l&apos;édition visée est supprimée.</value>
   </data>
   <data name="Deletion.Confirm" xml:space="preserve">
     <value>Supprimer définitivement</value>

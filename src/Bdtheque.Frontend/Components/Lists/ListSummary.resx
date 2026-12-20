@@ -16,10 +16,10 @@
     <value>sous la lettre {0}</value>
   </data>
   <data name="Digits" xml:space="preserve">
-    <value>sous « # », commençant par un chiffre</value>
+    <value>sous « # », commençant par un chiffre</value>
   </data>
   <data name="Others" xml:space="preserve">
-    <value>sous « @ », commençant par un autre signe</value>
+    <value>sous « @ », commençant par un autre signe</value>
   </data>
   <data name="Of" xml:space="preserve">
     <value>sur {0}</value>

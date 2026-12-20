@@ -17,7 +17,7 @@ public sealed class RecordStoryTests : BunitContext
     {
         var story = Render<RecordStory>(parameters => parameters.Add(p => p.Summary, "Un résumé.").Add(p => p.Notes, "Des notes."));
 
-        Assert.Equal("De quoi ça parle ?", story.Find("section.block .block-title").TextContent.Trim());
+        Assert.Equal("De quoi ça parle\u202F?", story.Find("section.block .block-title").TextContent.Trim());
         Assert.Equal("Le récit", story.Find("section.block .block-kicker").TextContent.Trim());
     }
 

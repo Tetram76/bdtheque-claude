@@ -13,13 +13,13 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Author.Title" xml:space="preserve">
-    <value>Sur quels albums ?</value>
+    <value>Sur quels albums ?</value>
   </data>
   <data name="Author.Kicker" xml:space="preserve">
     <value>Bibliographie</value>
   </data>
   <data name="Universe.Title" xml:space="preserve">
-    <value>Quelles séries, quels albums ?</value>
+    <value>Quelles séries, quels albums ?</value>
   </data>
   <data name="Universe.Kicker" xml:space="preserve">
     <value>Œuvres</value>

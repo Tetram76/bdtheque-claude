@@ -19,7 +19,7 @@
     <value>Liste des ISBN au chiffre de contrôle incohérent</value>
   </data>
   <data name="Note" xml:space="preserve">
-    <value>« Corriger » remplace l&apos;ISBN saisi par l&apos;ISBN corrigé.</value>
+    <value>« Corriger » remplace l&apos;ISBN saisi par l&apos;ISBN corrigé.</value>
   </data>
   <data name="Search.Label" xml:space="preserve">
     <value>Rechercher une édition</value>

@@ -34,7 +34,7 @@
     <value>les {0} séries</value>
   </data>
   <data name="OneRecord" xml:space="preserve">
-    <value>Les deux fiches n&apos;en feront plus qu&apos;une : {0}.</value>
+    <value>Les deux fiches n&apos;en feront plus qu&apos;une : {0}.</value>
   </data>
   <data name="Pending.None" xml:space="preserve">
     <value>Tout est choisi</value>
@@ -79,28 +79,28 @@
     <value>, </value>
   </data>
   <data name="Discarded.One.Contribution" xml:space="preserve">
-    <value>1 contribution : {0}, de {1}</value>
+    <value>1 contribution : {0}, de {1}</value>
   </data>
   <data name="Discarded.Other.Contribution" xml:space="preserve">
-    <value>{0} contributions : {1}, de {2}</value>
+    <value>{0} contributions : {1}, de {2}</value>
   </data>
   <data name="Discarded.One.Genre" xml:space="preserve">
-    <value>1 genre : {0}, de {1}</value>
+    <value>1 genre : {0}, de {1}</value>
   </data>
   <data name="Discarded.Other.Genre" xml:space="preserve">
-    <value>{0} genres : {1}, de {2}</value>
+    <value>{0} genres : {1}, de {2}</value>
   </data>
   <data name="Discarded.One.Universe" xml:space="preserve">
-    <value>1 univers : {0}, de {1}</value>
+    <value>1 univers : {0}, de {1}</value>
   </data>
   <data name="Discarded.Other.Universe" xml:space="preserve">
-    <value>{0} univers : {1}, de {2}</value>
+    <value>{0} univers : {1}, de {2}</value>
   </data>
   <data name="Discarded.One.EditionVisual" xml:space="preserve">
-    <value>1 visuel : {0}, de {1}</value>
+    <value>1 visuel : {0}, de {1}</value>
   </data>
   <data name="Discarded.Other.EditionVisual" xml:space="preserve">
-    <value>{0} visuels : {1}, de {2}</value>
+    <value>{0} visuels : {1}, de {2}</value>
   </data>
   <data name="Count.One.Series" xml:space="preserve">
     <value>1 série</value>
@@ -160,10 +160,10 @@
     <value>{0} réunira {1}.</value>
   </data>
   <data name="Homonyms.PublisherCollection" xml:space="preserve">
-    <value>Les collections homonymes n'en feront plus qu'une chacune : {0}.</value>
+    <value>Les collections homonymes n'en feront plus qu'une chacune : {0}.</value>
   </data>
   <data name="Homonyms.Universe" xml:space="preserve">
-    <value>Les sous-univers homonymes n'en feront plus qu'un chacun : {0}.</value>
+    <value>Les sous-univers homonymes n'en feront plus qu'un chacun : {0}.</value>
   </data>
   <data name="AutoSortKey" xml:space="preserve">
     <value>Auto, calculée à partir du titre</value>

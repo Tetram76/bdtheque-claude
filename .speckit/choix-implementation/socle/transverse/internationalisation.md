@@ -1,19 +1,23 @@
 ---
 type: Choix d'implémentation
 title: 'Internationalisation'
-description: 'Culture de la requête, textes en ressources, formatage, fuseau horaire du navigateur et écran d''accueil de la première requête, date du jour jamais devinée, ICU requis.'
+description: 'Culture de la requête, textes en ressources écrits selon les règles de leur langue et vérifiés par un test, formatage, fuseau horaire du navigateur et écran d''accueil de la première requête, date du jour jamais devinée, ICU requis.'
 applies_to:
+  - 'src/Bdtheque.Frontend/**/*.resx'
+  - 'tests/Bdtheque.Infrastructure.Tests/ResourceTypographyTests.cs'
   - 'src/Bdtheque.Frontend/Formatting/**'
   - 'src/Bdtheque.Frontend/wwwroot/browser-time-zone.js'
   - 'src/Bdtheque.Frontend/Visits/BrowserWelcome.cs'
   - 'src/Bdtheque.Frontend/Components/WelcomeScreen.razor'
   - 'Directory.Build.props'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-12T21:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T10:00:00Z }
 ---
 
 # Internationalisation
 
 - **Textes en ressources de localisation d'ASP.NET Core**, un fichier par composant à côté de lui, un fichier commun pour les mises en page ; aucun texte utilisateur dans le code. Les ressources sans culture sont en français, seule culture proposée.
+- **Textes écrits selon les règles de leur langue, vérifiés par un test** ([Langue et culture d'affichage](../../../fonctionnel/presentation/langue-et-culture-d-affichage.md), règles de la langue affichée) : chaque ressource porte elle-même les caractères que ces règles demandent (en français, l'espace fine insécable U+202F et l'espace insécable U+00A0). Un test relit toutes les ressources sans culture, en français, et refuse toute espace ordinaire, ou absente, avant un signe de ponctuation double ou « % » et à l'intérieur des guillemets, en nommant chaque texte fautif ; un élément de format (`{0:N0}`) ou une adresse (`https://`) n'est pas de la ponctuation. Une culture proposée plus tard aura ses ressources, écrites selon ses propres règles, que le test vérifiera aussi.
+  - **Alternative écartée (espaces corrigées à la présentation, par un service qui réécrit chaque texte affiché)** : il réécrirait aussi ce qu'un texte compose (titre ou nom saisi par l'utilisateur, valeur cherchée), qui n'est pas un texte de l'application, et chaque composant devrait passer par lui pour que la règle tienne.
 - **Culture de la requête fixée par l'application**, sans fournisseur de culture : la culture d'affichage est un paramètre de l'application ([Langue et culture d'affichage](../../../fonctionnel/presentation/langue-et-culture-d-affichage.md)), jamais la langue que demande le navigateur. Le paramétrage n'en proposant qu'une, le frontend la fixe sans le lire, jusqu'à ce qu'une autre soit proposée. Elle décide du formatage (nombres, montants, dates, dates partielles à leur précision) et du tri ; un montant dans une autre devise que celle de la culture est suivi de son symbole, à défaut de son code.
 - **Fuseau horaire du navigateur** ([Langue et culture d'affichage](../../../fonctionnel/presentation/langue-et-culture-d-affichage.md)) : aucune requête ne le porte, un script le garde donc dans un **cookie**, que toute requête apporte au serveur, si bien qu'une page rendue en statique le connaît.
   - **Écran d'accueil de la première requête** : la navigation d'un navigateur vers une page, sans ce cookie, reçoit à la place de la page un **écran d'accueil** rapide ([Écran d'accueil](../../../visuel/ecran-accueil/ecran-d-accueil.md)), dont le script écrit le cookie du fuseau, et celui de l'écran tactile ([Relevé par le frontend](../../mesure-audience/releve-par-le-frontend.md)), puis recharge l'adresse demandée une fois l'animation de l'écran terminée (aussitôt en mouvement réduit) : dès son premier rendu, la page les connaît, pour ses dates, le thème de la visite et la mesure d'audience (proposition de l'utilisateur). L'écran tient dans la réponse (styles, dessin en SVG, script en ligne, sans police ni fichier à télécharger), n'est jamais gardé en cache (la même adresse doit ensuite donner la page), ne tire aucun thème et ne relève rien.
