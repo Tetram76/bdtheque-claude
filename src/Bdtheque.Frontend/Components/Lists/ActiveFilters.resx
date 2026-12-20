@@ -16,7 +16,7 @@
     <value>Filtres actifs</value>
   </data>
   <data name="Filter" xml:space="preserve">
-    <value>{0} : {1}</value>
+    <value>{0} : {1}</value>
   </data>
   <data name="Clear" xml:space="preserve">
     <value>Tout effacer</value>

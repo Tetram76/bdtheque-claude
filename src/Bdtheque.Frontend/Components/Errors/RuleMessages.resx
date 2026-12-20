@@ -25,7 +25,7 @@
     <value>Le numéro de tome doit être supérieur à zéro.</value>
   </data>
   <data name="Album.VolumeRangeBothOrNeither" xml:space="preserve">
-    <value>Les tomes de début et de fin vont ensemble : renseignez les deux, ou aucun.</value>
+    <value>Les tomes de début et de fin vont ensemble : renseignez les deux, ou aucun.</value>
   </data>
   <data name="Album.VolumeRangeStartPositive" xml:space="preserve">
     <value>Le tome de début doit être supérieur à zéro.</value>
@@ -49,13 +49,13 @@
     <value>Cet album fait déjà l&apos;objet d&apos;une intention d&apos;acquisition.</value>
   </data>
   <data name="PurchaseIntent.AlbumHasEditions" xml:space="preserve">
-    <value>Cet album a déjà une édition : l&apos;intention d&apos;acquisition doit porter sur une édition précise.</value>
+    <value>Cet album a déjà une édition : l&apos;intention d&apos;acquisition doit porter sur une édition précise.</value>
   </data>
   <data name="PurchaseIntent.EditionAlreadyTargeted" xml:space="preserve">
     <value>Cette édition fait déjà l&apos;objet d&apos;une intention d&apos;acquisition.</value>
   </data>
   <data name="PurchaseIntent.EditionAlreadyOwned" xml:space="preserve">
-    <value>Cette édition est déjà dans la collection : elle ne peut pas faire l&apos;objet d&apos;une intention d&apos;acquisition.</value>
+    <value>Cette édition est déjà dans la collection : elle ne peut pas faire l&apos;objet d&apos;une intention d&apos;acquisition.</value>
   </data>
   <data name="Edition.AlreadyOwned" xml:space="preserve">
     <value>Cette édition est déjà dans la collection.</value>
@@ -73,16 +73,16 @@
     <value>Le nombre de pages doit être supérieur à zéro.</value>
   </data>
   <data name="Edition.IsbnConsistent" xml:space="preserve">
-    <value>L&apos;ISBN de cette édition n&apos;a pas, ou plus, de chiffre de contrôle incohérent : il n&apos;y a rien à corriger ni à accepter.</value>
+    <value>L&apos;ISBN de cette édition n&apos;a pas, ou plus, de chiffre de contrôle incohérent : il n&apos;y a rien à corriger ni à accepter.</value>
   </data>
   <data name="Edition.IsbnNotCorrectable" xml:space="preserve">
-    <value>Aucun chiffre de contrôle ne rend cet ISBN cohérent : corrigez-le sur la fiche de l&apos;édition.</value>
+    <value>Aucun chiffre de contrôle ne rend cet ISBN cohérent : corrigez-le sur la fiche de l&apos;édition.</value>
   </data>
   <data name="Edition.AcquisitionModeRequired" xml:space="preserve">
     <value>Le mode d&apos;acquisition est obligatoire pour une édition de la collection.</value>
   </data>
   <data name="Edition.AcquisitionAmountCurrencyTogether" xml:space="preserve">
-    <value>Le montant d&apos;acquisition et sa devise vont ensemble : renseignez les deux, ou aucun.</value>
+    <value>Le montant d&apos;acquisition et sa devise vont ensemble : renseignez les deux, ou aucun.</value>
   </data>
   <data name="Edition.AcquisitionAmountPositive" xml:space="preserve">
     <value>Le montant d&apos;acquisition doit être supérieur à zéro.</value>
@@ -100,7 +100,7 @@
     <value>Une édition achetée ne peut pas être gratuite.</value>
   </data>
   <data name="Edition.InitialValueAmountCurrencyTogether" xml:space="preserve">
-    <value>Le montant de la valeur initiale et sa devise vont ensemble : renseignez les deux, ou aucun.</value>
+    <value>Le montant de la valeur initiale et sa devise vont ensemble : renseignez les deux, ou aucun.</value>
   </data>
   <data name="Edition.InitialValueAmountPositive" xml:space="preserve">
     <value>La valeur initiale doit être supérieure à zéro.</value>
@@ -112,10 +112,10 @@
     <value>La valeur initiale a plus de décimales que n&apos;en admet sa devise.</value>
   </data>
   <data name="Edition.AcquisitionPriceReferenceDateRequired" xml:space="preserve">
-    <value>Un montant d&apos;acquisition demande une date de référence : la date d&apos;acquisition, l&apos;année d&apos;édition ou la date de première publication de l&apos;album.</value>
+    <value>Un montant d&apos;acquisition demande une date de référence : la date d&apos;acquisition, l&apos;année d&apos;édition ou la date de première publication de l&apos;album.</value>
   </data>
   <data name="Edition.InitialValueReferenceDateRequired" xml:space="preserve">
-    <value>Une valeur initiale demande une date de référence : l&apos;année d&apos;édition ou la date de première publication de l&apos;album.</value>
+    <value>Une valeur initiale demande une date de référence : l&apos;année d&apos;édition ou la date de première publication de l&apos;album.</value>
   </data>
   <data name="EditionVisual.MediaReferenceRequired" xml:space="preserve">
     <value>Le fichier du visuel est obligatoire.</value>
@@ -124,7 +124,7 @@
     <value>Le rang d&apos;un visuel ne peut pas être négatif.</value>
   </data>
   <data name="EditionVisual.FileNotSupportedImage" xml:space="preserve">
-    <value>Ce fichier n&apos;est pas une image lisible : formats acceptés JPEG, PNG, WebP et GIF.</value>
+    <value>Ce fichier n&apos;est pas une image lisible : formats acceptés JPEG, PNG, WebP et GIF.</value>
   </data>
   <data name="EditionVisual.FileTooLarge" xml:space="preserve">
     <value>Ce fichier est trop lourd pour être accepté.</value>
@@ -133,7 +133,7 @@
     <value>Les dimensions de cette image sont trop grandes pour être acceptées.</value>
   </data>
   <data name="EditionVisual.PendingExpired" xml:space="preserve">
-    <value>Un visuel ajouté il y a plus de 24 heures n&apos;est plus conservé : retirez-le, puis ajoutez-le de nouveau.</value>
+    <value>Un visuel ajouté il y a plus de 24 heures n&apos;est plus conservé : retirez-le, puis ajoutez-le de nouveau.</value>
   </data>
   <data name="Genre.LabelRequired" xml:space="preserve">
     <value>Le libellé du genre est obligatoire.</value>
@@ -193,7 +193,7 @@
     <value>Un des textes saisis est trop long.</value>
   </data>
   <data name="Deletion.BlockedByReferences" xml:space="preserve">
-    <value>La suppression est impossible : d&apos;autres fiches y font encore référence.</value>
+    <value>La suppression est impossible : d&apos;autres fiches y font encore référence.</value>
   </data>
   <data name="AdvancedSearch.ValueMissing" xml:space="preserve">
     <value>Un critère de la recherche n&apos;a pas de valeur.</value>
@@ -202,10 +202,10 @@
     <value>Un groupe de la recherche n&apos;a pas de condition.</value>
   </data>
   <data name="AdvancedSearch.CountSaysAtLeastOne" xml:space="preserve">
-    <value>Un nombre de fiches liées qui revient à « au moins une » se dit en ne donnant pas de nombre.</value>
+    <value>Un nombre de fiches liées qui revient à « au moins une » se dit en ne donnant pas de nombre.</value>
   </data>
   <data name="AdvancedSearch.CountSaysNone" xml:space="preserve">
-    <value>Un nombre de fiches liées qui revient à « aucune » se dit par un groupe « aucune des conditions suivantes ».</value>
+    <value>Un nombre de fiches liées qui revient à « aucune » se dit par un groupe « aucune des conditions suivantes ».</value>
   </data>
   <data name="SavedSearch.NameRequired" xml:space="preserve">
     <value>Le nom de la recherche est obligatoire.</value>
@@ -217,6 +217,6 @@
     <value>Une recherche enregistrée ne peut pas désigner une intention d&apos;acquisition précise.</value>
   </data>
   <data name="SavedSearch.DesignatedRecordRemoved" xml:space="preserve">
-    <value>Une recherche enregistrée désigne cette fiche : modifiez d&apos;abord la recherche.</value>
+    <value>Une recherche enregistrée désigne cette fiche : modifiez d&apos;abord la recherche.</value>
   </data>
 </root>

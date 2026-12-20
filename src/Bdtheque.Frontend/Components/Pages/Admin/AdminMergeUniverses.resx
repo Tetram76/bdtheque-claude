@@ -19,7 +19,7 @@
     <value>Fusion</value>
   </data>
   <data name="Confirm.Title" xml:space="preserve">
-    <value>Fusionner les deux univers ?</value>
+    <value>Fusionner les deux univers ?</value>
   </data>
   <data name="Description" xml:space="preserve">
     <value>Description</value>
@@ -43,7 +43,7 @@
     <value>Univers parent</value>
   </data>
   <data name="Parent.Impossible" xml:space="preserve">
-    <value>Impossible : l&apos;univers qui reste en serait son propre ancêtre.</value>
+    <value>Impossible : l&apos;univers qui reste en serait son propre ancêtre.</value>
   </data>
   <data name="Problem.Conflict" xml:space="preserve">
     <value>L&apos;un des deux univers ou de leurs sous-univers a été modifié depuis l&apos;ouverture de la fusion. Rechargez-la pour choisir de nouveau.</value>

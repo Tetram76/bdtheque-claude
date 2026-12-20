@@ -115,16 +115,16 @@
     <value>Aucune série n'est encore enregistrée.</value>
   </data>
   <data name="Deletion.Title" xml:space="preserve">
-    <value>Supprimer cette série ?</value>
+    <value>Supprimer cette série ?</value>
   </data>
   <data name="Refusal.Lead" xml:space="preserve">
-    <value>La série est encore utilisée par :</value>
+    <value>La série est encore utilisée par :</value>
   </data>
   <data name="Merge.Title" xml:space="preserve">
     <value>Fusionner deux séries</value>
   </data>
   <data name="Merge.Lead" xml:space="preserve">
-    <value>Avec quelle série fusionner celle-ci ?</value>
+    <value>Avec quelle série fusionner celle-ci ?</value>
   </data>
   <data name="Merge.Search" xml:space="preserve">
     <value>Rechercher l'autre série</value>

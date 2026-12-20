@@ -43,12 +43,12 @@
     <value>Créer l'univers</value>
   </data>
   <data name="Problem.Functional.Conflict" xml:space="preserve">
-    <value>L&apos;univers a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé.</value>
+    <value>L&apos;univers a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé.</value>
   </data>
   <data name="Problem.Functional.NotFound" xml:space="preserve">
-    <value>L&apos;univers, ou son univers parent, a été supprimé entre-temps : rien n&apos;a été enregistré.</value>
+    <value>L&apos;univers, ou son univers parent, a été supprimé entre-temps : rien n&apos;a été enregistré.</value>
   </data>
   <data name="Problem.Technical.Text" xml:space="preserve">
-    <value>L&apos;application n&apos;a pas pu enregistrer l&apos;univers. Vos changements sont toujours là, dans le panneau : réessayez dans quelques instants.</value>
+    <value>L&apos;application n&apos;a pas pu enregistrer l&apos;univers. Vos changements sont toujours là, dans le panneau : réessayez dans quelques instants.</value>
   </data>
 </root>

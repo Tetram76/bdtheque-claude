@@ -16,10 +16,10 @@
     <value>Connexion à l&apos;administration</value>
   </data>
   <data name="Intro" xml:space="preserve">
-    <value>L&apos;administration est réservée au compte administrateur : saisissez son identifiant et son mot de passe.</value>
+    <value>L&apos;administration est réservée au compte administrateur : saisissez son identifiant et son mot de passe.</value>
   </data>
   <data name="IntroWithCode" xml:space="preserve">
-    <value>L&apos;administration est réservée au compte administrateur : saisissez son identifiant, son mot de passe et le code que donne votre application d&apos;authentification.</value>
+    <value>L&apos;administration est réservée au compte administrateur : saisissez son identifiant, son mot de passe et le code que donne votre application d&apos;authentification.</value>
   </data>
   <data name="Code" xml:space="preserve">
     <value>Code de l&apos;application d&apos;authentification</value>
@@ -34,16 +34,16 @@
     <value>Se connecter</value>
   </data>
   <data name="InvalidCredentials" xml:space="preserve">
-    <value>Identifiant ou mot de passe incorrect : vérifiez votre saisie.</value>
+    <value>Identifiant ou mot de passe incorrect : vérifiez votre saisie.</value>
   </data>
   <data name="InvalidCredentialsOrCode" xml:space="preserve">
-    <value>Identifiant, mot de passe ou code incorrect : vérifiez votre saisie.</value>
+    <value>Identifiant, mot de passe ou code incorrect : vérifiez votre saisie.</value>
   </data>
   <data name="InvalidCredentials.Label" xml:space="preserve">
     <value>Connexion refusée</value>
   </data>
   <data name="TooManyAttempts" xml:space="preserve">
-    <value>Trop de tentatives de connexion ont échoué : réessayez dans quelques minutes.</value>
+    <value>Trop de tentatives de connexion ont échoué : réessayez dans quelques minutes.</value>
   </data>
   <data name="TooManyAttempts.Label" xml:space="preserve">
     <value>Connexion suspendue</value>

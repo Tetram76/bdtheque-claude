@@ -28,16 +28,16 @@
     <value>ou </value>
   </data>
   <data name="Fulfils.And.Plural" xml:space="preserve">
-    <value>qui remplissent toutes les conditions suivantes :</value>
+    <value>qui remplissent toutes les conditions suivantes :</value>
   </data>
   <data name="Fulfils.And.One" xml:space="preserve">
-    <value>qui remplit toutes les conditions suivantes :</value>
+    <value>qui remplit toutes les conditions suivantes :</value>
   </data>
   <data name="Fulfils.Or.Plural" xml:space="preserve">
-    <value>qui remplissent au moins une des conditions suivantes :</value>
+    <value>qui remplissent au moins une des conditions suivantes :</value>
   </data>
   <data name="Fulfils.Or.One" xml:space="preserve">
-    <value>qui remplit au moins une des conditions suivantes :</value>
+    <value>qui remplit au moins une des conditions suivantes :</value>
   </data>
   <data name="Record.Is.Plural" xml:space="preserve">
     <value>qui sont {0}</value>
@@ -79,7 +79,7 @@
     <value>…</value>
   </data>
   <data name="Quoted" xml:space="preserve">
-    <value>« {0} »</value>
+    <value>« {0} »</value>
   </data>
   <data name="Precision.Year" xml:space="preserve">
     <value>à l&apos;année</value>
@@ -196,15 +196,21 @@
     <value>au jour</value>
   </data>
   <data name="Group.And" xml:space="preserve">
-    <value>toutes les conditions suivantes :</value>
+    <value>toutes les conditions suivantes :</value>
   </data>
   <data name="Group.Or" xml:space="preserve">
-    <value>au moins une des conditions suivantes :</value>
+    <value>au moins une des conditions suivantes :</value>
   </data>
   <data name="Block.This" xml:space="preserve">
-    <value> remplit cette condition :</value>
+    <value> remplit cette condition :</value>
   </data>
   <data name="Whose" xml:space="preserve">
     <value> dont </value>
+  </data>
+  <data name="End.Last" xml:space="preserve">
+    <value>.</value>
+  </data>
+  <data name="End.Part" xml:space="preserve">
+    <value> ;</value>
   </data>
 </root>

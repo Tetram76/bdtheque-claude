@@ -157,7 +157,7 @@ public sealed class AdminMergeEditionsTests : BunitContext, IDisposable
 
         await page.ChangeAsync("input[name=merge-acquisition][value=First]", true);
         Assert.Equal(
-            "L'intention d'acquisition de l'édition « Dupuis [1987] » sera retirée : l'édition sera possédée.",
+            "L'intention d'acquisition de l'édition « Dupuis [1987] » sera retirée\u00A0: l'édition sera possédée.",
             page.Find(".merge-links-withdrawn").TextContent.Trim());
 
         await page.ChangeAsync("input[name=merge-acquisition][value=Second]", true);
@@ -178,8 +178,8 @@ public sealed class AdminMergeEditionsTests : BunitContext, IDisposable
 
         await page.SubmitAsync("form");
         var confirmation = page.Find("dialog");
-        Assert.Contains("Les deux fiches n'en feront plus qu'une : « Dupuis (Spirou) [1987] ».", confirmation.TextContent);
-        Assert.Equal(["1 visuel : Couverture, de « Dupuis [1987] »"], page.FindAll(".merge-removals li").Select(line => line.TextContent.Trim()));
+        Assert.Contains("Les deux fiches n'en feront plus qu'une\u00A0: « Dupuis (Spirou) [1987] ».", confirmation.TextContent);
+        Assert.Equal(["1 visuel\u00A0: Couverture, de « Dupuis [1987] »"], page.FindAll(".merge-removals li").Select(line => line.TextContent.Trim()));
         await page.ClickAsync("dialog button[data-variant=delete]");
 
         var (_, path, body) = Assert.Single(_api.Written);

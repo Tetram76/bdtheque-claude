@@ -70,10 +70,10 @@ public sealed partial class AdminStatisticsTests(AudienceApplication application
     [GeneratedRegex(@"/admin/statistics\?.*users=Visitors&device=Smartphone")]
     private static partial Regex VisitorsOnASmartphone();
 
-    [GeneratedRegex("Utilisateurs : Visiteurs")]
+    [GeneratedRegex("Utilisateurs\u00A0: Visiteurs")]
     private static partial Regex UsersTag();
 
-    [GeneratedRegex("Appareil : Smartphone")]
+    [GeneratedRegex("Appareil\u00A0: Smartphone")]
     private static partial Regex DeviceTag();
 
     [GeneratedRegex("^Fiche d'un album$")]

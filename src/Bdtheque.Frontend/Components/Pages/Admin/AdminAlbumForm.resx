@@ -43,7 +43,7 @@
     <value>Album</value>
   </data>
   <data name="BySeries" xml:space="preserve">
-    <value>Par la série :</value>
+    <value>Par la série :</value>
   </data>
   <data name="Changes.Empty" xml:space="preserve">
     <value>—</value>
@@ -103,13 +103,13 @@
     <value>Modifier l&apos;album {0}</value>
   </data>
   <data name="Problem.Functional.Conflict" xml:space="preserve">
-    <value>L&apos;album a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé.</value>
+    <value>L&apos;album a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé.</value>
   </data>
   <data name="Problem.Functional.NotFound" xml:space="preserve">
-    <value>Une fiche que cite le formulaire (l&apos;album, sa série, un auteur, un genre ou un univers) a été supprimée entre-temps : rien n&apos;a été enregistré.</value>
+    <value>Une fiche que cite le formulaire (l&apos;album, sa série, un auteur, un genre ou un univers) a été supprimée entre-temps : rien n&apos;a été enregistré.</value>
   </data>
   <data name="Problem.Technical.Text" xml:space="preserve">
-    <value>L&apos;application n&apos;a pas pu enregistrer l&apos;album. Vos changements sont toujours là, dans le formulaire : réessayez dans quelques instants.</value>
+    <value>L&apos;application n&apos;a pas pu enregistrer l&apos;album. Vos changements sont toujours là, dans le formulaire : réessayez dans quelques instants.</value>
   </data>
   <data name="Publication" xml:space="preserve">
     <value>Première publication</value>
@@ -145,16 +145,16 @@
     <value>Créer la série {0}</value>
   </data>
   <data name="Series.Help" xml:space="preserve">
-    <value>Rattaché à une série, l&apos;album peut se passer de titre : la série et le tome l&apos;identifient.</value>
+    <value>Rattaché à une série, l&apos;album peut se passer de titre : la série et le tome l&apos;identifient.</value>
   </data>
   <data name="Series.Help.None" xml:space="preserve">
-    <value>Sans série, l&apos;album est isolé : son titre est alors obligatoire.</value>
+    <value>Sans série, l&apos;album est isolé : son titre est alors obligatoire.</value>
   </data>
   <data name="Series.Placeholder" xml:space="preserve">
-    <value>Aucune série : album isolé</value>
+    <value>Aucune série : album isolé</value>
   </data>
   <data name="SortKey.Help.None" xml:space="preserve">
-    <value>Calculée à partir du titre, article reporté à la fin ; la modifier la fige.</value>
+    <value>Calculée à partir du titre, article reporté à la fin ; la modifier la fige.</value>
   </data>
   <data name="SortKey.Help.Series" xml:space="preserve">
     <value>Sans titre propre, l&apos;album est rangé à la clé de sa série.</value>

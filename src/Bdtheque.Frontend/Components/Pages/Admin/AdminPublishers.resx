@@ -106,16 +106,16 @@
     <value>Tous les éditeurs</value>
   </data>
   <data name="Deletion.Title" xml:space="preserve">
-    <value>Supprimer cet éditeur ?</value>
+    <value>Supprimer cet éditeur ?</value>
   </data>
   <data name="Refusal.Lead" xml:space="preserve">
-    <value>L'éditeur est encore utilisé par :</value>
+    <value>L'éditeur est encore utilisé par :</value>
   </data>
   <data name="Merge.Title" xml:space="preserve">
     <value>Fusionner deux éditeurs</value>
   </data>
   <data name="Merge.Lead" xml:space="preserve">
-    <value>Avec quel éditeur fusionner celui-ci ?</value>
+    <value>Avec quel éditeur fusionner celui-ci ?</value>
   </data>
   <data name="Merge.Search" xml:space="preserve">
     <value>Rechercher l'autre éditeur</value>

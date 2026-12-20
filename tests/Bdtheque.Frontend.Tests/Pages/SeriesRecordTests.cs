@@ -220,17 +220,17 @@ public sealed class SeriesRecordTests : BunitContext, IDisposable
     public void SummaryAndNotes_AreShown_EachOnlyWhenSet_AndTheBlockOnlyWhenOneIs()
     {
         _catalog.Series = Series();
-        var block = BlockOf(Open(), "De quoi ça parle ?");
+        var block = BlockOf(Open(), "De quoi ça parle\u202F?");
         Assert.Equal("Les aventures d'un marin.", block.QuerySelector(".record-summary")!.TextContent.Trim());
         Assert.Equal("Lue en intégrales.", block.QuerySelector(".record-notes")!.TextContent.Trim());
 
         _catalog.Series = Series() with { Summary = null };
-        block = BlockOf(Open(), "De quoi ça parle ?");
+        block = BlockOf(Open(), "De quoi ça parle\u202F?");
         Assert.Null(block.QuerySelector(".record-summary"));
         Assert.NotNull(block.QuerySelector(".record-notes"));
 
         _catalog.Series = Series() with { PersonalNotes = null };
-        block = BlockOf(Open(), "De quoi ça parle ?");
+        block = BlockOf(Open(), "De quoi ça parle\u202F?");
         Assert.Null(block.QuerySelector(".record-notes-title"));
         Assert.Null(block.QuerySelector(".record-notes"));
 
@@ -245,7 +245,7 @@ public sealed class SeriesRecordTests : BunitContext, IDisposable
     {
         _catalog.Series = Series();
 
-        var block = BlockOf(Open(), "Combien d'albums ?");
+        var block = BlockOf(Open(), "Combien d'albums\u202F?");
 
         Assert.Equal(["Tomes et intégrales (3 tomes, 1 intégrale)", "Hors-séries (1)"], block.QuerySelectorAll(".series-group h3").Select(h => Normalized(h.TextContent)));
         // Its heading, then its two groups, nothing between them.
@@ -257,7 +257,7 @@ public sealed class SeriesRecordTests : BunitContext, IDisposable
     {
         _catalog.Series = Series();
 
-        var block = BlockOf(Open(), "Combien d'albums ?");
+        var block = BlockOf(Open(), "Combien d'albums\u202F?");
 
         var groups = block.QuerySelectorAll(".series-group");
         Assert.Equal(2, groups.Length);
@@ -275,7 +275,7 @@ public sealed class SeriesRecordTests : BunitContext, IDisposable
 
         var cards = Open().FindAll(".album-card");
 
-        Assert.Equal(["Appréciation : Bien, 4 sur 5", null, null, null, null], cards.Select(c => c.QuerySelector("[role='img']")?.GetAttribute("aria-label")));
+        Assert.Equal(["Appréciation\u00A0: Bien, 4 sur 5", null, null, null, null], cards.Select(c => c.QuerySelector("[role='img']")?.GetAttribute("aria-label")));
         Assert.Equal(["Possédé", "Possédé", "Intention", "Catalogué", "Possédé"],
             cards.Select(c => c.QuerySelector(".tag")!.TextContent.Trim()));
     }
@@ -314,7 +314,7 @@ public sealed class SeriesRecordTests : BunitContext, IDisposable
         var page = Open();
 
         Assert.Empty(page.FindAll(".series-progress"));
-        var block = BlockOf(page, "Combien d'albums ?");
+        var block = BlockOf(page, "Combien d'albums\u202F?");
         Assert.Equal("Aucun album dans la série pour l'instant.", block.QuerySelector(".series-albums-none")!.TextContent.Trim());
         Assert.Empty(block.QuerySelectorAll(".series-group"));
         Assert.Equal(3, page.FindAll(".series-pile svg.cover-blank").Count);
@@ -339,7 +339,7 @@ public sealed class SeriesRecordTests : BunitContext, IDisposable
             })],
         };
 
-        var block = BlockOf(Open(), "Combien d'albums ?");
+        var block = BlockOf(Open(), "Combien d'albums\u202F?");
 
         Assert.Equal([title], block.QuerySelectorAll(".series-group h3").Select(h => Normalized(h.TextContent)));
     }

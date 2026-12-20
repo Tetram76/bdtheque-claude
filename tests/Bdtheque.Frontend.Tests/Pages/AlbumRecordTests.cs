@@ -139,7 +139,7 @@ public sealed class AlbumRecordTests : BunitContext, IDisposable
     {
         _catalog.Album = Album() with { Rating = AlbumRating.Good };
         var rated = Open();
-        Assert.Equal("Appréciation : Bien, 4 sur 5", rated.Find(".album-rating [role='img']").GetAttribute("aria-label"));
+        Assert.Equal("Appréciation\u00A0: Bien, 4 sur 5", rated.Find(".album-rating [role='img']").GetAttribute("aria-label"));
         Assert.Equal(4, rated.FindAll(".album-rating .star[data-on]").Count);
 
         _catalog.Album = Album() with { Rating = null };
@@ -224,17 +224,17 @@ public sealed class AlbumRecordTests : BunitContext, IDisposable
     public void SummaryAndPersonalNotes_AreShown_EachOnlyWhenSet_AndTheBlockOnlyWhenOneIs()
     {
         _catalog.Album = Album();
-        var block = BlockOf(Open(), "De quoi ça parle ?");
+        var block = BlockOf(Open(), "De quoi ça parle\u202F?");
         Assert.Equal("Venezuela, vers 1913.", block.QuerySelector(".record-summary")!.TextContent.Trim());
         Assert.Equal("Réunit les trois premiers récits.", block.QuerySelector(".record-notes")!.TextContent.Trim());
 
         _catalog.Album = Album() with { Summary = null };
-        block = BlockOf(Open(), "De quoi ça parle ?");
+        block = BlockOf(Open(), "De quoi ça parle\u202F?");
         Assert.Null(block.QuerySelector(".record-summary"));
         Assert.NotNull(block.QuerySelector(".record-notes"));
 
         _catalog.Album = Album() with { PersonalNotes = null };
-        block = BlockOf(Open(), "De quoi ça parle ?");
+        block = BlockOf(Open(), "De quoi ça parle\u202F?");
         Assert.Null(block.QuerySelector(".record-notes-title"));
         Assert.Null(block.QuerySelector(".record-notes"));
 
@@ -275,7 +275,7 @@ public sealed class AlbumRecordTests : BunitContext, IDisposable
         Assert.Equal("Intention", page.FindAll(".album-facts li")[^1].TextContent.Trim());
         Assert.Equal(("intent", "Intention"), (page.Find(".collection-status").GetAttribute("data-status"), page.Find(".collection-status strong").TextContent.Trim()));
         // The edition targeted is an intent, never an edition of the collection, which has none, without any mention.
-        Assert.Empty(BlockOf(page, "Dans quelles éditions ?").QuerySelectorAll(".edition, .editions-none"));
+        Assert.Empty(BlockOf(page, "Dans quelles éditions\u202F?").QuerySelectorAll(".edition, .editions-none"));
         Assert.Single(page.FindAll(".album-intents li"));
     }
 
@@ -300,7 +300,7 @@ public sealed class AlbumRecordTests : BunitContext, IDisposable
         var page = Open();
 
         // The edition targeted by an intent (2023) is not one of them.
-        var editions = BlockOf(page, "Dans quelles éditions ?").QuerySelectorAll(".edition");
+        var editions = BlockOf(page, "Dans quelles éditions\u202F?").QuerySelectorAll(".edition");
         Assert.Equal(["Casterman [2001] - ISBN\u00A02-203-34424-5", "Casterman (Univers d'auteurs) [2010]"],
             editions.Select(e => e.QuerySelector(".edition-label")!.TextContent.Trim()));
         Assert.All(editions, e => Assert.NotNull(e.QuerySelector(".edition-detail")));
@@ -341,7 +341,7 @@ public sealed class AlbumRecordTests : BunitContext, IDisposable
     {
         _catalog.Album = Album();
 
-        var edition = BlockOf(Open(), "Dans quelles éditions ?").QuerySelectorAll(".edition")[0];
+        var edition = BlockOf(Open(), "Dans quelles éditions\u202F?").QuerySelectorAll(".edition")[0];
 
         // Never broken at the end of a line (fonctionnel/presentation/libelle-d-une-edition.md).
         Assert.Equal("ISBN\u00A02-203-34424-5", edition.QuerySelector(".edition-label .label-isbn")!.TextContent);
@@ -442,7 +442,7 @@ public sealed class AlbumRecordTests : BunitContext, IDisposable
         // Its date of entry into the collection, which the application sets alone, is not one of them: only the date of
         // acquisition, in the detail of the copy, tells when it was acquired.
         Assert.Equal("Édition créée le 02/02/2026, modifiée le 10/10/2026.",
-            BlockOf(page, "Dans quelles éditions ?").QuerySelector(".edition-dates")!.TextContent.Trim());
+            BlockOf(page, "Dans quelles éditions\u202F?").QuerySelector(".edition-dates")!.TextContent.Trim());
     }
 
     [Fact]
@@ -560,7 +560,7 @@ public sealed class AlbumRecordTests : BunitContext, IDisposable
 
         var page = Open();
 
-        var intents = BlockOf(page, "Dans quelles éditions ?").QuerySelector(".album-intents")!;
+        var intents = BlockOf(page, "Dans quelles éditions\u202F?").QuerySelector(".album-intents")!;
         Assert.Equal("Intention d'acquisition", intents.QuerySelector(".album-intents-title")!.TextContent.Trim());
         var intent = Assert.Single(intents.QuerySelectorAll("li"));
         Assert.Equal("Casterman, site externe [2023]", intent.QuerySelector(".intent-label")!.TextContent.Trim());
@@ -673,7 +673,7 @@ public sealed class AlbumRecordTests : BunitContext, IDisposable
 
         var page = Open();
 
-        var series = BlockOf(page, "Et le reste de la série ?");
+        var series = BlockOf(page, "Et le reste de la série\u202F?");
         // The name of the series opens its record, and no other link leads there; the list is no disclosure (#554).
         var name = series.QuerySelector(".series-albums-head a.series-albums-title")!;
         Assert.Equal("Corto Maltese", name.TextContent.Trim());
@@ -711,7 +711,7 @@ public sealed class AlbumRecordTests : BunitContext, IDisposable
 
         var page = Open();
 
-        Assert.Equal("0 album sur 4 dans la collection", BlockOf(page, "Et le reste de la série ?").QuerySelector(".series-albums-count")!.TextContent.Trim());
+        Assert.Equal("0 album sur 4 dans la collection", BlockOf(page, "Et le reste de la série\u202F?").QuerySelector(".series-albums-count")!.TextContent.Trim());
     }
 
     // On a smartphone, a long series shows the album shown and its neighbours, three before and three after; the others are
@@ -731,7 +731,7 @@ public sealed class AlbumRecordTests : BunitContext, IDisposable
 
         var page = Open();
 
-        var series = BlockOf(page, "Et le reste de la série ?");
+        var series = BlockOf(page, "Et le reste de la série\u202F?");
         var lines = series.QuerySelectorAll("ol > li");
         Assert.Equal(far, Enumerable.Range(0, lines.Length).Where(i => lines[i].HasAttribute("data-far")));
         var toggle = series.QuerySelector("ol + details.series-albums-toggle:not([open]) > summary")!;
@@ -749,11 +749,11 @@ public sealed class AlbumRecordTests : BunitContext, IDisposable
 
         var page = Open();
 
-        var line = BlockOf(page, "Et le reste de la série ?").QuerySelectorAll("ol > li")[0];
+        var line = BlockOf(page, "Et le reste de la série\u202F?").QuerySelectorAll("ol > li")[0];
         Assert.Equal("T. 1 à T. 4", line.QuerySelector(".series-album-volume")!.TextContent.Trim());
         Assert.Equal("Intégrale - 1", line.QuerySelector(".series-album-title")!.TextContent.Trim());
         // Every line keeps room for the longest volume of the list, so that the names line up.
-        Assert.Equal(["T. 1 à T. 4", "T. 1 à T. 4"], BlockOf(page, "Et le reste de la série ?").QuerySelectorAll(".series-album-volume")
+        Assert.Equal(["T. 1 à T. 4", "T. 1 à T. 4"], BlockOf(page, "Et le reste de la série\u202F?").QuerySelectorAll(".series-album-volume")
             .Select(volume => volume.GetAttribute("data-room")));
     }
 

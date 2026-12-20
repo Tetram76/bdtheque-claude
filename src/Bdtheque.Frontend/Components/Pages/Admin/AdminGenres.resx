@@ -106,16 +106,16 @@
     <value>Tous les genres</value>
   </data>
   <data name="Deletion.Title" xml:space="preserve">
-    <value>Supprimer ce genre ?</value>
+    <value>Supprimer ce genre ?</value>
   </data>
   <data name="Refusal.Lead" xml:space="preserve">
-    <value>Le genre est encore désigné par :</value>
+    <value>Le genre est encore désigné par :</value>
   </data>
   <data name="Merge.Title" xml:space="preserve">
     <value>Fusionner deux genres</value>
   </data>
   <data name="Merge.Lead" xml:space="preserve">
-    <value>Avec quel genre fusionner celui-ci ?</value>
+    <value>Avec quel genre fusionner celui-ci ?</value>
   </data>
   <data name="Merge.Search" xml:space="preserve">
     <value>Rechercher l'autre genre</value>
@@ -133,13 +133,13 @@
     <value>Autre genre</value>
   </data>
   <data name="Problem.Functional.Conflict" xml:space="preserve">
-    <value>Le genre a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé. Rechargez la fiche pour partir de son état actuel ; votre saisie reste dans la ligne jusque-là.</value>
+    <value>Le genre a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé. Rechargez la fiche pour partir de son état actuel ; votre saisie reste dans la ligne jusque-là.</value>
   </data>
   <data name="Problem.Functional.NotFound" xml:space="preserve">
-    <value>Le genre a été supprimé entre-temps : rien n&apos;a été enregistré.</value>
+    <value>Le genre a été supprimé entre-temps : rien n&apos;a été enregistré.</value>
   </data>
   <data name="Problem.Technical.Text" xml:space="preserve">
-    <value>L&apos;application n&apos;a pas pu enregistrer le genre. Vos changements sont toujours là : réessayez dans quelques instants.</value>
+    <value>L&apos;application n&apos;a pas pu enregistrer le genre. Vos changements sont toujours là : réessayez dans quelques instants.</value>
   </data>
   <data name="Refusal.Hint.SavedSearch.One" xml:space="preserve">
     <value>retirez le genre de ses critères</value>
