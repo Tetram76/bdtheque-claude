@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Déclinaison par thème'
 description: 'Déclinaison par thème des listes.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-18T18:50:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T10:40:00Z }
 ---
 
 # Déclinaison par thème
@@ -16,4 +16,5 @@ Ligne de la fiche enregistrée ([Principes communs](principes-communs.md), fiche
 - **La couverture du jour** : la teinte claire de la couleur du jour, et une barre de la couleur du texte ;
 - **Le sommaire de magazine** : un jaune clair, tiré du jaune du thème comme un surlignage, et une barre d'encre noire (#805) ;
 - **Le festival en métro** : un bleu clair, tiré du bleu du festival, et une barre de ce bleu, couleur de l'entrée active du menu (#806) ;
-- **Le fanzine en risographie** : un jaune pâle, `#FFF39A`, tiré du jaune du thème comme un coup de surligneur, et une barre du rose du thème (#807).
+- **Le fanzine en risographie** : un jaune pâle, `#FFF39A`, tiré du jaune du thème comme un coup de surligneur, et une barre du rose du thème (#807) ;
+- **La vitrine de librairie** : un laiton très pâle, `#F0E7D4`, sur lequel le texte atténué reste lisible, et une barre vert bouteille, `#1E3B2F`, couleur de la façade et des plaques de rayon (#808).
