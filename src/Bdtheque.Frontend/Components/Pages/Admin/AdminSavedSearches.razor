@@ -37,8 +37,7 @@
 
         <InitialNavigation Current="@_query.Entry" EntryHref="@(entry => (ListOnly with { Entry = entry, Page = 1 }).Href())" />
 
-        <ListSummary Count="@CountText()" Entry="@_query.Entry" Narrowed="@_query.IsNarrowed" WholeCount="_counts?.SavedSearches"
-                     Order="@L["Order"]" />
+        <ListSummary Order="@L["Order"]" />
 
         @if (_list!.Items.Count == 0)
         {
@@ -225,13 +224,6 @@
         await Recorder.RecordActionAsync(AudienceFunctions.AdminSavedSearchesDeleted, $"saved={_dialogSearch.Id}", HttpContext?.RequestAborted ?? default);
         Navigation.NavigateTo(ListOnly.Href());
     }
-
-    private string CountText() => _list!.TotalCount switch
-    {
-        0 => L["Count.None"],
-        1 => L["Count.One"],
-        var count => L["Count.Other", Format.Number(count)],
-    };
 
     // The filters chosen, each with the list without it.
     private IReadOnlyList<ActiveFilters.ActiveFilter> ActiveFilterTags()

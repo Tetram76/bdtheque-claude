@@ -3,6 +3,7 @@
 ## 2026-12-20
 
 * **Décisions de l'utilisateur** (#824) : plus de mention redondante. La page des éditions et intentions d'acquisition d'un album ne reprend plus le libellé de l'album sous son titre, et, sans édition ou sans intention, la phrase « Aucune édition dans la collection. » ou « Aucune intention d'acquisition. » tient lieu de décompte, sans cadre vide ([Contenu](visuel/editions-album/contenu.md)). Les listes de l'administration n'ont plus de décompte ; le titre garde le total de la collection et la pagination le nombre de fiches de la liste ([Contenu](visuel/liste-albums/contenu.md), [Liste par liste](visuel/listes/liste-par-liste.md), [Journal des modifications](visuel/journal/journal-des-modifications.md)). La fiche d'une série n'a plus de ligne de décompte de ses albums : chaque groupe garde son nombre, et le premier s'intitule selon son contenu, « Tomes », « Intégrales » ou « Tomes et intégrales » avec un décompte par type ([Contenu](visuel/fiche-serie/contenu.md)).
+* **Choix** (#824) : la réponse de la liste des ISBN à vérifier ne compte plus à part les erreurs acceptées, que plus rien ne décompte ([Organisation de l'API](choix-implementation/api/organisation-de-l-api.md)).
 
 ## 2026-12-19
 

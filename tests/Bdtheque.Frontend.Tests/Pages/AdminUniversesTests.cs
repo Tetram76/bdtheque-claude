@@ -76,8 +76,7 @@ public sealed class AdminUniversesTests : BunitContext, IDisposable
         Assert.Equal(("Univers", "37"), (page.Find("h1").FirstChild!.TextContent.Trim(), Text(page.Find(".list-heading-count"))));
         Assert.Equal(("Nouvel univers", $"{AppPaths.AdminUniverses}?q=c&new=open"),
             (Text(page.Find(".list-heading a.button")), page.Find(".list-heading a.button").GetAttribute("href")));
-        Assert.Equal(("4 univers sur 37", "Chaque univers suivi de ses sous-univers, dont il compte les séries et albums"),
-            (Text(page.Find(".list-summary").Children[0]), Text(page.Find(".list-summary").Children[1])));
+        Assert.Equal(["Chaque univers suivi de ses sous-univers, dont il compte les séries et albums"], page.Find(".list-summary").Children.Select(Text));
     }
 
     [Fact]

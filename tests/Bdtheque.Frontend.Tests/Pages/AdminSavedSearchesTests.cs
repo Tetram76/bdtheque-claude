@@ -108,7 +108,7 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         Assert.Equal(("Recherches enregistrées", "5"), (page.Find("h1").FirstChild!.TextContent.Trim(), Text(page.Find(".list-heading-count"))));
         Assert.Equal(("Nouvelle recherche enregistrée", AppPaths.AdminNewSavedSearch),
             (Text(page.Find(".list-heading a.button")), page.Find(".list-heading a.button").GetAttribute("href")));
-        Assert.Equal(("2 recherches", "Triées par nom"), (Text(page.Find(".list-summary").Children[0]), Text(page.Find(".list-summary").Children[1])));
+        Assert.Equal(["Triées par nom"], page.Find(".list-summary").Children.Select(Text));
     }
 
     // The name, its description under it; the entity searched; the last modification.

@@ -30,15 +30,6 @@
   <data name="Items" xml:space="preserve">
     <value>Entrées</value>
   </data>
-  <data name="Count.None" xml:space="preserve">
-    <value>Aucune entrée</value>
-  </data>
-  <data name="Count.One" xml:space="preserve">
-    <value>1 entrée</value>
-  </data>
-  <data name="Count.Other" xml:space="preserve">
-    <value>{0} entrées</value>
-  </data>
   <data name="Column.Time" xml:space="preserve">
     <value>Heure</value>
   </data>

@@ -30,15 +30,6 @@
   <data name="Order" xml:space="preserve">
     <value>Chaque univers suivi de ses sous-univers, dont il compte les séries et albums</value>
   </data>
-  <data name="Count.None" xml:space="preserve">
-    <value>Aucun univers</value>
-  </data>
-  <data name="Count.One" xml:space="preserve">
-    <value>1 univers</value>
-  </data>
-  <data name="Count.Other" xml:space="preserve">
-    <value>{0} univers</value>
-  </data>
   <data name="Column.Universe" xml:space="preserve">
     <value>Univers</value>
   </data>

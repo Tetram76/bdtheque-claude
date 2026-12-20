@@ -175,15 +175,16 @@ public sealed class AdminSeriesTests : BunitContext, IDisposable
     }
 
     [Theory]
-    [InlineData("", "31 séries")]
-    [InlineData("entry=B", "31 séries sous la lettre B")]
-    [InlineData("q=barra", "31 séries sur 412")]
-    public void Summary_TheCountUnderTheEntryOrOutOfAllTheSeries_AndTheOrder(string criteria, string count)
+    [InlineData("")]
+    [InlineData("entry=B")]
+    [InlineData("q=barra")]
+    // No count, as in any list of the administration: its title gives the total of the collection, its pagination the
+    // number of records of the list (#824).
+    public void Summary_TheOrderAlone_WithoutCount(string criteria)
     {
         var summary = Open(criteria).Find(".list-summary");
 
-        Assert.Equal(count, Text(summary.Children[0]));
-        Assert.Equal("Triées par titre", Text(summary.Children[1]));
+        Assert.Equal(["Triées par titre"], summary.Children.Select(Text));
     }
 
     [Fact]
@@ -359,7 +360,6 @@ public sealed class AdminSeriesTests : BunitContext, IDisposable
         var page = Open("q=barra");
 
         Assert.Empty(page.FindAll(".list-heading-count"));
-        Assert.Equal("31 séries", Text(page.Find(".list-summary").Children[0]));
         Assert.Equal(4, page.FindAll(".series-row:not(.series-row-head)").Count);
     }
 

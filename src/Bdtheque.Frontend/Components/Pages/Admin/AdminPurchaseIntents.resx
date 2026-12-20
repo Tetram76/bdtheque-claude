@@ -27,15 +27,6 @@
   <data name="Search.Placeholder" xml:space="preserve">
     <value>Titre de l&apos;album, de sa série ou ISBN…</value>
   </data>
-  <data name="Count.None" xml:space="preserve">
-    <value>Aucune intention</value>
-  </data>
-  <data name="Count.One" xml:space="preserve">
-    <value>1 intention</value>
-  </data>
-  <data name="Count.Other" xml:space="preserve">
-    <value>{0} intentions</value>
-  </data>
   <data name="Order" xml:space="preserve">
     <value>Dans l&apos;ordre des albums</value>
   </data>

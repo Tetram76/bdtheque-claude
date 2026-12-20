@@ -89,7 +89,8 @@ public sealed class AdminAlbumEditionsTests : BunitContext, IDisposable
             ],
             page.FindAll(".breadcrumb li").Select(item => (Text(item), item.QuerySelector("a")?.GetAttribute("href"))));
         Assert.Equal("Éditions et intentions d'acquisition", Text(page.Find("h1")));
-        Assert.Equal("Les Bijoux de la Castafiore (Tintin - T. 21)", Text(page.Find(".album-editions-subject")));
+        // The title alone: the album is named by the fil d'Ariane and by its block, no line under the title repeats it (#824).
+        Assert.Equal(["H1"], page.Find(".album-editions-heading").Children.Where(child => child.LocalName != "nav").Select(child => child.TagName));
         Assert.Empty(page.Find(".album-editions-heading").QuerySelectorAll("a.button"));
     }
 
@@ -165,9 +166,9 @@ public sealed class AdminAlbumEditionsTests : BunitContext, IDisposable
 
         var editions = Block(Open(""), "Les éditions");
 
-        Assert.Equal("Aucune édition", Text(editions.QuerySelector(".album-editions-count")!));
-        Assert.Equal("Aucune édition dans la collection.", Text(editions.QuerySelector(".album-editions-none")!));
-        Assert.Empty(editions.QuerySelectorAll(".edition-row"));
+        // The sentence in place of the count, without an empty frame under it (#824).
+        Assert.Equal("Aucune édition dans la collection.", Text(editions.QuerySelector(".album-editions-count")!));
+        Assert.Empty(editions.QuerySelectorAll(".edition-rows"));
     }
 
     [Fact]
@@ -262,8 +263,8 @@ public sealed class AdminAlbumEditionsTests : BunitContext, IDisposable
 
         var intents = Block(Open(""), "Les intentions d'acquisition");
 
-        Assert.Equal("Aucune intention d'acquisition", Text(intents.QuerySelector(".album-editions-count")!));
-        Assert.Equal("Aucune intention d'acquisition.", Text(intents.QuerySelector(".album-editions-none")!));
+        Assert.Equal("Aucune intention d'acquisition.", Text(intents.QuerySelector(".album-editions-count")!));
+        Assert.Empty(intents.QuerySelectorAll(".intent-rows"));
         Assert.Equal("Nouvelle intention d'acquisition", Text(intents.QuerySelector(".actions-menu button.button")!));
         Assert.Equal(
             [

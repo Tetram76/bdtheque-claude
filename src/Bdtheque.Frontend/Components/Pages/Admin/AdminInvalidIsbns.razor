@@ -44,9 +44,7 @@
         <InitialNavigation Current="@_query.Entry" EntryHref="@(entry => (_query with { Entry = entry, Page = 1 }).Href())" />
 
         @* Out of every error to correct, the number of the home page, once searched or filtered beyond the state by default. *@
-        <ListSummary Count="@CountText()" Entry="@_query.Entry"
-                     Narrowed="@(_query.ShownState == InvalidIsbnState.ToCorrect && (_query.Text is not null || _query.ActiveFilterCount > 1))"
-                     WholeCount="@(_query.ShownState == InvalidIsbnState.ToCorrect ? _checks?.InvalidIsbnCount : null)" Order="@L["Order"]" />
+        <ListSummary Order="@L["Order"]" />
 
         @if (_list!.Editions.Items.Count == 0)
         {
@@ -304,23 +302,6 @@
     }
 
     private string AlbumLabel(AlbumSummary album) => Labels.Album(album, _settings!.AlbumLabelFormat);
-
-    // « 6 éditions dont 1 acceptée », when the errors accepted are presented with those to correct.
-    private string CountText()
-    {
-        var count = _list!.Editions.TotalCount;
-        var editions = count switch
-        {
-            0 => L["Count.None"].Value,
-            1 => L["Count.One"].Value,
-            _ => L["Count.Other", Format.Number(count)].Value,
-        };
-        if (_query.ShownState != InvalidIsbnState.All || _list.AcceptedCount == 0)
-            return editions;
-
-        var accepted = _list.AcceptedCount == 1 ? "Count.Accepted.One" : "Count.Accepted.Other";
-        return L[accepted, editions, Format.Number(_list.AcceptedCount)];
-    }
 
     // « Achat, 2004 »: the mode of the acquisition, and its year when its date is known.
     private string AcquisitionText(InvalidIsbnListItem row)

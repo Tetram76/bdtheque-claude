@@ -45,15 +45,6 @@
   <data name="Filter.State" xml:space="preserve">
     <value>Possession</value>
   </data>
-  <data name="Count.None" xml:space="preserve">
-    <value>Aucune série</value>
-  </data>
-  <data name="Count.One" xml:space="preserve">
-    <value>1 série</value>
-  </data>
-  <data name="Count.Other" xml:space="preserve">
-    <value>{0} séries</value>
-  </data>
   <data name="Order" xml:space="preserve">
     <value>Triées par titre</value>
   </data>

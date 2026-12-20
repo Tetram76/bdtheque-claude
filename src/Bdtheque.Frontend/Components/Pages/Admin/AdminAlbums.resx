@@ -57,15 +57,6 @@
   <data name="State.OutsideCollection" xml:space="preserve">
     <value>Catalogué</value>
   </data>
-  <data name="Count.None" xml:space="preserve">
-    <value>Aucun album</value>
-  </data>
-  <data name="Count.One" xml:space="preserve">
-    <value>1 album</value>
-  </data>
-  <data name="Count.Other" xml:space="preserve">
-    <value>{0} albums</value>
-  </data>
   <data name="Order" xml:space="preserve">
     <value>Triés par titre, la série tenant lieu de titre aux albums qui n'en ont pas</value>
   </data>

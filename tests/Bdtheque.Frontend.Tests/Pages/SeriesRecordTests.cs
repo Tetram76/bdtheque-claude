@@ -239,11 +239,17 @@ public sealed class SeriesRecordTests : BunitContext, IDisposable
     }
 
     [Fact]
-    public void Albums_AreCounted_ByKind()
+    // No line counts the albums of the block: each group is followed by its count, the first counted by kind when it holds
+    // volumes and omnibuses (visuel/fiche-serie/contenu.md, #824).
+    public void Albums_NoLineCountsThem_EachGroupItsCount_ByKindForVolumesAndOmnibuses()
     {
         _catalog.Series = Series();
 
-        Assert.Equal("5 albums : 3 tomes, 1 intégrale, 1 hors-série", BlockOf(Open(), "Combien d'albums ?").QuerySelector(".series-albums-count")!.TextContent.Trim());
+        var block = BlockOf(Open(), "Combien d'albums ?");
+
+        Assert.Equal(["Tomes et intégrales (3 tomes, 1 intégrale)", "Hors-séries (1)"], block.QuerySelectorAll(".series-group h3").Select(h => Normalized(h.TextContent)));
+        // Its heading, then its two groups, nothing between them.
+        Assert.Equal(["HEADER", "DIV", "DIV"], block.Children.Select(child => child.TagName));
     }
 
     [Fact]
@@ -254,7 +260,7 @@ public sealed class SeriesRecordTests : BunitContext, IDisposable
         var block = BlockOf(Open(), "Combien d'albums ?");
 
         var groups = block.QuerySelectorAll(".series-group");
-        Assert.Equal(["Tomes et intégrales (4)", "Hors-séries (1)"], groups.Select(g => Normalized(g.QuerySelector("h3")!.TextContent)));
+        Assert.Equal(2, groups.Length);
         var cards = block.QuerySelectorAll(".album-card");
         Assert.Equal(AlbumIds.Select(AppPaths.Album), cards.Select(c => c.QuerySelector("a")!.GetAttribute("href")));
         Assert.Equal(["Premier", "Le Premier Cycle", "Cinquième", "Tome 6", "Carnets"], cards.Select(c => c.QuerySelector(".album-card-title")!.TextContent.Trim()));
@@ -310,20 +316,32 @@ public sealed class SeriesRecordTests : BunitContext, IDisposable
         Assert.Empty(page.FindAll(".series-progress"));
         var block = BlockOf(page, "Combien d'albums ?");
         Assert.Equal("Aucun album dans la série pour l'instant.", block.QuerySelector(".series-albums-none")!.TextContent.Trim());
-        Assert.Empty(block.QuerySelectorAll(".series-albums-count"));
         Assert.Empty(block.QuerySelectorAll(".series-group"));
         Assert.Equal(3, page.FindAll(".series-pile svg.cover-blank").Count);
     }
 
-    [Fact]
-    public void SeriesWithoutSpecialIssue_HasASingleGroup()
+    // A single group keeps its title and its count, titled by what it holds (visuel/fiche-serie/contenu.md, #824).
+    [Theory]
+    [InlineData("All", "Tomes et intégrales (3 tomes, 1 intégrale)")]
+    [InlineData("Regular", "Tomes (3)")]
+    [InlineData("Omnibus", "Intégrales (1)")]
+    [InlineData("Special", "Hors-séries (1)")]
+    public void SeriesWithASingleGroup_TitledByWhatItHolds_WithItsCount(string kept, string title)
     {
-        _catalog.Series = Series() with { Albums = [.. Series().Albums.Take(4)] };
+        _catalog.Series = Series() with
+        {
+            Albums = [.. Series().Albums.Where(card => kept switch
+            {
+                "Regular" => card.Album is { IsSpecialIssue: false, Type: AlbumType.Regular },
+                "Omnibus" => card.Album.Type == AlbumType.Omnibus,
+                "Special" => card.Album.IsSpecialIssue,
+                _ => !card.Album.IsSpecialIssue,
+            })],
+        };
 
         var block = BlockOf(Open(), "Combien d'albums ?");
 
-        Assert.Equal(["Tomes et intégrales (4)"], block.QuerySelectorAll(".series-group h3").Select(h => Normalized(h.TextContent)));
-        Assert.Equal("4 albums : 3 tomes, 1 intégrale", block.QuerySelector(".series-albums-count")!.TextContent.Trim());
+        Assert.Equal([title], block.QuerySelectorAll(".series-group h3").Select(h => Normalized(h.TextContent)));
     }
 
     [Fact]

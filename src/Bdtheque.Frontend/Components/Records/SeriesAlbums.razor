@@ -5,12 +5,14 @@
 @inject RecordLabels Labels
 @inject DisplayFormatter Format
 
-@* The albums of a series on its record (visuel/fiche-serie/contenu.md): their count by kind, then the albums in the order of
-   the series (fonctionnel/regles-metier/ordre-des-albums-dans-une-serie.md), which puts the special issues last, in two
-   groups: the volumes and omnibuses, then the special issues. Each album is a card of a grid leading to its record: its cover
-   (fonctionnel/regles-metier/couverture-d-un-album.md), its volume and its title, its rating when set, and where it stands with
-   regard to the collection, as the lists tell it. A series without any album says so here, the one block a record keeps
-   without anything to present, as a series without album makes little sense (visuel/fiche-serie/contenu.md). *@
+@* The albums of a series on its record (visuel/fiche-serie/contenu.md), in the order of the series
+   (fonctionnel/regles-metier/ordre-des-albums-dans-une-serie.md), which puts the special issues last, in two groups: the
+   volumes and omnibuses, then the special issues. No line counts the albums of the block: each group is titled by what it
+   holds and followed by its count, even alone, a long first group hiding its count once the second is reached (#824). Each
+   album is a card of a grid leading to its record: its cover (fonctionnel/regles-metier/couverture-d-un-album.md), its volume
+   and its title, its rating when set, and where it stands with regard to the collection, as the lists tell it. A series
+   without any album says so here, the one block a record keeps without anything to present, as a series without album makes
+   little sense (visuel/fiche-serie/contenu.md). *@
 <Block Title="@L["Title"]" Kicker="@L["Kicker"]" data-part="albums">
     @if (Albums.Count == 0)
     {
@@ -18,13 +20,12 @@
     }
     else
     {
-        <p class="series-albums-count">@Count</p>
-        @foreach (var (title, albums) in Groups)
+        @foreach (var group in Groups)
         {
             <div class="series-group">
-                <h3>@title <span class="series-group-count">(@Format.Number(albums.Count))</span></h3>
+                <h3>@group.Title <span class="series-group-count">(@group.Count)</span></h3>
                 <ol class="album-cards">
-                    @foreach (var card in albums)
+                    @foreach (var card in group.Albums)
                     {
                         var album = card.Album;
                         @* Without its own title, an album is named by its volume alone (« Tome 3 »), presented once. *@
@@ -53,26 +54,32 @@
     [Parameter, EditorRequired]
     public IReadOnlyList<AlbumCard> Albums { get; set; } = [];
 
-    // The order of the series puts the special issues last: each group keeps it.
-    private IEnumerable<(string Title, List<AlbumCard> Albums)> Groups =>
-        new (string Title, List<AlbumCard> Albums)[]
-        {
-            (L["Group.Volumes"], [.. Albums.Where(a => !a.Album.IsSpecialIssue)]),
-            (L["Group.SpecialIssues"], [.. Albums.Where(a => a.Album.IsSpecialIssue)]),
-        }.Where(group => group.Albums.Count > 0);
-
-    // « 32 albums : 28 tomes, 2 intégrales, 2 hors-séries », each kind only when the series has any.
-    private string Count
+    // The order of the series puts the special issues last: each group keeps it; a group without album is not presented.
+    private IEnumerable<(string Title, string Count, List<AlbumCard> Albums)> Groups
     {
         get
         {
-            var regular = Albums.Count(a => a.Album is { IsSpecialIssue: false, Type: AlbumType.Regular });
-            var omnibus = Albums.Count(a => a.Album is { IsSpecialIssue: false, Type: AlbumType.Omnibus });
-            var special = Albums.Count(a => a.Album.IsSpecialIssue);
-            var kinds = new[] { ("Regular", regular), ("Omnibus", omnibus), ("Special", special) }
-                .Where(kind => kind.Item2 > 0)
-                .Select(kind => L[$"Count.{kind.Item1}.{(kind.Item2 > 1 ? "Other" : "One")}", Format.Number(kind.Item2)].Value);
-            return L[Albums.Count > 1 ? "Count.Other" : "Count.One", Format.Number(Albums.Count), string.Join(", ", kinds)];
+            List<AlbumCard> volumes = [.. Albums.Where(a => !a.Album.IsSpecialIssue)];
+            if (volumes.Count > 0)
+                yield return VolumesGroup(volumes);
+
+            List<AlbumCard> specials = [.. Albums.Where(a => a.Album.IsSpecialIssue)];
+            if (specials.Count > 0)
+                yield return (L["Group.SpecialIssues"], Format.Number(specials.Count), specials);
         }
     }
+
+    // « Tomes (4) », « Intégrales (2) », or « Tomes et intégrales (28 tomes, 2 intégrales) », counted by kind when it holds both.
+    private (string Title, string Count, List<AlbumCard> Albums) VolumesGroup(List<AlbumCard> volumes)
+    {
+        var regular = volumes.Count(a => a.Album.Type == AlbumType.Regular);
+        var omnibus = volumes.Count - regular;
+        if (omnibus == 0)
+            return (L["Group.Regular"], Format.Number(regular), volumes);
+        if (regular == 0)
+            return (L["Group.Omnibus"], Format.Number(omnibus), volumes);
+        return (L["Group.Volumes"], $"{Kind("Regular", regular)}, {Kind("Omnibus", omnibus)}", volumes);
+    }
+
+    private string Kind(string kind, int count) => L[$"Count.{kind}.{(count > 1 ? "Other" : "One")}", Format.Number(count)];
 }

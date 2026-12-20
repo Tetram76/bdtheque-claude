@@ -1,4 +1,4 @@
-/* The count and the order of the list, recalled in plain words. */
+/* The count, if any, and the order of the list, recalled in plain words. */
 .list-summary {
     display: flex;
     flex-wrap: wrap;
@@ -12,4 +12,9 @@
 
 .list-summary strong {
     color: var(--color-text);
+}
+
+/* The order keeps its place on the right, with or without a count before it. */
+.list-summary-order {
+    margin-inline-start: auto;
 }
