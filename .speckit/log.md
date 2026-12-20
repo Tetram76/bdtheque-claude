@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2026-12-20
+
+* **Décision de l'utilisateur** (#808) : dans « La vitrine de librairie », le texte atténué devient `#76654F`, un lien en terre cuite sur le crème `#A3472F`, et les petites mentions en laiton sur le vert bouteille `#BC9853`, pour atteindre le contraste d'un texte, comme dans les maquettes des autres écrans ; la maquette du dashboard, `librairie.html`, reprend ces couleurs ([La vitrine de librairie](visuel/dashboard/la-vitrine-de-librairie.md)).
+
 ## 2026-12-19
 
 * **Décision de l'utilisateur** (#843) : au parcours comme à sa recherche, le menu de la donnée ne propose jamais une fiche liée qui ramène à une fiche quittée par un chemin unique, ni une fiche liée qui ne peut qu'être absente par le chemin suivi ([Recherche avancée](visuel/recherche-avancee/recherche-avancee.md)) ; le schéma décrit pour cela le lien inverse de chaque lien et ses fiches liées toujours absentes ([Recherche avancée : mise en œuvre](choix-implementation/recherche-avancee/recherche-avancee-mise-en-oeuvre.md)), que le menu applique selon le lien d'arrivée ([Écran de la recherche avancée : mise en œuvre](choix-implementation/recherche-avancee/ecran-de-la-recherche-avancee-mise-en-oeuvre.md)).
