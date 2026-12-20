@@ -148,7 +148,7 @@
     <value>{0} jamais utilisées</value>
   </data>
   <data name="Frequency.Month" xml:space="preserve">
-    <value>{0} : {1}</value>
+    <value>{0} : {1}</value>
   </data>
   <data name="Frequency.Text" xml:space="preserve">
     <value>Utilisée {0} mois sur {1}</value>

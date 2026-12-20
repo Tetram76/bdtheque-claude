@@ -37,7 +37,7 @@
     <value>Identification</value>
   </data>
   <data name="FirstPublication" xml:space="preserve">
-    <value>Première publication :</value>
+    <value>Première publication :</value>
   </data>
   <data name="Block.Editions" xml:space="preserve">
     <value>Les éditions</value>
@@ -64,7 +64,7 @@
     <value>Éditions de l&apos;album</value>
   </data>
   <data name="Editions.Help.Intended" xml:space="preserve">
-    <value>L&apos;album est visé par une intention d&apos;acquisition : sa première édition s&apos;ajoute en confirmant l&apos;acquisition.</value>
+    <value>L&apos;album est visé par une intention d&apos;acquisition : sa première édition s&apos;ajoute en confirmant l&apos;acquisition.</value>
   </data>
   <data name="Pages" xml:space="preserve">
     <value>{0} pages</value>
@@ -133,7 +133,7 @@
     <value>Intentions d&apos;acquisition sur l&apos;album</value>
   </data>
   <data name="Intents.Help" xml:space="preserve">
-    <value>Une intention ne vise l&apos;album entier que tant qu&apos;il n&apos;a aucune édition, possédée ou visée ; ensuite, elle vise une édition précise, saisie sans exemplaire ni valeur.</value>
+    <value>Une intention ne vise l&apos;album entier que tant qu&apos;il n&apos;a aucune édition, possédée ou visée ; ensuite, elle vise une édition précise, saisie sans exemplaire ni valeur.</value>
   </data>
   <data name="Target.Album" xml:space="preserve">
     <value>Album</value>
@@ -148,7 +148,7 @@
     <value>Posée le</value>
   </data>
   <data name="EditIntent.Label" xml:space="preserve">
-    <value>Modifier l&apos;intention : {0}</value>
+    <value>Modifier l&apos;intention : {0}</value>
   </data>
   <data name="ToEdition" xml:space="preserve">
     <value>Viser une édition…</value>
@@ -157,7 +157,7 @@
     <value>Viser une édition plutôt que l&apos;album</value>
   </data>
   <data name="More.Intent" xml:space="preserve">
-    <value>Autres actions sur l&apos;intention : {0}</value>
+    <value>Autres actions sur l&apos;intention : {0}</value>
   </data>
   <data name="Menu.ToAlbum" xml:space="preserve">
     <value>Viser plutôt l&apos;album…</value>
@@ -172,16 +172,16 @@
     <value>, modifié le</value>
   </data>
   <data name="Deletion.Title" xml:space="preserve">
-    <value>Supprimer cette édition ?</value>
+    <value>Supprimer cette édition ?</value>
   </data>
   <data name="Deletion.Refusal.Lead" xml:space="preserve">
-    <value>L'édition est encore désignée par :</value>
+    <value>L'édition est encore désignée par :</value>
   </data>
   <data name="Removal.Title" xml:space="preserve">
-    <value>Retirer cette intention d&apos;acquisition ?</value>
+    <value>Retirer cette intention d&apos;acquisition ?</value>
   </data>
   <data name="Removal.Refusal.Lead" xml:space="preserve">
-    <value>L'intention est encore désignée par :</value>
+    <value>L'intention est encore désignée par :</value>
   </data>
   <data name="Deletion.Refusal.Hint.SavedSearch.One" xml:space="preserve">
     <value>retirez l'édition de ses critères</value>
@@ -196,10 +196,10 @@
     <value>retirez l'intention de leurs critères</value>
   </data>
   <data name="Conversion.Title" xml:space="preserve">
-    <value>Viser plutôt l&apos;album ?</value>
+    <value>Viser plutôt l&apos;album ?</value>
   </data>
   <data name="Conversion.Refusal.Lead" xml:space="preserve">
-    <value>L&apos;édition visée est encore désignée par :</value>
+    <value>L&apos;édition visée est encore désignée par :</value>
   </data>
   <data name="Menu.Move" xml:space="preserve">
     <value>Déplacer vers un autre album…</value>

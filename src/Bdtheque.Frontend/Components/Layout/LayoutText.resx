@@ -130,7 +130,7 @@
     <value>Se déconnecter</value>
   </data>
   <data name="UnhandledError" xml:space="preserve">
-    <value>Une erreur inattendue a interrompu la page : rechargez-la pour continuer.</value>
+    <value>Une erreur inattendue a interrompu la page : rechargez-la pour continuer.</value>
   </data>
   <data name="Reload" xml:space="preserve">
     <value>Recharger la page</value>
@@ -142,7 +142,7 @@
     <value>Reconnexion au serveur…</value>
   </data>
   <data name="Reconnect.RepeatedAttempt" xml:space="preserve">
-    <value>Reconnexion impossible pour l&apos;instant : nouvel essai dans</value>
+    <value>Reconnexion impossible pour l&apos;instant : nouvel essai dans</value>
   </data>
   <data name="Reconnect.Seconds" xml:space="preserve">
     <value>secondes.</value>

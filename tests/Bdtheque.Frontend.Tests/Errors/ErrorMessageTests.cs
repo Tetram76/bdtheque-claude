@@ -147,7 +147,7 @@ public sealed class ErrorMessageTests : BunitContext
     // another category keeps its own text, which says what to do about it.
     [Theory]
     [InlineData(ProblemCategory.Technical, "La recherche n'a pas abouti.")]
-    [InlineData(ProblemCategory.Functional, "Cette fiche n'existe plus : elle a été supprimée entre-temps.")]
+    [InlineData(ProblemCategory.Functional, "Cette fiche n'existe plus\u00A0: elle a été supprimée entre-temps.")]
     public void TechnicalText_WordsOnlyATechnicalError(ProblemCategory category, string expected)
     {
         var message = Render<ErrorMessage>(parameters => parameters

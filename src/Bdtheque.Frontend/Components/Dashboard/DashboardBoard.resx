@@ -13,19 +13,19 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Greeting.1" xml:space="preserve">
-    <value>Entrez donc, il y a de quoi lire !</value>
+    <value>Entrez donc, il y a de quoi lire !</value>
   </data>
   <data name="Greeting.2" xml:space="preserve">
-    <value>Installez-vous, la collection vous attend !</value>
+    <value>Installez-vous, la collection vous attend !</value>
   </data>
   <data name="Greeting.3" xml:space="preserve">
-    <value>Alors, on bouquine ?</value>
+    <value>Alors, on bouquine ?</value>
   </data>
   <data name="Greeting.4" xml:space="preserve">
-    <value>Encore de la place sur les étagères ? Pas sûr…</value>
+    <value>Encore de la place sur les étagères ? Pas sûr…</value>
   </data>
   <data name="Greeting.5" xml:space="preserve">
-    <value>Attention, ça déborde des étagères !</value>
+    <value>Attention, ça déborde des étagères !</value>
   </data>
   <data name="Issue" xml:space="preserve">
     <value>Édition du jour · n°</value>
@@ -58,25 +58,25 @@
     <value>éditions</value>
   </data>
   <data name="Spotlight.Title" xml:space="preserve">
-    <value>À la une aujourd'hui !</value>
+    <value>À la une aujourd'hui !</value>
   </data>
   <data name="Spotlight.WithoutDay" xml:space="preserve">
-    <value>Pas d'édition à la une sans la date de votre navigateur : elle apparaît dès qu'il accepte les cookies et les scripts de BDthèque.</value>
+    <value>Pas d'édition à la une sans la date de votre navigateur : elle apparaît dès qu'il accepte les cookies et les scripts de BDthèque.</value>
   </data>
   <data name="Latest.Title" xml:space="preserve">
-    <value>Tout juste arrivés !</value>
+    <value>Tout juste arrivés !</value>
   </data>
   <data name="Latest.AllAlbums" xml:space="preserve">
     <value>Tous les albums</value>
   </data>
   <data name="Value.Title" xml:space="preserve">
-    <value>Ça vaut combien, tout ça ?</value>
+    <value>Ça vaut combien, tout ça ?</value>
   </data>
   <data name="Value.NotYet" xml:space="preserve">
     <value>La valeur de la collection sera estimée dans une prochaine version de BDthèque.</value>
   </data>
   <data name="Statistics.Title" xml:space="preserve">
-    <value>Et la collection, alors ?</value>
+    <value>Et la collection, alors ?</value>
   </data>
   <data name="Statistics.NotYet" xml:space="preserve">
     <value>Les statistiques de la collection arriveront dans une prochaine version de BDthèque.</value>

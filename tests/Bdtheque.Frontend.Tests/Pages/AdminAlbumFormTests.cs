@@ -338,7 +338,7 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         var failure = page.Find(".classification-tags [role=alert]");
         Assert.Equal("technical", failure.GetAttribute("data-error-category"));
         Assert.True(failure.HasAttribute("data-error-compact"));
-        Assert.Equal("La lecture des univers parents n'a pas abouti : l'univers est présenté par son nom seul.", failure.QuerySelector("[data-error-text]")!.TextContent.Trim());
+        Assert.Equal("La lecture des univers parents n'a pas abouti\u00A0: l'univers est présenté par son nom seul.", failure.QuerySelector("[data-error-text]")!.TextContent.Trim());
 
         await tags.InvokeAsync(() => tags.Instance.OnRemove.InvokeAsync(new RecordOption(harbour, "Le port", "Univers Hergé")));
 
@@ -493,8 +493,8 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         Assert.Equal("functional", error.GetAttribute("data-error-category"));
         Assert.Equal("Fiche modifiée entre-temps", error.QuerySelector("[data-error-label]")!.TextContent);
         // What the reload does with what was typed, the text common to the forms that offer it again (#706).
-        Assert.Equal("L'album a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n'a été écrasé. "
-            + "Rechargez la fiche pour partir de son état actuel ; ce que vous avez saisi vous sera de nouveau proposé sous chaque "
+        Assert.Equal("L'album a été modifié entre-temps, depuis un autre onglet ou un autre appareil\u00A0: rien n'a été écrasé. "
+            + "Rechargez la fiche pour partir de son état actuel\u202F; ce que vous avez saisi vous sera de nouveau proposé sous chaque "
             + "donnée que vous avez changée.", error.QuerySelector("[data-error-text]")!.TextContent.Trim());
         Assert.Equal(["Recharger la fiche", "Voir mes changements"], error.QuerySelectorAll("button").Select(b => b.TextContent.Trim()));
 
@@ -716,7 +716,7 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
 
         var genres = page.FindAll(".classification-tags")[0];
         var removal = AssertInError(genres, "polar");
-        Assert.Equal("«\u00A0polar\u00A0» est déjà pris : deux libellés qui ne diffèrent que par la casse ou les accents désignent le même genre.",
+        Assert.Equal("«\u00A0polar\u00A0» est déjà pris\u00A0: deux libellés qui ne diffèrent que par la casse ou les accents désignent le même genre.",
             page.Find($"#{removal.GetAttribute("aria-describedby")}").TextContent.Trim());
         Assert.Null(Tag(genres, "Humour").GetAttribute("data-invalid"));
     }
@@ -741,7 +741,7 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         foreach (var line in lines.Skip(1))
         {
             var removal = AssertInError(line, "Juan Diaz Canales");
-            Assert.Equal("«\u00A0Juan Diaz Canales\u00A0» est déjà pris : deux noms qui ne diffèrent que par la casse ou les accents désignent le même auteur.",
+            Assert.Equal("«\u00A0Juan Diaz Canales\u00A0» est déjà pris\u00A0: deux noms qui ne diffèrent que par la casse ou les accents désignent le même auteur.",
                 line.QuerySelector($"#{removal.GetAttribute("aria-describedby")}")!.TextContent.Trim());
         }
     }
@@ -803,7 +803,7 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         var field = page.Find("#album-series");
         Assert.Equal("true", field.GetAttribute("aria-invalid"));
         Assert.Contains(field.GetAttribute("aria-describedby")!.Split(' '),
-            id => page.Find($"#{id}").TextContent.Trim() == "Trop long : raccourcissez ce texte.");
+            id => page.Find($"#{id}").TextContent.Trim() == "Trop long\u00A0: raccourcissez ce texte.");
     }
 
     [Fact]
@@ -992,7 +992,7 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         Assert.Equal("Les Bijoux de la Castafiore", page.Find("#album-title").GetAttribute("value"));
         Assert.Equal("1964", page.Find("#album-publication-year").GetAttribute("value"));
         var line = page.Find("#album-title-redo");
-        Assert.Equal("Votre saisie : Le Lotus rouge", line.QuerySelector("span")!.TextContent.Trim());
+        Assert.Equal("Votre saisie\u00A0: Le Lotus rouge", line.QuerySelector("span")!.TextContent.Trim());
         Assert.Equal(["Reprendre", "Rejeter"], line.QuerySelectorAll("button").Select(b => b.TextContent));
         Assert.Single(page.FindAll(".redo-line"));
         Assert.Empty(page.FindAll(".modified-mark"));

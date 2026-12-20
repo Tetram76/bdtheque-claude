@@ -218,7 +218,7 @@ public sealed class AdminSeriesFormTests : BunitContext, IDisposable
         var error = page.Find("#series-collection-failure [role=alert]");
         Assert.Equal("technical", error.GetAttribute("data-error-category"));
         Assert.True(error.HasAttribute("data-error-compact"));
-        Assert.Equal("Les collections de l'éditeur n'ont pas pu être lues : choisissez-le de nouveau.", error.QuerySelector("[data-error-text]")!.TextContent.Trim());
+        Assert.Equal("Les collections de l'éditeur n'ont pas pu être lues\u00A0: choisissez-le de nouveau.", error.QuerySelector("[data-error-text]")!.TextContent.Trim());
         Assert.Empty(page.FindAll("#series-collection-help"));
         Assert.Contains("series-collection-failure", page.Find("#series-collection").GetAttribute("aria-describedby"));
     }
@@ -533,7 +533,7 @@ public sealed class AdminSeriesFormTests : BunitContext, IDisposable
             },
         };
         await page.ClickAsync(() => page.Find("[role=alert]").QuerySelectorAll("button")[0]);
-        Assert.Equal("Votre saisie : —", page.Find("#series-collection-redo span").TextContent.Trim());
+        Assert.Equal("Votre saisie\u00A0: —", page.Find("#series-collection-redo span").TextContent.Trim());
 
         await page.ClickAsync(() => page.Find("#series-collection-redo").QuerySelectorAll("button")[0]);
 
@@ -598,7 +598,7 @@ public sealed class AdminSeriesFormTests : BunitContext, IDisposable
         Assert.Equal("true", tag.GetAttribute("data-invalid"));
         var removal = tag.QuerySelector(".tag-remove")!;
         Assert.Equal("true", removal.GetAttribute("data-error-focus"));
-        Assert.Equal("«\u00A0Le port\u00A0» est déjà pris au premier niveau : deux noms qui ne diffèrent que par la casse ou les accents désignent le même univers.",
+        Assert.Equal("«\u00A0Le port\u00A0» est déjà pris au premier niveau\u00A0: deux noms qui ne diffèrent que par la casse ou les accents désignent le même univers.",
             page.Find($"#{removal.GetAttribute("aria-describedby")}").TextContent.Trim());
     }
 

@@ -22,7 +22,7 @@
     <value>Nom</value>
   </data>
   <data name="Lead" xml:space="preserve">
-    <value>Vérifiez le nom tapé : un auteur connu sous un pseudonyme le porte en pseudonyme. L&apos;auteur ne sera créé qu&apos;à l&apos;enregistrement de la fiche.</value>
+    <value>Vérifiez le nom tapé : un auteur connu sous un pseudonyme le porte en pseudonyme. L&apos;auteur ne sera créé qu&apos;à l&apos;enregistrement de la fiche.</value>
   </data>
   <data name="Pseudonym" xml:space="preserve">
     <value>Pseudonyme</value>

@@ -485,7 +485,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         var error = page.Find("#edition-collection-failure [role=alert]");
         Assert.Equal("technical", error.GetAttribute("data-error-category"));
         Assert.True(error.HasAttribute("data-error-compact"));
-        Assert.Equal("Les collections de l'éditeur n'ont pas pu être lues : choisissez-le de nouveau.", error.QuerySelector("[data-error-text]")!.TextContent.Trim());
+        Assert.Equal("Les collections de l'éditeur n'ont pas pu être lues\u00A0: choisissez-le de nouveau.", error.QuerySelector("[data-error-text]")!.TextContent.Trim());
         Assert.Empty(page.FindAll("#edition-collection-help"));
         Assert.Contains("edition-collection-failure", page.Find("#edition-collection").GetAttribute("aria-describedby"));
     }
@@ -538,8 +538,8 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         Assert.Equal("Nouvelle édition", page.Find("h1").TextContent.Trim());
         Assert.Equal("Nouvelle édition", page.FindAll(".breadcrumb li")[^1].TextContent.Trim());
         Assert.Empty(page.FindAll(".entry-form-dates"));
-        Assert.Equal("Pré-remplie d'après la série «\u00A0Tintin\u00A0» : éditeur, état, reliure, orientation, sens de lecture, format et couleur. "
-                     + "Ce ne sont que des propositions : chaque valeur reste modifiable.",
+        Assert.Equal("Pré-remplie d'après la série «\u00A0Tintin\u00A0»\u00A0: éditeur, état, reliure, orientation, sens de lecture, format et couleur. "
+                     + "Ce ne sont que des propositions\u00A0: chaque valeur reste modifiable.",
             page.Find(".edition-preset").TextContent.Trim());
         Assert.Equal("Créer l'édition", page.Find(".save-bar button[type=submit]").TextContent.Trim());
         _api.Write = (_, _, _) => FakeAdminApi.Json(Owned, HttpStatusCode.Created);
@@ -877,8 +877,8 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
     [InlineData("Edition.InitialValueReferenceDateRequired", "/initialValueAmount", "edition-initial", "Sans date de référence, cette valeur ne peut pas être enregistrée.")]
     [InlineData("Edition.PageCountPositive", "/pageCount", "edition-pages", "Supérieur à zéro.")]
     // The text of an amount too precise cites the decimals its currency admits, the euro of the edition read.
-    [InlineData("Edition.AcquisitionAmountTooPrecise", "/acquisitionAmount", "edition-price", "Décimales admises par cette devise : 2.")]
-    [InlineData("Edition.InitialValueAmountTooPrecise", "/initialValueAmount", "edition-initial", "Décimales admises par cette devise : 2.")]
+    [InlineData("Edition.AcquisitionAmountTooPrecise", "/acquisitionAmount", "edition-price", "Décimales admises par cette devise\u00A0: 2.")]
+    [InlineData("Edition.InitialValueAmountTooPrecise", "/initialValueAmount", "edition-initial", "Décimales admises par cette devise\u00A0: 2.")]
     public async Task BusinessError_ToCorrect_PointsToItsField(string rule, string pointer, string field, string message)
     {
         var page = OpenOwned();
@@ -949,7 +949,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         Assert.Equal(path, new Uri(navigation.Uri).AbsolutePath);
         Assert.Empty(page.FindAll("[role=alert]"));
         Assert.Equal("", page.Find("#edition-year").GetAttribute("value") ?? "");
-        Assert.Equal("Votre saisie : 2011", page.Find("#edition-year-redo span").TextContent.Trim());
+        Assert.Equal("Votre saisie\u00A0: 2011", page.Find("#edition-year-redo span").TextContent.Trim());
     }
 
     [Fact]
@@ -1185,7 +1185,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         var error = failed.QuerySelector("[role=alert]")!;
         Assert.Equal("technical", error.GetAttribute("data-error-category"));
         Assert.True(error.HasAttribute("data-error-compact"));
-        Assert.Equal("L'envoi n'a pas pu aboutir : réessayez dans un instant.", error.QuerySelector("[data-error-text]")!.TextContent.Trim());
+        Assert.Equal("L'envoi n'a pas pu aboutir\u00A0: réessayez dans un instant.", error.QuerySelector("[data-error-text]")!.TextContent.Trim());
         Assert.Equal("3 visuels", page.Find(".edition-visuals-count").TextContent);
 
         await page.ClickAsync(".edition-visuals-upload-remove");
@@ -1309,7 +1309,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
 
         await page.ClickAsync(() => page.FindAll(".edition-visual")[1].QuerySelectorAll(".actions-menu-panel button")[^1]);
         var dialog = page.Find("dialog");
-        Assert.Equal("Supprimer ce visuel ?", dialog.QuerySelector(".dialog-title")!.TextContent);
+        Assert.Equal("Supprimer ce visuel\u202F?", dialog.QuerySelector(".dialog-title")!.TextContent);
         Assert.Equal("Planche 1", dialog.QuerySelector(".dialog-subject")!.TextContent.Trim());
         Assert.Contains("à l'enregistrement de la fiche", dialog.TextContent);
 
@@ -1356,7 +1356,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         _api.Write = (_, _, _) => FakeAdminApi.Json(new PendingVisualForm(AddedId, clock.GetUtcNow().AddHours(24)), HttpStatusCode.Created);
         await SendAsync(page, new TestBrowserFile("planche-oubliee.png", new byte[16]));
         await page.ClickAsync(() => page.Find(".edition-visual").QuerySelectorAll(".actions-menu-panel button")[^1]);
-        Assert.Equal("Supprimer ce visuel ?", page.Find("dialog .dialog-title").TextContent);
+        Assert.Equal("Supprimer ce visuel\u202F?", page.Find("dialog .dialog-title").TextContent);
 
         await page.InvokeAsync(() => clock.Advance(TimeSpan.FromHours(24)));
 
@@ -1461,7 +1461,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         Assert.Equal("2007", page.Find("#edition-year").GetAttribute("value"));
         Assert.Equal("T-21c", page.Find("#edition-reference").GetAttribute("value"));
         var line = page.Find("#edition-year-redo");
-        Assert.Equal("Votre saisie : 2011", line.QuerySelector("span")!.TextContent.Trim());
+        Assert.Equal("Votre saisie\u00A0: 2011", line.QuerySelector("span")!.TextContent.Trim());
         Assert.Equal(["Reprendre", "Rejeter"], line.QuerySelectorAll("button").Select(b => b.TextContent));
         Assert.Single(page.FindAll(".redo-line"));
         Assert.Empty(page.FindAll(".modified-mark"));
@@ -1564,7 +1564,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
             References = new(new PublisherListItem(Dargaud, "Dargaud", null), new PublisherCollectionListItem(longCourrier, "Long courrier", Dargaud, "Dargaud")),
         };
         await page.ClickAsync(() => page.Find("[role=alert]").QuerySelectorAll("button")[0]);
-        Assert.Equal("Votre saisie : —", page.Find("#edition-collection-redo span").TextContent.Trim());
+        Assert.Equal("Votre saisie\u00A0: —", page.Find("#edition-collection-redo span").TextContent.Trim());
 
         await page.ClickAsync(() => page.Find("#edition-collection-redo").QuerySelectorAll("button")[0]);
 
@@ -1603,7 +1603,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         await page.DragAndDropAsync(() => page.FindAll(".edition-visual")[2], () => page.FindAll(".edition-visual")[1]);
         await page.SubmitAsync("form");
         await page.ClickAsync(() => page.Find("[role=alert]").QuerySelectorAll("button")[0]);
-        Assert.Equal("Votre saisie : 3 visuels", page.Find("#edition-visuals-redo span").TextContent.Trim());
+        Assert.Equal("Votre saisie\u00A0: 3 visuels", page.Find("#edition-visuals-redo span").TextContent.Trim());
 
         await page.ClickAsync(() => page.Find("#edition-visuals-redo").QuerySelectorAll("button")[0]);
         _api.Write = (_, _, _) => FakeAdminApi.Json(Owned);
@@ -1625,7 +1625,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
 
         await page.ClickAsync(() => page.Find("[role=alert]").QuerySelectorAll("button")[0]);
 
-        Assert.Equal("Votre saisie : 2011", page.Find("#edition-year-redo span").TextContent.Trim());
+        Assert.Equal("Votre saisie\u00A0: 2011", page.Find("#edition-year-redo span").TextContent.Trim());
         Assert.Single(page.FindAll(".redo-line"));
 
         await page.ClickAsync(() => page.Find("#edition-year-redo").QuerySelectorAll("button")[0]);

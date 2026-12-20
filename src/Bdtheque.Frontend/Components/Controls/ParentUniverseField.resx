@@ -19,9 +19,9 @@
     <value>Univers parent</value>
   </data>
   <data name="Placeholder" xml:space="preserve">
-    <value>Aucun : univers de premier niveau</value>
+    <value>Aucun : univers de premier niveau</value>
   </data>
   <data name="Failed" xml:space="preserve">
-    <value>La lecture des univers parents n&apos;a pas abouti : l&apos;univers est présenté par son nom seul.</value>
+    <value>La lecture des univers parents n&apos;a pas abouti : l&apos;univers est présenté par son nom seul.</value>
   </data>
 </root>

@@ -24,11 +24,11 @@ public sealed class HomeTests : BunitContext, IDisposable
 
     private static readonly string[] Greetings =
     [
-        "Entrez donc, il y a de quoi lire !",
-        "Installez-vous, la collection vous attend !",
-        "Alors, on bouquine ?",
-        "Encore de la place sur les étagères ? Pas sûr…",
-        "Attention, ça déborde des étagères !",
+        "Entrez donc, il y a de quoi lire\u202F!",
+        "Installez-vous, la collection vous attend\u202F!",
+        "Alors, on bouquine\u202F?",
+        "Encore de la place sur les étagères\u202F? Pas sûr…",
+        "Attention, ça déborde des étagères\u202F!",
     ];
 
     private readonly CultureInfo _previous = CultureInfo.CurrentCulture;
@@ -62,7 +62,7 @@ public sealed class HomeTests : BunitContext, IDisposable
 
         var page = Render<Home>();
 
-        Assert.Equal("Les étagères attendent leur premier album !", page.Find("h1").TextContent.Trim());
+        Assert.Equal("Les étagères attendent leur premier album\u202F!", page.Find("h1").TextContent.Trim());
         Assert.Single(page.FindComponents<NoHeaderSearch>());
         Assert.Empty(page.FindAll("[data-counter]"));
         Assert.Contains("Le tableau de bord s'affichera dès la première édition entrée", page.Markup);
@@ -75,11 +75,11 @@ public sealed class HomeTests : BunitContext, IDisposable
 
         var page = Render<Home>();
 
-        Assert.Equal(["Albums", "Séries", "Auteurs", "Recherche avancée"], LinksOf(page, "On jette un œil quand même ?").Select(l => l.Text));
+        Assert.Equal(["Albums", "Séries", "Auteurs", "Recherche avancée"], LinksOf(page, "On jette un œil quand même\u202F?").Select(l => l.Text));
         Assert.Equal(
             [AppPaths.Albums, AppPaths.Series, AppPaths.Authors, AppPaths.AdvancedSearch],
-            LinksOf(page, "On jette un œil quand même ?").Select(link => link.Href));
-        Assert.Equal([("Ouvrir l'administration", AppPaths.AdminHome)], LinksOf(page, "C'est votre collection ?").Select(l => (l.Text, l.Href)));
+            LinksOf(page, "On jette un œil quand même\u202F?").Select(link => link.Href));
+        Assert.Equal([("Ouvrir l'administration", AppPaths.AdminHome)], LinksOf(page, "C'est votre collection\u202F?").Select(l => (l.Text, l.Href)));
     }
 
     [Fact]
@@ -130,11 +130,11 @@ public sealed class HomeTests : BunitContext, IDisposable
 
         var page = Render<Home>();
 
-        var spotlight = BlockOf(page, "À la une aujourd'hui !");
+        var spotlight = BlockOf(page, "À la une aujourd'hui\u202F!");
         Assert.Null(spotlight.QuerySelector("a"));
         Assert.Null(spotlight.QuerySelector("img"));
         Assert.Equal(
-            "Pas d'édition à la une sans la date de votre navigateur : elle apparaît dès qu'il accepte les cookies et les scripts de BDthèque.",
+            "Pas d'édition à la une sans la date de votre navigateur\u00A0: elle apparaît dès qu'il accepte les cookies et les scripts de BDthèque.",
             spotlight.QuerySelector("p.dashboard-muted")!.TextContent);
         Assert.Equal(3, page.FindAll("[data-counter]").Count);
     }
@@ -146,7 +146,7 @@ public sealed class HomeTests : BunitContext, IDisposable
 
         var page = Render<Home>();
 
-        var spotlight = BlockOf(page, "À la une aujourd'hui !");
+        var spotlight = BlockOf(page, "À la une aujourd'hui\u202F!");
         Assert.Equal(AppPaths.Album(AlbumId), spotlight.QuerySelector("a")!.GetAttribute("href"));
         Assert.Equal("Le Lotus bleu (Tintin - T. 5)", spotlight.QuerySelector("a")!.TextContent.Trim());
         Assert.Contains("Casterman, site externe [1946]", spotlight.TextContent);
@@ -162,13 +162,13 @@ public sealed class HomeTests : BunitContext, IDisposable
 
         // The label of the edition is no link itself: its publisher leads to its site, as in the latest entries
         // (fonctionnel/presentation/libelle-d-une-edition.md, visuel/dashboard/contenu-commun.md).
-        var casterman = BlockOf(page, "À la une aujourd'hui !").QuerySelector("a.publisher")!;
+        var casterman = BlockOf(page, "À la une aujourd'hui\u202F!").QuerySelector("a.publisher")!;
         Assert.Equal(("Casterman, site externe", "https://www.casterman.com", "_blank"),
             (casterman.TextContent, casterman.GetAttribute("href"), casterman.GetAttribute("target")));
 
         _catalog.Dashboard = Collection() with { Content = Collection().Content! with { Spotlight = Collection().Content!.Spotlight! with { PublisherWebsite = null } } };
 
-        var unknown = BlockOf(Render<Home>(), "À la une aujourd'hui !");
+        var unknown = BlockOf(Render<Home>(), "À la une aujourd'hui\u202F!");
         Assert.Null(unknown.QuerySelector("a.publisher"));
         Assert.Equal("Casterman", unknown.QuerySelector("span.publisher")!.TextContent);
     }
@@ -181,7 +181,7 @@ public sealed class HomeTests : BunitContext, IDisposable
 
         var page = Render<Home>();
 
-        Assert.Equal("T. 5 - Le Lotus bleu (Tintin)", BlockOf(page, "À la une aujourd'hui !").QuerySelector("a")!.TextContent.Trim());
+        Assert.Equal("T. 5 - Le Lotus bleu (Tintin)", BlockOf(page, "À la une aujourd'hui\u202F!").QuerySelector("a")!.TextContent.Trim());
     }
 
     [Fact]
@@ -191,14 +191,14 @@ public sealed class HomeTests : BunitContext, IDisposable
 
         var page = Render<Home>();
 
-        var entries = BlockOf(page, "Tout juste arrivés !").QuerySelectorAll("li");
+        var entries = BlockOf(page, "Tout juste arrivés\u202F!").QuerySelectorAll("li");
         Assert.Equal(2, entries.Length);
         Assert.Contains("Le Lotus bleu (Tintin - T. 5)", entries[0].TextContent);
         Assert.Contains("01/11/2026", entries[0].TextContent);
         Assert.Contains("Astérix", entries[1].TextContent);
         // Entered at 23:30 universal time, the 4th: already the 5th in Paris.
         Assert.Contains("05/10/2026", entries[1].TextContent);
-        Assert.Equal(AppPaths.Albums, BlockOf(page, "Tout juste arrivés !").QuerySelectorAll("a")[^1].GetAttribute("href"));
+        Assert.Equal(AppPaths.Albums, BlockOf(page, "Tout juste arrivés\u202F!").QuerySelectorAll("a")[^1].GetAttribute("href"));
     }
 
     [Fact]
@@ -210,7 +210,7 @@ public sealed class HomeTests : BunitContext, IDisposable
 
         // A publisher whose website is known leads to it, and is otherwise no link (visuel/dashboard/contenu-commun.md), as on
         // the records of the consultation: the same presentation of a publisher.
-        var entries = BlockOf(page, "Tout juste arrivés !").QuerySelectorAll("li");
+        var entries = BlockOf(page, "Tout juste arrivés\u202F!").QuerySelectorAll("li");
         var casterman = entries[0].QuerySelector("a.publisher")!;
         Assert.Equal(("Casterman, site externe", "https://www.casterman.com", "_blank"),
             (casterman.TextContent, casterman.GetAttribute("href"), casterman.GetAttribute("target")));
@@ -225,7 +225,7 @@ public sealed class HomeTests : BunitContext, IDisposable
 
         var page = Render<Home>();
 
-        var value = BlockOf(page, "Ça vaut combien, tout ça ?");
+        var value = BlockOf(page, "Ça vaut combien, tout ça\u202F?");
         Assert.DoesNotMatch(@"\d", value.TextContent);
         Assert.DoesNotContain("€", value.TextContent);
     }
