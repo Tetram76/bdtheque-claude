@@ -113,10 +113,6 @@ public sealed partial class DashboardHomeTests(CollectionApplication application
     // the common one otherwise.
     private static string SpotlightTitle(string theme) => theme == "librairie" ? "Le coup de cœur du jour" : "À la une aujourd'hui !";
 
-    // The title of the spotlight: the favourite of the bookseller in a bookshop (visuel/dashboard/la-vitrine-de-librairie.md),
-    // the common one otherwise.
-    private static string SpotlightTitle(string theme) => theme == "librairie" ? "Le coup de cœur du jour" : "À la une aujourd'hui !";
-
     // The accessible name of a publisher leading to its site: its name, then the announcement of a site out of the application.
     [GeneratedRegex("^Casterman.*site externe$")]
     private static partial Regex PublisherLeavingTheApplication();
