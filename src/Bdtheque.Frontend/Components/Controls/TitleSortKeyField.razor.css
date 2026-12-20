@@ -3,8 +3,11 @@
 
 /* The mode, a small mark: filled once the key is entered by hand, which the title no longer changes. The box of the mark
    Modifié (ModifiedMark), which it follows on the line of the label once the key is changed: its size, its margins, its
-   border and its height of line, so that the two pills line up whatever the width of the border of the controls. */
+   border and its height of line, so that the two pills line up whatever the width of the border of the controls. Like it,
+   it sits on the baseline of the label (Field, .field-heading), and its negative margins keep the line as tall as the label:
+   centred in the line while the mark Modifié sits on the baseline of the text, the two pills were a pixel apart. */
 .sort-key-mode {
+    margin-block: -0.25em;
     padding: 0 0.6em;
     border: 1.5px solid var(--color-control-border);
     border-radius: var(--radius-pill);

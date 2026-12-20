@@ -177,6 +177,7 @@
     --border-header: 3px solid #B8924A;
     --border-width-help: 1px;
     --radius-help: 50%;
+    --radius-classification: 0.125rem;
     --shadow-block: 0 1px 4px rgb(42 36 32 / 0.12);
     --shadow-raised: 0 1px 4px rgb(42 36 32 / 0.12);
     --border-floating: 1px solid #B8924A;
@@ -260,10 +261,16 @@
     line-height: 1.1;
 }
 
-/* The titles of the pages and of the blocks, in the sign serif, in italics, of bottle green. */
-[data-theme="librairie"] :is(h1, h2) {
+/* The titles of the blocks, in the sign serif, in italics, of bottle green; the title of a page stays upright, of the color
+   of the text. */
+[data-theme="librairie"] .block-title {
     color: #1E3B2F;
     font-style: italic;
+}
+
+/* The visual of a record rests on its shelf by its bottom, whatever the format of its cover. */
+[data-theme="librairie"] .record-stand .cover-slot {
+    place-items: end center;
 }
 
 /* The home page: its header without the brass rule, the sign of the shop having its own. */
@@ -639,9 +646,10 @@
 }
 
 /* The latest arrivals: their covers standing on a walnut shelf, which reaches half the gap beyond each of them, so that the
-   shelf runs along the row; the covers of a row, of the same room whatever their format, rest on it by their bottom. Under
-   each, a card of the bookseller: the date written by hand, the label of the album and its publisher. The link to the albums
-   beside the title. */
+   shelf runs along the row. Each entry spans the three rows of a subgrid, its cover, its piece of shelf and its card: the
+   covers of a row rest on the same shelf by their bottom, whatever their format and the height of their cards. Under each, a
+   card of the bookseller: the date written by hand, the label of the album and its publisher. The link to the albums beside
+   the title. */
 [data-theme="librairie"] .home-board .block[data-area="latest"] {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -675,8 +683,15 @@
 }
 
 [data-theme="librairie"] .home-board .dashboard-latest li {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
     gap: 0;
     min-inline-size: 0;
+}
+
+[data-theme="librairie"] .home-board .dashboard-latest li > .cover-slot {
+    align-self: end;
 }
 
 [data-theme="librairie"] .home-board .dashboard-latest li::before {

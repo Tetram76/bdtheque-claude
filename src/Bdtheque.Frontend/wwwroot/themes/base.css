@@ -336,6 +336,9 @@
     --color-text-on-genre: var(--color-text-on-palette);
     --color-universe: var(--color-palette-2);
     --color-text-on-universe: var(--color-text-on-palette);
+    /* The corners of the labels of the genres and the universes: those of the controls by default; a theme whose controls
+       are rounded gives these labels corners of their own (the nearly square labels of « La vitrine de librairie »). */
+    --radius-classification: var(--radius-control);
     /* The record of an author (visuel/fiche-auteur/): its monogram, put forward as the visual of a record (its border, shadow
        and tilt), round, or of the corners a theme gives that visual; each role in a colour of its own, the same all over the
        page; the box of the albums of an unfolded series, tinted, and the round of its chevron, of the same tint, so that no

@@ -41,7 +41,8 @@
 .album-cover {
     display: flex;
     justify-content: center;
-    padding-block-end: var(--space-m);
+    padding-block-end: var(--record-stand-room);
+    --record-stand-room: var(--space-m);
     --cover-width: var(--record-visual-width);
 }
 

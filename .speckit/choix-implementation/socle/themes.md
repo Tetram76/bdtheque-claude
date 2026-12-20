@@ -9,7 +9,7 @@ applies_to:
   - 'tests/Bdtheque.EndToEnd.Tests/**'
   - 'scripts/Test-Captures.ps1'
   - 'src/Bdtheque.ValidationGuide/Themes/**'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T18:19:14Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T21:41:21Z }
 ---
 
 # Thèmes
@@ -25,6 +25,8 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T18:19:14Z }
 - **Un thème ne redéfinit que ces propriétés**, sous son sélecteur, et accroche ses touches aux points d'ancrage, jamais une règle propre à un composant ; les composants ne lisent que les contrats. Un besoin que les contrats ne couvrent pas les fait évoluer, dans le thème de base.
 - **Chantier d'un écran** : avant de l'écrire, il lit la présentation de l'écran dans chaque thème proposé (`visuel/` et maquettes), relève ce qui y varie d'un thème à l'autre et en fait des contrats du thème de base ; l'écran n'a qu'un balisage et des styles qui ne lisent que ces contrats.
 - **Chantier d'un thème** : avant d'écrire sa feuille, il lit celles de tous les thèmes proposés, et le prototype du thème dans `poc/theming/` s'il en a un, pour reprendre les mécanismes et les contrats qui existent déjà (mention au-dessus des titres, formes rondes, en-tête coloré, dessin sur les bords d'un bloc…) avant d'en créer un. Ce qu'il touche découle de ce dont le thème a besoin : ce que tout thème ajouté touche (catalogue, CI, guide de validation, tests et captures), et ce qu'exigent les mécanismes qu'il est seul à introduire (script, composant, contrats, polices…), qu'aucun thème précédent ne montre ; le dernier thème ajouté n'en donne donc jamais la liste complète (décision de l'utilisateur, #806).
+- **Texte propre à un thème porté par une ressource suffixée de sa clé** (`Title.librairie`), que le composant lit pour le thème de la requête, que lui donne le sélecteur (§ Thème de la visite) : l'accroche d'une collection vide, propre à chaque thème ([Collection vide](../../visuel/dashboard/collection-vide.md)), ou le titre de l'édition à la une de « La vitrine de librairie », qui retombe sur le titre commun pour un thème qui n'a pas le sien (#808). Le texte reste dans le balisage, lu par les technologies d'assistance, et traduit comme toute ressource ; un test vérifie que chaque thème proposé a son accroche.
+  - **Alternative écartée (texte posé par la feuille du thème, `content`)** : un texte de feuille n'est ni traduit, ni un titre pour les technologies d'assistance.
 - **Un script de thème** dessine ce qu'une feuille ne peut pas (ex. bords tracés à la main, tirés au hasard) :
   - chaque page charge les scripts de **tous** les thèmes proposés, chacun n'agissant que sur une page de son thème, vérifié à chaque navigation : la navigation améliorée de Blazor garde les scripts de la page et n'exécute jamais ceux qu'elle insère, alors que le thème peut changer d'une page à l'autre ;
   - il n'insère **aucun nœud**, la page appartenant au rendu de Blazor (un nœud inséré dans un composant interactif fausserait ses mises à jour) : un dessin est une image SVG posée en propriété personnalisée, que la feuille peint dans un pseudo-élément ;

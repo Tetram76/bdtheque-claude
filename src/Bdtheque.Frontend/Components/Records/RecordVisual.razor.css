@@ -14,15 +14,19 @@
 }
 
 /* The shelf the visual stands on, in a theme that shelves it (--record-visual-shelf-display, « La vitrine de librairie »):
-   under the row of the visual, whose area is its containing block, wider than it on each side, and the room it takes under
-   the visual (--record-visual-shelf-room). A decoration. */
-.record-visual::before {
+   right under the visual itself, the element of the page marked as standing on it (.record-stand), whatever the height of
+   the row it shares with the identity of the record; wider than the visual on each side, and the room it takes under the
+   visual (--record-visual-shelf-room). The room a visual keeps under it, inside its box, for its shadow
+   (--record-stand-room), is left under the shelf. A decoration. */
+.record-visual ::deep .record-stand {
+    position: relative;
+}
+
+.record-visual ::deep .record-stand::before {
     content: "";
     display: var(--record-visual-shelf-display);
     position: absolute;
-    grid-row: 2;
-    grid-column: 1;
-    inset-block-start: 100%;
+    inset-block-start: calc(100% - var(--record-stand-room, 0px));
     inset-inline: calc(-1 * var(--record-visual-shelf-overhang));
     block-size: var(--record-visual-shelf-height);
     background: var(--record-visual-shelf);
