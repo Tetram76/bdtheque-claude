@@ -1,5 +1,6 @@
 @inject IStringLocalizer<EmptyCollectionWelcome> L
 @inject IStringLocalizer<LayoutText> Layout
+@inject IThemeSelector Themes
 
 @* The welcome screen of an empty collection (visuel/dashboard/collection-vide.md), in place of the dashboard, which would
    have nothing to show: no counter, and no search in the header, which would have almost nothing to find. Each block
@@ -7,6 +8,15 @@
 <NoHeaderSearch />
 
 <div class="empty-collection home-board home-board-empty">
+    @* The front of a bookshop not open yet, which only a theme that presents its home page as a shop front shows
+       (--home-shopfront-display): its sign and its awning, the title painted on its window, and the plate of its door. A
+       decoration, the title being the one of the main block, hidden from sight there (--home-empty-title-clip). *@
+    <div class="empty-collection-shopfront" aria-hidden="true">
+        <ShopSign />
+        <p class="empty-collection-window"><span class="empty-collection-window-mention">@L["Window"]</span> <span class="empty-collection-window-title">@Title</span></p>
+        <p class="empty-collection-door"><span>@L["Door.Soon"]</span></p>
+    </div>
+
     @* The cover of the issue zero of a magazine, which only a theme that prints such a cover shows (--home-cover-zero-display):
        its masthead, an empty frame crossed out as the place of a picture in a layout, the tag that announces the first album
        and the headline. A decoration, which says nothing the blocks do not say. *@
@@ -25,7 +35,7 @@
 
     @* The name of the station of each block (Kicker) and the tag of the poster of the festival, which only a theme that shows
        them presents (--home-kicker-display, --home-poster-tag-display): the tag is a decoration. *@
-    <Block Title="@L["Title"]" Kicker="@L["Station.Main"]" HeadingLevel="1" data-area="main" data-scene>
+    <Block Title="@Title" Kicker="@L["Station.Main"]" HeadingLevel="1" data-area="main" data-scene>
         @* The label of the editorial, above the title in a magazine (--home-editorial-display): a decoration. *@
         <p class="empty-collection-editorial" aria-hidden="true">@L["Editorial"]</p>
         <p class="empty-collection-poster-tag" aria-hidden="true">@L["Poster.Tag"]</p>
@@ -62,6 +72,20 @@
                 <span class="empty-collection-paste-here">@L["Paste.Here"]</span>
                 <span class="empty-collection-paste-cover">@L["Paste.Cover"]</span>
             </div>
+            @* An empty bay of a bookshop, which only the bookshop shows (--home-bookcase-display), beside the texts: on its first
+               shelf, a card of the bookseller between two bookends; on the second, the place of the first album, in dashes,
+               over a blank label. A decoration, which says nothing the texts do not say. *@
+            <div class="empty-collection-bookcase" aria-hidden="true">
+                <span class="bookcase-shelf">
+                    <span class="bookcase-bookend"></span>
+                    <span class="bookcase-card">@L["Bookcase.Card"]</span>
+                    <span class="bookcase-bookend"></span>
+                </span>
+                <span class="bookcase-shelf">
+                    <span class="bookcase-place"></span>
+                </span>
+                <span class="bookcase-label"></span>
+            </div>
         </div>
     </Block>
 
@@ -85,15 +109,16 @@
     </div>
 
     @* The arrow of the links, apart from their name, for a theme that leaves it out of its passes
-       (--home-browse-arrow-display): a decoration, out of their accessible name, which stays the same in every theme. *@
+       (--home-browse-arrow-display), and the mention of the plate of a shelf or of the counter of a bookshop, above it
+       (--home-browse-mention-display): decorations, out of their accessible name, which stays the same in every theme. *@
     <Block Title="@L["Browse.Title"]" Kicker="@L["Station.Browse"]" data-area="browse">
         <p>@L["Browse.Text"]</p>
         <ul class="empty-collection-links">
-            <li><a href="@AppPaths.Albums" data-link="albums">@L["Browse.Albums"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></li>
-            <li><a href="@AppPaths.Series" data-link="series">@L["Browse.Series"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></li>
-            <li><a href="@AppPaths.Authors" data-link="authors">@L["Browse.Authors"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></li>
+            <li><a href="@AppPaths.Albums" data-link="albums"><span class="empty-collection-mention" aria-hidden="true">@L["Browse.Shelf"]</span> @L["Browse.Albums"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></li>
+            <li><a href="@AppPaths.Series" data-link="series"><span class="empty-collection-mention" aria-hidden="true">@L["Browse.Shelf"]</span> @L["Browse.Series"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></li>
+            <li><a href="@AppPaths.Authors" data-link="authors"><span class="empty-collection-mention" aria-hidden="true">@L["Browse.Shelf"]</span> @L["Browse.Authors"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></li>
         </ul>
-        <p class="empty-collection-links"><a href="@AppPaths.AdvancedSearch" data-link="search">@L["Browse.AdvancedSearch"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></p>
+        <p class="empty-collection-links"><a href="@AppPaths.AdvancedSearch" data-link="search"><span class="empty-collection-mention" aria-hidden="true">@L["Browse.Counter"]</span> @L["Browse.AdvancedSearch"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></p>
     </Block>
 
     <Block Title="@L["Start.Title"]" Kicker="@L["Station.Start"]" Raised="true" data-area="start">
@@ -104,3 +129,8 @@
         </div>
     </Block>
 </div>
+
+@code {
+    // The title in the words of the theme: each has its own (visuel/dashboard/collection-vide.md).
+    private string Title => L[$"Title.{Themes.Current.Key}"];
+}

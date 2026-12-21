@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'La vitrine de librairie'
 description: 'Alternative « La vitrine de librairie » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-04T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T19:10:00Z }
 ---
 
 # La vitrine de librairie
@@ -14,7 +14,11 @@ Le dashboard présenté comme une librairie de bandes dessinées : la façade, p
 - **Couleurs** : une seule palette, celle de la boutique.
   - Les surfaces : vert bouteille `#1E3B2F` (plus sombre, `#16291F` et `#12241B`, pour la barre de navigation et les huisseries), laiton `#B8924A` (plus clair, `#D8B972`, pour les lettres de l'enseigne), noyer `#5B3A24` (plus sombre, `#3F2818`, pour le fond des étagères).
   - Les fonds : crème `#F5EEDF`, plus clair `#FBF7EE` pour la vitrine et les cartons.
-  - Le texte est brun `#2A2420`, atténué `#8A7A66`. La terre cuite `#B5523B` sert d'accent. L'ardoise est vert-noir `#263129`, avec une craie `#EFEDE4` et une craie jaune `#E8CF8F` pour les montants en euros du jour.
+  - Le texte est brun `#2A2420`, atténué `#76654F`. La terre cuite `#B5523B` sert d'accent.
+  - Pour être lus comme un texte, un lien en terre cuite posé sur le crème prend une terre cuite plus sombre, `#A3472F`, et les petites mentions en laiton posées sur le vert bouteille (« Librairie · Bandes dessinées », « Rayon ») un laiton plus clair, `#BC9853` (décision de l'utilisateur, #808).
+  - Pour que l'on distingue un champ de saisie de son fond, sa bordure prend un laiton plus sombre, `#A17F41` (décision de l'utilisateur, #808).
+  - Pour que l'étiquette d'une fiche (« Possédé », « Complète ») se distingue des puces posées à côté d'elle, elle est un porte-étiquette crème `#E9DDBF`, cerclé de laiton `#B8924A`, au texte vert bouteille. Les genres restent vert bouteille, les univers prennent le noyer, et les rôles d'un auteur sont vert bouteille (scénariste), terre cuite (dessinateur) et noyer (coloriste) (décision de l'utilisateur, #808).
+  - L'ardoise est vert-noir `#263129`, avec une craie `#EFEDE4` et une craie jaune `#E8CF8F` pour les montants en euros du jour.
 - **Typographie** :
   - *DM Serif Display*, une serif d'enseigne, pour le nom, la phrase d'accueil et les titres de rubrique, en italique ;
   - *Caveat*, une écriture manuscrite, seulement pour l'ardoise et la date écrite sur les cartons du libraire ;
@@ -27,7 +31,7 @@ Le dashboard présenté comme une librairie de bandes dessinées : la façade, p
 - **La façade** :
   - l'enseigne « BDthèque » en lettres dorées, entre deux filets, sous la mention « Librairie · Bandes dessinées » ;
   - un store rayé vert et crème, à bord festonné ;
-  - la vitrine, où la **phrase d'accueil**, tirée au hasard dans la liste commune, est peinte en lettres dorées italiques ;
+  - la vitrine, où la **phrase d'accueil**, tirée au hasard dans la liste commune, est peinte en lettres dorées italiques ; pour rester lisible, cet or ne descend jamais sous la taille d'un grand texte, 24 px, même sur smartphone (décision de l'utilisateur, #808) ;
   - la porte, où pend une pancarte « Ouvert » qui donne les **compteurs** : albums, séries, éditions.
 - **Le coup de cœur du jour** : l'édition à la une est le coup de cœur du libraire, dans un encadré crème filet de laiton : sa couverture sur un présentoir en noyer, un carton manuscrit « Le libraire vous le recommande ! », le libellé de son album, le libellé de l'édition et le résumé de l'album.
 - **Tout juste arrivés !** : les couvertures des dernières éditions entrées, posées sur une tablette en noyer : quels que soient leur format et la longueur de leur carton, celles d'une même rangée sont alignées par le bas, sur la même tablette. Sous chacune, un carton de libraire donne la date d'entrée, écrite à la main, le libellé de l'album et l'éditeur. Un lien mène à la liste des albums.
@@ -41,8 +45,8 @@ Le dashboard présenté comme une librairie de bandes dessinées : la façade, p
 
 ## Collection vide
 
-- **La façade** : l'enseigne et le store restent. Le titre est peint en lettres dorées italiques sur la vitrine, à la place de la phrase d'accueil, et la pancarte de la porte dit « Ouverture prochaine », sans compteur.
+- **La façade** : l'enseigne et le store restent. Le titre, « Rupture de stock : premier arrivage bientôt ! », est peint en lettres dorées italiques sur la vitrine, à la même taille que la phrase d'accueil, à la place de la phrase d'accueil, et la pancarte de la porte dit « Ouverture prochaine », sans compteur.
 - **Bloc principal**, dans un encadré crème filet de laiton : à gauche, « La collection ne compte encore aucune édition. » en titre de rubrique, puis les textes ; à droite, une bibliothèque en noyer vide, à deux étagères. Sur la première, deux serre-livres en laiton encadrent un carton du libraire, écrit à la main, « Arrivage prochainement » ; sur la seconde, une place en pointillés attend le premier album, au-dessus d'un porte-étiquette vierge.
-- **On jette un œil quand même ?** : trois plaques de rayon vert bouteille encadrées de laiton, Albums, Séries et Auteurs, puis une plaque crème « Au comptoir » qui mène à la recherche avancée.
+- **On jette un œil quand même ?** : trois plaques de rayon vert bouteille encadrées de laiton, Albums, Séries et Auteurs, puis une plaque crème « Au comptoir » qui mène à la recherche avancée. Une plaque ne change pas au survol, ni de couleur ni de soulignement : seul le pointeur de la souris la signale comme un lien (décision de l'utilisateur, #808).
 - **C'est votre collection ?**, sur une ardoise encadrée de noyer, écrite à la craie : un bouton cerclé de craie jaune « Ouvrir l'administration → ».
 - **Disposition** : les deux derniers blocs sont côte à côte sur grand écran ; sur smartphone, tout s'empile et l'illustration passe sous le texte.

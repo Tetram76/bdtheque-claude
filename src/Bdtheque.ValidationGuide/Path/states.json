@@ -575,6 +575,11 @@
       "file": "src/Bdtheque.Frontend/wwwroot/themes/fanzine.css",
       "rules": ["[data-theme=\"fanzine\"] .home-board .dashboard-spotlight-summary"],
       "reason": "Le filet en tirets au-dessus du résumé de l'édition à la une ne paraît que pour une édition qui en a un, tirée au hasard chaque jour : le parcours ne peut pas compter sur elle."
+    },
+    {
+      "file": "src/Bdtheque.Frontend/wwwroot/themes/librairie.css",
+      "rules": ["[data-theme=\"librairie\"] .home-board .dashboard-spotlight-summary"],
+      "reason": "L'écart au-dessus du résumé du coup de cœur ne paraît que pour une édition qui en a un, tirée au hasard chaque jour : le parcours ne peut pas compter sur elle."
     }
   ]
 }

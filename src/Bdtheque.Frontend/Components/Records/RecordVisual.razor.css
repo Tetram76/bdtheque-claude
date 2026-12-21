@@ -12,6 +12,35 @@
     min-inline-size: 0;
 }
 
+/* The room the shelf takes under the visual, on the record whose visual stands on one. */
+.record-visual:has(.record-stand) {
+    margin-block-end: var(--record-visual-shelf-room);
+}
+
+/* The shelf the cover of an album stands on, in a theme that shelves it (--record-visual-shelf-display, « La vitrine de
+   librairie »): a shelf is for albums, never for the pile of a series, an author or a universe. Right under the visual
+   itself, the element of the page marked as standing on it (.record-stand), whatever the height of the row it shares with
+   the identity of the record; wider than the visual on each side, and the room it takes under the
+   visual (--record-visual-shelf-room). The room a visual keeps under it, inside its box, for its shadow
+   (--record-stand-room), is left under the shelf. The visual keeps the height of its content, never stretched to that of
+   the row, which the identity of the record can make taller. A decoration. */
+.record-visual ::deep .record-stand {
+    position: relative;
+    align-self: start;
+}
+
+.record-visual ::deep .record-stand::before {
+    content: "";
+    display: var(--record-visual-shelf-display);
+    position: absolute;
+    inset-block-start: calc(100% - var(--record-stand-room, 0px));
+    inset-inline: calc(-1 * var(--record-visual-shelf-overhang));
+    block-size: var(--record-visual-shelf-height);
+    background: var(--record-visual-shelf);
+    box-shadow: var(--record-visual-shelf-shadow);
+    pointer-events: none;
+}
+
 /* A mention, as the kind of an entry is told elsewhere: small capitals, muted. */
 .record-kind {
     justify-self: start;

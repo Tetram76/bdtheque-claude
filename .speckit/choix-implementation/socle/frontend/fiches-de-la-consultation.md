@@ -7,7 +7,7 @@ applies_to:
   - 'src/Bdtheque.Frontend/Components/Pages/*Record.razor*'
   - 'src/Bdtheque.Frontend/wwwroot/fold-row.js'
   - 'src/Bdtheque.Frontend/wwwroot/bibliography-folds.js'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T12:00:00Z }
 ---
 
 # Frontend : fiches de la consultation
@@ -16,6 +16,9 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
   - **Alternative écartée (mention écrite par chaque page)** : c'est ainsi que seule la fiche d'un auteur portait la sienne, au-dessus de son nom (contrôle ergonomique, #408).
   - **Alternative écartée (bloc ajusté à son contenu, mention et visuel)** : une couverture dont la largeur est une part de sa place s'y réduit à presque rien, sa largeur dépendant de celle du bloc qui dépend d'elle (pourcentage cyclique, constaté dans Chromium).
   - **Alternative écartée (identité décalée d'une marge égale à la hauteur de la mention)** : cette hauteur dépend de la police de chaque thème, que la marge devrait suivre.
+  - **Tablette d'un thème portée par la couverture d'un album** ([Déclinaison par thème](../../../visuel/fiche-album/declinaison-par-theme.md), « La vitrine de librairie », #808) : la fiche d'un album marque sa couverture, qui garde la hauteur de son contenu, jamais étirée sur celle de la rangée, et la tablette est posée sous elle ; seule la marge que la fiche laisse sous sa couverture lui est retirée, et la place de la tablette n'est réservée que sous un visuel qui en porte une. Les autres fiches ne marquent pas leur visuel : une tablette n'a de sens que pour un album (décision de l'utilisateur, #808).
+    - **Alternative écartée (tablette posée au bas de la rangée du visuel dans la sous-grille)** : la rangée prend la hauteur de l'identité quand elle est plus haute que le visuel, si bien que la tablette se décollait de la couverture d'un album de la marge laissée sous elle (constaté, #808).
+    - **Alternative écartée (tablette sous le visuel de chacune des quatre fiches)** : une pile de séries, le monogramme d'un auteur ou le visuel d'un univers posés sur une étagère n'ont pas de sens (décision de l'utilisateur, #808).
 - **Visionneuse des visuels d'une fiche en dialogue modal porté par l'adresse** (le visuel ouvert de la fiche d'un album, désigné par son édition et sa position, [`visuel/fiche-album/`](../../../visuel/fiche-album/index.md)), en rendu statique, comme les dialogues des listes : chaque lien mène à la fiche avec la visionneuse sur un autre visuel, sans ancre, et sa fermeture à la fiche seule. Le dialogue est au-dessus de la page, qui ne change pas : la navigation améliorée de Blazor la garde où elle était. Une fiche se partage ou se recharge telle quelle, et l'action se relève d'après l'adresse ([Relevé par le frontend](../../mesure-audience/releve-par-le-frontend.md)).
   - **Alternative écartée (édition choisie dont la fiche montre le détail et les visuels)** : selon le nombre de visuels de l'édition choisie, la hauteur de la fiche change au-dessus des éditions, qui ne peuvent rester à leur place à l'écran (constaté pendant la validation).
   - **Alternative écartée (visionneuse interactive)** : une connexion SignalR par visiteur pour une page de lecture, ce que le rendu statique par défaut évite.

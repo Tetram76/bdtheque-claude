@@ -12,10 +12,12 @@
     font-weight: var(--font-weight-strong);
 }
 
+/* The label and what follows it on its line (the mode of a sort key, its reset), on the baseline of their text: a pill after
+   the label lines up with the mark Modifié, which sits on that baseline inside the label (ModifiedMark). */
 .field-heading {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: baseline;
     gap: var(--space-xs) var(--space-s);
 }
 

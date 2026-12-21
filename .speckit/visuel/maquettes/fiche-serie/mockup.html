@@ -314,7 +314,7 @@ const THEMES = {
   librairie: {
     ...BASE,
     bg: '#F5EEDF', text: '#2A2420', muted: '#76654F', line: '#B8924A',
-    acc: '#1E3B2F', onAcc: '#F5EEDF', link: '#A3472F', colBg: '#1E3B2F', colFg: '#F5EEDF',
+    acc: '#1E3B2F', onAcc: '#F5EEDF', link: '#A3472F', colBg: '#1E3B2F', colFg: '#F5EEDF', ownBg: '#E9DDBF', ownFg: '#1E3B2F', ownB: '2px solid #B8924A',
     fd: "'DM Serif Display', Georgia, serif", fdw: '400', fb: 'Karla, system-ui, sans-serif',
     cBg: '#FBF7EE', cB: '1px solid #B8924A', cBT: '1px solid #B8924A', cR: '2px', cPad: 'clamp(14px, 2.2vw, 22px)', cSh: '0 1px 4px rgba(42,36,32,.12)',
     tBg: '#F5EEDF', tB: '1px solid #E2D6BC', tR: '2px', rowB: '1px solid #E2D6BC',
@@ -324,8 +324,8 @@ const THEMES = {
     lgText: '#D8B972', lgFont: "400 24px 'DM Serif Display', serif", lgTT: 'none', lgDot: 'transparent',
     navUnderline: true, navLine: '#B8924A',
     h2c: '#1E3B2F', h2size: '23px', h2fs: 'italic',
-    cvPad: '0', cvSh: '0 10px 18px rgba(42,36,32,.35)', shelf: true,
-    pal: [['#1E3B2F', '#F5EEDF'], ['#B8924A', '#2A2420'], ['#B5523B', '#FBF7EE']]
+    cvPad: '0', cvSh: '0 10px 18px rgba(42,36,32,.35)', shelf: false,
+    pal: [['#1E3B2F', '#F5EEDF'], ['#5B3A24', '#F5EEDF'], ['#B5523B', '#FBF7EE']]
   },
   vignettes: {
     ...BASE,
@@ -534,7 +534,7 @@ class View extends Mockup {
         ...(s.status ? [{ label: s.status, ...chip(true) }] : []),
         ...(s.planned ? [{ label: s.planned + ' tomes prévus', ...chip(false) }] : []),
         s.complete
-          ? { label: 'Complète', bg: t.colBg, fg: t.colFg, bd: '2px solid ' + t.colBg }
+          ? { label: 'Complète', bg: t.ownBg ?? t.colBg, fg: t.ownFg ?? t.colFg, bd: t.ownB ?? '2px solid ' + t.colBg }
           : { label: 'À compléter', ...chip(false) }
       ],
       // A series without any album yet has nothing to measure: no progress; the block of its albums says so.

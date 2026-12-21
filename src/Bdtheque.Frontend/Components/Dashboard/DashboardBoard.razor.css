@@ -222,3 +222,18 @@
 .dashboard-zine {
     display: var(--home-zine-display);
 }
+
+/* The mention painted on the window of a bookshop, the plate of its door and the card of its bookseller, which only a theme
+   that presents its home page as a shop front shows and draws (--home-shop-window-display, --home-shop-door-display,
+   --home-recommendation-display). */
+.dashboard-window {
+    display: var(--home-shop-window-display);
+}
+
+.dashboard-door {
+    display: var(--home-shop-door-display);
+}
+
+.dashboard-recommendation {
+    display: var(--home-recommendation-display);
+}

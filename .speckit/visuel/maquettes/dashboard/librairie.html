@@ -9,7 +9,7 @@
 <style>
 body{margin:0}
 a{text-decoration:none;color:inherit}
-a:hover{color:#B5523B}
+a:hover{color:#A3472F}
 .book{transition:transform .25s ease}
 a:hover .book{transform:translateY(-6px)}
 </style>
@@ -47,7 +47,7 @@ a:hover .book{transform:translateY(-6px)}
     <div style="max-width: 1100px; margin: 0 auto; background: #1E3B2F; padding: 0 clamp(10px, 2vw, 22px); box-shadow: 0 30px 60px -30px rgba(42,36,32,.6)">
       <div style="padding: 6px 0; text-align: center; border-bottom: 3px solid #B8924A">
         <a href="#" style="display: inline-flex; flex-direction: column; align-items: center; padding: 2px clamp(16px, 3vw, 32px); border-top: 1px solid #B8924A; border-bottom: 1px solid #B8924A">
-          <span style="font-size: 10px; letter-spacing: .4em; text-transform: uppercase; color: #B8924A">Librairie · Bandes dessinées</span>
+          <span style="font-size: 10px; letter-spacing: .4em; text-transform: uppercase; color: #BC9853">Librairie · Bandes dessinées</span>
           <span style="font-family: 'DM Serif Display', serif; font-size: clamp(28px, 3.4vw, 42px); line-height: 1.05; color: #D8B972; text-shadow: 0 1px 0 #8A6A2E">BDthèque</span>
         </a>
       </div>
@@ -55,8 +55,8 @@ a:hover .book{transform:translateY(-6px)}
       <div aria-hidden="true" style="height: 10px; margin: 0 -34px; background-image: radial-gradient(circle at 22px 0, #2C5442 0 22px, transparent 22.5px), radial-gradient(circle at 22px 0, #EFE6D2 0 22px, transparent 22.5px); background-size: 88px 10px, 88px 10px; background-position: 0 0, 44px 0; background-repeat: repeat-x"></div>
       <div style="display: flex; gap: clamp(8px, 1.6vw, 18px); padding: 10px 0 0">
         <div style="flex: 1 1 0; min-width: 0; padding: clamp(14px, 2.4vw, 24px) clamp(12px, 2.4vw, 28px); box-sizing: border-box; border: 6px solid #12241B; outline: 1px solid #B8924A; outline-offset: -12px; background: #F6EBD3; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px">
-          <span style="font-size: 10px; letter-spacing: .4em; text-transform: uppercase; color: #8A7A66">En vitrine</span>
-          <h1 id="h-hero" style="margin: 0; font-family: 'DM Serif Display', serif; font-style: italic; font-weight: 400; font-size: clamp(19px, 2.6vw, 34px); line-height: 1.1; color: #A8803A; text-shadow: 0 1px 0 #6E5222">{{heroLine}}</h1>
+          <span style="font-size: 10px; letter-spacing: .4em; text-transform: uppercase; color: #76654F">En vitrine</span>
+          <h1 id="h-hero" style="margin: 0; font-family: 'DM Serif Display', serif; font-style: italic; font-weight: 400; font-size: clamp(24px, 2.6vw, 34px); line-height: 1.1; color: #A8803A; text-shadow: 0 1px 0 #6E5222">{{heroLine}}</h1>
         </div>
         <div style="flex: 0 0 clamp(150px, 22vw, 220px); min-width: 0; border: 6px solid #12241B; background: #2A4B3C; display: flex; flex-direction: column; align-items: center; padding: 8px 10px 10px; box-sizing: border-box; gap: 2px">
           <span aria-hidden="true" style="width: 70%; height: clamp(10px, 1.6vw, 22px); background: #F6EBD3; border: 3px solid #12241B; opacity: .9"></span>
@@ -88,7 +88,7 @@ a:hover .book{transform:translateY(-6px)}
       <div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
         <h2 id="h-empty" style="margin: 0; font-family: 'DM Serif Display', serif; font-style: italic; font-weight: 400; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.15; color: #1E3B2F">La collection ne compte encore aucune édition.</h2>
         <p style="margin: 0; max-width: 56ch">Le tableau de bord s'affichera dès la première édition entrée : l'édition à la une, les dernières arrivées, la valeur de la collection et ses statistiques.</p>
-        <p style="margin: 0; max-width: 56ch; font-size: 14px; color: #8A7A66">Les albums, séries et auteurs déjà présents dans la base restent consultables, même s'ils ne font pas encore partie de la collection.</p>
+        <p style="margin: 0; max-width: 56ch; font-size: 14px; color: #76654F">Les albums, séries et auteurs déjà présents dans la base restent consultables, même s'ils ne font pas encore partie de la collection.</p>
       </div>
       <!-- An empty walnut bay: bookends, the bookseller's card and a dashed place kept for the first album. -->
       <div aria-hidden="true" style="flex: 1 1 260px; min-width: 0; max-width: 440px; margin: 0 auto; padding: 8px 8px 6px; box-sizing: border-box; background: #5B3A24; box-shadow: 0 18px 30px -18px rgba(42,36,32,.6)">
@@ -111,14 +111,14 @@ a:hover .book{transform:translateY(-6px)}
         <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
           <sc-for list="{{shelves}}" as="s" hint-placeholder-count="3">
             <a href="#" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; background: #1E3B2F; color: #F5EEDF; border: 1px solid #B8924A; outline: 3px solid #1E3B2F">
-              <span style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #B8924A">Rayon</span>
+              <span style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #BC9853">Rayon</span>
               <span style="font-family: 'DM Serif Display', serif; font-size: 20px; line-height: 1.1; color: #D8B972">{{s}}</span>
             </a>
           </sc-for>
         </div>
         <div style="display: flex">
           <a href="#" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 16px; background: #FBF7EE; border: 1px solid #B8924A; outline: 3px solid #F5EEDF">
-            <span style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #8A7A66">Au comptoir</span>
+            <span style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #76654F">Au comptoir</span>
             <span style="font-family: 'DM Serif Display', serif; font-size: 20px; line-height: 1.1; color: #1E3B2F">Recherche avancée</span>
           </a>
         </div>
@@ -144,7 +144,7 @@ a:hover .book{transform:translateY(-6px)}
         <span style="min-width: 0; display: flex; flex-direction: column; gap: 8px">
           <span style="align-self: flex-start; padding: 2px 10px 4px; background: #FFFFFF; border-top: 3px solid #B5523B; box-shadow: 0 1px 4px rgba(42,36,32,.15); font-family: Caveat, cursive; font-size: 22px; line-height: 1.1; color: #B5523B; transform: rotate(-2deg)">Le libraire vous le recommande !</span>
           <span style="font-family: 'DM Serif Display', serif; font-size: clamp(22px, 3vw, 32px); line-height: 1.1; color: #1E3B2F">Le Lotus bleu (Les Aventures de Tintin - T. 5)</span>
-          <span style="font-size: 14px; color: #8A7A66">Casterman (Les Aventures de Tintin) [1946]</span>
+          <span style="font-size: 14px; color: #76654F">Casterman (Les Aventures de Tintin) [1946]</span>
           <span style="margin-top: 4px">Invité en Chine, Tintin s'attaque à un réseau de trafiquants d'opium, déjoue les manœuvres de l'occupant et se lie d'amitié avec le jeune Tchang.</span>
         </span>
       </a>
@@ -154,7 +154,7 @@ a:hover .book{transform:translateY(-6px)}
       <div style="display: flex; flex-direction: column; gap: 20px">
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
           <h2 id="h-recent" style="margin: 0; font-family: 'DM Serif Display', serif; font-style: italic; font-weight: 400; font-size: 30px; color: #1E3B2F">Tout juste arrivés !</h2>
-          <a href="#" style="font-weight: 700; color: #B5523B">Tous les albums →</a>
+          <a href="#" style="font-weight: 700; color: #A3472F">Tous les albums →</a>
         </div>
         <!-- Each entry spans three rows of a subgrid (cover, shelf, card): the covers of a line rest on the same shelf whatever the height of their cards. -->
         <div role="group" aria-labelledby="h-recent" style="--shelf-gap: clamp(10px, 2vw, 24px); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(clamp(96px, 24vw, 150px), calc((100% - 2 * var(--shelf-gap)) / 3)), 1fr)); gap: 0 var(--shelf-gap)">
@@ -165,7 +165,7 @@ a:hover .book{transform:translateY(-6px)}
               <span style="align-self: start; margin: 12px 0 22px; padding: 6px 8px 8px; background: #FFFFFF; border-top: 3px solid #B8924A; box-shadow: 0 1px 4px rgba(42,36,32,.15)">
                 <span style="display: block; font-family: Caveat, cursive; font-size: 19px; line-height: 1.1; color: #B5523B">{{r.note}}</span>
                 <span style="display: block; font-weight: 700; font-size: 14px; line-height: 1.3">{{r.label}}</span>
-                <span style="display: block; font-size: 13px; color: #8A7A66">{{r.pub}}</span>
+                <span style="display: block; font-size: 13px; color: #76654F">{{r.pub}}</span>
               </span>
             </a>
           </sc-for>
@@ -205,7 +205,7 @@ a:hover .book{transform:translateY(-6px)}
           <span style="padding: 6px 8px; border: 1px solid #B8924A; background: #FBF7EE; font-size: 14px; text-align: center"><strong>184</strong><br>intégrales · 6 %</span>
           <span style="padding: 6px 8px; border: 1px solid #B8924A; background: #FBF7EE; font-size: 14px; text-align: center"><strong>92</strong><br>hors-séries · 3 %</span>
         </div>
-        <p style="margin: 0; font-size: 13px; color: #8A7A66">La largeur de chaque casier suit le nombre d'albums.</p>
+        <p style="margin: 0; font-size: 13px; color: #76654F">La largeur de chaque casier suit le nombre d'albums.</p>
       </section>
     </div>
 
@@ -214,13 +214,13 @@ a:hover .book{transform:translateY(-6px)}
       <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px">
         <sc-for list="{{genres}}" as="g" hint-placeholder-count="8">
           <a href="#" style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; background: #1E3B2F; color: #F5EEDF; border: 1px solid #B8924A; outline: 3px solid #1E3B2F">
-            <span style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #B8924A">Rayon</span>
+            <span style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #BC9853">Rayon</span>
             <span style="font-family: 'DM Serif Display', serif; font-size: 20px; line-height: 1.1; color: #D8B972">{{g.name}}</span>
             <span style="display: flex; align-items: center; gap: 8px; font-size: 13px"><span style="display: block; height: 4px; width: {{g.w}}; background: #B8924A"></span>{{g.n}}</span>
           </a>
         </sc-for>
       </div>
-      <p style="margin: 0; font-size: 13px; color: #8A7A66">Un album peut cumuler plusieurs genres.</p>
+      <p style="margin: 0; font-size: 13px; color: #76654F">Un album peut cumuler plusieurs genres.</p>
     </section>
 
     <section aria-labelledby="h-pub" style="display: flex; flex-direction: column; gap: 16px">
@@ -240,7 +240,7 @@ a:hover .book{transform:translateY(-6px)}
           </div>
         </sc-for>
       </div>
-      <p style="margin: 0; font-size: 13px; color: #8A7A66">Éditions possédées ; un dos ≈ 25 éditions.</p>
+      <p style="margin: 0; font-size: 13px; color: #76654F">Éditions possédées ; un dos ≈ 25 éditions.</p>
     </section>
     </sc-if>
   </main>
@@ -294,7 +294,7 @@ class View extends Mockup {
       // Without the search field, the help button alone keeps its own width at the end of the bar.
       toolsFlex: vide ? 'none' : '0 1 320px',
       footerJustify: vide ? 'flex-end' : 'space-between',
-      heroLine: vide ? 'Les étagères attendent leur premier album !' : HERO_LINES[this.state?.heroIndex ?? 0],
+      heroLine: vide ? 'Rupture de stock : premier arrivage bientôt !' : HERO_LINES[this.state?.heroIndex ?? 0],
       shelves: ['Albums', 'Séries', 'Auteurs'],
       recents: [
         { label: 'Alors, tout tombe (Blacksad - T. 7)', pub: 'Dargaud', ratio: '3 / 4', note: 'Arrivé le 3 oct.' },

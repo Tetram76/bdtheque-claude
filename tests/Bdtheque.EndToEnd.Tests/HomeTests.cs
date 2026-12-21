@@ -19,13 +19,25 @@ namespace Bdtheque.EndToEnd.Tests;
 [Collection(EmptyCollectionApplication.Name)]
 public sealed class EmptyCollectionHomeTests(EmptyCollectionApplication application) : BrowserTest<EmptyCollectionApplication>(application)
 {
+    // The title of an empty collection, in the words of each theme (visuel/dashboard/collection-vide.md).
+    private static readonly Dictionary<string, string> Titles = new()
+    {
+        ["planche"] = "Page blanche : le premier album reste à encrer !",
+        ["gazette"] = "Exclusif : le premier album fera bientôt la une !",
+        ["couverture"] = "Tout commence par un premier album.",
+        ["magazine"] = "Premier album au prochain numéro !",
+        ["festival"] = "Prochain arrêt : premier album !",
+        ["fanzine"] = "Encre fraîche, pages blanches !",
+        ["librairie"] = "Rupture de stock : premier arrivage bientôt !",
+    };
+
     [Theory, InEachTheme]
     public async Task Visitor_IsWelcomed_AndBrowsesTheDocumentaryBase(string theme)
     {
         var page = await NewPageAsync(theme);
         await page.GotoAsync(AppPaths.Home);
 
-        await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Les étagères attendent leur premier album !");
+        await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync(Titles[theme]);
         await Assertions.Expect(page.Locator("header form[role='search']")).ToHaveCountAsync(0);
 
         // Its name without its arrow, in every theme: a decoration that a theme may leave out (--home-browse-arrow-display),
@@ -87,7 +99,7 @@ public sealed partial class DashboardHomeTests(CollectionApplication application
                 - text: éditions
             """);
 
-        var spotlight = page.Locator("section.block", new() { Has = page.GetByRole(AriaRole.Heading, new() { Name = "À la une aujourd'hui !" }) });
+        var spotlight = page.Locator("section.block", new() { Has = page.GetByRole(AriaRole.Heading, new() { Name = SpotlightTitle(theme) }) });
         // Its publisher leads to its site, as in the latest entries (fonctionnel/presentation/libelle-d-une-edition.md); the
         // album, to its record.
         await Assertions.Expect(spotlight.GetByRole(AriaRole.Link, new() { NameRegex = PublisherLeavingTheApplication() }))
@@ -96,6 +108,44 @@ public sealed partial class DashboardHomeTests(CollectionApplication application
         await Assertions.Expect(page).ToHaveURLAsync(new Regex($@"{Regex.Escape(AppPaths.AlbumsSection)}/[0-9a-f-]+$"));
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Le Port des brumes");
     }
+
+    // As in the mockup of « La vitrine de librairie », the cover of a latest arrival rises when its entry is hovered, its link
+    // turning to terracotta, and sets down again.
+    [Fact]
+    public async Task Bookshop_LatestArrivalHovered_RaisesItsCover()
+    {
+        var page = await NewPageAsync("librairie", new BrowserNewContextOptions { ReducedMotion = ReducedMotion.NoPreference });
+        await page.GotoAsync(AppPaths.Home);
+        var entry = page.Locator(".dashboard-latest li").First;
+        var link = entry.GetByRole(AriaRole.Link).First;
+        var cover = entry.Locator(".cover");
+
+        await link.HoverAsync();
+
+        await Assertions.Expect(cover).ToHaveCSSAsync("transform", "matrix(1, 0, 0, 1, 0, -6)");
+        await Assertions.Expect(link).ToHaveCSSAsync("color", "rgb(163, 71, 47)");
+
+        await page.Mouse.MoveAsync(0, 0);
+
+        await Assertions.Expect(cover).ToHaveCSSAsync("transform", "none");
+    }
+
+    // The reader who asks for fewer animations keeps the covers on their shelf.
+    [Fact]
+    public async Task Bookshop_LatestArrivalHovered_WithFewerAnimations_KeepsItsCoverDown()
+    {
+        var page = await NewPageAsync("librairie");
+        await page.GotoAsync(AppPaths.Home);
+        var entry = page.Locator(".dashboard-latest li").First;
+
+        await entry.GetByRole(AriaRole.Link).First.HoverAsync();
+
+        await Assertions.Expect(entry.Locator(".cover")).ToHaveCSSAsync("transform", "none");
+    }
+
+    // The title of the spotlight: the favourite of the bookseller in a bookshop (visuel/dashboard/la-vitrine-de-librairie.md),
+    // the common one otherwise.
+    private static string SpotlightTitle(string theme) => theme == "librairie" ? "Le coup de cœur du jour" : "À la une aujourd'hui !";
 
     // The accessible name of a publisher leading to its site: its name, then the announcement of a site out of the application.
     [GeneratedRegex("^Casterman.*site externe$")]
@@ -132,7 +182,7 @@ public sealed partial class DashboardHomeTests(CollectionApplication application
         await page.GotoAsync(AppPaths.Home);
 
         await Assertions.Expect(page.Locator("html")).ToHaveAttributeAsync("data-time-zone", ApplicationHost.BrowserTimeZoneId);
-        var spotlight = page.Locator("section.block", new() { Has = page.GetByRole(AriaRole.Heading, new() { Name = "À la une aujourd'hui !" }) });
+        var spotlight = page.Locator("section.block", new() { Has = page.GetByRole(AriaRole.Heading, new() { Name = SpotlightTitle(theme) }) });
         await Assertions.Expect(spotlight.GetByRole(AriaRole.Link, new() { Name = "Le Port des brumes (Nestor Burma - T. 3)" })).ToBeVisibleAsync();
         Assert.DoesNotContain(universalDay, await Application.SpotlightDaysAsync());
     }
@@ -150,7 +200,7 @@ public sealed partial class DashboardHomeTests(CollectionApplication application
         await page.GotoAsync(AppPaths.Home);
 
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Entrez donc, il y a de quoi lire !");
-        var spotlight = page.Locator("section.block", new() { Has = page.GetByRole(AriaRole.Heading, new() { Name = "À la une aujourd'hui !" }) });
+        var spotlight = page.Locator("section.block", new() { Has = page.GetByRole(AriaRole.Heading, new() { Name = SpotlightTitle(theme) }) });
         await Assertions.Expect(spotlight).ToContainTextAsync(
             "Pas d'édition à la une sans la date de votre navigateur : elle apparaît dès qu'il accepte les cookies et les scripts de BDthèque.");
         await Assertions.Expect(spotlight.GetByRole(AriaRole.Link)).ToHaveCountAsync(0);

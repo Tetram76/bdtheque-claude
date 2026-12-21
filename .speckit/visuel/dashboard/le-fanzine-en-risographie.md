@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Le fanzine en risographie'
 description: 'Alternative « Le fanzine en risographie » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T20:02:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T14:30:00Z }
 ---
 
 # Le fanzine en risographie
@@ -40,7 +40,7 @@ Le dashboard présenté comme un fanzine imprimé en risographie : peu d'encres,
 
 ## Collection vide
 
-- **Accueil** : le nom « BDTHÈQUE » en très grand, avec son ombre rose décalée, et la mention « Numéro zéro · Prix libre ». Le titre suit sur une bande rose légèrement inclinée, puis les textes en bleu, le dernier en petit sous un trait en pointillés.
+- **Accueil** : le nom « BDTHÈQUE » en très grand, avec son ombre rose décalée, et la mention « Numéro zéro · Prix libre ». Le titre, « Encre fraîche, pages blanches ! », suit sur une bande rose légèrement inclinée, puis les textes en bleu, le dernier en petit sous un trait en pointillés.
 - **Illustration**, à côté (dessous sur smartphone) : l'emplacement vide d'une couverture, en pointillés bleus légèrement inclinés, doublés de pointillés roses décalés comme une impression mal calée, tenu par deux morceaux de scotch, jaune et bleu. Il porte « Collez ici » en capitales et, en rose, « la couverture du premier album ».
 - **On jette un œil quand même ?** : les liens Albums, Séries et Auteurs sont des bandes de papier inclinées, bleue, rose et jaune, puis une bande bleue « Recherche avancée ».
 - **C'est votre collection ?**, à côté (dessous sur smartphone) : le lien « Ouvrir l'administration → » sur une bande rose inclinée.

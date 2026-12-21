@@ -24,7 +24,7 @@
     min-block-size: 1.625rem;
     padding: 0 var(--space-s);
     border: var(--border-width-control) solid var(--color-tag-border);
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-classification);
     background: var(--color-universe);
     color: var(--color-text-on-universe);
     font-size: var(--font-size-small);

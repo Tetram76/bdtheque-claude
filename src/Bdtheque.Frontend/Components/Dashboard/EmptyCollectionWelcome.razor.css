@@ -17,6 +17,29 @@
     .empty-collection > ::deep [data-area="start"] { grid-area: start; }
     .empty-collection > .empty-collection-cover { grid-area: cover; }
     .empty-collection > .empty-collection-construction { grid-area: construction; }
+    .empty-collection > .empty-collection-shopfront { grid-area: shopfront; }
+}
+
+/* The front of a bookshop not open yet, its window and its door, and the empty bay beside the texts, which only a theme
+   that presents its home page as a shop front shows and draws (--home-shopfront-display, --home-bookcase-display). */
+.empty-collection-shopfront {
+    display: var(--home-shopfront-display);
+}
+
+.empty-collection-bookcase {
+    display: var(--home-bookcase-display);
+}
+
+/* The title, hidden from sight only in a theme that paints it elsewhere (the window of a bookshop,
+   --home-empty-title-clip), never removed: a screen reader, which skips that decoration, still reads it. */
+.empty-collection ::deep [data-area="main"] .block-title {
+    position: var(--home-empty-title-position);
+    clip-path: var(--home-empty-title-clip);
+}
+
+/* The mention of the plate of a shelf, or of the counter, above the name of a link, in a bookshop. */
+.empty-collection-mention {
+    display: var(--home-browse-mention-display);
 }
 
 /* The name of the station of a block, and the tag of the poster, which only the festival shows: the mention of the blocks of

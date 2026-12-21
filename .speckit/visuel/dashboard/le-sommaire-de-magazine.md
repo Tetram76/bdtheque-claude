@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Le sommaire de magazine'
 description: 'Alternative « Le sommaire de magazine » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T19:10:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T14:30:00Z }
 ---
 
 # Le sommaire de magazine
@@ -41,7 +41,7 @@ Le dashboard présenté comme la couverture et le sommaire d'un magazine populai
   - le bandeau porte « Numéro zéro », le mois et « Gratuit » ;
   - à la place de la couverture de l'édition, un cadre vide, barré en croix comme l'emplacement d'une image de maquette, porte l'étiquette en pointillés « Couverture à venir » ;
   - le gros titre blanc est « Numéro en préparation ! », et une étiquette jaune inclinée annonce « Bientôt en kiosque ! » : « Le premier album de la collection fera la une. » ; ni compteur ni étiquette noire.
-- **L'édito**, à droite : une étiquette « L'édito » en couleurs inversées, le titre en majuscules, puis les textes.
+- **L'édito**, à droite : une étiquette « L'édito » en couleurs inversées, le titre, « Premier album au prochain numéro ! », en majuscules, puis les textes.
 - **On jette un œil quand même ?** et **C'est votre collection ?** : deux rubriques du sommaire, sous l'édito, chacune avec son grand numéro de page (02 en bleu, 03 en rouge).
   - Albums, Séries et Auteurs sont des étiquettes en couleurs inversées, sur une ligne, puis Recherche avancée, une étiquette bleue ;
   - « Ouvrir l'administration → » est un bouton de la couleur d'accent, en majuscules, à ombre décalée.
