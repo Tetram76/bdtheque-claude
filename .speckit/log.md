@@ -2,7 +2,7 @@
 
 ## 2026-12-21
 
-* **Exigence de l'utilisateur** (#852) : la quantité du `.speckit/` qu'exige un chantier se mesure avant de la lire, par la taille des fichiers des concepts relevés ; une grande quantité à lire est le signe que le chantier doit être découpé en sous-tâches, qui ne sont pas forcément des sous-tickets (`AGENTS.md`, règles de consultation).
+* **Exigence de l'utilisateur** (#852) : la quantité du `.speckit/` qu'exige un chantier se mesure avant de la lire, en permanence, pour tout concept relevé au départ ou découvert en cours de route, par la taille des fichiers ; une grande quantité à lire est le signe que le chantier doit être découpé en sous-tâches, qui ne sont pas forcément des sous-tickets (`AGENTS.md`, règles de consultation).
 
 ## 2026-12-20
 
