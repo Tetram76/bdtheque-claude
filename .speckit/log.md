@@ -2,6 +2,7 @@
 
 ## 2026-12-21
 
+* **Exigence de l'utilisateur** (#852) : la quantité du `.speckit/` qu'exige un chantier se mesure avant de la lire, en permanence, pour tout concept relevé au départ ou découvert en cours de route, par la taille des fichiers ; une grande quantité à lire est le signe que le chantier doit être découpé en sous-tâches, qui ne sont pas forcément des sous-tickets (`AGENTS.md`, règles de consultation) ; la tâche devient l'orchestrateur de ses sous-tâches, et sa consommation reste mesurée en globalité, celle des sous-tâches incluse. **Choix** : chaque sous-tâche est menée par un sous-agent de la tâche, que mesure son relevé, unique, ce qui convient puisque le relevé détaille chaque sous-agent comme la session (exigence de l'utilisateur, [Relevé de consommation d'une session](gestion-projet/gouvernance/releve-de-consommation.md)).
 * **Décision de l'utilisateur** (#808) : dans « La vitrine de librairie », les plaques de l'accueil d'une collection vide ne changent pas au survol, ni de couleur ni de soulignement, comme dans la maquette ; la terre cuite reste aux liens simples posés sur le crème ([La vitrine de librairie](visuel/dashboard/la-vitrine-de-librairie.md)).
 
 ## 2026-12-20

@@ -19,6 +19,8 @@
       it again;
     - the model, the time the records cover, the heaviest results and the longest calls, the files read again without
       having been changed in between, the tokens of the subagents;
+    - each subagent in its own context, with the same detail as the session: a subtask a subagent runs is measured with
+      its task (gestion-projet/gouvernance/releve-de-consommation.md, qui et quand);
     - for the first report of the session, the instructions loaded at its start that a file holds;
     - the cost in dollars of the requests to the model, its subagents included, estimated from the usage the transcript
       of the session records (scripts/ConsumptionCost.psm1), and its share between the files of the repository the
@@ -175,7 +177,6 @@ function Test-Change($record) {
 function Get-Category($record) {
     $tool = [string] (Get-Field $record 'tool')
     $target = [string] (Get-Field $record 'target')
-    if (Get-Field $record 'agentId') { return 'Sous-agents', "Appels d'outils des sous-agents" }
     if (@(Get-Images $record).Count) { return 'Découvert', 'Images' }
     switch -Regex ($tool) {
         $ReadingTool { return Get-ReadCategory $target }
@@ -324,12 +325,11 @@ for ($i = $records.Count - 1; $i -ge 0; $i--) {
         { $_ -in 'PostToolUse', 'PostToolUseFailure' } {
             $group, $category = Get-Category $record
             $tokens = [long] (Get-CallTokens $record)
+            # Each context reads again only what it holds itself: a call counts the requests of its own context.
             $ofContext = [long] $requestsAfter[$context]
-            # The session reads again only what its own context holds; the share of the cost, whatever context held it.
-            $requests = if ($group -eq 'Sous-agents') { 0 } else { $ofContext }
             $calls.Insert(0, [pscustomobject]@{
-                    Record = $record; Group = $group; Category = $category; Tokens = $tokens; Requests = $requests
-                    ContextRequests = $ofContext
+                    Record = $record; Context = $context; Group = $group; Category = $category; Tokens = $tokens
+                    Requests = $ofContext
                 })
         }
     }
@@ -435,7 +435,7 @@ foreach ($call in $calls) {
     if (-not $byFile.Contains($relative)) { $byFile[$relative] = [pscustomobject]@{ Path = $relative; Changed = $false; Weight = [long] 0 } }
     $entry = $byFile[$relative]
     if (Test-Change $call.Record) { $entry.Changed = $true }
-    $entry.Weight += ($call.Tokens + (Get-Tokens ([long] (Get-Field $call.Record 'written')))) * ($call.ContextRequests + 1)
+    $entry.Weight += ($call.Tokens + (Get-Tokens ([long] (Get-Field $call.Record 'written')))) * ($call.Requests + 1)
 }
 $shared = @($byFile.Values | Where-Object Changed)
 $basis = 'modifiés'
@@ -471,59 +471,6 @@ if ($first) {
     "Non mesuré : l'invite système, les définitions des outils, la liste des skills et le contexte qu'ajoutent les hooks, que Claude Code ne donne à aucun script."
 }
 
-''
-'### Par catégorie'
-''
-'| Groupe | Catégorie | Appels | Tokens estimés | Tokens × requêtes |'
-'| --- | --- | ---: | ---: | ---: |'
-$order = @{ 'Imposé' = 0; 'À vérifier' = 1; 'Découvert' = 2; 'Écrit' = 3; 'Sous-agents' = 4 }
-$calls | Group-Object Group, Category | ForEach-Object {
-    [pscustomobject]@{
-        Group = $_.Group[0].Group; Category = $_.Group[0].Category; Count = $_.Count
-        Tokens = ($_.Group | Measure-Object Tokens -Sum).Sum
-        Weight = ($_.Group | ForEach-Object { $_.Tokens * $_.Requests } | Measure-Object -Sum).Sum
-    }
-} | Sort-Object { $order[$_.Group] }, { - $_.Tokens } | ForEach-Object {
-    "| $($_.Group) | $($_.Category) | $($_.Count) | $($_.Tokens) | $($_.Weight) |"
-}
-
-''
-'### Résultats les plus lourds'
-''
-'| Cible | Outil | Catégorie | Tokens estimés | Requêtes qui l''ont relu |'
-'| --- | --- | --- | ---: | ---: |'
-$calls | Where-Object Group -NE 'Sous-agents' | Sort-Object { - $_.Tokens } | Select-Object -First 15 | ForEach-Object {
-    "| $(Format-Target $_.Record) | $(Get-Field $_.Record 'tool') | $($_.Category) | $($_.Tokens) | $($_.Requests) |"
-}
-
-# The commands to check, each shown: whether it read the .speckit or only named it is for the treatment to tell.
-''
-'### Commandes à vérifier'
-''
-$toCheck = @($calls | Where-Object Group -EQ 'À vérifier' | Sort-Object { - $_.Tokens } | Select-Object -First 15)
-if ($toCheck) {
-    'Commandes qui emploient un programme de lecture et nomment le `.speckit/`, à lire pour dire si elles l''ont lu (écart à `AGENTS.md`) ou seulement nommé.'
-    ''
-    '| Cible | Outil | Tokens estimés |'
-    '| --- | --- | ---: |'
-    foreach ($call in $toCheck) { "| $(Format-Target $call.Record) | $(Get-Field $call.Record 'tool') | $($call.Tokens) |" }
-}
-else { 'Aucune.' }
-# The calls that kept the session waiting the longest, its own: a subagent waits in its own context.
-''
-'### Appels les plus longs'
-''
-$longest = @($calls | Where-Object { $_.Group -ne 'Sous-agents' -and [long] (Get-Field $_.Record 'durationMs') -gt 0 } |
-        Sort-Object { - [long] $_.Record.durationMs } | Select-Object -First 10)
-if ($longest) {
-    '| Cible | Outil | Durée (s) |'
-    '| --- | --- | ---: |'
-    foreach ($call in $longest) {
-        "| $(Format-Target $call.Record) | $(Get-Field $call.Record 'tool') | $(([long] $call.Record.durationMs / 1000).ToString('0.#', $french)) |"
-    }
-}
-else { 'Aucune durée relevée.' }
-
 # The lines a Read covers, [first, last + 1): from its offset (the first line by default), as many as its limit, 2000 by
 # default, as the Read tool of Claude Code describes them.
 function Get-ReadRange($record) {
@@ -542,54 +489,114 @@ function Measure-Overlap([long[]] $range, $ranges) {
     $covered
 }
 
-# Lines of a file read again although the session did not change it in between: they were already in the context.
-# Only the overlap counts, in proportion of the lines read: the rest of a file whose output was cut was never read.
-''
-'### Relectures'
-''
-$reads = [ordered]@{}
-$rereadings = [Collections.Generic.List[object]]::new()
-foreach ($call in $calls | Where-Object Group -NE 'Sous-agents') {
-    $target = [string] (Get-Field $call.Record 'target')
-    $key = ([IO.Path]::IsPathRooted($target) ? [IO.Path]::GetFullPath($target) : $target).ToLowerInvariant()
-    switch -Regex ([string] (Get-Field $call.Record 'tool')) {
-        $WritingTool { if (Test-Change $call.Record) { $reads.Remove($key) } }
-        '^Read$' {
-            $range = Get-ReadRange $call.Record
-            if (-not $reads.Contains($key)) {
-                $reads[$key] = [pscustomobject]@{ Target = $target; Count = 0; Tokens = 0; Ranges = [Collections.Generic.List[object]]::new() }
-                $rereadings.Add($reads[$key])
-            }
-            $entry = $reads[$key]
-            $overlap = Measure-Overlap $range $entry.Ranges
-            $entry.Count++
-            $entry.Tokens += [long] [Math]::Round($call.Tokens * $overlap / ($range[1] - $range[0]), [MidpointRounding]::AwayFromZero)
-            $entry.Ranges.Add($range)
+# The detail of the calls of one context, the session's or a subagent's, under headings of the given level: a subtask a
+# subagent runs is measured with its task, in as much detail as the session (releve-de-consommation.md, qui et quand).
+function Write-ContextDetail([object[]] $contextCalls, [string] $level) {
+    ''
+    "$level Par catégorie"
+    ''
+    '| Groupe | Catégorie | Appels | Tokens estimés | Tokens × requêtes |'
+    '| --- | --- | ---: | ---: | ---: |'
+    $order = @{ 'Imposé' = 0; 'À vérifier' = 1; 'Découvert' = 2; 'Écrit' = 3 }
+    $contextCalls | Group-Object Group, Category | ForEach-Object {
+        [pscustomobject]@{
+            Group = $_.Group[0].Group; Category = $_.Group[0].Category; Count = $_.Count
+            Tokens = ($_.Group | Measure-Object Tokens -Sum).Sum
+            Weight = ($_.Group | ForEach-Object { $_.Tokens * $_.Requests } | Measure-Object -Sum).Sum
+        }
+    } | Sort-Object { $order[$_.Group] }, { - $_.Tokens } | ForEach-Object {
+        "| $($_.Group) | $($_.Category) | $($_.Count) | $($_.Tokens) | $($_.Weight) |"
+    }
+
+    ''
+    "$level Résultats les plus lourds"
+    ''
+    '| Cible | Outil | Catégorie | Tokens estimés | Requêtes qui l''ont relu |'
+    '| --- | --- | --- | ---: | ---: |'
+    $contextCalls | Sort-Object { - $_.Tokens } | Select-Object -First 15 | ForEach-Object {
+        "| $(Format-Target $_.Record) | $(Get-Field $_.Record 'tool') | $($_.Category) | $($_.Tokens) | $($_.Requests) |"
+    }
+
+    # The commands to check, each shown: whether it read the .speckit or only named it is for the treatment to tell.
+    ''
+    "$level Commandes à vérifier"
+    ''
+    $toCheck = @($contextCalls | Where-Object Group -EQ 'À vérifier' | Sort-Object { - $_.Tokens } | Select-Object -First 15)
+    if ($toCheck) {
+        'Commandes qui emploient un programme de lecture et nomment le `.speckit/`, à lire pour dire si elles l''ont lu (écart à `AGENTS.md`) ou seulement nommé.'
+        ''
+        '| Cible | Outil | Tokens estimés |'
+        '| --- | --- | ---: |'
+        foreach ($call in $toCheck) { "| $(Format-Target $call.Record) | $(Get-Field $call.Record 'tool') | $($call.Tokens) |" }
+    }
+    else { 'Aucune.' }
+
+    # The calls that kept the context waiting the longest.
+    ''
+    "$level Appels les plus longs"
+    ''
+    $longest = @($contextCalls | Where-Object { [long] (Get-Field $_.Record 'durationMs') -gt 0 } |
+            Sort-Object { - [long] $_.Record.durationMs } | Select-Object -First 10)
+    if ($longest) {
+        '| Cible | Outil | Durée (s) |'
+        '| --- | --- | ---: |'
+        foreach ($call in $longest) {
+            "| $(Format-Target $call.Record) | $(Get-Field $call.Record 'tool') | $(([long] $call.Record.durationMs / 1000).ToString('0.#', $french)) |"
         }
     }
-}
-$reread = @($rereadings | Where-Object { $_.Count -gt 1 -and $_.Tokens -gt 0 })
-if ($reread) {
-    '| Cible | Lectures | Tokens estimés des relectures |'
-    '| --- | ---: | ---: |'
-    foreach ($entry in $reread | Sort-Object { - $_.Tokens }) {
-        $shown = if ($relative = Get-RelativePath $entry.Target) { $relative } else { $entry.Target }
-        "| $(Format-Cell $shown) | $($entry.Count) | $($entry.Tokens) |"
-    }
-}
-else { 'Aucune.' }
+    else { 'Aucune durée relevée.' }
 
-# A failed call is a detour: its error entered the context like any result.
-''
-'### Appels en échec'
-''
-$failed = @($calls | Where-Object { $_.Record.event -eq 'PostToolUseFailure' -and $_.Group -ne 'Sous-agents' })
-if ($failed) {
-    '| Cible | Catégorie | Tokens estimés |'
-    '| --- | --- | ---: |'
-    foreach ($call in $failed) { "| $(Format-Target $call.Record) | $($call.Category) | $($call.Tokens) |" }
+    # Lines of a file read again although the context did not change it in between: they were already in it. Only the
+    # overlap counts, in proportion of the lines read: the rest of a file whose output was cut was never read.
+    ''
+    "$level Relectures"
+    ''
+    $reads = [ordered]@{}
+    $rereadings = [Collections.Generic.List[object]]::new()
+    foreach ($call in $contextCalls) {
+        $target = [string] (Get-Field $call.Record 'target')
+        $key = ([IO.Path]::IsPathRooted($target) ? [IO.Path]::GetFullPath($target) : $target).ToLowerInvariant()
+        switch -Regex ([string] (Get-Field $call.Record 'tool')) {
+            $WritingTool { if (Test-Change $call.Record) { $reads.Remove($key) } }
+            '^Read$' {
+                $range = Get-ReadRange $call.Record
+                if (-not $reads.Contains($key)) {
+                    $reads[$key] = [pscustomobject]@{ Target = $target; Count = 0; Tokens = 0; Ranges = [Collections.Generic.List[object]]::new() }
+                    $rereadings.Add($reads[$key])
+                }
+                $entry = $reads[$key]
+                $overlap = Measure-Overlap $range $entry.Ranges
+                $entry.Count++
+                $entry.Tokens += [long] [Math]::Round($call.Tokens * $overlap / ($range[1] - $range[0]), [MidpointRounding]::AwayFromZero)
+                $entry.Ranges.Add($range)
+            }
+        }
+    }
+    $reread = @($rereadings | Where-Object { $_.Count -gt 1 -and $_.Tokens -gt 0 })
+    if ($reread) {
+        '| Cible | Lectures | Tokens estimés des relectures |'
+        '| --- | ---: | ---: |'
+        foreach ($entry in $reread | Sort-Object { - $_.Tokens }) {
+            $shown = if ($relative = Get-RelativePath $entry.Target) { $relative } else { $entry.Target }
+            "| $(Format-Cell $shown) | $($entry.Count) | $($entry.Tokens) |"
+        }
+    }
+    else { 'Aucune.' }
+
+    # A failed call is a detour: its error entered the context like any result.
+    ''
+    "$level Appels en échec"
+    ''
+    $failed = @($contextCalls | Where-Object { $_.Record.event -eq 'PostToolUseFailure' })
+    if ($failed) {
+        '| Cible | Catégorie | Tokens estimés |'
+        '| --- | --- | ---: |'
+        foreach ($call in $failed) { "| $(Format-Target $call.Record) | $($call.Category) | $($call.Tokens) |" }
+    }
+    else { 'Aucun.' }
 }
-else { 'Aucun.' }
+
+Write-ContextDetail @($calls | Where-Object Context -EQ '') '###'
 
 $subagents = @($calls | Where-Object { Get-Field $_.Record 'subagentTokens' })
 if ($subagents) {
@@ -603,4 +610,11 @@ if ($subagents) {
     }
     ''
     "Les tokens d'un sous-agent ne sont que ceux de sa dernière requête au modèle : Claude Code ne donne à aucun hook le total de son déroulé, réservé à sa télémétrie OpenTelemetry. Ses appels d'outils, eux, portent sur tout son déroulé."
+}
+
+# Each subagent in its own context, in the order of its first call, with the same detail as the session.
+foreach ($context in @($calls | Where-Object Context -NE '' | ForEach-Object Context | Select-Object -Unique)) {
+    ''
+    "### Sous-agent ``$context``"
+    Write-ContextDetail @($calls | Where-Object Context -EQ $context) '####'
 }
