@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2026-12-21
+
+* **Décision de l'utilisateur** (#808) : dans « La vitrine de librairie », les plaques de l'accueil d'une collection vide ne changent pas au survol, ni de couleur ni de soulignement, comme dans la maquette ; la terre cuite reste aux liens simples posés sur le crème ([La vitrine de librairie](visuel/dashboard/la-vitrine-de-librairie.md)).
+
 ## 2026-12-20
 
 * **Choix** (#808) : un texte propre à un thème, comme l'accroche d'une collection vide ou le titre de l'édition à la une de « La vitrine de librairie », est une ressource suffixée de la clé du thème, lue pour le thème de la requête ([Thèmes](choix-implementation/socle/themes.md)). La tablette de la fiche d'un album est portée par sa couverture, qui garde la hauteur de son contenu ; les autres fiches n'en ont pas, une tablette n'ayant de sens que pour un album, décision de l'utilisateur ([Déclinaison par thème](visuel/fiche-album/declinaison-par-theme.md), [Frontend : fiches de la consultation](choix-implementation/socle/frontend/fiches-de-la-consultation.md)), et ce qui suit le libellé de la clé de tri est aligné sur sa ligne de base ([Frontend : contrôles](choix-implementation/socle/frontend/controles.md)).

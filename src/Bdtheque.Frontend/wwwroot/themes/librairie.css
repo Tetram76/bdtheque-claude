@@ -996,8 +996,10 @@
     color: #1E3B2F;
 }
 
+/* As in the mockup, a plaque of the shop does not change when hovered: only the pointer tells it is a link (decision of
+   the user, #808). Neither the underline of the shared component nor the terracotta of the plain links of the home. */
 [data-theme="librairie"] .home-board-empty .empty-collection-links a:hover {
-    color: #A3472F;
+    text-decoration: none;
 }
 
 [data-theme="librairie"] .home-board-empty .empty-collection-mention {

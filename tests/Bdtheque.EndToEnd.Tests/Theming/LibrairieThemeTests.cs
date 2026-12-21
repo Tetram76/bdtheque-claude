@@ -86,6 +86,25 @@ public sealed class LibrairieThemeTests(ApplicationHost application) : BrowserTe
             ["linear-gradient(rgb(184, 146, 74) 4px, rgb(30, 59, 47) 0px)", "rgb(217, 210, 192)", "true", "true"], footer);
     }
 
+    // As in the mockup, a plaque of the home of an empty collection does not change when hovered: no terracotta, unreadable
+    // on the bottle green, nor the underline of the shared component (decision of the user, #808).
+    [Theory]
+    [InlineData("albums")]
+    [InlineData("search")]
+    public async Task EmptyCollection_PlaqueHovered_DoesNotChange(string link)
+    {
+        var page = await OpenAsync(AppPaths.Home);
+        var plaque = page.Locator($".home-board-empty .empty-collection-links a[data-link=\"{link}\"]");
+        const string Look = "plaque => [getComputedStyle(plaque).color, getComputedStyle(plaque).textDecorationLine]";
+
+        var atRest = await plaque.EvaluateAsync<string[]>(Look);
+        await plaque.HoverAsync();
+        var hovered = await plaque.EvaluateAsync<string[]>(Look);
+
+        Assert.Equal(atRest, hovered);
+        Assert.Equal("none", hovered[1]);
+    }
+
     [Theory]
     [InlineData("DM Serif Display")]
     [InlineData("Karla")]

@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'La vitrine de librairie'
 description: 'Alternative « La vitrine de librairie » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T22:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T19:10:00Z }
 ---
 
 # La vitrine de librairie
@@ -47,6 +47,6 @@ Le dashboard présenté comme une librairie de bandes dessinées : la façade, p
 
 - **La façade** : l'enseigne et le store restent. Le titre, « Rupture de stock : premier arrivage bientôt ! », est peint en lettres dorées italiques sur la vitrine, à la même taille que la phrase d'accueil, à la place de la phrase d'accueil, et la pancarte de la porte dit « Ouverture prochaine », sans compteur.
 - **Bloc principal**, dans un encadré crème filet de laiton : à gauche, « La collection ne compte encore aucune édition. » en titre de rubrique, puis les textes ; à droite, une bibliothèque en noyer vide, à deux étagères. Sur la première, deux serre-livres en laiton encadrent un carton du libraire, écrit à la main, « Arrivage prochainement » ; sur la seconde, une place en pointillés attend le premier album, au-dessus d'un porte-étiquette vierge.
-- **On jette un œil quand même ?** : trois plaques de rayon vert bouteille encadrées de laiton, Albums, Séries et Auteurs, puis une plaque crème « Au comptoir » qui mène à la recherche avancée.
+- **On jette un œil quand même ?** : trois plaques de rayon vert bouteille encadrées de laiton, Albums, Séries et Auteurs, puis une plaque crème « Au comptoir » qui mène à la recherche avancée. Une plaque ne change pas au survol, ni de couleur ni de soulignement : seul le pointeur de la souris la signale comme un lien (décision de l'utilisateur, #808).
 - **C'est votre collection ?**, sur une ardoise encadrée de noyer, écrite à la craie : un bouton cerclé de craie jaune « Ouvrir l'administration → ».
 - **Disposition** : les deux derniers blocs sont côte à côte sur grand écran ; sur smartphone, tout s'empile et l'illustration passe sous le texte.
