@@ -8,7 +8,7 @@ applies_to:
   - 'src/Bdtheque.Frontend/wwwroot/modal-dialog.js'
   - 'src/Bdtheque.Frontend/wwwroot/popover-menus.js'
   - 'src/Bdtheque.Frontend/wwwroot/search-clear.js'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T23:30:00Z }
 ---
 
 # Frontend : contrôles
@@ -16,7 +16,8 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
 - **Apparence des contrôles posée sur les éléments HTML eux-mêmes**, si bien qu'un contrôle natif et un contrôle de formulaire Blazor sont identiques. Un champ est **dimensionné à ce qu'il contient**, jamais étiré sur toute la largeur ([Contenu](../../../visuel/saisie-album/contenu.md)).
 - **Mention « (obligatoire) » écrite par le composant commun des champs** ([Contenu](../../../visuel/saisie-album/contenu.md), mentions des champs) : chaque point de saisie dit seulement si son champ est obligatoire, et le composant pose la mention dans le libellé, affiché ou réservé aux lecteurs d'écran ; la règle, écrite une fois, ne peut plus diverger d'un point de saisie à l'autre (#412). Un libellé qui dit déjà « obligatoire » se passe d'`aria-required`, qui le ferait lire deux fois (documentation MDN, *aria-required*).
   - **Alternative écartée (mention passée en texte par chaque page)** : c'est ainsi que les points de saisie avaient divergé, le nom d'un univers marqué dans son panneau et non dans le dialogue de sa création sur place, son parent « facultatif » dans le seul dialogue (contrôle ergonomique, #412).
-  - **Clé de tri comprise** ([Contenu](../../../visuel/saisie-album/contenu.md), #465) : son mode et sa réinitialisation suivent le libellé sur sa ligne, hors de lui, que le composant commun accepte ; son erreur est celle de tout champ. En lecture seule tant qu'aucun titre n'est saisi (`readonly`), elle est en tirets, son texte lisible, comme la liste des collections d'un éditeur pas encore choisi.
+  - **Clé de tri comprise** ([Contenu](../../../visuel/saisie-album/contenu.md), #465) : son mode et sa réinitialisation suivent le libellé sur sa ligne, hors de lui, que le composant commun accepte ; son erreur est celle de tout champ. Ce qui suit le libellé est aligné sur sa ligne de base, comme la marque « Modifié » posée dans le libellé, si bien que la pastille du mode et cette marque sont à la même hauteur.
+    - **Alternative écartée (ligne centrée verticalement)** : la marque, dans le texte du libellé, suit sa ligne de base, et le mode, centré, tombait un pixel plus haut (constaté dans chaque thème, #808). En lecture seule tant qu'aucun titre n'est saisi (`readonly`), elle est en tirets, son texte lisible, comme la liste des collections d'un éditeur pas encore choisi.
     - **Alternative écartée (composant propre à la clé, avec son libellé et son erreur)** : c'est ainsi que la clé n'avait pas de mention, et recopiait le style de l'erreur sous un champ (contrôle ergonomique, #465).
     - **Alternative écartée (champ désactivé, `disabled`)** : il sortirait du parcours au clavier, qui n'atteindrait plus la clé qu'il présente, et prendrait l'apparence atténuée d'un contrôle désactivé, sa clé à peine lisible.
   - **Alternative écartée (attribut `required` du champ)** : le navigateur refuserait d'envoyer le formulaire, alors que le frontend envoie ce qui est saisi et que l'enregistrement rapporte ce qui est à corriger ([Fiches de saisie](fiches-de-saisie.md), aucune règle de saisie dans le frontend).

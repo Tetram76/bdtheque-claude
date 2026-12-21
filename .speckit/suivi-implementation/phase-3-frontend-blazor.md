@@ -2,7 +2,7 @@
 type: Plan d'implémentation
 title: 'Phase 3 — Frontend Blazor'
 description: 'Phase 3, frontend Blazor : partie 1 (v0.1.0), partie 2, consultation et écrans restants de l''administration (v0.2.0), et partie 3, recherche avancée et thèmes restants (v0.3.0), et leurs chantiers ; objet des parties suivantes (documentation utilisateur, reste éventuel), et leurs notes.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T19:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T14:00:00Z }
 ---
 
 # Phase 3 — Frontend Blazor
@@ -110,7 +110,7 @@ Le critère de la possession d'un album reçoit d'abord ses trois états nommés
 | ~~#805~~ | Thème « Le sommaire de magazine » |
 | ~~#806~~ | Thème « Le festival en métro » |
 | ~~#807~~ | Thème « Le fanzine en risographie » |
-| #808 | Thème « La vitrine de librairie » |
+| ~~#808~~ | Thème « La vitrine de librairie » |
 | #809 | Thème « L'album de vignettes » |
 
 ## Parties suivantes

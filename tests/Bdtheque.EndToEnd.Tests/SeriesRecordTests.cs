@@ -55,6 +55,25 @@ public sealed class SeriesRecordTests(RecordsApplication application) : BrowserT
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Les Celtiques");
     }
 
+    // In « La vitrine de librairie », the cover of an album stands on a walnut shelf; the pile of a series never does: a shelf is
+    // for albums (visuel/fiche-album/declinaison-par-theme.md, decision of the user, #808).
+    [Fact]
+    public async Task Bookshop_ShelvesTheCoverOfAnAlbum_NeverThePileOfASeries()
+    {
+        var page = await NewPageAsync("librairie");
+        await page.GotoAsync(AppPaths.Album(Application.AlbumId));
+        await Assertions.Expect(page.Locator(".album-cover")).ToHaveCountAsync(1);
+        Assert.Equal("block", await ShelfDisplayAsync(page));
+
+        await page.GotoAsync(AppPaths.SeriesRecord(Application.SeriesId));
+        await Assertions.Expect(page.Locator(".series-pile")).ToHaveCountAsync(1);
+        Assert.Equal("none", await ShelfDisplayAsync(page));
+    }
+
+    // The shelf drawn under the visual of the head of the record, or none.
+    private static Task<string> ShelfDisplayAsync(IPage page) =>
+        page.EvaluateAsync<string>("() => { const stand = document.querySelector('.record-visual .record-stand'); return stand ? getComputedStyle(stand, '::before').display : 'none'; }");
+
     [Theory, InEachTheme]
     public async Task RestOfTheSeries_LeadsToTheRecordOfTheSeries(string theme)
     {
