@@ -67,6 +67,25 @@ public sealed class LibrairieThemeTests(ApplicationHost application) : BrowserTe
         await Assertions.Expect(sign).ToHaveAttributeAsync("aria-hidden", "true");
     }
 
+    // The foot of every page, as in the mockup of the dashboard: a band of bottle green under a brass rule, painted across the
+    // whole screen without making it scroll sideways, its links in a pale cream.
+    [Fact]
+    public async Task Footer_IsABottleGreenBand_UnderABrassRule_AcrossTheScreen()
+    {
+        var page = await OpenAsync(AppPaths.Home);
+
+        var footer = await page.Locator(".app-footer").EvaluateAsync<string[]>("""
+            footer => [
+                getComputedStyle(footer).borderImageSource,
+                getComputedStyle(footer.querySelector('a')).color,
+                String(parseFloat(getComputedStyle(footer).borderImageOutset.split(' ').at(-1)) >= innerWidth),
+                String(document.documentElement.scrollWidth <= document.documentElement.clientWidth)]
+            """);
+
+        Assert.Equal(
+            ["linear-gradient(rgb(184, 146, 74) 4px, rgb(30, 59, 47) 0px)", "rgb(217, 210, 192)", "true", "true"], footer);
+    }
+
     [Theory]
     [InlineData("DM Serif Display")]
     [InlineData("Karla")]

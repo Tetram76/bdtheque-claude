@@ -273,6 +273,25 @@
     place-items: end center;
 }
 
+/* The foot of every page, as in the mockup of the dashboard: a band of bottle green under a brass rule, the whole width of
+   the screen, its text and its links in a pale cream. The band is painted beyond the content by an image drawn beyond its
+   box (border-image-outset), which never makes the page scroll sideways; the focus is read on the band. */
+[data-theme="librairie"] .app-footer {
+    --focus-gap: #1E3B2F;
+    --color-text-secondary: #D9D2C0;
+    color: #D9D2C0;
+    border-top: 0;
+    border-image: linear-gradient(#B8924A 0.25rem, #1E3B2F 0) fill 0 / 0 / 0 100vmax;
+}
+
+[data-theme="librairie"] .app-footer a {
+    color: inherit;
+}
+
+[data-theme="librairie"] .app-footer :focus-visible {
+    outline-color: #D9D2C0;
+}
+
 /* The home page: its header without the brass rule, the sign of the shop having its own. */
 [data-theme="librairie"]:has(.home-board) .app-header {
     border-bottom-width: 0;
@@ -634,7 +653,7 @@
 }
 
 [data-theme="librairie"] .home-board .dashboard-spotlight-album a:hover {
-    text-decoration: underline;
+    color: #1E3B2F;
 }
 
 [data-theme="librairie"] .home-board .dashboard-spotlight-edition {
@@ -673,7 +692,7 @@
 }
 
 [data-theme="librairie"] .home-board .dashboard-caption a:hover {
-    text-decoration: underline;
+    color: #A3472F;
 }
 
 [data-theme="librairie"] .home-board .dashboard-latest {
@@ -707,6 +726,26 @@
     box-shadow: 6px 10px 18px rgb(42 36 32 / 0.28);
 }
 
+/* As in the mockup of the dashboard, a book taken from the shelf: the cover of the favourite and of a latest arrival rises
+   when its entry is hovered, or holds the focus, and sets down again; never when the reader asks for fewer animations. */
+[data-theme="librairie"] .home-board :is([data-area="spotlight"], .dashboard-latest li) .cover {
+    transition: transform 0.25s ease;
+}
+
+[data-theme="librairie"] .home-board :is([data-area="spotlight"], .dashboard-latest li):is(:hover, :focus-within) .cover {
+    transform: translateY(-6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-theme="librairie"] .home-board :is([data-area="spotlight"], .dashboard-latest li) .cover {
+        transition: none;
+    }
+
+    [data-theme="librairie"] .home-board :is([data-area="spotlight"], .dashboard-latest li):is(:hover, :focus-within) .cover {
+        transform: none;
+    }
+}
+
 [data-theme="librairie"] .home-board .dashboard-latest li > div {
     order: 2;
     align-self: start;
@@ -727,7 +766,7 @@
 }
 
 [data-theme="librairie"] .home-board .dashboard-latest li > div > a:hover {
-    text-decoration: underline;
+    color: #A3472F;
 }
 
 [data-theme="librairie"] .home-board .dashboard-latest .dashboard-muted {
@@ -958,7 +997,7 @@
 }
 
 [data-theme="librairie"] .home-board-empty .empty-collection-links a:hover {
-    text-decoration: underline;
+    color: #A3472F;
 }
 
 [data-theme="librairie"] .home-board-empty .empty-collection-mention {

@@ -109,6 +109,40 @@ public sealed partial class DashboardHomeTests(CollectionApplication application
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Le Port des brumes");
     }
 
+    // As in the mockup of « La vitrine de librairie », the cover of a latest arrival rises when its entry is hovered, its link
+    // turning to terracotta, and sets down again.
+    [Fact]
+    public async Task Bookshop_LatestArrivalHovered_RaisesItsCover()
+    {
+        var page = await NewPageAsync("librairie", new BrowserNewContextOptions { ReducedMotion = ReducedMotion.NoPreference });
+        await page.GotoAsync(AppPaths.Home);
+        var entry = page.Locator(".dashboard-latest li").First;
+        var link = entry.GetByRole(AriaRole.Link).First;
+        var cover = entry.Locator(".cover");
+
+        await link.HoverAsync();
+
+        await Assertions.Expect(cover).ToHaveCSSAsync("transform", "matrix(1, 0, 0, 1, 0, -6)");
+        await Assertions.Expect(link).ToHaveCSSAsync("color", "rgb(163, 71, 47)");
+
+        await page.Mouse.MoveAsync(0, 0);
+
+        await Assertions.Expect(cover).ToHaveCSSAsync("transform", "none");
+    }
+
+    // The reader who asks for fewer animations keeps the covers on their shelf.
+    [Fact]
+    public async Task Bookshop_LatestArrivalHovered_WithFewerAnimations_KeepsItsCoverDown()
+    {
+        var page = await NewPageAsync("librairie");
+        await page.GotoAsync(AppPaths.Home);
+        var entry = page.Locator(".dashboard-latest li").First;
+
+        await entry.GetByRole(AriaRole.Link).First.HoverAsync();
+
+        await Assertions.Expect(entry.Locator(".cover")).ToHaveCSSAsync("transform", "none");
+    }
+
     // The title of the spotlight: the favourite of the bookseller in a bookshop (visuel/dashboard/la-vitrine-de-librairie.md),
     // the common one otherwise.
     private static string SpotlightTitle(string theme) => theme == "librairie" ? "Le coup de cœur du jour" : "À la une aujourd'hui !";
