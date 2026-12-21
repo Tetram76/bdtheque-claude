@@ -225,7 +225,7 @@
     /* The gap between two covers of the latest arrivals, half of which the walnut shelf reaches beyond each of them. */
     --shelf-gap: clamp(0.625rem, 2vw, 1.5rem);
 
-    /* The records: the visual standing on a walnut shelf, wider than it on each side, with its shadow; the genres bottle
+    /* The records: the cover of an album standing on a walnut shelf, wider than it on each side, with its shadow; the genres bottle
        green, the universes walnut; the roles of an author bottle green, terracotta and walnut (decision of the user, #808). */
     --record-visual-shadow: 0 10px 18px rgb(42 36 32 / 0.35);
     --record-visual-shelf-display: block;

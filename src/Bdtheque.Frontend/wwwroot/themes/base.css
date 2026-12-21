@@ -313,9 +313,9 @@
        none by default (--record-visual-tape-display), and its color. */
     --record-visual-tape-display: none;
     --record-visual-tape: transparent;
-    /* A shelf the visual stands on, under it and wider than it on each side, in a theme that shelves it (« La vitrine de
-       librairie »): none by default (--record-visual-shelf-display); its color, its height, how far it reaches beyond the
-       visual on each side, its shadow, and the room it takes under the visual. */
+    /* A shelf the cover of an album stands on, under it and wider than it on each side, in a theme that shelves it (« La
+       vitrine de librairie »), never under the visual of another record: none by default (--record-visual-shelf-display);
+       its color, its height, how far it reaches beyond the visual on each side, its shadow, and the room it takes under it. */
     --record-visual-shelf-display: none;
     --record-visual-shelf: transparent;
     --record-visual-shelf-height: 0;

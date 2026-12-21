@@ -41,8 +41,7 @@
 .series-pile {
     display: flex;
     justify-content: center;
-    padding-block-end: var(--record-stand-room);
-    --record-stand-room: var(--space-m);
+    padding-block-end: var(--space-m);
     --cover-width: 7.75rem;
     --cover-pile-step: var(--record-pile-step);
 }
