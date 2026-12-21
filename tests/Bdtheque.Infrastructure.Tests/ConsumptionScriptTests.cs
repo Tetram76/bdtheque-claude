@@ -360,8 +360,11 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
         Assert.Contains("### Appels les plus longs", result.Output);
         Assert.Contains("| `dotnet test` | PowerShell | 125 |", result.Output);
         Assert.Contains("| `pattern` | Grep | 0,3 |", result.Output);
-        // The calls of a subagent run in its own context, apart from those of the session.
-        Assert.DoesNotContain("| 900 |", result.Output);
+        // The calls of a subagent run in its own context, listed under it, apart from those of the session.
+        var subagent = result.Output.IndexOf("### Sous-agent `a1`", StringComparison.Ordinal);
+        Assert.True(subagent > 0, result.Output);
+        Assert.DoesNotContain("| 900 |", result.Output[..subagent]);
+        Assert.Contains("| `src/App.cs` | Read | 900 |", result.Output[subagent..]);
     }
 
     [Fact]
@@ -573,16 +576,29 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Summary_KeepsTheCallsOfASubagent_ApartFromTheContextOfTheSession()
+    public async Task Summary_DetailsTheCallsOfASubagent_AsThoseOfTheSession_ApartFromItsContext()
     {
+        // A subtask run by a subagent of the task is measured with it, in as much detail as the session
+        // (gestion-projet/gouvernance/releve-de-consommation.md, qui et quand).
         await RecordAsync("Agent", "Explore the code", 500, subagentTokens: 12345, subagentToolUses: 7);
         await RecordAsync("Read", Path.Combine(Root, "src", "App.cs"), 1000, agentId: "a1");
+        await EventAsync("PostToolBatch", agentId: "a1");
+        await RecordAsync("Read", Path.Combine(Root, "src", "App.cs"), 1000, agentId: "a1");
+        await EventAsync("PostToolBatch", agentId: "a1");
+        await RecordAsync("Grep", "TODO", 10, agentId: "a1", eventName: "PostToolUseFailure");
 
         var result = await SummaryAsync();
 
         Assert.True(result.Succeeded, result.Output);
+        // The session reads again only what its own context holds: none of the calls of the subagent.
         Assert.Contains("| Découvert | Sous-agents (résultat) | 1 | 200 | 0 |", result.Output);
-        Assert.Contains("| Sous-agents | Appels d'outils des sous-agents | 1 | 400 | 0 |", result.Output);
+        Assert.DoesNotContain("Appels d'outils des sous-agents", result.Output);
+        // The subagent, in its own context, with the categories, results, rereadings and failures of the session.
+        Assert.Contains("### Sous-agent `a1`", result.Output);
+        Assert.Contains("| Découvert | Code et tests | 2 | 800 | 1200 |", result.Output);
+        Assert.Contains("| `src/App.cs` | Read | Code et tests | 400 | 2 |", result.Output);
+        Assert.Contains("| `src/App.cs` | 2 | 400 |", result.Output);
+        Assert.Contains("| `TODO` | Recherches | 4 |", result.Output);
         // totalTokens covers the final request of the subagent only (documentation of Claude Code, Hooks, Agent): said so,
         // with the tool calls of its whole run.
         Assert.Contains("| Explore the code | 12345 | 7 |", result.Output);
