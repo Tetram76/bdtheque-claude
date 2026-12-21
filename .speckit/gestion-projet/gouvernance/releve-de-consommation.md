@@ -10,7 +10,7 @@ applies_to:
   - 'scripts/ConsumptionCost.psm1'
   - 'scripts/consumption-prices.json'
   - '.github/workflows/consumption-report.yml'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T12:00:00Z }
 ---
 
 # Relevé de consommation d'une session
@@ -24,6 +24,8 @@ Ce harnais est distinct du [Contrôle documentaire hebdomadaire](controle-docume
 - **Toute session** (exigence de l'utilisateur) : chantier ou non, orchestrateur et sessions des harnais d'un lot compris ([Chantiers en parallèle](chantiers-en-parallele.md)), sur le poste comme dans le cloud.
 - **À la fin de son chantier**, une fois la clôture et le ménage faits, ou à son abandon ; pour une session sans chantier, à la fin de sa tâche. Une session qui enchaîne plusieurs tâches publie un relevé par tâche : chacun couvre ce qui suit le précédent.
 - **L'orchestrateur d'un lot**, à la fin de chacune des tâches qu'il orchestre (décision de l'utilisateur) : chaque fois qu'un chantier ou une session de harnais du lot se termine, il publie son relevé, ou le complète, et non seulement à la fin de ses propres tâches, pour que ce qu'il a consommé pour chacune soit relevé avec elle.
+- **Une tâche découpée en sous-tâches** (exigence de l'utilisateur), parce qu'elle a une grande quantité du `.speckit/` à lire (`AGENTS.md`, quantité à lire) : la tâche devient l'orchestrateur de ses sous-tâches, mais sa consommation reste mesurée en globalité, celle de ses sous-tâches incluse. Elle mène donc chaque sous-tâche par un sous-agent qu'elle lance, dont la partie chiffrée relève les appels et le coût avec ceux de la session (§ Partie chiffrée, § Coût estimé en dollars), et publie un seul relevé, qui couvre la tâche entière.
+  - **Alternative écartée (sous-tâche menée dans une session à part)** : chaque session publie son propre relevé, et la consommation de la tâche se trouverait éclatée entre plusieurs, qu'aucun outil ne réunit.
 - **Proportionné** : le relevé d'une session courte est court. Il est un constat, pas une analyse : l'analyse est celle du traitement, sur plusieurs relevés.
 
 ## Contenu
