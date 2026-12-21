@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2026-12-21
+
+* **Exigence de l'utilisateur** (#852) : la quantité du `.speckit/` qu'exige un chantier se mesure avant de la lire, par la taille des fichiers des concepts relevés ; une grande quantité à lire est le signe que le chantier doit être découpé en sous-tâches, qui ne sont pas forcément des sous-tickets (`AGENTS.md`, règles de consultation).
+
 ## 2026-12-20
 
 * **Décisions de l'utilisateur** (#824) : plus de mention redondante. La page des éditions et intentions d'acquisition d'un album ne reprend plus le libellé de l'album sous son titre, et, sans édition ou sans intention, la phrase « Aucune édition dans la collection. » ou « Aucune intention d'acquisition. » tient lieu de décompte, sans cadre vide ([Contenu](visuel/editions-album/contenu.md)). Les listes de l'administration n'ont plus de décompte ; le titre garde le total de la collection et la pagination le nombre de fiches de la liste ([Contenu](visuel/liste-albums/contenu.md), [Liste par liste](visuel/listes/liste-par-liste.md), [Journal des modifications](visuel/journal/journal-des-modifications.md)). La fiche d'une série n'a plus de ligne de décompte de ses albums : chaque groupe garde son nombre, et le premier s'intitule selon son contenu, « Tomes », « Intégrales » ou « Tomes et intégrales » avec un décompte par type ([Contenu](visuel/fiche-serie/contenu.md)).
