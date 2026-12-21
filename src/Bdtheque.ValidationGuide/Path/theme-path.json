@@ -1,5 +1,5 @@
 {
-  "fingerprint": "a75f8dc319be37a67b8edc449bdad68e3af88bf82821857376215dbcb9b45ff8",
+  "fingerprint": "96cb8978f48edf08b0285cea68419b3a2ee2bf412e1f6d16fbf779d09c989203",
   "contractCount": 267,
   "steps": [
     {
@@ -74,8 +74,7 @@
       "new": 5,
       "alsoCovers": [
         "series-record-short",
-        "search",
-        "album-record-out"
+        "search"
       ],
       "files": [
         "src/Bdtheque.Frontend/Components/Pages/SeriesRecord.razor",
@@ -161,7 +160,9 @@
     {
       "state": "album-record-intent",
       "new": 2,
-      "alsoCovers": [],
+      "alsoCovers": [
+        "album-record-out"
+      ],
       "files": [
         "src/Bdtheque.Frontend/Components/Presentation/CollectionStatus.razor",
         "src/Bdtheque.Frontend/Components/Presentation/CollectionStatus.razor.css"
