@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Contenu commun'
 description: 'Rubriques communes à toutes les alternatives du dashboard.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:28:05Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:50:59Z }
 ---
 
 # Contenu commun
@@ -12,7 +12,8 @@ Toutes les alternatives présentent les rubriques suivantes ; la présentation d
 - **Accueil** :
   - une **phrase d'accueil tirée au hasard** à chaque affichage, dans une liste prédéfinie :
     - « Entrez donc, il y a de quoi lire ! »
-    - « Installez-vous, la collection vous attend ! »
+    - « Installez-vous, il y en a pour tous les goûts. »
+    - « Installez-vous, on a de quoi lire jusqu'à demain. »
     - « Alors, on bouquine ? »
     - « Encore de la place sur les étagères ? Pas sûr… »
     - « Attention, ça déborde des étagères ! »
