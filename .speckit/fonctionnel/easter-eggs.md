@@ -2,7 +2,7 @@
 type: Règle métier
 title: 'Easter eggs'
 description: 'Easter eggs cachés dans la consultation : règles communes, pile qui s''écroule, lecteur nocturne, phrases de certaines dates, animations saisonnières, easter eggs propres à un thème ; à lire pour l''accueil, le logo ou un thème.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:37:44Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:39:05Z }
 ---
 
 # Easter eggs
@@ -32,6 +32,8 @@ La consultation cache quelques easter eggs, amusants et pas envahissants (décis
 - **Le 31 décembre**, la phrase « On finit la série avant minuit ? » s'ajoute à la liste habituelle.
 
 **Animations saisonnières**
+
+Elles se jouent aléatoirement, pas forcément uniquement à l'arrivée sur l'accueil (décision de l'utilisateur).
 
 - **Printemps, le coup de vent** : quelques pétales traversent la page d'un bord à l'autre.
 - **Été, le rayon de soleil** : une tache de lumière glisse lentement sur les couvertures, comme à travers un store.
