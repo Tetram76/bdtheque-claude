@@ -2,7 +2,7 @@
 type: Règle métier
 title: 'Easter eggs'
 description: 'Easter eggs cachés dans la consultation : règles communes, pile qui s''écroule, lecteur nocturne, easter eggs propres à un thème ; à lire pour l''accueil, le logo ou un thème.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:15:45Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:19:24Z }
 ---
 
 # Easter eggs
@@ -20,6 +20,7 @@ La consultation cache quelques easter eggs, amusants et pas envahissants (décis
 
 - **La pile qui s'écroule** : cinq clics rapprochés sur le logo font dégringoler une pile d'albums, semblable à celle de l'[écran d'accueil](../visuel/ecran-accueil/ecran-d-accueil.md), qui se rempile seule, puis disparaît. Un clic sur le logo mène toujours à la page d'accueil.
 - **Le lecteur nocturne** : de minuit à 5 h, à l'heure du navigateur, la phrase « Encore un chapitre et au lit ? » s'ajoute à la liste des [phrases d'accueil](../visuel/dashboard/contenu-commun.md) tirées au hasard. Sans l'heure du navigateur, elle n'y figure pas.
+- **Le 1er janvier**, la phrase « Nouvelle année, nouvelle planche ! » s'ajoute à la liste habituelle.
 
 **Propres à un thème**
 
