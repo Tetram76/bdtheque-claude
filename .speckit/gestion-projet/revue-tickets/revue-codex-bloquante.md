@@ -1,8 +1,8 @@
 ---
 type: Gouvernance
 title: 'Revue Codex (bloquante)'
-description: 'Revue Codex, condition du merge : ouverture de la PR, budget épuisé, statut et traitement des retours, retour qui touche le fonctionnel soumis à l''utilisateur avant correction, sauf s''il rétablit ce que le .speckit prévoit, cycle et surveillance.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T14:31:00Z }
+description: 'Revue Codex, condition du merge : ouverture de la PR, budget épuisé, statut et traitement des retours, retour qui touche le fonctionnel soumis à l''utilisateur avant correction, sauf discordance entre le .speckit et l''implémentation, cycle et surveillance.'
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T14:33:00Z }
 ---
 
 # Revue Codex (bloquante)
@@ -40,7 +40,11 @@ Codex ne connaît **ni le contexte du projet** (`.speckit/`, architecture, conve
 
 **Retour qui touche le fonctionnel, soumis à l'utilisateur avant toute correction** (exigence de l'utilisateur, #790) : l'utilisateur est le seul décisionnaire du fonctionnel ([Qui décide du contenu](../gouvernance/gouvernance-documentaire.md#qui-décide-du-contenu)). Un retour dont la correction changerait ce qu'il voit ou utilise de l'application (écran, comportement, texte présenté : ce que décrivent `fonctionnel/` et `visuel/`) lui est donc soumis dès que le retour est contre-vérifié (étape 1 ci-dessous), avant tout commit : ce que la correction change, avant et après, sur un cas concret, et si elle modifie un comportement qu'il a **déjà validé** ([Validation fonctionnelle](validation-fonctionnelle.md)). Aucune correction n'est faite, ni poussée, tant qu'il n'a pas tranché ; sa décision est inscrite dans le `.speckit/` comme toute décision de l'utilisateur ([Mise à jour du .speckit](../gouvernance/mise-a-jour-du-speckit.md)). Un retour purement technique, sans effet sur ce que l'utilisateur voit, reste de la seule décision de l'agent.
 
-- **Correction qui rétablit ce que le `.speckit/` prévoit déjà** (décision de l'utilisateur) : l'agent la fait sans la soumettre, à condition qu'elle n'aille pas à l'encontre de l'objectif de la session, puisque l'utilisateur a déjà décidé du comportement attendu (ex. un bouton qui n'enregistre pas, quand le `.speckit/` dit qu'il enregistre). Ce seul cas est excepté : la correction ne fait que rétablir ce qu'un passage du `.speckit/`, que cite la réponse au retour, prévoit explicitement. Elle est soumise comme toute autre au moindre doute, si elle va à l'encontre de l'objectif de la session, ou si elle modifie un comportement que l'utilisateur a déjà validé.
+- **Discordance entre le `.speckit/` et l'implémentation, corrigée sans être soumise** (décision de l'utilisateur) : quand le retour révèle que l'implémentation s'écarte de ce qu'un passage du `.speckit/` prévoit explicitement, l'utilisateur a déjà décidé du comportement attendu, et l'agent corrige sans lui soumettre le retour, en citant ce passage dans sa réponse :
+  - **l'implémentation est alignée sur le `.speckit/`** (ex. un bouton n'enregistre pas, quand le `.speckit/` dit qu'il enregistre) ;
+  - **sauf si l'objectif de la session était de mettre à jour le `.speckit/`** sur ce point : c'est alors la mise à jour du `.speckit/` qui a été oubliée, et c'est elle qui est faite, l'implémentation restant telle quelle.
+
+  Au moindre doute, ou si la correction modifie un comportement que l'utilisateur a déjà validé, le retour lui est soumis comme tout autre.
 
 1. **Contre-vérifier la pertinence**, toujours et sans exception : au regard du contenu du `.speckit/` et des bonnes pratiques applicables, faisabilité du scénario dans le contexte réel de l'application, critère « à l'épreuve de l'utilisateur » (cf. règles générales ci-dessus). Un retour non vérifié n'est ni appliqué, ni différé, ni rejeté.
 2. **Établir la cause racine** d'un retour jugé pertinent : le problème est analysé dans sa globalité, au-delà du passage relevé. La cause peut se trouver hors du diff, et hors de l'objectif de la PR. Elle est **nommée avant toute correction** : aucun commit de correction n'est fait tant qu'elle ne l'est pas.
