@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Le fanzine en risographie'
 description: 'Alternative « Le fanzine en risographie » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T14:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:15:45Z }
 ---
 
 # Le fanzine en risographie
@@ -27,7 +27,7 @@ Le dashboard présenté comme un fanzine imprimé en risographie : peu d'encres,
   - la mention « Zine n° », suivie du nombre d'albums, et « Prix libre » ;
   - la **phrase d'accueil**, tirée au hasard dans la liste commune, sur une bande rose légèrement inclinée ;
   - les **compteurs**, en trois disques qui se chevauchent : bleu pour les albums, rose pour les séries, jaune pour les éditions.
-- **À la une !** : la couverture de l'édition à la une, plus grande, imprimée en trame rose avec une ombre jaune décalée, tenue par un scotch bleu et légèrement inclinée ; à côté, le libellé de son album en capitales, le libellé de l'édition en rose, puis le résumé de l'album sous un trait en pointillés.
+- **À la une !** : la couverture de l'édition à la une, plus grande, imprimée en trame rose avec une ombre jaune décalée, tenue par un scotch bleu (il cache un easter egg, [Easter eggs](../../fonctionnel/easter-eggs.md)) et légèrement inclinée ; à côté, le libellé de son album en capitales, le libellé de l'édition en rose, puis le résumé de l'album sous un trait en pointillés.
 - **Tout juste arrivés !** : les couvertures des dernières éditions entrées, imprimées en trame bleue avec une ombre rose décalée, tenues par un morceau de scotch jaune et légèrement inclinées. Sous chacune, le libellé de l'album, l'éditeur et la date. Un lien mène à la liste des albums.
 - **Ça vaut combien, tout ça ?** :
   - la valeur totale estimée en très grands chiffres roses, ombrés de bleu, puis son montant en euros du jour ;
