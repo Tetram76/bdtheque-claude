@@ -18,7 +18,7 @@
    then the confirmation. Merged or cancelled, it leads back to the list. It applies no rule of the merge, which the API alone
    holds: it sends, data by data, the record whose value is kept, the API saying which parent cannot be kept. *@
 <PageTitle>@L["Title"]</PageTitle>
-<MergeAudience Screen="AudienceFunctions.AdminUniverseMerge" Suggestion="AudienceFunctions.AdminUniversesMergeSuggested" Subject="universe" RecordId="UniverseId" />
+<MergeAudience Screen="AudienceFunctions.AdminUniverseMerge" Suggestion="AudienceFunctions.AdminUniversesMergeSuggested" Subject="universe" />
 
 @if (Preview is null)
 {
@@ -101,14 +101,6 @@ else
     private bool _merging;
     private bool _revealProblem;
 
-    /// <summary>The universe the merge was asked from, in the list.</summary>
-    [SupplyParameterFromQuery(Name = "universe")]
-    public Guid? UniverseId { get; set; }
-
-    /// <summary>The other universe, chosen in the dialog of the merge.</summary>
-    [SupplyParameterFromQuery(Name = "other")]
-    public Guid? OtherId { get; set; }
-
     /// <summary>The two universes as they were read, once, by the prerendering.</summary>
     [PersistentState]
     public UniverseMergePreview? Preview { get; set; }
@@ -149,7 +141,7 @@ else
         ListHref ??= Memory.BackHref(AppPaths.AdminUniverses);
         if (Preview is not null)
             return;
-        if (UniverseId is not { } first || OtherId is not { } second)
+        if (MergeQuery.Parse(Navigation.Uri, "universe") is not { Record: { } first, Other: { } second })
         {
             Navigation.NavigateTo(AppPaths.AdminUniverses);
             return;

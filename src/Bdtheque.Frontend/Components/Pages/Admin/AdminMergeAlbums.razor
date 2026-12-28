@@ -24,7 +24,7 @@
    of an album, which the API alone holds: it sends, data by data, the record whose value is kept, and asks the API the sort key a
    title gives. *@
 <PageTitle>@L["Title"]</PageTitle>
-<MergeAudience Screen="AudienceFunctions.AdminAlbumMerge" Suggestion="AudienceFunctions.AdminAlbumsMergeSuggested" Subject="album" RecordId="AlbumId" />
+<MergeAudience Screen="AudienceFunctions.AdminAlbumMerge" Suggestion="AudienceFunctions.AdminAlbumsMergeSuggested" Subject="album" />
 
 @if (Preview is null)
 {
@@ -102,14 +102,6 @@ else
     private bool _confirming;
     private bool _merging;
     private bool _revealProblem;
-
-    /// <summary>The album the merge was asked from, in the list.</summary>
-    [SupplyParameterFromQuery(Name = "album")]
-    public Guid? AlbumId { get; set; }
-
-    /// <summary>The other album, chosen in the dialog of the merge.</summary>
-    [SupplyParameterFromQuery(Name = "other")]
-    public Guid? OtherId { get; set; }
 
     /// <summary>The two albums as they were read, once, by the prerendering.</summary>
     [PersistentState]
@@ -287,7 +279,7 @@ else
         ListHref ??= Memory.BackHref(AppPaths.AdminAlbums);
         if (Preview is null)
         {
-            if (AlbumId is not { } first || OtherId is not { } second)
+            if (MergeQuery.Parse(Navigation.Uri, "album") is not { Record: { } first, Other: { } second })
             {
                 Navigation.NavigateTo(AppPaths.AdminAlbums);
                 return;
