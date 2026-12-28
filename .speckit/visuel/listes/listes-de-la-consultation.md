@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Listes de la consultation'
 description: 'Colonnes de chaque liste de la consultation au regard de son modèle de l''administration, et raison de chaque écart ; nombre d''albums dans la collection dit comme dans toute liste.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T15:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T14:42:00Z }
 ---
 
 # Listes de la consultation
@@ -12,7 +12,7 @@ Les listes de la consultation (albums, séries, auteurs, intentions d'acquisitio
 | Liste | Colonnes | Écart à l'administration et sa raison |
 | --- | --- | --- |
 | Toutes | — | pas de date de dernière modification, qui ne sert qu'à l'administration |
-| Albums | date de première publication, appréciation, possession | l'**appréciation**, donnée publique ([Structure de l'application](../../fonctionnel/structure-de-l-application.md)), est présentée ; le nombre d'**éditions et d'intentions d'acquisition** ne l'est pas : dans l'administration, c'est l'accès à la page de leur gestion ([`editions-album/`](../editions-album/index.md)) ; dans la consultation, la fiche de l'album les présente, et la possession dit déjà s'il en a une possédée ou visée |
+| Albums | date de première publication, appréciation, possession | l'**appréciation**, donnée publique ([Structure de l'application](../../fonctionnel/structure-de-l-application.md)), est présentée ; le nombre d'**éditions et d'intentions d'acquisition** ne l'est pas : dans l'administration, il accompagne l'accès à la page de leur gestion ([`editions-album/`](../editions-album/index.md)) ; dans la consultation, la fiche de l'album les présente, et la possession dit déjà s'il en a une possédée ou visée |
 | Séries | statut, albums et albums dans la collection, avancement | aucun : statut et avancement, données publiques que présente la fiche de la série ([Contenu](../fiche-serie/contenu.md)), sont présentés comme dans l'administration, l'avancement en étiquette pleine « Complète » ou en tirets « À compléter » |
 | Auteurs | nationalité, nombre d'albums crédités, rôles tenus | aucun |
 | Intentions d'acquisition | ce qu'elle vise, possession de l'album, date | aucun |

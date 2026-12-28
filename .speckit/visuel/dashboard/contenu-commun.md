@@ -9,6 +9,7 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:50:59Z }
 
 Toutes les alternatives présentent les rubriques suivantes ; la présentation de chaque alternative précise ce qu'elle en montre et comment.
 
+- **Titre de la page** : « Accueil », titre de niveau 1 que seuls les lecteurs d'écran reçoivent, collection vide comprise ([Collection vide](collection-vide.md)) : une phrase d'accueil tirée au hasard ne nomme pas la page. La phrase d'accueil, ou l'accroche d'une collection vide, est un titre de niveau 2, d'apparence inchangée (décision de l'utilisateur, #822).
 - **Accueil** :
   - une **phrase d'accueil tirée au hasard** à chaque affichage, dans une liste prédéfinie :
     - « Entrez donc, il y a de quoi lire ! »
