@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Contrôle ergonomique hebdomadaire'
 description: 'Contrôle hebdomadaire de l''ergonomie de toute l''application, dont la cohérence n''est qu''un pan (familles d''écrans et de points d''entrée de même nature, règles transversales, règles ajoutées ou modifiées dans le .speckit vérifiées dans chaque thème implémenté) : sources confrontées, critique ergonomique par les skills de design, classement des écarts, droit de regard de l''utilisateur avant la création des tickets, mise en situation de chaque problème, suites, trace ; à lire quand le contrôle est dû ou demandé.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T13:40:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T14:01:00Z }
 ---
 
 # Contrôle ergonomique hebdomadaire
@@ -41,7 +41,7 @@ Au-delà de la cohérence entre éléments, le contrôle relève ce que l'ergono
 
 Le contrôle lui-même ne modifie ni le `.speckit/` ni le code, et n'a pas de Pull Request : ne pouvant rien corriger lui-même, il fait de chacune de ses suites un ticket, réalisé par sa propre Pull Request ([Issues](issues.md#décision-de-créer-un-ticket)). Plusieurs écarts d'une même cause font un seul ticket, qui porte cette cause ([Qualité du code](../gouvernance/qualite-du-code.md), la cause de fond). Il se termine quand la date de sa prise en compte est écrite dans la description de son ticket (§ Trace), une fois créés les tickets que l'utilisateur n'a pas écartés et supprimée la mise en situation (§ Droit de regard de l'utilisateur). Dans un lot de chantiers en parallèle, il n'est pas compté comme un chantier du lot, mais exécuté comme tel : la session qui le mène, avec les autres harnais qui ne font que cataloguer en tickets ce qu'ils identifient, occupe une des places des chantiers menés en même temps ; ses suites, elles, y sont candidates comme tout ticket ouvert ([Chantiers en parallèle](../gouvernance/chantiers-en-parallele.md#harnais)).
 
-**Jalon d'une suite** (exigence de l'utilisateur) : un ticket créé par le contrôle est rattaché, dès sa création, au jalon le plus récent des tickets à l'origine de l'écart ; si ce jalon est déjà fermé, au jalon en cours, celui de la première version non publiée ([Versions et releases](../depot/versions-et-releases.md)) ; si aucun jalon n'est relevé parmi ces tickets, le ticket ne reçoit pas non plus de jalon.
+**Jalon d'une suite** (exigence de l'utilisateur) : un ticket créé par le contrôle est rattaché, dès sa création, au jalon le plus récent des tickets à l'origine de l'écart ; si ce jalon est déjà fermé, au jalon en cours, celui de la première version non publiée ([Rattachement à un jalon](../depot/rattachement-a-un-jalon.md)) ; si aucun jalon n'est relevé parmi ces tickets, le ticket ne reçoit pas non plus de jalon.
 
 Une raison qui manque ou qui faillit fait d'un écart un B, jamais un C : une question de trop coûte une réponse à l'utilisateur, un écart réel classé C reste dans l'application sans que personne le voie.
 
@@ -71,6 +71,6 @@ Une règle commune confirmée (A corrigé, B tranché) est mise en œuvre **une 
 
 ## Trace
 
-Le ticket de suivi du harnais ergonomique (étiquettes `ergonomy-audit` et `harness`, [Issues](issues.md#tickets-de-suivi-des-harnais)), sans jalon, que ne réalise aucune Pull Request ([Versions et releases](../depot/versions-et-releases.md)), porte dans sa **description**, que l'agent réécrit, un état, pas un historique ([Issues](issues.md#tickets-de-suivi-des-harnais)) : traitement acquis par la fermeture du ticket d'une suite. Un écart C est présenté à l'utilisateur à la fin du contrôle, une décision consignée dans le ticket de son écart. En propre à ce harnais, pendant le contrôle, « Contrôle en cours » tient la place de la ligne `Dernière prise en compte : <date>`, écrit **avant** lui : une autre session qui reprend le travail la même semaine le voit, et ne le refait pas.
+Le ticket de suivi du harnais ergonomique (étiquettes `ergonomy-audit` et `harness`, [Issues](issues.md#tickets-de-suivi-des-harnais)), sans jalon, que ne réalise aucune Pull Request ([Rattachement à un jalon](../depot/rattachement-a-un-jalon.md)), porte dans sa **description**, que l'agent réécrit, un état, pas un historique ([Issues](issues.md#tickets-de-suivi-des-harnais)) : traitement acquis par la fermeture du ticket d'une suite. Un écart C est présenté à l'utilisateur à la fin du contrôle, une décision consignée dans le ticket de son écart. En propre à ce harnais, pendant le contrôle, « Contrôle en cours » tient la place de la ligne `Dernière prise en compte : <date>`, écrit **avant** lui : une autre session qui reprend le travail la même semaine le voit, et ne le refait pas.
 
 Le ticket reste ouvert.

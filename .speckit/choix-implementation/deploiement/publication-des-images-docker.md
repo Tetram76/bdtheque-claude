@@ -4,12 +4,14 @@ title: 'Publication des images Docker'
 description: 'Images publiées, tags, ghcr.io pour les versions, paquet de déploiement, nightly unique, paire cohérente, analyse des vulnérabilités, architecture, workflow de publication.'
 applies_to:
   - '.github/workflows/docker-publish.yml'
-  - '.github/scripts/**'
+  - '.github/scripts/New-DeploymentPackage.ps1'
+  - '.github/scripts/registry-digest.sh'
+  - '.github/scripts/install-docker-scout.sh'
   - '.github/deployment/**'
   - '.github/workflows/ci.yml'
   - 'tests/Bdtheque.Infrastructure.Tests/DockerHubPullsTests.cs'
   - 'tests/Bdtheque.Infrastructure.Tests/DeploymentPackageTests.cs'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-21T17:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T14:01:00Z }
 ---
 
 # Publication des images Docker
