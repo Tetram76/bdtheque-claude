@@ -197,6 +197,51 @@
     opacity: 0.5;
 }
 
+/* A long press with a finger lifts the thumbnail (wwwroot/touch-drag.js): neither text selected nor menu of the browser. */
+.edition-visuals-drag {
+    display: block;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+/* The thumbnail lifted under the finger, over the page, without the look of a popover of the browser. */
+.edition-visual[data-lifted] {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background: transparent;
+    color: inherit;
+    list-style: none;
+    opacity: 1;
+    transform: scale(1.08);
+    box-shadow: var(--shadow-floating);
+    pointer-events: none;
+}
+
+/* The thumbnail whose place it takes. */
+.edition-visual[data-target] {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+}
+
+/* How to drag, with the mouse or, on a smartphone, with a finger. */
+.edition-visuals-drag-finger {
+    display: none;
+}
+
+@media (max-width: 47.99rem) {
+    .edition-visuals-drag-mouse {
+        display: none;
+    }
+
+    .edition-visuals-drag-finger {
+        display: inline;
+    }
+}
+
 /* Dragged by its thumbnail, the image itself never dragged out of the page. */
 .edition-visual ::deep img {
     pointer-events: none;

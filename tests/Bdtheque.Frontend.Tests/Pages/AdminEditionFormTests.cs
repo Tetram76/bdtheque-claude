@@ -1302,6 +1302,28 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
     }
 
     [Fact]
+    public async Task Visuals_MovedByTheirMenu_OnePositionAmongThoseOfTheirType_AnEntryWithoutEffectLeftOut()
+    {
+        // visuel/saisie-edition/contenu.md, Les visuels (#821): the cover alone of its type, then two plates.
+        var page = OpenOwned();
+        _api.Write = (_, _, _) => FakeAdminApi.Json(Owned);
+        string[] Moves(int visual) => [.. page.FindAll(".edition-visual")[visual].QuerySelectorAll(".menu-item")
+            .Select(item => item.TextContent.Trim()).Where(text => text.StartsWith("Déplacer", StringComparison.Ordinal))];
+
+        Assert.Empty(Moves(0));
+        Assert.Equal(["Déplacer après"], Moves(1));
+        Assert.Equal(["Déplacer avant"], Moves(2));
+
+        await page.ClickAsync(() => page.FindAll(".edition-visual")[2].QuerySelectorAll(".menu-item").Single(item => item.TextContent.Trim() == "Déplacer avant"));
+
+        Assert.Equal("Modifications non enregistrées", page.Find(".save-bar-state-long").TextContent);
+        Assert.Contains("admin.edition-form.visuals-arranged", _audience.Functions);
+        await page.SubmitAsync("form");
+        Assert.Single(_api.Written);
+        Assert.Equal([CoverId, SecondPlateId, FirstPlateId], VisualsSent().Select(v => v.Id!.Value));
+    }
+
+    [Fact]
     public async Task Visuals_Deleted_OnceConfirmed_LeaveTheFormWhichSavesWithoutThem()
     {
         var page = OpenOwned();

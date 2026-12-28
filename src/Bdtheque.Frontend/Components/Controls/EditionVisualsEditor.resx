@@ -90,6 +90,12 @@
   <data name="Menu.Type" xml:space="preserve">
     <value>Changer le type</value>
   </data>
+  <data name="Menu.MoveBefore" xml:space="preserve">
+    <value>Déplacer avant</value>
+  </data>
+  <data name="Menu.MoveAfter" xml:space="preserve">
+    <value>Déplacer après</value>
+  </data>
   <data name="Menu.Original" xml:space="preserve">
     <value>Ouvrir l&apos;original</value>
   </data>
@@ -98,6 +104,9 @@
   </data>
   <data name="Drag" xml:space="preserve">
     <value>Glissez un visuel pour le réordonner parmi ceux de son type ; les types se suivent toujours dans le même ordre.</value>
+  </data>
+  <data name="Drag.Finger" xml:space="preserve">
+    <value>Appuyez longuement sur un visuel, puis glissez-le pour le réordonner parmi ceux de son type ; les types se suivent toujours dans le même ordre.</value>
   </data>
   <data name="Removal.Title" xml:space="preserve">
     <value>Supprimer ce visuel ?</value>

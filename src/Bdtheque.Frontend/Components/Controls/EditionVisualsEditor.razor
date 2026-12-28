@@ -18,8 +18,9 @@
    file input of the browser is read by the circuit and streamed to the waiting area of api one at a time, which validates it at
    once (choix-implementation/domaine/visuels-stockage-et-traitement.md, Zone d'attente): the form applies no rule of its own, and
    says why api refused a file. A visual added is kept there for a limited time, past which it is removed from the form, which a
-   dialog tells. A visual is ordered among those of its type by dragging it, with the drag events of the browser that Blazor
-   handles, without any script. *@
+   dialog tells. A visual is ordered among those of its type by its menu, one position at a time, or by dragging it anywhere, with
+   the drag events of the browser that Blazor handles, which a script raises for a finger after a long press
+   (wwwroot/touch-drag.js). *@
 <Block Title="@L["Block"]" Kicker="@L["Kicker"]" class="edition-visuals">
     <div class="edition-visuals-body">
     <p class="edition-visuals-help">@L["Help", Lifetime]</p>
@@ -94,11 +95,12 @@
     }
     @if (Visuals.Count > 0)
     {
+        <app-touch-drag class="edition-visuals-drag">
         <ul class="edition-visuals-grid">
             @foreach (var visual in Visuals)
             {
                 var label = LabelOf(visual);
-                <li class="edition-visual" draggable="true" data-dragged="@(_dragged == visual)" data-pending="@(visual.PendingId is not null)"
+                <li class="edition-visual" draggable="true" data-group="@visual.Type" data-dragged="@(_dragged == visual)" data-pending="@(visual.PendingId is not null)"
                     @ondragstart="() => _dragged = visual" @ondragend="() => _dragged = null"
                     @ondragover:preventDefault="true" @ondrop="() => DropAsync(visual)">
                     <Cover VisualId="visual.Id" Source="@PendingDisplayOf(visual)" Alt="@label" />
@@ -113,6 +115,22 @@
                                           OnClick="() => ChangeTypeAsync(visual, type)" />
                             }
                             <MenuSeparator />
+                            @{
+                                var before = NeighborOf(visual, -1);
+                                var after = NeighborOf(visual, 1);
+                            }
+                            @if (before is not null)
+                            {
+                                <MenuItem Label="@L["Menu.MoveBefore"]" OnClick="() => MoveAsync(visual, before)" />
+                            }
+                            @if (after is not null)
+                            {
+                                <MenuItem Label="@L["Menu.MoveAfter"]" OnClick="() => MoveAsync(visual, after)" />
+                            }
+                            @if (before is not null || after is not null)
+                            {
+                                <MenuSeparator />
+                            }
                             <MenuItem Href="@OriginalOf(visual)" Beside="true" Label="@L["Menu.Original"]" />
                             <MenuItem Label="@L["Menu.Delete"]" Variant="ButtonVariant.Delete" OnClick="() => AskRemovalAsync(visual)" />
                         </ActionsMenu>
@@ -120,7 +138,8 @@
                 </li>
             }
         </ul>
-        <p class="edition-visuals-help">@L["Drag"]</p>
+        </app-touch-drag>
+        <p class="edition-visuals-help"><span class="edition-visuals-drag-mouse">@L["Drag"]</span><span class="edition-visuals-drag-finger">@L["Drag.Finger"]</span></p>
     }
     </div>
 </Block>
@@ -334,9 +353,18 @@
         if (dragged is null || dragged == target || dragged.Type != target.Type)
             return;
 
+        await MoveAsync(dragged, target);
+    }
+
+    // The visual next to it among those of its type, before it (-1) or after it (1), whose place its menu gives it.
+    private VisualItem? NeighborOf(VisualItem visual, int offset) =>
+        Visuals.ElementAtOrDefault(Visuals.IndexOf(visual) + offset) is { } neighbor && neighbor.Type == visual.Type ? neighbor : null;
+
+    private async Task MoveAsync(VisualItem visual, VisualItem target)
+    {
         var to = Visuals.IndexOf(target);
-        Visuals.Remove(dragged);
-        Visuals.Insert(to, dragged);
+        Visuals.Remove(visual);
+        Visuals.Insert(to, visual);
         await ChangedAsync();
         await Recorder.RecordActionAsync(Functions.Arranged, null, _disposal.Token);
     }

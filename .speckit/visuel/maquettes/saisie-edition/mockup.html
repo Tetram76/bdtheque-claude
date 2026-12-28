@@ -297,6 +297,9 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
                               <button type="button" role="menuitemradio" aria-checked="{{o.checked}}" style="{{menuBtn}} min-height: 30px; font-weight: {{o.fw}}">{{o.mark}}{{o.label}}</button>
                             </sc-for>
                             <span aria-hidden="true" style="margin: 4px 0; border-top: {{t.rowB}}"></span>
+                            <sc-if value="{{v.hasBefore}}"><button type="button" role="menuitem" style="{{menuBtn}} min-height: 30px">Déplacer avant</button></sc-if>
+                            <sc-if value="{{v.hasAfter}}"><button type="button" role="menuitem" style="{{menuBtn}} min-height: 30px">Déplacer après</button></sc-if>
+                            <sc-if value="{{v.moves}}"><span aria-hidden="true" style="margin: 4px 0; border-top: {{t.rowB}}"></span></sc-if>
                             <a href="#" role="menuitem" style="{{menuBtn}} min-height: 30px">Ouvrir l'original</a>
                             <button type="button" role="menuitem" style="{{menuBtn}} min-height: 30px; color: {{t.del}}">Supprimer le visuel…</button>
                           </div>
@@ -304,7 +307,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
                       </li>
                     </sc-for>
                   </ul>
-              <span style="{{help}}">Glissez un visuel pour le réordonner parmi ceux de son type ; les types se suivent toujours dans le même ordre.</span>
+              <span style="{{help}}"><span class="sa-hide-sm">Glissez un visuel</span><span class="sa-status-sm">Appuyez longuement sur un visuel, puis glissez-le</span> pour le réordonner parmi ceux de son type ; les types se suivent toujours dans le même ordre.</span>
           </section>
         </form>
 
@@ -621,6 +624,8 @@ class View extends Mockup {
             mark: type === '4e de couverture' ? '4e de couv.' : type + (type === 'Planche' ? ' ' + (i + 1) : ''),
             alt: type + (type === 'Planche' ? ' ' + (i + 1) : ''),
             bg: 'hsl(' + ((g * 70 + i * 23 + 200) % 360) + ', 38%, 38%)',
+            // One position among the visuals of its type, a move without effect left out (decision of the user, #821).
+            hasBefore: i > 0, hasAfter: i < n - 1, moves: n > 1,
             menuOpen: visualMenu === key,
             expanded: visualMenu === key ? 'true' : 'false',
             toggle: () => this.setState({ visualMenu: visualMenu === key ? null : key }),
