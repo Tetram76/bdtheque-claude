@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'La gazette'
 description: 'Alternative « La gazette » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T14:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:15:45Z }
 ---
 
 # La gazette
@@ -18,7 +18,7 @@ Le dashboard mis en page comme la une d'un journal. Source : `gazette.html`.
 
 De haut en bas :
 
-- **En-tête de journal** : un bandeau « Édition du jour · n° » suivi du nombre d'albums, avec la recherche et l'aide ; puis le titre « La Gazette de la BDthèque » ; enfin le menu, sous un filet, avec l'entrée active soulignée de l'accent.
+- **En-tête de journal** : un bandeau « Édition du jour · n° » suivi du nombre d'albums (il cache un easter egg, [Easter eggs](../../fonctionnel/easter-eggs.md)), avec la recherche et l'aide ; puis le titre « La Gazette de la BDthèque » ; enfin le menu, sous un filet, avec l'entrée active soulignée de l'accent.
 - **La une**, sur deux tiers de la largeur :
   - La **phrase d'accueil** est le gros titre, en italique et entre guillemets, tirée au hasard dans la liste commune.
   - Les **compteurs** (albums, séries, éditions) forment un bandeau de trois colonnes.

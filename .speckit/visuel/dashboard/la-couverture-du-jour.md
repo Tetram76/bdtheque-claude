@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'La couverture du jour'
 description: 'Alternative « La couverture du jour » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T14:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:15:45Z }
 ---
 
 # La couverture du jour
@@ -30,7 +30,7 @@ Le dashboard présenté comme une application de lecture d'aujourd'hui, où les 
 - **Accueil**, sur la scène, à gauche de l'album à la une :
   - la **phrase d'accueil**, tirée au hasard dans la liste commune, en très grand titre ;
   - les **compteurs** (albums, séries, éditions) en pastilles translucides ;
-  - sous un filet, l'**édition à la une** : une pastille « À la une aujourd'hui » de la couleur d'accent, le libellé de son album en titre, le libellé de l'édition, le résumé de l'album et « Voir l'album → ».
+  - sous un filet, l'**édition à la une** : une pastille « À la une aujourd'hui » de la couleur d'accent (elle cache un easter egg, [Easter eggs](../../fonctionnel/easter-eggs.md)), le libellé de son album en titre, le libellé de l'édition, le résumé de l'album et « Voir l'album → ».
 - **L'album à la une**, à droite, en grand et en volume ; sur smartphone, il passe au-dessus du titre.
 - **Tout juste arrivés !**, sur la scène : les dernières éditions entrées en rangée d'albums en volume, six sur grand écran, trois par ligne sur smartphone, avec sous chacune le libellé de l'album, l'éditeur et la date. Un lien mène à la liste des albums.
 - Les blocs suivants **remontent sur la scène**, de sorte que la page se lit d'un seul tenant :

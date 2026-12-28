@@ -2,7 +2,7 @@
 type: Règle métier
 title: 'Easter eggs'
 description: 'Easter eggs cachés dans la consultation : règles communes, pile qui s''écroule, lecteur nocturne, easter eggs propres à un thème ; à lire pour l''accueil, le logo ou un thème.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:10:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:15:45Z }
 ---
 
 # Easter eggs
@@ -14,7 +14,7 @@ La consultation cache quelques easter eggs, amusants et pas envahissants (décis
 - **Dans la consultation seule** : l'administration n'en a aucun.
 - **Sans gêne** : un easter egg est bref, se termine seul, ne modifie aucune donnée et n'empêche jamais d'utiliser la page.
 - **Cachés** : rien ne les signale, ni dans la page ni dans l'aide contextuelle.
-- **Mouvement réduit** : quand le visiteur demande moins d'animations, la pile d'albums n'apparaît pas ; la pancarte et le numéro de page changent de texte sans mouvement.
+- **Mouvement réduit** : quand le visiteur demande moins d'animations, la pile d'albums et la rame n'apparaissent pas, et le scotch ne se décolle pas ; la pancarte, le numéro de page et la mention « Gratuit » changent de texte sans mouvement ; le rond de café et le marque-page paraissent et disparaissent sans mouvement.
 
 **Dans tous les thèmes**
 
@@ -25,3 +25,8 @@ La consultation cache quelques easter eggs, amusants et pas envahissants (décis
 
 - **[La vitrine de librairie](../visuel/dashboard/la-vitrine-de-librairie.md)** : un clic sur la pancarte « Ouvert » la retourne. Elle dit « Parti lire, je reviens », puis revient d'elle-même au bout de quelques secondes, avec ses compteurs. La pancarte « Ouverture prochaine » d'une collection vide ne se retourne pas.
 - **[La planche encrée](../visuel/dashboard/la-planche-encree.md)** : un clic sur le numéro de page, au pied de la page, le tourne comme un coin de page. Il dit « À suivre… », puis revient de lui-même au bout de quelques secondes.
+- **[Le festival en métro](../visuel/dashboard/le-festival-en-metro.md)** : un clic sur la pastille « N » d'un terminus fait partir une petite rame, qui parcourt la ligne de la Navette jusqu'à l'autre terminus, puis disparaît.
+- **[Le sommaire de magazine](../visuel/dashboard/le-sommaire-de-magazine.md)** : un clic sur la mention « Gratuit » de la couverture la change en « Gratuit, mais à rendre après lecture ». Elle revient d'elle-même au bout de quelques secondes.
+- **[La gazette](../visuel/dashboard/la-gazette.md)** : un clic sur le bandeau « Édition du jour » laisse un rond de tasse de café sur le papier, qui s'efface doucement. Le texte qu'il recouvre reste lisible.
+- **[Le fanzine en risographie](../visuel/dashboard/le-fanzine-en-risographie.md)** : un clic sur le scotch de la couverture à la une le décolle : la couverture pend de travers, puis se recolle. Un clic sur la couverture elle-même garde son effet habituel.
+- **[La couverture du jour](../visuel/dashboard/la-couverture-du-jour.md)** : un clic sur la pastille « À la une aujourd'hui » fait dépasser de l'album à la une un marque-page, « Vous en étiez là », qui y rentre au bout de quelques secondes.

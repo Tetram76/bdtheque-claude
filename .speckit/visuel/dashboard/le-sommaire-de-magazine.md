@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Le sommaire de magazine'
 description: 'Alternative « Le sommaire de magazine » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T14:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:15:45Z }
 ---
 
 # Le sommaire de magazine
@@ -22,7 +22,7 @@ Le dashboard présenté comme la couverture et le sommaire d'un magazine populai
 - **En-tête** : le menu, sur des majuscules en gras, avec l'entrée active sur fond d'accent. La recherche est un champ à bord noir, et le bouton d'aide est jaune. Un filet noir épais termine l'en-tête.
 - **La couverture**, à gauche, au format d'une page de magazine, rouge, légèrement inclinée et portant une ombre noire décalée :
   - le nom de l'application en blanc ;
-  - un bandeau entre deux filets : « N° », suivi du nombre d'albums, le mois et la mention « Gratuit » ;
+  - un bandeau entre deux filets : « N° », suivi du nombre d'albums, le mois et la mention « Gratuit » (elle cache un easter egg, [Easter eggs](../../fonctionnel/easter-eggs.md)) ;
   - la couverture de l'édition **à la une** ([Page d'accueil](../../fonctionnel/page-accueil.md)), sur presque toute la hauteur ;
   - la **phrase d'accueil** en gros titre blanc, tirée au hasard dans la liste commune ;
   - des étiquettes noires, qui donnent le nombre de séries et d'éditions ;

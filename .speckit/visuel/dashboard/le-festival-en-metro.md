@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Le festival en métro'
 description: 'Alternative « Le festival en métro » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T14:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:15:45Z }
 ---
 
 # Le festival en métro
@@ -21,7 +21,7 @@ Le dashboard présenté comme un festival de bande dessinée, desservi par une l
 
 ## Présentation
 
-Une ligne corail, la « Navette du festival », descend le long de la page. Chaque rubrique est une de ses stations : un rond blanc cerclé de bleu nuit, et une pastille corail marquée « N » aux deux terminus. Au-dessus de chaque rubrique, une mention en capitales donne le nom de sa station.
+Une ligne corail, la « Navette du festival », descend le long de la page. Chaque rubrique est une de ses stations : un rond blanc cerclé de bleu nuit, et une pastille corail marquée « N » aux deux terminus (elle cache un easter egg, [Easter eggs](../../fonctionnel/easter-eggs.md)). Au-dessus de chaque rubrique, une mention en capitales donne le nom de sa station.
 
 - **En-tête** : le nom de l'application avec une pastille « B », le menu, avec l'entrée active sur fond bleu, la recherche et le bouton d'aide, jaune.
 - **Terminus Entrée** :
