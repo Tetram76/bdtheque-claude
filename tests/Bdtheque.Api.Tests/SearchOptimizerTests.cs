@@ -288,6 +288,7 @@ public sealed class SearchOptimizerTests(ApiWebApplicationFactory factory) : ICl
 
         Assert.Equal(found.Order(), (await AlbumIdsAsync(And(mine, optimized))).Order());
         Assert.Contains(found, albums.Contains);
+        await GatherStatisticsAsync();
         var (cost, original) = (await CostAsync(optimized), await CostAsync(criteria));
         Assert.True(SameQueryOnPaper.Contains(name) ? cost <= original : cost < original, $"{name}: {cost} / {original}");
     }
@@ -337,6 +338,14 @@ public sealed class SearchOptimizerTests(ApiWebApplicationFactory factory) : ICl
         var response = await _client.PostAsJsonAsync("/catalog/search/albums?pageSize=100", new AdvancedSearchRequest(criteria));
         response.EnsureSuccessStatusCode();
         return [.. (await response.Content.ReadFromJsonAsync<Page<AlbumCatalogListItem>>())!.Items.Select(a => a.Album.Id)];
+    }
+
+    // The planner estimates a cost from the statistics of the tables: gathered here, the records once saved, they are the same for
+    // every cost compared. PostgreSQL otherwise gathers them by itself at any time, between two costs included.
+    private async Task GatherStatisticsAsync()
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<BdthequeDbContext>().Database.ExecuteSqlRawAsync("ANALYZE");
     }
 
     // The total cost PostgreSQL estimates for the albums the criteria retain, from its plan of execution: their condition alone.
