@@ -115,6 +115,7 @@
     --color-tag: #E9DDBF;
     --color-text-on-tag: #1E3B2F;
     --color-tag-border: #B8924A;
+    --color-tag-inherited-border: var(--color-tag-border);
     --color-feature: #E9DDBF;
     --color-text-on-feature: #1E3B2F;
     /* The header of a darker bottle green, its texts cream; its search field without a fill of its own, ringed with brass,

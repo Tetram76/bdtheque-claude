@@ -151,8 +151,8 @@ else
                 <div class="series-template">
                     @TemplateList("series-category", "category", L["Category"], () => Entry.Category, value => Entry.Category = value)
                     @TemplateList("series-condition", "condition", L["Condition"], () => Entry.Condition, value => Entry.Condition = value)
-                    @TemplateList("series-binding", "binding", L["Binding"], () => Entry.Binding, value => Entry.Binding = value)
                     @TemplateList("series-format", "format", L["Format"], () => Entry.Format, value => Entry.Format = value)
+                    @TemplateList("series-binding", "binding", L["Binding"], () => Entry.Binding, value => Entry.Binding = value)
                     @TemplateList("series-orientation", "orientation", L["Orientation"], () => Entry.Orientation, value => Entry.Orientation = value)
                     @TemplateList("series-direction", "readingDirection", L["ReadingDirection"], () => Entry.ReadingDirection, value => Entry.ReadingDirection = value)
                     <Field Id="series-color" Label="@L["Color"]" State="@DatumState("color")" Context="control">
@@ -485,8 +485,8 @@ else
         new("notes", L["Notes"], e => e.PersonalNotes, e => e.PersonalNotes, (from, to) => to.PersonalNotes = from.PersonalNotes),
         Template("category", L["Category"], e => e.Category, (e, v) => e.Category = v),
         Template("condition", L["Condition"], e => e.Condition, (e, v) => e.Condition = v),
-        Template("binding", L["Binding"], e => e.Binding, (e, v) => e.Binding = v),
         Template("format", L["Format"], e => e.Format, (e, v) => e.Format = v),
+        Template("binding", L["Binding"], e => e.Binding, (e, v) => e.Binding = v),
         Template("orientation", L["Orientation"], e => e.Orientation, (e, v) => e.Orientation = v),
         Template("readingDirection", L["ReadingDirection"], e => e.ReadingDirection, (e, v) => e.ReadingDirection = v),
         new("color", L["Color"], e => e.IsColor?.ToString(),

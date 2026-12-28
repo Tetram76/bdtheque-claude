@@ -102,7 +102,7 @@ public sealed class AdminMergeSeriesTests : BunitContext, IDisposable
             [
                 "Titre", "Clé de tri", "Statut", "Tomes numérotés prévus", "Complète dans la collection", "Exclure des albums manquants",
                 "Exclure des estimations de sortie", "Scénario", "Dessin", "Couleurs", "Éditeur et collection", "Genre", "Genre", "Univers",
-                "Résumé", "Notes personnelles", "Catégorie", "État", "Reliure", "Format", "Orientation", "Sens de lecture", "Couleur",
+                "Résumé", "Notes personnelles", "Catégorie", "État", "Format", "Reliure", "Orientation", "Sens de lecture", "Couleur",
             ],
             page.FindAll(".merge-choice-name").Select(label => label.TextContent.Trim()));
         Assert.Equal(["Dargaud (Pilote)", "Hachette"], Values(page, "merge-publisher"));

@@ -121,6 +121,8 @@
     --color-text-on-tag: #1D1D21;
     /* The border of a tag: none to see by default, its fill showing through it. Whatever is drawn as a tag wears both. */
     --color-tag-border: transparent;
+    /* The frame of a pale tag, what a record displays through another: the fill of a tag, or its frame when it has one. */
+    --color-tag-inherited-border: var(--color-tag);
     /* What the pointer or the keyboard designates: the active entry of a list of options, the only sign of the entry that
        Enter chooses, set apart from the floating surface of the list (WCAG 2.2, 1.4.11); a quiet control hovered or open
        (« ⋯ », the filters). The accent by default; a theme whose accent does not stand out from its surfaces gives it its

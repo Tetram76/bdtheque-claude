@@ -196,7 +196,8 @@ function New-ValidationVersionOverride {
     )
 
     # The services of every profile, the data loader among them.
-    $services = docker @Compose --profile '*' config --services
+    # In one word: on Linux, PowerShell replaces a lone '*' by the files of the current folder.
+    $services = docker @Compose '--profile=*' config --services
     $lines = @('services:') + @($services | ForEach-Object { "  ${_}:", '    labels:', "      ${VersionLabel}: '$Version'" })
     Set-Content $Path $lines
     $Path

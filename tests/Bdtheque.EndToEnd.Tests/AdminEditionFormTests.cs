@@ -331,6 +331,74 @@ public sealed class AdminEditionFormTests(ApplicationHost application) : Browser
     }
 
     [Theory, InEachTheme]
+    public async Task Visuals_OnASmartphone_ArePlacedAnywhereByALongPress_WhileAFingerThatMovesScrolls(string theme)
+    {
+        // visuel/saisie-edition/contenu.md, Les visuels (#821): the finger, which browsers disagree on, raises the events of the mouse.
+        await CreatePublisherAsync();
+        var album = await CreateAlbumAsync();
+        var page = await NewPageAsync(theme, new BrowserNewContextOptions
+        {
+            ViewportSize = new() { Width = 414, Height = 896 }, HasTouch = true, IsMobile = true, Locale = "fr-FR", ReducedMotion = ReducedMotion.Reduce,
+        });
+        await ApplicationHost.SignInAsync(page, AppPaths.AdminNewAlbumEdition(album.Id));
+        await PageReadiness.WaitAsync(page);
+        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+        await page.GetByLabel("Choisir des images à ajouter").SetInputFilesAsync(Png("couverture.png", SKColors.SteelBlue));
+        await Assertions.Expect(page.Locator(".edition-visuals-count")).ToHaveTextAsync("1 visuel");
+        await page.GetByLabel("Ajoutés comme").SelectOptionAsync(new SelectOptionValue { Label = "Planche" });
+        await page.GetByLabel("Choisir des images à ajouter").SetInputFilesAsync(
+            [Png("1.png", SKColors.IndianRed), Png("2.png", SKColors.Goldenrod), Png("3.png", SKColors.SeaGreen)]);
+        await Assertions.Expect(page.Locator(".edition-visuals-count")).ToHaveTextAsync("4 visuels");
+        // What is done with a finger alone is said: images are chosen, not dropped.
+        await Assertions.Expect(page.GetByText("Appuyez longuement sur un visuel")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByText("Choisissez des images", new() { Exact = true })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByText("Déposez des images ici")).ToBeHiddenAsync();
+
+        var items = page.Locator(".edition-visuals-grid > .edition-visual");
+        var lifted = page.Locator(".edition-visual[data-lifted]");
+        var sources = await items.Locator("img").EvaluateAllAsync<string[]>("images => images.map(i => i.getAttribute('src'))");
+        await items.Last.EvaluateAsync("e => e.scrollIntoView({ block: 'center', behavior: 'instant' })");
+        var session = await page.Context.NewCDPSessionAsync(page);
+        async Task<(double X, double Y)> CenterAsync(int index)
+        {
+            var box = (await items.Nth(index).BoundingBoxAsync())!;
+            return (box.X + box.Width / 3, box.Y + box.Height / 2);
+        }
+        Task TouchAsync(string type, (double X, double Y)? at) => session.SendAsync("Input.dispatchTouchEvent", new Dictionary<string, object>
+        {
+            ["type"] = type,
+            ["touchPoints"] = at is { } point ? new[] { new Dictionary<string, object> { ["x"] = point.X, ["y"] = point.Y } } : [],
+        });
+
+        // The finger that moves at once lifts nothing.
+        var first = await CenterAsync(1);
+        await TouchAsync("touchStart", first);
+        await TouchAsync("touchMove", (first.X, first.Y - 40));
+        await TouchAsync("touchEnd", null);
+        await Assertions.Expect(items.Nth(1)).ToHaveAttributeAsync("draggable", "true");
+        await Assertions.Expect(lifted).ToHaveCountAsync(0);
+
+        // Lifted onto the cover, of another type, which it does not take the place of; then onto the last plate, which it does.
+        await items.Last.EvaluateAsync("e => e.scrollIntoView({ block: 'center', behavior: 'instant' })");
+        await TouchAsync("touchStart", await CenterAsync(1));
+        await Assertions.Expect(lifted).ToBeVisibleAsync();
+        await Assertions.Expect(items.Nth(1)).ToHaveCSSAsync("opacity", "0.5");
+        await TouchAsync("touchMove", await CenterAsync(2));
+        await Assertions.Expect(items.Nth(2)).ToHaveAttributeAsync("data-target", "");
+        await TouchAsync("touchMove", await CenterAsync(0));
+        await Assertions.Expect(page.Locator(".edition-visual[data-target]")).ToHaveCountAsync(0);
+        await TouchAsync("touchMove", await CenterAsync(3));
+        await Assertions.Expect(items.Nth(3)).ToHaveAttributeAsync("data-target", "");
+        await TouchAsync("touchEnd", null);
+
+        await Assertions.Expect(lifted).ToHaveCountAsync(0);
+        await Assertions.Expect(items.Nth(3).Locator("img")).ToHaveAttributeAsync("src", sources[1]);
+        Assert.Equal([sources[0], sources[2], sources[3], sources[1]],
+            await items.Locator("img").EvaluateAllAsync<string[]>("images => images.map(i => i.getAttribute('src'))"));
+        await Assertions.Expect(page.Locator(".edition-visual[data-target], .edition-visual[data-dragged]")).ToHaveCountAsync(0);
+    }
+
+    [Theory, InEachTheme]
     public async Task Visuals_OfANewEdition_AreCreatedWithIt(string theme)
     {
         await CreatePublisherAsync();

@@ -63,6 +63,15 @@
     cursor: pointer;
 }
 
+/* The filled tag, paler, thinly framed: what a record displays through another, similar to what is its own, neither identical
+   to it nor dashed as the action that adds one (visuel/charte-graphique/convivialite-et-efficacite.md, #821). */
+.tag[data-variant="inherited"] {
+    border: 1px solid var(--color-tag-inherited-border);
+    background: color-mix(in srgb, var(--color-tag) 35%, transparent);
+    color: var(--color-text);
+    font-weight: normal;
+}
+
 /* Bordered as a control in error (themes/base.css), whatever its variant. */
 .tag[data-invalid] {
     border-color: var(--color-alert);

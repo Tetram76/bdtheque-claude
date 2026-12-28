@@ -85,6 +85,7 @@
     --color-tag: #F4EFE4;
     --color-text-on-tag: #006BAA;
     --color-tag-border: #F044A6;
+    --color-tag-inherited-border: var(--color-tag-border);
     --color-feature: #FFE800;
     --color-text-on-feature: #006BAA;
     /* The header of the paper, its search field without a fill of its own; the help, a blue disk. */
@@ -552,8 +553,8 @@
     mix-blend-mode: multiply;
 }
 
-/* « Ajouter » of a list of records in a solid frame, as the buttons of the theme: its fields and frames are dashed, and so
-   are the tags a record displays through another (by its series), which the dashed action could not be told from (#807). */
+/* « Ajouter » of a list of records in a solid frame, as the buttons of the theme: its fields and frames are dashed,
+   which the dashed action could not be told from (#807). */
 [data-theme="fanzine"] .record-tags .record-tags-add {
     border-style: solid;
 }
