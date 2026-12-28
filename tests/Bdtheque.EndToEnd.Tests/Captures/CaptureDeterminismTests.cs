@@ -56,10 +56,48 @@ public sealed class CaptureDeterminismTests(ApplicationHost application) : Brows
     }
 
     /// <summary>
+    /// The same page, scrolled to its end or left at its top before its capture enlarges the window. Scrolled, the browser
+    /// keeps the bar on the layer it had, until anything makes it compose the page again; otherwise it draws the bar with the
+    /// page. Each rounds the bar, at a fraction of a pixel, its own way: its text is a pixel higher or lower (#849). The bar is
+    /// placed at half a pixel, where the two always differ: the capture draws it with the page, whatever happened before.
+    /// </summary>
+    [LinuxTheory, InEachTheme]
+    public async Task ABarStuckToTheBottom_IsCapturedTheSameWhereverThePageWasScrolled(string theme)
+    {
+        var atItsTop = await CaptureScrolledAsync("0");
+        var atItsEnd = await CaptureScrolledAsync("document.documentElement.scrollHeight");
+
+        var comparison = CaptureComparison.Compare(atItsTop, atItsEnd);
+
+        Assert.True(comparison.Identical, $"The page scrolled to its end before its capture differs in {comparison.DifferentPixels} pixels.");
+
+        async Task<byte[]> CaptureScrolledAsync(string top)
+        {
+            var page = await NewCapturePageAsync(theme, ScreenCaptureTests.Viewports["smartphone"]);
+            await PageReadiness.GotoAsync(page, ControlsPage.Path);
+            await SettleAsync(page);
+            await page.EvaluateAsync(PlaceTheBarAtHalfAPixel);
+            await page.EvaluateAsync($"() => scrollTo(0, {top})");
+            await PageReadiness.WaitAsync(page);
+            return await ScreenCaptureTests.CaptureAsync(page);
+        }
+    }
+
+    // Measured where it lies in the page, not where it sticks to the window.
+    private const string PlaceTheBarAtHalfAPixel = """
+        () => {
+            const bar = document.querySelector(".save-bar");
+            bar.style.position = "relative";
+            const top = bar.getBoundingClientRect().top + scrollY;
+            bar.style.marginBlockStart = `${parseFloat(getComputedStyle(bar).marginBlockStart) + Math.ceil(top) + 0.5 - top}px`;
+            bar.style.position = "";
+        }
+        """;
+
+    /// <summary>
     /// A modal dialog opened over a page with a bar stuck to the bottom of the screen, the window enlarged afterwards: the
-    /// text of the bar, at a fraction of a pixel, was drawn a pixel higher or lower in some captures of the CI (#762), the
-    /// captures that do not change the window under a dialog never differing. The capture refuses to change the window
-    /// under an open modal dialog: such a page is made as high as itself before its dialog opens.
+    /// capture refuses to change the window under an open modal dialog (#762), which is laid out once, in the window it is
+    /// captured in: such a page is made as high as itself before its dialog opens.
     /// </summary>
     [Theory, InEachTheme]
     public async Task ADialogOpenedBeforeTheWindowIsAsHighAsThePage_IsRefusedByTheCapture(string theme)
