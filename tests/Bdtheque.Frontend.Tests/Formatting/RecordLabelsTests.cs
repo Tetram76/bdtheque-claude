@@ -145,6 +145,22 @@ public sealed class RecordLabelsTests
             parts.Split('|'),
             RecordLabels.SplitIsbns(text, _texts).Select(part => part.Isbn ? $"[{part.Text}]" : part.Text));
 
+    // « T. » never leaves its number at the end of a line (visuel/listes/principes-communs.md, tome insécable, #822): a text tells
+    // apart each volume it holds, in brackets here, the text left as it is.
+    [Theory]
+    [InlineData("Les Bijoux de la Castafiore (Tintin - T. 21)", "Les Bijoux de la Castafiore (Tintin - |[T. 21]|)")]
+    [InlineData("T. 5 - Le Lotus bleu (Tintin)", "[T. 5]| - Le Lotus bleu (Tintin)")]
+    [InlineData("T. 1 à T. 4", "[T. 1]| à |[T. 4]")]
+    [InlineData("Titre (Série - HS 2)", "Titre (Série - HS 2)")]
+    [InlineData("INT. 3", "INT. 3")]
+    [InlineData("Monsieur T. et les autres", "Monsieur T. et les autres")]
+    [InlineData("ET. 5", "ET. 5")]
+    [InlineData("", "")]
+    public void SplitVolumes_SetsEachVolumeOfATextApart(string text, string parts) =>
+        Assert.Equal(
+            parts.Split('|'),
+            RecordLabels.SplitVolumes(text, _texts).Select(part => part.Volume ? $"[{part.Text}]" : part.Text));
+
     // The label of a record of the change log, from what it was built from at the time of the write
     // (modele-metier/entree-du-journal-des-modifications.md): an album and an edition as above, an author by its main
     // identifier (fonctionnel/presentation/tri-et-navigation-par-initiale.md#artistes).

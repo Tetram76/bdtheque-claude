@@ -126,6 +126,35 @@ public sealed class AdminHomeTests(AdministrationApplication application) : Brow
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbums));
     }
 
+    // On a smartphone, the cards of the records are on two columns, and a large number, which the data of the tests do not have,
+    // stays whole in its card (visuel/administration/contenu.md, #822).
+    [Theory, InEachTheme]
+    public async Task Records_OnASmartphone_AreOnTwoColumns_ALargeNumberWhole(string theme)
+    {
+        var page = await NewPageInThemeAsync(theme, new ViewportSize { Width = 414, Height = 896 });
+        await ApplicationHost.SignInAsync(page, AppPaths.AdminHome);
+        await PageReadiness.WaitAsync(page);
+
+        var layout = await page.EvaluateAsync<double[]>("""
+            () => {
+                const cards = [...document.querySelectorAll('.admin-record')];
+                for (const card of cards)
+                    card.querySelector('.admin-record-count').textContent = '12\u202f847';
+                const overflow = card => Math.max(...[...card.children].map(child => child.getBoundingClientRect().right))
+                    - card.getBoundingClientRect().right;
+                return [
+                    new Set(cards.map(card => Math.round(card.getBoundingClientRect().left))).size,
+                    Math.max(...cards.map(overflow)),
+                    Math.max(...cards.map(card => card.querySelector('.admin-record-count').getClientRects().length)),
+                ];
+            }
+            """);
+
+        Assert.Equal(2, layout[0]);
+        Assert.True(layout[1] <= 0, $"{theme}: a card overflows by {layout[1]}px.");
+        Assert.Equal(1, layout[2]);
+    }
+
     [Theory, InEachTheme]
     public async Task Menu_GivesTheNumberOfRecords_AndLeadsToTheLists(string theme)
     {

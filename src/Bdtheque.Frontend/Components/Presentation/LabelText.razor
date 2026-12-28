@@ -2,16 +2,23 @@
 
 @* A text that may cite the label of a record, each ISBN in it in a block that a line never breaks, neither from its mention nor
    at one of its hyphens, wherever it is in the text and however many labels the text cites
-   (fonctionnel/presentation/libelle-d-une-edition.md): the one mechanism of the ISBN in a block, which every component that
-   presents such a text calls (RecordLabels.SplitIsbns). The text itself is left as it is: an ISBN copied from the page is found
-   again by the search, which ignores ordinary hyphens and spaces only. *@
-@foreach (var (part, isbn) in _parts){if (isbn){<span class="label-isbn">@part</span>}else{@part}}
+   (fonctionnel/presentation/libelle-d-une-edition.md), and each volume, « T. » never leaving its number
+   (visuel/listes/principes-communs.md, tome insécable): the one mechanism of these blocks, which every component that
+   presents such a text calls (RecordLabels.SplitIsbns, RecordLabels.SplitVolumes). The text itself is left as it is: an ISBN
+   copied from the page is found again by the search, which ignores ordinary hyphens and spaces only. *@
+@foreach (var (part, block) in _parts){if (block is not null){<span class="@block">@part</span>}else{@part}}
 
 @code {
     [Parameter, EditorRequired]
     public string Text { get; set; } = "";
 
-    private IReadOnlyList<(string Text, bool Isbn)> _parts = [];
+    // Each part with the class of its block, none for plain text.
+    private IReadOnlyList<(string Text, string? Block)> _parts = [];
 
-    protected override void OnParametersSet() => _parts = RecordLabels.SplitIsbns(Text, Texts);
+    protected override void OnParametersSet() => _parts =
+    [
+        .. RecordLabels.SplitIsbns(Text, Texts).SelectMany(part => part.Isbn
+            ? [(part.Text, "label-isbn")]
+            : RecordLabels.SplitVolumes(part.Text, Texts).Select(plain => (plain.Text, plain.Volume ? "label-volume" : null))),
+    ];
 }

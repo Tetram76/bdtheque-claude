@@ -44,4 +44,18 @@ public sealed class DisplayFormatter(IStringLocalizer<CurrencySymbols> symbols, 
         month is { } known
             ? new DateOnly(year, known, 1).ToString("Y", CultureInfo.CurrentCulture)
             : year.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// A date known to the year, or to the month and year, its month abbreviated (« sept. 1970 »), for the column of a list
+    /// (visuel/listes/principes-communs.md, date de première publication); anywhere else, see <see cref="PartialDate"/>.
+    /// </summary>
+    public string BriefPartialDate(int year, int? month)
+    {
+        if (month is not { } known)
+            return PartialDate(year, null);
+
+        var culture = CultureInfo.CurrentCulture;
+        var pattern = culture.DateTimeFormat.YearMonthPattern.Replace("MMMM", "MMM", StringComparison.Ordinal);
+        return new DateOnly(year, known, 1).ToString(pattern, culture);
+    }
 }

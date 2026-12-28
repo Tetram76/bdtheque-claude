@@ -131,7 +131,7 @@
 
 @container series-rows (min-width: 68rem) {
     .series-row {
-        grid-template-columns: 2.75rem minmax(0, 1fr) 6.5rem 14.5rem 7.75rem 6.75rem var(--series-actions-width);
+        grid-template-columns: 2.75rem minmax(0, 1fr) 6.5rem 14.5rem 7.75rem 5.25rem var(--series-actions-width);
         grid-template-areas: "pile main status albums complete modified actions";
     }
 

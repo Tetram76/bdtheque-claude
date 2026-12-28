@@ -73,7 +73,8 @@ public sealed class AdminHomeTests : BunitContext, IDisposable
                 ("37", "dont 9 sous-univers", "+ Nouvel univers"),
             ],
             cards);
-        Assert.Equal("Les éditions et leurs visuels se saisissent depuis leur album.", BlockOf(page, "Les fiches").QuerySelector(".admin-home-note")!.TextContent.Trim());
+        // Said by the card of the editions only (visuel/administration/contenu.md, #822).
+        Assert.Empty(BlockOf(page, "Les fiches").QuerySelectorAll(".admin-home-note"));
     }
 
     [Fact]

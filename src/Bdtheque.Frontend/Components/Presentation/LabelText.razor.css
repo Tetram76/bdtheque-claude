@@ -1,4 +1,6 @@
-/* An ISBN is a single block (fonctionnel/presentation/libelle-d-une-edition.md). */
-.label-isbn {
+/* An ISBN is a single block (fonctionnel/presentation/libelle-d-une-edition.md), « T. » and its number too
+   (visuel/listes/principes-communs.md, tome insécable). */
+.label-isbn,
+.label-volume {
     white-space: nowrap;
 }

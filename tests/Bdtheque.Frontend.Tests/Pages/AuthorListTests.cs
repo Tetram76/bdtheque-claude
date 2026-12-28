@@ -146,7 +146,7 @@ public sealed class AuthorListTests : BunitContext, IDisposable
         var select = page.Find("select[name='state']");
         // An author is not owned (fonctionnel/regles-metier/perimetre-de-la-consultation.md).
         Assert.Equal(
-            ["Tous les auteurs", "Dont des albums possédés", "Dont des albums en intention", "Dont des albums catalogués"],
+            ["Tous", "Dont des albums possédés", "Dont des albums en intention", "Dont des albums catalogués"],
             select.QuerySelectorAll("option").Select(Text));
         Assert.Equal("PurchaseIntent", select.QuerySelector("option[selected]")!.GetAttribute("value"));
         Assert.Single(page.FindAll(".list-filters select, .list-filters input:not([type=hidden])"));

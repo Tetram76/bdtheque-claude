@@ -20,7 +20,7 @@
         <div class="intent-row" role="row">
             <span class="intent-cover" role="cell"><Cover VisualId="row.Cover?.VisualId" /></span>
             <span class="intent-main" role="cell">
-                <RowEntry><a href="@AppPaths.Album(row.Album.Id)">@Labels.Album(row.Album, LabelFormat)</a></RowEntry>
+                <RowEntry><a href="@AppPaths.Album(row.Album.Id)"><LabelText Text="@Labels.Album(row.Album, LabelFormat)" /></a></RowEntry>
             </span>
             <span class="intent-meta">
                 @* What the intent targets, told apart at first glance: the whole album, any edition doing, or one

@@ -106,7 +106,7 @@ public sealed class AdminAlbumsTests : BunitContext, IDisposable
         Assert.Equal(
             [
                 ("Les Bijoux de la Castafiore (Tintin - T. 21)", "Hergé", "1963", "2 éditions · 1 intention", "Possédé"),
-                ("Blacksad - INT. [1 à 5]", "Juan Díaz Canales · Juanjo Guarnido", "octobre 2023", "1 intention", "Intention"),
+                ("Blacksad - INT. [1 à 5]", "Juan Díaz Canales · Juanjo Guarnido", "oct. 2023", "1 intention", "Intention"),
                 // No edition nor intent: a zero is not shown, but the dash of a missing data, said to a screen reader. No author:
                 // nothing under the label, a column of a card (visuel/charte-graphique/convivialite-et-efficacite.md, #476).
                 ("Le Bleu est une couleur chaude", null, "—Non renseignée", "—Aucune édition", "Catalogué"),
@@ -115,15 +115,15 @@ public sealed class AdminAlbumsTests : BunitContext, IDisposable
     }
 
     [Fact]
-    public void Rows_MarkAnAlbumWithoutEditionNorIntent_ByThePresenceOfTheAttribute_AndLeadNowhere()
+    public void Rows_MarkAnAlbumWithoutEditionNorIntent_ByThePresenceOfTheAttribute_TheirNumbersLeadingNowhere()
     {
         // A boolean attribute of Blazor has no value: present when true, absent when false, which the styles select on: on
-        // two lines, a zero is withdrawn. The dash leads nowhere, « Éditions » leading to the page.
+        // two lines, a zero is withdrawn. The numbers are plain text, « Éditions » alone leading to the page (#822).
         var rows = Open("").FindAll(".album-row:not(.album-row-head)").Select(row => (
             row.QuerySelector(".album-editions")!.HasAttribute("data-zero"),
             row.QuerySelector(".album-editions a") is not null));
 
-        Assert.Equal([(false, true), (false, true), (true, false)], rows);
+        Assert.Equal([(false, false), (false, false), (true, false)], rows);
     }
 
     [Fact]
@@ -134,7 +134,6 @@ public sealed class AdminAlbumsTests : BunitContext, IDisposable
 
         // « Modifier » alone opens the record: the entry of the row is no link (visuel/liste-albums/contenu.md, Actions d'une ligne).
         Assert.Equal(["Modifier «\u00A0Les Bijoux de la Castafiore (Tintin - T. 21)\u00A0»"], row.QuerySelectorAll($"a[href='{AppPaths.AdminEditAlbum(id)}']").Select(link => link.GetAttribute("aria-label")));
-        Assert.Equal(AppPaths.AdminAlbumEditions(id), row.QuerySelector(".album-editions a")!.GetAttribute("href"));
         // « Modifier », then « Éditions », in the row itself (visuel/liste-albums/contenu.md, Actions d'une ligne).
         Assert.Equal(
             [
@@ -230,7 +229,7 @@ public sealed class AdminAlbumsTests : BunitContext, IDisposable
             form.QuerySelectorAll(".list-filters input[type='hidden']").Select(input => input.GetAttribute("name")));
         Assert.Equal(Genre.ToString(), form.QuerySelector(".list-filters input[name='genreId']")!.GetAttribute("value"));
         Assert.Equal(
-            [("", "Tous les albums"), ("InCollection", "Possédé"), ("PurchaseIntent", "Intention"), ("OutsideCollection", "Catalogué")],
+            [("", "Tous"), ("InCollection", "Possédé"), ("PurchaseIntent", "Intention"), ("OutsideCollection", "Catalogué")],
             form.QuerySelectorAll("select[name='state'] option").Select(option => (option.GetAttribute("value"), Text(option))));
         Assert.Equal("PurchaseIntent", form.QuerySelector("select[name='state'] option[selected]")!.GetAttribute("value"));
         Assert.Equal("Filtrer", Text(form.QuerySelector(".list-filters-foot button[type='submit']")!));

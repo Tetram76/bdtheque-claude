@@ -91,23 +91,23 @@
                     <div class="album-row" role="row">
                         <span class="album-cover" role="cell"><Cover VisualId="row.Cover?.VisualId" /></span>
                         <span class="album-main" role="cell">
-                            <RowEntry Saved="@(row.Album.Id == _query.Saved)" Detail="@AuthorsText(row)">@label</RowEntry>
+                            <RowEntry Saved="@(row.Album.Id == _query.Saved)" Detail="@AuthorsText(row)"><LabelText Text="@label" /></RowEntry>
                         </span>
                         <span class="album-meta">
                             <span class="album-date" role="cell" data-none="@(row.FirstPublicationYear is null)">
                                 @if (row.FirstPublicationYear is { } year)
                                 {
-                                    @Format.PartialDate(year, row.FirstPublicationMonth)
+                                    @Format.BriefPartialDate(year, row.FirstPublicationMonth)
                                 }
                                 else
                                 {
                                     <NotSet Gender="GrammaticalGender.Feminine" Brief="true" />
                                 }
                             </span>
-                            @* Nothing to open but the dash of a zero: « Éditions » leads to the page all the same. *@
+                            @* Plain text: « Éditions » is the one way to the page (visuel/listes/principes-communs.md, entrée en texte simple). *@
                             <span class="album-editions" role="cell" data-zero="@(row.EditionCount + row.PurchaseIntentCount == 0)">
                                 <ListCount Value="row.EditionCount + row.PurchaseIntentCount" None="@L["Editions.None"]">
-                                    <a href="@AppPaths.AdminAlbumEditions(row.Album.Id)" title="@L["Editions.Title"]">@Candidates.Editions(row)</a>
+                                    @Candidates.Editions(row)
                                 </ListCount>
                             </span>
                             <span class="album-state" role="cell"><CollectionStateTag State="row.State" /></span>

@@ -9,13 +9,15 @@
 
 @* The home page of the consultation (fonctionnel/page-accueil.md): the dashboard, or, without any owned edition, the welcome
    screen of an empty collection, which the API tells by a dashboard without content. Not recorded by the audience measurement:
-   every visitor goes through it, its use tells nothing (fonctionnel/mesure-audience.md, Fonctions suivies). *@
+   every visitor goes through it, its use tells nothing (fonctionnel/mesure-audience.md, Fonctions suivies). Its title names the
+   page for screen readers only, in every case: the greeting or the title of an empty collection, which do not, are blocks under
+   it (visuel/dashboard/contenu-commun.md, titre de la page). *@
 <PageTitle>@L["Title"]</PageTitle>
+<h1 class="visually-hidden">@L["Title"]</h1>
 <FooterAdministrationLink />
 
 @if (_problem is not null)
 {
-    <h1 class="visually-hidden">@L["Title"]</h1>
     <ErrorMessage Problem="_problem" />
 }
 else if (_dashboard?.Content is { } content)

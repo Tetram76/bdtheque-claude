@@ -113,7 +113,7 @@
 
 @container intent-rows (min-width: 50rem) {
     .intent-row {
-        grid-template-columns: 2.25rem minmax(12rem, 1fr) minmax(13rem, 1.4fr) 10.5rem 6.75rem;
+        grid-template-columns: 2.25rem minmax(12rem, 1fr) minmax(13rem, 1.4fr) 6.75rem 5.25rem;
         grid-template-areas: "cover main target state created";
         align-items: center;
     }

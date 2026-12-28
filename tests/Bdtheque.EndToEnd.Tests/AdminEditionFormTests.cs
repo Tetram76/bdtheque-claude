@@ -57,6 +57,17 @@ public sealed class AdminEditionFormTests(ApplicationHost application) : Browser
                 saved.Content.AcquisitionCurrency));
     }
 
+    // The field of the personal reference is wide enough for its placeholder (visuel/saisie-edition/contenu.md, #822).
+    [Theory, InEachTheme]
+    public async Task PersonalReference_ShowsItsWholePlaceholder(string theme)
+    {
+        var album = await CreateAlbumAsync();
+        var page = await OpenAsync(theme, AppPaths.AdminNewAlbumEdition(album.Id));
+        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+
+        await PlaceholderFit.AssertWholeAsync(page.GetByPlaceholder("N° de rangement…"), theme);
+    }
+
     [Theory, InEachTheme]
     public async Task NewEdition_WithItsPublisherAddedOnTheSpot_CreatesBoth(string theme)
     {

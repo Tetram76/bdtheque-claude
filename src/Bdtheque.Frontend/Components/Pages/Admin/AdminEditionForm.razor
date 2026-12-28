@@ -135,9 +135,9 @@ else
                                 <Choice Id="edition-second-hand" Label="@L["SecondHand"]" State="@DatumState("secondHand")"><input type="checkbox" @bind="Entry.IsSecondHand" /></Choice>
                                 <Choice Id="edition-dedicated" Label="@L["Dedicated"]" State="@DatumState("dedicated")"><input type="checkbox" @bind="Entry.IsDedicated" /></Choice>
                             </div>
-                            <Field Id="edition-reference" Label="@L["Reference"]" Characters="12" State="@DatumState("reference")" Error="@Errors.For("/personalReference")"
+                            <Field Id="edition-reference" Label="@L["Reference"]" State="@DatumState("reference")" Error="@Errors.For("/personalReference")"
                                    Context="control">
-                                <input id="@control.Id" type="text" placeholder="@L["Reference.Placeholder"]" aria-describedby="@control.DescribedBy"
+                                <input id="@control.Id" type="text" class="edition-reference" placeholder="@L["Reference.Placeholder"]" aria-describedby="@control.DescribedBy"
                                        aria-invalid="@control.Invalid" @bind="Entry.PersonalReference" />
                             </Field>
                         </div>

@@ -22,14 +22,14 @@
             <span class="album-cover" role="cell"><Cover VisualId="row.Cover?.VisualId" /></span>
             <span class="album-main" role="cell">
                 <RowEntry Detail="@RecordSearch.AuthorNames(row.Authors)">
-                    <a href="@AppPaths.Album(row.Album.Id)">@Labels.Album(row.Album, LabelFormat)</a>
+                    <a href="@AppPaths.Album(row.Album.Id)"><LabelText Text="@Labels.Album(row.Album, LabelFormat)" /></a>
                 </RowEntry>
             </span>
             <span class="album-meta">
                 <span class="album-date" role="cell">
                     @if (row.FirstPublicationYear is { } year)
                     {
-                        @Format.PartialDate(year, row.FirstPublicationMonth)
+                        @Format.BriefPartialDate(year, row.FirstPublicationMonth)
                     }
                     else
                     {

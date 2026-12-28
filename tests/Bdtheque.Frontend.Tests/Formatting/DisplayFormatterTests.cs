@@ -58,5 +58,13 @@ public sealed class DisplayFormatterTests : IDisposable
     public void PartialDate_KeepsItsPrecision(int? month, string expected) =>
         Assert.Equal(expected, _formatter.PartialDate(2020, month));
 
+    // The column of a list of albums abbreviates the month, never the year (visuel/listes/principes-communs.md, #822).
+    [Theory]
+    [InlineData(9, "sept. 1970")]
+    [InlineData(3, "mars 1970")]
+    [InlineData(null, "1970")]
+    public void BriefPartialDate_AbbreviatesTheMonth(int? month, string expected) =>
+        Assert.Equal(expected, _formatter.BriefPartialDate(1970, month));
+
     private static string Group => CultureInfo.GetCultureInfo("fr-FR").NumberFormat.NumberGroupSeparator;
 }

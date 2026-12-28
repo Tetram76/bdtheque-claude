@@ -18,5 +18,5 @@
   <data name="Genre" xml:space="preserve"><value>Genre</value></data>
   <data name="Universe" xml:space="preserve"><value>Univers</value></data>
   <data name="Any" xml:space="preserve"><value>Tous</value></data>
-  <data name="State.All" xml:space="preserve"><value>Toutes les séries</value></data>
+  <data name="State.All" xml:space="preserve"><value>Toutes</value></data>
 </root>

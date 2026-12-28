@@ -25,7 +25,7 @@
     <value>Œuvres</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>{0} et {1}, rangés par ordre alphabétique.</value>
+    <value>{0} et {1}.</value>
   </data>
   <data name="Series.None" xml:space="preserve">
     <value>Aucune série</value>

@@ -54,9 +54,6 @@
   <data name="Column.Edition" xml:space="preserve">
     <value>Édition</value>
   </data>
-  <data name="Column.Year" xml:space="preserve">
-    <value>Année</value>
-  </data>
   <data name="Column.Category" xml:space="preserve">
     <value>Catégorie</value>
   </data>

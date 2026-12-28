@@ -48,6 +48,12 @@
     inline-size: auto;
 }
 
+/* Wide enough for its placeholder, whole, in every theme (visuel/saisie-edition/contenu.md). */
+.edition-reference {
+    inline-size: 12rem;
+    max-inline-size: 100%;
+}
+
 /* Boxes to check, level with the controls of the fields beside them, under their labels. */
 .edition-flag {
     display: flex;

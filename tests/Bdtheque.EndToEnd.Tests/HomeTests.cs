@@ -37,7 +37,9 @@ public sealed class EmptyCollectionHomeTests(EmptyCollectionApplication applicat
         var page = await NewPageAsync(theme);
         await page.GotoAsync(AppPaths.Home);
 
-        await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync(Titles[theme]);
+        // The title of the page, for screen readers, then that of the theme, a level under it (visuel/dashboard/contenu-commun.md).
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Accueil");
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 2, Name = Titles[theme] })).ToHaveCountAsync(1);
         await Assertions.Expect(page.Locator("header form[role='search']")).ToHaveCountAsync(0);
 
         // Its name without its arrow, in every theme: a decoration that a theme may leave out (--home-browse-arrow-display),
@@ -81,8 +83,9 @@ public sealed partial class DashboardHomeTests(CollectionApplication application
         var page = await NewPageAsync(theme);
         await page.GotoAsync(AppPaths.Home);
 
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Accueil");
         // The first greeting, the draws of the tests always picking the first choice.
-        await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Entrez donc, il y a de quoi lire !");
+        await Assertions.Expect(Greeting(page)).ToBeVisibleAsync();
         await Assertions.Expect(page.Locator("header form[role='search']")).ToHaveCountAsync(1);
         // Read from the accessibility tree, not from the markup: a theme that leaves a counter to its masthead, a decoration
         // hidden from assistive technologies (« Le sommaire de magazine »), still has to give it to a screen reader.
@@ -107,6 +110,27 @@ public sealed partial class DashboardHomeTests(CollectionApplication application
         await spotlight.GetByRole(AriaRole.Link, new() { Name = "Le Port des brumes (Nestor Burma - T. 3)" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex($@"{Regex.Escape(AppPaths.AlbumsSection)}/[0-9a-f-]+$"));
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Le Port des brumes");
+    }
+
+    private static ILocator Greeting(IPage page) =>
+        page.GetByRole(AriaRole.Heading, new() { Level = 2, Name = "Entrez donc, il y a de quoi lire !" });
+
+    // From the narrowest screen where the menu and the search share a line, the header stays on it, and the placeholder of its
+    // search is read whole, in every theme (visuel/charte-graphique/apparence-propre-a-chaque-alternative.md, #822).
+    [Theory]
+    [InEachTheme(768)]
+    [InEachTheme(1024)]
+    [InEachTheme(1440)]
+    public async Task HeaderSearch_OnAWideScreen_ShowsItsWholePlaceholder_BesideTheMenu(string theme, int width)
+    {
+        var page = await NewPageInThemeAsync(theme, new ViewportSize { Width = width, Height = 900 });
+        await PageReadiness.GotoAsync(page, AppPaths.Home);
+        var search = page.Locator("header form[role='search']");
+
+        await PlaceholderFit.AssertWholeAsync(search.GetByRole(AriaRole.Searchbox), theme);
+        var menu = (await page.GetByRole(AriaRole.Navigation, new() { Name = "Menu de la consultation" }).BoundingBoxAsync())!;
+        var field = (await search.BoundingBoxAsync())!;
+        Assert.True(field.Y < menu.Y + menu.Height && menu.Y < field.Y + field.Height, $"{theme}: the search is not on the line of the menu.");
     }
 
     // As in the mockup of « La vitrine de librairie », the cover of a latest arrival rises when its entry is hovered, its link
@@ -165,7 +189,7 @@ public sealed partial class DashboardHomeTests(CollectionApplication application
         await page.GotoAsync(AppPaths.Home);
 
         await Assertions.Expect(page.Locator("html")).ToHaveAttributeAsync("data-time-zone", "Pacific/Kiritimati");
-        await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Entrez donc, il y a de quoi lire !");
+        await Assertions.Expect(Greeting(page)).ToBeVisibleAsync();
     }
 
     // At the time of the application of the tests, the date of the browser is already the next day while it is still the day
@@ -199,7 +223,7 @@ public sealed partial class DashboardHomeTests(CollectionApplication application
 
         await page.GotoAsync(AppPaths.Home);
 
-        await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Entrez donc, il y a de quoi lire !");
+        await Assertions.Expect(Greeting(page)).ToBeVisibleAsync();
         var spotlight = page.Locator("section.block", new() { Has = page.GetByRole(AriaRole.Heading, new() { Name = SpotlightTitle(theme) }) });
         await Assertions.Expect(spotlight).ToContainTextAsync(
             "Pas d'édition à la une sans la date de votre navigateur : elle apparaît dès qu'il accepte les cookies et les scripts de BDthèque.");

@@ -34,6 +34,13 @@
     [Parameter]
     public int HeadingLevel { get; set; } = 2;
 
+    /// <summary>
+    /// A title that has the look of the title of a page without being it, for the block that opens a page whose title is hidden
+    /// (visuel/dashboard/contenu-commun.md, titre de la page).
+    /// </summary>
+    [Parameter]
+    public bool Leading { get; set; }
+
     /// <summary>Set in relief, for the block a page puts forward (e.g. the entry from an ISBN of the administration).</summary>
     [Parameter]
     public bool Raised { get; set; }
@@ -42,7 +49,12 @@
     [Parameter]
     public bool TitleHidden { get; set; }
 
-    private string TitleClass => TitleHidden ? "block-title visually-hidden" : "block-title";
+    private string TitleClass => (TitleHidden, Leading) switch
+    {
+        (true, _) => "block-title visually-hidden",
+        (_, true) => "block-title block-title-leading",
+        _ => "block-title",
+    };
 
     [Parameter]
     public RenderFragment? ChildContent { get; set; }

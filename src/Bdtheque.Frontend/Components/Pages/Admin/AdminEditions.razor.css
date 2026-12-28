@@ -2,10 +2,9 @@
    page being that of every list of the administration (Components/Lists). */
 /* The layout of the rows follows the width of the list itself, not that of the screen: the room the rows have depends on
    the margins of the page and of the block, which a theme sets. Mobile-first, each row holds on two lines, the thumbnail
-   on the left: the edition with its album and the actions, then the year and the acquisition, the year carrying the name
-   of its column. A list wide enough for those columns, the fixed ones and at least 12rem for the edition, is a table; wider
-   still, the table adds the category and the last modification (visuel/listes/principes-communs.md: on a narrower screen,
-   the secondary columns go first). */
+   on the left: the edition with its album and the actions, then the acquisition. A list wide enough for that column, the fixed
+   ones and at least 12rem for the edition, is a table; wider still, the table adds the category and the last modification
+   (visuel/listes/principes-communs.md: on a narrower screen, the secondary columns go first). */
 .edition-rows {
     container: edition-rows / inline-size;
     /* The column of the actions has a fixed width, the same in the head as in the rows, each row being a grid of its own,
@@ -61,14 +60,6 @@
     min-inline-size: 0;
 }
 
-.edition-year {
-    grid-area: year;
-}
-
-.edition-caption {
-    color: var(--color-text-muted);
-}
-
 .edition-category {
     display: none;
     grid-area: category;
@@ -84,10 +75,6 @@
 }
 
 /* The figures of a row, not the heads of their columns, which keep the size of the other heads (#319). */
-.edition-row:not(.edition-row-head) .edition-year {
-    font-variant-numeric: tabular-nums;
-}
-
 .edition-row:not(.edition-row-head) .edition-modified {
     color: var(--color-text-muted);
     font-size: var(--font-size-small);
@@ -116,8 +103,8 @@
     }
 
     .edition-row {
-        grid-template-columns: 2.25rem minmax(0, 1fr) 4.5rem 8.5rem var(--edition-actions-width);
-        grid-template-areas: "cover main year acquisition actions";
+        grid-template-columns: 2.25rem minmax(0, 1fr) 8.5rem var(--edition-actions-width);
+        grid-template-areas: "cover main acquisition actions";
         align-items: center;
     }
 
@@ -128,10 +115,6 @@
     .edition-meta {
         display: contents;
         font-size: inherit;
-    }
-
-    .edition-caption {
-        display: none;
     }
 
     .edition-actions ::deep .edition-album-button {
@@ -145,8 +128,8 @@
 
 @container edition-rows (min-width: 62.75rem) {
     .edition-row {
-        grid-template-columns: 2.25rem minmax(0, 1fr) 4.5rem 9.5rem 8.5rem 6.75rem var(--edition-actions-width);
-        grid-template-areas: "cover main year category acquisition modified actions";
+        grid-template-columns: 2.25rem minmax(0, 1fr) 9.5rem 8.5rem 5.25rem var(--edition-actions-width);
+        grid-template-areas: "cover main category acquisition modified actions";
     }
 
     .edition-category,

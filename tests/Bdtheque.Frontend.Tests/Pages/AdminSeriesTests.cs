@@ -211,7 +211,7 @@ public sealed class AdminSeriesTests : BunitContext, IDisposable
         var select = Open("filters=open&state=PurchaseIntent").Find("form.list-search select[name='state']");
 
         Assert.Equal(
-            ["Toutes les séries", "Dont des albums possédés", "Dont des albums en intention", "Dont des albums catalogués"],
+            ["Toutes", "Dont des albums possédés", "Dont des albums en intention", "Dont des albums catalogués"],
             select.QuerySelectorAll("option").Select(Text));
         Assert.Equal("PurchaseIntent", select.QuerySelector("option[selected]")!.GetAttribute("value"));
     }

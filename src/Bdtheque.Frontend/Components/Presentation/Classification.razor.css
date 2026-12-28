@@ -28,6 +28,12 @@
     margin: 0;
 }
 
+/* A universe a line, whose chain wraps under itself. */
+.classification .classification-universes {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
 .genre {
     display: inline-flex;
     align-items: center;
