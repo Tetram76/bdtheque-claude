@@ -2,7 +2,7 @@
 type: Règle métier
 title: 'Easter eggs'
 description: 'Easter eggs cachés dans la consultation : règles communes, pile qui s''écroule, lecteur nocturne, phrases de certaines dates, animations saisonnières, easter eggs propres à un thème ; à lire pour l''accueil, le logo ou un thème.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:57:17Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T16:12:48Z }
 ---
 
 # Easter eggs
@@ -14,7 +14,8 @@ La consultation cache quelques easter eggs, amusants et pas envahissants (décis
 - **Dans la consultation seule** : l'administration n'en a aucun.
 - **Sans gêne** : un easter egg est bref, se termine seul, ne modifie aucune donnée et n'empêche jamais d'utiliser la page.
 - **Cachés** : rien ne les signale, ni dans la page ni dans l'aide contextuelle.
-- **Mouvement réduit** : quand le visiteur demande moins d'animations, la pile d'albums et la rame n'apparaissent pas, et le scotch ne se décolle pas ; la pancarte, le numéro de page et la mention « Gratuit » changent de texte sans mouvement ; le rond de café et le marque-page paraissent et disparaissent sans mouvement.
+- **Pas mesurés** : la [mesure d'audience](mesure-audience.md) ne relève aucun easter egg, ni son déclenchement ni son apparition (décision de l'utilisateur).
+- **Mouvement réduit** : quand le visiteur demande moins d'animations, la pile d'albums, la rame et la pochette de vignettes n'apparaissent pas, et le scotch ne se décolle pas ; la pancarte, le numéro de page et la mention « Gratuit » changent de texte sans mouvement ; le rond de café et le marque-page paraissent et disparaissent sans mouvement.
 
 **Dans tous les thèmes**
 
