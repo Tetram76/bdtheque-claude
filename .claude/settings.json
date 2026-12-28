@@ -1,4 +1,7 @@
 {
+  "enabledPlugins": {
+    "superpowers@synced": false
+  },
   "hooks": {
     "PreToolUse": [
       {
