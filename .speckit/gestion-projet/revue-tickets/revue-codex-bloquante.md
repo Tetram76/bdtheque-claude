@@ -42,7 +42,7 @@ Codex ne connaît **ni le contexte du projet** (`.speckit/`, architecture, conve
 
 - **Discordance entre le `.speckit/` et l'implémentation, corrigée sans être soumise** (décision de l'utilisateur) : quand le retour révèle que l'implémentation s'écarte de ce qu'un passage du `.speckit/` prévoit explicitement, l'utilisateur a déjà décidé du comportement attendu, et l'agent corrige sans lui soumettre le retour, en citant ce passage dans sa réponse :
   - **l'implémentation est alignée sur le `.speckit/`** (ex. un bouton n'enregistre pas, quand le `.speckit/` dit qu'il enregistre) ;
-  - **sauf si l'objectif de la session était de mettre à jour le `.speckit/`** sur ce point : c'est alors la mise à jour du `.speckit/` qui a été oubliée, et c'est elle qui est faite, l'implémentation restant telle quelle.
+  - **sauf si l'objectif de la session était de mettre à jour le `.speckit/`** sur ce point : c'est alors la mise à jour du `.speckit/` qui a été oubliée, et c'est elle qui est faite, en appliquant les règles de mise à jour du `.speckit/` ([Mise à jour du .speckit](../gouvernance/mise-a-jour-du-speckit.md), [Maintenance du .speckit](../gouvernance/maintenance-du-speckit.md)), l'implémentation restant telle quelle.
 
   Au moindre doute, ou si la correction modifie un comportement que l'utilisateur a déjà validé, le retour lui est soumis comme tout autre.
 
