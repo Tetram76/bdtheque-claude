@@ -108,7 +108,7 @@
 
 @container saved-search-rows (min-width: 56rem) {
     .saved-search-row {
-        grid-template-columns: minmax(0, 1fr) 8.125rem 6.875rem var(--saved-search-actions-width);
+        grid-template-columns: minmax(0, 1fr) 8.125rem 5.25rem var(--saved-search-actions-width);
         grid-template-areas: "main entity modified actions";
     }
 

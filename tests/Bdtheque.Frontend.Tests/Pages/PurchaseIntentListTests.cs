@@ -96,6 +96,11 @@ public sealed class PurchaseIntentListTests : BunitContext, IDisposable
             form.Children.Where(child => child.LocalName == "input").Select(input => (input.GetAttribute("name"), input.GetAttribute("value"))));
     }
 
+    // The same placeholder as in the list of the administration, the ISBN said among what is searched (visuel/listes/liste-par-liste.md, #822).
+    [Fact]
+    public void Search_SaysWhatItLooksFor() =>
+        Assert.Equal("Album, série ou ISBN…", Open("").Find("form.list-search input[type='search']").GetAttribute("placeholder"));
+
     [Fact]
     public void Row_LeadsToTheRecordOfTheAlbumTargeted_NamedByItsLabel_WithItsPossessionAndTheDateOfTheIntent()
     {
@@ -105,6 +110,8 @@ public sealed class PurchaseIntentListTests : BunitContext, IDisposable
         // The label in the format of the settings, the series not being plain in a list (fonctionnel/presentation/libelle-d-un-album.md).
         var link = rows[0].QuerySelector($".intent-main a[href='{AppPaths.Album(OnEdition.Album.Id)}']")!;
         Assert.Equal("Les Bijoux de la Castafiore (Tintin - T. 21)", Text(link));
+        // « T. » never leaves its number (visuel/listes/principes-communs.md, #822).
+        Assert.Equal("T. 21", link.QuerySelector(".label-volume")!.TextContent);
         Assert.Equal("Possédé", Text(rows[0].QuerySelector(".intent-state")!));
         Assert.Equal("Intention", Text(rows[1].QuerySelector(".intent-state")!));
         Assert.Contains("14/03/2026", Text(rows[0].QuerySelector(".intent-created")!));

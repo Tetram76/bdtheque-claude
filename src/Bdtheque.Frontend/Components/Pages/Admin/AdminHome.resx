@@ -57,9 +57,6 @@
   <data name="Records.OpenList" xml:space="preserve">
     <value>{0}, voir la liste</value>
   </data>
-  <data name="Records.Note" xml:space="preserve">
-    <value>Les éditions et leurs visuels se saisissent depuis leur album.</value>
-  </data>
   <data name="Records.Albums" xml:space="preserve">
     <value>Albums</value>
   </data>

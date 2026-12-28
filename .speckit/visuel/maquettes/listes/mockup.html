@@ -462,11 +462,11 @@ const ENTITIES = {
     menu: 'Séries', title: 'Séries', total: '412', create: 'Nouvelle série', kind: 'Fiches',
     searchPh: 'Titre de la série…', initials: 'B',
     // The possession of its albums, as in the list of the consultation (visuel/listes/liste-par-liste.md, #713).
-    filters: ['Auteur', 'Éditeur', 'Collection éditeur', 'Genre', 'Univers', { label: 'Possession', value: 'Toutes les séries', icon: ICON.chevron }],
+    filters: ['Auteur', 'Éditeur', 'Collection éditeur', 'Genre', 'Univers', { label: 'Possession', value: 'Toutes', icon: ICON.chevron }],
     count: '31 séries', countDetail: 'sous la lettre B', order: 'Triées par titre',
     page: 'Séries 1 à 31 sur 31', pages: [],
     thumb: 'pile', mainHead: 'Série',
-    cols: [col('Statut', '104px'), col('Albums', '230px'), col('Collection', '124px'), col('Modifiée', '104px', { hideMd: true })],
+    cols: [col('Statut', '104px'), col('Albums', '230px'), col('Collection', '124px'), col('Modifiée', '84px', { hideMd: true })],
     primary: ['Modifier', ICON.edit],
     rowMenu: menuOf(VIEW('Voir dans la consultation'), MERGE('Fusionner avec une autre série…'), DELETE),
     rows: [
@@ -488,15 +488,15 @@ const ENTITIES = {
     count: '5 éditions', countDetail: 'sous la lettre B', order: 'Dans l\'ordre des albums, puis par année d\'édition',
     page: 'Éditions 1 à 5 sur 5', pages: [],
     thumb: 'cover', mainHead: 'Édition',
-    cols: [col('Année', '64px'), col('Catégorie', '140px', { hideMd: true }), col('Acquisition', '130px'), col('Modifiée', '104px', { hideMd: true })],
+    cols: [col('Catégorie', '140px', { hideMd: true }), col('Acquisition', '130px'), col('Modifiée', '84px', { hideMd: true })],
     primary: ['Modifier', ICON.edit],
     rowMenu: menuOf(VIEW('Voir l\'album dans la consultation'), MERGE('Fusionner avec une autre édition…'), MOVE('Déplacer vers un autre album…'), DELETE),
     rows: [
-      ['Dupuis (Repérages) [2011] - ISBN 978-2-8001-5123-0', 'Le Bal des vampires (Spirou - HS 2)', ['2011', { text: '—', muted: true }, 'Offerte, 2011', '7 juin 2026'], { cover: false }],
-      ['Dargaud [2010] - ISBN 978-2-505-00865-2', 'Barracuda - Tome 1', ['2010', 'Édition originale', 'Achat, 2010', '3 sept. 2026'], { cover: true }],
-      ['Casterman [1963]', 'Les Bijoux de la Castafiore (Tintin - T. 21)', ['1963', 'Édition originale', 'Achat, 1987', 'hier'], { cover: true }],
-      ['Casterman [2007] - ISBN 978-2-203-00120-8', 'Les Bijoux de la Castafiore (Tintin - T. 21)', ['2007', { text: '—', muted: true }, 'Offerte, 2008', 'hier'], { cover: true }],
-      ['Dupuis [1974]', 'Buddy Longway - Tome 2', ['1974', { text: '—', muted: true }, 'Échange', '9 oct. 2026'], { cover: false }]
+      ['Dupuis (Repérages) [2011] - ISBN 978-2-8001-5123-0', 'Le Bal des vampires (Spirou - HS 2)', [{ text: '—', muted: true }, 'Offerte, 2011', '7 juin 2026'], { cover: false }],
+      ['Dargaud [2010] - ISBN 978-2-505-00865-2', 'Barracuda - Tome 1', ['Édition originale', 'Achat, 2010', '3 sept. 2026'], { cover: true }],
+      ['Casterman [1963]', 'Les Bijoux de la Castafiore (Tintin - T. 21)', ['Édition originale', 'Achat, 1987', 'hier'], { cover: true }],
+      ['Casterman [2007] - ISBN 978-2-203-00120-8', 'Les Bijoux de la Castafiore (Tintin - T. 21)', [{ text: '—', muted: true }, 'Offerte, 2008', 'hier'], { cover: true }],
+      ['Dupuis [1974]', 'Buddy Longway - Tome 2', [{ text: '—', muted: true }, 'Échange', '9 oct. 2026'], { cover: false }]
     ]
   },
   // The editions to correct, which the entry of the block « À vérifier » of the home page of the administration leads to:
@@ -513,12 +513,12 @@ const ENTITIES = {
     count: '5 éditions', countDetail: '', order: 'Dans l\'ordre des albums, puis par année d\'édition',
     page: 'Éditions 1 à 5 sur 5', pages: [],
     thumb: 'cover', mainHead: 'Édition',
-    cols: [col('ISBN corrigé', '170px'), col('Acquisition', '130px'), col('Modifiée', '104px', { hideMd: true })],
+    cols: [col('ISBN corrigé', '152px'), col('Acquisition', '130px'), col('Modifiée', '84px', { hideMd: true })],
     primary: ['Corriger', ICON.swap],
     rowMenu: menuOf({ label: 'Modifier', icon: ICON.edit }, { label: 'Accepter l\'erreur', icon: ICON.check }, VIEW('Voir l\'album dans la consultation')),
     rows: [
       ['Dargaud [2010] - ISBN 978-2-505-00865-3', 'Barracuda - Tome 1', ['978-2-505-00865-1', 'Achat, 2010', '3 sept. 2026'], { cover: true }],
-      ['Casterman [2007] - ISBN 978-2-203-00120-7', 'Les Bijoux de la Castafiore (Tintin - T. 21)', ['978-2-203-00120-6', 'Offerte, 2008', 'hier'], { cover: true }],
+      ['Casterman [2007] - ISBN 978-2-203-00120-7', 'Les Bijoux de la Castafiore (Tintin - T. 21)', ['978-2-203-00120-6', 'Offerte, 2008', 'hier'], { cover: true }],
       ['Dupuis [1974] - ISBN 2-8001-0123-4', 'Buddy Longway - Tome 2', ['2-8001-0123-7', { badge: 'Intention', dashed: true }, '9 oct. 2026'], { cover: false, intent: true }],
       ['Glénat [2001] - ISBN 2-7234-3451', 'Les Passagers du vent - Tome 1', [{ text: '—', muted: true }, 'Achat', '2 févr. 2026'], { cover: true, uncorrectable: true }],
       ['Lombard (Signé) - ISBN 2-8036-1234-X', 'Le Grand Pouvoir du Chninkel', ['2-8036-1234-8', 'Échange', '14 mai 2026'], { cover: false }]
@@ -527,19 +527,19 @@ const ENTITIES = {
   intentions: {
     menu: "Intentions d'acquisition", title: "Intentions d'acquisition", total: '18', create: null, kind: 'Fiches',
     noCreate: 'Une intention se pose depuis la page des éditions et intentions d\'acquisition de son album.',
-    searchPh: 'Titre de l\'album ou de sa série…', initials: 'B',
+    searchPh: 'Album, série ou ISBN…', initials: 'B',
     // Those of the public list: the filters of the albums, applied to the album of each intent, without the possession
     // (visuel/listes/liste-par-liste.md, #713).
     filters: ['Série', 'Auteur', 'Éditeur', 'Collection éditeur', 'Genre', 'Univers'],
     count: '3 intentions', countDetail: 'sous la lettre B', order: 'Dans l\'ordre des albums',
     page: 'Intentions 1 à 3 sur 3', pages: [],
     thumb: 'cover', mainHead: 'Album visé',
-    cols: [col('Porte sur', '330px'), col('Possession', '170px', { hideMd: true }), col('Posée le', '104px')],
+    cols: [col('Porte sur', '330px'), col('Possession', '108px', { hideMd: true }), col('Posée le', '84px')],
     primary: ['Confirmer l\'achat', ICON.check],
     rowMenu: menuOf({ label: 'Éditions et intentions d\'acquisition', icon: ICON.album }, { label: 'Viser plutôt une édition…', icon: ICON.swap }, { label: 'Retirer l\'intention…', icon: ICON.trash, del: true, sep: true }),
     rows: [
       ['Blacksad - Intégrale [1 à 5]', '', [{ album: true }, { badge: 'Intention', dashed: true }, '8 oct. 2026'], { cover: false }],
-      ['Les Bijoux de la Castafiore (Tintin - T. 21)', '', [{ edition: 'Casterman (Fac-similé) [2013]' }, { badge: 'Possédé', full: true }, '8 oct. 2026'], { cover: true, noSwap: true }],
+      ['Les Bijoux de la Castafiore (Tintin - T. 21)', '', [{ edition: 'Casterman (Fac-similé) [2013]' }, { badge: 'Possédé', full: true }, '8 oct. 2026'], { cover: true, noSwap: true }],
       ['Buddy Longway - Tome 2', '', [{ edition: 'Dupuis [1974]' }, { badge: 'Intention', dashed: true }, '9 oct. 2026'], { cover: true, other: 'Viser plutôt l\'album…' }]
     ]
   },
@@ -549,7 +549,7 @@ const ENTITIES = {
     count: '38 auteurs', countDetail: 'sous la lettre G', order: 'Triés par nom, le pseudonyme tenant lieu de nom',
     page: 'Auteurs 1 à 38 sur 38', pages: [],
     thumb: 'monogram', mainHead: 'Auteur',
-    cols: [col('Nationalité', '110px', { hideMd: true }), col('Crédité sur', '230px'), col('Rôles', '190px'), col('Modifié', '104px', { hideMd: true })],
+    cols: [col('Nationalité', '110px', { hideMd: true }), col('Crédité sur', '230px'), col('Rôles', '190px'), col('Modifié', '84px', { hideMd: true })],
     primary: ['Modifier', ICON.edit],
     rowMenu: menuOf(VIEW('Voir dans la consultation'), MERGE('Fusionner avec un autre auteur…'), DELETE),
     rows: [
@@ -568,7 +568,7 @@ const ENTITIES = {
     count: '3 éditeurs', countDetail: 'sous la lettre D', order: 'Triés par nom',
     page: 'Éditeurs 1 à 3 sur 3', pages: [],
     thumb: null, mainHead: 'Éditeur',
-    cols: [col('Site web', '170px', { hideMd: true }), col('Catalogue', '270px'), col('Modifié', '104px', { hideMd: true })],
+    cols: [col('Site web', '170px', { hideMd: true }), col('Catalogue', '270px'), col('Modifié', '84px', { hideMd: true })],
     primary: ['Modifier', ICON.edit],
     rowMenu: menuOf(VIEW('Ouvrir le site web'), MERGE('Fusionner avec un autre éditeur…'), DELETE),
     rows: [
@@ -584,7 +584,7 @@ const ENTITIES = {
     count: '2 genres', countDetail: 'sous la lettre A', order: 'Triés par libellé',
     page: 'Genres 1 à 2 sur 2', pages: [],
     thumb: null, mainHead: 'Genre',
-    cols: [col('Œuvres', '200px'), col('Modifié', '104px', { hideMd: true })],
+    cols: [col('Œuvres', '200px'), col('Modifié', '84px', { hideMd: true })],
     primary: ['Modifier', ICON.edit], inline: true,
     rowMenu: menuOf(VIEW('Voir ses œuvres dans la consultation'), MERGE('Fusionner avec un autre genre…'), DELETE),
     rows: [
@@ -598,7 +598,7 @@ const ENTITIES = {
     count: '37 univers', countDetail: '', order: 'Chaque univers suivi de ses sous-univers, dont il compte les albums et séries',
     page: 'Univers 1 à 37 sur 37', pages: [],
     thumb: null, mainHead: 'Univers',
-    cols: [col('Contenu', '250px'), col('Modifié', '104px', { hideMd: true })],
+    cols: [col('Contenu', '250px'), col('Modifié', '84px', { hideMd: true })],
     primary: ['Modifier', ICON.edit], panel: true,
     rowMenu: menuOf(VIEW('Voir ses œuvres dans la consultation'), MERGE('Fusionner avec un autre univers…'), DELETE),
     rows: [

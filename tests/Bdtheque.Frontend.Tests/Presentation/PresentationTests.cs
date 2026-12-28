@@ -348,6 +348,29 @@ public sealed class PresentationTests : BunitContext
         Assert.Equal(text, label.TextContent());
     }
 
+    // Beside an ISBN or not, « T. » and its number are a block too (#822).
+    [Fact]
+    public void LabelText_KeepsTheVolumeOfALabel_InABlockOfItsOwn_TheTextUnchanged()
+    {
+        const string text = "Buddy Longway - T. 2 · Dupuis - ISBN\u00A02-8001-1234-5";
+
+        var label = Render<LabelText>(parameters => parameters.Add(p => p.Text, text));
+
+        Assert.Equal("T. 2", label.Find(".label-volume").TextContent);
+        Assert.Equal("ISBN\u00A02-8001-1234-5", label.Find(".label-isbn").TextContent);
+        Assert.Equal(text, label.TextContent());
+    }
+
+    // The greeting of the home page is a title of level 2 that looks like that of a page (visuel/dashboard/contenu-commun.md, #822).
+    [Fact]
+    public void Block_Leading_KeepsItsLevel_AndIsMarkedForTheTheme()
+    {
+        var block = Render<Block>(parameters => parameters.Add(p => p.Title, "Entrez donc").Add(p => p.Leading, true));
+
+        Assert.Equal("Entrez donc", block.Find("h2.block-title.block-title-leading").TextContent);
+        Assert.Empty(Render<Block>(parameters => parameters.Add(p => p.Title, "Les fiches")).FindAll(".block-title-leading"));
+    }
+
     // A tag may present the label of an edition (the record a filter of the change log is set on): its ISBN stays in a block.
     [Fact]
     public void Tag_KeepsTheIsbnOfItsText_InABlock()

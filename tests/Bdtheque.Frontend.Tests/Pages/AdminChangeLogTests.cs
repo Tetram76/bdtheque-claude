@@ -216,6 +216,9 @@ public sealed class AdminChangeLogTests : BunitContext, IDisposable
             ["Type de fiche : Genre", "Opération : Suppression", "Du : 01/11/2026", "Au : 25/11/2026"],
             page.Find(".active-filters").QuerySelectorAll(".tag").Select(t => Text(t.QuerySelector("span")!)));
         var form = page.Find("form.list-search");
+        // What filters nothing is said in one word, the name of the filter saying the rest (visuel/liste-albums/contenu.md, #822).
+        Assert.Equal(("Tous", "Toutes"),
+            (Text(form.QuerySelector("select[name='recordType'] option[value='']")!), Text(form.QuerySelector("select[name='operation'] option[value='']")!)));
         Assert.Equal("Genre", form.QuerySelector("select[name='recordType'] option[selected]")!.GetAttribute("value"));
         Assert.Equal("Deletion", form.QuerySelector("select[name='operation'] option[selected]")!.GetAttribute("value"));
         Assert.Equal(("2026-11-01", "2026-11-25"),

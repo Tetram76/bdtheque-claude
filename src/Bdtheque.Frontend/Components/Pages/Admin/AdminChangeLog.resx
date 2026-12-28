@@ -103,10 +103,10 @@
     <value>inconnue du journal</value>
   </data>
   <data name="Filter.Any.RecordType" xml:space="preserve">
-    <value>Tous les types</value>
+    <value>Tous</value>
   </data>
   <data name="Filter.Any.Operation" xml:space="preserve">
-    <value>Toutes les opérations</value>
+    <value>Toutes</value>
   </data>
   <data name="Filters.Note" xml:space="preserve">
     <value>L'historique d'une seule fiche s'obtient depuis le menu « … » de l'une de ses entrées.</value>

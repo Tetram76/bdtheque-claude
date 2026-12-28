@@ -110,7 +110,8 @@
     }
 }
 
-/* Les fiches: a tile per type of record, as many on a line as the width allows. */
+/* Les fiches: a tile per type of record, as many on a line as the width allows; two on a smartphone
+   (visuel/administration/contenu.md). */
 .admin-records {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
@@ -170,11 +171,34 @@
     font-weight: var(--font-weight-heading);
     font-size: var(--font-size-title);
     line-height: 1;
+    white-space: nowrap;
 }
 
 .admin-record-detail,
 .admin-record-links {
     grid-column: 1 / -1;
+}
+
+/* On a smartphone, a tile too narrow for a large number beside its name puts it, whole, under it. */
+@media (max-width: 47.99rem) {
+    .admin-records {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-record {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: flex-start;
+    }
+
+    .admin-record-count {
+        margin-inline-start: auto;
+    }
+
+    .admin-record-detail,
+    .admin-record-links {
+        flex-basis: 100%;
+    }
 }
 
 .admin-record-detail {

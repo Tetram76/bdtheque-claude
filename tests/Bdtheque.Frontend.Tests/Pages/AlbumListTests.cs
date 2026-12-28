@@ -95,6 +95,7 @@ public sealed class AlbumListTests : BunitContext, IDisposable
         // The label in the format of the settings, the series not being plain in a list (fonctionnel/presentation/libelle-d-un-album.md).
         var link = bijoux.QuerySelector($"a[href='{AppPaths.Album(Bijoux.Album.Id)}']")!;
         Assert.Equal("Les Bijoux de la Castafiore (Tintin - T. 21)", Text(link));
+        Assert.Equal("T. 21", link.QuerySelector(".label-volume")!.TextContent);
         Assert.Contains("Hergé", Text(bijoux.QuerySelector(".album-main")!));
         Assert.Equal("1963", Text(bijoux.QuerySelector(".album-date")!));
         Assert.Equal("Possédé", Text(bijoux.QuerySelector(".album-state")!));
@@ -142,7 +143,7 @@ public sealed class AlbumListTests : BunitContext, IDisposable
 
         var select = page.Find("select[name='state']");
         Assert.Equal(
-            ["Tous les albums", "Possédé", "Intention", "Catalogué"],
+            ["Tous", "Possédé", "Intention", "Catalogué"],
             select.QuerySelectorAll("option").Select(Text));
         Assert.Equal("PurchaseIntent", select.QuerySelector("option[selected]")!.GetAttribute("value"));
         Assert.Equal(AppPaths.Albums, page.Find("form.list-search").GetAttribute("action"));

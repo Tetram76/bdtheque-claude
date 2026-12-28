@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Journal des modifications'
 description: 'Écran de consultation de tout le journal des modifications, dans l''administration : accès, recherche et filtres, entrées groupées par jour, changements d''une modification, menu d''une entrée, pagination, liste vide, smartphone.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T11:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T14:42:00Z }
 ---
 
 # Journal des modifications
@@ -23,7 +23,7 @@ De haut en bas :
 - **Titre** « Journal des modifications », suivi du nombre total d'entrées ; aucun bouton de création.
 - **Le journal**, dans un bloc unique, de mention « Journal », celle de son bloc sur l'accueil :
   - un **champ de recherche** sur le libellé des fiches, sans tenir compte des majuscules ni des accents, qui trouve aussi les fiches supprimées depuis, et dont la croix d'effacement ramène le journal sans recherche ([Contrôles](../liste-albums/controles.md)) ; une édition et une intention d'acquisition sont trouvées aussi par le libellé de leur album ;
-  - le bouton **Filtres**, qui porte le nombre de filtres actifs, et le **panneau des filtres**, replié par défaut : type de fiche, opération et canal (Administration ou Outil pour agents IA, décision de l'utilisateur), choisis dans une liste, et période, « Du » et « Au », deux dates, bornes comprises, un jour s'entendant dans le fuseau horaire du navigateur ([Langue et culture d'affichage](../../fonctionnel/presentation/langue-et-culture-d-affichage.md)) ;
+  - le bouton **Filtres**, qui porte le nombre de filtres actifs, et le **panneau des filtres**, replié par défaut : type de fiche, opération et canal (Administration ou Outil pour agents IA, décision de l'utilisateur), choisis dans une liste (« Tous » ou « Toutes » sans filtre, [Contenu](../liste-albums/contenu.md)), et période, « Du » et « Au », deux dates, bornes comprises, un jour s'entendant dans le fuseau horaire du navigateur ([Langue et culture d'affichage](../../fonctionnel/presentation/langue-et-culture-d-affichage.md)) ;
   - les **filtres actifs**, en étiquettes « Nom : valeur » retirables une à une, et « Tout effacer », comme dans toute liste ([Contenu](../liste-albums/contenu.md)) ; le filtre sur une fiche donnée, posé par « Historique de cette fiche » (§ Menu d'une entrée), y figure de même (« Fiche : Album L'Iris blanc (Astérix - T. 40) ») ;
   - ni navigation par initiale, le journal étant chronologique ;
   - l'ordre, rappelé en clair : « De la plus récente à la plus ancienne », ordre unique ; sans décompte, comme toute liste de l'administration (décision de l'utilisateur, #824, [Contenu](../liste-albums/contenu.md)) ;

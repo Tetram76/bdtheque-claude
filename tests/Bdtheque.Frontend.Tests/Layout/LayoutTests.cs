@@ -107,7 +107,7 @@ public sealed class LayoutTests : BunitContext, IDisposable
     [Fact]
     public void ConsultationMenu_PresentsEverySavedSearch_BeyondASinglePage()
     {
-        Bdtheque.Contracts.Search.SavedSearchListItem Search(int index) =>
+        static Bdtheque.Contracts.Search.SavedSearchListItem Search(int index) =>
             new(Guid.Parse($"01a247da-1ce4-79f5-ac77-{index:000000000000}"), $"Recherche {index:000}", null, Bdtheque.Contracts.Enums.EntityKind.Album);
         _api.Answers["/catalog/saved-searches?page=1&pageSize=100"] = new Bdtheque.Contracts.Catalog.Page<Bdtheque.Contracts.Search.SavedSearchListItem>(
             [.. Enumerable.Range(1, 100).Select(Search)], 1, 100, 102);
@@ -146,6 +146,8 @@ public sealed class LayoutTests : BunitContext, IDisposable
         Assert.Equal(AppPaths.Search, form.GetAttribute("action"));
         var input = form.QuerySelector("input[type='search']")!;
         Assert.Equal("Rechercher", layout.Find($"label[for='{input.Id}']").TextContent.Trim());
+        // Short enough to be read whole in the header of every theme (visuel/charte-graphique/apparence-propre-a-chaque-alternative.md, #822).
+        Assert.Equal("Rechercher…", input.GetAttribute("placeholder"));
     }
 
     // No list behind the field of the header: its cross empties it, by resetting its form, right after it in the keyboard

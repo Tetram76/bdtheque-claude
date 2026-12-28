@@ -2,9 +2,9 @@
 @inject IStringLocalizer<Classification> L
 
 @* The genres and universes of a record (fonctionnel/regles-metier/genres-et-univers-d-un-album.md for an album), shared by
-   the records of the consultation: each genre as a colored tag, each universe with its ancestors; each leads to the list of
-   its works (fonctionnel/structure-de-l-application.md). What a record has not is not shown, neither its row nor the list
-   without any row (visuel/charte-graphique/convivialite-et-efficacite.md). *@
+   the records of the consultation: each genre as a colored tag, each universe with its ancestors, on a line of its
+   own, for two chains not to read as one; each leads to the list of its works (fonctionnel/structure-de-l-application.md).
+   What a record has not is not shown, neither its row nor the list without any row (visuel/charte-graphique/convivialite-et-efficacite.md). *@
 @if (Genres.Count > 0 || Universes.Count > 0)
 {
     <dl class="classification">
@@ -24,7 +24,7 @@
         {
             <div>
                 <dt>@L["Universes"]</dt>
-                <dd>
+                <dd class="classification-universes">
                     @foreach (var universe in Universes)
                     {
                         <UniverseChain Universe="universe" />

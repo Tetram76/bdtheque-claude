@@ -60,6 +60,19 @@ public sealed class HomeTests : BunitContext, IDisposable
         Dispose();
     }
 
+    // The page is named « Accueil », for assistive technologies only: a greeting drawn at random does not name it
+    // (visuel/dashboard/contenu-commun.md, titre de la page, #822).
+    private static void AssertTitled(IRenderedComponent<Home> page)
+    {
+        var title = Assert.Single(page.FindAll("h1"));
+        Assert.Equal("Accueil", title.TextContent.Trim());
+        Assert.Contains("visually-hidden", title.ClassList);
+    }
+
+    // The greeting, or the title of an empty collection: the first heading under that of the page, of level 2.
+    private static string Greeting(IRenderedComponent<Home> page) =>
+        page.Find("[data-area='greeting'] h2, [data-area='main'] h2").TextContent.Trim();
+
     [Fact]
     public void EmptyCollection_WelcomesInsteadOfTheDashboard_WithoutSearchNorCounter()
     {
@@ -67,14 +80,15 @@ public sealed class HomeTests : BunitContext, IDisposable
 
         var page = Render<Home>();
 
-        Assert.Equal("Page blanche\u00A0: le premier album reste à encrer\u202F!", page.Find("h1").TextContent.Trim());
+        AssertTitled(page);
+        Assert.Equal("Page blanche\u00A0: le premier album reste à encrer\u202F!", Greeting(page));
         Assert.Single(page.FindComponents<NoHeaderSearch>());
         Assert.Empty(page.FindAll("[data-counter]"));
         Assert.Contains("Le tableau de bord s'affichera dès la première édition entrée", page.Markup);
     }
 
-    // Each theme greets an empty collection in its own words (visuel/dashboard/collection-vide.md): the title of the page, the
-    // only heading of level 1, whatever the decorations that paint it elsewhere (the window of a bookshop).
+    // Each theme greets an empty collection in its own words (visuel/dashboard/collection-vide.md), under the hidden title
+    // of the page, the only heading of level 1, whatever the decorations that paint them elsewhere (the window of a bookshop).
     [Theory]
     [InlineData("planche", "Page blanche\u00A0: le premier album reste à encrer\u202F!")]
     [InlineData("gazette", "Exclusif\u00A0: le premier album fera bientôt la une\u202F!")]
@@ -90,7 +104,8 @@ public sealed class HomeTests : BunitContext, IDisposable
 
         var page = Render<Home>();
 
-        Assert.Equal(title, Assert.Single(page.FindAll("h1")).TextContent.Trim());
+        AssertTitled(page);
+        Assert.Equal(title, Greeting(page));
     }
 
     // A theme offered later has its own words too: none falls back on the name of a missing resource.
@@ -102,7 +117,7 @@ public sealed class HomeTests : BunitContext, IDisposable
         var titles = ThemeCatalog.Offered.Select(theme =>
         {
             _theme = theme;
-            return Render<Home>().Find("h1").TextContent.Trim();
+            return Greeting(Render<Home>());
         }).ToList();
 
         Assert.DoesNotContain(titles, title => title.StartsWith("Title.", StringComparison.Ordinal));
@@ -130,7 +145,8 @@ public sealed class HomeTests : BunitContext, IDisposable
 
         var page = Render<Home>();
 
-        Assert.Contains(page.Find("h1").TextContent.Trim(), Greetings);
+        AssertTitled(page);
+        Assert.Contains(Greeting(page), Greetings);
         Assert.Equal(["1 234 albums", "56 séries", "1 300 éditions"],
             page.FindAll("[data-counter]").Select(c => c.TextContent.Trim().Replace(' ', ' ').Replace(' ', ' ')));
         Assert.Empty(page.FindComponents<NoHeaderSearch>());

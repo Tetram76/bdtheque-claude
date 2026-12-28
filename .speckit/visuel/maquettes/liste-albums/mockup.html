@@ -19,12 +19,12 @@ input::placeholder{color:var(--placeholder);opacity:1}
 .adm-search{flex:1 1 260px;max-width:400px;margin-left:auto}
 /* A row of the list is a line of a table on a wide screen; on a phone, the album and its actions on
    one line, then what situates it, below. */
-.al-row{display:grid;grid-template-columns:36px minmax(0,1fr) 108px 190px 170px 108px 190px;grid-template-areas:"cover main date eds col mod act";align-items:center;column-gap:14px}
+.al-row{display:grid;grid-template-columns:36px minmax(0,1fr) 84px 190px 108px 84px 190px;grid-template-areas:"cover main date eds col mod act";align-items:center;column-gap:14px}
 .al-meta{display:contents}
 .al-date{grid-area:date}.al-eds{grid-area:eds}.al-col{grid-area:col}.al-mod{grid-area:mod}
 .al-act-label{display:inline}
 @media (max-width: 1120px){
-  .al-row{grid-template-columns:36px minmax(0,1fr) 108px 190px 170px 190px;grid-template-areas:"cover main date eds col act"}
+  .al-row{grid-template-columns:36px minmax(0,1fr) 84px 190px 108px 190px;grid-template-areas:"cover main date eds col act"}
   .al-mod{display:none}
 }
 @media (max-width: 800px){
@@ -169,7 +169,7 @@ input::placeholder{color:var(--placeholder);opacity:1}
               <span role="columnheader" style="grid-area: main">Album</span>
               <span role="columnheader" class="al-date">Parution</span>
               <span role="columnheader" class="al-eds">Éditions</span>
-              <span role="columnheader" class="al-col">Collection</span>
+              <span role="columnheader" class="al-col">Possession</span>
               <span role="columnheader" class="al-mod">Modifié</span>
               <span role="columnheader" style="grid-area: act; text-align: right"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Actions</span></span>
             </div>
@@ -182,7 +182,7 @@ input::placeholder{color:var(--placeholder);opacity:1}
                 </span>
                 <span class="al-meta">
                   <span role="cell" class="al-date" style="font-variant-numeric: tabular-nums; color: {{r.dateFg}}">{{r.date}}</span>
-                  <span role="cell" class="al-eds"><a href="#" title="Éditions et intentions d'acquisition" style="color: {{r.edsFg}}; text-decoration: underline; text-underline-offset: 3px">{{r.eds}}</a></span>
+                  <span role="cell" class="al-eds"><span style="color: {{r.edsFg}}">{{r.eds}}</span></span>
                   <span role="cell" class="al-col"><span style="display: inline-flex; align-items: center; gap: 5px; padding: 1px 9px; border: {{r.badgeB}}; border-radius: {{t.btnR}}; background: {{r.badgeBg}}; color: {{r.badgeFg}}; font-weight: 700; font-size: 12px; white-space: nowrap"><sc-if value="{{r.intent}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3z"></path></svg></sc-if>{{r.badge}}</span></span>
                 </span>
                 <span role="cell" class="al-mod" style="font-size: 13px; color: {{t.muted}}; font-variant-numeric: tabular-nums">{{r.modified}}</span>
@@ -417,15 +417,15 @@ THEMES.couverture = { ...THEMES.festival, ...COUVERTURE_THEME, svBg: COUVERTURE_
 // the default format, « Album (Série - Tome) » (fonctionnel/presentation.md § Libellé d'un album).
 // state: own (at least one owned edition), out (none), intent (aimed at by a purchase intent).
 const ALBUMS = [
-  { label: 'La Ballade de la mer salée (Corto Maltese - T. 1)', mark: '1', credits: 'Hugo Pratt', date: '1975', eds: [1, 1], state: 'own', cover: true, modified: '12 oct. 2026', genre: true },
+  { label: 'La Ballade de la mer salée (Corto Maltese - T. 1)', mark: '1', credits: 'Hugo Pratt', date: '1975', eds: [1, 1], state: 'own', cover: true, modified: '12 oct. 2026', genre: true },
   { label: 'Barracuda - Tome 1', mark: '1', credits: 'Jean Dufaux · Jérémy', date: 'nov. 2010', eds: [1, 0], state: 'own', cover: true, modified: '3 sept. 2026', genre: true },
-  { label: 'Bécassine (Bécassine - T. 1)', mark: '1', credits: 'Caumery · Joseph Porphyre Pinchon', date: '1913', eds: [1, 0], state: 'own', cover: true, modified: '21 juil. 2026' },
-  { label: 'Les Bijoux de la Castafiore (Tintin - T. 21)', mark: '21', credits: 'Hergé', date: '1963', eds: [2, 1], state: 'own', cover: true, modified: 'hier', genre: true },
+  { label: 'Bécassine (Bécassine - T. 1)', mark: '1', credits: 'Caumery · Joseph Porphyre Pinchon', date: '1913', eds: [1, 0], state: 'own', cover: true, modified: '21 juil. 2026' },
+  { label: 'Les Bijoux de la Castafiore (Tintin - T. 21)', mark: '21', credits: 'Hergé', date: '1963', eds: [2, 1], state: 'own', cover: true, modified: 'hier', genre: true },
   { label: 'Blacksad - Intégrale [1 à 5]', mark: 'INT', credits: 'Juan Díaz Canales · Juanjo Guarnido', date: 'oct. 2023', eds: [0, 1], state: 'intent', cover: false, modified: '8 oct. 2026' },
   { label: 'Blake et Mortimer - Hors-série 2', mark: 'HS', credits: 'Edgar P. Jacobs', date: '', eds: [0, 0], state: 'out', cover: false, modified: '2 févr. 2026' },
   { label: 'Le Bleu est une couleur chaude', mark: '', credits: 'Julie Maroh', date: 'mars 2010', eds: [1, 0], state: 'own', cover: true, modified: '14 mai 2026' },
-  { label: 'Le Bout du monde (Undertaker - T. 8)', mark: '8', credits: 'Xavier Dorison · Ralph Meyer · Caroline Delabie', date: 'sept. 2026', eds: [1, 0], state: 'own', cover: false, modified: "aujourd'hui", genre: true },
-  { label: 'Brüsel (Les Cités obscures - T. 4)', mark: '4', credits: 'Benoît Peeters · François Schuiten', date: '1992', eds: [1, 0], state: 'own', cover: true, modified: '30 juin 2026' },
+  { label: 'Le Bout du monde (Undertaker - T. 8)', mark: '8', credits: 'Xavier Dorison · Ralph Meyer · Caroline Delabie', date: 'sept. 2026', eds: [1, 0], state: 'own', cover: false, modified: "aujourd'hui", genre: true },
+  { label: 'Brüsel (Les Cités obscures - T. 4)', mark: '4', credits: 'Benoît Peeters · François Schuiten', date: '1992', eds: [1, 0], state: 'own', cover: true, modified: '30 juin 2026' },
   { label: 'Buddy Longway - Tome 2', mark: '2', credits: 'Derib', date: '1974', eds: [0, 1], state: 'intent', cover: true, modified: '9 oct. 2026', genre: true }
 ];
 
@@ -477,7 +477,7 @@ const DIALOGS = {
       title: 'Albums pressentis',
       after: 'Ou recherchez l’autre album par son titre ou par celui de sa série.',
       items: [
-        { label: 'Esclaves (Barracuda - T. 1)', detail: 'Jean Dufaux · Jérémy · nov. 2010 · 1 édition', checked: true },
+        { label: 'Esclaves (Barracuda - T. 1)', detail: 'Jean Dufaux · Jérémy · nov. 2010 · 1 édition', checked: true },
         { label: 'Barracuda - Esclave', detail: 'Jean Dufaux · Jérémy · 2010 · aucune édition', checked: false }
       ].map((c) => ({ ...c, bd: c.checked ? '2px solid ' + t.acc : t.rowB }))
     },
@@ -521,7 +521,7 @@ class View extends Mockup {
       const set = activeOf(label);
       return {
         label,
-        value: set ? set.value : (label === 'Possession' ? 'Tous les albums' : 'Tous'),
+        value: set ? set.value : 'Tous',
         fg: set ? t.text : t.muted, fw: set ? '700' : '400',
         // A list of fixed values opens as a choice; the others are found by typing their name.
         icon: label === 'Possession' ? CHEVRON : SEARCH
@@ -546,7 +546,7 @@ class View extends Mockup {
         rowBar: saved ? savedBar : 'none',
         coverBg: coverOf(a, ALBUMS.indexOf(a)),
         mark: a.cover ? a.mark : '',
-        date: a.date || 'Non renseignée',
+        date: a.date || '—',
         dateFg: a.date ? t.text : t.muted,
         eds: [owned ? owned + (owned > 1 ? ' éditions' : ' édition') : '', intents ? intents + (intents > 1 ? ' intentions' : ' intention') : ''].filter(Boolean).join(' · ') || '—',
         edsFg: owned + intents === 0 ? t.muted : t.text,

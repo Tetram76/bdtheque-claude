@@ -100,20 +100,20 @@ public sealed class AdminEditionsTests : BunitContext, IDisposable
     }
 
     [Fact]
-    // A missing data is a dash, followed by the mention a screen reader reads in its place.
-    public void Rows_TheEditionItsAlbumItsYearItsCategoryAndItsAcquisition()
+    // A missing data is a dash, followed by the mention a screen reader reads in its place. The label giving the year, no column
+    // repeats it (visuel/listes/liste-par-liste.md, #822).
+    public void Rows_TheEditionItsAlbumItsCategoryAndItsAcquisition()
     {
         var rows = Open("").FindAll(".edition-row:not(.edition-row-head)").Select(row => (
             Text(row.QuerySelector(".row-entry")!),
             Text(row.QuerySelector(".row-entry-detail")!),
-            Text(row.QuerySelector(".edition-year")!),
             Text(row.QuerySelector(".edition-category")!),
             Text(row.QuerySelector(".edition-acquisition")!)));
 
         Assert.Equal(
             [
-                ("Glénat [2004] - ISBN 978-2-7234-4567-1", "...Et après (Les Lunes de Saturne - T. 1)", "Année 2004", "—Non renseignée", "Achat, 2004"),
-                ("Dupuis (Repérages)", "Buddy Longway - T. 2", "Année —Non renseignée", "Édition originale", "Échange"),
+                ("Glénat [2004] - ISBN 978-2-7234-4567-1", "...Et après (Les Lunes de Saturne - T. 1)", "—Non renseignée", "Achat, 2004"),
+                ("Dupuis (Repérages)", "Buddy Longway - T. 2", "Édition originale", "Échange"),
             ],
             rows);
     }

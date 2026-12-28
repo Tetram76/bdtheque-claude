@@ -586,6 +586,12 @@ h2 {
     font-size: var(--font-size-title);
 }
 
+/* The title of the block that opens a page whose title is hidden (Block, Leading) looks like that of a page, a level under it.
+   As light as the rule of a title of level 1, for a theme to style it as it styles one. */
+h2:where(.block-title-leading) {
+    font-size: var(--font-size-page-title);
+}
+
 h3 {
     font-size: var(--font-size-large);
 }

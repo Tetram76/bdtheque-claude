@@ -119,13 +119,13 @@
     }
 
     .isbn-row {
-        grid-template-columns: 2.25rem minmax(0, 1fr) 11rem 8.5rem var(--isbn-actions-width);
+        grid-template-columns: 2.25rem minmax(0, 1fr) 9.5rem 8.5rem var(--isbn-actions-width);
         grid-template-areas: "cover main corrected acquisition actions";
         align-items: center;
     }
 
     .isbn-rows[data-states] .isbn-row {
-        grid-template-columns: 2.25rem minmax(0, 1fr) 6.5rem 11rem 8.5rem var(--isbn-actions-width);
+        grid-template-columns: 2.25rem minmax(0, 1fr) 6.5rem 9.5rem 8.5rem var(--isbn-actions-width);
         grid-template-areas: "cover main state corrected acquisition actions";
     }
 
@@ -145,12 +145,12 @@
 
 @container isbn-rows (min-width: 62rem) {
     .isbn-row {
-        grid-template-columns: 2.25rem minmax(0, 1fr) 11rem 8.5rem 6.75rem var(--isbn-actions-width);
+        grid-template-columns: 2.25rem minmax(0, 1fr) 9.5rem 8.5rem 5.25rem var(--isbn-actions-width);
         grid-template-areas: "cover main corrected acquisition modified actions";
     }
 
     .isbn-rows[data-states] .isbn-row {
-        grid-template-columns: 2.25rem minmax(0, 1fr) 6.5rem 11rem 8.5rem 6.75rem var(--isbn-actions-width);
+        grid-template-columns: 2.25rem minmax(0, 1fr) 6.5rem 9.5rem 8.5rem 5.25rem var(--isbn-actions-width);
         grid-template-areas: "cover main state corrected acquisition modified actions";
     }
 

@@ -77,6 +77,30 @@ public sealed class AlbumListTests(ApplicationHost application) : BrowserTest<Ap
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.Albums, "?state=OutsideCollection"));
     }
 
+    // From the list to the record of an album of several universes: a chain of universes a line, on a smartphone as on a wide
+    // screen, for two chains not to read as one (visuel/fiche-album/contenu.md, #822).
+    [Theory]
+    [InEachTheme(414)]
+    [InEachTheme(1440)]
+    public async Task RecordOfAnAlbumOfSeveralUniverses_PresentsEachOnItsOwnLine(string theme, int width)
+    {
+        var parent = await CreateUniverseAsync($"Mers {_marker}");
+        var child = await CreateUniverseAsync($"Sud {_marker}", parent.Id);
+        var other = await CreateUniverseAsync($"Brumes {_marker}");
+        await CreateAlbumAsync($"Croisé {_marker}", [child.Id, other.Id]);
+        var page = await NewPageInThemeAsync(theme, new ViewportSize { Width = width, Height = 900 });
+        await PageReadiness.GotoAsync(page, $"{AppPaths.Albums}?q={_marker}");
+
+        await page.GetByRole(AriaRole.Link, new() { Name = $"Croisé {_marker}" }).ClickAsync();
+
+        var chains = page.Locator(".universe-chain");
+        await Assertions.Expect(chains).ToHaveCountAsync(2);
+        var first = (await chains.Nth(0).BoundingBoxAsync())!;
+        var second = (await chains.Nth(1).BoundingBoxAsync())!;
+        Assert.True(second.Y >= first.Y + first.Height, $"{theme} at {width}px: the second universe is not under the first one.");
+        Assert.Equal(first.X, second.X, 0.5f);
+    }
+
     [Theory]
     [InEachTheme(414)]
     [InEachTheme(768)]
@@ -96,9 +120,12 @@ public sealed class AlbumListTests(ApplicationHost application) : BrowserTest<Ap
 
     private static ILocator Labels(IPage page) => page.GetByRole(AriaRole.Table, new() { Name = "Albums" }).Locator(".row-entry a");
 
-    private Task<AlbumForm> CreateAlbumAsync(string title) =>
+    private Task<UniverseForm> CreateUniverseAsync(string name, Guid? parentId = null) =>
+        PostAsync<UniverseForm>("/admin/universes", new CreateUniverseRequest(name, null, parentId));
+
+    private Task<AlbumForm> CreateAlbumAsync(string title, Guid[]? universeIds = null) =>
         PostAsync<AlbumForm>("/admin/albums", new AlbumContent(
-            title, null, null, AlbumType.Regular, false, null, null, null, null, null, null, null, null, [], [], []));
+            title, null, null, AlbumType.Regular, false, null, null, null, null, null, null, null, null, [], universeIds ?? [], []));
 
     private async Task CreateOwnedEditionAsync(AlbumForm album)
     {

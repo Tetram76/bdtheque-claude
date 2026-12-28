@@ -127,7 +127,7 @@
 
 @container publisher-rows (min-width: 64rem) {
     .publisher-row {
-        grid-template-columns: minmax(0, 1fr) 10.5rem 17rem 6.75rem var(--publisher-actions-width);
+        grid-template-columns: minmax(0, 1fr) 10.5rem 17rem 5.25rem var(--publisher-actions-width);
         grid-template-areas: "main website catalogue modified actions";
     }
 

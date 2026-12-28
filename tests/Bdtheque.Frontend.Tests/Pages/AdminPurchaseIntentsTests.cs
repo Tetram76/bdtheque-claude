@@ -132,7 +132,7 @@ public sealed class AdminPurchaseIntentsTests : BunitContext, IDisposable
     {
         var form = Open("").Find("form.list-search");
 
-        Assert.Equal("Titre de l'album, de sa série ou ISBN…", form.QuerySelector("input[type='search']")!.GetAttribute("placeholder"));
+        Assert.Equal("Album, série ou ISBN…", form.QuerySelector("input[type='search']")!.GetAttribute("placeholder"));
         Assert.Equal("false", form.QuerySelector("button[aria-controls]")!.GetAttribute("aria-expanded"));
     }
 

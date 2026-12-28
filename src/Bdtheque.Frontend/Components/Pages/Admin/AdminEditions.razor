@@ -77,7 +77,6 @@
                 <div class="edition-row edition-row-head" role="row">
                     <span class="edition-cover" role="columnheader"><span class="visually-hidden">@L["Column.Cover"]</span></span>
                     <span class="edition-main" role="columnheader">@L["Column.Edition"]</span>
-                    <span class="edition-year" role="columnheader">@L["Column.Year"]</span>
                     <span class="edition-category" role="columnheader">@L["Column.Category"]</span>
                     <span class="edition-acquisition" role="columnheader">@L["Column.Acquisition"]</span>
                     <span class="edition-modified" role="columnheader">@L["Column.Modified"]</span>
@@ -92,18 +91,6 @@
                             <RowEntry Saved="@(row.Edition.Id == _query.Saved)" Detail="@AlbumLabel(row.Album)"><LabelText Text="@label" /></RowEntry>
                         </span>
                         <span class="edition-meta">
-                            <span class="edition-year" role="cell" data-none="@(row.Edition.PublicationYear is null)">
-                                @* The space after the name of the column, which Razor would trim before a block of code. *@
-                                <span class="edition-caption">@($"{L["Column.Year"]} ")</span>
-                                @if (row.Edition.PublicationYear is { } year)
-                                {
-                                    @year
-                                }
-                                else
-                                {
-                                    <NotSet Gender="GrammaticalGender.Feminine" Brief="true" />
-                                }
-                            </span>
                             <span class="edition-category" role="cell" data-none="@(row.Category is null)">
                                 @if (row.Category is { } category)
                                 {

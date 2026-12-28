@@ -43,7 +43,7 @@
     <value>Rechercher</value>
   </data>
   <data name="SearchPlaceholder" xml:space="preserve">
-    <value>Un album, une série, un auteur…</value>
+    <value>Rechercher…</value>
   </data>
   <data name="HelpOnThisPage" xml:space="preserve">
     <value>Aide sur cette page</value>

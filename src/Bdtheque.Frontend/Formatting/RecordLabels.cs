@@ -133,6 +133,35 @@ public sealed class RecordLabels(IStringLocalizer<RecordLabels> texts, IsbnForma
         return parts;
     }
 
+    /// <summary>
+    /// A text split around each volume it holds, « T. » and its number, a single block too in what the presentation keeps on one
+    /// line (visuel/listes/principes-communs.md, tome insécable). The parts, in order, make the text as it is
+    /// (<see cref="SplitIsbns"/>).
+    /// </summary>
+    public static IReadOnlyList<(string Text, bool Volume)> SplitVolumes(string text, IStringLocalizer<RecordLabels> texts)
+    {
+        var mention = $"{texts["Volume.Short"]} ";
+        var parts = new List<(string Text, bool Volume)>();
+        var plain = 0;
+        for (var at = text.IndexOf(mention, StringComparison.Ordinal); at >= 0; at = text.IndexOf(mention, at + mention.Length, StringComparison.Ordinal))
+        {
+            var end = at + mention.Length;
+            while (end < text.Length && char.IsAsciiDigit(text[end]))
+                end++;
+            // Without a number, or the end of a longer word (« INT. 3 »), it is no volume.
+            if (end == at + mention.Length || (at > 0 && char.IsLetterOrDigit(text[at - 1])))
+                continue;
+            if (at > plain)
+                parts.Add((text[plain..at], false));
+            parts.Add((text[at..end], true));
+            plain = end;
+        }
+
+        if (plain < text.Length || parts.Count == 0)
+            parts.Add((text[plain..], false));
+        return parts;
+    }
+
     // The mention that precedes an ISBN in a label, and the no-break space that joins it to the ISBN.
     private static string IsbnMention(IStringLocalizer<RecordLabels> texts) => $"{texts["Isbn"]}\u00A0";
 

@@ -78,7 +78,7 @@
 
 @container album-rows (min-width: 40rem) {
     .album-row {
-        grid-template-columns: 2.25rem minmax(12rem, 1fr) 7.5rem 6.5rem 10.625rem;
+        grid-template-columns: 2.25rem minmax(12rem, 1fr) 5.25rem 6.5rem 6.75rem;
         grid-template-areas: "cover main date rating state";
         align-items: center;
     }
