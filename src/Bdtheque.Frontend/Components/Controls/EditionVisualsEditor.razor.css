@@ -227,17 +227,17 @@
     outline-offset: 2px;
 }
 
-/* How to drag, with the mouse or, on a smartphone, with a finger. */
-.edition-visuals-drag-finger {
+/* What is done with the mouse, or, on a smartphone, with a finger: how to add images, which are not dropped there, and to drag. */
+.edition-visuals-narrow {
     display: none;
 }
 
 @media (max-width: 47.99rem) {
-    .edition-visuals-drag-mouse {
+    .edition-visuals-wide {
         display: none;
     }
 
-    .edition-visuals-drag-finger {
+    .edition-visuals-narrow {
         display: inline;
     }
 }

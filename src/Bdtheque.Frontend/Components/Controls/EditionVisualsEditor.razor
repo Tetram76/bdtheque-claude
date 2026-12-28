@@ -31,7 +31,8 @@
            a new choice in the same input would discard. *@
         <div class="edition-visuals-target">
             <Icon Name="IconName.Upload" />
-            <span>@L["Drop"] <span class="edition-visuals-choose">@L["Choose"]</span></span>
+            <span class="edition-visuals-wide">@L["Drop"] <span class="edition-visuals-choose">@L["Choose"]</span></span>
+            <span class="edition-visuals-narrow edition-visuals-choose">@L["Choose.Finger"]</span>
         </div>
         <span class="edition-visuals-type">
             <label for="@($"{Id}-type")">@L["AddedAs"]</label>
@@ -139,7 +140,7 @@
             }
         </ul>
         </app-touch-drag>
-        <p class="edition-visuals-help"><span class="edition-visuals-drag-mouse">@L["Drag"]</span><span class="edition-visuals-drag-finger">@L["Drag.Finger"]</span></p>
+        <p class="edition-visuals-help"><span class="edition-visuals-wide">@L["Drag"]</span><span class="edition-visuals-narrow">@L["Drag.Finger"]</span></p>
     }
     </div>
 </Block>

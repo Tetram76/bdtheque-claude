@@ -349,7 +349,10 @@ public sealed class AdminEditionFormTests(ApplicationHost application) : Browser
         await page.GetByLabel("Choisir des images à ajouter").SetInputFilesAsync(
             [Png("1.png", SKColors.IndianRed), Png("2.png", SKColors.Goldenrod), Png("3.png", SKColors.SeaGreen)]);
         await Assertions.Expect(page.Locator(".edition-visuals-count")).ToHaveTextAsync("4 visuels");
+        // What is done with a finger alone is said: images are chosen, not dropped.
         await Assertions.Expect(page.GetByText("Appuyez longuement sur un visuel")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByText("Choisissez des images", new() { Exact = true })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByText("Déposez des images ici")).ToBeHiddenAsync();
 
         var items = page.Locator(".edition-visuals-grid > .edition-visual");
         var lifted = page.Locator(".edition-visual[data-lifted]");

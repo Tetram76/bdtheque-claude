@@ -27,6 +27,9 @@
   <data name="Choose" xml:space="preserve">
     <value>choisissez des fichiers</value>
   </data>
+  <data name="Choose.Finger" xml:space="preserve">
+    <value>Choisissez des images</value>
+  </data>
   <data name="Choose.Label" xml:space="preserve">
     <value>Choisir des images à ajouter</value>
   </data>
