@@ -282,6 +282,10 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         await data.VisualAsync(lighthouse, lighthouseFirst, VisualType.Endpaper, Images.Landscape(0.30));
         await data.VisualAsync(lighthouse, lighthouseFirst, VisualType.Plate, Images.Portrait(0.40));
         await data.VisualAsync(lighthouse, lighthouseFirst, VisualType.Plate, Images.Landscape(0.45));
+        // Enough plates for a visual to be placed several positions away among those of its type (visuel/saisie-edition/contenu.md).
+        await data.VisualAsync(lighthouse, lighthouseFirst, VisualType.Plate, Images.Portrait(0.70));
+        await data.VisualAsync(lighthouse, lighthouseFirst, VisualType.Plate, Images.Portrait(0.88));
+        await data.VisualAsync(lighthouse, lighthouseFirst, VisualType.Plate, Images.Portrait(0.18));
         await data.VisualAsync(lighthouse, lighthouseFirst, VisualType.BackCover, Images.Portrait(0.52));
         var lighthouseReissue = await data.EditionAsync(lighthouse, Owned(lagoon.Id, lagoon.Collections[1], 2015, AcquisitionMode.Purchase, new DateOnly(2016, 1, 9)) with
         {
