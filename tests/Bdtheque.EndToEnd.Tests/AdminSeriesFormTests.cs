@@ -211,6 +211,10 @@ public sealed class AdminSeriesFormTests(ApplicationHost application) : BrowserT
         await Assertions.Expect(title).ToBeFocusedAsync();
         await Assertions.Expect(title).ToBeInViewportAsync();
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminNewSeries));
+        // As wide as the form it is about, whatever the width of the page (visuel/saisie-album/contenu.md, #821).
+        Assert.Equal(
+            await page.Locator(".entry-form-blocks").EvaluateAsync<double>("element => element.getBoundingClientRect().width"),
+            await error.EvaluateAsync<double>("element => element.getBoundingClientRect().width"));
     }
 
     private async Task<IPage> OpenAsync(string theme, string path)

@@ -119,6 +119,16 @@ public sealed class AdminSeriesFormTests : BunitContext, IDisposable
     }
 
     [Fact]
+    public void Template_TheFormatBeforeTheBinding_AsOnAnEdition()
+    {
+        // visuel/saisie-serie/contenu.md (decision of the user, #821).
+        var page = OpenSeries();
+
+        Assert.Equal(["Catégorie", "État", "Format", "Reliure", "Orientation", "Sens de lecture", "Couleur"],
+            page.FindAll(".series-template label").Select(label => label.TextContent.Trim()));
+    }
+
+    [Fact]
     public void Fields_TheSeriesAsRead()
     {
         var page = OpenSeries();
@@ -160,7 +170,7 @@ public sealed class AdminSeriesFormTests : BunitContext, IDisposable
     {
         var page = OpenSeries();
 
-        Assert.Equal(["", "Excellent", "Hardcover", "Large", "Portrait", "LeftToRight", "true"],
+        Assert.Equal(["", "Excellent", "Large", "Hardcover", "Portrait", "LeftToRight", "true"],
             page.FindAll(".series-template select").Select(list => list.GetAttribute("value")));
         Assert.Equal(["—", "En couleur", "Noir et blanc"], page.FindAll("#series-color option").Select(option => option.TextContent.Trim()));
         Assert.Equal(["—", "Édition originale", "Édition spéciale", "Tirage de tête"],
@@ -382,7 +392,7 @@ public sealed class AdminSeriesFormTests : BunitContext, IDisposable
         Assert.Equal("Nouvelle fiche", page.Find(".save-bar-state-long").TextContent);
         Assert.Equal("Créer la série", page.Find(".save-bar button[type=submit]").TextContent.Trim());
         Assert.True(page.Find("#series-collection").HasAttribute("disabled"));
-        Assert.Equal(["", "Excellent", "Hardcover", "Standard", "Portrait", "LeftToRight", "true"],
+        Assert.Equal(["", "Excellent", "Standard", "Hardcover", "Portrait", "LeftToRight", "true"],
             page.FindAll(".series-template select").Select(list => list.GetAttribute("value")));
         Assert.Contains("Pré-remplies avec les valeurs proposées pour toute nouvelle édition", page.Find(".series-template-notice").TextContent);
     }
@@ -494,6 +504,7 @@ public sealed class AdminSeriesFormTests : BunitContext, IDisposable
         await page.ChangeAsync("input[aria-describedby=series-complete-help]", !complete);
         ChoosePublisher(page, null);
         await page.ChangeAsync("#series-binding", "Paperback");
+        await page.ChangeAsync("#series-format", "Pocket");
         await page.SubmitAsync("form");
 
         var error = page.Find("[role=alert]");
@@ -504,8 +515,8 @@ public sealed class AdminSeriesFormTests : BunitContext, IDisposable
         await page.ClickAsync(() => page.Find("[role=alert]").QuerySelectorAll("button")[1]);
 
         var changes = page.Find("dialog .changes-dialog-list");
-        Assert.Equal(["Titre", "Statut", "Complète dans la collection", "Éditeur", "Collection", "Reliure"], changes.QuerySelectorAll("dt").Select(dt => dt.TextContent));
-        Assert.Equal(["Blacksad, l'intégrale", "Terminée", complete ? "Non" : "Oui", "—", "—", "Brochée"],
+        Assert.Equal(["Titre", "Statut", "Complète dans la collection", "Éditeur", "Collection", "Format", "Reliure"], changes.QuerySelectorAll("dt").Select(dt => dt.TextContent));
+        Assert.Equal(["Blacksad, l'intégrale", "Terminée", complete ? "Non" : "Oui", "—", "—", "Poche", "Brochée"],
             changes.QuerySelectorAll("dd").Select(dd => dd.TextContent));
         Assert.Contains("admin.series-form.changes", _audience.Functions);
     }

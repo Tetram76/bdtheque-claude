@@ -177,8 +177,8 @@ else
             yield return new(NotesKey, L["Data.Notes"], first.PersonalNotes, second.PersonalNotes, Long: true);
             yield return new(CategoryKey, L["Data.Category"], Named(first.EditionTemplate.Category), Named(second.EditionTemplate.Category));
             yield return new(ConditionKey, L["Data.Condition"], Named(first.EditionTemplate.Condition), Named(second.EditionTemplate.Condition));
-            yield return new(BindingKey, L["Data.Binding"], Named(first.EditionTemplate.Binding), Named(second.EditionTemplate.Binding));
             yield return new(FormatKey, L["Data.Format"], Named(first.EditionTemplate.Format), Named(second.EditionTemplate.Format));
+            yield return new(BindingKey, L["Data.Binding"], Named(first.EditionTemplate.Binding), Named(second.EditionTemplate.Binding));
             yield return new(OrientationKey, L["Data.Orientation"], Named(first.EditionTemplate.Orientation), Named(second.EditionTemplate.Orientation));
             yield return new(ReadingDirectionKey, L["Data.ReadingDirection"], Named(first.EditionTemplate.ReadingDirection),
                 Named(second.EditionTemplate.ReadingDirection));

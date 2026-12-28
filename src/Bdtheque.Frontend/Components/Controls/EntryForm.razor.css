@@ -16,6 +16,11 @@
     overflow-wrap: anywhere;
 }
 
+/* The error of the saving, as wide as the blocks of the form below it. */
+.entry-form-problem {
+    max-inline-size: var(--entry-form-width);
+}
+
 .entry-form-blocks {
     display: flex;
     flex-direction: column;
