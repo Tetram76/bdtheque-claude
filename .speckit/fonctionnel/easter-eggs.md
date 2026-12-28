@@ -2,7 +2,7 @@
 type: Règle métier
 title: 'Easter eggs'
 description: 'Easter eggs cachés dans la consultation : règles communes, pile qui s''écroule, lecteur nocturne, phrases de certaines dates, animations saisonnières, easter eggs propres à un thème ; à lire pour l''accueil, le logo ou un thème.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:48:44Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:57:17Z }
 ---
 
 # Easter eggs
@@ -61,3 +61,5 @@ Une par saison :
 - **[La gazette](../visuel/dashboard/la-gazette.md)** : un clic sur le bandeau « Édition du jour » laisse un rond de tasse de café sur le papier, qui s'efface doucement. Le texte qu'il recouvre reste lisible.
 - **[Le fanzine en risographie](../visuel/dashboard/le-fanzine-en-risographie.md)** : un clic sur le scotch de la couverture à la une le décolle : la couverture pend de travers, puis se recolle. Un clic sur la couverture elle-même garde son effet habituel.
 - **[La couverture du jour](../visuel/dashboard/la-couverture-du-jour.md)** : un clic sur la pastille « À la une aujourd'hui » fait dépasser de l'album à la une un marque-page, « Vous en étiez là », qui y rentre au bout de quelques secondes.
+- **[L'album de vignettes](../visuel/dashboard/l-album-de-vignettes.md)** : un clic sur « Album officiel de la collection » fait tomber une pochette de vignettes. Elle s'ouvre, trois couvertures de la collection en sortent, puis tout disparaît.
+  - **En repli** : la vignette mal collée. Un clic sur le numéro d'un emplacement met sa vignette complètement de travers ; elle se redresse au bout de quelques secondes.

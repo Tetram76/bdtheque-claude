@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'L''album de vignettes'
 description: 'Alternative « L''album de vignettes » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T14:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:57:17Z }
 ---
 
 # L'album de vignettes
@@ -24,7 +24,7 @@ Chaque rubrique est une page de l'album, encadrée de bleu canard, avec une past
 
 - **En-tête**, bleu canard : le nom de l'application, le menu, avec l'entrée active sur fond jaune, la recherche et le bouton d'aide, jaune.
 - **Page 1, Bienvenue** :
-  - la mention « Album officiel de la collection » ;
+  - la mention « Album officiel de la collection » (elle cache un easter egg, [Easter eggs](../../fonctionnel/easter-eggs.md)) ;
   - la **phrase d'accueil**, tirée au hasard dans la liste commune, sur une grande vignette brillante aux reflets irisés ;
   - les **compteurs**, en trois vignettes rondes : rose pour les albums, jaune pour les séries, bleu pour les éditions.
 - **Page 2, À la une aujourd'hui !** : l'édition à la une est la **vignette du jour**, une vignette brillante aux reflets irisés qui porte sa couverture, avec une pastille « Vignette brillante », le libellé de son album, le libellé de l'édition et le résumé de l'album.
