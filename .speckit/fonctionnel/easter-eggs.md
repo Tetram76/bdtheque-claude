@@ -2,7 +2,7 @@
 type: Règle métier
 title: 'Easter eggs'
 description: 'Easter eggs cachés dans la consultation : règles communes, pile qui s''écroule, lecteur nocturne, easter eggs propres à un thème ; à lire pour l''accueil, le logo ou un thème.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:35:31Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:35:57Z }
 ---
 
 # Easter eggs
@@ -23,7 +23,7 @@ La consultation cache quelques easter eggs, amusants et pas envahissants (décis
 - **Le 1er janvier**, la phrase « Nouvelle année, nouvelle planche ! » s'ajoute à la liste habituelle.
 - **Le 14 février**, la phrase « On lit à deux ? » s'ajoute à la liste habituelle.
 - **Le 29 février**, les phrases « Un jour en rab, on relit quoi ? » et « On avait dit : encore une page… » s'ajoutent à la liste habituelle.
-- **Le 20 mars**, pour le printemps, la phrase « Il fait beau : on lit dehors ? » s'ajoute à la liste habituelle.
+- **Le 20 mars**, pour le printemps, les phrases « Il fait beau : on lit dehors ? » et « Premier album au soleil ? » s'ajoutent à la liste habituelle.
 - **Le dimanche et le lundi de Pâques**, les phrases « Les œufs d'abord, ou les albums ? » et « Attention aux doigts pleins de chocolat ! » s'ajoutent à la liste habituelle.
 - **Le 1er avril**, la phrase « @#!☠ ! Encore un album à lire ! », avec son juron dessiné, remplace la liste habituelle pour la journée.
 - **Le 23 avril**, Journée mondiale du livre, la phrase « Aujourd'hui, on a le droit de lire à table ! » s'ajoute à la liste habituelle.
