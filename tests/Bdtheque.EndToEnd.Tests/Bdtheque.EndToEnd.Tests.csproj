@@ -24,7 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The waits that the compiler refuses (RS0030), and why (choix-implementation/outillage.md, pilotage du navigateur). -->
+    <!-- The waits that the compiler refuses (RS0030), and why (choix-implementation/outillage/tests-de-bout-en-bout.md, pilotage du navigateur). -->
     <AdditionalFiles Include="BannedSymbols.txt" />
   </ItemGroup>
 

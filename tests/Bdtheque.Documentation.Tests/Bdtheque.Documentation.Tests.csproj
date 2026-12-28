@@ -18,7 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The waits that the compiler refuses (RS0030), as in the end-to-end tests (choix-implementation/outillage.md). -->
+    <!-- The waits that the compiler refuses (RS0030), as in the end-to-end tests (choix-implementation/outillage/tests-de-bout-en-bout.md). -->
     <AdditionalFiles Include="BannedSymbols.txt" />
   </ItemGroup>
 

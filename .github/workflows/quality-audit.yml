@@ -164,7 +164,8 @@ jobs:
         run: dotnet tool restore
 
       # Every mutant of the domain, every week: the run is short, and the baseline that would replay only the
-      # mutants changed since the previous run does not give a complete report (choix-implementation/outillage.md).
+      # mutants changed since the previous run does not give a complete report
+      # (choix-implementation/outillage/controle-qualite.md).
       - name: Run the mutation tests
         working-directory: tests/Bdtheque.Domain.Tests
         run: dotnet stryker --reporter json --concurrency "$(nproc)" --output "$RUNNER_TEMP/stryker"

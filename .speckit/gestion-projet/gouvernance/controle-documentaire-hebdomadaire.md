@@ -7,7 +7,7 @@ applies_to:
   - '.github/scripts/Measure-Speckit.ps1'
   - '.github/scripts/Update-DocumentationAudit.ps1'
   - '.github/scripts/GitHub.psm1'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T09:50:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T13:40:00Z }
 ---
 
 # Contrôle documentaire hebdomadaire
@@ -28,7 +28,7 @@ Chaque semaine, et à la demande, sur `main`, la taille en octets de chaque fich
 | `size <fichier>` | tout autre fichier dépasse le budget d'un concept | 20 000 octets |
 | `description <fichier>` | la description d'un concept, la ligne de la carte qui le présente, est trop longue | 400 caractères |
 
-La mesure n'est pas au token près, mais elle doit rester suffisamment fiable (exigence de l'utilisateur) : la taille en octets en tient lieu, parce que les tokens la suivent d'assez près, ce qu'une mesure du rapport entre les deux a établi sur le bundle (§ Outillage). Les budgets sont des valeurs de départ, fixées sur le bundle mesuré : la lecture imposée le dépasse d'environ un quart (près de 193 000 octets) ; les concepts de plus de 20 000 octets réunissent plusieurs sujets, que leurs sections séparent (de quatre à six sections pour `outillage.md`, `themes.md`, `organisation-de-l-api.md`, `documentation-technique.md` et `chantiers-en-parallele.md`) ; un concept du socle compte en moyenne environ 4 200 octets, que son budget laisse doubler. Ils peuvent être adaptés selon ce qu'apprend le contrôle, toujours en conformité avec son objectif ([Qualité du code](qualite-du-code.md), harnais adaptables). Les mesures elles-mêmes (lecture imposée par partie, fichiers les plus coûteux) sont dans le résumé de l'exécution, et non dans le ticket, qui ne porte que les points à corriger.
+La mesure n'est pas au token près, mais elle doit rester suffisamment fiable (exigence de l'utilisateur) : la taille en octets en tient lieu, parce que les tokens la suivent d'assez près, ce qu'une mesure du rapport entre les deux a établi sur le bundle (§ Outillage). Les budgets sont des valeurs de départ, fixées sur le bundle mesuré : la lecture imposée le dépasse d'environ un quart (près de 193 000 octets) ; les concepts de plus de 20 000 octets réunissent plusieurs sujets, que leurs sections séparent (de cinq à six sections pour `themes.md`, `organisation-de-l-api.md`, `documentation-technique.md` et `chantiers-en-parallele.md`) ; un concept du socle compte en moyenne environ 4 200 octets, que son budget laisse doubler. Ils peuvent être adaptés selon ce qu'apprend le contrôle, toujours en conformité avec son objectif ([Qualité du code](qualite-du-code.md), harnais adaptables). Les mesures elles-mêmes (lecture imposée par partie, fichiers les plus coûteux) sont dans le résumé de l'exécution, et non dans le ticket, qui ne porte que les points à corriger.
 
 **Un budget est un seuil d'alerte, et non une mesure du gaspillage** (décision de l'utilisateur) : ce qui compte est ce que les sessions font de leur lecture, et non ce qui leur est imposé. Un fichier qui dépasse son budget mais sert aux sessions qui le lisent ne leur coûte rien d'inutile. Le dépassement désigne où regarder ; l'usage, que mesurent les relevés de consommation ([Relevé de consommation d'une session](releve-de-consommation.md)), dit s'il y a quelque chose à corriger.
 

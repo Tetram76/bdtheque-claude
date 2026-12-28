@@ -25,7 +25,7 @@ namespace Bdtheque.Frontend.Tests.Controls;
 /// test then reads the markup from before the event (#344). bUnit hosts every component on the same dispatcher, statically
 /// rendered pages included, so this holds for any test of a component. The compiler refuses them in this project, as it
 /// does bUnit's own asynchronous methods, which find the element apart from the dispatcher: an event is raised here only
-/// (BannedSymbols.txt, choix-implementation/outillage.md).
+/// (BannedSymbols.txt, choix-implementation/outillage/tests-de-composant.md).
 /// </para>
 /// <para>
 /// Each event designates its element either by a selector, or by a function that finds it, called on the dispatcher, for an

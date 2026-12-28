@@ -124,7 +124,7 @@ jobs:
       # The only run of each test without a browser, side by side; the end-to-end tests and those of the technical
       # documentation run in jobs of their own. It
       # collects the coverage that the SonarQube Cloud analysis reports, on the code of the application only, the library
-      # shared by the tests being left out (choix-implementation/outillage.md).
+      # shared by the tests being left out (choix-implementation/outillage/tests.md).
       - name: Run tests
         if: needs.changes.outputs.sources == 'true'
         run: >-
@@ -208,7 +208,7 @@ jobs:
 
       # The end-to-end tests drive the application in the headless shell of Chromium, with the system libraries it needs
       # on the runner: neither the full browser, which only a headed run uses, nor FFmpeg, which only a video does
-      # (choix-implementation/outillage.md).
+      # (choix-implementation/outillage/tests-de-bout-en-bout.md).
       - name: Install the browser of the end-to-end tests
         if: needs.changes.outputs.rendering == 'true'
         run: pwsh tests/Bdtheque.EndToEnd.Tests/bin/Release/net10.0/playwright.ps1 install --with-deps --only-shell chromium
@@ -218,7 +218,7 @@ jobs:
       # IPv6 link-local address, about a second after the container starts, and deletes it with the container, which
       # Ryuk removes ten seconds after its test process ends: the containers of the tests would change the addresses of
       # the runner at any moment of the run. Docker's interfaces, its bridge included, carry no link-local address: its
-      # default bridge is IPv4 only, and nothing else of the machine changes (choix-implementation/outillage.md).
+      # default bridge is IPv4 only, and nothing else of the machine changes (choix-implementation/outillage/ci.md).
       - name: Keep the interfaces of Docker without link-local address
         if: needs.changes.outputs.rendering == 'true'
         run: sudo sysctl -w net.ipv6.conf.default.addr_gen_mode=1 net.ipv6.conf.docker0.addr_gen_mode=1
@@ -255,7 +255,7 @@ jobs:
         run: |
           kill "$(cat "$RUNNER_TEMP/network-ip-monitor.pid")" "$(cat "$RUNNER_TEMP/network-docker-events.pid")"
           if grep -E '^\[[^]]+\] (Deleted )?[0-9]+: (veth|docker|br-)[^ ]* +inet' "$RUNNER_TEMP/network/ip-monitor.log"; then
-            echo "::error::An interface of Docker got or lost an address during the tests (choix-implementation/outillage.md)."
+            echo "::error::An interface of Docker got or lost an address during the tests (choix-implementation/outillage/ci.md)."
             exit 1
           fi
 
