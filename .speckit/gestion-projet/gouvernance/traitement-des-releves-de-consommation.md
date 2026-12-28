@@ -6,7 +6,7 @@ applies_to:
   - 'scripts/Get-ConsumptionReports.ps1'
   - 'scripts/ConsumptionJudgement.psm1'
   - 'scripts/consumption-parts.json'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T14:01:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T14:10:00Z }
 ---
 
 # Traitement des relevés de consommation
@@ -51,7 +51,7 @@ En plus de l'analyse ci-dessus, chaque traitement établit, puis complète d'un 
 
 - **L'artefact** est le tableau de bord « Coût des sessions en dollars — bdtheque » (`https://claude.ai/artifact/WTy8ytq35GrYVVcLR48g4S`), fait du type *Data* de claude.ai : chiffres clés, coût par nature de session, surcoût du relevé, nuage du coût de chaque Pull Request selon ses lignes modifiées et son tableau, coût par couche technique, par partie fonctionnelle et par phase.
 - **Ses données sont un seul fichier JSON cumulatif**, joint à l'artefact, que lisent ses trois sources (relevés des sessions, Pull Requests, répartition entre fichiers). À chaque traitement :
-  1. le fichier joint est relu (`read_asset`), hors du contexte de la session, où il coûterait plusieurs centaines de milliers de tokens : l'outil de l'agent enregistre dans un fichier un résultat trop long pour lui être présenté, et le contenu en est extrait par un script vers le scratchpad ; son empreinte SHA-256 est comparée à celle que donne `list_assets`, une relecture incomplète perdant les relevés des traitements précédents ;
+  1. le fichier joint est relu (`read_asset`), hors du contexte de la session, où il prendrait une place qui grandit à chaque traitement : l'outil de l'agent enregistre dans un fichier un résultat trop long pour lui être présenté, et le contenu en est extrait par un script vers le scratchpad ; son empreinte SHA-256 est comparée à celle que donne `list_assets`, une relecture incomplète perdant les relevés des traitements précédents ;
   2. `Get-ConsumptionReports.ps1 … -CostData <nouveau fichier> -PreviousCostData <fichier relu>` y ajoute les relevés réunis, chacun une fois, par son identifiant, une Pull Request prenant l'état que donne son relevé le plus récent ;
   3. le nouveau fichier est joint à l'artefact (`upload_asset`), l'adresse et la date de mise à jour (`updated`) de ses trois sources, les documents de la collection `datasets` de sa base, sont remplacées (`db_write`), puis l'ancien fichier est supprimé (`delete_asset`).
   - **Alternative écartée (lignes enregistrées dans la base de l'artefact)** : une source de ce type est bornée à 1 000 lignes, que la durée du projet dépasse.
