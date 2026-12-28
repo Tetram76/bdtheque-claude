@@ -56,9 +56,9 @@ public sealed class ScreenCaptureTests(ApplicationHost application) : BrowserTes
         CaptureStore.Verify(theme, $"{screen}.{viewport}", await CaptureAsync(page));
     }
 
-    // An element stuck to the bottom of the screen, such as the bar of an entry form (visuel/saisie-album/contenu.md).
-    private const string HasABarStuckToTheBottom = """
-        () => [...document.querySelectorAll("*")].some(element => {
+    // The elements stuck to the bottom of the screen, such as the bar of an entry form (visuel/saisie-album/contenu.md).
+    private const string BarsStuckToTheBottom = """
+        [...document.querySelectorAll("*")].filter(element => {
             const style = getComputedStyle(element);
             return style.position === "sticky" && style.bottom !== "auto";
         })
@@ -71,6 +71,12 @@ public sealed class ScreenCaptureTests(ApplicationHost application) : BrowserTes
     /// change the window. A capture of the whole page beyond the window would leave the bar at the bottom of the window,
     /// over the form; and, enlarging the window while it is taken, it would change how the browser composites the bar, at
     /// a fraction of a pixel after the content above it: two renderings, depending on when it was taken (#343).
+    /// <para>
+    /// The bar is then captured no longer sticky, with nothing left to stick to: the browser composes the page again, and draws
+    /// the bar with it, as in a page opened in that window. Left sticky, the bar stayed on the layer it had while the page
+    /// scrolled, until anything made the browser compose the page again: each rounds a fraction of a pixel its own way, and
+    /// the text of the bar was a pixel lower in the captures where that had happened (#849).
+    /// </para>
     /// </summary>
     internal static async Task<byte[]> CaptureAsync(IPage page)
     {
@@ -80,6 +86,8 @@ public sealed class ScreenCaptureTests(ApplicationHost application) : BrowserTes
         await page.Mouse.MoveAsync(-1, -1);
 
         await FitWindowToPageAsync(page);
+        // Relative rather than static, for its order above the page; its inset set aside, which would move it.
+        await page.EvaluateAsync($"() => {BarsStuckToTheBottom}.forEach(bar => {{ bar.style.position = 'relative'; bar.style.insetBlockEnd = 'auto'; }})");
 
         await page.EvaluateAsync("() => document.fonts.ready");
         return await page.ScreenshotAsync(new PageScreenshotOptions
@@ -94,13 +102,12 @@ public sealed class ScreenCaptureTests(ApplicationHost application) : BrowserTes
     /// Makes the window as high as the page when the page has a bar stuck to the bottom of the screen, the way it is
     /// captured (<see cref="CaptureAsync"/>). A test that opens a modal dialog over such a page calls it before opening the
     /// dialog: the window is never changed under an open modal dialog (choix-implementation/socle/themes.md, captures de
-    /// référence). The text of the bar, at a fraction of a pixel, was drawn a pixel higher or lower in some captures of the
-    /// CI whose window was enlarged under the dialog of a confirmation (#762); the window is refused to change then, rather
-    /// than left to give that capture again.
+    /// référence), which is then laid out once, in the window it is captured in; the window is refused to change otherwise
+    /// (#762).
     /// </summary>
     internal static async Task FitWindowToPageAsync(IPage page)
     {
-        if (!await page.EvaluateAsync<bool>(HasABarStuckToTheBottom))
+        if (!await page.EvaluateAsync<bool>($"() => {BarsStuckToTheBottom}.length > 0"))
             return;
 
         var height = await page.EvaluateAsync<int>("() => document.documentElement.scrollHeight");
