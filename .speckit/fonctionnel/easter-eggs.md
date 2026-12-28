@@ -2,7 +2,7 @@
 type: Règle métier
 title: 'Easter eggs'
 description: 'Easter eggs cachés dans la consultation : règles communes, pile qui s''écroule, lecteur nocturne, easter eggs propres à un thème ; à lire pour l''accueil, le logo ou un thème.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:30:46Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:31:32Z }
 ---
 
 # Easter eggs
@@ -26,6 +26,7 @@ La consultation cache quelques easter eggs, amusants et pas envahissants (décis
 - **Le 23 avril**, Journée mondiale du livre, la phrase « Aujourd'hui, on a le droit de lire à table ! » s'ajoute à la liste habituelle.
 - **Le 31 octobre**, les phrases « Ce soir, on lit sous la couette, lampe allumée ! », « Surtout, ne lisez pas la dernière page… » et « Une histoire qui fait peur, pour ce soir ? » s'ajoutent à la liste habituelle.
 - **Les 24 et 25 décembre**, les phrases « On peut lire ses cadeaux avant de les offrir ? » et « Chut, on lit en attendant le Père Noël… » s'ajoutent à la liste habituelle.
+- **Le 31 décembre**, la phrase « On finit la série avant minuit ? » s'ajoute à la liste habituelle.
 
 **Propres à un thème**
 
