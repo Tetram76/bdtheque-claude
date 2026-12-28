@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Contenu commun'
 description: 'Rubriques communes à toutes les alternatives du dashboard.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:10:00Z }
 ---
 
 # Contenu commun
@@ -16,6 +16,8 @@ Toutes les alternatives présentent les rubriques suivantes ; la présentation d
     - « Alors, on bouquine ? »
     - « Encore de la place sur les étagères ? Pas sûr… »
     - « Attention, ça déborde des étagères ! »
+
+    La nuit, une phrase de plus entre dans le tirage ([Easter eggs](../../fonctionnel/easter-eggs.md)) ;
   - les **compteurs** : albums, séries, éditions.
 - **À la une** : l'édition mise à la une du jour ([Page d'accueil](../../fonctionnel/page-accueil.md)), avec sa couverture, le libellé de son album, le sien et le résumé de l'album. L'album mène à sa fiche, et l'éditeur du libellé de l'édition à son site, comme tout éditeur (ci-dessous, [Libellé d'une édition](../../fonctionnel/presentation/libelle-d-une-edition.md)).
   - **Sans la date du navigateur** (cookie refusé, aucun script : [Internationalisation](../../choix-implementation/socle/transverse/internationalisation.md)), aucune édition n'est mise à la une, et la rubrique le dit, sans promettre d'attente, puisque ce navigateur ne la donnera pas : « Pas d'édition à la une sans la date de votre navigateur : elle apparaît dès qu'il accepte les cookies et les scripts de BDthèque. » (décision de l'utilisateur, #481).

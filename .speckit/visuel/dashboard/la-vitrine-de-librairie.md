@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'La vitrine de librairie'
 description: 'Alternative « La vitrine de librairie » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T19:10:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:10:00Z }
 ---
 
 # La vitrine de librairie
@@ -32,7 +32,7 @@ Le dashboard présenté comme une librairie de bandes dessinées : la façade, p
   - l'enseigne « BDthèque » en lettres dorées, entre deux filets, sous la mention « Librairie · Bandes dessinées » ;
   - un store rayé vert et crème, à bord festonné ;
   - la vitrine, où la **phrase d'accueil**, tirée au hasard dans la liste commune, est peinte en lettres dorées italiques ; pour rester lisible, cet or ne descend jamais sous la taille d'un grand texte, 24 px, même sur smartphone (décision de l'utilisateur, #808) ;
-  - la porte, où pend une pancarte « Ouvert » qui donne les **compteurs** : albums, séries, éditions.
+  - la porte, où pend une pancarte « Ouvert » qui donne les **compteurs** : albums, séries, éditions ; elle cache un easter egg ([Easter eggs](../../fonctionnel/easter-eggs.md)).
 - **Le coup de cœur du jour** : l'édition à la une est le coup de cœur du libraire, dans un encadré crème filet de laiton : sa couverture sur un présentoir en noyer, un carton manuscrit « Le libraire vous le recommande ! », le libellé de son album, le libellé de l'édition et le résumé de l'album.
 - **Tout juste arrivés !** : les couvertures des dernières éditions entrées, posées sur une tablette en noyer : quels que soient leur format et la longueur de leur carton, celles d'une même rangée sont alignées par le bas, sur la même tablette. Sous chacune, un carton de libraire donne la date d'entrée, écrite à la main, le libellé de l'album et l'éditeur. Un lien mène à la liste des albums.
 - **Ça vaut combien, tout ça ?**, sur une **ardoise** encadrée de noyer, écrite à la craie :
