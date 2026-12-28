@@ -15,10 +15,12 @@
   ],
   "defaultLayer": "Autres",
   "parts": [
+    { "pattern": "^(src|tests)/Bdtheque\\.Validation", "name": "Environnement de validation" },
+    { "pattern": "^tests/Bdtheque\\.(Infrastructure|Documentation)\\.Tests/.*(Script|Structure|Package|Compose|Workflow|Version|Image|Messages|Typography)\\w*Tests\\.", "name": "Hors application" },
     { "pattern": "merge|fusion", "name": "Fusion des fiches" },
     { "pattern": "search|recherche", "name": "Recherche" },
     { "pattern": "/lists?/|list\\.razor|listes?\\b|-des-listes", "name": "Listes" },
-    { "pattern": "dashboard|statistic|statistique|home\\.razor|page-accueil", "name": "Accueil et statistiques" },
+    { "pattern": "dashboard|statistic|statistique|home\\.razor|hometests|welcomescreen|page-accueil", "name": "Accueil et statistiques" },
     { "pattern": "audience", "name": "Mesure d'audience" },
     { "pattern": "changelog|journal-des-modifications", "name": "Journal des modifications" },
     { "pattern": "purchaseintent|intention", "name": "Intentions d'acquisition" },
@@ -36,6 +38,7 @@
     { "pattern": "error|erreur", "name": "Présentation des erreurs" },
     { "pattern": "layout|navigation|presentation|formatting|controls|charte|design|theme", "name": "Présentation et navigation" },
     { "pattern": "admin|login|logout|acces|access", "name": "Administration et accès" },
+    { "pattern": "/records/", "name": "Fiches (commun)" },
     { "pattern": "^(src|tests)/", "name": "Transverse" }
   ],
   "defaultPart": "Hors application"

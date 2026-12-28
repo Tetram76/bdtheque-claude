@@ -19,11 +19,20 @@ The project (`Tetram76_bdtheque-claude`) is public: every query below works
 without a token. Never ask the user for a SonarQube Cloud token. The queries
 are PowerShell (`Invoke-RestMethod`): neither Python nor `jq` is installed.
 
+Every block sets a timeout for its queries, which have none by default: without
+an IPv6 route, as on the workstation, .NET waits about 20 seconds on IPv6
+before each connection falls back to IPv4. When queries are that slow, run them
+in a new `pwsh` process started with `DOTNET_SYSTEM_NET_DISABLEIPV6=1` in its
+environment; the variable has no effect on a process already running.
+
 ## 1. Wait for the analysis of the head commit
 
-The `SonarQube Cloud analysis` job of the CI analyzes every push, draft PRs included.
+The `SonarQube Cloud analysis` job of the CI analyzes every push, draft PRs
+included, once the test jobs it needs have succeeded: while one of them fails,
+there is no analysis to wait for.
 
 ```powershell
+$PSDefaultParameterValues['Invoke-RestMethod:TimeoutSec'] = 60
 $base = 'https://sonarcloud.io/api'; $p = 'Tetram76_bdtheque-claude'; $pr = '<PR>'
 $head = if ($env:CLAUDE_CODE_REMOTE -eq 'true') {
     # cloud session: its proxy refuses GraphQL, hence gh pr
@@ -46,6 +55,7 @@ retry it.
 ## 2. Read the findings
 
 ```powershell
+$PSDefaultParameterValues['Invoke-RestMethod:TimeoutSec'] = 60
 (Invoke-RestMethod "$base/qualitygates/project_status?projectKey=$p&pullRequest=$pr").projectStatus
 (Invoke-RestMethod "$base/issues/search?componentKeys=$p&pullRequest=$pr&resolved=false&ps=500").issues |
     Select-Object key, rule, severity, type, component, line, message
@@ -95,6 +105,7 @@ SonarQube Cloud (My Account → Security) and set it as a user environment
 variable, without ever sending its value in the conversation.
 
 ```powershell
+$PSDefaultParameterValues['Invoke-RestMethod:TimeoutSec'] = 60
 $base = 'https://sonarcloud.io/api'
 $auth = @{ Authorization = "Bearer $env:SONAR_TOKEN" }
 # per finding: the transition with its status change comment; $share decided

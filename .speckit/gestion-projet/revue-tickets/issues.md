@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Issues'
 description: 'Tickets GitHub : type, étiquettes et leur description, tickets de suivi des harnais, décision de créer un ticket à l''initiative d''un agent, recherche d''un ticket existant ; à lire pour créer un ticket ou en décider.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T14:01:00Z }
 ---
 
 # Issues
@@ -71,7 +71,7 @@ Chaque étiquette que pose le projet porte sur GitHub une description qui résum
 
 ## Tickets de suivi des harnais
 
-Chaque harnais tient **un** ticket de suivi, que ne réalise aucune Pull Request et qui n'a pas de jalon ([Versions et releases](../depot/versions-et-releases.md)). Il est désigné par ses étiquettes, jamais par son titre, que l'utilisateur peut changer :
+Chaque harnais tient **un** ticket de suivi, que ne réalise aucune Pull Request et qui n'a pas de jalon ([Rattachement à un jalon](../depot/rattachement-a-un-jalon.md)). Il est désigné par ses étiquettes, jamais par son titre, que l'utilisateur peut changer :
 
 | Harnais | Ce que suit son ticket | Étiquette du harnais |
 | --- | --- | --- |

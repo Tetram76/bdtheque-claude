@@ -13,7 +13,7 @@ applies_to:
   - 'scripts/Get-DependencyUpdates.ps1'
   - 'scripts/DependencyUpdates.psm1'
   - 'scripts/Invoke-DependencyUpdates.ps1'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T13:40:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T14:01:00Z }
 ---
 
 # Mises à jour des dépendances
@@ -38,7 +38,7 @@ Les montées de version relèvent de l'agent (point technique, [Prise de décisi
     - **Alternative écartée (Renovate, application hébergée ou auto-hébergée)** : un outil externe de plus, doté d'un accès en écriture au dépôt ; auto-hébergé, il exige en outre une application GitHub et ses secrets, seule identité sous laquelle ses commits seraient signés (`required_signatures`). Son apport, ouvrir lui-même les PR, est sans objet : la montée n'est traitée qu'à la reprise du travail, par l'agent, qui fait sa revue et ses adaptations.
   - **Vulnérabilités connues** ([Suivi des versions et des vulnérabilités](../../contraintes-techniques/suivi-des-versions-et-des-vulnerabilites.md)), surveillées chaque jour, que le dépôt fasse ou non l'objet de travaux, par le contrôle de sécurité quotidien (`.github/workflows/security-audit.yml`), avec pour chaque technologie l'outil qui lit réellement les versions en usage :
     - packages NuGet, transitifs compris : audit NuGet (*GitHub Advisory Database*, `dotnet list package --vulnerable --include-transitive`), également exécuté par le relevé ;
-    - images de l'application publiées (système, runtime .NET) et image de `db` (PostgreSQL) : Docker Scout, toutes vulnérabilités connues, corrigées ou non ;
+    - images de l'application publiées (système, runtime .NET) et image de `db` (PostgreSQL) : Docker Scout, toutes vulnérabilités connues, corrigées ou non. Le ticket de suivi n'en donne que l'identifiant ; le composant atteint est dans le journal du job. Pour l'image de `db`, vérifier d'abord `gosu`, binaire Go que contient l'image officielle : une vulnérabilité de la bibliothèque standard de Go vient de lui, et sa correction attend une image officielle qui le reprend compilé avec un Go corrigé ;
     - actions GitHub : *GitHub Advisory Database*, interrogée pour chaque version en usage (API `advisories`, `affects=<action>@<version>`), celle du commentaire de son empreinte.
 
     Le contrôle tient la liste des vulnérabilités connues dans le ticket de suivi de son harnais (étiquettes `security-audit` et `harness`, par lesquelles il le retrouve, [Issues](../revue-tickets/issues.md#tickets-de-suivi-des-harnais)), que le relevé affiche. Son job de notification n'échoue que lorsqu'il trouve une vulnérabilité absente de cette liste, ses autres jobs que sur un problème technique ([Intégration continue (CI)](integration-continue-ci.md), notification d'un harnais) : GitHub notifie alors l'échec à l'utilisateur qui a créé le workflow, une seule fois par vulnérabilité, et non chaque jour tant qu'elle reste sans correction.

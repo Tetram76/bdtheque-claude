@@ -3,7 +3,7 @@ type: Gouvernance
 title: 'Suivi par tickets'
 description: 'Un ticket par chantier, correspondance ticket/PR, tickets reliés entièrement traités par la PR de leur chantier, demande déplacée entre tickets soumise à l''utilisateur, découpage au démarrage d''un chantier, fermeture par la PR, clôture et verrouillage, statut dans le suivi.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T18:00:49Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T14:01:00Z }
 ---
 
 # Suivi par tickets
@@ -29,6 +29,6 @@ Chaque chantier listé dans [`suivi-implementation/`](../../suivi-implementation
 - **Clôture** : à la fusion de la PR, chaque ticket qu'elle ferme reçoit son commentaire de clôture, détaillé, puis est verrouillé, selon [Clôture d'un ticket](cloture-d-un-ticket.md).
 - **Traçabilité jusqu'au ticket** : le commit final de la PR doit permettre de remonter, directement ou indirectement, jusqu'au ticket, par les seuls mécanismes natifs de GitHub (aucun dispositif ad hoc). La description de la PR devenant le corps du commit squashé (cf. [Conventions de commit](../depot/conventions-de-commit.md)), le mot-clé de fermeture qu'elle contient figure dans le commit : GitHub y résout le ticket, et le suffixe `(#<PR>)` ajouté au titre par le squash merge mène à la PR. La référence au ticket est donc **toujours dans la description de la PR**, jamais seulement dans un commentaire ou dans le titre.
 - **Statut** : l'état d'un chantier (à faire / fait) est **défini par l'état de son ticket** (ouvert / fermé). Le suivi de `main` le reflète uniquement par la mise en forme du numéro du ticket : **barré** (`~~#<numéro>~~`) lorsque le ticket est fermé, normal lorsqu'il est ouvert ; aucune autre colonne ou mention de statut. Sur la branche de la Pull Request d'un chantier, le numéro est barré **par le tout premier commit**, avant tout autre changement, alors que le ticket est encore ouvert : il part ainsi dès le premier push, et n'exige jamais un push ultérieur, qui déclencherait une revue Codex de plus ([Budget IA](../gouvernance/budget-ia.md)). Il n'arrive sur `main` qu'avec le merge de la PR, qui ferme le ticket.
-- **Version** : le ticket d'un chantier du suivi est rattaché, dès sa création, au jalon de la version qui le livre, et sa Pull Request au même jalon ; les sous-tickets d'un ticket découpé, à celui de leur ticket parent. Les autres tickets et Pull Requests suivent [Versions et releases](../depot/versions-et-releases.md).
+- **Version** : le ticket d'un chantier du suivi est rattaché, dès sa création, au jalon de la version qui le livre, et sa Pull Request au même jalon ; les sous-tickets d'un ticket découpé, à celui de leur ticket parent. Les autres tickets et Pull Requests suivent [Rattachement à un jalon](../depot/rattachement-a-un-jalon.md).
 - **Contenu du suivi** : pour chaque chantier, le suivi indique le **numéro du ticket** et en décrit succinctement le contenu (en pratique, son titre).
 - **Cohérence suivi ↔ tickets** : toute Pull Request qui précise ou corrige le découpage d'un chantier met à jour, dans la même Pull Request, le suivi **et** le ticket concerné, dans le respect de [Contenu d'un ticket](decoupage-d-une-phase-et-contenu-d-un-ticket.md#contenu-dun-ticket).

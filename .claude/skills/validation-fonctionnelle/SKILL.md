@@ -50,8 +50,10 @@ browser of the agent, no reference captures shown as a validation.
    not fixed until step 5.
 5. **Explicit validation of the head commit** → only then the reference
    captures of the screens the chantier changes are updated, in the themes
-   that matter (`scripts/Test-Captures.ps1 -Update -Filter <screens>`; the
-   CI compares all the others), the SonarQube
+   that matter (`scripts/Test-Captures.ps1 -Update -Filter <name>`, which filters
+   on the names of the tests, not of the reference files: a screen of
+   `ScreenCaptureTests`, `admin-logout`; a class without its `CaptureTests`
+   suffix, `AdminHome`; a theme; the CI compares all the others), the SonarQube
    Cloud analysis is handled, and the PR is marked « ready for review »
    (`codex-review-loop`).
 

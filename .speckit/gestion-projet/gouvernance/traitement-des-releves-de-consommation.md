@@ -6,7 +6,7 @@ applies_to:
   - 'scripts/Get-ConsumptionReports.ps1'
   - 'scripts/ConsumptionJudgement.psm1'
   - 'scripts/consumption-parts.json'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T13:40:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T14:10:00Z }
 ---
 
 # Traitement des relevés de consommation
@@ -15,7 +15,7 @@ Les relevés que publient les sessions ([Relevé de consommation d'une session](
 
 ## Réunion des relevés
 
-`pwsh ./scripts/Get-ConsumptionReports.ps1 -Since <date de la dernière prise en compte> -Output <fichier du scratchpad>` réunit dans un fichier les relevés publiés depuis cette date, chacun une fois, du plus ancien au plus récent, précédés du tableau des sources d'erreur qu'ils citent (champ `Source :` de leurs erreurs), avec le nombre de relevés et d'erreurs qui citent chacune : la première étape de l'analyse ; avec `-CostData`, il écrit aussi les données de l'analyse du coût en dollars ([Mise en œuvre](#mise-en-œuvre)). Les artefacts expirent au bout de 30 jours : un traitement manqué une semaine, voire deux, retrouve encore les relevés. Dans le cloud, `gh run download`, qu'emploie le script, n'a pas encore été essayé : le traitement se fait d'abord sur le poste.
+`pwsh ./scripts/Get-ConsumptionReports.ps1 -Since <date de la dernière prise en compte> -Output <fichier du scratchpad>` réunit dans un fichier les relevés publiés depuis cette date, chacun une fois, du plus ancien au plus récent, précédés du tableau des sources d'erreur qu'ils citent (champ `Source :` de leurs erreurs), avec le nombre de relevés et d'erreurs qui citent chacune : la première étape de l'analyse ; avec `-CostData`, il écrit aussi les données de l'analyse du coût en dollars ([Mise en œuvre](#mise-en-œuvre)). Les artefacts expirent au bout de 30 jours : un traitement manqué une semaine, voire deux, retrouve encore les relevés. Le traitement se fait sur le poste comme dans le cloud.
 
 ## Analyse
 
@@ -51,9 +51,9 @@ En plus de l'analyse ci-dessus, chaque traitement établit, puis complète d'un 
 
 - **L'artefact** est le tableau de bord « Coût des sessions en dollars — bdtheque » (`https://claude.ai/artifact/WTy8ytq35GrYVVcLR48g4S`), fait du type *Data* de claude.ai : chiffres clés, coût par nature de session, surcoût du relevé, nuage du coût de chaque Pull Request selon ses lignes modifiées et son tableau, coût par couche technique, par partie fonctionnelle et par phase.
 - **Ses données sont un seul fichier JSON cumulatif**, joint à l'artefact, que lisent ses trois sources (relevés des sessions, Pull Requests, répartition entre fichiers). À chaque traitement :
-  1. le fichier joint est relu (`read_asset`) dans le scratchpad ;
+  1. le fichier joint est relu (`read_asset`), hors du contexte de la session, où il prendrait une place qui grandit à chaque traitement : l'outil de l'agent enregistre dans un fichier un résultat trop long pour lui être présenté, et le contenu en est extrait par un script vers le scratchpad ; son empreinte SHA-256 est comparée à celle que donne `list_assets`, une relecture incomplète perdant les relevés des traitements précédents ;
   2. `Get-ConsumptionReports.ps1 … -CostData <nouveau fichier> -PreviousCostData <fichier relu>` y ajoute les relevés réunis, chacun une fois, par son identifiant, une Pull Request prenant l'état que donne son relevé le plus récent ;
-  3. le nouveau fichier est joint à l'artefact (`upload_asset`), l'adresse et la date de mise à jour (`updated`) de ses trois sources sont remplacées, puis l'ancien fichier est supprimé (`delete_asset`).
+  3. le nouveau fichier est joint à l'artefact (`upload_asset`), l'adresse et la date de mise à jour (`updated`) de ses trois sources, les documents de la collection `datasets` de sa base, sont remplacées (`db_write`), puis l'ancien fichier est supprimé (`delete_asset`).
   - **Alternative écartée (lignes enregistrées dans la base de l'artefact)** : une source de ce type est bornée à 1 000 lignes, que la durée du projet dépasse.
 - **Le surcoût du relevé** est la somme des coûts des relevés rapportée à celle des coûts du travail des mêmes sessions, celles dont le relevé donne le coût du relevé ; une session dont le relevé ne le donne pas n'y entre pas.
 - **Le coût d'une Pull Request** est la somme du coût des sessions dont le relevé la nomme, celles d'orchestrateur exceptées ; sa complexité, ses lignes ajoutées et retirées et ses fichiers modifiés.

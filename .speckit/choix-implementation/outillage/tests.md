@@ -4,13 +4,13 @@ title: 'Tests'
 description: 'Outillage commun des tests : xunit, PostgreSQL réel par Testcontainers, tâches de fond que l''hôte des tests n''exécute pas, règle d''un chantier d''écran (quels tests, quand), couverture sans seuil ; à lire pour tout test.'
 applies_to:
   - 'tests/**'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T13:40:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T14:01:00Z }
 ---
 
 # Tests
 
 - **xunit**, références communes déclarées une fois pour les seuls projets de test.
-- **Persistance et API testées sur PostgreSQL réel** (Testcontainers), de la **même image** que la production ([Version de PostgreSQL](../deploiement/version-de-postgresql.md)), schéma produit par les **migrations** ; chaque test a sa base, clonée d'une base modèle migrée une fois, dont il libère les connexions (un pool par base les épuiserait). Les tests de l'API démarrent sur une base vide, comme un premier déploiement. Docker est donc requis pour les tests.
+- **Persistance et API testées sur PostgreSQL réel** (Testcontainers), de la **même image** que la production ([Version de PostgreSQL](../deploiement/version-de-postgresql.md)), schéma produit par les **migrations** ; chaque test a sa base, clonée d'une base modèle migrée une fois, dont il libère les connexions (un pool par base les épuiserait). Les tests de l'API démarrent sur une base vide, comme un premier déploiement. Docker est donc requis pour les tests. Dans une session cloud, il est installé mais peut être arrêté (`docker info` échoue) : la session le démarre elle-même (`nohup dockerd > <journal du scratchpad> 2>&1 &`), en quelques secondes.
   - **Alternative écartée (SQLite en mémoire)** : un autre moteur ne vérifie ni les migrations appliquées, ni la collation, ni la précision des `decimal`, ni les contraintes de PostgreSQL, précisément ce que ces tests doivent garantir.
 - **Tâches de fond de l'application jamais exécutées par l'hôte des tests** : démarrée avec l'hôte, la première exécution d'une tâche périodique se déroule pendant le premier test de la classe, sur l'heure qu'elle a lue avant que le test ne fixe la sienne, et agit sur ses données (une réconciliation qui supprime un visuel en attente tout juste téléversé sur une heure passée, #597). L'hôte des tests remplace donc tout service hébergé que définit l'application, quelle que soit la façon de l'enregistrer, par un service qui ne l'exécute pas ; ceux du framework, le serveur web en tête, restent. Le test d'une tâche l'exécute lui-même, sur son heure.
   - **Alternative écartée (première exécution attendue avant le premier test)** : elle s'exécuterait encore sur une autre heure que celle des tests, et consommerait des lectures de l'horloge des tests de bout en bout, qui datent leurs écritures.
