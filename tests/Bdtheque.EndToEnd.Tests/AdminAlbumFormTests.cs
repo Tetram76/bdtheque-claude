@@ -308,6 +308,28 @@ public sealed class AdminAlbumFormTests(ApplicationHost application) : BrowserTe
         await Assertions.Expect(scenario).Not.ToContainTextAsync($"Premier{_marker}");
     }
 
+    // visuel/charte-graphique/convivialite-et-efficacite.md (requirement of the user, #821): similar, without being identical; and
+    // never dashed, as « Ajouter » is.
+    [Theory, InEachTheme]
+    public async Task Genre_OfTheSeries_IsPresentedAsAPalerTag_NeitherThatOfTheAlbumNorTheActionThatAddsOne(string theme)
+    {
+        var own = await PostAsync<GenreForm>("/admin/genres", new CreateGenreRequest($"Propre{_marker}"));
+        var inherited = await PostAsync<GenreForm>("/admin/genres", new CreateGenreRequest($"Hérité{_marker}"));
+        var series = await PostAsync<SeriesForm>("/admin/series", Series($"Série {_marker}", []) with { GenreIds = [inherited.Id] });
+        var album = await CreateAlbumAsync(Content($"Album {_marker}") with { SeriesId = series.Id, GenreIds = [own.Id] });
+        var page = await OpenAsync(theme, AppPaths.AdminEditAlbum(album.Id));
+        // Rendered by its circuit first: the prerendered tags it replaces have no style any more.
+        await ControlsPage.WaitUntilInteractiveAsync(page);
+
+        const string Look = "e => { const s = getComputedStyle(e); return [s.backgroundColor, s.borderTopStyle, s.borderTopLeftRadius]; }";
+        var ownLook = await page.Locator(".tag", new() { HasText = $"Propre{_marker}" }).EvaluateAsync<string[]>(Look);
+        var inheritedLook = await page.Locator(".tag", new() { HasText = $"Hérité{_marker}" }).EvaluateAsync<string[]>(Look);
+
+        Assert.Equal(ownLook[1..], inheritedLook[1..]);
+        Assert.Equal("solid", inheritedLook[1]);
+        Assert.NotEqual(ownLook[0], inheritedLook[0]);
+    }
+
     // Back from the saving of an album renamed, the list browsed by initial, as the user left it, is placed under the entry of
     // its new title, on its page, its row signalled and brought into view (visuel/listes/principes-communs.md, fiche
     // enregistrée, #346).

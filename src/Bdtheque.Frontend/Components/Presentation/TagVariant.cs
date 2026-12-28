@@ -22,4 +22,10 @@ public enum TagVariant
 
     /// <summary>Dashed, muted and struck through: a record removed from a list of an entry form, until the saving.</summary>
     Removed,
+
+    /// <summary>
+    /// The filled tag, paler: a genre or a universe a record displays through another (its series), similar to those of its own
+    /// without being identical (visuel/charte-graphique/convivialite-et-efficacite.md).
+    /// </summary>
+    Inherited,
 }

@@ -250,7 +250,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
                 <sc-if value="{{g.inherited.length}}">
                   <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: {{t.muted}}">
                     <span>Par la série :</span>
-                    <sc-for list="{{g.inherited}}" as="p"><span style="display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; box-sizing: border-box; border: 2px dashed {{t.line}}; border-radius: {{t.btnR}}; color: {{t.text}}; font-size: 13px">{{p}}</span></sc-for>
+                    <sc-for list="{{g.inherited}}" as="p"><span style="display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; box-sizing: border-box; border: 1px solid {{t.nBg}}; border-radius: {{t.btnR}}; background: color-mix(in srgb, {{t.nBg}} 35%, transparent); color: {{t.text}}; font-size: 13px">{{p}}</span></sc-for>
                   </div>
                 </sc-if>
               </div>

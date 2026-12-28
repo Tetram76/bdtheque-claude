@@ -115,12 +115,13 @@ public sealed class EntryControlsTests : BunitContext, IDisposable
     }
 
     [Fact]
-    public void InheritedTags_DashedAndNotRemovable_NothingWithoutAny()
+    public void InheritedTags_PaleAndNotRemovable_NothingWithoutAny()
     {
         var inherited = Render<InheritedTags>(parameters => parameters.Add(p => p.Label, "Par la série :").Add(p => p.Items, ["Aventure", "Polar"]));
 
         Assert.Equal(["Aventure", "Polar"], inherited.FindAll(".tag").Select(tag => tag.TextContent.Trim()));
-        Assert.All(inherited.FindAll(".tag"), tag => Assert.Equal("dashed", tag.GetAttribute("data-variant")));
+        // Similar to those of the record itself, not identical (visuel/charte-graphique/convivialite-et-efficacite.md, #821).
+        Assert.All(inherited.FindAll(".tag"), tag => Assert.Equal("inherited", tag.GetAttribute("data-variant")));
         Assert.Empty(inherited.FindAll(".tag-remove"));
 
         var none = Render<InheritedTags>(parameters => parameters.Add(p => p.Label, "Par la série :").Add(p => p.Items, []));
