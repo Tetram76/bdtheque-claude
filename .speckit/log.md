@@ -3,6 +3,7 @@
 ## 2026-12-28
 
 * **Restructuration** (traitement du contrôle documentaire, #697) : [Outillage de développement](choix-implementation/outillage/index.md) devient un sous-dossier, un concept par sujet ; ce que mesure le relevé de consommation et son outillage passent dans [Relevé de consommation : mesure et outillage](gestion-projet/gouvernance/releve-de-consommation-mesure-et-outillage.md), et le relevé n'est plus à lire au moment de la fusion ; la [passation de main après un cadrage](gestion-projet/gouvernance/passation-de-main.md) quitte le socle pour la table des moments d'`AGENTS.md`, dont les libellés sont raccourcis.
+* **Choix** (test d'intrusion, #759) : une page tient pour absent un paramètre de son adresse qu'elle ne peut pas lire ; le paramètre que Blazor fournit à une page est toujours un texte, Blazor levant une exception sur une valeur qu'il ne peut pas convertir ([Frontend : structure](choix-implementation/socle/frontend/structure.md)).
 
 ## 2026-12-21
 

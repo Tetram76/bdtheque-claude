@@ -1,4 +1,5 @@
 @inject AudienceRecorder Recorder
+@inject NavigationManager Navigation
 
 @* Records the display of the screen of a merge (fonctionnel/mesure-audience.md, Fonctions suivies), once, by the request
    that renders it, whose method is GET, as AudienceScreen does. When its address says that the merge is pursued with a
@@ -8,14 +9,8 @@
    depends on their order (AudienceUsage.Follow), which two components recording at once would leave to chance. *@
 
 @code {
-    /// <summary>The parameter of the address of a merge that says the other record is one the dialog proposed.</summary>
-    public const string SuggestedParameterName = "suggested";
-
     [CascadingParameter]
     private HttpContext? HttpContext { get; set; }
-
-    [SupplyParameterFromQuery(Name = SuggestedParameterName)]
-    private bool Suggested { get; set; }
 
     /// <summary>The screen of the merge (e.g. <see cref="AudienceFunctions.AdminGenreMerge"/>).</summary>
     [Parameter, EditorRequired]
@@ -25,19 +20,15 @@
     [Parameter, EditorRequired]
     public AudienceFunction Suggestion { get; set; } = null!;
 
-    /// <summary>The name of the record in the parameters of the action, as the dialog of its list names it (e.g. <c>genre</c>).</summary>
+    /// <summary>The name of the record in the address of the merge and in the parameters of the action, as the dialog of its list names it (e.g. <c>genre</c>).</summary>
     [Parameter, EditorRequired]
     public string Subject { get; set; } = null!;
-
-    /// <summary>The record the merge started from, if the address gives it.</summary>
-    [Parameter]
-    public Guid? RecordId { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
         if (HttpContext is not { } context || !HttpMethods.IsGet(context.Request.Method))
             return;
-        if (Suggested && RecordId is { } record)
+        if (MergeQuery.Parse(Navigation.Uri, Subject) is { Suggested: true, Record: { } record })
             await Recorder.RecordActionAsync(Suggestion, $"{Subject}={record}", context.RequestAborted);
         await Recorder.RecordScreenAsync(Screen, cancellationToken: context.RequestAborted);
     }

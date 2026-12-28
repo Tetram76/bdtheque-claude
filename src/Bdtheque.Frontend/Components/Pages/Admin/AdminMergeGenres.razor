@@ -16,7 +16,7 @@
    confirmation. Merged or cancelled, it leads back to the list. It applies no rule of the merge, which the API alone holds:
    it sends, data by data, the record whose value is kept. *@
 <PageTitle>@L["Title"]</PageTitle>
-<MergeAudience Screen="AudienceFunctions.AdminGenreMerge" Suggestion="AudienceFunctions.AdminGenresMergeSuggested" Subject="genre" RecordId="GenreId" />
+<MergeAudience Screen="AudienceFunctions.AdminGenreMerge" Suggestion="AudienceFunctions.AdminGenresMergeSuggested" Subject="genre" />
 
 @if (Preview is null)
 {
@@ -67,14 +67,6 @@ else
     private bool _merging;
     private bool _revealProblem;
 
-    /// <summary>The genre the merge was asked from, in the list.</summary>
-    [SupplyParameterFromQuery(Name = "genre")]
-    public Guid? GenreId { get; set; }
-
-    /// <summary>The other genre, chosen in the dialog of the merge.</summary>
-    [SupplyParameterFromQuery(Name = "other")]
-    public Guid? OtherId { get; set; }
-
     /// <summary>The two genres as they were read, once, by the prerendering.</summary>
     [PersistentState]
     public GenreMergePreview? Preview { get; set; }
@@ -105,7 +97,7 @@ else
         ListHref ??= Memory.BackHref(AppPaths.AdminGenres);
         if (Preview is not null)
             return;
-        if (GenreId is not { } first || OtherId is not { } second)
+        if (MergeQuery.Parse(Navigation.Uri, "genre") is not { Record: { } first, Other: { } second })
         {
             Navigation.NavigateTo(AppPaths.AdminGenres);
             return;

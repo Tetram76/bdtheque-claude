@@ -17,7 +17,7 @@
    then the confirmation. Merged or cancelled, it leads back to the list. It applies no rule of the merge, which the API alone
    holds, the homonyms included: it sends, data by data, the record whose value is kept. *@
 <PageTitle>@L["Title"]</PageTitle>
-<MergeAudience Screen="AudienceFunctions.AdminPublisherMerge" Suggestion="AudienceFunctions.AdminPublishersMergeSuggested" Subject="publisher" RecordId="PublisherId" />
+<MergeAudience Screen="AudienceFunctions.AdminPublisherMerge" Suggestion="AudienceFunctions.AdminPublishersMergeSuggested" Subject="publisher" />
 
 @if (Preview is null)
 {
@@ -82,14 +82,6 @@ else
     private bool _merging;
     private bool _revealProblem;
 
-    /// <summary>The publisher the merge was asked from, in the list.</summary>
-    [SupplyParameterFromQuery(Name = "publisher")]
-    public Guid? PublisherId { get; set; }
-
-    /// <summary>The other publisher, chosen in the dialog of the merge.</summary>
-    [SupplyParameterFromQuery(Name = "other")]
-    public Guid? OtherId { get; set; }
-
     /// <summary>The two publishers as they were read, once, by the prerendering.</summary>
     [PersistentState]
     public PublisherMergePreview? Preview { get; set; }
@@ -121,7 +113,7 @@ else
         ListHref ??= Memory.BackHref(AppPaths.AdminPublishers);
         if (Preview is not null)
             return;
-        if (PublisherId is not { } first || OtherId is not { } second)
+        if (MergeQuery.Parse(Navigation.Uri, "publisher") is not { Record: { } first, Other: { } second })
         {
             Navigation.NavigateTo(AppPaths.AdminPublishers);
             return;

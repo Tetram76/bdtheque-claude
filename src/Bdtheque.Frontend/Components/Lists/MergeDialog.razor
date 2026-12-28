@@ -1,4 +1,3 @@
-@using Bdtheque.Frontend.Components.Merge
 @inject IStringLocalizer<MergeDialog> L
 
 @* The merge of a record of a list of the administration with another one of the same type (visuel/liste-albums/contenu.md,
@@ -53,7 +52,7 @@
             <input type="hidden" name="@SubjectName" value="@SubjectId" />
             @if (MarksSuggested && Candidates is null && SuggestionsShown)
             {
-                <input type="hidden" name="@MergeAudience.SuggestedParameterName" value="true" />
+                <input type="hidden" name="@MergeQuery.SuggestedName" value="true" />
             }
             <Button Type="submit" Variant="ButtonVariant.Primary" Label="@L["Continue"]" Disabled="@(Offered is not { Count: > 0 })" />
         </form>
@@ -149,7 +148,7 @@
 
     /// <summary>The name of the other record chosen in the address of the next step; <c>other</c> by default, as a merge names it.</summary>
     [Parameter]
-    public string ChoiceName { get; set; } = "other";
+    public string ChoiceName { get; set; } = MergeQuery.OtherName;
 
     /// <summary>What the next step keeps besides the record and the other one (e.g. the criteria of the list); nothing by default.</summary>
     [Parameter]

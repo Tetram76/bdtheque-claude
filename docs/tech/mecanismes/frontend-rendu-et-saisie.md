@@ -12,6 +12,7 @@ code:
   - 'src/Bdtheque.Frontend/Components/Records/RecordEditLink.razor'
   - 'src/Bdtheque.Frontend/Components/Panels/**'
   - 'src/Bdtheque.Frontend/Navigation/AppPaths.cs'
+  - 'src/Bdtheque.Frontend/Navigation/MergeQuery.cs'
   - 'src/Bdtheque.Frontend/wwwroot/*.js'
 ---
 
@@ -57,7 +58,7 @@ La requête traverse d'abord la chaîne des *middlewares*, les traitements qu'AS
 
 La racine de toute page est [`App.razor`](../../../src/Bdtheque.Frontend/Components/App.razor). Lors de la première requête d'un navigateur, elle rend l'écran d'accueil au lieu de la page demandée ; ce cas est décrit avec la visite dans [Frontend : visite, thème, culture et mesure d'audience](frontend-visite-theme-et-culture.md). Sinon, elle rend le document. Sur l'élément `<html>`, elle pose le fuseau horaire transmis par le navigateur (`data-time-zone`), le thème de la visite (`data-theme`), l'opposition à la mesure d'audience (`data-audience`), les couleurs du jour (dans l'attribut `style`) et, quand le thème dépend de la date, l'attribut `data-local`. Elle charge la feuille de style commune de l'application, celle des contrats du thème de base, celle du thème de la visite, qu'a toujours un thème proposé, et les styles isolés des composants, la carte des modules de Blazor, seul script écrit dans la page, qui porte le nonce de la requête, puis les scripts communs, ceux de tous les thèmes proposés, et enfin `blazor.web.js`, le script de Blazor.
 
-[`Routes.razor`](../../../src/Bdtheque.Frontend/Components/Routes.razor) choisit le composant de la page d'après l'adresse. Les pages du dossier `Components/Pages/Admin/` sont toutes réservées à l'administrateur. Les chemins des pages ne sont jamais écrits en dur : ils viennent tous d'[`AppPaths`](../../../src/Bdtheque.Frontend/Navigation/AppPaths.cs).
+[`Routes.razor`](../../../src/Bdtheque.Frontend/Components/Routes.razor) choisit le composant de la page d'après l'adresse. Les pages du dossier `Components/Pages/Admin/` sont toutes réservées à l'administrateur. Les chemins des pages ne sont jamais écrits en dur : ils viennent tous d'[`AppPaths`](../../../src/Bdtheque.Frontend/Navigation/AppPaths.cs). Une page dont l'adresse porte autre chose qu'un texte, comme les identifiants des deux fiches d'une fusion, la lit elle-même ([`MergeQuery`](../../../src/Bdtheque.Frontend/Navigation/MergeQuery.cs)) et tient pour absent ce qu'elle ne peut pas lire : l'écran de fusion ramène alors à sa liste.
 
 ### La navigation améliorée
 
@@ -199,4 +200,5 @@ Les captures de référence vérifient le rendu des écrans. Chaque écran a son
 - Une page reste statique, sauf pour ce qui a réellement besoin d'interactivité, car chaque composant interactif ajouté coûte une connexion permanente par visiteur.
 - Une page qui écrit un cookie, comme la connexion, la déconnexion ou le choix de l'opposition à la mesure d'audience, reste rendue en statique, puisqu'un circuit ne peut pas écrire de cookie.
 - Un script ne porte ni règle métier ni donnée de l'application, et n'insère aucun nœud dans une partie de page rendue par Blazor.
+- Un paramètre que Blazor fournit d'après l'adresse (`SupplyParameterFromQuery`) est toujours un texte : Blazor lève une exception sur une valeur qu'il ne peut pas convertir dans un autre type, et la requête finirait en erreur 500. Un test ([`AddressParametersTests`](../../../tests/Bdtheque.Frontend.Tests/Navigation/AddressParametersTests.cs)) le vérifie.
 - Aucun texte destiné à l'utilisateur n'est écrit dans le code : il vient toujours des ressources de son composant.

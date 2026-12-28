@@ -20,7 +20,7 @@
    a series, which the API alone holds: it sends, data by data, the record whose value is kept, and asks the API the sort key a
    title gives. *@
 <PageTitle>@L["Title"]</PageTitle>
-<MergeAudience Screen="AudienceFunctions.AdminTwoSeriesMerge" Suggestion="AudienceFunctions.AdminSeriesMergeSuggested" Subject="series" RecordId="SeriesId" />
+<MergeAudience Screen="AudienceFunctions.AdminTwoSeriesMerge" Suggestion="AudienceFunctions.AdminSeriesMergeSuggested" Subject="series" />
 
 @if (Preview is null)
 {
@@ -101,14 +101,6 @@ else
     private bool _confirming;
     private bool _merging;
     private bool _revealProblem;
-
-    /// <summary>The series the merge was asked from, in the list.</summary>
-    [SupplyParameterFromQuery(Name = "series")]
-    public Guid? SeriesId { get; set; }
-
-    /// <summary>The other series, chosen in the dialog of the merge.</summary>
-    [SupplyParameterFromQuery(Name = "other")]
-    public Guid? OtherId { get; set; }
 
     /// <summary>The two series as they were read, once, by the prerendering.</summary>
     [PersistentState]
@@ -267,7 +259,7 @@ else
         ListHref ??= Memory.BackHref(AppPaths.AdminSeries);
         if (Preview is null)
         {
-            if (SeriesId is not { } first || OtherId is not { } second)
+            if (MergeQuery.Parse(Navigation.Uri, "series") is not { Record: { } first, Other: { } second })
             {
                 Navigation.NavigateTo(AppPaths.AdminSeries);
                 return;
