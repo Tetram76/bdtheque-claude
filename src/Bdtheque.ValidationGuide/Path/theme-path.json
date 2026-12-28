@@ -1,6 +1,6 @@
 {
-  "fingerprint": "4469e05fcdbedeb1f29fd9549bb007c907e84a1b356df5025b5fc8511f0bb718",
-  "contractCount": 267,
+  "fingerprint": "bc880fb8f660a6ced09980c41b9d75dc11a2c4b11e9514496c7566f7022e9acf",
+  "contractCount": 268,
   "steps": [
     {
       "state": "dashboard",
@@ -228,25 +228,20 @@
       ]
     },
     {
-      "state": "admin-series-new",
-      "new": 6,
+      "state": "admin-edition-new",
+      "new": 5,
       "alsoCovers": [
-        "admin-album-new",
         "admin-edition-form",
-        "admin-edition-new",
         "admin-intent-new",
         "admin-purchase-confirmation",
         "admin-intent-conversion",
-        "admin-publisher-form",
+        "admin-series-new",
         "admin-publisher-new",
-        "admin-settings",
-        "admin-album-refused"
+        "admin-settings"
       ],
       "files": [
         "src/Bdtheque.Frontend/Components/Controls/EntryForm.razor",
         "src/Bdtheque.Frontend/Components/Controls/EntryForm.razor.css",
-        "src/Bdtheque.Frontend/Components/Controls/RoleCredits.razor",
-        "src/Bdtheque.Frontend/Components/Controls/RoleCredits.razor.css",
         "src/Bdtheque.Frontend/Components/Presentation/Notice.razor",
         "src/Bdtheque.Frontend/Components/Presentation/Notice.razor.css",
         "src/Bdtheque.Frontend/wwwroot/themes/base.css"
@@ -275,13 +270,15 @@
       "state": "admin-merge-albums",
       "new": 1,
       "alsoCovers": [
+        "admin-publisher-form",
         "admin-saved-search-new",
         "admin-merge-series",
         "admin-merge-editions",
         "admin-merge-authors",
         "admin-merge-publishers",
         "admin-merge-genres",
-        "admin-merge-universes"
+        "admin-merge-universes",
+        "admin-album-refused"
       ],
       "files": [
         "src/Bdtheque.Frontend/Components/Merge/MergeChoice.razor",
@@ -292,15 +289,20 @@
     },
     {
       "state": "admin-album-modified",
-      "new": 3,
+      "new": 5,
       "alsoCovers": [
         "admin-album-form",
+        "admin-album-new",
         "admin-series-form",
         "admin-saved-search"
       ],
       "files": [
         "src/Bdtheque.Frontend/Components/Controls/ModifiedMark.razor",
-        "src/Bdtheque.Frontend/Components/Controls/ModifiedMark.razor.css"
+        "src/Bdtheque.Frontend/Components/Controls/ModifiedMark.razor.css",
+        "src/Bdtheque.Frontend/Components/Controls/RoleCredits.razor",
+        "src/Bdtheque.Frontend/Components/Controls/RoleCredits.razor.css",
+        "src/Bdtheque.Frontend/Components/Presentation/Tag.razor",
+        "src/Bdtheque.Frontend/Components/Presentation/Tag.razor.css"
       ],
       "interactions": [],
       "interactionsOrNone": []
