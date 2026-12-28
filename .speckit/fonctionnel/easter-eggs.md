@@ -2,7 +2,7 @@
 type: Règle métier
 title: 'Easter eggs'
 description: 'Easter eggs cachés dans la consultation : règles communes, pile qui s''écroule, lecteur nocturne, easter eggs propres à un thème ; à lire pour l''accueil, le logo ou un thème.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:22:01Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:28:05Z }
 ---
 
 # Easter eggs
@@ -22,6 +22,7 @@ La consultation cache quelques easter eggs, amusants et pas envahissants (décis
 - **Le lecteur nocturne** : de minuit à 5 h, à l'heure du navigateur, la phrase « Encore un chapitre et au lit ? » s'ajoute à la liste des [phrases d'accueil](../visuel/dashboard/contenu-commun.md) tirées au hasard. Sans l'heure du navigateur, elle n'y figure pas.
 - **Le 1er janvier**, la phrase « Nouvelle année, nouvelle planche ! » s'ajoute à la liste habituelle.
 - **Le 1er avril**, la phrase « @#!☠ ! Encore un album à lire ! », avec son juron dessiné, remplace la liste habituelle pour la journée.
+- **Le 23 avril**, Journée mondiale du livre, la phrase « Aujourd'hui, on a le droit de lire à table ! » s'ajoute à la liste habituelle.
 - **Le 31 octobre**, les phrases « Ce soir, on lit sous la couette, lampe allumée ! », « Surtout, ne lisez pas la dernière page… » et « Une histoire qui fait peur, pour ce soir ? » s'ajoutent à la liste habituelle.
 
 **Propres à un thème**
