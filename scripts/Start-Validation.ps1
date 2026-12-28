@@ -133,8 +133,9 @@ try {
         '--env-file', (Join-Path $sources 'docker/validation/validation.env')
     )
     $compose += '--file', (New-ValidationVersionOverride $compose $version (Join-Path $sources 'validation-version.yaml'))
+    # In one word: on Linux, PowerShell replaces a lone '*' by the files of the current folder.
     # The services every start removes, those of every profile; and the guide of a theme, started on demand only.
-    $everyService = $compose + @('--profile', '*')
+    $everyService = $compose + @('--profile=*')
     if ($Theme) {
         $compose += '--profile', 'theme'
     }
