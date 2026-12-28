@@ -65,4 +65,4 @@ Les tests sont répartis en projets selon ce qu'ils vérifient et les ressources
 | `Bdtheque.Documentation.Tests` | Il construit le site de cette documentation, vérifie le rendu de ses diagrammes, la détection de l'impact documentaire et les références générées. | Chromium, `git` et PowerShell (`pwsh`). |
 | `Bdtheque.Testing` | Ce n'est pas un projet de tests, mais la bibliothèque qu'ils partagent : serveur PostgreSQL de test et hôte de l'API. | Sans objet. |
 
-Les choix d'outillage des tests sont expliqués dans [Outillage de développement](../../../.speckit/choix-implementation/outillage.md), et leur organisation dans [Stratégie de tests](../integration-et-tests/strategie-de-tests.md).
+Les choix d'outillage des tests sont expliqués dans [Outillage de développement](../../../.speckit/choix-implementation/outillage/index.md), et leur organisation dans [Stratégie de tests](../integration-et-tests/strategie-de-tests.md).

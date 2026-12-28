@@ -1,12 +1,12 @@
 ---
 type: Gouvernance
 title: 'Traitement des relevés de consommation'
-description: 'Traitement périodique des relevés de consommation des sessions : relevés réunis, analyse sur plusieurs sources, sources d''erreur en tête, correction seulement pour un gain significatif (toujours pour ce qui induit en erreur), ticket de suivi, une Pull Request au plus, analyse du coût en dollars (Pull Request et complexité, parties de l''application, surcoût du relevé) dans un artefact claude.ai ; à lire quand le traitement est dû.'
+description: 'Traitement périodique des relevés de consommation des sessions : relevés réunis, sources d''erreur en tête, correction seulement pour un gain significatif (toujours pour ce qui induit en erreur), une Pull Request au plus, analyse du coût en dollars dans un artefact claude.ai, ticket de suivi ; à lire quand le traitement est dû.'
 applies_to:
   - 'scripts/Get-ConsumptionReports.ps1'
   - 'scripts/ConsumptionJudgement.psm1'
   - 'scripts/consumption-parts.json'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-16T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T13:40:00Z }
 ---
 
 # Traitement des relevés de consommation
@@ -39,12 +39,12 @@ Chaque constat est traité comme un retour de revue ([Revue de code](../revue-ti
 
 En plus de l'analyse ci-dessus, chaque traitement établit, puis complète d'un traitement à l'autre, une analyse de la consommation des sessions **en dollars** (exigence de l'utilisateur) :
 
-- **Au minimum, le lien entre la complexité d'une Pull Request et son coût** : le coût de toutes les sessions qui ont mené une même Pull Request, mis en regard de sa complexité, que ses relevés donnent d'après GitHub ([Relevé de consommation d'une session](releve-de-consommation.md#en-tête-et-coût-de-la-pull-request)).
+- **Au minimum, le lien entre la complexité d'une Pull Request et son coût** : le coût de toutes les sessions qui ont mené une même Pull Request, mis en regard de sa complexité, que ses relevés donnent d'après GitHub ([Relevé de consommation : mesure et outillage](releve-de-consommation-mesure-et-outillage.md#coût-de-la-pull-request)).
 - **Idéalement, ce qu'a coûté chaque partie de l'application**, selon trois axes à la fois : la partie fonctionnelle (un écran ou une fonctionnalité, ex. la fiche d'un album, les listes, la fusion, la recherche avancée), la couche technique (domaine, API, frontend, base, CI et outillage) et la phase du plan ([`suivi-implementation/`](../../suivi-implementation/index.md)).
-- **Le surcoût du relevé** (exigence de l'utilisateur) : le coût d'établir les relevés, que chacun donne ([Relevé de consommation d'une session](releve-de-consommation.md#coût-estimé-en-dollars)), rapporté au coût de ce qu'ont produit les sessions, pour l'ensemble des sessions et par nature de session.
+- **Le surcoût du relevé** (exigence de l'utilisateur) : le coût d'établir les relevés, que chacun donne ([Relevé de consommation : mesure et outillage](releve-de-consommation-mesure-et-outillage.md#coût-estimé-en-dollars)), rapporté au coût de ce qu'ont produit les sessions, pour l'ensemble des sessions et par nature de session.
 - **Les orchestrateurs, dans une catégorie dédiée** (exigence de l'utilisateur) : le coût des sessions d'orchestrateur ([Chantiers en parallèle](chantiers-en-parallele.md)) a sa propre catégorie dans l'analyse, et il est compté à part sur chacun de ses axes : il n'entre ni dans le coût des Pull Requests des sessions qu'elles orchestrent, ni dans leur phase, ni dans la répartition entre couches techniques et parties fonctionnelles (décision de l'utilisateur). Une session orchestrée aurait probablement produit exactement le même résultat seule, sans orchestrateur : le coût de l'orchestration ne fait pas partie de celui de son travail.
 - **Une estimation suffit** : l'analyse n'exige pas une précision au centime (exigence de l'utilisateur).
-- **Dans un artefact claude.ai** (décision de l'utilisateur) : l'artefact porte à la fois les données de l'analyse et leur présentation, privées à l'utilisateur, et chaque traitement l'alimente. Les relevés expirant au bout de 30 jours ([Relevé de consommation d'une session](releve-de-consommation.md#outillage)), l'artefact garde de chacun ce qu'exige l'analyse, pour toute la durée du projet.
+- **Dans un artefact claude.ai** (décision de l'utilisateur) : l'artefact porte à la fois les données de l'analyse et leur présentation, privées à l'utilisateur, et chaque traitement l'alimente. Les relevés expirant au bout de 30 jours ([Relevé de consommation : mesure et outillage](releve-de-consommation-mesure-et-outillage.md#outillage)), l'artefact garde de chacun ce qu'exige l'analyse, pour toute la durée du projet.
   - **Alternative écartée (fichier de données du dépôt, mis à jour par la Pull Request du traitement)** : un traitement sans rien d'autre à corriger ouvrirait une Pull Request, et une revue Codex, pour ses seules données ([Budget IA](budget-ia.md)).
 
 ### Mise en œuvre

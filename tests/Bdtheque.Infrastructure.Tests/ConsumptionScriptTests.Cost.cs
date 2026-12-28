@@ -3,10 +3,10 @@ using System.Text.Json;
 namespace Bdtheque.Infrastructure.Tests;
 
 /// <summary>
-/// The cost in dollars of a session (gestion-projet/gouvernance/releve-de-consommation.md), estimated from the usage its
-/// transcript and those of its subagents record for each request to the model, at the prices of the API
-/// (scripts/consumption-prices.json); its share between the files of the repository the session changed; and the data
-/// the treatment gathers from the reports for its analysis in dollars
+/// The cost in dollars of a session (gestion-projet/gouvernance/releve-de-consommation-mesure-et-outillage.md),
+/// estimated from the usage its transcript and those of its subagents record for each request to the model, at the
+/// prices of the API (scripts/consumption-prices.json); its share between the files of the repository the session
+/// changed; and the data the treatment gathers from the reports for its analysis in dollars
 /// (gestion-projet/gouvernance/traitement-des-releves-de-consommation.md).
 /// </summary>
 public sealed partial class ConsumptionScriptTests

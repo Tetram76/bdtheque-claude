@@ -114,14 +114,14 @@ public sealed class DocumentationAuditScriptTests : IAsyncLifetime
     public async Task RejectedSocleConcept_IsNoEntry_UntilItOutgrowsTheSizeItWasJudgedAt()
     {
         // Rejected because every session uses all of it: judged at a size, beyond which it is to judge again.
-        const string path = ".speckit/gestion-projet/gouvernance/regles-de-travail-de-l-agent.md";
-        await WriteAsync(path, Concept("Règles", "Lu à chaque conversation.", socle: true, 9900));
+        const string path = ".speckit/gestion-projet/gouvernance/gouvernance-documentaire.md";
+        await WriteAsync(path, Concept("Gouvernance", "Lu à chaque conversation.", socle: true, 8900));
 
         var within = await MeasureAsync(startupBudget: 100_000, socleBudget: 8000, conceptBudget: 20_000);
         Assert.True(within.Succeeded, within.Output);
         Assert.Empty(await FindingsAsync());
 
-        await WriteAsync(path, Concept("Règles", "Lu à chaque conversation.", socle: true, 10_100));
+        await WriteAsync(path, Concept("Gouvernance", "Lu à chaque conversation.", socle: true, 9100));
         var beyond = await MeasureAsync(startupBudget: 100_000, socleBudget: 8000, conceptBudget: 20_000);
         Assert.True(beyond.Succeeded, beyond.Output);
         Assert.Equal([$"socle {path}"], await FindingsAsync());

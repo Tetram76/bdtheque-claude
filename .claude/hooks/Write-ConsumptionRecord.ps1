@@ -10,7 +10,7 @@
     a request to the model, which reads the whole context again. Each call leaves a record, a file of its own in the
     consumption folder
     of the session's scratchpad, which scripts/Get-SessionConsumption.ps1 sums up at the end of the session
-    (gestion-projet/gouvernance/releve-de-consommation.md).
+    (gestion-projet/gouvernance/releve-de-consommation-mesure-et-outillage.md).
 
     Only what the documentation of Claude Code describes is read: the input of the hooks (tool_name, tool_input,
     tool_response, duration_ms, scratchpad_dir, the model at SessionStart…), never the transcript, whose format is

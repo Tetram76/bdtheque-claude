@@ -6,10 +6,10 @@ namespace Bdtheque.Testing;
 /// <item>the system time (<c>new()</c>), for the tests that give every date they depend on (e.g. the day of a dashboard);</item>
 /// <item>
 /// a time of its own (<see cref="StartingAt"/>), for an application whose rendering or behaviour depends on the date
-/// (choix-implementation/outillage.md): it starts at a fixed instant and moves forward by a millisecond at each reading,
-/// never with the real time. A test then gives the same result whenever it runs, while successive writes still get
-/// increasing dates, which FakeTimeProvider's time, not flowing by itself, would not give: their order would then fall
-/// back on identifiers that Guid.CreateVersion7 orders to the millisecond of the real time only.
+/// (choix-implementation/outillage/tests-de-bout-en-bout.md): it starts at a fixed instant and moves forward by a
+/// millisecond at each reading, never with the real time. A test then gives the same result whenever it runs, while
+/// successive writes still get increasing dates, which FakeTimeProvider's time, not flowing by itself, would not give:
+/// their order would then fall back on identifiers that Guid.CreateVersion7 orders to the millisecond of the real time only.
 /// </item>
 /// </list>
 /// Either way, a test may set <see cref="UtcNow"/>, forwards or backwards, which stays put until set again. Timers stay

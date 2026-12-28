@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The ways of raising an event that the compiler refuses (RS0030), and why (choix-implementation/outillage.md, tests). -->
+    <!-- The ways of raising an event that the compiler refuses (RS0030), and why (choix-implementation/outillage/tests-de-composant.md). -->
     <AdditionalFiles Include="BannedSymbols.txt" />
   </ItemGroup>
 

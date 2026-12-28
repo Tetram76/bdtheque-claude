@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Contrôle ergonomique hebdomadaire'
 description: 'Contrôle hebdomadaire de l''ergonomie de toute l''application, dont la cohérence n''est qu''un pan (familles d''écrans et de points d''entrée de même nature, règles transversales, règles ajoutées ou modifiées dans le .speckit vérifiées dans chaque thème implémenté) : sources confrontées, critique ergonomique par les skills de design, classement des écarts, droit de regard de l''utilisateur avant la création des tickets, mise en situation de chaque problème, suites, trace ; à lire quand le contrôle est dû ou demandé.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T13:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T13:40:00Z }
 ---
 
 # Contrôle ergonomique hebdomadaire
@@ -60,7 +60,7 @@ Le harnais se plie lui aussi au `.speckit/` : les points qu'il relève, écarts 
 
 ## Cohérence tenue dans la durée
 
-Une règle commune confirmée (A corrigé, B tranché) est mise en œuvre **une seule fois**, par un composant ou un mécanisme partagé de tous les éléments concernés ([Frontend](../../choix-implementation/socle/frontend/index.md), composants communs ; [Erreurs métier, fonctionnelles et techniques](../../choix-implementation/ecritures/erreurs-metier-fonctionnelles-et-techniques.md), points centraux) : écrite une fois, elle ne peut plus diverger. Les tests propres à chaque élément fixent son usage de ce mécanisme ([Outillage de développement](../../choix-implementation/outillage.md), règle d'un chantier d'écran). Une règle qui ne se partage pas est fixée par les tests de chaque élément, et c'est le contrôle suivant qui détecte une divergence.
+Une règle commune confirmée (A corrigé, B tranché) est mise en œuvre **une seule fois**, par un composant ou un mécanisme partagé de tous les éléments concernés ([Frontend](../../choix-implementation/socle/frontend/index.md), composants communs ; [Erreurs métier, fonctionnelles et techniques](../../choix-implementation/ecritures/erreurs-metier-fonctionnelles-et-techniques.md), points centraux) : écrite une fois, elle ne peut plus diverger. Les tests propres à chaque élément fixent son usage de ce mécanisme ([Tests](../../choix-implementation/outillage/tests.md), règle d'un chantier d'écran). Une règle qui ne se partage pas est fixée par les tests de chaque élément, et c'est le contrôle suivant qui détecte une divergence.
 
 - **Alternative écartée (test paramétré sur toute une famille, énumérée depuis les routes)** : les familles se recouvrent, un élément en ayant plusieurs ; un tel test devient un cadre de test, avec un adaptateur par élément, les écarts C en conditions, et une énumération qui casse dès qu'un élément nouveau n'a pas encore le sien (KISS, [Qualité du code](../gouvernance/qualite-du-code.md)).
 

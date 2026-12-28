@@ -5,7 +5,7 @@ description: 'Minimal API, familles /admin, /catalog et /audience, DTO, modifica
 applies_to:
   - 'src/Bdtheque.Api/Endpoints/**'
   - 'src/Bdtheque.Contracts/**'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T18:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T13:40:00Z }
 ---
 
 # Organisation de l'API
@@ -91,4 +91,4 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T18:00:00Z }
   - **Alternative écartée (pagination par clé)** : plus performante sur de très gros volumes, mais elle complique l'accès direct à une page et le total, sans gain pour quelques milliers d'albums.
 - **Énumérations dupliquées dans les contrats**, leur parité vérifiée par un test : ni le frontend ni l'outil pour agents IA ne référencent le domaine. Elles sont sérialisées **en chaîne** (lisibilité de la documentation OpenAPI), par un convertisseur déclaré sur chaque énumération : le contrat porte lui-même son format.
   - **Alternative écartée (convertisseur global de l'API)** : chaque client devrait déclarer le même, autant de configurations à tenir alignées que de clients.
-- **Tests d'intégration sur PostgreSQL réel** ([Outillage de développement .NET](../outillage.md)), une API et sa base par classe de tests, chaque test créant ses données.
+- **Tests d'intégration sur PostgreSQL réel** ([Tests](../outillage/tests.md)), une API et sa base par classe de tests, chaque test créant ses données.

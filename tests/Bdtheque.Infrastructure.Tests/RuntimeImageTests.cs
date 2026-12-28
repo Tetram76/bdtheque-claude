@@ -25,7 +25,7 @@ public sealed partial class RuntimeImageTests
     {
         // The tests of the French order and formatting run on the ICU of the runner, not on that of the images: they vouch
         // for the images only on the same Ubuntu release, whose ICU is the same; `ubuntu-latest` would move on its own
-        // (choix-implementation/outillage.md).
+        // (choix-implementation/outillage/ci.md).
         var dockerfile = RepositoryFiles.Read(Path.Combine("docker", "api", "Dockerfile"));
         var codename = RuntimeImage().Match(dockerfile).Groups["codename"].Value;
         Assert.True(UbuntuReleases.TryGetValue(codename, out var release), $"Ubuntu release of '{codename}' unknown to the test.");

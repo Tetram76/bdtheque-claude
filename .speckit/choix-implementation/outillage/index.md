@@ -1,0 +1,8 @@
+# Outillage de développement
+
+* [Packages et compilation](packages-et-compilation.md) - Versions des packages centralisées sans fichiers de verrouillage, avertissements des commentaires XML en erreur, version du SDK .NET ; à lire pour modifier les packages, les propriétés de compilation ou le SDK.
+* [Tests](tests.md) - Outillage commun des tests : xunit, PostgreSQL réel par Testcontainers, tâches de fond que l'hôte des tests n'exécute pas, règle d'un chantier d'écran (quels tests, quand), couverture sans seuil ; à lire pour tout test.
+* [Tests de composant](tests-de-composant.md) - Tests des composants du frontend par bUnit : horloge factice, évènement déclenché sur le répartiteur du rendu et attendu jusqu'à sa fin, formes refusées par le compilateur ; à lire pour tout test de composant.
+* [Tests de bout en bout](tests-de-bout-en-bout.md) - Tests de bout en bout par Playwright : application complète, attentes permises, heure et fuseau fixes, mouvement réduit, thème imposé et exécution dans chaque thème, pages propres aux tests ; à lire pour tout test dans un navigateur.
+* [Outillage du CI](ci.md) - Outillage du CI : exécuteurs sur l'Ubuntu des images, tests selon la modification, interfaces de Docker sans IPv6 de lien local, tests de bout en bout dans leurs jobs, une seule exécution des tests, cache NuGet ; à lire pour modifier un workflow de build ou de test.
+* [Outillage du contrôle qualité](controle-qualite.md) - Outillage du contrôle qualité hebdomadaire : tests de mutation par Stryker.NET, règles de style relevées par une construction à part, code des migrations déclaré généré, SonarQube Cloud lu par son API ; à lire pour modifier ce contrôle.

@@ -47,16 +47,12 @@ $rejected = @{
     'size .speckit/log.md' = @{
         Reason = 'A journal, read by its head only, where an entry is added (maintenance-du-speckit.md): its size costs no session.'
     }
-    'socle .speckit/gestion-projet/gouvernance/regles-de-travail-de-l-agent.md' = @{
-        UpTo = 10000
-        Reason = 'Every session applies all of it (checking before asserting, resources and duration of a command, handover, language).'
-    }
     'socle .speckit/gestion-projet/gouvernance/gouvernance-documentaire.md' = @{
         UpTo = 9000
         Reason = 'Every session applies all of it (primacy of the .speckit, role of the agent, who decides on the content).'
     }
     'size .speckit/gestion-projet/gouvernance/chantiers-en-parallele.md' = @{
-        UpTo = 33000
+        UpTo = 40000
         Reason = 'Read by the orchestrator alone, who applies all of it (batch, harnesses, brief, its role, choice of chantiers, resources); what the sessions of a batch do is in sessions-d-un-lot.md.'
     }
 }

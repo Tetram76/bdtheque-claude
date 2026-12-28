@@ -30,9 +30,10 @@ namespace Bdtheque.EndToEnd.Tests;
 public class ApplicationHost : IAsyncLifetime
 {
     /// <summary>
-    /// When the application starts, whenever its tests run (choix-implementation/outillage.md): a time of the night when the
-    /// date of the browser of the tests (<see cref="BrowserTimeZoneId"/>) is already the next day while it is still the day
-    /// before in universal time, so that every test runs where a date guessed in universal time would show (#340).
+    /// When the application starts, whenever its tests run (choix-implementation/outillage/tests-de-bout-en-bout.md): a
+    /// time of the night when the date of the browser of the tests (<see cref="BrowserTimeZoneId"/>) is already the
+    /// next day while it is still the day before in universal time, so that every test runs where a date guessed in
+    /// universal time would show (#340).
     /// </summary>
     public static readonly DateTimeOffset Origin = new(2026, 1, 15, 23, 20, 0, TimeSpan.Zero);
 

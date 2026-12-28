@@ -5,12 +5,12 @@ description: 'Contrôle hebdomadaire du code global de main (SonarQube Cloud, r�
 applies_to:
   - '.github/workflows/quality-audit.yml'
   - '.github/scripts/Format-DebtAlongTheWay.ps1'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T09:50:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T13:40:00Z }
 ---
 
 # Contrôle qualité hebdomadaire
 
-La porte de qualité de SonarQube Cloud ne juge que le nouveau code d'une Pull Request ([Analyse de la qualité du code](analyse-de-la-qualite-du-code.md)), et la couverture ne dit pas ce que vérifient les tests ([Outillage de développement](../../choix-implementation/outillage.md)) : un problème déjà présent sur `main`, ou un test qui manque, n'est relevé par aucun contrôle d'une Pull Request. Le contrôle qualité hebdomadaire (`.github/workflows/quality-audit.yml`) les surveille dans la durée, comme le contrôle de sécurité quotidien surveille les vulnérabilités des technologies employées ([Mises à jour des dépendances](mises-a-jour-des-dependances.md)). Il s'assure ainsi de la cohérence du code et du respect des règles, certaines parties ayant pu être écrites ou modifiées avant l'instauration d'une règle (exigence de l'utilisateur). Son outillage est un choix de l'agent ([Outillage de développement](../../choix-implementation/outillage.md), contrôle qualité).
+La porte de qualité de SonarQube Cloud ne juge que le nouveau code d'une Pull Request ([Analyse de la qualité du code](analyse-de-la-qualite-du-code.md)), et la couverture ne dit pas ce que vérifient les tests ([Tests](../../choix-implementation/outillage/tests.md)) : un problème déjà présent sur `main`, ou un test qui manque, n'est relevé par aucun contrôle d'une Pull Request. Le contrôle qualité hebdomadaire (`.github/workflows/quality-audit.yml`) les surveille dans la durée, comme le contrôle de sécurité quotidien surveille les vulnérabilités des technologies employées ([Mises à jour des dépendances](mises-a-jour-des-dependances.md)). Il s'assure ainsi de la cohérence du code et du respect des règles, certaines parties ayant pu être écrites ou modifiées avant l'instauration d'une règle (exigence de l'utilisateur). Son outillage est un choix de l'agent ([Outillage du contrôle qualité](../../choix-implementation/outillage/controle-qualite.md)).
 
 ## Ce qui est relevé
 
@@ -25,7 +25,7 @@ Chaque semaine, et à la demande, sur `main` :
 - Le contrôle n'est **pas un check requis**, et n'échoue que pour notifier (ci-dessous) ou sur un problème technique : son échec ne bloque ni une Pull Request ni une fusion.
 - **Aucune règle n'est imposée au code** (exigence de l'utilisateur), si ce n'est d'être sain, propre et cohérent, optimisé pour l'agent ([Écriture du code](../gouvernance/ecriture-du-code.md#code-optimisé-pour-lagent)), et de profiter des évolutions du langage quand elles vont dans ce sens : le contrôle observe, il ne prescrit pas. Le dépôt ne porte aucune configuration de style ; seule la construction du contrôle, sur la copie jetable de l'exécuteur, relève ces règles, et une entrée n'est qu'un signal à juger, que l'agent corrige ou rejette.
   - **Alternative écartée (`.editorconfig` et règles de style imposées à la compilation)** : mesuré sur le dépôt (catégorie *Style* entière, sens par défaut des préférences), l'essentiel des écarts sont des désaccords entre le sens par défaut des règles de préférence et le code du dépôt, ou des règles de jugement. Les imposer figerait un modèle de code, contraire à [Exploitation des technologies retenues](../../contraintes-techniques/exploitation-des-technologies-retenues.md), qui demande la syntaxe la plus récente « dès qu'elle améliore » l'élément, jugement que seul l'agent porte au cas par cas.
-- **Aucun seuil**, de mutation comme de couverture ([Outillage de développement](../../choix-implementation/outillage.md)), ne fait échouer une Pull Request ni le contrôle : un mutant survivant est un test qui manque, traité comme toute entrée.
+- **Aucun seuil**, de mutation comme de couverture ([Tests](../../choix-implementation/outillage/tests.md)), ne fait échouer une Pull Request ni le contrôle : un mutant survivant est un test qui manque, traité comme toute entrée.
 - **Aucun outil n'écrit dans le dépôt ni n'ouvre de Pull Request** ([Budget IA](../gouvernance/budget-ia.md)) : le contrôle ne tient qu'un ticket ; une correction est une Pull Request de l'agent, faite de ses commits signés.
 - **Fréquence hebdomadaire**, et non à chaque Pull Request : les tests de mutation coûtent du temps d'exécuteur et des quotas ([Intégration continue (CI)](integration-continue-ci.md)), et la dette qu'il suit évolue lentement.
 

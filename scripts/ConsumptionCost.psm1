@@ -12,7 +12,8 @@
 
     Only the usage is read, never the content of the conversation. The format of the transcript is internal to Claude
     Code: a line it no longer writes as read here is ignored, and a transcript without any usage left readable gives no
-    cost, which the report says, rather than a cost of nothing (gestion-projet/gouvernance/releve-de-consommation.md).
+    cost, which the report says, rather than a cost of nothing
+    (gestion-projet/gouvernance/releve-de-consommation-mesure-et-outillage.md).
 
     The prices are those of the API (scripts/consumption-prices.json, from the pricing page of Anthropic): for a
     subscription, what the session consumed is worth as much at those prices.
