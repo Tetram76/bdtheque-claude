@@ -2,7 +2,7 @@
 type: Règle métier
 title: 'Easter eggs'
 description: 'Easter eggs cachés dans la consultation : règles communes, pile qui s''écroule, lecteur nocturne, phrases de certaines dates, animations saisonnières, easter eggs propres à un thème ; à lire pour l''accueil, le logo ou un thème.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:39:05Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:41:10Z }
 ---
 
 # Easter eggs
@@ -33,7 +33,15 @@ La consultation cache quelques easter eggs, amusants et pas envahissants (décis
 
 **Animations saisonnières**
 
-Elles se jouent aléatoirement, pas forcément uniquement à l'arrivée sur l'accueil (décision de l'utilisateur).
+Quand elles se jouent (décision de l'utilisateur) :
+
+- **Au hasard, à tout moment** : une animation peut se jouer n'importe quand pendant la visite, pas seulement à l'arrivée sur l'accueil.
+- **Sans devenir trop présentes** : le hasard les garde assez rares pour qu'on tombe dessus par surprise, sans s'y habituer.
+- **Sur les pages de la consultation qui montrent des couvertures**.
+- **Selon la saison**, à la date du navigateur ; sans cette date, aucune ne se joue.
+- **Mouvement réduit** : quand le visiteur demande moins d'animations, aucune ne se joue.
+
+Une par saison :
 
 - **Printemps, le coup de vent** : quelques pétales traversent la page d'un bord à l'autre.
 - **Été, le rayon de soleil** : une tache de lumière glisse lentement sur les couvertures, comme à travers un store.
