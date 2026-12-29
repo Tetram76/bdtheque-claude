@@ -83,8 +83,14 @@
 .contributions-toggle summary {
     display: inline-flex;
     align-items: center;
+    /* As tall as a name, its smallest size on a smartphone reached by a touch area whose negative margins leave the line as
+       tall as its names: taller, the line moved the role and its names when the link left it. Above, it takes the gap between
+       two lines only; the rest is below, in the paddings between two roles. */
+    --touch-room: max(0px, var(--button-min-size) - 1.625rem);
+    --touch-room-above: min(var(--touch-room), var(--space-xs));
     min-block-size: max(1.625rem, var(--button-min-size));
-    padding: 0 var(--space-xs);
+    margin-block: calc(-1 * var(--touch-room-above)) calc(var(--touch-room-above) - var(--touch-room));
+    padding: var(--touch-room-above) var(--space-xs) calc(var(--touch-room) - var(--touch-room-above));
     color: var(--color-accent-text);
     font-size: var(--font-size-small);
     font-weight: var(--font-weight-strong);

@@ -29,8 +29,14 @@
     /* Never narrower than its text, which a smallest width would allow in a flex line. */
     flex: none;
     min-inline-size: var(--button-min-size);
-    min-block-size: var(--button-min-size);
-    padding: 0;
+    /* Its smallest height is reached by a touch area around its text, whose negative margins keep the line from growing with it:
+       taller, the line moved the label and its pills away from their field. The area takes the gap before the field below, and
+       that after the field above, never the fields themselves: the line only grows by what these gaps do not hold, above it. */
+    --touch-room: max(0px, var(--button-min-size) - 1lh);
+    --touch-room-below: min(var(--touch-room), var(--space-xs));
+    --touch-room-above: calc(var(--touch-room) - var(--touch-room-below));
+    margin-block: calc(-1 * min(var(--touch-room-above), var(--space-m))) calc(-1 * var(--touch-room-below));
+    padding: var(--touch-room-above) 0 var(--touch-room-below);
     border: 0;
     background: transparent;
     color: var(--color-accent-text);
