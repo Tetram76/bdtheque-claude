@@ -8,7 +8,12 @@ applies_to:
   - 'src/Bdtheque.ValidationPath/**'
   - 'tests/Bdtheque.ValidationPath.Tests/**'
   - 'scripts/Update-ThemeValidationPath.ps1'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:19:58Z }
+  - 'scripts/Start-Validation.ps1'
+  - 'scripts/ValidationEnvironment.psm1'
+  - 'docker/validation/compose.yaml'
+  - 'src/Bdtheque.ValidationData/Program.cs'
+  - 'src/Bdtheque.ValidationData/ValidationDataLoader.cs'
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:28:26Z }
 ---
 
 # Guide de validation d'un thème

@@ -5,7 +5,9 @@ description: 'Thème de la requête porté par la racine de la page, visite dél
 applies_to:
   - 'src/Bdtheque.Frontend/Theming/IThemeSelector.cs'
   - 'src/Bdtheque.Frontend/Theming/VisitTheme.cs'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:19:58Z }
+  - 'src/Bdtheque.Frontend/Components/App.razor'
+  - 'tests/Bdtheque.EndToEnd.Tests/ThemeTests.cs'
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:28:26Z }
 ---
 
 # Thème de la visite

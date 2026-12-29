@@ -5,7 +5,8 @@ description: 'Captures de chaque écran dans chaque thème, comparées au pixel 
 applies_to:
   - 'tests/Bdtheque.EndToEnd.Tests/Captures/**'
   - 'scripts/Test-Captures.ps1'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:19:58Z }
+  - 'tests/Bdtheque.EndToEnd.Tests/TestThemes.cs'
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:28:26Z }
 ---
 
 # Captures de référence

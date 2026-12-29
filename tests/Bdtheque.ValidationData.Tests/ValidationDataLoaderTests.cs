@@ -478,7 +478,7 @@ public sealed class ValidationDataLoaderTests(ValidationDataLoaderTests.LoadedAp
     public void Landmarks_OfEveryStateOfTheGuideOfValidation_AreLoaded()
     {
         // The states of the guide of validation open records of the data by their landmarks: one the load no longer registers
-        // would leave a step without its screen (choix-implementation/deploiement/environnement-de-validation-fonctionnelle.md).
+        // would leave a step without its screen (choix-implementation/deploiement/guide-de-validation-d-un-theme.md).
         var states = Bdtheque.ValidationGuide.GuideContent.Load(AppContext.BaseDirectory).Catalog.States;
         var missing = states.SelectMany(state => Bdtheque.ValidationGuide.GuideContent.Resolve(state, api.Landmarks).Missing.Select(key => $"{state.Id}: {key}"));
         Assert.Empty(missing);

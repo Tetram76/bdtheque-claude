@@ -7,7 +7,9 @@ applies_to:
   - 'src/Bdtheque.Frontend/Theming/DayPalette.cs'
   - 'src/Bdtheque.Frontend/Theming/PageDayColors.cs'
   - 'src/Bdtheque.Frontend/wwwroot/themes/couverture.css'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:19:58Z }
+  - 'src/Bdtheque.Frontend/Components/App.razor'
+  - 'tests/Bdtheque.EndToEnd.Tests/Theming/CouvertureThemeTests.cs'
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:28:26Z }
 ---
 
 # Couleurs du jour
@@ -19,8 +21,6 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:19:58Z }
   - **Alternative écartée (couleurs calculées dans le navigateur)** : la page arriverait dans d'autres couleurs, puis changerait, comme le tirage du thème écarté pour la même raison.
 - **Toute couleur lue avec une autre dérivée par le frontend**, en notation hexadécimale, plutôt que mélangée par la feuille : fonds teintés de la dominante, liens et textes assombris jusqu'au contraste attendu, accent dont le texte est blanc ou presque noir (un accent de ton moyen étant assombri jusqu'à ce que le blanc l'atteigne, un accent pâle d'une couverture pâle ou grise jusqu'à ce qu'il se distingue de la teinte de la possession, [Composants et contrastes des thèmes](composants-et-contrastes-des-themes.md)), champ et reflet sur la couleur profonde. Le test des contrastes vérifie ainsi le thème sur des couvertures de toute sorte (pâle, de ton moyen, sombre, grise, couleur profonde trop claire), et non sur une seule palette.
   - **Alternative écartée (`color-mix()` dans la feuille)** : aucun test ne lirait les couleurs obtenues, et la lisibilité d'une couverture pâle ne serait vérifiée que par l'œil.
-- **En-tête et bouton d'aide portés par des contrats propres**, valant par défaut ceux de la surface et des contrôles : un thème leur donne une couleur sans redéfinir celles de la page dans l'en-tête, qui porte aussi le menu flottant de l'administration.
-- **Albums mis en avant marqués comme tels** (`.cover-volume`), avec la couleur profonde de leur couverture : un thème les présente en volume, leur dos de cette couleur ; leurs mouvements sont omis en mouvement réduit par la feuille qui les déclare.
-  - **Album en volume, un seul dessin à plat tourné d'un bloc** : le dos est dessiné dans le plan de la couverture, comme le lecteur le voit quand l'album est tourné, et la perspective s'applique à l'ensemble. Tourné de 22°, un album ne montre que son dos, une bande étroite le long de sa couverture, que le dessin à plat rend aussi, en trapèze : son bord arrière, plus éloigné, est plus court que le bord de la couverture, comme la perspective le montrait ; une bande de hauteur égale se lirait à plat. La tranche de ses pages est tournée vers l'arrière.
+- **Album en volume, un seul dessin à plat tourné d'un bloc** ([Composants et contrastes des thèmes](composants-et-contrastes-des-themes.md), albums mis en avant) : le dos est dessiné dans le plan de la couverture, comme le lecteur le voit quand l'album est tourné, et la perspective s'applique à l'ensemble. Tourné de 22°, un album ne montre que son dos, une bande étroite le long de sa couverture, que le dessin à plat rend aussi, en trapèze : son bord arrière, plus éloigné, est plus court que le bord de la couverture, comme la perspective le montrait ; une bande de hauteur égale se lirait à plat. La tranche de ses pages est tournée vers l'arrière.
   - **Alternative écartée (contexte 3D, `transform-style: preserve-3d`, couverture et côtés tournés chacun dans l'espace)** : Firefox dessine les éléments d'un contexte 3D sans lisser leurs bords et les découpe selon leurs plans en morceaux dont les jointures clignotent quand l'album flotte (bugzilla.mozilla.org, bugs 1737904, 1399268 et 1698988 ; constaté par l'utilisateur sur l'édition à la une, le bord de la couverture en escalier et un trait vertical qui clignotait).
 - **Couleurs du jour fixées dans les tests** par l'application qui porte ses propres données (accueil, administration, fiches) ; celle que partagent les autres tests garde les couleurs propres au thème, l'édition à la une de sa base dépendant de l'ordre des écritures de ces tests.

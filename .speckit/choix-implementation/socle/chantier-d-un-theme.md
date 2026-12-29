@@ -4,7 +4,7 @@ title: 'Chantier d''un thème'
 description: 'Chantier qui ajoute un thème : feuilles et prototype lus avant d''écrire la sienne, ce que touche tout thème ajouté, et ses sous-tâches (inventaire, cadrage, réalisation, rendu, livraison), chacune dans son contexte avec ce qu''elle lit ; à lire au démarrage du chantier d''un thème.'
 applies_to:
   - 'src/Bdtheque.Frontend/Theming/ThemeCatalog.cs'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:21:15Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:28:26Z }
 ---
 
 # Chantier d'un thème
@@ -27,5 +27,5 @@ Un thème se décline sur tous les écrans : ce qu'exige son chantier (concepts,
 - **Le tableau répartit la lecture, il ne la borne pas** : chaque sous-tâche lit la carte et le socle, puis chaque concept que sa part touche, en entier, qu'il figure ici ou non ; en cas de doute, il est lu (`AGENTS.md`). [Couleurs du jour](couleurs-du-jour.md) et [Thème de la visite](theme-de-la-visite.md) ne le sont que si le thème les touche.
 - **Le résultat d'un agent n'est pas une preuve** : la session relit l'intégralité du diff avant le push, et ouvre la feuille d'un autre thème à la ligne que donne l'inventaire quand une décision en dépend.
 - **Passation** : une session dont le cadrage a consommé une part importante du contexte passe la main avant la réalisation ([Passation de main après un cadrage](../../gestion-projet/gouvernance/passation-de-main.md)) ; l'inventaire, que ni la branche ni le `.speckit/` ne portent, est alors transmis par un commentaire de la Pull Request.
-- **Alternative écartée (tout le chantier dans une seule session)** : les sessions des thèmes déjà réalisés ont compacté jusqu'à six fois, et relu après chaque compactage les mêmes concepts et les mêmes feuilles (#851).
+- **Alternative écartée (tout le chantier dans une seule session)** : les sessions des thèmes déjà réalisés ont compacté jusqu'à six fois, et relu après chaque compactage les mêmes concepts et les mêmes feuilles (relevés de consommation des sessions de #805 à #808).
 - **Alternative écartée (un concept qui résume pour un thème les règles des autres)** : une copie qui s'écarte des concepts qui font foi, et qu'aucune règle de lecture n'admet à leur place.

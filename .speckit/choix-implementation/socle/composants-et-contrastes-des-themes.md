@@ -1,19 +1,22 @@
 ---
 type: Choix d'implémentation
 title: 'Composants et contrastes des thèmes'
-description: 'Composants de présentation partagés, contrastes vérifiés dans chaque thème, contrats des couleurs (suppression, possession, surlignage, ligne enregistrée, focus, texte atténué et indicatif), polices, mouvement réduit ; à lire pour un thème, une couleur, un composant partagé ou une police.'
+description: 'Composants de présentation partagés, album mis en avant, en-tête et bouton d''aide, contrastes vérifiés dans chaque thème, contrats des couleurs (suppression, possession, surlignage, ligne enregistrée, focus, texte atténué et indicatif), polices, mouvement réduit ; à lire pour un thème, une couleur, un composant partagé ou une police.'
 applies_to:
   - 'src/Bdtheque.Frontend/wwwroot/themes/**'
   - 'src/Bdtheque.Frontend/wwwroot/fonts/**'
   - 'src/Bdtheque.Frontend/Components/Presentation/**'
   - 'src/Bdtheque.Frontend/Components/Controls/*.css'
   - 'tests/Bdtheque.Frontend.Tests/Theming/ThemeContrastTests.cs'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:19:58Z }
+  - 'src/Bdtheque.Frontend/Components/App.razor'
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:28:26Z }
 ---
 
 # Composants et contrastes des thèmes
 
 - **Composants de présentation partagés, construits sur les seuls contrats** (bloc, bouton, étiquette, couverture, pile de couvertures, monogramme…). Une couverture n'est **jamais rognée** : l'image garde ses proportions dans la place d'une couverture, et le cadre que lui donne un thème est porté par l'image, qu'il épouse quel que soit son format.
+- **Albums mis en avant marqués comme tels** (`.cover-volume`), avec la couleur profonde de leur couverture : un thème les présente en volume, leur dos de cette couleur ; leurs mouvements sont omis en mouvement réduit par la feuille qui les déclare.
+- **En-tête et bouton d'aide portés par des contrats propres**, valant par défaut ceux de la surface et des contrôles : un thème leur donne une couleur sans redéfinir celles de la page dans l'en-tête, qui porte aussi le menu flottant de l'administration.
 - **Teinte du monogramme d'un auteur tirée de l'auteur lui-même** (d'une empreinte de son nom affiché, la même d'une exécution à l'autre), parmi sept contrats que chaque thème définit, sa palette secondaire par défaut : un même auteur garde sa couleur quels que soient le tri, la recherche ou la page de la liste, et sept teintes rendent rare que deux voisins se ressemblent.
   - **Alternative écartée (teinte tirée de l'identifiant de l'auteur)** : tiré au hasard à chaque création, il changerait la couleur d'un auteur saisi de nouveau, et celle des données que les tests recréent à chaque exécution, dont les captures ne seraient plus stables.
   - **Alternative écartée (teintes distribuées tour à tour selon la place de la ligne, comme dans les maquettes)** : deux voisins ne se ressemblaient jamais, mais un auteur changeait de couleur avec sa place dans la liste.

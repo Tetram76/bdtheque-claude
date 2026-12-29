@@ -8,7 +8,9 @@ applies_to:
   - 'src/Bdtheque.Frontend/wwwroot/themes/**'
   - 'src/Bdtheque.Frontend/Components/**/*.css'
   - 'src/Bdtheque.Frontend/Components/Dashboard/**'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:19:58Z }
+  - 'src/Bdtheque.Frontend/Components/App.razor'
+  - 'tests/Bdtheque.EndToEnd.Tests/Theming/**'
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:28:26Z }
 ---
 
 # Thèmes
