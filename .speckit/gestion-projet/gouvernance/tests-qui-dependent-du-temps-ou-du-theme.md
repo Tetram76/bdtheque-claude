@@ -3,8 +3,8 @@ type: Gouvernance
 title: 'Tests qui dépendent du temps ou du thème'
 description: 'Test dont le résultat dépend du temps, validé sur plusieurs exécutions sous charge ; test dont le résultat peut dépendre du thème, qui impose le sien et s''exécute dans chaque thème proposé ; à lire pour tout test ajouté ou modifié, ou dont le code exercé change.'
 applies_to:
-  - 'tests/**'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T18:00:49Z }
+  - 'tests/**/*.cs'
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T10:05:43Z }
 ---
 
 # Tests qui dépendent du temps ou du thème

@@ -3,10 +3,11 @@ type: Choix d'implémentation
 title: 'Tests de bout en bout'
 description: 'Tests de bout en bout par Playwright : application complète, attentes permises, heure et fuseau fixes, mouvement réduit, thème imposé et exécution dans chaque thème, pages propres aux tests ; à lire pour tout test dans un navigateur.'
 applies_to:
-  - 'tests/Bdtheque.EndToEnd.Tests/**'
+  - 'tests/Bdtheque.EndToEnd.Tests/**/*.cs'
+  - 'tests/Bdtheque.EndToEnd.Tests/*.csproj'
   - 'tests/Bdtheque.Testing/TestClock.cs'
   - 'src/Bdtheque.Frontend/Navigation/PageAssemblies.cs'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:20:41Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T10:05:43Z }
 ---
 
 # Tests de bout en bout

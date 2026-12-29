@@ -20,7 +20,9 @@ Le tableau suivant associe chaque sujet documenté à la page, ou aux pages, qui
 | Le contexte EF Core et ses conventions, le schéma et les migrations, le démarrage d'`api` et la base des tests. | [Persistance : modèle et schéma](../mecanismes/persistance-modele-et-schema.md), [Schéma de la base](../references/schema-de-la-base.md) (générée) |
 | La transaction, les verrous et la version d'un agrégat, l'enregistrement, la suppression et les échecs de la base. | [Persistance : écriture d'un agrégat](../mecanismes/persistance-ecriture-d-un-agregat.md) |
 | Le classement des erreurs par `api`, les réponses ProblemDetails, le champ en cause, et la lecture et la présentation des erreurs par `frontend`. | [Erreurs, de la règle à leur présentation](../mecanismes/erreurs.md) |
-| Le traitement d'une requête de page par le frontend, le rendu statique et les îlots interactifs, les fiches de saisie, les scripts du navigateur et leurs tests. | [Frontend : rendu des pages et fiches de saisie](../mecanismes/frontend-rendu-et-saisie.md) |
+| Le traitement d'une requête de page par le frontend, le rendu statique et les îlots interactifs, les scripts du navigateur et leurs tests. | [Frontend : rendu des pages](../mecanismes/frontend-rendu-des-pages.md) |
+| Les fiches de saisie, leur ouverture, leur enregistrement et ce qui les compose. | [Frontend : fiches de saisie](../mecanismes/frontend-fiches-de-saisie.md) |
+| L'écran de la recherche avancée, le réglage de ses conditions et le rejeu d'une recherche enregistrée. | [Frontend : écran de la recherche avancée](../mecanismes/frontend-ecran-de-la-recherche-avancee.md) |
 | L'écran d'accueil, les cookies, la visite et son thème, les couleurs du jour, la culture et le fuseau horaire, et la mesure d'audience. | [Frontend : visite, thème, culture et mesure d'audience](../mecanismes/frontend-visite-theme-et-culture.md) |
 | La recherche des listes, la recherche avancée et les recherches enregistrées. | [Recherche simple et avancée](../mecanismes/recherche.md) |
 | Le téléversement des visuels, leur zone d'attente, leur stockage, leurs médias et leur réconciliation. | [Visuels](../mecanismes/visuels.md) |
@@ -28,5 +30,7 @@ Le tableau suivant associe chaque sujet documenté à la page, ou aux pages, qui
 | Le workflow CI : classement des fichiers modifiés, jobs et leurs conditions, tests de bout en bout par thème, analyse SonarQube Cloud et analyse des images. | [Intégration continue](../integration-et-tests/integration-continue.md) |
 | Les projets de tests et leurs ressources, les tests du dépôt, l'horloge et le thème imposés, les API interdites et les captures de référence. | [Stratégie de tests](../integration-et-tests/strategie-de-tests.md) |
 | Le contrôle qualité hebdomadaire, le contrôle de sécurité quotidien, le relevé des versions et la dette au fil de l'eau d'une Pull Request. | [Contrôles périodiques](../integration-et-tests/controles-periodiques.md) |
+| La mesure de ce que consomme une session de l'agent, son relevé et le traitement des relevés. | [Relevé de consommation des sessions](../integration-et-tests/releve-de-consommation.md) |
+| Les hooks qui imposent à l'agent la lecture des documents d'un fichier avant sa modification, et rappellent ceux d'un moment. | [Lecture imposée avant une modification](../integration-et-tests/lecture-imposee.md) |
 | Les familles de routes de l'API, son contrat OpenAPI et la façon de le consulter. | [Contrat HTTP de l'API](../references/api-http.md), contrat [`openapi-v1.json`](../references/openapi-v1.json) (généré) |
 | La documentation technique elle-même. | [Consulter, construire, vérifier et maintenir](consulter-et-maintenir.md) |

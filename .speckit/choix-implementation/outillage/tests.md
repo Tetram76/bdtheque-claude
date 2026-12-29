@@ -3,8 +3,10 @@ type: Choix d'implémentation
 title: 'Tests'
 description: 'Outillage commun des tests : xunit, PostgreSQL réel par Testcontainers, tâches de fond que l''hôte des tests n''exécute pas, règle d''un chantier d''écran (quels tests, quand), couverture sans seuil ; à lire pour tout test.'
 applies_to:
-  - 'tests/**'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T14:01:00Z }
+  - 'tests/**/*.cs'
+  - 'tests/**/*.csproj'
+  - 'tests/Directory.Build.props'
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T10:05:43Z }
 ---
 
 # Tests

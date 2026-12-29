@@ -474,6 +474,24 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
         Assert.Contains("| Découvert | Code et tests | 1 | 40 | 40 |", result.Output);
     }
 
+    // A hook output belongs to a call, whose own result is another text: its batch must not give it the size of that one.
+    [Fact]
+    public async Task Summary_MeasuresWhatTheHooksOfTheRepositoryAddToTheContext_ApartFromTheCalls()
+    {
+        await RecordAsync("Read", Path.Combine(Root, "src", "App.cs"), 250, toolUseId: "read");
+        await RecordAsync("", "Confirm-DocumentationRead.ps1", 100, toolUseId: "read", eventName: "HookOutput");
+        await EventAsync("PostToolBatch", results: [("read", 250)]);
+        // The refused attempt weighs as much as the refusal: the agent writes it again.
+        await RecordAsync("", "Confirm-DocumentationRead.ps1", 50, toolUseId: "edit", eventName: "HookOutput", refused: 200);
+        await EventAsync("PostToolBatch", results: [("edit", 80)]);
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("| Imposé | Contexte ajouté par les hooks du dépôt | 2 | 140 | 180 |", result.Output);
+        Assert.Contains("1 appels d'outils,", result.Output);
+    }
+
     [Fact]
     public async Task Summary_LeavesTheRequestsOfASubagentToItsOwnContext()
     {
@@ -967,7 +985,7 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
         string tool, string? target = null, int bytes = 0, int? subagentTokens = null, string? agentId = null, string? source = null,
         int? subagentToolUses = null, string eventName = "PostToolUse", int? offset = null, int? limit = null,
         string? toolUseId = null, string? model = null, int? durationMs = null, (int Width, int Height)[]? images = null,
-        string? transcript = null, int? written = null)
+        string? transcript = null, int? written = null, int? refused = null)
     {
         var at = new DateTime(2026, 11, 29, 10, 0, 0, DateTimeKind.Utc).AddSeconds(++_records).ToString("yyyyMMddTHHmmssfffffff");
         var shapes = images?.Select(image => new { width = image.Width, height = image.Height });
@@ -976,7 +994,7 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
             : JsonSerializer.Serialize(new
             {
                 at, @event = eventName, tool, target, bytes, offset, limit, toolUseId, subagentTokens, subagentToolUses, agentId,
-                durationMs, images = shapes, written,
+                durationMs, images = shapes, written, refused,
             });
         return File.WriteAllTextAsync(Path.Combine(Records, $"{_records:D4}.json"), record);
     }

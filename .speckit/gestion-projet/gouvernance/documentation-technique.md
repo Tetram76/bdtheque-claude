@@ -8,7 +8,7 @@ applies_to:
   - 'scripts/Build-TechnicalDocumentation.ps1'
   - 'scripts/Get-TechnicalDocumentationImpact.ps1'
   - 'scripts/Update-TechnicalReferences.ps1'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T16:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T10:08:28Z }
 ---
 
 # Documentation technique
@@ -35,7 +35,7 @@ Subordonnée à la lecture du `.speckit/` qu'impose `AGENTS.md`, qu'elle ne racc
 
 La documentation change dans la **même Pull Request** que ce qu'elle décrit :
 
-1. **Avant d'implémenter** : les pages du sujet sont trouvées par les cartes, et lues ; elles ne dispensent pas de lire le code.
+1. **Avant d'implémenter** : les pages du sujet sont trouvées par les cartes, et lues ; elles ne dispensent pas de lire le code. Un hook du dépôt refuse la modification d'un fichier tant que les pages dont `code` le couvre ne sont pas lues ([Lecture imposée avant une modification](../../choix-implementation/outillage/lecture-imposee.md)).
 2. **Pendant** : un changement de conception met à jour `choix-implementation/` selon sa gouvernance, sans confondre la raison d'un choix et la description de son exécution.
 3. **Avant le push** : l'impact documentaire de **chaque** changement (sources, tests, configuration, déploiement, schémas, API, outillage) est évalué ; les pages et diagrammes concernés sont mis à jour, selon [Rédaction de la documentation technique](redaction-de-la-documentation-technique.md) (ce qu'elle affirme, profondeur, rédaction, diagrammes), les références générées régénérées, ou bien un commit de la Pull Request dit, par un *trailer* Git `Documentation-technique:`, pourquoi les pages concernées n'ont pas à changer. Une Pull Request n'est pas tenue de modifier `docs/tech/` : elle l'est de montrer que l'impact a été évalué.
 4. **Avant la livraison** : les contrôles documentaires passent, et texte, diagrammes et liens décrivent l'état livré.
