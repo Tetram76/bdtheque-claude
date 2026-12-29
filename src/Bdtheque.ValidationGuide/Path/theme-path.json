@@ -1,6 +1,6 @@
 {
-  "fingerprint": "bc880fb8f660a6ced09980c41b9d75dc11a2c4b11e9514496c7566f7022e9acf",
-  "contractCount": 268,
+  "fingerprint": "ce358ef6bd16d13251a494d30825b62f1aab956c7a3511a84188381b73dddf51",
+  "contractCount": 269,
   "steps": [
     {
       "state": "dashboard",
@@ -236,7 +236,6 @@
         "admin-purchase-confirmation",
         "admin-intent-conversion",
         "admin-series-new",
-        "admin-publisher-new",
         "admin-settings"
       ],
       "files": [
@@ -270,15 +269,13 @@
       "state": "admin-merge-albums",
       "new": 1,
       "alsoCovers": [
-        "admin-publisher-form",
         "admin-saved-search-new",
         "admin-merge-series",
         "admin-merge-editions",
         "admin-merge-authors",
         "admin-merge-publishers",
         "admin-merge-genres",
-        "admin-merge-universes",
-        "admin-album-refused"
+        "admin-merge-universes"
       ],
       "files": [
         "src/Bdtheque.Frontend/Components/Merge/MergeChoice.razor",
@@ -289,14 +286,19 @@
     },
     {
       "state": "admin-album-modified",
-      "new": 5,
+      "new": 6,
       "alsoCovers": [
         "admin-album-form",
         "admin-album-new",
         "admin-series-form",
-        "admin-saved-search"
+        "admin-publisher-form",
+        "admin-publisher-new",
+        "admin-saved-search",
+        "admin-album-refused"
       ],
       "files": [
+        "src/Bdtheque.Frontend/Components/Controls/AddToListButton.razor",
+        "src/Bdtheque.Frontend/Components/Controls/AddToListButton.razor.css",
         "src/Bdtheque.Frontend/Components/Controls/ModifiedMark.razor",
         "src/Bdtheque.Frontend/Components/Controls/ModifiedMark.razor.css",
         "src/Bdtheque.Frontend/Components/Controls/RoleCredits.razor",
