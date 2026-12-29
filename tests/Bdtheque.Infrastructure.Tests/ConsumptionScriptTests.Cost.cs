@@ -199,10 +199,10 @@ public sealed partial class ConsumptionScriptTests
     [Fact]
     public async Task Prices_EachHaveTheirEffectiveDate_AndTheirCause()
     {
-        var prices = JsonDocument.Parse(await File.ReadAllTextAsync(
-            Path.Combine(RepositoryFiles.Root, "scripts", "consumption-prices.json"))).RootElement;
+        using var document = JsonDocument.Parse(await File.ReadAllTextAsync(
+            Path.Combine(RepositoryFiles.Root, "scripts", "consumption-prices.json")));
 
-        Assert.All(prices.GetProperty("models").EnumerateObject(), model =>
+        Assert.All(document.RootElement.GetProperty("models").EnumerateObject(), model =>
         {
             var entries = model.Value.EnumerateArray().ToList();
             var dates = entries.Select(entry => entry.GetProperty("from").GetString()!).ToList();
@@ -213,7 +213,7 @@ public sealed partial class ConsumptionScriptTests
             Assert.All(entries, entry =>
             {
                 Assert.False(string.IsNullOrWhiteSpace(entry.GetProperty("cause").GetString()), model.Name);
-                Assert.Contains(entry.GetProperty("causeBasis").GetString(), new[] { "stated", "assumed", "unknown" });
+                Assert.True(entry.GetProperty("causeBasis").GetString() is "stated" or "assumed" or "unknown", model.Name);
             });
         });
     }
