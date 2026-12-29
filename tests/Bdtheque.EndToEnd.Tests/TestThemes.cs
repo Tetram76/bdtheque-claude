@@ -16,7 +16,7 @@ public static class TestThemes
 {
     /// <summary>
     /// The theme a job of the CI covers, the tests being shared out by theme between its jobs
-    /// (choix-implementation/socle/themes.md, captures de référence); unset, a run covers every offered theme.
+    /// (choix-implementation/outillage/captures-de-reference.md); unset, a run covers every offered theme.
     /// </summary>
     public const string VariableName = "BDTHEQUE_TEST_THEME";
 

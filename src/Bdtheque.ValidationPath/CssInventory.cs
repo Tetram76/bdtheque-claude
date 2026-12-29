@@ -38,7 +38,7 @@ public static partial class CssInventory
 
     /// <summary>
     /// The rules of the sheets every theme shares, read from their sources: the rules the path covers, the sheet of each theme
-    /// being left to its guide (choix-implementation/socle/themes.md).
+    /// being left to its guide (choix-implementation/deploiement/guide-de-validation-d-un-theme.md).
     /// </summary>
     public static IReadOnlyList<CssRule> SharedRules(string repository)
     {

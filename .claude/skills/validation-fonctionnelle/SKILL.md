@@ -13,8 +13,9 @@ description: >-
 
 The `.speckit/` is the source of truth:
 `.speckit/gestion-projet/revue-tickets/validation-fonctionnelle.md`, and
-`.speckit/choix-implementation/deploiement/environnement-de-validation-fonctionnelle.md`. **Read
-both sections again, in
+`.speckit/choix-implementation/deploiement/environnement-de-validation-fonctionnelle.md`, and, for the validation of a
+theme, `.speckit/choix-implementation/deploiement/guide-de-validation-d-un-theme.md`. **Read
+them again, in
 full, before step 1**: this skill only orders their steps, it adds no rule.
 
 The one way the user validates what they see: the version of the draft pull

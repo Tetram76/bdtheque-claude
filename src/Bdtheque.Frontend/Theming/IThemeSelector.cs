@@ -12,7 +12,7 @@ public interface IThemeSelector
 /// <summary>
 /// The theme of the visit of the browser (<see cref="VisitTheme"/>), read from its cookie, which carries the visit on
 /// when the request continues it otherwise (new visit, new date, theme drawn again). Chosen while the page is rendered
-/// statically, by its root component, before the response starts (choix-implementation/socle/themes.md): an interactive
+/// statically, by its root component, before the response starts (choix-implementation/socle/theme-de-la-visite.md): an interactive
 /// circuit has no request, and never asks. The page, rendered after its root component, finds
 /// the visit continued (the audience measurement records its usages in it).
 /// </summary>

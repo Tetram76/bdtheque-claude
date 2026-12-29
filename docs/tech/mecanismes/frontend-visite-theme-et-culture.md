@@ -19,7 +19,7 @@ code:
 
 Certaines décisions de `frontend` ne dépendent pas des données de la collection, mais du navigateur qui affiche la page : son fuseau horaire, et donc la date du jour chez l'utilisateur, la visite en cours, le thème tiré pour cette visite, et ce que la mesure d'audience relève. Comme les pages sont rendues par le serveur, tout ce que seul le navigateur sait doit parvenir au serveur par des cookies, que des scripts écrivent.
 
-Les raisons et les règles de ces mécanismes sont exposées dans [Internationalisation](../../../.speckit/choix-implementation/socle/transverse/internationalisation.md), [Thèmes](../../../.speckit/choix-implementation/socle/themes.md) et [Relevé par le frontend](../../../.speckit/choix-implementation/mesure-audience/releve-par-le-frontend.md). Le rendu des pages lui-même est décrit dans [Frontend : rendu des pages et fiches de saisie](frontend-rendu-et-saisie.md).
+Les raisons et les règles de ces mécanismes sont exposées dans [Internationalisation](../../../.speckit/choix-implementation/socle/transverse/internationalisation.md), [Thèmes](../../../.speckit/choix-implementation/socle/themes.md), [Thème de la visite](../../../.speckit/choix-implementation/socle/theme-de-la-visite.md), [Couleurs du jour](../../../.speckit/choix-implementation/socle/couleurs-du-jour.md) et [Relevé par le frontend](../../../.speckit/choix-implementation/mesure-audience/releve-par-le-frontend.md). Le rendu des pages lui-même est décrit dans [Frontend : rendu des pages et fiches de saisie](frontend-rendu-et-saisie.md).
 
 ## L'écran d'accueil de la première requête
 

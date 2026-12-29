@@ -70,7 +70,7 @@ public sealed class AdvancedSearchCaptureTests(RecordsApplication application) :
 
     // The states a click opens, which no address carries: the panel of the first condition of a state, its line highlighted under
     // it; the same, the menu of its data open under its field. The line « … » of a condition added would grow the page under the
-    // panel, whose window a capture never changes then (choix-implementation/socle/themes.md): the tests of the component fix it.
+    // panel, whose window a capture never changes then (choix-implementation/outillage/captures-de-reference.md): the tests of the component fix it.
     private static readonly Dictionary<string, (string State, Func<IPage, Task> Open)> Opened = new()
     {
         ["panel"] = ("nested", page => page.Locator(".criteria-sentence").First.ClickAsync()),

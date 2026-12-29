@@ -12,7 +12,7 @@ namespace Bdtheque.EndToEnd.Tests;
 /// of the application in the host of the tests only (<see cref="ApplicationHost"/>), never in production.
 /// <para>
 /// Only the theme changes: the selector of the application still continues the visit, as at every page (a page records
-/// its usages in it, choix-implementation/socle/themes.md), and the visit takes the fixed theme, which its cookie keeps,
+/// its usages in it, choix-implementation/socle/theme-de-la-visite.md), and the visit takes the fixed theme, which its cookie keeps,
 /// as the choice of the validation environment does (<c>ChosenThemeSelector</c>).
 /// </para>
 /// </summary>
