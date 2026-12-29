@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Rejeu d''une recherche enregistrée'
 description: 'Menu des recherches enregistrées sous « Recherche avancée », écran du rejeu sans les critères, valeurs des conditions variables demandées avant tout lancement, « Utiliser comme modèle », smartphone ; à lire pour tout rejeu d''une recherche enregistrée dans la consultation.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T13:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T12:00:00Z }
 ---
 
 # Rejeu d'une recherche enregistrée
@@ -31,7 +31,7 @@ Page à part, de haut en bas :
   - puis **« Rechercher »**, bouton principal.
   - **Les valeurs sont demandées avant tout lancement** : la recherche n'est jamais lancée sans elles. Une valeur manquante met son champ en erreur, et la recherche ne part pas.
 - **Sans condition variable**, la recherche est lancée à l'ouverture de l'écran : ses résultats suivent la description.
-- **Bloc « Résultats »**, une fois la recherche lancée, présenté comme celui de l'écran de la recherche avancée : leur nombre, les fiches présentées comme dans la consultation, la pagination, « Aucune fiche ne remplit ces critères. » sans résultat.
+- **Bloc « Résultats »**, une fois la recherche lancée, présenté comme celui de l'écran de la recherche avancée : les fiches présentées comme dans la consultation, la pagination, « Aucune fiche ne remplit ces critères. » sans résultat.
 - **Smartphone** : chaque condition variable sur plusieurs lignes, sa phrase, puis ses champs ; les résultats comme dans leur liste au smartphone.
 
 ## Utiliser comme modèle

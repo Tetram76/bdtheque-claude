@@ -55,7 +55,7 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
         await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true }).ClickAsync();
 
         await Assertions.Expect(page).ToHaveURLAsync(new Regex($"{Regex.Escape(AppPaths.AdvancedSearch)}\\?entity=genres&criteria="));
-        await Assertions.Expect(page.Locator(".advanced-search-count")).ToHaveTextAsync("1 genre");
+        await Assertions.Expect(page.Locator(".advanced-search-results .pagination-position")).ToHaveTextAsync("Genres 1 à 1 sur 1");
         // The criteria presented again, as searched.
         await Assertions.Expect(Line(page, $"« A {_marker} »")).ToHaveCountAsync(1);
         await page.Locator(".advanced-search-results").GetByRole(AriaRole.Link, new() { Name = $"Genre B {_marker}" }).ClickAsync();

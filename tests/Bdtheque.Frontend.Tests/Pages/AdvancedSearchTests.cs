@@ -100,7 +100,7 @@ public sealed class AdvancedSearchTests : BunitContext, IDisposable
     }
 
     [Fact]
-    public void TheAlbums_AreCounted_AndPresentedAsTheirListPresentsThem_WithTheirPages()
+    public void TheAlbums_ArePresentedAsTheirListPresentsThem_WithTheirPages_WhichAloneCountThem()
     {
         _results = new Page<AlbumCatalogListItem>(
             [new(Album, null, [new(Guid.CreateVersion7(), "Goscinny", "René", null)], 1965, null, null, AlbumCollectionState.InCollection)],
@@ -108,7 +108,9 @@ public sealed class AdvancedSearchTests : BunitContext, IDisposable
 
         var page = Open(new AdvancedSearchAddress(EntityKind.Album, Criteria));
 
-        Assert.Equal("51 albums", Text(page.Find(".advanced-search-count")));
+        // Their number said once, by their pagination, capitalized as that of a list (#864).
+        Assert.Equal($"Albums 1 à {AdvancedSearchAddress.PageSize} sur 51", Text(page.Find(".pagination-position")));
+        Assert.Empty(page.FindAll(".advanced-search-count"));
         Assert.Equal("Possédé", Text(page.Find(".album-rows .album-row:not(.album-row-head) .album-state")));
         Assert.Contains(page.FindAll(".advanced-search-results a"), link => link.GetAttribute("href") == AppPaths.Album(Album.Id));
         Assert.Contains(
@@ -125,7 +127,7 @@ public sealed class AdvancedSearchTests : BunitContext, IDisposable
 
         var hit = page.Find(".record-hit");
         Assert.Equal(("Dargaud [1965] - ISBN 9782012101340", AppPaths.Album(Album.Id)), (Text(hit.QuerySelector("a")!), hit.QuerySelector("a")!.GetAttribute("href")));
-        Assert.Equal("1 édition", Text(page.Find(".advanced-search-count")));
+        Assert.Equal("Éditions 1 à 1 sur 1", Text(page.Find(".pagination-position")));
     }
 
     [Fact]
@@ -145,7 +147,7 @@ public sealed class AdvancedSearchTests : BunitContext, IDisposable
         var page = Open(new AdvancedSearchAddress(EntityKind.Album, Criteria));
 
         Assert.Equal("Aucune fiche ne remplit ces critères.", Text(page.Find(".advanced-search-results .empty-list strong")));
-        Assert.Empty(page.FindAll(".advanced-search-count"));
+        Assert.Empty(page.FindAll(".pagination"));
     }
 
     [Fact]

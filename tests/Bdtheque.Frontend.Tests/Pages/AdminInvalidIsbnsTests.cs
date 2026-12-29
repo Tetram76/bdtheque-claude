@@ -89,15 +89,37 @@ public sealed class AdminInvalidIsbnsTests : BunitContext, IDisposable
     }
 
     [Fact]
-    // Its title, that of its entry on the home page, with the number of errors to correct it counts; nothing is created here.
-    public void Heading_TheTitleTheNumberOfErrorsToCorrect_AndWhatCorrectingDoes()
+    // Its title, that of its entry on the home page; nothing is created here.
+    public void Heading_ItsTitle_AndWhatCorrectingDoes()
     {
         var page = Open("");
 
         Assert.Equal(["Administration", "ISBN au chiffre de contrôle incohérent"], page.FindAll(".breadcrumb li").Select(item => item.TextContent.Trim()));
-        Assert.Equal(("ISBN au chiffre de contrôle incohérent", "7"), (page.Find("h1").FirstChild!.TextContent.Trim(), Text(page.Find(".list-heading-count"))));
+        Assert.Equal("ISBN au chiffre de contrôle incohérent", page.Find("h1").FirstChild!.TextContent.Trim());
         Assert.Empty(page.FindAll(".list-heading a.button"));
         Assert.Equal("« Corriger » remplace l'ISBN saisi par l'ISBN corrigé.", Text(page.Find(".list-heading-note")));
+    }
+
+    [Theory]
+    // Every inconsistent ISBN, the errors accepted included, whatever the list presents (#866, decision of the user): not the
+    // number of the home page, which counts only the errors to correct.
+    [InlineData("")]
+    [InlineData("state=Accepted")]
+    [InlineData("q=978&state=All")]
+    [InlineData("entry=B&state=All")]
+    public void Heading_GivesTheNumberOfEveryError_WhateverTheCriteria(string criteria)
+    {
+        _api.Answers["/admin/editions/invalid-isbns?state=All&page=1&pageSize=1"] =
+            new InvalidIsbnList(new Page<InvalidIsbnListItem>([Dargaud], 1, 1, 12), NoFilters);
+
+        Assert.Equal("12", Text(Open(criteria).Find(".list-heading-count")));
+    }
+
+    [Fact]
+    public void Heading_WhenTheListPresentsEveryError_GivesTheNumberOfTheList()
+    {
+        Assert.Equal("3", Text(Open("state=All").Find(".list-heading-count")));
+        Assert.Single(_api.Requested, path => path.StartsWith("/admin/editions/invalid-isbns", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -271,7 +293,7 @@ public sealed class AdminInvalidIsbnsTests : BunitContext, IDisposable
     }
 
     [Theory]
-    // As in any list of the administration, no count: the title gives the errors to correct, the pagination those of the list (#824).
+    // As in any list of the administration, no count: the title gives every error, the pagination those of the list (#824).
     [InlineData("")]
     [InlineData("q=978&state=All")]
     public void Summary_TheOrderAlone_WithoutCount(string criteria)

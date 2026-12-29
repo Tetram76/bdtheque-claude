@@ -127,6 +127,14 @@ public sealed class SeriesListTests : BunitContext, IDisposable
     }
 
     [Fact]
+    public void Row_OfASeriesWithoutStatus_ItsDashMarked_ForTheRowOnTwoLinesToWithdrawIt()
+    {
+        var cells = Open("").FindAll(".series-row:not(.series-row-head) .series-status");
+
+        Assert.Equal([true, false, false], cells.Select(cell => cell.HasAttribute("data-none")));
+    }
+
+    [Fact]
     public void Row_OfASeriesWithoutAlbum_HasTheDashOfAZero()
     {
         var zorro = Open("").FindAll(".series-row:not(.series-row-head)")[2];
@@ -139,15 +147,27 @@ public sealed class SeriesListTests : BunitContext, IDisposable
     }
 
     [Fact]
-    public void Heading_GivesTheNumberOfAllTheSeries_AndTheSummaryThoseFound()
+    public void Heading_GivesTheNumberOfAllTheSeries_WhateverTheCriteria()
     {
         Answer([Gaston], totalCount: 1);
 
         var page = Open("state=InCollection");
 
         Assert.Equal("412", Text(page.Find(".list-heading-count")));
-        Assert.Contains("1 série sur 412", Text(page.Find(".list-summary")));
         Assert.Empty(page.FindAll(".list-heading nav"));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("entry=B")]
+    [InlineData("state=InCollection")]
+    // No count, as in a list of the administration: its title gives the total of the collection, its pagination the number of
+    // records of the list (#864).
+    public void Summary_TheOrderAlone_WithoutCount(string criteria)
+    {
+        var summary = Open(criteria).Find(".list-summary");
+
+        Assert.Equal(["Triées par titre"], summary.Children.Select(Text));
     }
 
     [Fact]

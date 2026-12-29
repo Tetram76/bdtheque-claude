@@ -229,6 +229,9 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
             [Credit(lund, ContributionRole.Scenarist), Credit(tanabe, ContributionRole.Illustrator)]));
         var pointZero = await data.AlbumAsync(Album("Point zéro", omega, 1, 2024));
         data.Landmark("album.pointZero", pointZero.Id);
+        // Its next volume, whose date of first publication is not known: with its series without status, what a card of the lists
+        // withdraws on a smartphone (visuel/charte-graphique/convivialite-et-efficacite.md).
+        await data.AlbumAsync(Album("Point de fuite", omega, 2, 2025) with { FirstPublicationYear = null });
         // Designated by a saved search: the deletion of the album is refused while the search designates it.
         await data.SavedSearchAsync("Albums à suivre", pointZero.Id);
         // A saved search described, of which a condition is variable: its list shows the description under its name, and the
