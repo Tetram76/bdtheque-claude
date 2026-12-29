@@ -124,7 +124,7 @@ public sealed class AdminAlbumEditionsTests(ApplicationHost application) : Brows
         // The edition targeted is the intent itself, which is not counted in what it takes along
         // (fonctionnel/regles-metier/suppression-des-entites.md); without visuals, nothing else is concerned.
         await Assertions.Expect(dialog).ToContainTextAsync("Aucune autre fiche n'est concernée.");
-        await dialog.GetByRole(AriaRole.Button, new() { Name = "Supprimer définitivement" }).ClickAsync();
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Retirer définitivement" }).ClickAsync();
 
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbumEditions(album.Id)));
         await Assertions.Expect(page.Locator(".album-editions-count").Last).ToHaveTextAsync("Aucune intention d'acquisition.");
@@ -153,7 +153,7 @@ public sealed class AdminAlbumEditionsTests(ApplicationHost application) : Brows
         await page.GetByRole(AriaRole.Button, new() { Name = $"Autres actions sur l'intention : « Lagune {_marker} [2023]" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Retirer l'intention…" }).ClickAsync();
         var dialog = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Retirer cette intention d'acquisition ?" });
-        await dialog.GetByRole(AriaRole.Button, new() { Name = "Supprimer définitivement" }).ClickAsync();
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Retirer définitivement" }).ClickAsync();
 
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminAlbumEditions(album.Id)));
         await Assertions.Expect(page.Locator(".album-editions-count")).ToHaveTextAsync(["Aucune édition dans la collection.", "Aucune intention d'acquisition."]);

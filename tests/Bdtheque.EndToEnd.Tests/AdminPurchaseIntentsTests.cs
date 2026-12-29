@@ -101,7 +101,7 @@ public sealed class AdminPurchaseIntentsTests(ApplicationHost application) : Bro
         // The edition targeted is the intent itself, which is not counted in what it takes along
         // (fonctionnel/regles-metier/suppression-des-entites.md); without visuals, nothing else is concerned.
         await Assertions.Expect(dialog).ToContainTextAsync("Aucune autre fiche n'est concernée.");
-        await dialog.GetByRole(AriaRole.Button, new() { Name = "Supprimer définitivement" }).ClickAsync();
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Retirer définitivement" }).ClickAsync();
 
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminPurchaseIntents, $"?q={_marker}"));
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync($"Aucune intention d'acquisition ne correspond à « {_marker} ».");
