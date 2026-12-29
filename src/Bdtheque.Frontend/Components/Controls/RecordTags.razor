@@ -9,7 +9,7 @@
 }
 <div class="record-tags-field">
     <div class="record-tags">
-        @foreach (var item in Presented)
+        @foreach (var item in Presented())
         {
             if (Removed(item))
             {
@@ -51,7 +51,7 @@
     public IReadOnlyList<RecordOption>? Read { get; set; }
 
     // The records read, removed or not, each in its place, then those added: removing or restoring one moves none (#856).
-    private IEnumerable<RecordOption> Presented => Read is null
+    private IEnumerable<RecordOption> Presented() => Read is null
         ? Items
         : [.. Read.Select(read => Items.FirstOrDefault(item => item.Id == read.Id) ?? read), .. Items.Where(item => Read.All(read => read.Id != item.Id))];
 
