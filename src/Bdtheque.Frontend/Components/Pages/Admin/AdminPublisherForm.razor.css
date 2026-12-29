@@ -62,6 +62,8 @@
 .publisher-collection {
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--control-height);
+    /* As tall once removed, its field gone, as before: the rows below stay where they are. */
+    grid-template-rows: minmax(var(--control-height), auto);
     align-items: center;
     gap: var(--space-xs) var(--space-m);
     padding-block: var(--space-s);
@@ -126,8 +128,9 @@
     }
 }
 
-/* Removed at the saving: struck, in the muted text, until then. */
+/* Removed at the saving: struck, in the muted text, until then, its name where its field wrote it. */
 .publisher-collection[data-removed] .publisher-collection-name {
+    padding-inline: calc(var(--border-width-control) + var(--control-padding-inline));
     color: var(--color-text-muted);
     text-decoration: line-through;
 }
