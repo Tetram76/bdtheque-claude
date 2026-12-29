@@ -45,7 +45,7 @@ function Read-Source([string] $path) {
 }
 
 function Get-Fingerprint([byte[]] $content) {
-    [Convert]::ToHexStringLower([Security.Cryptography.SHA256]::HashData($content))
+    [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($content)).ToLowerInvariant()
 }
 
 # A PDF is read away from the repository: a link to one of its files leads to GitHub, only the figures stay relative.
