@@ -103,9 +103,9 @@ else
                             <input id="@control.Id" type="text" inputmode="numeric" maxlength="4" aria-describedby="@control.DescribedBy"
                                    aria-invalid="@control.Invalid" @bind="Entry.PageCount" />
                         </Field>
-                        <div class="edition-flag">
+                        <ChoicesBesideFields>
                             <Choice Id="edition-color" Label="@L["Color"]" State="@DatumState("color")"><input type="checkbox" @bind="Entry.IsColor" /></Choice>
-                        </div>
+                        </ChoicesBesideFields>
                     </div>
                 </div>
             </Block>
@@ -131,10 +131,12 @@ else
                                        aria-invalid="@control.Invalid" @bind="Entry.AcquisitionDate" />
                             </Field>
                             @EnumList("edition-condition", "condition", L["Condition"], () => Entry.Condition, value => Entry.Condition = value)
-                            <div class="edition-flag edition-flags">
-                                <Choice Id="edition-second-hand" Label="@L["SecondHand"]" State="@DatumState("secondHand")"><input type="checkbox" @bind="Entry.IsSecondHand" /></Choice>
-                                <Choice Id="edition-dedicated" Label="@L["Dedicated"]" State="@DatumState("dedicated")"><input type="checkbox" @bind="Entry.IsDedicated" /></Choice>
-                            </div>
+                            <ChoicesBesideFields>
+                                <div class="edition-flags">
+                                    <Choice Id="edition-second-hand" Label="@L["SecondHand"]" State="@DatumState("secondHand")"><input type="checkbox" @bind="Entry.IsSecondHand" /></Choice>
+                                    <Choice Id="edition-dedicated" Label="@L["Dedicated"]" State="@DatumState("dedicated")"><input type="checkbox" @bind="Entry.IsDedicated" /></Choice>
+                                </div>
+                            </ChoicesBesideFields>
                             <Field Id="edition-reference" Label="@L["Reference"]" State="@DatumState("reference")" Error="@Errors.For("/personalReference")"
                                    Context="control">
                                 <input id="@control.Id" type="text" class="edition-reference" placeholder="@L["Reference.Placeholder"]" aria-describedby="@control.DescribedBy"
@@ -160,13 +162,13 @@ else
                                      Help="@L["InitialValue.Help"]" />
                         @* A free edition has no value: its amounts are emptied and disabled; a purchase is never free, the box
                            disabled by the mode « Achat » (fonctionnel/presentation/libelles-contextuels-sur-l-edition.md). *@
-                        <div class="edition-flag edition-free">
+                        <ChoicesBesideFields>
                             <Choice Id="edition-free" Label="@L["Free"]" State="@DatumState("free")">
                                 <input id="edition-free" type="checkbox" checked="@Entry.IsFree" disabled="@IsPurchase" aria-describedby="edition-free-help"
                                        @onchange="args => Entry.SetFree(args.Value is true)" />
                             </Choice>
                             <p class="edition-help" id="edition-free-help">@FreeHelp</p>
-                        </div>
+                        </ChoicesBesideFields>
                     </div>
                 </Block>
             }

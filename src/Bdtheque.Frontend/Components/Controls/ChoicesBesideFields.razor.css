@@ -1,0 +1,14 @@
+/* As high as its line, which only the fields beside it make higher than itself. */
+.choices-beside-fields {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+}
+
+/* The room of the label of a field, taken from the height the line leaves: none when the boxes are alone on it, which no
+   selector tells. */
+.choices-beside-fields::before {
+    content: "";
+    flex: 1 1 0;
+    max-block-size: calc(var(--font-size-small) * var(--line-height-text) + var(--space-xs));
+}
