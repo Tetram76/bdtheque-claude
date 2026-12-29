@@ -48,7 +48,7 @@ Ce que les hooks ajoutent au contexte est un coût de l'outillage, distinct de c
 
 ## Limites
 
-- Les hooks n'existent que dans Claude Code : un autre agent n'a que la consigne d'`AGENTS.md`.
+- Les hooks n'existent que dans Claude Code, où le réglage `disableAllHooks` les désactive : un autre agent n'a que la consigne d'`AGENTS.md`.
 - Le verrou garantit que le texte est entré dans le contexte, pas qu'il a été appliqué.
 - Un retour en arrière dans la conversation (*rewind*) retire des lectures du contexte sans qu'aucun hook documenté le signale : l'état les tient encore pour faites.
 - Un fichier que ne régit aucun document se modifie sans lecture.
