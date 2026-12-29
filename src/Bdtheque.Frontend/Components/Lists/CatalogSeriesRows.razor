@@ -22,7 +22,7 @@
                 <RowEntry><a href="@AppPaths.SeriesRecord(row.Id)">@row.Title</a></RowEntry>
             </span>
             <span class="series-meta">
-                <span class="series-status" role="cell">
+                <span class="series-status" role="cell" data-none="@(row.Status is null)">
                     @if (row.Status is { } status)
                     {
                         @Values.Of(status)

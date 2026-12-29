@@ -26,7 +26,7 @@
 
 <ListLayout Title="@L["ListTitle"]" Set="RecordSet.Checks" Problem="_problem" Loaded="@(_list is not null)">
     <Heading>
-        <ListHeading Title="@L["Title"]" TotalCount="_checks?.InvalidIsbnCount" Note="@L["Note"]" />
+        <ListHeading Title="@L["Title"]" TotalCount="_wholeCount" Note="@L["Note"]" />
     </Heading>
     <ChildContent>
         @if (_actionProblem is not null)
@@ -43,7 +43,6 @@
 
         <InitialNavigation Current="@_query.Entry" EntryHref="@(entry => (_query with { Entry = entry, Page = 1 }).Href())" />
 
-        @* Out of every error to correct, the number of the home page, once searched or filtered beyond the state by default. *@
         <ListSummary Order="@L["Order"]" />
 
         @if (_list!.Editions.Items.Count == 0)
@@ -201,7 +200,7 @@
     private string? PostedTarget { get; set; }
 
     private InvalidIsbnListQuery _query = new();
-    private AdminChecks? _checks;
+    private int? _wholeCount;
     private ApplicationSettings? _settings;
     private InvalidIsbnList? _list;
     private ApiProblem? _problem;
@@ -233,8 +232,6 @@
                 return;
             }
 
-            // The number of errors to correct, that of the home page of the administration.
-            _checks = await Api.GetAsync<AdminChecks>("/admin/checks");
             _settings = await Api.GetAsync<ApplicationSettings>("/catalog/settings");
             _list = await Api.GetAsync<InvalidIsbnList>(_query.ApiPath());
             // A page beyond the last one (the page of its only edition once corrected, an old address) is no empty list: its
@@ -244,6 +241,12 @@
                 Navigation.NavigateTo((_query with { Page = (editions.TotalCount + editions.Size - 1) / editions.Size }).Href());
                 return;
             }
+
+            // The number of every error, those accepted included, whatever the list presents (visuel/listes/liste-par-liste.md):
+            // not that of the home page, which counts the errors to correct. It is that of the list itself, unless narrowed.
+            _wholeCount = _query.IsNarrowed || _query.Entry is not null
+                ? (await Api.GetAsync<InvalidIsbnList>(new InvalidIsbnListQuery(State: InvalidIsbnState.All).ApiPath(1))).Editions.TotalCount
+                : _list.Editions.TotalCount;
         }
         catch (ApiProblemException exception)
         {

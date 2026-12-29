@@ -1,20 +1,8 @@
-/* The count, if any, and the order of the list, recalled in plain words. */
+/* The order of the list, recalled in plain words, on the right. */
 .list-summary {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-xs) var(--space-m);
+    justify-content: flex-end;
     margin: 0;
     color: var(--color-text-muted);
     font-size: var(--font-size-small);
-}
-
-.list-summary strong {
-    color: var(--color-text);
-}
-
-/* Alone, without a count before it, the order keeps its place on the right; after a count, it wraps under it on the left. */
-.list-summary-order:only-child {
-    margin-inline-start: auto;
 }
