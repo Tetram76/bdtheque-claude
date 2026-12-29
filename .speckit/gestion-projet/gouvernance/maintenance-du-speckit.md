@@ -5,7 +5,7 @@ description: 'Format OKF des concepts (en-tête, socle, applies_to), carte, log.
 applies_to:
   - '.speckit/**'
   - 'AGENTS.md'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T10:08:28Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T11:05:00Z }
 ---
 
 # Maintenance du .speckit
@@ -18,7 +18,7 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T10:08:28Z }
   - `title`, le titre du concept, repris par son titre de niveau 1 ;
   - `description`, obligatoire : une phrase qui dit ce que porte le concept et **quand il s'applique**, telle que la carte la présente ;
   - `tags` : `socle` pour un concept qui s'applique quel que soit le chantier (toujours lu, `AGENTS.md`) ; un concept qui ne s'applique qu'à un moment précis du travail (commit, création d'une Pull Request, push, merge, création d'un ticket…) n'est pas au socle : la table des moments d'`AGENTS.md` le désigne pour ce moment, suivi, quand il n'est utile que dans certains cas, de sa condition entre parenthèses, que le hook du dépôt affiche avec lui. Le socle, lu à chaque conversation, ne contient que ce qui est utile à tout chantier : seul ce qui est utile est lu (exigence de l'utilisateur) ;
-  - `applies_to` : les motifs (`*`, `**`) des fichiers du dépôt que le concept régit, lorsqu'il régit du code existant ; chaque motif désigne au moins un fichier, et ne couvre que des fichiers dont la modification exige la lecture du concept, qui est alors imposée ([Lecture imposée avant une modification](../../choix-implementation/outillage/lecture-imposee.md)) ;
+  - `applies_to` : les motifs (`*`, `**`, et `**/` pour un nombre quelconque de dossiers, même aucun) des fichiers du dépôt que le concept régit, lorsqu'il régit du code existant ; chaque motif désigne au moins un fichier, et ne couvre que des fichiers dont la modification exige la lecture du concept, qui est alors imposée ([Lecture imposée avant une modification](../../choix-implementation/outillage/lecture-imposee.md)) ;
   - `generated: { by, at }` : l'auteur (`claude-code/<modèle>`, ou `human:<identifiant>`) et l'instant (ISO 8601, UTC) de la dernière modification du contenu, mis à jour par toute modification ;
   - `verified` : seulement pour un contenu que l'utilisateur a explicitement validé, `{ by: human:<identifiant>, at: <instant> }`, jamais apposé d'office.
 - **Carte** : chaque dossier a un `index.md`, sans en-tête (sauf celui de la racine, qui déclare `okf_version`), qui ne fait que lister ses concepts et ses sous-dossiers, chacun avec sa description, dans l'ordre de lecture. Tout concept ajouté, retiré, déplacé ou dont la description change met à jour son `index.md` dans le même commit. Seules les cartes de la racine, de ses dossiers et de `gestion-projet/` sont lues à chaque conversation ; celle d'un autre sous-dossier l'est pour un chantier qui touche son sujet (`AGENTS.md`), que dit son entrée dans la carte de son dossier parent : cette entrée porte donc toujours une description, ce que vérifie `SpeckitStructureTests`. Une carte qui dépasse sa limite de tokens peut voir une partie de ses entrées extraite en sous-dossier, avec sa propre carte : c'est une possibilité à envisager, non une obligation (exigence de l'utilisateur).

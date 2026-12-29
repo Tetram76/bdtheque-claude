@@ -148,7 +148,7 @@ public sealed partial class SpeckitStructureTests
             .SelectMany(concept => (ReadHeader(concept)?.GetValueOrDefault("applies_to") ?? [])
                 .Skip(1)
                 .Select(pattern => (Concept: concept, Pattern: Unquote(pattern))))
-            .Where(item => !files.Any(Glob(item.Pattern).IsMatch))
+            .Where(item => !files.Any(RepositoryFiles.Glob(item.Pattern).IsMatch))
             .Select(item => $"{Relative(item.Concept)}: applies_to '{item.Pattern}' designates no file");
 
         Assert.Empty(violations);
@@ -293,9 +293,6 @@ public sealed partial class SpeckitStructureTests
                 pending.Push(sub);
         }
     }
-
-    private static Regex Glob(string pattern) =>
-        new("^" + Regex.Escape(pattern).Replace(@"\*\*", "\u0001").Replace(@"\*", "[^/]*").Replace("\u0001", ".*") + "$");
 
     [GeneratedRegex(@"^\{ by: (?:[\w.-]+/[\w.-]+|human:\S+|process:\S+), at: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z \}$")]
     private static partial Regex GeneratedPattern();

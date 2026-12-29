@@ -12,9 +12,10 @@
 #>
 Set-StrictMode -Version Latest
 
-# '**' crosses folders, '*' does not.
+# '**' crosses folders, none included when a '/' follows it; '*' does not.
 function ConvertTo-GlobRegex([string] $Pattern) {
-    $escaped = [regex]::Escape($Pattern).Replace('\*\*', "`u{1}").Replace('\*', '[^/]*').Replace("`u{1}", '.*')
+    $escaped = [regex]::Escape($Pattern).Replace('\*\*/', "`u{2}").Replace('\*\*', "`u{1}").Replace('\*', '[^/]*')
+    $escaped = $escaped.Replace("`u{2}", '(.*/)?').Replace("`u{1}", '.*')
     [regex] "^$escaped$"
 }
 

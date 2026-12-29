@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace Bdtheque.Infrastructure.Tests;
 
 /// <summary>Files of the repository that the tests confront with what they test.</summary>
@@ -12,6 +14,11 @@ internal static class RepositoryFiles
     public static string Root { get; } = FindRoot();
 
     public static string Read(string relativePath) => File.ReadAllText(Path.Combine(Root, relativePath));
+
+    /// <summary>A pattern of applies_to or of code, read as scripts/DocumentationMap.psm1 reads it.</summary>
+    public static Regex Glob(string pattern) =>
+        new("^" + Regex.Escape(pattern).Replace(@"\*\*/", "\u0002").Replace(@"\*\*", "\u0001").Replace(@"\*", "[^/]*")
+            .Replace("\u0002", "(.*/)?").Replace("\u0001", ".*") + "$");
 
     private static string FindRoot()
     {
