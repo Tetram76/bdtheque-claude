@@ -1,5 +1,12 @@
 # Journal des changements du .speckit
 
+## 2026-12-29
+
+* **Décisions de l'utilisateur** (#856) : sur smartphone, les actions écrites comme un lien (« Rétablir », « Retirer », « Réinitialiser », « Reprendre », « Rejeter ») font elles aussi 40 px, sauf dans le plan des critères de la recherche avancée ([Convivialité et efficacité](visuel/charte-graphique/convivialite-et-efficacite.md)) ; « + Nouvelle collection » a un cadre plein dans [Le fanzine en risographie](visuel/dashboard/le-fanzine-en-risographie.md). **Choix** : une action qui ajoute à une liste est un seul composant, son trait un contrat des thèmes ([Thèmes](choix-implementation/socle/themes.md)).
+* **Décision de l'utilisateur** (#867) : partout, « Annuler », puis l'action ([Convivialité et efficacité](visuel/charte-graphique/convivialite-et-efficacite.md)) ; la ligne d'un genre la suit, ses boutons alignés sur son champ ([Saisie selon l'entité](visuel/listes/saisie-selon-l-entite.md)).
+* **Décision de l'utilisateur** (#868) : le retrait d'une intention d'acquisition se confirme par « Retirer définitivement », et son refus est « Retrait impossible » ([Suppression des entités](fonctionnel/regles-metier/suppression-des-entites.md)).
+* **Décision de l'utilisateur** (#870) : pour un nombre nul d'albums dans la collection, « aucun » est réservé au cas où la mention du total est redondante ([Convivialité et efficacité](visuel/charte-graphique/convivialite-et-efficacite.md)).
+
 ## 2026-12-28
 
 * **Exigences de l'utilisateur** (#821) : l'ergonomie doit être adaptée au support, grand écran ou smartphone, et la règle KISS, une même chose ne se fait que d'une seule façon, ne s'applique qu'à un support donné, jamais d'un support à l'autre ([Convivialité et efficacité](visuel/charte-graphique/convivialite-et-efficacite.md)).
