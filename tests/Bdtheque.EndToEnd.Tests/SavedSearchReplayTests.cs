@@ -52,7 +52,7 @@ public sealed partial class SavedSearchReplayTests(ApplicationHost application) 
         await Values(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true }).ClickAsync();
 
         await Assertions.Expect(page).ToHaveURLAsync(ReplayWithValues());
-        await Assertions.Expect(page.Locator(".advanced-search-count")).ToHaveTextAsync("1 genre");
+        await Assertions.Expect(page.Locator(".advanced-search-results .pagination-position")).ToHaveTextAsync("Genres 1 à 1 sur 1");
         await Assertions.Expect(page.Locator(".advanced-search-results").GetByRole(AriaRole.Link, new() { Name = $"Genre {_marker} un" })).ToBeVisibleAsync();
         // The value presented again, as searched, and said with the value of the launch.
         await Assertions.Expect(Values(page).GetByLabel("Valeur de « Libellé »", new() { Exact = true })).ToHaveValueAsync($"{_marker} un");
@@ -69,7 +69,7 @@ public sealed partial class SavedSearchReplayTests(ApplicationHost application) 
         await PageReadiness.GotoAsync(page, AppPaths.SavedSearchReplay(saved.Id));
 
         await Assertions.Expect(page.Locator("form.criteria")).ToHaveCountAsync(0);
-        await Assertions.Expect(page.Locator(".advanced-search-count")).ToHaveTextAsync("1 genre");
+        await Assertions.Expect(page.Locator(".advanced-search-results .pagination-position")).ToHaveTextAsync("Genres 1 à 1 sur 1");
         await Assertions.Expect(page.Locator(".advanced-search-explanation")).ToContainTextAsync($"Libellé contient « {_marker} »");
     }
 

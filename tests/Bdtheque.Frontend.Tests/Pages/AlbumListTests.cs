@@ -110,9 +110,13 @@ public sealed class AlbumListTests : BunitContext, IDisposable
 
         Assert.Equal("Le Bleu est une couleur chaude", Text(bleu.QuerySelector(".album-main")!));
         Assert.Equal("—", bleu.QuerySelector(".album-date [aria-hidden]")!.TextContent.Trim());
-        // A rating not given: marked, for the row on two lines to withdraw it, as a zero of a list.
-        Assert.True(bleu.QuerySelector(".album-rating")!.HasAttribute("data-none"));
-        Assert.False(Open("").FindAll(".album-row:not(.album-row-head)")[0].QuerySelector(".album-rating")!.HasAttribute("data-none"));
+        // A date unknown and a rating not given: marked, for the row on two lines to withdraw them, as a zero of a list.
+        var bijoux = Open("").FindAll(".album-row:not(.album-row-head)")[0];
+        Assert.All([".album-date", ".album-rating"], cell =>
+        {
+            Assert.True(bleu.QuerySelector(cell)!.HasAttribute("data-none"));
+            Assert.False(bijoux.QuerySelector(cell)!.HasAttribute("data-none"));
+        });
     }
 
     [Fact]
@@ -126,14 +130,26 @@ public sealed class AlbumListTests : BunitContext, IDisposable
     }
 
     [Fact]
-    public void Heading_GivesTheNumberOfAllTheAlbums_AndTheSummaryThoseFound()
+    public void Heading_GivesTheNumberOfAllTheAlbums_WhateverTheCriteria()
     {
         Answer([Bijoux], totalCount: 1);
 
         var page = Open("state=InCollection");
 
         Assert.Equal("2 847", Text(page.Find(".list-heading-count")));
-        Assert.Contains("1 album sur 2 847", Text(page.Find(".list-summary")));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("entry=B")]
+    [InlineData("state=InCollection")]
+    // No count, as in a list of the administration: its title gives the total of the collection, its pagination the number of
+    // records of the list (#864).
+    public void Summary_TheOrderAlone_WithoutCount(string criteria)
+    {
+        var summary = Open(criteria).Find(".list-summary");
+
+        Assert.Equal(["Triés par titre, la série tenant lieu de titre aux albums qui n'en ont pas"], summary.Children.Select(Text));
     }
 
     [Fact]

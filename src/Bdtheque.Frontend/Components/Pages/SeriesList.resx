@@ -22,9 +22,6 @@
   <data name="Filter.Genre" xml:space="preserve"><value>Genre</value></data>
   <data name="Filter.Universe" xml:space="preserve"><value>Univers</value></data>
   <data name="Filter.State" xml:space="preserve"><value>Possession</value></data>
-  <data name="Count.None" xml:space="preserve"><value>Aucune série</value></data>
-  <data name="Count.One" xml:space="preserve"><value>1 série</value></data>
-  <data name="Count.Other" xml:space="preserve"><value>{0} séries</value></data>
   <data name="Order" xml:space="preserve"><value>Triées par titre</value></data>
   <data name="Empty.Text" xml:space="preserve"><value>Aucune série ne correspond à {0}.</value></data>
   <data name="Empty.SearchedIn" xml:space="preserve"><value>le titre de la série</value></data>
