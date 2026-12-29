@@ -86,70 +86,112 @@ public sealed class ButtonSizeTests(ApplicationHost application) : BrowserTest<A
         await SmallButtons.AssertNoneAsync(page);
     }
 
-    // The reset of a sort key reaches 40 px without making its line taller: the label and its pills stay as close to their field as
-    // those of the title above, and the touch area leaves both fields theirs. Where the font of a theme is too wide for one line,
-    // the reset is under the label: it is its line then that stays as close to the field.
+    // The reset of a sort key shows in its field (decision of the user, #856): entering a key by hand moves neither the label,
+    // nor the field, nor the mode, « Manuelle » taking the place of « Auto » and « Modifié » coming after it; the text entered
+    // stops before the button.
     [Theory, InEachTheme]
-    public async Task ResetOfASortKey_OnASmartphone_LeavesItsLineAsCloseToItsFieldAsThatOfTheTitle(string theme)
+    public async Task ResetOfASortKey_ShowsInItsField_AndMovesNothing(string theme)
     {
         var marker = Guid.NewGuid().ToString("N")[..8];
         var album = await PostAsync<AlbumForm>("/admin/albums", new AlbumContent(
             $"Album {marker}", null, null, AlbumType.Regular, false, null, null, null, null, null, null, null, null, [], [], []));
-        var page = await NewPageAsync(theme, Smartphone);
-        await ApplicationHost.SignInAsync(page, AppPaths.AdminEditAlbum(album.Id));
-        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
-        await page.GetByLabel("Titre").FillAsync($"Autre {marker}");
-        await Assertions.Expect(page.Locator("label[for=album-title] .modified-mark")).ToBeVisibleAsync();
-        await page.GetByLabel("Clé de tri").FillAsync($"Clef {marker}");
-        await Assertions.Expect(page.Locator(".sort-key-reset")).ToBeVisibleAsync();
+        foreach (var viewport in new[] { Smartphone, new ViewportSize { Width = 1440, Height = 1000 } })
+        {
+            var page = await NewPageAsync(theme, viewport);
+            await ApplicationHost.SignInAsync(page, AppPaths.AdminEditAlbum(album.Id));
+            await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+            // The start, the top and the height of the label, of the mode and of the field.
+            const string Places = """
+                () => ['label[for=album-sort-key]', '.sort-key-mode', '.sort-key-input'].flatMap(selector => {
+                    const box = document.querySelector(selector).getBoundingClientRect();
+                    return [box.left, box.top + scrollY, box.height];
+                })
+                """;
+            var before = await page.EvaluateAsync<double[]>(Places);
 
-        await SmallButtons.AssertNoneAsync(page);
-        var measures = await page.Locator(".sort-key-reset").EvaluateAsync<double[]>("""
-            reset => {
-                const title = document.getElementById('album-title');
-                const key = document.querySelector('.sort-key-input');
-                const bottom = element => { const text = document.createRange(); text.selectNodeContents(element); return text.getBoundingClientRect().bottom; };
-                const mark = input => document.querySelector(`label[for=${input.id}] .modified-mark`);
-                const box = reset.getBoundingClientRect();
-                const below = bottom(reset) > mark(key).getBoundingClientRect().bottom + 4;
-                // The bottom of a text on the line of its label and that of the mark beside it differ by the size of their fonts.
-                const gapOf = (input, last) => input.getBoundingClientRect().top - bottom(last);
-                const x = (box.left + box.right) / 2;
-                // Two pixels inside each field: the browser hits whole pixels, and a field starts at a fraction of one.
-                const owns = (input, y) => document.elementFromPoint(x, y) === input ? 1 : 0;
-                const label = input => document.querySelector(`label[for=${input.id}]`).firstChild;
-                return [gapOf(key, below ? reset : label(key)) - gapOf(title, label(title)), owns(title, title.getBoundingClientRect().bottom - 2), owns(key, key.getBoundingClientRect().top + 2)];
-            }
-            """);
+            await page.GetByLabel("Clé de tri").FillAsync($"Clef {marker}");
+            var reset = page.GetByRole(AriaRole.Button, new() { Name = "Réinitialiser" });
+            await Assertions.Expect(reset).ToBeVisibleAsync();
 
-        Assert.InRange(measures[0], -0.5, 0.5);
-        Assert.Equal([1, 1], measures[1..]);
+            var after = await page.EvaluateAsync<double[]>(Places);
+            Assert.All(before.Zip(after), places => Assert.Equal(places.First, places.Second, 0.5));
+            await Assertions.Expect(page.GetByRole(AriaRole.Textbox, new() { Name = "Clé de tri(obligatoire) Modifié" })).ToBeVisibleAsync();
+            Assert.True(await page.Locator("label[for=album-sort-key] .modified-mark").EvaluateAsync<bool>(
+                "mark => mark.getBoundingClientRect().left >= document.querySelector('.sort-key-mode').getBoundingClientRect().right"));
+            var inside = await reset.EvaluateAsync<bool>("""
+                reset => {
+                    const input = document.querySelector('.sort-key-input'), field = input.getBoundingClientRect(), box = reset.getBoundingClientRect();
+                    const end = field.right - parseFloat(getComputedStyle(input).borderRightWidth) - parseFloat(getComputedStyle(input).paddingRight);
+                    return box.top >= field.top - 0.5 && box.bottom <= field.bottom + 0.5 && box.right <= field.right + 0.5 && end <= box.left + 0.5;
+                }
+                """);
+            Assert.True(inside, $"The reset is not within the end of its field at {viewport.Width} px.");
+            if (viewport == Smartphone)
+                await SmallButtons.AssertNoneAsync(page);
+        }
     }
 
-    // « Rétablir » of a collection removed is wider than the column of the actions: a smallest width of its own would let it shrink
-    // under its text, which would then overflow the row.
+    // A tag removed stays in its place, an arrow taking that of its cross (decision of the user, #856): neither the tags after it nor
+    // the action that adds one move, when it is removed as when it is restored.
     [Theory, InEachTheme]
-    public async Task CollectionRemoved_OnASmartphone_ItsRestoringStaysWithinItsRow(string theme)
+    public async Task TagRemoved_ThenRestored_MovesNothing(string theme)
+    {
+        var marker = Guid.NewGuid().ToString("N")[..8];
+        var genres = new List<Guid>();
+        foreach (var name in new[] { "Aventure", "Humour", "Policier" })
+            genres.Add((await PostAsync<GenreForm>("/admin/genres", new CreateGenreRequest($"{name}{marker}"))).Id);
+        var album = await PostAsync<AlbumForm>("/admin/albums", new AlbumContent(
+            $"Album {marker}", null, null, AlbumType.Regular, false, null, null, null, null, null, null, null, null, genres, [], []));
+        foreach (var viewport in new[] { Smartphone, new ViewportSize { Width = 1440, Height = 1000 } })
+        {
+            var page = await NewPageAsync(theme, viewport);
+            await ApplicationHost.SignInAsync(page, AppPaths.AdminEditAlbum(album.Id));
+            await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+            // Of each tag, of its button, then of the action that adds one: the text, the start, the top and the width.
+            const string Places = """
+                () => [...document.querySelector('.record-tags:has(.tag-text)').querySelectorAll('.tag, .tag button, :scope > button')].map(element => {
+                    const box = element.getBoundingClientRect();
+                    return [box.left, box.top + scrollY, box.width, box.height].map(Math.round).join(' ');
+                })
+                """;
+            var before = await page.EvaluateAsync<string[]>(Places);
+            Assert.Equal(7, before.Length);
+
+            await page.GetByRole(AriaRole.Button, new() { Name = $"Retirer « Aventure{marker} »" }).ClickAsync();
+            var restore = page.GetByRole(AriaRole.Button, new() { Name = $"Rétablir « Aventure{marker} »" });
+            await Assertions.Expect(restore).ToBeVisibleAsync();
+            Assert.Equal(before, await page.EvaluateAsync<string[]>(Places));
+
+            await restore.ClickAsync();
+            await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = $"Retirer « Aventure{marker} »" })).ToBeVisibleAsync();
+            Assert.Equal(before, await page.EvaluateAsync<string[]>(Places));
+        }
+    }
+
+    // The arrow that restores a collection removed takes the place of the bin that removed it, at its size (decision of the user, #856).
+    [Theory, InEachTheme]
+    public async Task CollectionRemoved_ItsRestoringTakesThePlaceOfItsRemoval(string theme)
     {
         var marker = Guid.NewGuid().ToString("N")[..8];
         var publisher = await PostAsync<PublisherForm>("/admin/publishers",
             new PublisherContent($"Dargaud {marker}", null, [new PublisherCollectionContent(null, $"Pilote {marker}")]));
-        var page = await NewPageAsync(theme, Smartphone);
-        await ApplicationHost.SignInAsync(page, AppPaths.AdminEditPublisher(publisher.Id));
-        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+        foreach (var viewport in new[] { Smartphone, new ViewportSize { Width = 1440, Height = 1000 } })
+        {
+            var page = await NewPageAsync(theme, viewport);
+            await ApplicationHost.SignInAsync(page, AppPaths.AdminEditPublisher(publisher.Id));
+            await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+            const string Place = "e => { const b = e.getBoundingClientRect(); return [b.left, b.top + scrollY, b.width, b.height].map(Math.round).join(' '); }";
+            var remove = page.GetByRole(AriaRole.Button, new() { Name = $"Retirer « Pilote {marker} »" });
+            var before = await remove.EvaluateAsync<string>(Place);
 
-        await page.Locator(".publisher-collection-remove").ClickAsync();
-        await Assertions.Expect(page.Locator(".publisher-collection-restore")).ToBeVisibleAsync();
+            await remove.ClickAsync();
+            var restore = page.GetByRole(AriaRole.Button, new() { Name = $"Rétablir « Pilote {marker} »" });
+            await Assertions.Expect(restore).ToBeVisibleAsync();
 
-        await SmallButtons.AssertNoneAsync(page);
-        var overflow = await page.EvaluateAsync<double>("""
-            () => {
-                const text = document.createRange();
-                text.selectNodeContents(document.querySelector('.publisher-collection-restore'));
-                return text.getBoundingClientRect().right - document.querySelector('.publisher-collection').getBoundingClientRect().right;
-            }
-            """);
-        Assert.True(overflow <= 0, $"« Rétablir » overflows its row by {overflow} px.");
+            Assert.Equal(before, await restore.EvaluateAsync<string>(Place));
+            if (viewport == Smartphone)
+                await SmallButtons.AssertNoneAsync(page);
+        }
     }
 
     // The step of the path that the menu of the data goes back by.

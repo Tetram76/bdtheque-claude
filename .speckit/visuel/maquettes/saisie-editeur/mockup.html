@@ -153,7 +153,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
               <sc-for list="{{imprints}}" as="c">
                 <li class="se-imprint" style="padding: 8px 0; border-bottom: {{t.rowB}}">
                   <sc-if value="{{c.removed}}">
-                    <span style="min-width: 0; font-size: 15px; color: {{t.muted}}; text-decoration: line-through; overflow-wrap: anywhere">{{c.name}}</span>
+                    <span style="min-width: 0; min-height: 38px; display: flex; align-items: center; padding: 0 16px; font-size: 15px; color: {{t.muted}}; text-decoration: line-through; overflow-wrap: anywhere">{{c.name}}</span>
                   </sc-if>
                   <sc-if value="{{c.kept}}">
                     <span style="position: relative; display: block; min-width: 0">
@@ -166,7 +166,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
                     <span>{{c.usage}}</span>
                   </span>
                   <span style="display: flex; justify-content: flex-end">
-                    <sc-if value="{{c.removed}}"><button type="button" style="{{linkBtn}}">Rétablir</button></sc-if>
+                    <sc-if value="{{c.removed}}"><button type="button" aria-label="Rétablir {{c.name}}" title="Rétablir la collection" style="{{iconBtn}} width: 34px; height: 34px; color: {{t.link}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-3M8 5L4 9l4 4"></path></svg></button></sc-if>
                     <sc-if value="{{c.removable}}"><button type="button" aria-label="Retirer {{c.label}}" title="Retirer la collection" style="{{iconBtn}} width: 34px; height: 34px; color: {{t.del}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{icons.trash}}"></path></svg></button></sc-if>
                     <sc-if value="{{c.locked}}"><span role="img" aria-label="Utilisée : ne peut pas être retirée" title="Utilisée : ne peut pas être retirée" style="width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; color: {{t.muted}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6z M9 11V8a3 3 0 0 1 6 0v3"></path></svg></span></sc-if>
                   </span>
@@ -480,7 +480,6 @@ class View extends Mockup {
       nameInvalid: nameError ? 'true' : 'false',
       nameBorder: nameError ? '2px solid ' + t.del : t.inB,
       inpSm: c.inp.replace('height: 42px', 'height: 38px'),
-      linkBtn: 'padding: 0 6px; border: 0; background: transparent; color: ' + t.link + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 13px; cursor: pointer;',
       // The mention above a block title says what kind of data the block holds, never the title again.
       k: { ident: kick(1, 'Identification'), imprints: kick(2, 'Catalogue') },
       imprints, noImprint: imprints.length === 0,

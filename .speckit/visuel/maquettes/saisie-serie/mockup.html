@@ -143,9 +143,11 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
               <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px">
                 <label for="f-key" style="{{lbl}}">Clé de tri <span style="font-weight: 400; color: {{t.muted}}">(obligatoire)</span></label>
                 <span style="padding: 0 8px; border: {{keyBadgeB}}; border-radius: {{t.btnR}}; background: {{keyBadgeBg}}; color: {{keyBadgeFg}}; font-weight: 700; font-size: 11px; letter-spacing: .04em; text-transform: uppercase">{{keyMode}}</span>
-                <sc-if value="{{keyManual}}"><button type="button" style="padding: 0; border: 0; background: transparent; color: {{t.link}}; font-family: {{t.fb}}; font-weight: 700; font-size: 13px; cursor: pointer">Réinitialiser</button></sc-if>
               </span>
-              <input id="f-key" type="text" readonly="{{keyReadonly}}" value="{{key}}" style="{{inp}}">
+              <div style="position: relative">
+                <input id="f-key" type="text" readonly="{{keyReadonly}}" value="{{key}}" style="{{inp}} {{keyPad}}">
+                <sc-if value="{{keyManual}}"><button type="button" aria-label="Réinitialiser" title="Réinitialiser" style="position: absolute; right: 8px; top: 7px; {{iconBtn}} color: {{t.muted}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4"></path></svg></button></sc-if>
+              </div>
               <span style="{{help}}">{{keyHelp}}</span>
             </div>
 
@@ -576,6 +578,7 @@ class View extends Mockup {
       titleInvalid: titleError ? 'true' : 'false',
       titleBorder: titleError ? '2px solid ' + t.del : t.inB,
       keyManual,
+      keyPad: keyManual ? 'padding-right: 44px;' : '',
       // Read-only without a title: an album without one stays sorted by the key of its series (#465).
       keyReadonly: !title,
       keyMode: keyManual ? 'Manuelle' : 'Auto',

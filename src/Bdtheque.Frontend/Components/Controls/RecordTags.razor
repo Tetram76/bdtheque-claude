@@ -9,16 +9,17 @@
 }
 <div class="record-tags-field">
     <div class="record-tags">
-        @foreach (var item in Items)
+        @foreach (var item in Presented)
         {
+            if (Removed(item))
+            {
+                <Tag Text="@item.Label" Variant="TagVariant.Removed" Note="@L["Removed"]" OnRestore="() => OnAdd.InvokeAsync(item)" />
+                continue;
+            }
             var error = ErrorOf?.Invoke(item);
             @* Added or not, a record has the same tag: the label of its line says that the list is modified (#807). *@
             <Tag Text="@item.Label" OnRemove="() => OnRemove.InvokeAsync(item)" RemoveLabel="@RemoveLabel?.Invoke(item)"
                  Invalid="@(error is not null)" DescribedBy="@(error is null ? null : ErrorId(errors, error))" />
-        }
-        @foreach (var item in Removed)
-        {
-            <Tag Text="@item.Label" Variant="TagVariant.Removed" Note="@L["Removed"]" OnRestore="() => OnAdd.InvokeAsync(item)" />
         }
         @if (_adding)
         {
@@ -43,13 +44,18 @@
 
     /// <summary>
     /// The records as the form read them, for a record already saved: a record added since is presented as the others, the mark of its line saying that the list is modified (#807); one removed is presented
-    /// until the saving, struck through, with « Rétablir » (visuel/saisie-album/contenu.md, données modifiées, #355); none for a
+    /// until the saving, in its place, struck through, with the arrow that restores it (visuel/saisie-album/contenu.md, données modifiées, #355); none for a
     /// new record, all of whose records are new.
     /// </summary>
     [Parameter]
     public IReadOnlyList<RecordOption>? Read { get; set; }
 
-    private IEnumerable<RecordOption> Removed => Read?.Where(r => Items.All(i => i.Id != r.Id)) ?? [];
+    // The records read, removed or not, each in its place, then those added: removing or restoring one moves none (#856).
+    private IEnumerable<RecordOption> Presented => Read is null
+        ? Items
+        : [.. Read.Select(read => Items.FirstOrDefault(item => item.Id == read.Id) ?? read), .. Items.Where(item => Read.All(read => read.Id != item.Id))];
+
+    private bool Removed(RecordOption record) => Items.All(item => item.Id != record.Id);
 
     /// <summary>What to correct in the record of a tag; none for a record the error does not designate.</summary>
     [Parameter]

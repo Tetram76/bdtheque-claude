@@ -16,6 +16,12 @@
         <div class="field-heading">
             @LabelElement
             @Beside
+            @* After what follows the label, which its coming does not move; in a second label of the control, so that screen readers
+               still read it with the name of the field. *@
+            @if (State?.Modified == true)
+            {
+                <label class="field-label field-modified" for="@Id"><ModifiedMark /></label>
+            }
         </div>
     }
     @ChildContent?.Invoke(Context)
@@ -93,14 +99,13 @@
     public int? Characters { get; set; }
 
     /// <summary>
-    /// What follows the label on its line, outside it so as not to be read with it (e.g. the mode of a sort key and the
-    /// button that resets it).
+    /// What follows the label on its line, outside it so as not to be read with it (e.g. the mode of a sort key).
     /// </summary>
     [Parameter]
     public RenderFragment? Beside { get; set; }
 
     /// <summary>
-    /// What the form tells of the datum of the field (EntryTracker): its mark once modified, after the label, inside it, and what
+    /// What the form tells of the datum of the field (EntryTracker): its mark once modified, after the label, inside it, or after <see cref="Beside"/>, and what
     /// the user had entered before the record was reloaded, under the field (visuel/saisie-album/contenu.md); none on a form that
     /// tracks nothing.
     /// </summary>
@@ -116,7 +121,7 @@
         {
             <span class="field-note">@L["Required"]</span>
         }
-        @if (State?.Modified == true)
+        @if (Beside is null && State?.Modified == true)
         {
             <ModifiedMark />
         }

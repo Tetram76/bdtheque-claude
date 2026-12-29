@@ -22,6 +22,9 @@ public enum IconName
     Exclamation,
     Reload,
 
+    /// <summary>What was removed, brought back in its place (visuel/saisie-album/contenu.md).</summary>
+    Restore,
+
     /// <summary>The history of a record: a clock whose hand turns back.</summary>
     History,
     Wrench,

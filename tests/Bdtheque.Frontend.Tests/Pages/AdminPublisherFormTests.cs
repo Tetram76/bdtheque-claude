@@ -190,7 +190,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
         Assert.Equal("Retirée à l'enregistrement", removed.QuerySelector(".publisher-collection-count")!.TextContent.Trim());
         Assert.Equal("Modifications non enregistrées", page.Find(".save-bar-state-long").TextContent);
 
-        await page.ClickAsync(() => page.FindAll(".publisher-collection")[2].QuerySelector("button")!);
+        await page.ClickAsync("button[aria-label='Rétablir «\u00A0Les Romans (À suivre)\u00A0»']");
 
         Assert.Equal("Les Romans (À suivre)", page.FindAll(".publisher-collection")[2].QuerySelector("input")!.GetAttribute("value"));
         Assert.Equal("Aucune modification", page.Find(".save-bar-state-long").TextContent);

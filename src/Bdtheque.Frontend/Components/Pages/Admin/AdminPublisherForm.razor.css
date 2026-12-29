@@ -26,6 +26,7 @@
 
 .publisher-website-open,
 .publisher-collection-remove,
+.publisher-collection-restore,
 .publisher-collection-locked {
     flex: none;
     display: inline-flex;
@@ -42,6 +43,7 @@
 
 .publisher-website-open ::deep .external-mark .icon,
 .publisher-collection-remove ::deep .icon,
+.publisher-collection-restore ::deep .icon,
 .publisher-collection-locked ::deep .icon {
     inline-size: 1.125rem;
     block-size: 1.125rem;
@@ -136,28 +138,19 @@
 }
 
 /* On the surface, whatever the tint of its block: the color of deletion is legible on it only. */
-.publisher-collection-remove {
+.publisher-collection-remove,
+.publisher-collection-restore {
     border-radius: var(--radius-control);
     background: var(--color-surface);
     color: var(--color-delete);
     cursor: pointer;
 }
 
-.publisher-collection-locked {
-    color: var(--color-text-muted);
+/* The arrow that restores a collection removed takes the place of the bin that removed it. */
+.publisher-collection-restore {
+    color: var(--color-accent-text);
 }
 
-.publisher-collection-restore {
-    /* Never narrower than its text, which a smallest width would allow in a flex line. */
-    flex: none;
-    min-inline-size: var(--button-min-size);
-    min-block-size: var(--button-min-size);
-    padding: 0 var(--space-xs);
-    border: 0;
-    background: transparent;
-    color: var(--color-accent-text);
-    font: inherit;
-    font-size: var(--font-size-small);
-    font-weight: var(--font-weight-strong);
-    cursor: pointer;
+.publisher-collection-locked {
+    color: var(--color-text-muted);
 }

@@ -10,7 +10,7 @@ applies_to:
   - 'src/Bdtheque.Frontend/Components/Dashboard/**'
   - 'src/Bdtheque.Frontend/Components/App.razor'
   - 'tests/Bdtheque.EndToEnd.Tests/Theming/**'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T14:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T14:56:00Z }
 ---
 
 # Thèmes
@@ -21,8 +21,8 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T14:00:00Z }
 - **Taille minimale d'un bouton sur smartphone portée par un contrat** (`--button-min-size`, [Convivialité et efficacité](../../visuel/charte-graphique/convivialite-et-efficacite.md), #825) : 40 px sur smartphone, nulle au-delà ; un bouton plus petit que les contrôles prend la plus grande de sa propre taille et de ce contrat, si bien qu'il garde la sienne sur grand écran, où un pointeur vise. La croix d'une condition du plan de la recherche avancée garde ses 24 px : sa zone de toucher est un pseudo-élément placé sur sa ligne, qui en couvre la fin sur toute sa hauteur, sur 40 px de large, et jamais au-delà.
   - **Vérifiée sur tout écran qui porte un bouton**, par le même test de bout en bout, dans l'état où ce bouton paraît (étiquette retirée, clé réinitialisable, saisie laissée au rechargement…), sans écarter d'autre bouton que ceux du plan des critères, que la règle excepte (#856).
     - **Alternative écartée (actions écrites comme un lien écartées du test)** : c'est ainsi que des boutons étaient restés sous 40 px sans que rien ne le signale, la règle ne les exceptant pas (contrôle ergonomique, #856).
-  - **Ligne jamais agrandie par une action écrite comme un lien** : sur une ligne plus basse que 40 px (« Réinitialiser » après le libellé de la clé de tri, « et N autres » après les noms d'un rôle), sa zone de toucher s'étend, par des marges négatives, dans les espaces vides au-dessus et au-dessous de la ligne, sans prendre le toucher d'un champ ou d'un nom voisin ; ce que ces espaces ne contiennent pas agrandit seul la ligne.
-    - **Alternative écartée (ligne à la hauteur de l'action)** : le libellé et ses pastilles s'écartaient de leur champ de 10 px, et un rôle se déplaçait de 7 px quand ses noms se dépliaient (validation fonctionnelle, #856).
+  - **Ligne jamais agrandie par une action écrite comme un lien** : sur une ligne plus basse que 40 px (ex. « et N autres » après les noms d'un rôle), sa zone de toucher s'étend, par des marges négatives, dans les espaces vides au-dessus et au-dessous de la ligne, sans prendre le toucher d'un champ ou d'un nom voisin ; ce que ces espaces ne contiennent pas agrandit seul la ligne.
+    - **Alternative écartée (ligne à la hauteur de l'action)** : un rôle se déplaçait de 7 px quand ses noms se dépliaient (validation fonctionnelle, #856).
   - **Alternative écartée (taille des contrôles, `--control-height`, pour tout bouton)** : sur grand écran, elle agrandirait aussi les croix et les flèches, que la règle ne vise pas.
   - **Alternative écartée (zone de toucher de la croix du plan, carré de 40 px centré sur elle)** : sur une ligne compacte, elle déborderait sur la ligne voisine, dont elle prendrait le toucher.
 - **Le thème de base n'est pas un thème proposé** ([Thème de base](../../visuel/charte-graphique/theme-de-base.md)) : jamais présenté seul, ni tiré, ni choisi dans l'environnement de validation, il n'a ni clé ni place au catalogue des thèmes, et tout thème proposé a sa propre feuille, chargée après la sienne. Une visite dont le cookie porte encore le thème de base reçoit un thème tiré de nouveau, comme une visite dont le thème n'est plus proposé ([Thème de la visite](theme-de-la-visite.md)). Tests, contrastes et captures s'exécutent dans chaque thème proposé, qui vérifie aussi ce qu'il hérite des contrats ; le thème de base ne garde en propre que deux vérifications : sa feuille donne une valeur à chaque couleur des paires du test des contrastes, et une page n'est jamais prête sans elle.

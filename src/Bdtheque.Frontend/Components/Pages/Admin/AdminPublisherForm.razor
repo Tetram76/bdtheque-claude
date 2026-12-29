@@ -108,7 +108,10 @@ else
                                 <span class="publisher-collection-action">
                                     @if (collection.Removed)
                                     {
-                                        <button type="button" class="publisher-collection-restore" @onclick="() => collection.Removed = false">@L["Collection.Restore"]</button>
+                                        <button type="button" class="publisher-collection-restore" aria-label="@L["Collection.Restore", Citation.Of(Label(collection))]"
+                                                title="@L["Collection.Restore.Title"]" @onclick="() => collection.Removed = false">
+                                            <Icon Name="IconName.Restore" />
+                                        </button>
                                     }
                                     else if (collection.InUse)
                                     {

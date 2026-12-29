@@ -267,6 +267,9 @@ public sealed class EntryControlsTests : BunitContext, IDisposable
         await field.InputAsync("#sort-key", "Bijoux");
         Assert.Equal("Bijoux", manual);
 
+        // An icon in the field, named and titled by what the help calls it.
+        var reset = field.Find(".sort-key-input + .sort-key-reset");
+        Assert.Equal(("Réinitialiser", "Réinitialiser"), (reset.GetAttribute("aria-label"), reset.GetAttribute("title")));
         await field.ClickAsync(".sort-key-reset");
         Assert.Null(manual);
     }
