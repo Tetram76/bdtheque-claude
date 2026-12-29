@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 334" width="760" height="334" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#191919">
+  <title id="t">La lecture de départ ne suit plus la taille de la spécification</title>
+  <desc id="d">Avant le 4 novembre : 670 Ko, dont 533 lus. Le 4 novembre : 801 Ko, dont 126 lus. Le 29 décembre : 1 923 Ko, dont 145 lus.</desc>
+  <rect x="0.5" y="0.5" width="759" height="333" rx="8" fill="#ffffff" stroke="#e7e7e7"/>
+  <text x="24" y="36" font-size="17" font-weight="600">La lecture de départ ne suit plus la taille de la spécification</text>
+  <text x="24" y="58" font-size="14" fill="#666666">Taille de la spécification et de ce que l'agent en lit au début de chaque conversation</text>
+  <rect x="24" y="76" width="12" height="12" rx="3" fill="#257de0"/>
+  <text x="44" y="87" font-size="14">Spécification entière</text>
+  <rect x="204" y="76" width="12" height="12" rx="3" fill="#f47230"/>
+  <text x="224" y="87" font-size="14">Lecture au début d'une conversation</text>
+  <text x="178" y="142" text-anchor="end">Avant le 4 novembre</text>
+  <path d="M190 112 H347 a4 4 0 0 1 4 4 V132 a4 4 0 0 1 -4 4 H190 Z" fill="#257de0"/>
+  <text x="361" y="129" font-weight="600">670 Ko</text>
+  <path d="M190 138 H314 a4 4 0 0 1 4 4 V158 a4 4 0 0 1 -4 4 H190 Z" fill="#f47230"/>
+  <text x="328" y="155" font-weight="600">533 Ko</text>
+  <text x="178" y="212" text-anchor="end">Le 4 novembre</text>
+  <path d="M190 182 H378 a4 4 0 0 1 4 4 V202 a4 4 0 0 1 -4 4 H190 Z" fill="#257de0"/>
+  <text x="392" y="199" font-weight="600">801 Ko</text>
+  <path d="M190 208 H216 a4 4 0 0 1 4 4 V228 a4 4 0 0 1 -4 4 H190 Z" fill="#f47230"/>
+  <text x="230" y="225" font-weight="600">126 Ko</text>
+  <text x="178" y="282" text-anchor="end">Le 29 décembre</text>
+  <path d="M190 252 H648 a4 4 0 0 1 4 4 V272 a4 4 0 0 1 -4 4 H190 Z" fill="#257de0"/>
+  <text x="662" y="269" font-weight="600">1 923 Ko</text>
+  <path d="M190 278 H221 a4 4 0 0 1 4 4 V298 a4 4 0 0 1 -4 4 H190 Z" fill="#f47230"/>
+  <text x="235" y="295" font-weight="600">145 Ko</text>
+  <path d="M190 104 V310" stroke="#c2c2c2"/>
+</svg>

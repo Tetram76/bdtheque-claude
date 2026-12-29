@@ -1,12 +1,12 @@
 ---
 type: Gouvernance
 title: 'Repository'
-description: 'Dépôt GitHub et services rattachés, gérés par l''agent via leurs API ; documentation du dépôt (README.md, README.dev.md).'
+description: 'Dépôt GitHub et services rattachés, gérés par l''agent via leurs API ; documentation du dépôt (README.md, README.dev.md, renvoi aux livres blancs).'
 tags: [socle]
 applies_to:
   - 'README.md'
   - 'README.dev.md'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-07T10:09:22Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T22:18:04Z }
 ---
 
 # Repository
@@ -23,3 +23,4 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-07T10:09:22Z }
   - `README.dev.md` : pour qui maintient le projet ou rejoint l'équipe, ou veut valider une version avant de l'installer, ce qui demande des connaissances techniques dont l'utilisateur se passe — spécifications et démarche pilotée par elles, organisation du code, développement local (build, tests, captures de référence, lancement depuis les sources), validation fonctionnelle, publication des images, plusieurs versions sur le NAS (pré-versions à côté de la production).
 
   Chacun renvoie à l'autre ; une information ne figure que dans celui de son lecteur.
+- **Livres blancs du projet**, la version complète et son digest, dans `/docs/livre-blanc/` : [Livres blancs du projet](livres-blancs.md).

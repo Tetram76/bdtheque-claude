@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 362" width="760" height="362" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#191919">
+  <title id="t">L'essentiel du développement tient en trois mois</title>
+  <desc id="d">Par mois : juin 10, juillet 7, août 0, septembre 29, octobre 122, novembre 242, décembre 105.</desc>
+  <rect x="0.5" y="0.5" width="759" height="361" rx="8" fill="#ffffff" stroke="#e7e7e7"/>
+  <text x="24" y="36" font-size="17" font-weight="600">L'essentiel du développement tient en trois mois</text>
+  <text x="24" y="58" font-size="14" fill="#666666">Pull Requests fusionnées par semaine, jusqu'au 29 décembre 2026</text>
+  <path d="M60 320 H735" stroke="#c2c2c2"/>
+  <text x="50" y="325" text-anchor="end" font-size="13" fill="#666666">0</text>
+  <path d="M60 270 H735" stroke="#e7e7e7"/>
+  <text x="50" y="275" text-anchor="end" font-size="13" fill="#666666">20</text>
+  <path d="M60 220 H735" stroke="#e7e7e7"/>
+  <text x="50" y="225" text-anchor="end" font-size="13" fill="#666666">40</text>
+  <path d="M60 170 H735" stroke="#e7e7e7"/>
+  <text x="50" y="175" text-anchor="end" font-size="13" fill="#666666">60</text>
+  <path d="M60 120 H735" stroke="#e7e7e7"/>
+  <text x="50" y="125" text-anchor="end" font-size="13" fill="#666666">80</text>
+  <path d="M63.25 320 V299 a4 4 0 0 1 4 -4 H75.25 a4 4 0 0 1 4 4 V320 Z" fill="#257de0"/>
+  <path d="M175.75 320 V306.5 a4 4 0 0 1 4 -4 H187.75 a4 4 0 0 1 4 4 V320 Z" fill="#257de0"/>
+  <path d="M400.75 320 V296.5 a4 4 0 0 1 4 -4 H412.75 a4 4 0 0 1 4 4 V320 Z" fill="#257de0"/>
+  <path d="M423.25 320 V219 a4 4 0 0 1 4 -4 H435.25 a4 4 0 0 1 4 4 V320 Z" fill="#257de0"/>
+  <path d="M445.75 320 V241.5 a4 4 0 0 1 4 -4 H457.75 a4 4 0 0 1 4 4 V320 Z" fill="#257de0"/>
+  <path d="M468.25 320 V276.5 a4 4 0 0 1 4 -4 H480.25 a4 4 0 0 1 4 4 V320 Z" fill="#257de0"/>
+  <path d="M490.75 320 V256.5 a4 4 0 0 1 4 -4 H502.75 a4 4 0 0 1 4 4 V320 Z" fill="#257de0"/>
+  <path d="M513.25 320 V276.5 a4 4 0 0 1 4 -4 H525.25 a4 4 0 0 1 4 4 V320 Z" fill="#257de0"/>
+  <path d="M535.75 320 V256.5 a4 4 0 0 1 4 -4 H547.75 a4 4 0 0 1 4 4 V320 Z" fill="#257de0"/>
+  <path d="M558.25 320 V131.5 a4 4 0 0 1 4 -4 H570.25 a4 4 0 0 1 4 4 V320 Z" fill="#257de0"/>
+  <path d="M580.75 320 V131.5 a4 4 0 0 1 4 -4 H592.75 a4 4 0 0 1 4 4 V320 Z" fill="#257de0"/>
+  <path d="M603.25 320 V181.5 a4 4 0 0 1 4 -4 H615.25 a4 4 0 0 1 4 4 V320 Z" fill="#257de0"/>
+  <path d="M625.75 320 V221.5 a4 4 0 0 1 4 -4 H637.75 a4 4 0 0 1 4 4 V320 Z" fill="#257de0"/>
+  <path d="M648.25 320 V281.5 a4 4 0 0 1 4 -4 H660.25 a4 4 0 0 1 4 4 V320 Z" fill="#257de0"/>
+  <path d="M670.75 320 V249 a4 4 0 0 1 4 -4 H682.75 a4 4 0 0 1 4 4 V320 Z" fill="#257de0"/>
+  <path d="M693.25 320 V319 a4 4 0 0 1 4 -4 H705.25 a4 4 0 0 1 4 4 V320 Z" fill="#257de0"/>
+  <path d="M715.75 320 V276.5 a4 4 0 0 1 4 -4 H727.75 a4 4 0 0 1 4 4 V320 Z" fill="#257de0"/>
+  <text x="498.75" y="100" text-anchor="middle" font-size="13" font-weight="600">0.0.1 à 0.0.3</text>
+  <path d="M498.75 107 V247.5" stroke="#666666"/>
+  <text x="588.75" y="100" text-anchor="middle" font-size="13" font-weight="600">0.1.0</text>
+  <path d="M588.75 107 V122.5" stroke="#666666"/>
+  <text x="633.75" y="100" text-anchor="middle" font-size="13" font-weight="600">0.2.0</text>
+  <path d="M633.75 107 V212.5" stroke="#666666"/>
+  <text x="444" y="100" text-anchor="end" font-size="13" fill="#666666">Versions publiées :</text>
+  <path d="M60 320 V326" stroke="#c2c2c2"/>
+  <text x="60" y="342" font-size="13" fill="#666666">Juin</text>
+  <path d="M133.93 320 V326" stroke="#c2c2c2"/>
+  <text x="133.93" y="342" font-size="13" fill="#666666">Juillet</text>
+  <path d="M233.57 320 V326" stroke="#c2c2c2"/>
+  <text x="233.57" y="342" font-size="13" fill="#666666">Août</text>
+  <path d="M333.21 320 V326" stroke="#c2c2c2"/>
+  <text x="333.21" y="342" font-size="13" fill="#666666">Septembre</text>
+  <path d="M429.64 320 V326" stroke="#c2c2c2"/>
+  <text x="429.64" y="342" font-size="13" fill="#666666">Octobre</text>
+  <path d="M529.29 320 V326" stroke="#c2c2c2"/>
+  <text x="529.29" y="342" font-size="13" fill="#666666">Novembre</text>
+  <path d="M625.71 320 V326" stroke="#c2c2c2"/>
+  <text x="625.71" y="342" font-size="13" fill="#666666">Décembre</text>
+</svg>

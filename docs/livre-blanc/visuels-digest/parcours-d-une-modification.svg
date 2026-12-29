@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 244" width="760" height="244" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" fill="#191919">
+  <title id="t">Le parcours d'une modification</title>
+  <desc id="d">Une personne décide ce que doit faire l'application. L'agent écrit le code et ses tests. Une personne essaie ce qui se voit dans l'application. Des contrôles automatiques portent sur les tests et la qualité. Une seconde IA relit la modification.</desc>
+  <rect x="0.5" y="0.5" width="759" height="243" rx="8" fill="#ffffff" stroke="#e7e7e7"/>
+  <text x="24" y="36" font-size="17" font-weight="600">Le parcours d'une modification</text>
+  <text x="24" y="58" font-size="14" fill="#666666">Qui intervient, avant qu'elle soit intégrée à l'application</text>
+  <g>
+    <rect x="24" y="80" width="128" height="112" rx="6" fill="#fdeee6"/>
+    <rect x="24" y="80" width="128" height="5" fill="#f47230"/>
+    <text x="36" y="106" font-size="12" fill="#666666">Une personne</text>
+    <text x="36" y="130" font-size="16" font-weight="600">Décide</text>
+    <text x="36" y="152">ce que doit faire</text>
+    <text x="36" y="170">l'application</text>
+  </g>
+  <path d="M155 131 l5 5 l-5 5" fill="none" stroke="#666666" stroke-width="2"/>
+  <g>
+    <rect x="164" y="80" width="128" height="112" rx="6" fill="#e6f0fc"/>
+    <rect x="164" y="80" width="128" height="5" fill="#257de0"/>
+    <text x="176" y="106" font-size="12" fill="#666666">L'agent IA</text>
+    <text x="176" y="130" font-size="16" font-weight="600">Écrit</text>
+    <text x="176" y="152">le code</text>
+    <text x="176" y="170">et ses tests</text>
+  </g>
+  <path d="M295 131 l5 5 l-5 5" fill="none" stroke="#666666" stroke-width="2"/>
+  <g>
+    <rect x="304" y="80" width="128" height="112" rx="6" fill="#fdeee6"/>
+    <rect x="304" y="80" width="128" height="5" fill="#f47230"/>
+    <text x="316" y="106" font-size="12" fill="#666666">Une personne</text>
+    <text x="316" y="130" font-size="16" font-weight="600">Essaie</text>
+    <text x="316" y="152">ce qui se voit</text>
+    <text x="316" y="170">dans l'application</text>
+  </g>
+  <path d="M435 131 l5 5 l-5 5" fill="none" stroke="#666666" stroke-width="2"/>
+  <g>
+    <rect x="444" y="80" width="128" height="112" rx="6" fill="#f0f0f0"/>
+    <rect x="444" y="80" width="128" height="5" fill="#8a8a8a"/>
+    <text x="456" y="106" font-size="12" fill="#666666">Des automatismes</text>
+    <text x="456" y="130" font-size="16" font-weight="600">Contrôlent</text>
+    <text x="456" y="152">les tests</text>
+    <text x="456" y="170">et la qualité</text>
+  </g>
+  <path d="M575 131 l5 5 l-5 5" fill="none" stroke="#666666" stroke-width="2"/>
+  <g>
+    <rect x="584" y="80" width="152" height="112" rx="6" fill="#e2f6f1"/>
+    <rect x="584" y="80" width="152" height="5" fill="#00b894"/>
+    <text x="596" y="106" font-size="12" fill="#666666">Une seconde IA</text>
+    <text x="596" y="130" font-size="16" font-weight="600">Relit</text>
+    <text x="596" y="152">la modification et fait</text>
+    <text x="596" y="170">ses remarques</text>
+  </g>
+  <text x="24" y="221" font-size="14" fill="#666666">Un retour, à l'une ou l'autre de ces étapes, renvoie l'agent à son code.</text>
+</svg>
