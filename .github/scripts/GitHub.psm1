@@ -1,15 +1,17 @@
 #Requires -Version 7.3
 <#
 .SYNOPSIS
-    The calls to GitHub of the scripts of the harnesses, through gh.
+    The calls to GitHub of the scripts of the harnesses and of the ticket upkeep, through gh.
 
 .DESCRIPTION
     Shared by the quality debt along the way (QualityDebt.psm1, gestion-projet/depot/dette-qualite-au-fil-de-l-eau.md),
-    the documentation audit (Update-DocumentationAudit.ps1, gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md)
-    and the pentest audit (Update-PentestAudit.ps1, gestion-projet/depot/test-d-intrusion-hebdomadaire.md), the last two
-    through Update-HarnessIssue, which keeps a tracking issue with a single list of entries. The security audit
-    (Update-SecurityAudit.ps1, gestion-projet/depot/mises-a-jour-des-dependances.md), whose issue has several lists,
-    shares what that one is made of: Get-HarnessIssue, Get-ListedEntries and Set-HarnessIssue.
+    the ticket upkeep (Remove-ErgonomyPoint.ps1 and Sync-PullRequestTickets.ps1,
+    choix-implementation/outillage/tenue-des-tickets.md), the documentation audit (Update-DocumentationAudit.ps1,
+    gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md) and the pentest audit (Update-PentestAudit.ps1,
+    gestion-projet/depot/test-d-intrusion-hebdomadaire.md), the last two through Update-HarnessIssue, which keeps a
+    tracking issue with a single list of entries. The security audit (Update-SecurityAudit.ps1,
+    gestion-projet/depot/mises-a-jour-des-dependances.md), whose issue has several lists, shares what that one is made
+    of: Get-HarnessIssue, Get-ListedEntries and Set-HarnessIssue.
 
     A call that fails throws: a listing made without the issue or the pull request would read as "nothing to do", the
     very failure a harness exists to prevent. GitHub refuses a call now and then (504 Gateway Timeout), which a second

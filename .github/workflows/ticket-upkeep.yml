@@ -1,0 +1,79 @@
+name: Ticket upkeep
+
+# What follows mechanically from the state of a ticket is kept by the CI, not left to the memory of a session
+# (choix-implementation/outillage/tenue-des-tickets.md): the point of a closed ticket leaves the tracking issue of the
+# ergonomics harness, and a pull request bears the labels and the milestone of the tickets it closes, and follows their
+# changes. Not a required check: nothing here says anything of the code of the pull request.
+#
+# pull_request_target runs on the last commit of main, even for a pull request in conflict, which pull_request does not.
+# It gives a token that writes: the checkout is the one of main, never the code of the pull request, of which only the
+# number is used.
+on:
+  issues:
+    types: [closed, labeled, unlabeled, milestoned, demilestoned]
+  pull_request_target:
+    branches: [main]
+    # edited: the description, where the closing keywords are.
+    types: [opened, edited, reopened, ready_for_review]
+
+permissions: {}
+
+jobs:
+  point:
+    name: Remove the point of the closed ticket
+    if: github.event_name == 'issues' && github.event.action == 'closed'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    # GitHub rewrites a description whole, with no conditional write: two removals at once would each put back what the
+    # other removed, and a merge may close several tickets. One after the other, every pending one kept in the queue.
+    concurrency:
+      group: ticket-upkeep-point
+      cancel-in-progress: false
+      queue: max
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - name: Remove the point from the tracking issue of the ergonomics harness
+        shell: pwsh
+        run: ./.github/scripts/Remove-ErgonomyPoint.ps1 -Issue ${{ github.event.issue.number }}
+
+  pull-request:
+    name: Labels and milestone of the pull request
+    if: >-
+      (github.event_name == 'pull_request_target' && github.event.pull_request.state == 'open')
+      || (github.event_name == 'issues' && github.event.action != 'closed' && github.event.issue.state == 'open')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: write
+    # Two runs at once would each write from a state the other changes: the last one, alone, sees the last state.
+    concurrency:
+      group: ticket-upkeep-pull-request
+      cancel-in-progress: false
+      queue: max
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - name: Follow the tickets of the pull request
+        if: github.event_name == 'pull_request_target'
+        shell: pwsh
+        run: ./.github/scripts/Sync-PullRequestTickets.ps1 -PullRequest ${{ github.event.pull_request.number }}
+      - name: Follow the changed ticket in the pull requests that close it
+        if: github.event_name == 'issues'
+        shell: pwsh
+        run: ./.github/scripts/Sync-PullRequestTickets.ps1 -Issue ${{ github.event.issue.number }}

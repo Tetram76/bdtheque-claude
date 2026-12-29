@@ -15,6 +15,8 @@ internal sealed class GitFixture : IAsyncDisposable
         var fixture = new GitFixture(Path.Combine(Path.GetTempPath(), $"bdtheque-git-{Guid.NewGuid():N}"));
         Directory.CreateDirectory(fixture.Root);
         await fixture.GitAsync("init", "--quiet", "--initial-branch=main");
+        // Git for Windows converts line endings by default, and warns of it in the output of the script under test.
+        await fixture.GitAsync("config", "core.autocrlf", "false");
         return fixture;
     }
 
