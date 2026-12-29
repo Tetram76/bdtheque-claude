@@ -23,12 +23,14 @@ The `.speckit/` is the source of truth:
 sessions do in their own right. **Read them again, in full, before step 1**:
 this skill only orders its steps and gives the
 commands, it adds no rule. This session is the **orchestrator**: it
-chooses, measures, launches and reports. That is essentially its role: in
-principle it does not do what belongs to a chantier's session (code, heavy
-runs, actions on the chantier's pull request: review, merge, closing), and it
-forwards to that session a question of the user about the chantier
-(`SendMessage`). It **never** runs the treatment of a harness itself,
-whichever harnesses are due (below).
+chooses, measures, launches and reports. It **orchestrates, it does not stand
+in for the sessions**: what belongs to a chantier's session (code, heavy
+runs, analysis of its test results, actions on its pull request: review,
+merge, closing, questions to the user) is done by that session. It forwards
+to that session a question of the user about the chantier (`SendMessage`);
+when a session waits for the user, it tells the user which one, and never
+asks nor sums up the question in its place. It **never** runs the treatment
+of a harness itself, whichever harnesses are due (below).
 
 A request for **the next chantier**, singular (« chantier suivant »), is a
 **batch of one chantier**: this session is its orchestrator, the number of
@@ -61,20 +63,27 @@ user gave in this conversation; only the tickets within it are candidates.
   proposals): never propose more sessions than there are free places, and
   as soon as you find the limit exceeded, bring the batch back within it
   yourself.
-- The user gives the **number of chantiers** of the batch. It is not fixed:
-  take the latest the user gave in this conversation; never assume it. If
-  never given, ask for it **only after** step 2.2: once every candidate is
+- The user gives the **number of chantiers** of the batch; never assume it.
+  If never given, ask for it **only after** step 2.2: once every candidate is
   identified and ranked (dependencies and independence checked), present the
   ranked candidates and the dropped ones, then ask how many chantiers the
-  batch counts — never before, the user deciding from that ranking.
+  batch counts — never before, the user deciding from that ranking. **Once
+  the user has settled it, it does not change** and you never ask again:
+  nothing that happens during the batch (a chantier split, a ticket created,
+  a harness) modifies it; only the user may, on their own initiative.
+- **A chantier split afterwards is a chantier made lighter**, not replaced: it
+  keeps its place in the batch and still counts for one, reduced to the
+  sub-ticket carried out first. The other sub-tickets **never** take its
+  place nor add to the number of the batch: they only become potential
+  chantiers, candidates like any open ticket (step 2.2).
 - Count the places taken: a chantier whose pull request is not merged yet,
   and each harness session until every harness given to it is done (its
   pull request merged included). A harness never counts in the number of
   chantiers of the batch (below), but its session takes a place.
-- A sub-ticket is a chantier like the others. When it is launched, give it to
-  the session that split its ticket only if that session's context suits it
-  (what it knows serves the sub-ticket, and its conversation is not too
-  loaded to carry it end to end — read it with `get_session` /
+- Give a sub-ticket (the one the lighter chantier is reduced to, or one
+  chosen later) to the session that split its ticket only if that session's
+  context suits it (what it knows serves the sub-ticket, and its conversation
+  is not too loaded to carry it end to end — read it with `get_session` /
   `list_events`): then send it the brief with `SendMessage`. Otherwise start a
   new session (step 3).
 
@@ -164,8 +173,9 @@ chantier's.
      `gh issue list --state open --search "created:>=<start date of the batch>" --json number,title,milestone`
      (cloud session: `gh api -X GET search/issues -f q='repo:Tetram76/bdtheque-claude is:issue is:open created:>=<start date of the batch>' -f per_page=100 --jq '.items[]|"#\(.number) \(.title) [\(.milestone.title // "no milestone")]"'`).
 
-   Each of them is a candidate of step 2 like any other ticket, and each
-   sub-ticket counts in the number of chantiers of the batch.
+   Each of them is only a candidate of step 2, like any other ticket (except
+   the sub-ticket a split chantier is reduced to, already in the batch, step
+   1): none changes the number of chantiers of the batch.
 2. **Candidates**: open tickets only, none invented; drop those already in
    progress (a pull request, a session of the batch). A sub-ticket ranks as
    its parent ticket would (a sub-ticket of a plan ticket is a plan
@@ -268,7 +278,7 @@ chantier's.
    In French, as a table or a list:
    - the scope the user set, if any;
    - the number of chantiers of the batch the user set, and how many the
-     selection counts (sub-tickets included);
+     selection counts, never more;
    - each selected chantier: all its tickets (`#<n>` and title of each), rank in the order of
      priority, state — done (PR merged), in progress (its PR), launched now,
      or to come, with what it waits for (a free place, a dependency: name
@@ -281,8 +291,8 @@ chantier's.
      and the shortfall when the selection counts fewer chantiers than the
      batch for lack of candidates.
 
-   Then launch (step 3) without waiting: the number is the user's, who may
-   correct it at any time.
+   Then launch (step 3) without waiting, and without asking for the number
+   again: the user has settled it (step 1).
 
 ## 3. Launch
 
@@ -539,4 +549,4 @@ chosen before the others; the whole selection was presented at step 2.4.
 - A merge (a note, or `main` that moved) frees a place: back to step 2 —
   tickets, candidates **and resources** read again, the selection presented
   again — then step 3, unasked,
-  until the number of chantiers of the batch is reached (sub-tickets count).
+  until the number of chantiers of the batch is reached.
