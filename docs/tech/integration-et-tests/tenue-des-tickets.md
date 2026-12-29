@@ -29,7 +29,7 @@ Une fusion peut fermer plusieurs tickets à la fois, et GitHub ne sait réécrir
 
 ## Les étiquettes et le jalon d'une Pull Request
 
-[`Sync-PullRequestTickets.ps1`](../../../.github/scripts/Sync-PullRequestTickets.ps1) demande à GitHub quels tickets la Pull Request fermera à sa fusion, tels que GitHub les déduit des mots-clés de fermeture de la description ou d'un lien posé à la main. Il ignore ceux d'un autre dépôt. Il en déduit ce que la Pull Request doit porter :
+[`Sync-PullRequestTickets.ps1`](../../../.github/scripts/Sync-PullRequestTickets.ps1) demande à GitHub quels tickets la Pull Request fermera à sa fusion, tels que GitHub les déduit des mots-clés de fermeture de la description ou d'un lien posé à la main. Il ignore ceux d'un autre dépôt, de même que, pour un ticket qui change, les Pull Requests d'un autre dépôt qui le ferment. Il en déduit ce que la Pull Request doit porter :
 
 - Ses étiquettes sont celles de tous ces tickets réunis.
 - Son jalon est celui de son ticket quand elle n'en ferme qu'un. Quand elle en ferme plusieurs, dont l'un au moins a un jalon, c'est celui de la version en cours, c'est-à-dire le jalon ouvert dont le numéro de version est le plus petit. Sinon, elle n'a pas de jalon.

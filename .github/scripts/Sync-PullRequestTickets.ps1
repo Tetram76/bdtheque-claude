@@ -38,8 +38,9 @@ $workflowActor = 'github-actions[bot]'
 $closingPullRequestsQuery = @'
 query($owner: String!, $repo: String!, $number: Int!) {
   repository(owner: $owner, name: $repo) {
+    nameWithOwner
     issue(number: $number) {
-      closedByPullRequestsReferences(first: 50) { nodes { number state } }
+      closedByPullRequestsReferences(first: 50) { nodes { number state repository { nameWithOwner } } }
     }
   }
 }
@@ -68,6 +69,12 @@ query($owner: String!, $repo: String!, $number: Int!) {
 function Get-RepositoryData([string] $Query, [int] $Number) {
     $answer = Invoke-Gh api graphql -f "query=$Query" -F 'owner={owner}' -F 'repo={repo}' -F "number=$Number"
     ($answer | ConvertFrom-Json).data.repository
+}
+
+# GitHub links tickets and pull requests across repositories: the numbers, the labels and the milestones of another
+# repository are not those of this one.
+function Select-OwnReference([object] $Repository, [object[]] $References) {
+    $References | Where-Object { $_.repository.nameWithOwner -eq $Repository.nameWithOwner }
 }
 
 # The open milestone of the lowest version, a milestone being closed when its version is published.
@@ -99,8 +106,7 @@ function Test-PutByWorkflow([object[]] $Events, [string] $Kind, [string] $Name) 
 function Sync-PullRequest([int] $Number) {
     $repository = Get-RepositoryData $closedTicketsQuery $Number
     $current = $repository.pullRequest
-    # The labels and the milestones of another repository are not those of this one.
-    $tickets = @($current.closingIssuesReferences.nodes | Where-Object { $_.repository.nameWithOwner -eq $repository.nameWithOwner })
+    $tickets = @(Select-OwnReference $repository $current.closingIssuesReferences.nodes)
 
     $labels = @($current.labels.nodes | ForEach-Object name)
     $expected = @($tickets | ForEach-Object { $_.labels.nodes } | ForEach-Object name | Sort-Object -Unique)
@@ -140,6 +146,7 @@ if ($PSCmdlet.ParameterSetName -eq 'PullRequest') {
     return
 }
 
-$closing = @((Get-RepositoryData $closingPullRequestsQuery $Issue).issue.closedByPullRequestsReferences.nodes | Where-Object state -EQ 'OPEN')
+$repository = Get-RepositoryData $closingPullRequestsQuery $Issue
+$closing = @(Select-OwnReference $repository $repository.issue.closedByPullRequestsReferences.nodes | Where-Object state -EQ 'OPEN')
 if (-not $closing) { "No open pull request closes ticket #$Issue." }
 foreach ($node in $closing) { Sync-PullRequest $node.number }

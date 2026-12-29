@@ -210,20 +210,12 @@ public sealed class TicketUpkeepScriptTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ChangedTicket_IsFollowedByEachOpenPullRequestThatClosesIt()
+    public async Task ChangedTicket_IsFollowedByEachOpenPullRequestOfTheRepositoryThatClosesIt()
     {
-        await File.WriteAllTextAsync(
-            StatePath("closing-856.json"),
-            Answer(new
-            {
-                issue = new
-                {
-                    closedByPullRequestsReferences = new
-                    {
-                        nodes = new[] { new { number = 880, state = "MERGED" }, new { number = 882, state = "OPEN" }, new { number = 883, state = "OPEN" } },
-                    },
-                },
-            }));
+        // #881 is a pull request of another repository, whose number designates here one that must not be touched.
+        await ClosingPullRequestsAsync(
+            856, new(880, "MERGED"), new(881, "OPEN", "Tetram76/other"), new(882, "OPEN"), new(883, "OPEN"));
+        await PullRequestAsync(881, new PullRequest([], null, [new Ticket(855, ["ci"], null)]));
         await PullRequestAsync(882, new PullRequest([], null, [new Ticket(856, ["ui"], null)]));
         await PullRequestAsync(883, new PullRequest([], null, [new Ticket(856, ["ui"], null)]));
 
@@ -241,9 +233,7 @@ public sealed class TicketUpkeepScriptTests : IAsyncLifetime
     [Fact]
     public async Task ChangedTicketWithoutPullRequest_WritesNothing()
     {
-        await File.WriteAllTextAsync(
-            StatePath("closing-856.json"),
-            Answer(new { issue = new { closedByPullRequestsReferences = new { nodes = Array.Empty<object>() } } }));
+        await ClosingPullRequestsAsync(856);
 
         var result = await RunAsync("Sync-PullRequestTickets.ps1", ["-Issue", "856"]);
 
@@ -256,6 +246,8 @@ public sealed class TicketUpkeepScriptTests : IAsyncLifetime
     private sealed record Ticket(int Number, string[] Labels, Milestone? Milestone, string Repository = Repository);
 
     private sealed record PullRequest(string[] Labels, Milestone? Milestone, Ticket[] Tickets);
+
+    private sealed record ClosingPullRequest(int Number, string State, string Repository = Repository);
 
     // gh as the scripts call it, the --jq filters already applied. Each write is recorded in writes.txt, whole. A failure
     // stops the fake and, run as its own process outside Windows, exits non-zero, as gh does. PowerShell finds a script of
@@ -324,6 +316,26 @@ public sealed class TicketUpkeepScriptTests : IAsyncLifetime
                             repository = new { nameWithOwner = ticket.Repository },
                             milestone = Node(ticket.Milestone),
                             labels = Nodes(ticket.Labels),
+                        }),
+                    },
+                },
+            }));
+
+    private Task ClosingPullRequestsAsync(int issue, params ClosingPullRequest[] pullRequests) =>
+        File.WriteAllTextAsync(
+            StatePath($"closing-{issue}.json"),
+            Answer(new
+            {
+                nameWithOwner = Repository,
+                issue = new
+                {
+                    closedByPullRequestsReferences = new
+                    {
+                        nodes = pullRequests.Select(pullRequest => new
+                        {
+                            number = pullRequest.Number,
+                            state = pullRequest.State,
+                            repository = new { nameWithOwner = pullRequest.Repository },
                         }),
                     },
                 },

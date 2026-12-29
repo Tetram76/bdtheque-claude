@@ -6,7 +6,7 @@ applies_to:
   - '.github/workflows/ticket-upkeep.yml'
   - '.github/scripts/Remove-ErgonomyPoint.ps1'
   - '.github/scripts/Sync-PullRequestTickets.ps1'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T18:05:42Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T18:28:20Z }
 ---
 
 # Tenue des tickets par le CI
@@ -22,7 +22,7 @@ Ce qui découle mécaniquement de l'état d'un ticket est tenu par un workflow, 
 
 ## Étiquettes et jalon d'une Pull Request
 
-- **Tickets lus dans GitHub** : les tickets que ferme une Pull Request sont ceux que GitHub lui rattache lui-même (`closingIssuesReferences`), et, dans l'autre sens, `closedByPullRequestsReferences`. Un ticket d'un autre dépôt est ignoré, ses étiquettes et ses jalons n'étant pas ceux du dépôt.
+- **Tickets lus dans GitHub** : les tickets que ferme une Pull Request sont ceux que GitHub lui rattache lui-même (`closingIssuesReferences`), et, dans l'autre sens, `closedByPullRequestsReferences`. GitHub relie aussi des tickets et des Pull Requests de dépôts différents : ceux d'un autre dépôt sont ignorés dans les deux sens, leurs numéros, leurs étiquettes et leurs jalons n'étant pas ceux du dépôt.
   - **Alternative écartée (mots-clés de fermeture cherchés dans la description)** : une seconde lecture de la règle de GitHub, qui s'en écarterait (variantes du mot-clé, lien posé à la main, bloc de code).
 - **Ce que l'utilisateur a posé n'est jamais retiré** (exigence de l'utilisateur) : une étiquette ou un jalon n'est retiré, ou remplacé, que si le dernier évènement qui l'a posé est du workflow (`github-actions[bot]`). Une session agit sous le compte de l'utilisateur, dont rien ne la distingue : elle laisse donc au workflow les étiquettes et le jalon d'une Pull Request qui ferme un ticket, faute de quoi ils ne suivraient plus ceux du ticket.
   - **Alternative écartée (liste de ce que le workflow a posé, tenue dans la Pull Request)** : un second état à tenir, quand l'historique de la Pull Request porte déjà l'auteur de chaque pose.
