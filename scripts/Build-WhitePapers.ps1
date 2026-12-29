@@ -1,4 +1,4 @@
-#Requires -Version 7.4
+#Requires -Version 7.6
 <#
 .SYNOPSIS
     Builds the PDF of each white paper (docs/livre-blanc) from its Markdown.
@@ -45,7 +45,7 @@ function Read-Source([string] $path) {
 }
 
 function Get-Fingerprint([byte[]] $content) {
-    [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($content)).ToLowerInvariant()
+    [Convert]::ToHexStringLower([Security.Cryptography.SHA256]::HashData($content))
 }
 
 # A PDF is read away from the repository: a link to one of its files leads to GitHub, only the figures stay relative.
