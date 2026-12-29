@@ -51,7 +51,7 @@ Une lecture est enregistrée avec la première et la dernière ligne que l'outil
 
 ## Le contrôle d'un commit
 
-Avant un `git commit`, le hook cherche dans la ligne de commande la copie de travail visée, qu'elle soit donnée par `cd` ou par `git -C`, et liste les fichiers du commit. Quand la commande indexe elle-même des fichiers, par `git add` ou `git commit -a`, l'index n'est pas encore à jour au moment du contrôle : le hook prend alors tous les fichiers changés de la copie de travail. Deux sortes de fichiers sont laissées de côté : ceux dont le contenu est celui qu'a laissé un outil d'édition, déjà contrôlés, et, pour un merge, ceux qu'il apporte sans que sa résolution les ait changés.
+Avant un `git commit`, le hook cherche dans la ligne de commande la copie de travail visée, qu'elle soit donnée par `cd` ou par `git -C`, et liste tous les fichiers changés de cette copie, indexés ou non, y compris ceux que Git ne suit pas encore. Il ne cherche pas à savoir lesquels le commit prendra : cela dépend aussi des chemins que cite la commande et de ce qu'elle indexe elle-même avant le commit. Deux sortes de fichiers sont laissées de côté : ceux dont le contenu est celui qu'a laissé un outil d'édition, déjà contrôlés, et, pour un merge, ceux qu'il apporte sans que sa résolution les ait changés.
 
 Un texte passé à une commande n'est pas pris pour une commande : `Get-CommandPart`, dans [`HookRecords.psm1`](../../../.claude/hooks/HookRecords.psm1), retire de la ligne le contenu de ses *here-documents* avant de la découper.
 

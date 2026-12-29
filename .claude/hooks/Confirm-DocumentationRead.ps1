@@ -39,37 +39,30 @@ function Get-Unread([string] $root, [string[]] $files) {
     Get-UnreadDocument $payload $root @(Get-GoverningDocument $root $files | ForEach-Object Path)
 }
 
-# The working copy a git commit of the command line writes to, and whether the command stages files itself: they are not
-# in the index yet when the hook runs. $null without any commit.
-function Get-Commit([string] $command) {
-    $directory = [string] (Get-Field $payload 'cwd'); $stages = $false
+# The folder a git commit of the command line runs in, $null without any commit.
+function Get-CommitDirectory([string] $command) {
+    $directory = [string] (Get-Field $payload 'cwd')
     foreach ($part in Get-CommandPart $command) {
         if ($part -match '^(cd|Set-Location)\s+["'']?(?<path>[^"'']+?)["'']?$') { $directory = [IO.Path]::Combine($directory, $Matches['path']); continue }
-        if ($part -notmatch '^git(?<options>(\s+(-C\s+("[^"]+"|''[^'']+''|\S+)|-c\s+\S+|--\S+))*)\s+(?<verb>[a-z-]+)(?<arguments>.*)$') { continue }
-        $verb = $Matches['verb']; $arguments = $Matches['arguments']
-        $target = if ($Matches['options'] -cmatch '\s-C\s+["'']?(?<path>[^"'']+?)["'']?(\s+-|$)') { [IO.Path]::Combine($directory, $Matches['path']) } else { $directory }
-        if ($verb -in 'add', 'rm', 'mv', 'stage') { $stages = $true }
-        if ($verb -eq 'commit') {
-            # -a, alone or among short options, -i, -o and their long forms, or paths after '--'.
-            $stages = $stages -or $arguments -cmatch '\s(-[a-zA-Z]*[aio][a-zA-Z]*|--(all|include|only))(\s|$)|\s--\s'
-            return [pscustomobject]@{ Directory = $target; Stages = $stages }
-        }
+        if ($part -notmatch '^git(?<options>(\s+(-C\s+("[^"]+"|''[^'']+''|\S+)|-c\s+\S+|--\S+))*)\s+commit(\s|$)') { continue }
+        if ($Matches['options'] -cmatch '\s-C\s+["'']?(?<path>[^"'']+?)["'']?(\s+-|$)') { return [IO.Path]::Combine($directory, $Matches['path']) }
+        return $directory
     }
 }
 
-# The files a commit about to be made changes. One that stages files itself may take any change of the working copy.
-function Get-CommittedFile([string] $root, [bool] $stages) {
+# Every change of the working copy, in the index or not: what a commit takes also depends on the paths it names and on
+# what the command stages before it, which no reading of the command line tells for sure.
+function Get-ChangedFile([string] $root) {
     $git = { git -c core.quotePath=false -C $root @args; if ($LASTEXITCODE) { throw "git $args" } }
-    [string[]] $scope = if (-not $stages) { '--cached' }
-    $files = @(& $git diff --name-only --no-renames @scope HEAD)
+    $changedFrom = { param($commit) & $git diff --cached --name-only --no-renames $commit; & $git diff --name-only --no-renames $commit }
+    $files = @(& $changedFrom HEAD | Select-Object -Unique)
     # What a merge brings was controlled on its own branch: only what its resolution changed is this agent's.
     git -C $root rev-parse --quiet --verify MERGE_HEAD *> $null
     if (-not $LASTEXITCODE) {
-        $fromMerged = @(& $git diff --name-only --no-renames @scope MERGE_HEAD)
+        $fromMerged = @(& $changedFrom MERGE_HEAD)
         $files = @($files | Where-Object { $_ -in $fromMerged })
     }
-    if ($stages) { $files += @(& $git ls-files --others --exclude-standard) }
-    $files
+    $files + @(& $git ls-files --others --exclude-standard)
 }
 
 function Confirm-Reading([string] $root, [string[]] $files, [string] $act) {
@@ -84,10 +77,10 @@ function Confirm-GitHubWrite {
 }
 
 function Confirm-Commit {
-    $commit = Get-Commit (Get-Field $toolInput 'command')
-    $root = if ($commit) { Get-WorkingCopy $commit.Directory }
+    $directory = Get-CommitDirectory (Get-Field $toolInput 'command')
+    $root = if ($directory) { Get-WorkingCopy $directory }
     if (-not $root -or -not (Test-Path (Join-Path $root '.speckit'))) { return }
-    $files = @(Get-CommittedFile $root $commit.Stages | Where-Object { -not (Test-Controlled $payload $root $_) })
+    $files = @(Get-ChangedFile $root | Where-Object { -not (Test-Controlled $payload $root $_) })
     Confirm-Reading $root $files 'ce commit'
 }
 

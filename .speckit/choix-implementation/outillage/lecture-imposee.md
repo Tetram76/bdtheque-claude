@@ -9,7 +9,7 @@ applies_to:
   - '.claude/hooks/Show-SpeckitMoment.ps1'
   - 'scripts/DocumentationMap.psm1'
   - '.claude/settings.json'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T10:06:36Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T11:05:00Z }
 ---
 
 # Lecture imposée avant une modification
@@ -30,9 +30,9 @@ Une consigne écrite s'oublie, un mécanisme non : les hooks du dépôt imposent
 ## Quand c'est imposé
 
 - **Verrou avant l'outil de modification** : la modification est refusée, avec le seul chemin des documents qui manquent. Lire du code n'est jamais refusé.
-- **Filet avant le commit** : une commande du shell (`sed`, un script) modifie un fichier sans passer par le verrou. Le même contrôle porte donc sur les fichiers d'un `git commit`, et sur ceux qu'écrivent les outils d'un serveur MCP GitHub. Les fichiers dont le contenu est celui qu'une modification a laissé sous le verrou n'y sont pas contrôlés à nouveau : après un compactage, tout serait à relire pour un commit qui n'apporte rien de plus. Ceux qu'un merge apporte ne le sont pas non plus : ils l'ont été sur leur branche.
-  - **Alternative écartée (analyse des commandes du shell pour y trouver leurs écritures)** : aucune règle ne le ferait sûrement ; le commit, lui, dit exactement ce qui a changé.
-  - **Alternative écartée (simulation exacte de l'index d'un `git add … && git commit`)** : le filet contrôle alors tous les changements de la copie de travail, un surensemble simple et sûr.
+- **Filet avant le commit** : une commande du shell (`sed`, un script) modifie un fichier sans passer par le verrou. Le même contrôle porte donc, à chaque `git commit`, sur tous les changements de la copie de travail, indexés ou non, et sur les fichiers qu'écrivent les outils d'un serveur MCP GitHub. Les fichiers dont le contenu est celui qu'une modification a laissé sous le verrou n'y sont pas contrôlés à nouveau : après un compactage, tout serait à relire pour un commit qui n'apporte rien de plus. Ceux qu'un merge apporte ne le sont pas non plus : ils l'ont été sur leur branche.
+  - **Alternative écartée (analyse des commandes du shell pour y trouver leurs écritures)** : aucune règle ne le ferait sûrement ; au commit, Git dit exactement ce qui a changé.
+  - **Alternative écartée (seuls les fichiers que prend le commit, déduits de la commande)** : ils dépendent de l'index, des options, des chemins cités et de ce que la commande indexe elle-même ; une forme oubliée laisserait passer un fichier sans rien dire. Tous les changements en sont un surensemble simple et sûr.
 - **Un contrôle qui échoue refuse** : un verrou qui s'ouvre sur sa propre erreur disparaîtrait sans que personne le voie. Le shell reste disponible pour le réparer.
   - **Alternative écartée (`onFailure: "block"` de Claude Code, qui bloque aussi un hook absent ou trop lent)** : sur un poste sans PowerShell 7, aucune modification ne serait plus possible. Un hook qui dépasse son délai laisse donc passer, et le filet du commit rattrape la modification.
 
@@ -49,6 +49,7 @@ Ce que les hooks ajoutent au contexte est un coût de l'outillage, distinct de c
 ## Limites
 
 - Les hooks n'existent que dans Claude Code, où le réglage `disableAllHooks` les désactive : un autre agent n'a que la consigne d'`AGENTS.md`.
+- Le verrou prévient l'oubli, pas le contournement délibéré : un agent qui indexe un contenu, puis remet dans le fichier celui qui avait été contrôlé, n'est pas arrêté.
 - Le verrou garantit que le texte est entré dans le contexte, pas qu'il a été appliqué.
 - Un retour en arrière dans la conversation (*rewind*) retire des lectures du contexte sans qu'aucun hook documenté le signale : l'état les tient encore pour faites.
 - Un fichier que ne régit aucun document se modifie sans lecture.

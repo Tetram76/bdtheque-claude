@@ -9,25 +9,43 @@ namespace Bdtheque.Infrastructure.Tests;
 [Trait("Category", RepositoryFiles.Category)]
 public sealed class DocumentationReadCommitTests : DocumentationReadHookFixture
 {
+    // Whatever the command stages or names: the net controls every change of the working copy.
     [Theory]
-    [InlineData("git commit -m x", false)]
-    [InlineData("git commit -m x", true)]
-    [InlineData("git add -A && git commit -m x", false)]
-    [InlineData("cat > message <<EOF\nx\nEOF\ngit commit -aF message", false)]
-    [InlineData("git commit -am x", false)]
-    [InlineData("git -c user.name=x commit --all -m x", false)]
-    public async Task Commit_OfAFileChangedByACommand_IsRefused(string command, bool staged)
+    [InlineData("git commit -m x")]
+    [InlineData("git add -A && git commit -m x")]
+    [InlineData("cat > message <<EOF\nx\nEOF\ngit commit -aF message")]
+    [InlineData("git commit -m x src/App.cs")]
+    [InlineData("git -c user.name=x commit --all -m x")]
+    public async Task Commit_OfAFileChangedByACommand_IsRefused(string command)
     {
         File.AppendAllText(Full(Code), "// changed\n");
-        var commitsIt = staged || command != "git commit -m x";
-        if (staged)
-            await Git.GitAsync("add", "--all");
         await ReadAsync(Page);
 
-        Assert.Equal(commitsIt ? $"À lire avant ce commit : {Concept}" : null, await CommitRefusalAsync(command));
+        Assert.Equal($"À lire avant ce commit : {Concept}", await CommitRefusalAsync(command));
 
         await ReadAsync(Concept);
         Assert.Null(await CommitRefusalAsync(command));
+    }
+
+    // The commit takes what the index holds, which the file on the disk may no longer show.
+    [Fact]
+    public async Task Commit_OfAStagedChangeThatTheFileNoLongerHas_IsRefused()
+    {
+        var original = File.ReadAllText(Full(Code));
+        File.AppendAllText(Full(Code), "// changed\n");
+        await Git.GitAsync("add", "--all");
+        File.WriteAllText(Full(Code), original);
+        Git.Write("README.md", "# Projet modifié\n");
+
+        Assert.NotNull(await CommitRefusalAsync("git add README.md && git commit -m x"));
+    }
+
+    [Fact]
+    public async Task Commit_OfAFileACommandCreated_IsRefused()
+    {
+        Git.Write("src/New.cs", "class New;\n");
+
+        Assert.Equal($"À lire avant ce commit : {Concept}", await CommitRefusalAsync("git add src && git commit -m x"));
     }
 
     [Theory]
