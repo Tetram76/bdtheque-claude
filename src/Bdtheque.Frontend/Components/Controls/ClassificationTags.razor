@@ -12,10 +12,7 @@
    another (an album through its series), which are not modified here. A universe is presented with its ancestors.
    Interactive: it changes the cited records of the page, which it tells of each change (OnChange). *@
 <div class="classification-tags">
-    <span class="classification-tags-name">@L["Genres"]@if (GenresState?.Modified == true)
-        {
-            <ModifiedMark />
-        }</span>
+    <span class="classification-tags-name"><MarkedLabel Text="@L["Genres"]" State="GenresState" /></span>
     <RecordTags Id="@($"{Id}-add-genre")" Kind="RecordKind.Genre" Items="Records.Genres" Read="@Read?.Genres" AddText="@L["Add"]"
                 AddLabel="@L["Genres.Add"]" OnAdd="AddGenreAsync" OnRemove="genre => RemoveAsync(Records.Genres, genre)"
                 OnCreate="text => _genreCreation = text" CreateLabel="@(text => L["Genres.Create", Citation.Of(text)].Value)"
@@ -27,10 +24,7 @@
     <InheritedTags Label="@InheritedLabel" Items="InheritedGenres" />
 </div>
 <div class="classification-tags">
-    <span class="classification-tags-name">@L["Universes"]@if (UniversesState?.Modified == true)
-        {
-            <ModifiedMark />
-        }</span>
+    <span class="classification-tags-name"><MarkedLabel Text="@L["Universes"]" State="UniversesState" /></span>
     <RecordTags Id="@($"{Id}-add-universe")" Kind="RecordKind.Universe" Items="Records.Universes" Read="@Read?.Universes" AddText="@L["Add"]"
                 AddLabel="@L["Universes.Add"]" OnAdd="AddUniverseAsync" OnRemove="universe => RemoveAsync(Records.Universes, universe)"
                 OnCreate="text => _universeCreation = text" CreateLabel="@(text => L["Universes.Create", Citation.Of(text)].Value)"

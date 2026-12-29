@@ -89,7 +89,7 @@
 
     @* The count of the visuals heads their grid, as the label of their list: the mark of the list modified after it, what the
        user had entered under it. *@
-    <p class="edition-visuals-heading"><span class="edition-visuals-count">@Count()</span>@if (State?.Modified == true) { <ModifiedMark /> }</p>
+    <p class="edition-visuals-heading"><span class="edition-visuals-count">@Count()</span>@if (State is not null) { <ModifiedMark Modified="State.Modified" /> }</p>
     @if (State is { } state)
     {
         <RedoLine Id="@($"{Id}-redo")" State="state" />

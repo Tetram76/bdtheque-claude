@@ -21,8 +21,15 @@
     gap: var(--space-xs) var(--space-s);
 }
 
+.field-beside {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-s);
+    white-space: nowrap;
+}
+
 /* The gap of the line is its only space before it. */
-.field-modified ::deep .modified-mark {
+.field-modified ::deep :is(.modified-mark, .modified-mark-room) {
     margin-inline-start: 0;
 }
 

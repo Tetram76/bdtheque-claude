@@ -7,7 +7,7 @@
    entered in any currency (fonctionnel/valorisation/gestion-des-devises.md). The amount is entered in the display culture; a
    text that is no amount leaves the amount as it was, and the field shows it again, so that it always shows what will be saved. *@
 <fieldset class="amount-field">
-    <legend id="@($"{Id}-legend")">@Label@if (State?.Modified == true) { <ModifiedMark /> }</legend>
+    <legend id="@($"{Id}-legend")"><MarkedLabel Text="@Label" State="State" /></legend>
     <span class="amount-field-controls">
         <span class="amount-field-pair">
             <label class="visually-hidden" for="@Id">@L["Amount"]</label>

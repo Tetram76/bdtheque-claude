@@ -7,7 +7,7 @@
    (visuel/saisie-album/contenu.md; modele-metier/album.md): native radio buttons, which the arrows of the keyboard move
    through, each drawn as a star, filled up to the one chosen. Interactive. *@
 <fieldset class="rating">
-    <legend class="rating-legend">@Legend@if (State?.Modified == true) { <ModifiedMark /> }</legend>
+    <legend class="rating-legend"><MarkedLabel Text="@Legend" State="State" /></legend>
     <div class="rating-line">
         <div class="rating-stars">
             @foreach (var rating in Enum.GetValues<AlbumRating>())

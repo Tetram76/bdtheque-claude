@@ -8,7 +8,7 @@ applies_to:
   - 'src/Bdtheque.Frontend/wwwroot/modal-dialog.js'
   - 'src/Bdtheque.Frontend/wwwroot/popover-menus.js'
   - 'src/Bdtheque.Frontend/wwwroot/search-clear.js'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T14:56:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T15:46:10Z }
 ---
 
 # Frontend : contrôles
@@ -26,6 +26,9 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T14:56:00Z }
     - **Alternative écartée (composant propre à la clé, avec son libellé et son erreur)** : c'est ainsi que la clé n'avait pas de mention, et recopiait le style de l'erreur sous un champ (contrôle ergonomique, #465).
     - **Alternative écartée (champ désactivé, `disabled`)** : il sortirait du parcours au clavier, qui n'atteindrait plus la clé qu'il présente, et prendrait l'apparence atténuée d'un contrôle désactivé, sa clé à peine lisible.
   - **Alternative écartée (attribut `required` du champ)** : le navigateur refuserait d'envoyer le formulaire, alors que le frontend envoie ce qui est saisi et que l'enregistrement rapporte ce qui est à corriger ([Fiches de saisie](fiches-de-saisie.md), aucune règle de saisie dans le frontend).
+- **Place de la pastille « Modifié » gardée par le composant qui l'écrit** ([Contenu](../../../visuel/saisie-album/contenu.md), données modifiées, #856) : tant que la donnée n'est pas changée, il rend à sa place un élément invisible, muet pour les lecteurs d'écran, qui a la largeur du mot dans la police du thème ; un composant commun aux libellés des contrôles l'attache au dernier mot du libellé, ou à sa mention, dans un fragment insécable, et la clé de tri, à son mode. Rien n'est gardé dans une fiche qui ne suit pas ses données. Un test de chaque fiche de saisie, dans chaque thème, change chaque donnée et vérifie que rien ne bouge et qu'aucune pastille n'est seule sur sa ligne, de 320 à 1440 px.
+  - **Alternative écartée (place prise à l'apparition)** : un champ à la taille de son contenu (un tome, une année, un nombre de pages) s'élargissait et poussait ses voisins, parfois à la ligne, et la pastille d'un rôle, passée sous son nom, agrandissait sa ligne (validation fonctionnelle, #856).
+  - **Alternative écartée (pastille hors du flux, posée par-dessus)** : à côté d'un champ de quelques chiffres, elle couvrirait le libellé du champ suivant.
 - **Choix d'une fiche en tapant son nom** (*combobox* de l'ARIA), dont les suggestions viennent de la recherche des listes ([Recherche](../../api/recherche.md)) :
   - chaque changement du texte reçoit un **numéro**, avant toute attente, et seule la recherche du dernier écrit les suggestions : le circuit peut traiter la frappe suivante dès la première attente d'un gestionnaire, et une réponse antérieure, quel que soit son moment, est ignorée ;
   - la recherche attend une **pause de la frappe de 500 ms**, valeur courante d'un anti-rebond : un mot tapé d'un trait n'interroge le serveur qu'une fois ;

@@ -90,9 +90,11 @@ else
                                                 <input id="@control.Id" type="text" placeholder="@L["Collection.Name"]"
                                                        aria-describedby="@control.DescribedBy" aria-invalid="@control.Invalid"
                                                        @bind="collection.Name" @bind:event="oninput" />
-                                                @if (state?.Modified == true)
+                                                @* Its room kept from the start on every row, so that its coming does not narrow the name (#856);
+                                                   none for a new publisher, which has no mark. *@
+                                                @if (Entry.Id is not null)
                                                 {
-                                                    <span class="publisher-collection-mark" aria-hidden="true"><ModifiedMark /></span>
+                                                    <span class="publisher-collection-mark" aria-hidden="true"><ModifiedMark Modified="@(state?.Modified == true)" /></span>
                                                 }
                                             </span>
                                         </Field>

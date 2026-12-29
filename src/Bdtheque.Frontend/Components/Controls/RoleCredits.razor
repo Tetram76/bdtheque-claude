@@ -15,10 +15,7 @@
     {
         var state = StateOf?.Invoke(CitedRecords.RoleKey(role));
         <div class="role-credits-line">
-            <span class="role-credits-name" id="@($"{Id}-role-{role}")">@Values.Of(role)@if (state?.Modified == true)
-                {
-                    <ModifiedMark />
-                }</span>
+            <span class="role-credits-name" id="@($"{Id}-role-{role}")"><MarkedLabel Text="@Values.Of(role)" State="state" /></span>
             <div class="role-credits-tags">
                 <RecordTags Id="@($"{Id}-add-{role}")" Kind="RecordKind.Author" Items="@Records.AuthorsOf(role)" Read="@Read?.AuthorsOf(role)"
                             AddText="@L["Add"]" AddLabel="@L[$"Role.{role}.Add"]" OnAdd="author => CreditAsync(role, author)"

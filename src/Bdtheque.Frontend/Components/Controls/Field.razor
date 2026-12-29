@@ -15,13 +15,15 @@
     {
         <div class="field-heading">
             @LabelElement
-            @Beside
-            @* After what follows the label, which its coming does not move; in a second label of the control, so that screen readers
-               still read it with the name of the field. *@
-            @if (State?.Modified == true)
-            {
-                <label class="field-label field-modified" for="@Id"><ModifiedMark /></label>
-            }
+            @* The mark after what follows the label, on the line of it, which its coming does not move; in a second label of the
+               control, so that screen readers still read it with the name of the field. *@
+            <span class="field-beside">
+                @Beside
+                @if (State is not null)
+                {
+                    <label class="field-label field-modified" for="@Id"><ModifiedMark Modified="State.Modified" /></label>
+                }
+            </span>
         </div>
     }
     @ChildContent?.Invoke(Context)
@@ -116,16 +118,10 @@
     public RenderFragment<FieldContext>? ChildContent { get; set; }
 
     private RenderFragment LabelElement => @<label class="@(LabelHidden ? "visually-hidden" : "field-label")" for="@Id">
-        @Label
-        @if (Required)
-        {
-            <span class="field-note">@L["Required"]</span>
-        }
-        @if (Beside is null && State?.Modified == true)
-        {
-            <ModifiedMark />
-        }
+        <MarkedLabel Text="@Label" Note="@(Required ? RequiredNote : null)" State="@(Beside is null ? State : null)" />
     </label>;
+
+    private RenderFragment RequiredNote => @<span class="field-note">@L["Required"]</span>;
 
     private string ErrorId => $"{Id}-error";
 
