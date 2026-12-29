@@ -224,6 +224,26 @@ public sealed class AdminEditionFormTests(ApplicationHost application) : Browser
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.AdminNewAlbumEdition(album.Id)));
     }
 
+    // An amount and its currency are side by side, whatever the width of the font of the theme (visuel/saisie-edition/contenu.md,
+    // Valeur, #857).
+    [Theory, InEachTheme(1440), InEachTheme(414)]
+    public async Task Amount_AndItsCurrency_AreSideBySide(string theme, int width)
+    {
+        var album = await CreateAlbumAsync();
+        var page = await NewPageInThemeAsync(theme, new() { Width = width, Height = 900 });
+        await ApplicationHost.SignInAsync(page, AppPaths.AdminNewAlbumEdition(album.Id));
+        await PageReadiness.WaitAsync(page);
+        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+
+        foreach (var id in new[] { "edition-price", "edition-initial" })
+        {
+            var amount = (await page.Locator($"#{id}").BoundingBoxAsync())!;
+            var currency = (await page.Locator($"#{id}-currency").BoundingBoxAsync())!;
+            Assert.True(currency.X >= amount.X + amount.Width && Math.Abs(currency.Y - amount.Y) < 1,
+                $"{theme}, {id}: the amount is at ({amount.X}, {amount.Y}), its currency at ({currency.X}, {currency.Y}).");
+        }
+    }
+
     [Theory, InEachTheme]
     public async Task Amount_ATextThatIsNoAmount_ShowsAgainTheAmountThatWillBeSaved(string theme)
     {

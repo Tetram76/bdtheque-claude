@@ -5,13 +5,20 @@
     flex-direction: column;
     gap: var(--space-xs);
     min-inline-size: 0;
-    max-inline-size: 22rem;
+    max-inline-size: 100%;
     margin: 0;
     padding: 0;
     border: 0;
 }
 
-/* The amount and its currency side by side, the code of another currency after them. */
+/* The width of its texts is bounded, not that of the controls, whose width depends on the font of the theme. */
+.amount-field-error,
+.amount-field-help,
+.amount-field ::deep .redo-line {
+    max-inline-size: 22rem;
+}
+
+/* The code of another currency after the amount and its currency, below them when it lacks room. */
 .amount-field-controls {
     display: flex;
     flex-wrap: wrap;
@@ -19,7 +26,16 @@
     gap: var(--space-xs);
 }
 
+/* Always side by side: on a narrow screen, the list of the currencies gives up the width that is missing. */
+.amount-field-pair {
+    display: flex;
+    gap: var(--space-xs);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+}
+
 .amount-field-amount {
+    flex: none;
     inline-size: calc(9.5ch + 2 * var(--control-padding-inline) + 2 * var(--border-width-control));
     text-align: end;
     font-variant-numeric: tabular-nums;
@@ -27,7 +43,7 @@
 
 .amount-field-currency {
     inline-size: auto;
-    max-inline-size: 100%;
+    min-inline-size: 0;
 }
 
 .amount-field-code {
