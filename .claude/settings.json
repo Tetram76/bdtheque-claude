@@ -48,6 +48,34 @@
             "shell": "powershell",
             "command": "& \"$env:CLAUDE_PROJECT_DIR/.claude/hooks/Show-SpeckitMoment.ps1\"",
             "timeout": 30
+          },
+          {
+            "type": "command",
+            "if": "Bash(git commit*)",
+            "shell": "powershell",
+            "command": "& \"$env:CLAUDE_PROJECT_DIR/.claude/hooks/Confirm-DocumentationRead.ps1\"",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "if": "Bash(git * commit*)",
+            "shell": "powershell",
+            "command": "& \"$env:CLAUDE_PROJECT_DIR/.claude/hooks/Confirm-DocumentationRead.ps1\"",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "if": "PowerShell(git commit*)",
+            "shell": "powershell",
+            "command": "& \"$env:CLAUDE_PROJECT_DIR/.claude/hooks/Confirm-DocumentationRead.ps1\"",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "if": "PowerShell(git * commit*)",
+            "shell": "powershell",
+            "command": "& \"$env:CLAUDE_PROJECT_DIR/.claude/hooks/Confirm-DocumentationRead.ps1\"",
+            "timeout": 30
           }
         ]
       },
@@ -58,6 +86,23 @@
             "type": "command",
             "shell": "powershell",
             "command": "& \"$env:CLAUDE_PROJECT_DIR/.claude/hooks/Show-SpeckitMoment.ps1\"",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "& \"$env:CLAUDE_PROJECT_DIR/.claude/hooks/Confirm-DocumentationRead.ps1\"",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "& \"$env:CLAUDE_PROJECT_DIR/.claude/hooks/Confirm-DocumentationRead.ps1\"",
             "timeout": 30
           }
         ]
@@ -72,6 +117,17 @@
             "shell": "powershell",
             "command": "& \"$env:CLAUDE_PROJECT_DIR/.claude/hooks/Write-ConsumptionRecord.ps1\"",
             "async": true
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "& \"$env:CLAUDE_PROJECT_DIR/.claude/hooks/Confirm-DocumentationRead.ps1\"",
+            "timeout": 30
           }
         ]
       }
@@ -121,6 +177,18 @@
             "shell": "powershell",
             "command": "& \"$env:CLAUDE_PROJECT_DIR/.claude/hooks/Write-ConsumptionRecord.ps1\"",
             "async": true
+          }
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "& \"$env:CLAUDE_PROJECT_DIR/.claude/hooks/Confirm-DocumentationRead.ps1\"",
+            "timeout": 30
           }
         ]
       }

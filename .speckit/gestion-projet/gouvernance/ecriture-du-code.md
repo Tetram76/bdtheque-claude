@@ -4,11 +4,14 @@ title: 'Écriture du code'
 description: 'Règles d''écriture du code, des tests, des scripts et de la configuration : usage documenté des outils, ressources libérées, journal, code écrit pour l''application, TDD, non-régression, code optimisé pour l''agent, commentaires, langue ; s''applique à tout chantier qui les modifie.'
 applies_to:
   - 'src/**'
-  - 'tests/**'
+  - 'tests/**/*.cs'
+  - 'tests/**/*.csproj'
+  - 'tests/Directory.Build.props'
   - 'scripts/**'
+  - '.claude/hooks/**'
   - '.github/**'
   - 'docker/**'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-02T19:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T10:05:43Z }
 ---
 
 # Écriture du code

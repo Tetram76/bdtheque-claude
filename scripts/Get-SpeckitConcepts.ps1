@@ -31,42 +31,16 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+Import-Module (Join-Path $PSScriptRoot 'DocumentationMap.psm1')
+
 $root = git rev-parse --show-toplevel
-$speckit = Join-Path $root '.speckit'
 $mergeBase = git -C $root merge-base $Base HEAD
 $changed = @(
     git -C $root diff --name-only $mergeBase
     git -C $root ls-files --others --exclude-standard
 ) | Where-Object { $_ } | Sort-Object -Unique
 
-# applies_to patterns: '**' crosses folders, '*' does not.
-function ConvertTo-GlobRegex([string] $pattern) {
-    $escaped = [regex]::Escape($pattern).Replace('\*\*', "`u{1}").Replace('\*', '[^/]*').Replace("`u{1}", '.*')
-    [regex] "^$escaped$"
-}
-
-function Get-AppliesTo([string] $path) {
-    $inHeader = $false; $inList = $false
-    foreach ($line in [IO.File]::ReadLines($path)) {
-        if ($line -eq '---') { if ($inHeader) { return } else { $inHeader = $true; continue } }
-        if (-not $inHeader) { return }
-        if ($line -match '^applies_to:') { $inList = $true; continue }
-        if ($inList -and $line -match "^\s+-\s+'?(?<glob>[^']+)'?\s*$") { $Matches['glob']; continue }
-        $inList = $false
-    }
-}
-
-$concepts = @(foreach ($file in Get-ChildItem $speckit -Recurse -Filter *.md) {
-        $patterns = @(Get-AppliesTo $file.FullName | ForEach-Object { ConvertTo-GlobRegex $_ })
-        if (-not $patterns) { continue }
-        $governed = @($changed | Where-Object { $f = $_; $patterns | Where-Object { $_.IsMatch($f) } })
-        if ($governed) {
-            [pscustomobject]@{
-                Concept = [IO.Path]::GetRelativePath($speckit, $file.FullName).Replace('\', '/')
-                Files = $governed
-            }
-        }
-    })
+$concepts = @(Get-GoverningDocument $root $changed | Where-Object { $_.Path.StartsWith('.speckit/') })
 
 # An empty listing would read as "nothing to read" as well as "nothing written": the absence is said.
 if (-not $concepts) {
@@ -74,7 +48,7 @@ if (-not $concepts) {
     return
 }
 'Concepts that govern a changed file (each to read before pushing):'
-foreach ($entry in $concepts | Sort-Object Concept) {
-    $entry.Concept
+foreach ($entry in $concepts) {
+    $entry.Path.Substring('.speckit/'.Length)
     $entry.Files | ForEach-Object { "  $_" }
 }

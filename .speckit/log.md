@@ -2,6 +2,7 @@
 
 ## 2026-12-29
 
+* **Choix** (#836) : la modification d'un fichier, et son commit, sont refusés à un agent tant qu'il n'a pas lu en entier les documents qui le régissent ([Lecture imposée avant une modification](choix-implementation/outillage/lecture-imposee.md)) ; l'agent qui modifie lui-même un document qu'il avait lu n'a pas à le relire (`AGENTS.md`). Les `applies_to` des concepts sur les tests ne couvrent plus les captures, et celui d'[Écriture du code](gestion-projet/gouvernance/ecriture-du-code.md) couvre les hooks.
 * **Restructuration** (#851) : [Thèmes](choix-implementation/socle/themes.md) ne porte plus que les contrats ; en sont sortis [Composants et contrastes des thèmes](choix-implementation/socle/composants-et-contrastes-des-themes.md), [Couleurs du jour](choix-implementation/socle/couleurs-du-jour.md), [Thème de la visite](choix-implementation/socle/theme-de-la-visite.md), [Captures de référence](choix-implementation/outillage/captures-de-reference.md) et [Guide de validation d'un thème](choix-implementation/deploiement/guide-de-validation-d-un-theme.md), qui reçoit aussi le guide de l'[environnement de validation](choix-implementation/deploiement/environnement-de-validation-fonctionnelle.md). Chaque partie découpée de la [Phase 3](suivi-implementation/phase-3-frontend-blazor.md) a son concept.
 * **Choix** (#851) : le chantier d'un thème est mené en sous-tâches, chacune dans son contexte, qui ne lit que ce qu'exige sa part ([Chantier d'un thème](choix-implementation/socle/chantier-d-un-theme.md)).
 
