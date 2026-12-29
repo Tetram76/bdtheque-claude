@@ -1,13 +1,13 @@
 ---
 type: Gouvernance
 title: 'Contrôle documentaire hebdomadaire'
-description: 'Contrôle hebdomadaire du coût de lecture du .speckit et d''AGENTS.md (taille de la lecture imposée et de chaque fichier, budgets, descriptions), rien de bloquant, ticket de suivi, traitement jugé sur l''usage que mesurent les relevés de consommation, par restructuration ou réécriture à sens égal, borné à une Pull Request par semaine ; à lire quand le traitement est dû ou pour modifier le contrôle.'
+description: 'Contrôle hebdomadaire du coût de lecture du .speckit et d''AGENTS.md (taille de la lecture imposée et de chaque fichier, budgets, descriptions), rien de bloquant, ticket de suivi, traitement jugé sur l''usage mesuré par les relevés de consommation, par restructuration et/ou réécriture à sens égal, borné à une Pull Request par semaine ; à lire quand le traitement est dû ou pour modifier le contrôle.'
 applies_to:
   - '.github/workflows/documentation-audit.yml'
   - '.github/scripts/Measure-Speckit.ps1'
   - '.github/scripts/Update-DocumentationAudit.ps1'
   - '.github/scripts/GitHub.psm1'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T21:07:25Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T21:09:25Z }
 ---
 
 # Contrôle documentaire hebdomadaire
