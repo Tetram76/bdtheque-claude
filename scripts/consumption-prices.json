@@ -1,42 +1,139 @@
 {
   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-  "checked": "2026-12-02",
+  "checked": "2026-12-29",
   "unit": "USD per million tokens",
   "webSearchPerThousand": 10,
   "usInferenceMultiplier": 1.1,
   "models": {
-    "claude-fable-5-2": {
-      "input": 8, "cacheWrite5m": 10, "cacheWrite1h": 16, "cacheRead": 0.2, "output": 40,
-      "fast": { "input": 16, "cacheWrite5m": 20, "cacheWrite1h": 32, "cacheRead": 0.4, "output": 80 }
-    },
-    "claude-mythos-5-2": {
-      "input": 8, "cacheWrite5m": 10, "cacheWrite1h": 16, "cacheRead": 0.2, "output": 40,
-      "fast": { "input": 16, "cacheWrite5m": 20, "cacheWrite1h": 32, "cacheRead": 0.4, "output": 80 }
-    },
-    "claude-fable-5-1": { "input": 10, "cacheWrite5m": 12.5, "cacheWrite1h": 20, "cacheRead": 0.25, "output": 50 },
-    "claude-mythos-5-1": { "input": 10, "cacheWrite5m": 12.5, "cacheWrite1h": 20, "cacheRead": 0.25, "output": 50 },
-    "claude-fable-5": { "input": 10, "cacheWrite5m": 12.5, "cacheWrite1h": 20, "cacheRead": 1, "output": 50 },
-    "claude-mythos-5": { "input": 10, "cacheWrite5m": 12.5, "cacheWrite1h": 20, "cacheRead": 1, "output": 50 },
-    "claude-opus-5-5": {
-      "input": 4, "cacheWrite5m": 5, "cacheWrite1h": 8, "cacheRead": 0.2, "output": 20,
-      "fast": { "input": 8, "cacheWrite5m": 10, "cacheWrite1h": 16, "cacheRead": 0.4, "output": 40 }
-    },
-    "claude-opus-5": {
-      "input": 5, "cacheWrite5m": 6.25, "cacheWrite1h": 10, "cacheRead": 0.5, "output": 25,
-      "fast": { "input": 10, "cacheWrite5m": 12.5, "cacheWrite1h": 20, "cacheRead": 1, "output": 50 }
-    },
-    "claude-opus-4-8": { "input": 5, "cacheWrite5m": 6.25, "cacheWrite1h": 10, "cacheRead": 0.5, "output": 25 },
-    "claude-opus-4-7": { "input": 5, "cacheWrite5m": 6.25, "cacheWrite1h": 10, "cacheRead": 0.5, "output": 25 },
-    "claude-opus-4-6": { "input": 5, "cacheWrite5m": 6.25, "cacheWrite1h": 10, "cacheRead": 0.5, "output": 25 },
-    "claude-opus-4-5": { "input": 5, "cacheWrite5m": 6.25, "cacheWrite1h": 10, "cacheRead": 0.5, "output": 25 },
-    "claude-sonnet-5-5": { "input": 2, "cacheWrite5m": 2.5, "cacheWrite1h": 4, "cacheRead": 0.1, "output": 10 },
-    "claude-sonnet-5": { "input": 2, "cacheWrite5m": 2.5, "cacheWrite1h": 4, "cacheRead": 0.2, "output": 10 },
-    "claude-sonnet-4-6": { "input": 3, "cacheWrite5m": 3.75, "cacheWrite1h": 6, "cacheRead": 0.3, "output": 15 },
-    "claude-sonnet-4-5": { "input": 3, "cacheWrite5m": 3.75, "cacheWrite1h": 6, "cacheRead": 0.3, "output": 15 },
-    "claude-haiku-5-5": {
-      "input": 0.1, "cacheWrite5m": 0.125, "cacheWrite1h": 0.2, "cacheRead": 0.01, "output": 0.5,
-      "longContext": { "threshold": 100000, "input": 0.5, "cacheWrite5m": 0.625, "cacheWrite1h": 1, "cacheRead": 0.05, "output": 2.5 }
-    },
-    "claude-haiku-4-5": { "input": 1, "cacheWrite5m": 1.25, "cacheWrite1h": 2, "cacheRead": 0.1, "output": 5 }
+    "claude-fable-5-2": [
+      {
+        "from": "2026-11-09", "cause": "New model", "causeBasis": "stated",
+        "input": 8, "cacheWrite5m": 10, "cacheWrite1h": 16, "cacheRead": 0.2, "output": 40,
+        "fast": { "input": 16, "cacheWrite5m": 20, "cacheWrite1h": 32, "cacheRead": 0.4, "output": 80 }
+      }
+    ],
+    "claude-mythos-5-2": [
+      {
+        "from": "2026-11-09", "cause": "New model", "causeBasis": "stated",
+        "input": 8, "cacheWrite5m": 10, "cacheWrite1h": 16, "cacheRead": 0.2, "output": 40,
+        "fast": { "input": 16, "cacheWrite5m": 20, "cacheWrite1h": 32, "cacheRead": 0.4, "output": 80 }
+      }
+    ],
+    "claude-fable-5-1": [
+      {
+        "from": "2026-09-01", "cause": "New model", "causeBasis": "stated",
+        "input": 10, "cacheWrite5m": 12.5, "cacheWrite1h": 20, "cacheRead": 0.25, "output": 50
+      }
+    ],
+    "claude-mythos-5-1": [
+      {
+        "from": "2026-09-01", "cause": "New model", "causeBasis": "stated",
+        "input": 10, "cacheWrite5m": 12.5, "cacheWrite1h": 20, "cacheRead": 0.25, "output": 50
+      }
+    ],
+    "claude-fable-5": [
+      {
+        "from": "2026-06-09", "cause": "New model", "causeBasis": "stated",
+        "input": 10, "cacheWrite5m": 12.5, "cacheWrite1h": 20, "cacheRead": 1, "output": 50
+      }
+    ],
+    "claude-mythos-5": [
+      {
+        "from": "2026-06-09", "cause": "New model", "causeBasis": "stated",
+        "input": 10, "cacheWrite5m": 12.5, "cacheWrite1h": 20, "cacheRead": 1, "output": 50
+      }
+    ],
+    "claude-opus-5-6": [
+      {
+        "from": "2026-12-21", "cause": "New model", "causeBasis": "stated",
+        "input": 4, "cacheWrite5m": 5, "cacheWrite1h": 8, "cacheRead": 0.2, "output": 20,
+        "fast": { "input": 8, "cacheWrite5m": 10, "cacheWrite1h": 16, "cacheRead": 0.4, "output": 40 }
+      }
+    ],
+    "claude-opus-5-5": [
+      {
+        "from": "2026-09-22", "cause": "New model", "causeBasis": "stated",
+        "input": 4, "cacheWrite5m": 5, "cacheWrite1h": 8, "cacheRead": 0.2, "output": 20,
+        "fast": { "input": 8, "cacheWrite5m": 10, "cacheWrite1h": 16, "cacheRead": 0.4, "output": 40 }
+      }
+    ],
+    "claude-opus-5": [
+      {
+        "from": "2026-07-24", "cause": "New model", "causeBasis": "stated",
+        "input": 5, "cacheWrite5m": 6.25, "cacheWrite1h": 10, "cacheRead": 0.5, "output": 25,
+        "fast": { "input": 10, "cacheWrite5m": 12.5, "cacheWrite1h": 20, "cacheRead": 1, "output": 50 }
+      }
+    ],
+    "claude-opus-4-8": [
+      {
+        "from": "2026-05-28", "cause": "New model", "causeBasis": "stated",
+        "input": 5, "cacheWrite5m": 6.25, "cacheWrite1h": 10, "cacheRead": 0.5, "output": 25
+      }
+    ],
+    "claude-opus-4-7": [
+      {
+        "from": "2026-04-16", "cause": "New model", "causeBasis": "stated",
+        "input": 5, "cacheWrite5m": 6.25, "cacheWrite1h": 10, "cacheRead": 0.5, "output": 25
+      }
+    ],
+    "claude-opus-4-6": [
+      {
+        "from": "2026-03-13", "cause": "Long context surcharge removed; the price before is not known", "causeBasis": "stated",
+        "input": 5, "cacheWrite5m": 6.25, "cacheWrite1h": 10, "cacheRead": 0.5, "output": 25
+      }
+    ],
+    "claude-opus-4-5": [
+      {
+        "from": "2025-11-24", "cause": "New model", "causeBasis": "stated",
+        "input": 5, "cacheWrite5m": 6.25, "cacheWrite1h": 10, "cacheRead": 0.5, "output": 25
+      }
+    ],
+    "claude-sonnet-5-6": [
+      {
+        "from": "2026-12-21", "cause": "New model", "causeBasis": "stated",
+        "input": 2, "cacheWrite5m": 2.5, "cacheWrite1h": 4, "cacheRead": 0.1, "output": 10
+      }
+    ],
+    "claude-sonnet-5-5": [
+      {
+        "from": "2026-09-28", "cause": "New model", "causeBasis": "stated",
+        "input": 2, "cacheWrite5m": 2.5, "cacheWrite1h": 4, "cacheRead": 0.2, "output": 10
+      },
+      {
+        "from": "2026-10-07", "cause": "Cache reads cut by half, aligned with the release of Claude Haiku 5.5 the same day", "causeBasis": "assumed",
+        "input": 2, "cacheWrite5m": 2.5, "cacheWrite1h": 4, "cacheRead": 0.1, "output": 10
+      }
+    ],
+    "claude-sonnet-5": [
+      {
+        "from": "2026-06-30", "cause": "New model, at an introductory price made the standard one on 2026-08-10", "causeBasis": "stated",
+        "input": 2, "cacheWrite5m": 2.5, "cacheWrite1h": 4, "cacheRead": 0.2, "output": 10
+      }
+    ],
+    "claude-sonnet-4-6": [
+      {
+        "from": "2026-03-13", "cause": "Long context surcharge removed; the price before is not known", "causeBasis": "stated",
+        "input": 3, "cacheWrite5m": 3.75, "cacheWrite1h": 6, "cacheRead": 0.3, "output": 15
+      }
+    ],
+    "claude-sonnet-4-5": [
+      {
+        "from": "2025-09-29", "cause": "New model", "causeBasis": "stated",
+        "input": 3, "cacheWrite5m": 3.75, "cacheWrite1h": 6, "cacheRead": 0.3, "output": 15
+      }
+    ],
+    "claude-haiku-5-5": [
+      {
+        "from": "2026-10-07", "cause": "New model", "causeBasis": "stated",
+        "input": 0.1, "cacheWrite5m": 0.125, "cacheWrite1h": 0.2, "cacheRead": 0.01, "output": 0.5,
+        "longContext": { "threshold": 100000, "input": 0.5, "cacheWrite5m": 0.625, "cacheWrite1h": 1, "cacheRead": 0.05, "output": 2.5 }
+      }
+    ],
+    "claude-haiku-4-5": [
+      {
+        "from": "2025-10-15", "cause": "New model", "causeBasis": "stated",
+        "input": 1, "cacheWrite5m": 1.25, "cacheWrite1h": 2, "cacheRead": 0.1, "output": 5
+      }
+    ]
   }
 }

@@ -277,10 +277,18 @@ foreach ($record in $records | Where-Object { $_.event -ne 'HookOutput' -and (Ge
         $record | Add-Member -Force images @(Get-Field $result 'images')
     }
 }
-# The model of the session, which the start of the session gives, and the limits of an image it reads: an image larger
-# than the long edge or the visual tokens of its tier is resized, its aspect kept (documentation of Claude, Vision and
-# Vision coordinates). Claude 4.7 and later models are in the high resolution tier, all others in the standard one.
-$model = $starts | Where-Object { Get-Field $_ 'model' } | ForEach-Object model | Select-Object -Last 1
+# The requests to the model the transcript gives, in full: none without a transcript, or without any usage left readable
+# in it.
+$Transcript = if ($Transcript) { $Transcript } else {
+    $parsed.Values | Where-Object { Get-Field $_ 'transcript' } | Sort-Object { $_.at } | ForEach-Object transcript | Select-Object -Last 1
+}
+$requests = @(if ($Transcript -and (Test-Path $Transcript -PathType Leaf)) { Get-TranscriptMessage $Transcript })
+# The model of the session, which the start of the session gives, unless Claude Code leaves it out: the last request of
+# the session itself gives it then. It sets the limits of an image it reads: an image larger than the long edge or the
+# visual tokens of its tier is resized, its aspect kept (documentation of Claude, Vision and Vision coordinates). Claude
+# 4.7 and later models are in the high resolution tier, all others in the standard one.
+$model = ($starts | Where-Object { Get-Field $_ 'model' } | ForEach-Object model | Select-Object -Last 1) ??
+    ($requests | Where-Object { -not $_.Subagent } | ForEach-Object Model | Select-Object -Last 1)
 $standard = $model -match '^claude-(?:[a-z]+-)?(?<major>\d+)(?:-(?<minor>\d)(?!\d))?' -and
     ([int] $Matches['major'] -lt 4 -or ([int] $Matches['major'] -eq 4 -and [int] ($Matches['minor'] ?? 0) -lt 7))
 $MaxEdge, $MaxImageTokens = if ($standard) { 1568, 1568 } else { 2576, 4784 }
@@ -362,23 +370,17 @@ if ($calls.Count -and -not $batchCount) { ''; "Aucune fin de lot d'appels relev�
 ''
 '### Coût estimé'
 ''
-$Transcript = if ($Transcript) { $Transcript } else {
-    $parsed.Values | Where-Object { Get-Field $_ 'transcript' } | Sort-Object { $_.at } | ForEach-Object transcript | Select-Object -Last 1
-}
 $cost = $null
 $pricedFile = Join-Path $folder 'priced.txt'
 $alreadyPriced = [Collections.Generic.HashSet[string]]::new([string[]] @(if (Test-Path $pricedFile) { Get-Content $pricedFile }))
 $invariant = [Globalization.CultureInfo]::InvariantCulture
 $unavailable = if (-not $Transcript) { 'aucune transcription de la session relevée par le hook' }
 elseif (-not (Test-Path $Transcript -PathType Leaf)) { "transcription introuvable, $(Format-Cell $Transcript)" }
-if (-not $unavailable) {
-    $all = @(Get-TranscriptMessage $Transcript)
-    if (-not $all) { $unavailable = "aucun usage lisible dans la transcription, dont Claude Code a pu changer le format" }
-}
+elseif (-not $requests) { 'aucun usage lisible dans la transcription, dont Claude Code a pu changer le format' }
 if ($unavailable) { "Coût estimé indisponible : $unavailable." }
 else {
     $prices = Get-ModelPrice
-    $messages = @($all | Where-Object { -not $alreadyPriced.Contains($_.Id) })
+    $messages = @($requests | Where-Object { -not $alreadyPriced.Contains($_.Id) })
     foreach ($message in $messages) { $message | Add-Member -Force Cost (Get-MessageCost $message $prices) }
     $cost = Get-Total @($messages | Where-Object { $null -ne $_.Cost }) Cost
     # A request without a known price stays to be priced: the report that follows the addition of its price counts it.
@@ -386,14 +388,19 @@ else {
     "Coût estimé : $($cost.ToString('0.00', $invariant)) USD, au prix de l'API (l'équivalent, pour un abonnement, de ce que la session a consommé), pour $($messages.Count) requête(s) au modèle depuis $(if ($alreadyPriced.Count) { 'le relevé précédent' } else { 'le début de la session' }), sous-agents compris ; tarifs de ``scripts/consumption-prices.json``, relevés le $($prices.checked)."
     if ($messages) {
         ''
-        '| Modèle | Requêtes | Entrée | Écriture du cache (5 min) | Écriture du cache (1 h) | Lecture du cache | Sortie | Recherches web | Coût estimé (USD) |'
-        '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |'
-        $messages | Group-Object Subagent, Model | Sort-Object { $_.Group[0].Subagent }, Name | ForEach-Object {
+        '| Modèle | Mode | Niveau d''effort | Requêtes | Entrée | Écriture du cache (5 min) | Écriture du cache (1 h) | Lecture du cache | Sortie | Recherches web | Coût estimé (USD) |'
+        '| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |'
+        $messages | Group-Object Subagent, Model, Speed, Effort | Sort-Object { $_.Group[0].Subagent }, Name | ForEach-Object {
             $group = $_.Group
             function Get-Sum([string] $name) { [long] (Get-Total $group $name) }
             $priced = @($group | Where-Object { $null -ne $_.Cost })
             $amount = if ($priced.Count -eq $group.Count) { (Get-Total $priced Cost).ToString('0.00', $invariant) } else { '—' }
-            "| ``$($group[0].Model)``$(if ($group[0].Subagent) { ' (sous-agents)' }) | $($group.Count) | $(Get-Sum Input) | $(Get-Sum Write5m) | $(Get-Sum Write1h) | $(Get-Sum Read) | $(Get-Sum Output) | $(Get-Sum WebSearches) | $amount |"
+            "| ``$($group[0].Model)``$(if ($group[0].Subagent) { ' (sous-agents)' }) | $($group[0].Speed) | $($group[0].Effort) | $($group.Count) | $(Get-Sum Input) | $(Get-Sum Write5m) | $(Get-Sum Write1h) | $(Get-Sum Read) | $(Get-Sum Output) | $(Get-Sum WebSearches) | $amount |"
+        }
+        $defaulted = @($messages | Where-Object Defaulted).Count
+        if ($defaulted) {
+            ''
+            "Mode ou niveau d'effort non indiqué par la transcription pour $defaulted requête(s), comptées en mode ``standard`` et au niveau ``medium`` pour ce qui manque."
         }
     }
     # The requests of the report itself: that which ran its first summary, the last of the session before its start,
@@ -416,8 +423,8 @@ else {
     $unpriced = @($messages | Where-Object { $null -eq $_.Cost })
     if ($unpriced) {
         ''
-        $names = ($unpriced | ForEach-Object Model | Sort-Object -Unique | ForEach-Object { '`' + $_ + '`' }) -join ', '
-        "Coût partiel : $($unpriced.Count) requête(s) d'un modèle sans tarif connu ($names) n'y sont pas comptées ; son tarif est à ajouter à ``scripts/consumption-prices.json``, et le relevé suivant les comptera."
+        $names = ($unpriced | ForEach-Object { '`' + $_.Model + '`' + $(if ($_.Speed -eq 'fast') { ' en mode rapide' }) } | Sort-Object -Unique) -join ', '
+        "Coût partiel : $($unpriced.Count) requête(s) sans tarif connu ($names) n'y sont pas comptées ; leur tarif est à ajouter à ``scripts/consumption-prices.json``, et le relevé suivant les comptera."
     }
 }
 

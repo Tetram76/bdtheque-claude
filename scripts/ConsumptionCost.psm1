@@ -8,17 +8,24 @@
     (transcript_path), and that of each of its subagents in <transcript without .jsonl>/subagents/. Each message of the
     model carries the usage of the request that produced it (message.usage: input, cache writes for 5 minutes and for an
     hour, cache reads, output, web searches, speed, inference geography), on as many lines as the message has blocks:
-    a message counts once, by its identifier, at the time of its last line, when the line gives one.
+    a message counts once, by its identifier, at the time of its last line, when the line gives one. The line also
+    gives the effort level of the request.
 
-    Only the usage is read, never the content of the conversation. The format of the transcript is internal to Claude
-    Code: a line it no longer writes as read here is ignored, and a transcript without any usage left readable gives no
-    cost, which the report says, rather than a cost of nothing
+    Only the usage and the effort level are read, never the content of the conversation. The format of the transcript
+    is internal to Claude Code: a line it no longer writes as read here is ignored, and a transcript without any usage
+    left readable gives no cost, which the report says, rather than a cost of nothing
     (gestion-projet/gouvernance/releve-de-consommation-mesure-et-outillage.md).
 
     The prices are those of the API (scripts/consumption-prices.json, from the pricing page of Anthropic): for a
-    subscription, what the session consumed is worth as much at those prices.
+    subscription, what the session consumed is worth as much at those prices. Each has the day it came into force: a
+    request is priced at the price of its day.
 #>
 Set-StrictMode -Version Latest
+
+# The mode and the effort level of a request the transcript gives none for
+# (gestion-projet/gouvernance/releve-de-consommation-mesure-et-outillage.md).
+$DefaultSpeed = 'standard'
+$DefaultEffort = 'medium'
 
 function Get-Value($object, [string] $name) {
     if ($object -is [Management.Automation.PSCustomObject] -and $object.PSObject.Properties[$name]) { $object.$name }
@@ -50,13 +57,16 @@ function ConvertTo-UsageMessage($entry, [bool] $ofSubagent) {
     $time = if ($stamp -is [datetime]) { [DateTimeOffset] $stamp.ToUniversalTime() }
     elseif ([DateTimeOffset]::TryParse([string] $stamp, [Globalization.CultureInfo]::InvariantCulture,
             [Globalization.DateTimeStyles]::AssumeUniversal, [ref] $at)) { $at }
+    $speed = [string] (Get-Value $usage 'speed')
+    $effort = [string] (Get-Value $entry 'effort')
     [pscustomobject]@{
         Id = $id; Model = [string] (Get-Value $message 'model'); Subagent = $ofSubagent; At = $time
         Input = [long] (Get-Value $usage 'input_tokens'); Write5m = $write5m
         Write1h = [long] (Get-Value $creation 'ephemeral_1h_input_tokens')
         Read = [long] (Get-Value $usage 'cache_read_input_tokens'); Output = [long] (Get-Value $usage 'output_tokens')
         WebSearches = [long] (Get-Value (Get-Value $usage 'server_tool_use') 'web_search_requests')
-        Speed = [string] (Get-Value $usage 'speed'); Geography = [string] (Get-Value $usage 'inference_geo')
+        Speed = $speed ? $speed : $DefaultSpeed; Effort = $effort ? $effort : $DefaultEffort
+        Defaulted = -not $speed -or -not $effort; Geography = [string] (Get-Value $usage 'inference_geo')
     }
 }
 
@@ -84,7 +94,7 @@ function Get-TranscriptMessage {
 
 <#
 .SYNOPSIS
-    The prices of the API, by model.
+    The prices of the API, by model, each with those that came into force one after the other, from the oldest.
 #>
 function Get-ModelPrice {
     [CmdletBinding()]
@@ -94,21 +104,41 @@ function Get-ModelPrice {
 
 <#
 .SYNOPSIS
-    The cost in dollars of a message, $null for a model without a price.
+    The name the prices give the model of a request, $null for a model without a price.
+
+.DESCRIPTION
+    A request may name its model with the date of its snapshot or its context window. Any other suffix is that of
+    another version, which has its own price: it is never taken for this one.
+#>
+function Get-PricedModel {
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([Parameter(Mandatory)] [AllowEmptyString()] [string] $Model, [Parameter(Mandatory)] [hashtable] $Prices)
+    $name = $Model -replace '\[[^\]]*\]$' -replace '(-\d{8}|@.+)$'
+    if ($Prices.models.ContainsKey($name)) { $name }
+}
+
+<#
+.SYNOPSIS
+    The cost in dollars of a message, $null when no price is known for its model, on its day and in its mode.
 #>
 function Get-MessageCost {
     [CmdletBinding()]
     [OutputType([decimal])]
     param([Parameter(Mandatory)] $Message, [Parameter(Mandatory)] [hashtable] $Prices)
 
-    # The model of the message, or a version of it with a suffix (a date, a context window): the longest name that
-    # begins it.
-    $key = $Prices.models.Keys | Where-Object { $Message.Model -eq $_ -or $Message.Model -match "^$([regex]::Escape($_))[-\[@]" } |
-        Sort-Object Length -Descending | Select-Object -First 1
-    if (-not $key) { return $null }
-    $rates = $Prices.models[$key]
+    $name = Get-PricedModel $Message.Model $Prices
+    if (-not $name) { return $null }
+    # A request the transcript does not date is one of the session under way: the latest price is the closest to its own.
+    $day = if ($Message.At) { $Message.At.UtcDateTime.ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture) } else { '9999-12-31' }
+    $rates = $Prices.models[$name] | Where-Object { [string]::CompareOrdinal($_.from, $day) -le 0 } | Select-Object -Last 1
+    if (-not $rates) { return $null }
     $prompt = $Message.Input + $Message.Write5m + $Message.Write1h + $Message.Read
-    if ($Message.Speed -eq 'fast' -and $rates.ContainsKey('fast')) { $rates = $rates.fast }
+    if ($Message.Speed -eq 'fast') {
+        # Priced at the standard rate, a fast request would be undervalued without a word.
+        if (-not $rates.ContainsKey('fast')) { return $null }
+        $rates = $rates.fast
+    }
     elseif ($rates.ContainsKey('longContext') -and $prompt -gt $rates.longContext.threshold) { $rates = $rates.longContext }
     $tokens = ($Message.Input * [decimal] $rates.input + $Message.Write5m * [decimal] $rates.cacheWrite5m +
         $Message.Write1h * [decimal] $rates.cacheWrite1h + $Message.Read * [decimal] $rates.cacheRead +
@@ -117,4 +147,4 @@ function Get-MessageCost {
     $tokens + $Message.WebSearches * [decimal] $Prices.webSearchPerThousand / 1000
 }
 
-Export-ModuleMember -Function Get-TranscriptMessage, Get-ModelPrice, Get-MessageCost
+Export-ModuleMember -Function Get-TranscriptMessage, Get-ModelPrice, Get-PricedModel, Get-MessageCost

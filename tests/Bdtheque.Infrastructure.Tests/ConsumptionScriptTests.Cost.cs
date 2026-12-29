@@ -78,8 +78,8 @@ public sealed partial class ConsumptionScriptTests
         Assert.True(result.Succeeded, result.Output);
         // m1: 0.4 + 1.6 + 0.2 + 1.0; m2: 2.0 + 2.0 + 0.1 for the searches; s1: 0.01 + 0.014 + 0.095.
         Assert.Contains("Coût estimé : 7.42 USD", result.Output);
-        Assert.Contains("| `claude-opus-5-5` | 2 | 100000 | 400000 | 200000 | 1000000 | 150000 | 10 | 7.30 |", result.Output);
-        Assert.Contains("| `claude-haiku-5-5` (sous-agents) | 1 | 20000 | 0 | 0 | 280000 | 38000 | 0 | 0.12 |", result.Output);
+        Assert.Contains("| `claude-opus-5-5` | standard | medium | 2 | 100000 | 400000 | 200000 | 1000000 | 150000 | 10 | 7.30 |", result.Output);
+        Assert.Contains("| `claude-haiku-5-5` (sous-agents) | standard | medium | 1 | 20000 | 0 | 0 | 280000 | 38000 | 0 | 0.12 |", result.Output);
         Assert.DoesNotContain("synthetic", result.Output);
     }
 
@@ -93,6 +93,129 @@ public sealed partial class ConsumptionScriptTests
 
         Assert.True(result.Succeeded, result.Output);
         Assert.Contains("Coût estimé : 8.00 USD", result.Output);
+    }
+
+    [Theory]
+    [InlineData("claude-opus-5-6")]
+    // The same version, by the date of its snapshot or by its context window.
+    [InlineData("claude-opus-5-6-20261221")]
+    [InlineData("claude-opus-5-6[1m]")]
+    public async Task Summary_PricesAVersionOfAModel_AtItsOwnPrice(string model)
+    {
+        await RecordAsync("SessionStart", source: "startup", model: model, transcript: Transcript);
+        await TranscriptAsync(Transcript, Usage("m1", model, input: 1_000_000, read: 10_000_000, at: "2026-12-28T10:00:00.000Z"));
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("Coût estimé : 6.00 USD", result.Output);
+    }
+
+    [Fact]
+    public async Task Summary_NeverPricesAVersionOfAModel_AtThePriceOfAnother()
+    {
+        // "claude-opus-5" begins the name of every later version of Opus 5, each of which has its own price.
+        await RecordAsync("SessionStart", source: "startup", model: "claude-opus-5-5", transcript: Transcript);
+        await TranscriptAsync(Transcript, Usage("m1", "claude-opus-5-99", input: 1_000_000));
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("Coût estimé : 0.00 USD", result.Output);
+        Assert.Contains("1 requête(s) sans tarif connu (`claude-opus-5-99`)", result.Output);
+    }
+
+    [Theory]
+    [InlineData("2026-10-06T23:59:59.000Z", "0.20")]
+    [InlineData("2026-10-07T00:00:00.000Z", "0.10")]
+    public async Task Summary_PricesARequest_AtThePriceInForceOnItsDay(string at, string cost)
+    {
+        // The cache reads of Claude Sonnet 5.5 went from 0.20 to 0.10 dollar per million tokens on 2026-10-07.
+        await RecordAsync("SessionStart", source: "startup", model: "claude-sonnet-5-5", transcript: Transcript);
+        await TranscriptAsync(Transcript, Usage("m1", "claude-sonnet-5-5", read: 1_000_000, at: at));
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains($"Coût estimé : {cost} USD", result.Output);
+    }
+
+    [Fact]
+    public async Task Summary_WithAFastRequestOfAModelWithoutAFastPrice_LeavesItOut_RatherThanAtTheStandardPrice()
+    {
+        await RecordAsync("SessionStart", source: "startup", model: "claude-sonnet-5-5", transcript: Transcript);
+        await TranscriptAsync(Transcript,
+            Usage("m1", "claude-sonnet-5-5", input: 1_000_000),
+            Usage("m2", "claude-sonnet-5-5", input: 1_000_000, speed: "fast"));
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("Coût estimé : 2.00 USD", result.Output);
+        Assert.Contains("1 requête(s) sans tarif connu (`claude-sonnet-5-5` en mode rapide)", result.Output);
+    }
+
+    [Fact]
+    public async Task Summary_SetsApartTheModesAndEffortLevels_WithTheirDefaults()
+    {
+        await RecordAsync("SessionStart", source: "startup", model: "claude-opus-5-6", transcript: Transcript);
+        await TranscriptAsync(Transcript,
+            Usage("m1", "claude-opus-5-6", input: 1_000_000, effort: "high"),
+            Usage("m2", "claude-opus-5-6", input: 1_000_000, speed: "fast", effort: "high"),
+            // A request the transcript gives neither the mode nor the level of joins those of the defaults.
+            Usage("m3", "claude-opus-5-6", input: 1_000_000),
+            Usage("m4", "claude-opus-5-6", input: 1_000_000, speed: null, effort: null));
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("| Modèle | Mode | Niveau d'effort | Requêtes |", result.Output);
+        Assert.Contains("| `claude-opus-5-6` | standard | high | 1 | 1000000 | 0 | 0 | 0 | 0 | 0 | 4.00 |", result.Output);
+        Assert.Contains("| `claude-opus-5-6` | fast | high | 1 | 1000000 | 0 | 0 | 0 | 0 | 0 | 8.00 |", result.Output);
+        Assert.Contains("| `claude-opus-5-6` | standard | medium | 2 | 2000000 | 0 | 0 | 0 | 0 | 0 | 8.00 |", result.Output);
+        Assert.Contains("non indiqué par la transcription pour 1 requête(s)", result.Output);
+    }
+
+    [Fact]
+    public async Task Summary_TakesTheModelFromTheTranscript_WhenTheStartOfTheSessionLacksIt()
+    {
+        // Claude Code may omit the model of SessionStart: the last request of the session gives it, never one of a
+        // subagent, and the tier of its images with it.
+        await RecordAsync("SessionStart", source: "startup", transcript: Transcript);
+        await RecordAsync("Read", Path.Combine(Root, "capture.png"), 10, images: [(1920, 1080)]);
+        await TranscriptAsync(Transcript,
+            Usage("m1", "claude-opus-5-6", input: 10),
+            Usage("m2", "claude-haiku-4-5", input: 10),
+            Usage("m0", "<synthetic>"));
+        await TranscriptAsync(SubagentTranscript("agent-a1"), Usage("s1", "claude-opus-5-5", input: 10));
+
+        var result = await SummaryAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("Modèle : claude-haiku-4-5.", result.Output);
+        Assert.Contains($"| Découvert | Images | 1 | {52 * 30 + 4} | 0 |", result.Output);
+    }
+
+    [Fact]
+    public async Task Prices_EachHaveTheirEffectiveDate_AndTheirCause()
+    {
+        using var document = JsonDocument.Parse(await File.ReadAllTextAsync(
+            Path.Combine(RepositoryFiles.Root, "scripts", "consumption-prices.json")));
+
+        Assert.All(document.RootElement.GetProperty("models").EnumerateObject(), model =>
+        {
+            var entries = model.Value.EnumerateArray().ToList();
+            var dates = entries.Select(entry => entry.GetProperty("from").GetString()!).ToList();
+            Assert.NotEmpty(dates);
+            Assert.All(dates, date => Assert.True(DateOnly.TryParseExact(date, "yyyy-MM-dd", out _), $"{model.Name}: {date}"));
+            // The price in force on a day is the last entry that began by then: they go from the oldest, each once.
+            Assert.Equal(dates.Distinct().Order(StringComparer.Ordinal), dates);
+            Assert.All(entries, entry =>
+            {
+                Assert.False(string.IsNullOrWhiteSpace(entry.GetProperty("cause").GetString()), model.Name);
+                Assert.True(entry.GetProperty("causeBasis").GetString() is "stated" or "assumed" or "unknown", model.Name);
+            });
+        });
     }
 
     [Fact]
@@ -467,16 +590,162 @@ public sealed partial class ConsumptionScriptTests
         Assert.Equal(1, pulls[20].GetProperty("commits").GetInt32());
     }
 
+    [Fact]
+    public async Task Gathering_BreaksTheCostDown_ByModelEffortAndMode()
+    {
+        var sessions = await GatherSessionsAsync(ChantierReport("first", 5, """
+            Coût estimé : 13.00 USD, au prix de l'API.
+
+            | Modèle | Mode | Niveau d'effort | Requêtes | Entrée | Écriture du cache (5 min) | Écriture du cache (1 h) | Lecture du cache | Sortie | Recherches web | Coût estimé (USD) |
+            | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+            | `claude-opus-5-6[1m]` | fast | high | 1 | 1000000 | 0 | 0 | 0 | 0 | 0 | 8.00 |
+            | `claude-opus-5-6` (sous-agents) | standard | low | 1 | 1250000 | 0 | 0 | 0 | 0 | 0 | 5.00 |
+            | `claude-future-9` | standard | low | 1 | 10 | 0 | 0 | 0 | 0 | 0 | — |
+            """));
+
+        // A model is named by its version, whatever the suffix; a request without a price has no cost to break down.
+        Assert.Equal(
+            [("claude-opus-5-6", false, "high", "fast", 8.00m), ("claude-opus-5-6", true, "low", "standard", 5.00m)],
+            Models(sessions["first"]));
+        Assert.Equal(13.00m, sessions["first"].GetProperty("cost").GetDecimal());
+    }
+
+    [Fact]
+    public async Task Gathering_CorrectsAPublishedReport_ThatCountedAModelAtThePriceOfAnotherVersion()
+    {
+        // The reports published before the price of Claude Opus 5.6 was known counted it at that of Claude Opus 5, and
+        // gave neither the mode nor the level: the analysis prices it again from its tokens, and brings what the report
+        // derived from its cost to the same proportion.
+        var sessions = await GatherSessionsAsync(ChantierReport("first", 5, """
+            Coût estimé : 14.00 USD, au prix de l'API.
+
+            | Modèle | Requêtes | Entrée | Écriture du cache (5 min) | Écriture du cache (1 h) | Lecture du cache | Sortie | Recherches web | Coût estimé (USD) |
+            | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+            | `claude-opus-5-6` | 2 | 1000000 | 0 | 0 | 10000000 | 0 | 0 | 10.00 |
+            | `claude-opus-5-5` (sous-agents) | 1 | 1000000 | 0 | 0 | 0 | 0 | 0 | 4.00 |
+
+            Coût du relevé : 1.40 USD, pour 1 requête(s) au modèle.
+
+            ### Répartition du coût entre fichiers
+
+            | Fichier | Poids | Coût estimé (USD) |
+            | --- | ---: | ---: |
+            | `src/App.cs` | 300 | 14.00 |
+            """, date: "2026-12-28T09:00:00Z"));
+
+        Assert.Equal(
+            [("claude-opus-5-6", false, "medium", "standard", 6.00m), ("claude-opus-5-5", true, "medium", "standard", 4.00m)],
+            Models(sessions["first"]));
+        Assert.Equal(10.00m, sessions["first"].GetProperty("cost").GetDecimal());
+        Assert.Equal(1.00m, sessions["first"].GetProperty("reportCost").GetDecimal());
+        Assert.Equal(10.00m, Assert.Single(sessions["first"].GetProperty("files").EnumerateArray().ToList()).GetProperty("cost").GetDecimal());
+    }
+
+    [Fact]
+    public async Task Gathering_ClassesAReportNoLongerAccessible_UnderTheDefaults()
+    {
+        var sessions = await GatherSessionsAsync(ChantierReport("first", 5, "Coût estimé indisponible : aucune transcription relevée."), """
+            {"sessions": [
+              {"id": "expired", "date": "2026-10-01T09:00:00Z", "kind": "question", "environment": "poste", "issues": [], "pullRequest": null, "cost": 2.5, "files": []},
+              {"id": "uncosted", "date": "2026-10-01T09:00:00Z", "kind": "question", "environment": "poste", "issues": [], "pullRequest": null, "cost": null, "files": []},
+              {"id": "treated", "date": "2026-10-01T09:00:00Z", "kind": "question", "environment": "poste", "issues": [], "pullRequest": null, "cost": 3.0, "files": [],
+               "models": [{"model": "claude-haiku-5-5", "subagent": false, "effort": "low", "speed": "standard", "cost": 3.0}]}
+             ], "pullRequests": []}
+            """);
+
+        Assert.Equal([("claude-opus-5-5", false, "medium", "standard", 2.5m)], Models(sessions["expired"]));
+        Assert.Empty(Models(sessions["uncosted"]));
+        Assert.Equal([("claude-haiku-5-5", false, "low", "standard", 3.0m)], Models(sessions["treated"]));
+        Assert.Empty(Models(sessions["first"]));
+    }
+
+    [Fact]
+    public async Task Gathering_ReadsThePreviousData_FromTheDocumentsOfTheirArchive()
+    {
+        // Beyond some size, the agent cannot read the JSON back from the artifact: the documents of the archive, as the
+        // database of the artifact saves them, one per line, give the same data.
+        await GatherSessionsAsync(ChantierReport("first", 5, "Coût estimé : 3.00 USD, au prix de l'API."));
+        var archive = await ArchiveAsync();
+
+        var sessions = await GatherSessionsAsync(ChantierReport("second", 5, "Coût estimé : 1.00 USD, au prix de l'API."), archive);
+
+        Assert.Equal(["first", "second"], sessions.Keys.Order());
+        Assert.Equal(3.00m, sessions["first"].GetProperty("cost").GetDecimal());
+    }
+
+    [Theory]
+    // A part of the archive missing, then one of another treatment: the previous reports would be lost without a word.
+    [InlineData("\"parts\":1", "\"parts\":2", "Only 1 of the 2 parts")]
+    [InlineData("\"sha256\":\"", "\"sha256\":\"0", "does not give back the data")]
+    public async Task Gathering_RefusesAnArchiveThatDoesNotGiveItsDataBack(string original, string altered, string expected)
+    {
+        await GatherSessionsAsync(ChantierReport("first", 5, "Coût estimé : 3.00 USD, au prix de l'API."));
+        var previous = Path.Combine(_work, "previous.txt");
+        await File.WriteAllTextAsync(previous, (await ArchiveAsync()).Replace(original, altered));
+
+        var result = await Processes.PowerShellAsync(
+            Path.Combine(RepositoryFiles.Root, "scripts", "Get-ConsumptionReports.ps1"),
+            ["-Since", "2026-12-24", "-Output", Path.Combine(_work, "reports.md"), "-CostData", Path.Combine(_work, "costs.json"),
+                "-PreviousCostData", previous], _work, TimeSpan.FromMinutes(1), GhEnvironment());
+
+        Assert.False(result.Succeeded, result.Output);
+        Assert.Contains(expected, result.Output);
+    }
+
+    // The documents of the archive written beside the data, as the database of the artifact saves them in a file.
+    private async Task<string> ArchiveAsync()
+    {
+        var documents = Directory.GetFiles(_work, "costs.archive-*.json");
+        Assert.NotEmpty(documents);
+        var lines = await Task.WhenAll(documents.Select(async file => $$"""{"id":"1","data":{{await File.ReadAllTextAsync(file)}},"version":1}"""));
+        return string.Join('\n', lines) + "\n";
+    }
+
+    // The breakdown of the cost of a session: model, whether of its subagents, effort level, mode and cost.
+    private static List<(string, bool, string, string, decimal)> Models(JsonElement session) =>
+        [.. session.GetProperty("models").EnumerateArray().Select(entry => (
+            entry.GetProperty("model").GetString()!, entry.GetProperty("subagent").GetBoolean(),
+            entry.GetProperty("effort").GetString()!, entry.GetProperty("speed").GetString()!,
+            entry.GetProperty("cost").GetDecimal()))];
+
+    // The sessions of the data of the analysis, by identifier, once a report is gathered over the previous data.
+    private async Task<Dictionary<string, JsonElement>> GatherSessionsAsync(string report, string? previousData = null)
+    {
+        await File.WriteAllTextAsync(Path.Combine(State, "artifacts.json"), """
+            [{"artifacts": [
+              {"id": 1, "name": "consumption-report-11", "created_at": "2026-12-28T09:00:00Z", "expired": false, "workflow_run": {"id": 11}}
+            ]}]
+            """);
+        Directory.CreateDirectory(Path.Combine(State, "reports"));
+        await File.WriteAllTextAsync(Path.Combine(State, "reports", "consumption-report-11.md"), report);
+        var data = Path.Combine(_work, "costs.json");
+        List<string> arguments = ["-Since", "2026-12-24", "-Output", Path.Combine(_work, "reports.md"), "-CostData", data];
+        if (previousData is not null)
+        {
+            var previous = Path.Combine(_work, "previous.json");
+            await File.WriteAllTextAsync(previous, previousData);
+            arguments.AddRange(["-PreviousCostData", previous]);
+        }
+
+        var result = await Processes.PowerShellAsync(
+            Path.Combine(RepositoryFiles.Root, "scripts", "Get-ConsumptionReports.ps1"), [.. arguments], _work,
+            TimeSpan.FromMinutes(1), GhEnvironment());
+
+        Assert.True(result.Succeeded, result.Output);
+        return JsonDocument.Parse(await File.ReadAllTextAsync(data)).RootElement.GetProperty("sessions").EnumerateArray()
+            .ToDictionary(session => session.GetProperty("id").GetString()!);
+    }
+
     // The section of a summary that shares the cost between the files.
     private static string Distribution(string output) =>
         output.Split("### Répartition du coût entre fichiers")[1].Split("###")[0];
 
     // A report of a chantier as the submission writes it, its cost section given.
-    private static string ChantierReport(string id, int commits, string cost) => $"""
+    private static string ChantierReport(string id, int commits, string cost, string date = "2026-11-25T09:00:00Z") => $"""
         # Relevé de consommation d'une session
 
         - Relevé : {id}
-        - Date : 2026-11-25T09:00:00Z
+        - Date : {date}
         - Nature : chantier
         - Tickets : #12, #13
         - Pull Request : #34
@@ -523,10 +792,11 @@ public sealed partial class ConsumptionScriptTests
     // A line of a transcript for a message of the model, with its usage as Claude Code records it.
     private static string Usage(
         string id, string model, int input = 0, int write5m = 0, int write1h = 0, int read = 0, int output = 0,
-        int webSearches = 0, string speed = "standard", string? at = null) => JsonSerializer.Serialize(new
+        int webSearches = 0, string? speed = "standard", string? at = null, string? effort = "medium") => JsonSerializer.Serialize(new
         {
             type = "assistant",
             timestamp = at,
+            effort,
             message = new
             {
                 id, model, role = "assistant",
