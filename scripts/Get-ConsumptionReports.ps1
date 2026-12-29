@@ -153,7 +153,8 @@ $ArchivePartLength = 200000
 function Write-CostArchive([string] $file) {
     $bytes = [IO.File]::ReadAllBytes($file)
     $compressed = [IO.MemoryStream]::new()
-    $gzip = [IO.Compression.GZipStream]::new($compressed, [IO.Compression.CompressionLevel]::SmallestSize, $true)
+    $gzip = [IO.Compression.GZipStream]::new($compressed, [IO.Compression.CompressionLevel]::SmallestSize)
+    # The compression stream owns the one it writes to, and closes it with itself: its bytes stay readable.
     try { $gzip.Write($bytes) } finally { $gzip.Dispose() }
     $text = [Convert]::ToBase64String($compressed.ToArray())
     $parts = [int] [Math]::Ceiling($text.Length / $ArchivePartLength)
@@ -181,7 +182,7 @@ function Read-CostData([string] $file) {
     $compressed = [IO.MemoryStream]::new([Convert]::FromBase64String(-join $documents.gzip))
     $gzip = [IO.Compression.GZipStream]::new($compressed, [IO.Compression.CompressionMode]::Decompress)
     $content = [IO.MemoryStream]::new()
-    try { $gzip.CopyTo($content) } finally { $gzip.Dispose() }
+    try { $gzip.CopyTo($content) } finally { $gzip.Dispose(); $content.Dispose() }
     $bytes = $content.ToArray()
     if ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)) -ne $documents[0].sha256) {
         throw "The archive does not give back the data it was made from, its parts not being all of the same treatment: $file"
