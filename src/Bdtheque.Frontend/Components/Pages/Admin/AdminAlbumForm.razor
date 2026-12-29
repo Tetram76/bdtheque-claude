@@ -67,9 +67,9 @@ else
                                aria-invalid="@control.Invalid" @bind="Entry.VolumeNumber" />
                     </Field>
                     @* Next to the volumes covered it shows (visuel/saisie-album/contenu.md). *@
-                    <div class="album-flag">
+                    <ChoicesBesideFields>
                         <Choice Id="album-omnibus" Label="@L["Type.Omnibus"]" State="@DatumState("omnibus")"><input type="checkbox" @bind="Entry.IsOmnibus" /></Choice>
-                    </div>
+                    </ChoicesBesideFields>
                     @if (Entry.IsOmnibus)
                     {
                         <fieldset class="album-range" aria-describedby="album-range-help">
@@ -91,9 +91,9 @@ else
                             <RedoLine Id="album-range-redo" State="RangeState" />
                         </fieldset>
                     }
-                    <div class="album-flag">
+                    <ChoicesBesideFields>
                         <Choice Id="album-special-issue" Label="@L["Type.SpecialIssue"]" State="@DatumState("specialIssue")"><input type="checkbox" @bind="Entry.IsSpecialIssue" /></Choice>
-                    </div>
+                    </ChoicesBesideFields>
                 </div>
             </Block>
             <Block Title="@L["Block.Publication"]" Kicker="@L["Kicker.Publication"]">

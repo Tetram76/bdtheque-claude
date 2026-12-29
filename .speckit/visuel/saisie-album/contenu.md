@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Contenu'
 description: 'Contenu de la saisie d''un album : erreurs et aide à ressaisir après le rechargement d''une fiche modifiée entre-temps, blocs du formulaire, données modifiées marquées « Modifié », barre d''enregistrement.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T19:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T11:53:22Z }
 ---
 
 # Contenu
@@ -23,7 +23,8 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T19:30:00Z }
   - **Tomaison** et **Parution**, deux petits blocs côte à côte sous « L'album » (empilés sur smartphone) : deux notions sans rapport, la place de l'album dans la numérotation et sa date, que rien ne doit faire confondre, sans que l'une ou l'autre alourdisse « L'album » face aux blocs suivants. « Parution » prend la largeur de son contenu, « Tomaison » le reste.
     - **Tomaison**, dont les champs tiennent sur une ligne, qui passe à la ligne au besoin :
       - dans cet ordre : le **tome** (son **numéro** pour une intégrale), la case **Intégrale**, puis, pour une intégrale, les **tomes couverts**, regroupés sous leur propre intitulé (« 1 à 5 »), la règle qui les lie (« Les deux, ou aucun ») placée juste sous eux, et enfin la case **Hors-série** : la case Intégrale reste à côté des tomes couverts qu'elle fait apparaître ;
-      - les cases **Intégrale** et **Hors-série** sont indépendantes l'une de l'autre ; sans case cochée, l'album est régulier. Une donnée à deux valeurs se saisit par une case à cocher, jamais par un sélecteur à boutons.
+      - les cases **Intégrale** et **Hors-série** sont indépendantes l'une de l'autre ; sans case cochée, l'album est régulier. Une donnée à deux valeurs se saisit par une case à cocher, jamais par un sélecteur à boutons ;
+      - une case seule sur sa ligne, sur grand écran comme sur smartphone, n'a aucun vide au-dessus d'elle, comme dans la saisie d'une édition ([Contenu](../saisie-edition/contenu.md), décision de l'utilisateur, #857).
     - **Parution** : la **première publication**, une liste de mois (« — » pour un mois inconnu) et l'année, côte à côte, jamais le jour.
   - **Création sur place**, la même à toutes les fiches de saisie (décision de l'utilisateur, #414) : toute fiche que la saisie cite et qui n'exige qu'un nom ou un titre se crée depuis son choix, si elle n'existe pas encore : auteur, genre, univers, série, éditeur, collection d'un éditeur, univers parent. « Créer … », en fin de suggestions, ouvre un dialogue qui ne demande que l'information obligatoire de la fiche créée (un univers, son nom seul, sans parent), en reprenant le texte tapé ; la fiche n'est créée qu'à l'enregistrement de celle qui la cite, et une saisie annulée n'en laisse aucune. Le reste de la fiche créée se complète ensuite sur sa propre saisie : un univers s'y rattache à un parent, sous un nom provisoire si le sien est déjà pris au premier niveau. Une collection d'un éditeur, choisie dans une liste, n'a pas de texte tapé : « Nouvelle collection… », en fin de liste, a le même visuel que « Créer … ».
   - Dans toute la fiche, chaque champ est **dimensionné à ce qu'il contient** (quelques chiffres pour un tome ou une année, un nom de mois), jamais étiré sur toute la largeur ; seuls les textes libres (série, titre, clé de tri, résumé, notes) l'occupent.

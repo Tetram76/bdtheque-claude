@@ -9,18 +9,20 @@
 <fieldset class="amount-field">
     <legend id="@($"{Id}-legend")">@Label@if (State?.Modified == true) { <ModifiedMark /> }</legend>
     <span class="amount-field-controls">
-        <label class="visually-hidden" for="@Id">@L["Amount"]</label>
-        <input id="@Id" type="text" inputmode="decimal" class="amount-field-amount" disabled="@Disabled" data-decimals="@Decimals"
-               data-decimal-separator="@CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator"
-               aria-invalid="@(Error is null ? null : "true")" aria-describedby="@DescribedBy" @bind:get="AmountText" @bind:set="EnterAmountAsync" />
-        <label class="visually-hidden" for="@CurrencyId">@L["Currency"]</label>
-        <select id="@CurrencyId" class="amount-field-currency" value="@SelectedCurrency" disabled="@Disabled" @onchange="ChooseCurrencyAsync">
-            @foreach (var named in Named)
-            {
-                <option value="@named">@L[$"Currency.{named}"]</option>
-            }
-            <option value="@Other">@L["Currency.Other"]</option>
-        </select>
+        <span class="amount-field-pair">
+            <label class="visually-hidden" for="@Id">@L["Amount"]</label>
+            <input id="@Id" type="text" inputmode="decimal" class="amount-field-amount" disabled="@Disabled" data-decimals="@Decimals"
+                   data-decimal-separator="@CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator"
+                   aria-invalid="@(Error is null ? null : "true")" aria-describedby="@DescribedBy" @bind:get="AmountText" @bind:set="EnterAmountAsync" />
+            <label class="visually-hidden" for="@CurrencyId">@L["Currency"]</label>
+            <select id="@CurrencyId" class="amount-field-currency" value="@SelectedCurrency" disabled="@Disabled" @onchange="ChooseCurrencyAsync">
+                @foreach (var named in Named)
+                {
+                    <option value="@named">@L[$"Currency.{named}"]</option>
+                }
+                <option value="@Other">@L["Currency.Other"]</option>
+            </select>
+        </span>
         @if (SelectedCurrency == Other)
         {
             <label class="visually-hidden" for="@($"{Id}-code")">@L["Currency.Code"]</label>
