@@ -16,10 +16,12 @@ Le workflow compte deux jobs, et chaque évènement qui le déclenche n'en exéc
 | Évènement | Job exécuté | Effet |
 | --- | --- | --- |
 | Un ticket est fermé. | `Remove the point of the closed ticket` | Le point du ticket est retiré du ticket de suivi du harnais ergonomique. |
-| Une Pull Request vers `main` est ouverte, rouverte ou passée en « prête pour la revue », ou sa description change. | `Labels and milestone of the pull request` | Cette Pull Request reçoit les étiquettes et le jalon des tickets qu'elle ferme. |
+| Une Pull Request vers `main` est ouverte, rouverte ou passée en « prête pour la revue », reçoit un push, ou sa description change. | `Labels and milestone of the pull request` | Cette Pull Request reçoit les étiquettes et le jalon des tickets qu'elle ferme. |
 | Un ticket ouvert gagne ou perd une étiquette ou un jalon. | `Labels and milestone of the pull request` | Chaque Pull Request ouverte qui ferme ce ticket suit le changement. |
 
-Aucun de ces jobs n'est un check requis. Les deux récupèrent les scripts de `main`, jamais ceux d'une Pull Request : le workflow réagit à l'évènement `pull_request_target`, dont le jeton peut écrire, et n'exécute donc aucun code venu d'une branche. Une modification de ce workflow ne prend par conséquent effet qu'une fois fusionnée.
+Aucun de ces jobs n'est un check requis. Pour un évènement d'une Pull Request, le workflow et ses scripts sont ceux de sa branche : une Pull Request qui les modifie les met donc elle-même à l'épreuve. Pour un évènement d'un ticket, ce sont ceux de `main`.
+
+GitHub n'exécute pas ce workflow pour une Pull Request en conflit avec `main`. Le push qui résout le conflit le déclenche, et la Pull Request reçoit alors les étiquettes et le jalon qu'elle n'avait pas pu recevoir. Sur une Pull Request venant d'un fork, le jeton du workflow ne peut que lire : le job échoue, sans empêcher la fusion.
 
 ## Le point d'un ticket fermé
 
@@ -40,6 +42,6 @@ Les agents agissent sur GitHub sous le compte de l'utilisateur. Une étiquette q
 
 ## Invariants à préserver
 
-- Le workflow ne récupère et n'exécute jamais le code d'une Pull Request.
+- Le workflow ne réagit jamais à l'évènement `pull_request_target`, que GitHub bloque par défaut dans les dépôts publics : l'exécution échouerait au démarrage, sans aucun job. [`WorkflowEventsTests`](../../../tests/Bdtheque.Infrastructure.Tests/WorkflowEventsTests.cs) le vérifie pour tous les workflows.
 - Une étiquette ou un jalon que le workflow n'a pas posé en dernier n'est jamais retiré ni remplacé.
 - Le retrait d'un point ne change aucune autre ligne du ticket de suivi.

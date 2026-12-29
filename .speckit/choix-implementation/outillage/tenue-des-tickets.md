@@ -6,7 +6,7 @@ applies_to:
   - '.github/workflows/ticket-upkeep.yml'
   - '.github/scripts/Remove-ErgonomyPoint.ps1'
   - '.github/scripts/Sync-PullRequestTickets.ps1'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T18:28:20Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T19:30:23Z }
 ---
 
 # Tenue des tickets par le CI
@@ -27,9 +27,9 @@ Ce qui découle mécaniquement de l'état d'un ticket est tenu par un workflow, 
 - **Ce que l'utilisateur a posé n'est jamais retiré** (exigence de l'utilisateur) : une étiquette ou un jalon n'est retiré, ou remplacé, que si le dernier évènement qui l'a posé est du workflow (`github-actions[bot]`). Une session agit sous le compte de l'utilisateur, dont rien ne la distingue : elle laisse donc au workflow les étiquettes et le jalon d'une Pull Request qui ferme un ticket, faute de quoi ils ne suivraient plus ceux du ticket.
   - **Alternative écartée (liste de ce que le workflow a posé, tenue dans la Pull Request)** : un second état à tenir, quand l'historique de la Pull Request porte déjà l'auteur de chaque pose.
 - **Déclenché par la Pull Request et par le ticket** : l'ouverture de la Pull Request et la modification de sa description, où se trouvent les mots-clés, la relient à ses tickets ; un changement d'étiquette ou de jalon d'un ticket ouvert est reporté sur chaque Pull Request ouverte qui le ferme. Seul ce qui diffère est écrit.
-- **`pull_request_target`** : il s'exécute depuis `main`, même pour une Pull Request en conflit, que `pull_request` ignore ([Intégration continue (CI)](../../gestion-projet/depot/integration-continue-ci.md)). Son jeton écrit : le workflow ne récupère et n'exécute que les scripts de `main`, jamais le code de la Pull Request, dont il ne reprend que le numéro (documentation GitHub, *Events that trigger workflows*).
-  - **Alternative écartée (`pull_request`)** : aucune exécution pour une Pull Request en conflit, et le workflow comme ses scripts seraient ceux de la branche.
-- **Conséquence** : une modification du workflow ou de ses scripts ne prend effet qu'une fois fusionnée ; les tests exécutent les scripts sur la branche.
+- **`pull_request`** : le workflow et ses scripts sont ceux de la branche, comme pour [la dette qualité au fil de l'eau](../../gestion-projet/depot/dette-qualite-au-fil-de-l-eau-workflow.md), si bien qu'une Pull Request qui les modifie les exécute. Seuls l'utilisateur et l'agent poussent une branche dans le dépôt. Une Pull Request venant d'un fork n'a qu'un jeton en lecture : le job y échoue, sans la bloquer.
+  - **Pull Request en conflit** : `pull_request` l'ignore ([Intégration continue (CI)](../../gestion-projet/depot/integration-continue-ci.md)). Le push qui résout le conflit, sans lequel elle ne peut pas être fusionnée, déclenche le workflow, qui rattrape ce qu'elle a manqué.
+  - **Alternative écartée (`pull_request_target`)** : il s'exécute même en cas de conflit, mais GitHub le bloque par défaut dans les dépôts publics (documentation GitHub, *Securely using pull_request_target*), et l'exécution échoue au démarrage. L'autoriser par une politique d'Actions affaiblirait une protection du dépôt pour un besoin que `pull_request` couvre. Un test du dépôt vérifie qu'aucun workflow ne l'emploie.
 
 ## Droits et place dans le CI
 
