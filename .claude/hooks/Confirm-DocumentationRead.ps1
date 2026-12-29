@@ -72,27 +72,33 @@ function Get-CommittedFile([string] $root, [bool] $stages) {
     $files
 }
 
+function Confirm-Reading([string] $root, [string[]] $files, [string] $act) {
+    $unread = if ($root -and $files) { Get-Unread $root $files }
+    if ($unread) { Write-Refusal "À lire avant $act : $(@($unread.Label) -join ', ')" }
+}
+
+function Confirm-GitHubWrite {
+    if ($tool -notmatch '__(create_or_update_file|push_files|delete_file)$') { return }
+    $files = @(Get-Field $toolInput 'path') + @(Get-Field $toolInput 'files' | ForEach-Object { Get-Field $_ 'path' }) | Where-Object { $_ }
+    Confirm-Reading (Get-WorkingCopy (Get-Field $payload 'cwd')) $files 'ce commit'
+}
+
+function Confirm-Commit {
+    $commit = Get-Commit (Get-Field $toolInput 'command')
+    $root = if ($commit) { Get-WorkingCopy $commit.Directory }
+    if (-not $root -or -not (Test-Path (Join-Path $root '.speckit'))) { return }
+    $files = @(Get-CommittedFile $root $commit.Stages | Where-Object { -not (Test-Controlled $payload $root $_) })
+    Confirm-Reading $root $files 'ce commit'
+}
+
 function Invoke-PreToolUse {
     $path = (Get-Field $toolInput 'file_path') ?? (Get-Field $toolInput 'notebook_path')
     if ($path) {
         $root = Get-WorkingCopy $path
-        $unread = if ($root) { Get-Unread $root (Get-RelativePath $root $path) }
-        if ($unread) { Write-Refusal "À lire avant cette modification : $(@($unread.Label) -join ', ')" }
-        return
+        if ($root) { Confirm-Reading $root (Get-RelativePath $root $path) 'cette modification' }
     }
-    if ($tool -like 'mcp__*') {
-        if ($tool -notmatch '__(create_or_update_file|push_files|delete_file)$') { return }
-        $root = Get-WorkingCopy (Get-Field $payload 'cwd')
-        $files = @(Get-Field $toolInput 'path') + @(Get-Field $toolInput 'files' | ForEach-Object { Get-Field $_ 'path' }) | Where-Object { $_ }
-    }
-    else {
-        $commit = Get-Commit (Get-Field $toolInput 'command')
-        $root = if ($commit) { Get-WorkingCopy $commit.Directory }
-        if (-not $root -or -not (Test-Path (Join-Path $root '.speckit'))) { return }
-        $files = @(Get-CommittedFile $root $commit.Stages | Where-Object { -not (Test-Controlled $payload $root $_) })
-    }
-    $unread = if ($root -and $files) { Get-Unread $root $files }
-    if ($unread) { Write-Refusal "À lire avant ce commit : $(@($unread.Label) -join ', ')" }
+    elseif ($tool -like 'mcp__*') { Confirm-GitHubWrite }
+    else { Confirm-Commit }
 }
 
 function Invoke-PostToolUse {

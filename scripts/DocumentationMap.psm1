@@ -30,6 +30,13 @@ function Get-HeaderPattern([string] $Path, [string] $Key) {
     }
 }
 
+# The files at least one of the patterns covers.
+function Select-CoveredFile([string[]] $File, [regex[]] $Pattern) {
+    foreach ($candidate in $File) {
+        foreach ($regex in $Pattern) { if ($regex.IsMatch($candidate)) { $candidate; break } }
+    }
+}
+
 # The documents that govern at least one of the files, given relative to the root of the repository ('/' separated), each
 # with those it governs: the concepts of the .speckit, then the pages of docs/tech, by path.
 function Get-GoverningDocument([string] $Root, [string[]] $File) {
@@ -38,9 +45,7 @@ function Get-GoverningDocument([string] $Root, [string[]] $File) {
         if (-not [IO.Directory]::Exists($folder)) { continue }
         foreach ($document in [IO.Directory]::EnumerateFiles($folder, '*.md', 'AllDirectories') | Sort-Object) {
             $patterns = @(Get-HeaderPattern $document $source.Key | ForEach-Object { ConvertTo-GlobRegex $_ })
-            $governed = @(foreach ($candidate in $File) {
-                    foreach ($pattern in $patterns) { if ($pattern.IsMatch($candidate)) { $candidate; break } }
-                })
+            $governed = @(Select-CoveredFile $File $patterns)
             if ($governed) {
                 [pscustomobject]@{ Path = [IO.Path]::GetRelativePath($Root, $document).Replace('\', '/'); Files = $governed }
             }
