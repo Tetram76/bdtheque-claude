@@ -83,7 +83,7 @@ public sealed class SpeckitMomentHookTests : IDisposable
         Assert.Null(await RunAsync("""{ "tool_name": "Bash", "tool_input": { "command": "gh pr view 12" } }"""));
 
     // The readings are recorded by the hook that sees them (DocumentationReadHookTests).
-    private Task ReadAsync(string concept)
+    private Task<string?> ReadAsync(string concept)
     {
         var path = Path.Combine(_root, ".speckit", $"{concept}.md");
         var response = new { file = new { filePath = path, content = File.ReadAllText(path), numLines = 1, startLine = 1, totalLines = 1 } };

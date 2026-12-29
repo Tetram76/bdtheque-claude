@@ -24,6 +24,7 @@ public sealed partial class SpeckitStructureTests
 
     // The shells whose commands the conditions of the hook name (.claude/settings.json).
     private static readonly string[] HookShells = ["Bash", "PowerShell"];
+    private static readonly string[] CommitPatterns = ["git commit*", "git * commit*"];
 
     [Fact]
     public void Concepts_CarryTheirHeader()
@@ -203,7 +204,7 @@ public sealed partial class SpeckitStructureTests
         Assert.Contains(hooks, hook => hook.Event == "PreToolUse" && hook.Handles("mcp__github__push_files"));
         Assert.Contains(hooks, hook => hook.Event == "PostCompact");
         Assert.All(
-            from shell in HookShells from pattern in new[] { "git commit*", "git * commit*" } select (shell, pattern),
+            from shell in HookShells from pattern in CommitPatterns select (shell, pattern),
             commit => Assert.Contains(hooks, hook => hook.Handles(commit.shell) && hook.Condition == $"{commit.shell}({commit.pattern})"));
         // In the background, a refusal comes too late, and a reading may not be recorded yet when the change is asked.
         Assert.DoesNotContain(hooks, hook => hook.Async);
