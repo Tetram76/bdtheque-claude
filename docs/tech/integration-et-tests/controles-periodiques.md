@@ -7,6 +7,7 @@ code:
   - '.github/workflows/harness-tracking-issue.yml'
   - '.editorconfig'
   - '.github/workflows/security-audit.yml'
+  - '.github/scripts/Update-SecurityAudit.ps1'
   - 'scripts/Get-DependencyUpdates.ps1'
   - 'scripts/DependencyUpdates.psm1'
   - 'scripts/Invoke-DependencyUpdates.ps1'
@@ -54,8 +55,8 @@ flowchart TB
 Le job `Report` procède en quatre temps :
 
 1. Il retrouve le ticket de suivi par ses deux étiquettes, `quality-audit` ou `security-audit` d'une part, et `harness` d'autre part, qu'il crée au besoin. Il ne se fie jamais au titre du ticket, que l'utilisateur peut changer.
-2. Il lit les entrées déjà connues, que la description du ticket porte entre des marqueurs HTML invisibles (`<!-- list -->` … `<!-- end -->`, et pour la qualité `<!-- critical -->` et `<!-- to-treat -->`). Une entrée actuelle absente de cette liste est une entrée nouvelle.
-3. Il réécrit la description en entier, avec la ligne `Dernier contrôle : <date>`. Cette réécriture fait disparaître la ligne `Dernière prise en compte` que l'agent ajoute après chaque traitement, ce qui signale qu'un nouveau traitement est dû ([Harnais à la reprise du travail](../../../.speckit/gestion-projet/gouvernance/harnais-a-la-reprise-du-travail.md)).
+2. Il lit les entrées déjà connues, que la description du ticket porte entre des marqueurs HTML invisibles (`<!-- list -->` … `<!-- end -->`, pour la qualité `<!-- critical -->` et `<!-- to-treat -->`, et pour la sécurité `<!-- to-treat -->` et `<!-- corrections -->`). Une entrée actuelle absente de cette liste est une entrée nouvelle.
+3. Il réécrit la description en entier, avec la ligne `Dernier contrôle : <date>`. Cette réécriture fait disparaître la ligne `Dernière prise en compte` que l'agent ajoute après chaque traitement, ce qui signale, pour la qualité, qu'un nouveau traitement est dû ; pour la sécurité, c'est une section de la description qui le dit, comme l'explique la partie qui lui est consacrée ([Harnais à la reprise du travail](../../../.speckit/gestion-projet/gouvernance/harnais-a-la-reprise-du-travail.md)).
 4. Il crée le ticket s'il n'existe pas, et le rouvre s'il le trouve fermé, même quand il ne reste aucune entrée : un ticket de suivi n'est jamais fermé. Le ticket qu'il crée reçoit, en plus de ses deux étiquettes, l'étiquette `agent`, que porte tout ticket créé sans demande de l'utilisateur ; le workflow crée lui-même ses trois étiquettes, avec leur description, si elles manquent. Il reçoit aussi dès sa création le type `Task`, celui de tout ticket de suivi : le workflow le crée donc par l'API REST de GitHub, car `gh issue create` ne sait pas poser de type.
 
 Un ticket de suivi peut aussi être fermé hors de ces contrôles, à la main ou par le mot-clé de fermeture d'une Pull Request. Le workflow [`harness-tracking-issue.yml`](../../../.github/workflows/harness-tracking-issue.yml) s'exécute donc à chaque fermeture d'un ticket : si le ticket porte l'étiquette `harness`, que seuls les tickets de suivi portent, il le rouvre aussitôt, en tentant l'appel jusqu'à trois fois ; pour tout autre ticket, il ne fait rien. Il fixe l'état du ticket à « ouvert » plutôt que d'appeler `gh issue reopen`, qui échouerait sur un ticket déjà rouvert entre-temps. Une fermeture faite avec le jeton d'un workflow ne déclencherait pas ce workflow, mais aucun workflow du dépôt ne ferme de ticket de suivi, et les contrôles rouvrent eux-mêmes celui qu'ils trouvent fermé.
@@ -129,20 +130,34 @@ Le test d'intrusion se lance aussi sur le poste, pour essayer une modification d
 
 ## Le contrôle de sécurité quotidien
 
-Ce contrôle s'exécute chaque jour à 6 h 11 en temps universel. Trois jobs relèvent les vulnérabilités connues, et un quatrième en fait la synthèse :
+Ce contrôle s'exécute chaque jour à 6 h 11 en temps universel. Trois jobs relèvent les vulnérabilités connues, un quatrième relève les versions disponibles, et un dernier en fait la synthèse :
 
 | Job | Ce qu'il relève | Forme de ses entrées |
 | --- | --- | --- |
 | `NuGet packages` | Il exécute `dotnet list package --vulnerable --include-transitive` sur la solution, qui confronte chaque package, y compris ceux qu'on n'utilise qu'indirectement, aux avis de la *GitHub Advisory Database*, la base des vulnérabilités publiées que tient GitHub. | `nuget <package>: <avis>` |
 | `Docker image (api, frontend, db)` | Il analyse avec Docker Scout, sous le compte `tetram76`, les images publiées `tetram76/bdtheque-api:nightly` et `tetram76/bdtheque-frontend:nightly`, ainsi que l'image de `db` qu'il lit dans `docker-compose.yml`. Il relève toutes leurs vulnérabilités connues, qu'une correction existe ou non. | `image <image>: <CVE>` |
 | `GitHub Actions` | Pour chaque action utilisée par les workflows, à la version qu'indique le commentaire placé à côté de son empreinte, il interroge la *GitHub Advisory Database* (`/advisories?ecosystem=actions&affects=…`). Une action située dans un sous-dossier compte comme le dépôt qui la contient. | `action <action>: <avis>` |
-| `Report` | Il réunit toutes les entrées en une seule liste dans le ticket. | — |
+| `Available versions` | Il exécute le relevé des versions décrit plus bas, et en garde le résultat en JSON (`updates.json`). | — |
+| `Report` | Il met à jour le ticket par [`Update-SecurityAudit.ps1`](../../../.github/scripts/Update-SecurityAudit.ps1), mais seulement sur `main`. Il s'exécute même si un autre job a échoué. | — |
+
+Les jobs `NuGet packages` et `GitHub Actions` relèvent aussi les corrections disponibles : pour chaque vulnérabilité, ils lisent dans son avis la première version qui la corrige, et l'écrivent sous la forme `nuget <package>: <version> (<avis>)` ou `action <action>: <version> (<avis>)`. Une image n'a pas d'avis de ce genre. Le script tient donc pour une correction possible toute version plus récente, de la même version majeure, de l'image dont elle dépend : l'image officielle de PostgreSQL pour `db`, et l'image `aspnet` de .NET pour `api` et `frontend`. Il ne le fait que si l'image a au moins une vulnérabilité connue.
+
+Traiter ce ticket demande une session d'agent, inutile les jours où rien n'a changé. Le script compare donc les relevés à la description précédente, et range dans la section « À traiter » ce qui justifie un traitement. Chaque point y commence par un mot qui dit sa nature :
+
+| Point | Quand le script l'ajoute |
+| --- | --- |
+| `vulnerability <entrée>` | La vulnérabilité ne figurait pas dans la liste précédente. |
+| `correction <entrée>` | La correction ne figurait pas dans la liste précédente des corrections disponibles. |
+| `upgrade <mois>` | Une version publiée depuis au moins sept jours est disponible, et la montée de ce mois n'a pas encore été demandée. La ligne `Dernière montée mensuelle demandée` de la description garde le dernier mois demandé. |
+| `check <relevé> failed` | Le job de ce relevé n'a pas laissé de résultat. Ses entrées précédentes restent alors dans le ticket, pour ne pas passer pour nouvelles quand il réussira de nouveau. |
+
+Un point reste dans cette section d'une exécution à l'autre, jusqu'à ce que l'agent le retire après l'avoir traité, ou jusqu'à ce qu'il n'ait plus d'objet, par exemple parce que la vulnérabilité a disparu. Les deux autres sections, « Corrections disponibles » et « Vulnérabilités connues », restent complètes : elles servent de référence à la comparaison suivante. Si la section « À traiter » manque dans la description, le script ne peut pas savoir ce qui a été traité, et y remet toutes les entrées. Si le job `Report` échoue lui-même, la description n'est pas réécrite, et la date de `Dernier contrôle`, qui vieillit, le révèle à la reprise du travail.
 
 Ce contrôle notifie une seule fois chaque vulnérabilité nouvelle, et non chaque jour tant qu'elle reste connue. Les images de l'application qu'il analyse sont celles de la dernière publication `nightly` ([Déploiement et environnement de validation](../architecture/deploiement.md)) : une correction fusionnée n'y apparaît qu'après la publication suivante.
 
 ## Le relevé des versions
 
-Le contrôle de sécurité dit quelles vulnérabilités sont connues, mais pas quelles nouvelles versions existent. C'est l'objet du relevé des versions, que l'agent mène lui-même avec [`Get-DependencyUpdates.ps1`](../../../scripts/Get-DependencyUpdates.ps1). Le script demande `dotnet`, `git` et un `gh` authentifié ; il ne lit que les sources officielles et ne modifie rien. Il s'exécute sur le poste comme dans une session cloud, dont le proxy refuse GraphQL et l'API des autres dépôts : il lit le dépôt lui-même par l'API REST de GitHub, et les versions des actions par `git`. Il liste chaque version disponible avec sa portée et sa date :
+Le contrôle de sécurité dit quelles vulnérabilités sont connues, mais pas quelles nouvelles versions existent. C'est l'objet du relevé des versions, que l'agent mène avec [`Get-DependencyUpdates.ps1`](../../../scripts/Get-DependencyUpdates.ps1) quand il traite le ticket, et que le contrôle de sécurité exécute chaque jour pour savoir si un traitement est dû ; `-Json` écrit alors aussi les versions dans un fichier. Le script demande `dotnet`, `git` et un `gh` authentifié ; il ne lit que les sources officielles et ne modifie rien. Il s'exécute sur le poste comme dans une session cloud, dont le proxy refuse GraphQL et l'API des autres dépôts : il lit le dépôt lui-même par l'API REST de GitHub, et les versions des actions par `git`. Il liste chaque version disponible avec sa portée et sa date :
 
 - Pour les packages NuGet, les outils .NET locaux et les actions des workflows, il donne la version la plus récente de la version majeure en usage et, à part, la version majeure la plus récente.
 - Pour les images de .NET, qu'il lit dans [`docker/api/Dockerfile`](../../../docker/api/Dockerfile), il donne le dernier SDK et le dernier runtime du canal en usage, ainsi que chaque canal LTS plus récent.
