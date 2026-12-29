@@ -1,8 +1,8 @@
 ---
 type: Gouvernance
 title: 'Issues'
-description: 'Tickets GitHub : type, étiquettes et leur description, tickets de suivi des harnais, décision de créer un ticket à l''initiative d''un agent, recherche d''un ticket existant ; à lire pour créer un ticket ou en décider.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T14:01:00Z }
+description: 'Tickets GitHub : type, effort, étiquettes et leur description, tickets de suivi des harnais, décision de créer un ticket à l''initiative d''un agent, recherche d''un ticket existant ; à lire pour créer un ticket ou en décider.'
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T16:58:33Z }
 ---
 
 # Issues
@@ -27,6 +27,10 @@ Tout ticket reçoit, dès sa création, un **type** GitHub (*issue type*), parmi
 Un chantier fonctionnel du plan est un `Bug` ou une `Feature` selon la nature du travail à faire ; un chantier technique du plan est une `Task`. Un sous-ticket reçoit le type de son propre contenu, qui peut différer de celui de son ticket parent.
 
 Depuis une session cloud, que son proxy limite à l'API REST, le type et les champs personnalisés d'un ticket se renseignent d'après [Types et champs personnalisés des tickets](types-et-champs-des-tickets.md), qui porte leurs définitions.
+
+## Effort d'un ticket
+
+Tout ticket reçoit, dès sa création, une valeur dans son champ personnalisé `Effort` (exigence de l'utilisateur) : `High`, `Medium` ou `Low`, selon l'ampleur du travail que demande sa réalisation, estimée par l'agent qui crée le ticket. Un ticket de suivi d'un harnais (§ Tickets de suivi des harnais), que ne réalise aucune Pull Request, n'en reçoit pas.
 
 ## Étiquettes de sujet
 

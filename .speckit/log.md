@@ -2,6 +2,7 @@
 
 ## 2026-12-29
 
+* **Exigence de l'utilisateur** : le champ `Effort` d'un ticket est renseigné dès sa création ([Issues](gestion-projet/revue-tickets/issues.md#effort-dun-ticket)).
 * **Décision de l'utilisateur** (#857) : dans la saisie d'une édition et celle d'un album, une case à cocher seule sur sa ligne n'a aucun vide au-dessus d'elle ([édition](visuel/saisie-edition/contenu.md), [album](visuel/saisie-album/contenu.md)). **Choix** : un composant commun place les cases d'une ligne de champs ([Frontend : contrôles](choix-implementation/socle/frontend/controles.md)).
 * **Exigences de l'utilisateur** : l'orchestrateur d'un lot orchestre, et n'a pas à se substituer aux sessions de travail, questions à l'utilisateur et analyse des résultats de tests comprises ; le nombre de chantiers d'un lot, une fois arbitré, ne change pas, et n'est pas redemandé ; un chantier redécoupé est un chantier allégé, qui garde sa place, ses autres sous-tickets devenant seulement des chantiers potentiels ([Chantiers en parallèle](gestion-projet/gouvernance/chantiers-en-parallele.md), [Sessions d'un lot](gestion-projet/gouvernance/sessions-d-un-lot.md)).
 * **Décision de l'utilisateur** (#866) : le titre de la liste des ISBN au chiffre de contrôle incohérent est suivi du nombre de tous les ISBN incohérents, erreurs acceptées comprises, que la liste soit restreinte ou non ; l'accueil de l'administration ne compte toujours que les erreurs à corriger ([Liste par liste](visuel/listes/liste-par-liste.md)).
