@@ -7,7 +7,7 @@ applies_to:
   - '.github/scripts/Measure-Speckit.ps1'
   - '.github/scripts/Update-DocumentationAudit.ps1'
   - '.github/scripts/GitHub.psm1'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T20:58:58Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T21:03:15Z }
 ---
 
 # Contrôle documentaire hebdomadaire
@@ -54,6 +54,7 @@ Au moment que fixe [Harnais à la reprise du travail](harnais-a-la-reprise-du-tr
 - **Réécriture à sens égal** (exigence de l'utilisateur) : le traitement envisage aussi de réécrire certains passages des fichiers de l'entrée, pour éviter les redites ou simplifier les formulations. L'objectif est de dire la même chose avec moins de tokens.
   - **Aucune perte de sens ni de signification** : chaque passage réécrit est comparé à l'original, dont il garde chaque règle, condition, exception, raison et nuance ([Mise à jour du .speckit](mise-a-jour-du-speckit.md), le sens, pas la formulation). Dans le doute, le passage reste tel quel.
   - **Jamais de langage télégraphique** : le texte réécrit reste fait de phrases complètes. Le gain vient des redites et des tournures lourdes, jamais des mots nécessaires à la phrase.
+  - **Réorganisation possible** : la réécriture peut passer par la réorganisation du concept, ou de plusieurs concepts, si elle permet un vrai gain sans perte de sens.
 - **Volume borné** : un traitement par exécution du contrôle au plus, en une seule Pull Request de l'agent, qui suit le cycle de toute Pull Request ; ce qu'il ne couvre pas reste au traitement suivant.
 - **Report** : seulement pour une entrée que la Pull Request du traitement ne peut vraiment pas corriger (décision de l'utilisateur, dépendance), par un ticket étiqueté `documentation-audit` dès sa création ([Issues](../revue-tickets/issues.md#tickets-de-suivi-des-harnais), tickets ouverts par un harnais).
 - **Rejet** : une entrée non pertinente est exclue par `Measure-Speckit.ps1`, où l'exclusion est ajoutée avec sa raison, pour que le contrôle suivant ne la relève plus. Une entrée jugée sur un contenu qui sert y garde la taille à laquelle elle a été jugée : au-delà, elle est de nouveau relevée, et jugée de nouveau.
