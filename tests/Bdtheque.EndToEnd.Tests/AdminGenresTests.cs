@@ -133,6 +133,24 @@ public sealed class AdminGenresTests(ApplicationHost application) : BrowserTest<
         }
     }
 
+    // Read, the row of such a genre holds on one line, its label centred on its actions (visuel/listes/principes-communs.md, ligne).
+    [Theory, InEachTheme(414), InEachTheme(1440)]
+    public async Task Row_OfAGenreWithoutWorks_HasItsLabelLevelWithItsActions(string theme, int width)
+    {
+        await CreateGenreAsync($"Conte {_marker}");
+        var page = await NewPageAsync(theme, new ViewportSize { Width = width, Height = 900 });
+        await ApplicationHost.SignInAsync(page, $"{AppPaths.AdminGenres}?q={_marker}");
+        await PageReadiness.WaitAsync(page);
+
+        var middles = await page.EvaluateAsync<double[]>("""
+            () => [...document.querySelectorAll('.genre-row:not(.genre-row-head) :is(.genre-main, .genre-actions)')]
+                .map(element => element.getBoundingClientRect()).map(box => (box.top + box.bottom) / 2)
+            """);
+
+        Assert.Equal(2, middles.Length);
+        Assert.Equal(middles[0], middles[1], 0.5);
+    }
+
     // Opened from another page, by the latest changes of the home of the administration: an enhanced navigation to another
     // path, after which Blazor gives the focus to the field (FocusOnNavigate). The field stays in the keyboard path, as on
     // a page that the browser loads.
