@@ -5,7 +5,6 @@
 @inject Citation Citation
 @inject IStringLocalizer<PossessionFilterField> Possession
 @inject ApiClient Api
-@inject DisplayFormatter Format
 @inject AudienceRecorder Recorder
 @inject ListMemory Memory
 @inject NavigationManager Navigation
@@ -34,7 +33,7 @@
 
         <InitialNavigation Current="@_query.Entry" EntryHref="@(entry => (_query with { Entry = entry, Page = 1 }).Href())" />
 
-        <ListSummary Count="@CountText()" Entry="@_query.Entry" Narrowed="@_query.IsNarrowed" WholeCount="_wholeCount" Order="@L["Order"]" />
+        <ListSummary Order="@L["Order"]" />
 
         @if (_list!.Items.Count == 0)
         {
@@ -118,14 +117,6 @@
         if (HttpContext is { } context && HttpMethods.IsGet(context.Request.Method) && _query.Action is { } action)
             await Recorder.RecordActionAsync(action.Function, action.Parameters, context.RequestAborted);
     }
-
-    private string CountText() => _list!.TotalCount switch
-    {
-        0 => L["Count.None"],
-        1 => L["Count.One"],
-        var count => L["Count.Other", Format.Number(count)],
-    };
-
 
     // An author is not owned: the filter names the albums of the author it looks for, one of which is enough, as its options do
     // (fonctionnel/regles-metier/perimetre-de-la-consultation.md).

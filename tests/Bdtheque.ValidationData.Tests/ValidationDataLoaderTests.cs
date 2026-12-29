@@ -73,6 +73,17 @@ public sealed class ValidationDataLoaderTests(ValidationDataLoaderTests.LoadedAp
     }
 
     [Fact]
+    // What a card of the lists of the consultation withdraws on a smartphone (visuel/charte-graphique/convivialite-et-efficacite.md).
+    public async Task ListsOfTheConsultation_PresentAnAlbumWithoutDateNorRating_AndASeriesWithoutStatus()
+    {
+        var albums = await _client.GetFromJsonAsync<AlbumCatalogList>("/catalog/albums?q=fuite");
+        var series = await _client.GetFromJsonAsync<SeriesCatalogList>("/catalog/series");
+
+        Assert.Contains(albums!.Albums.Items, album => album is { FirstPublicationYear: null, Rating: null });
+        Assert.Contains(series!.Series.Items, row => row.Status is null);
+    }
+
+    [Fact]
     public async Task AlbumList_CountsMoreThanAPage_AndAnAlbumWhoseDeletionASavedSearchBlocks()
     {
         var list = await _client.GetFromJsonAsync<Bdtheque.Contracts.Admin.AlbumAdminList>("/admin/albums");

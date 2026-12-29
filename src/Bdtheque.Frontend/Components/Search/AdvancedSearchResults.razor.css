@@ -4,9 +4,3 @@
     display: grid;
     gap: var(--space-s);
 }
-
-.advanced-search-count {
-    margin: 0;
-    padding-inline: var(--space-xs);
-    font-weight: var(--font-weight-strong);
-}

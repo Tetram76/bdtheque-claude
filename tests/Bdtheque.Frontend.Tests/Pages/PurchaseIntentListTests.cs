@@ -180,14 +180,26 @@ public sealed class PurchaseIntentListTests : BunitContext, IDisposable
     }
 
     [Fact]
-    public void Heading_GivesTheNumberOfAllTheIntents_AndTheSummaryThoseFound()
+    public void Heading_GivesTheNumberOfAllTheIntents_WhateverTheCriteria()
     {
         Answer([OnEdition], totalCount: 1);
 
         var page = Open("q=bijoux");
 
         Assert.Equal("12", Text(page.Find(".list-heading-count")));
-        Assert.Contains("1 intention sur 12", Text(page.Find(".list-summary")));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("entry=B")]
+    [InlineData("q=bijoux")]
+    // No count, as in a list of the administration: its title gives the total of the collection, its pagination the number of
+    // records of the list (#864).
+    public void Summary_TheOrderAlone_WithoutCount(string criteria)
+    {
+        var summary = Open(criteria).Find(".list-summary");
+
+        Assert.Equal(["Dans l'ordre des albums"], summary.Children.Select(Text));
     }
 
     [Fact]

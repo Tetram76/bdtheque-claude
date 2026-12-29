@@ -26,9 +26,6 @@
   <data name="State.InCollection" xml:space="preserve"><value>Possédé</value></data>
   <data name="State.PurchaseIntent" xml:space="preserve"><value>Intention</value></data>
   <data name="State.OutsideCollection" xml:space="preserve"><value>Catalogué</value></data>
-  <data name="Count.None" xml:space="preserve"><value>Aucun album</value></data>
-  <data name="Count.One" xml:space="preserve"><value>1 album</value></data>
-  <data name="Count.Other" xml:space="preserve"><value>{0} albums</value></data>
   <data name="Order" xml:space="preserve"><value>Triés par titre, la série tenant lieu de titre aux albums qui n'en ont pas</value></data>
   <data name="Empty.Text" xml:space="preserve"><value>Aucun album ne correspond à {0}.</value></data>
   <data name="Empty.SearchedIn" xml:space="preserve"><value>le titre de l'album et sur celui de sa série</value></data>

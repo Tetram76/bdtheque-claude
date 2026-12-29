@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Liste par liste'
 description: 'Visuel, entrée, colonnes et filtres de chaque liste de l''administration, recherches enregistrées comprises.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T14:42:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T12:00:00Z }
 ---
 
 # Liste par liste
@@ -21,7 +21,7 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T14:42:00Z }
 
 **Recherches enregistrées** (décisions de l'utilisateur, #752) : la liste du groupe « Consultation » du menu ([En-tête et menu](../administration/en-tete-et-menu.md)). Ses critères ne se saisissent que sur l'écran de la recherche avancée ([Recherche avancée](../recherche-avancee/recherche-avancee.md)), dont la structure seule se lit : **Nouvelle recherche enregistrée** ouvre cet écran vierge, et l'action principale **Modifier** l'ouvre sur les critères de la recherche, d'où « Enregistrer la recherche… » l'enregistre ([Saisie selon l'entité](saisie-selon-l-entite.md)). Ouvert ainsi depuis la liste, l'écran reste dans l'administration : son en-tête et son menu, un fil d'Ariane « Administration › Recherches enregistrées », le titre « Nouvelle recherche enregistrée » ou « Modifier la recherche enregistrée », et « Annuler », qui ramène à la liste sans rien enregistrer (décisions de l'utilisateur, validation fonctionnelle de #752). Le menu « ⋯ » ne porte que **Supprimer…** : ni fusion, ni lien vers la consultation.
 
-**ISBN au chiffre de contrôle incohérent** (décisions de l'utilisateur, #613) : la liste du bloc « À vérifier » de l'accueil de l'administration ([Contenu](../administration/contenu.md)), de titre son libellé sur l'accueil, et dont le bloc porte la mention « Contrôles », celle de ce bloc. Rien ne s'y crée : une phrase dit, à la place de la création, que « Corriger » remplace l'ISBN saisi par l'ISBN corrigé.
+**ISBN au chiffre de contrôle incohérent** (décisions de l'utilisateur, #613) : la liste du bloc « À vérifier » de l'accueil de l'administration ([Contenu](../administration/contenu.md)), de titre son libellé sur l'accueil, suivi du nombre de tous les ISBN incohérents, erreurs acceptées comprises, que la liste soit restreinte ou non (décision de l'utilisateur, #866), quand l'accueil ne compte que les erreurs à corriger ; son bloc porte la mention « Contrôles », celle du bloc de l'accueil. Rien ne s'y crée : une phrase dit, à la place de la création, que « Corriger » remplace l'ISBN saisi par l'ISBN corrigé.
 
 - **Actions** : l'action principale est **Corriger** ([Validation de l'ISBN](../../fonctionnel/regles-metier/validation-de-l-isbn.md#isbn-au-chiffre-de-contrôle-incohérent)) ; le menu « ⋯ » porte **Modifier l'édition** (ou **Modifier l'intention**, pour une édition visée par une intention d'acquisition), qui ouvre sa fiche de saisie, **Accepter l'erreur** (**Ne plus accepter l'erreur** pour une erreur acceptée) et **Voir l'album dans la consultation** ; ni fusion ni suppression. Sans ISBN corrigé, l'action principale est **Modifier l'édition** (ou **Modifier l'intention**), que le menu ne reprend pas.
 - **Filtre « État » par défaut** : « À corriger », présenté par défaut, est un filtre appliqué : la liste en présente l'étiquette, « État : À corriger », comme de tout filtre appliqué, et le bouton **Filtres** le compte ; la retirer, ou « Tout effacer », présente toutes les erreurs, « Toutes » étant le seul état qui ne filtre rien (décision de l'utilisateur, #613).

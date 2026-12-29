@@ -3,18 +3,17 @@
 @using Bdtheque.Contracts.Enums
 @using Bdtheque.Frontend.Components.Pages
 @inject IStringLocalizer<AdvancedSearch> L
-@inject IStringLocalizer<EntityNames> Entities
 @inject ApiClient Api
 @inject RecordLabels Labels
 @inject ValueLabels Values
-@inject DisplayFormatter Format
 @inject BrowserTimeZone TimeZone
 @inject NavigationManager Navigation
 
 @* The block of the results of an advanced search (visuel/recherche-avancee/recherche-avancee.md), on its screen as on the replay of
    a saved search (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md): the records of the entity searched that satisfy
    the criteria, owned or not, presented as the consultation presents them, in its order, each leading where the consultation
-   leads it (fonctionnel/recherche-avancee/entites-recherchees.md); their number, their pages, or why there are none. *@
+   leads it (fonctionnel/recherche-avancee/entites-recherchees.md); their pages, whose position gives their number, or why there
+   are none. *@
 <Block Title="@L["Results"]" class="advanced-search-results">
     @if (_problem is not null)
     {
@@ -31,10 +30,9 @@
             }
             else
             {
-                <p class="advanced-search-count">@Counted(_results.TotalCount)</p>
                 @_results.Rows
                 <Pagination Number="_results.Number" Size="_results.Size" TotalCount="_results.TotalCount"
-                            ItemsLabel="@Lowered(Values.Of(Entity))" PageHref="PageHref" />
+                            ItemsLabel="@Values.Of(Entity)" PageHref="PageHref" />
             }
         </div>
     }
@@ -132,12 +130,6 @@
     // The records of an entity without a list of the consultation, one per line.
     private Task<Results> HitsAsync<T>(Func<T, RenderFragment> entry) =>
         PageAsync<T>(items => @<RecordHits TItem="T" Items="items" Entry="item => entry(item)" />);
-
-    // « 3 albums », « 1 collection éditeur »: the names of the entity types, that the impact of a deletion counts with too.
-    private string Counted(int count) =>
-        Entities[count == 1 ? $"{Entity}.One" : $"{Entity}.Other", Format.Number(count)];
-
-    private static string Lowered(string text) => CultureInfo.CurrentCulture.TextInfo.ToLower(text[0]) + text[1..];
 
     /// <param name="TotalCount">The records that satisfy the criteria.</param>
     /// <param name="Shown">The records of the page.</param>
