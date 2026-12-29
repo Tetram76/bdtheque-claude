@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#191919">
+  <title id="t">Un travail estimé à 26 fois le prix du forfait</title>
+  <desc id="d">Un mois de forfait : 100 dollars. Travail de l'agent du 3 au 29 décembre, estimé au tarif à l'usage : 2 611 dollars.</desc>
+  <rect x="0.5" y="0.5" width="759" height="179" rx="8" fill="#ffffff" stroke="#e7e7e7"/>
+  <text x="24" y="36" font-size="17" font-weight="600">Un travail estimé à 26 fois le prix du forfait</text>
+  <text x="24" y="58" font-size="14" fill="#666666">Prix payé, et estimation du travail de l'agent au tarif à l'usage, du 3 au 29 décembre 2026</text>
+  <text x="238" y="101" text-anchor="end">Un mois de forfait</text>
+  <path d="M250 84 H261 a4 4 0 0 1 4 4 V104 a4 4 0 0 1 -4 4 H250 Z" fill="#257de0"/>
+  <text x="275" y="101" font-weight="600">100 $</text>
+  <text x="238" y="141" text-anchor="end">Travail au tarif à l'usage</text>
+  <path d="M250 124 H646 a4 4 0 0 1 4 4 V144 a4 4 0 0 1 -4 4 H250 Z" fill="#257de0"/>
+  <text x="660" y="141" font-weight="600">2 611 $</text>
+  <path d="M250 76 V156" stroke="#c2c2c2"/>
+</svg>

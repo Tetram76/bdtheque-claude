@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 264" width="760" height="264" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#191919">
+  <title id="t">Deux problèmes corrigés, qui ont presque disparu</title>
+  <desc id="d">Un outil d'attente s'arrête pour rien : 22 % des bilans avant la correction, 1 % après. Un contrôle échoue à tort : 20 % avant, 0 % après.</desc>
+  <rect x="0.5" y="0.5" width="759" height="263" rx="8" fill="#ffffff" stroke="#e7e7e7"/>
+  <text x="24" y="36" font-size="17" font-weight="600">Deux problèmes corrigés, qui ont presque disparu</text>
+  <text x="24" y="58" font-size="14" fill="#666666">Part des bilans de l'agent qui signalent le problème, avant et après sa correction en décembre 2026</text>
+  <rect x="24" y="76" width="12" height="12" rx="3" fill="#f47230"/>
+  <text x="44" y="87" font-size="14">Avant la correction</text>
+  <rect x="204" y="76" width="12" height="12" rx="3" fill="#257de0"/>
+  <text x="224" y="87" font-size="14">Après</text>
+  <text x="278" y="133" text-anchor="end">Un outil d'attente</text>
+  <text x="278" y="153" text-anchor="end">s'arrête pour rien</text>
+  <path d="M290 112 H638 a4 4 0 0 1 4 4 V132 a4 4 0 0 1 -4 4 H290 Z" fill="#f47230"/>
+  <text x="652" y="129" font-weight="600">22 %</text>
+  <path d="M290 138 H302 a4 4 0 0 1 4 4 V158 a4 4 0 0 1 -4 4 H290 Z" fill="#257de0"/>
+  <text x="316" y="155" font-weight="600">1 %</text>
+  <text x="278" y="203" text-anchor="end">Un contrôle</text>
+  <text x="278" y="223" text-anchor="end">échoue à tort</text>
+  <path d="M290 182 H606 a4 4 0 0 1 4 4 V202 a4 4 0 0 1 -4 4 H290 Z" fill="#f47230"/>
+  <text x="620" y="199" font-weight="600">20 %</text>
+  <text x="300" y="225" font-weight="600">0 %</text>
+  <path d="M290 104 V240" stroke="#c2c2c2"/>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#191919">
+  <title id="t">Deux fonctionnalités valent presque un mois de forfait</title>
+  <desc id="d">Documentation : 8 dollars. Correction : 20 dollars. Fonctionnalité : 47 dollars. Forfait : 100 dollars par mois.</desc>
+  <rect x="0.5" y="0.5" width="759" height="239" rx="8" fill="#ffffff" stroke="#e7e7e7"/>
+  <text x="24" y="36" font-size="17" font-weight="600">Deux fonctionnalités valent presque un mois de forfait</text>
+  <text x="24" y="58" font-size="14" fill="#666666">Coût médian estimé d'une Pull Request, au prix de l'API, en décembre 2026</text>
+  <path d="M670 98 V206" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="670" y="90" text-anchor="middle" font-size="13" fill="#666666">Un mois de forfait : 100 $</text>
+  <text x="238" y="121" text-anchor="end">Documentation</text>
+  <path d="M250 104 H280 a4 4 0 0 1 4 4 V124 a4 4 0 0 1 -4 4 H250 Z" fill="#257de0"/>
+  <text x="294" y="121" font-weight="600">8 $</text>
+  <text x="238" y="161" text-anchor="end">Correction</text>
+  <path d="M250 144 H329 a4 4 0 0 1 4 4 V164 a4 4 0 0 1 -4 4 H250 Z" fill="#257de0"/>
+  <text x="343" y="161" font-weight="600">20 $</text>
+  <text x="238" y="201" text-anchor="end">Fonctionnalité</text>
+  <path d="M250 184 H442 a4 4 0 0 1 4 4 V204 a4 4 0 0 1 -4 4 H250 Z" fill="#257de0"/>
+  <text x="456" y="201" font-weight="600">47 $</text>
+  <path d="M250 96 V216" stroke="#c2c2c2"/>
+</svg>
