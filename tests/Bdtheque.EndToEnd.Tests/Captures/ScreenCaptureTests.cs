@@ -90,6 +90,10 @@ public sealed class ScreenCaptureTests(ApplicationHost application) : BrowserTes
         await page.EvaluateAsync($"() => {BarsStuckToTheBottom}.forEach(bar => {{ bar.style.position = 'relative'; bar.style.insetBlockEnd = 'auto'; }})");
 
         await page.EvaluateAsync("() => document.fonts.ready");
+        // Every screen in each of its states is shown here, and nowhere else: the one place where no button escapes the check.
+        if (page.ViewportSize?.Width == Viewports["smartphone"].Width)
+            await Controls.SmallButtons.AssertNoneAsync(page);
+
         return await page.ScreenshotAsync(new PageScreenshotOptions
         {
             FullPage = true,

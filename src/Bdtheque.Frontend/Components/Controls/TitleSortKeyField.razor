@@ -14,13 +14,16 @@
 <Field Id="@Id" Label="@L["Label"]" Required="true" Help="@Help" Error="@Error" State="State" Failure="_failure" FailureText="@L["Failed"]" Context="control">
     <Beside>
         <span class="sort-key-mode" data-mode="@(IsManual ? "manual" : "auto")">@L[IsManual ? "Manual" : "Auto"]</span>
-        @if (IsManual)
-        {
-            <button type="button" class="sort-key-reset" @onclick="ResetAsync">@L["Reset"]</button>
-        }
     </Beside>
     <ChildContent>
-        <input id="@control.Id" type="text" class="sort-key-input" value="@Shown" readonly="@(!HasTitle)" aria-describedby="@control.DescribedBy" aria-invalid="@control.Invalid" @oninput="EnterAsync" />
+        <div class="sort-key-entry">
+            <input id="@control.Id" @ref="_input" type="text" class="sort-key-input" value="@Shown" readonly="@(!HasTitle)" aria-describedby="@control.DescribedBy" aria-invalid="@control.Invalid" @oninput="EnterAsync" />
+            @if (IsManual)
+            {
+                @* The place and the look of the cross of the search fields, the action being the same: resetting the field, where it moves nothing (visuel/saisie-album/contenu.md, #856). *@
+                <button type="button" class="sort-key-reset search-clear" aria-label="@L["Reset"]" title="@L["Reset"]" @onclick="ResetAsync"><Icon Name="IconName.Reload" /></button>
+            }
+        </div>
     </ChildContent>
 </Field>
 
@@ -31,6 +34,7 @@
     private string? _title;
     private string? _computed;
     private ApiProblem? _failure;
+    private ElementReference _input;
     private readonly CancellationTokenSource _disposal = new();
 
     /// <summary>The identifier of the field, unique in the page.</summary>
@@ -146,6 +150,8 @@
     private async Task ResetAsync()
     {
         await ManualKeyChanged.InvokeAsync(null);
+        // The button that had the focus is gone with the key entered by hand.
+        await _input.FocusAsync();
         await ComputeAsync();
     }
 

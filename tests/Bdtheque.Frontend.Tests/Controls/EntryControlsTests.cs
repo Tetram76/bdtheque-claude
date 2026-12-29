@@ -72,11 +72,11 @@ public sealed class EntryControlsTests : BunitContext, IDisposable
         var field = tags.Find("input[role=combobox]");
         Assert.Equal("add-scenarist", field.Id);
         Assert.Equal("Ajouter un auteur au scénario", field.GetAttribute("aria-label"));
-        Assert.Empty(tags.FindAll(".record-tags-add"));
+        Assert.Empty(tags.FindAll(".add-to-list"));
 
         // Left without a record chosen, the choice closes.
         await tags.BlurAsync("input[role=combobox]");
-        Assert.Single(tags.FindAll(".record-tags-add"));
+        Assert.Single(tags.FindAll(".add-to-list"));
     }
 
     [Fact]
@@ -267,6 +267,9 @@ public sealed class EntryControlsTests : BunitContext, IDisposable
         await field.InputAsync("#sort-key", "Bijoux");
         Assert.Equal("Bijoux", manual);
 
+        // An icon in the field, named and titled by what the help calls it.
+        var reset = field.Find(".sort-key-input + .sort-key-reset");
+        Assert.Equal(("Réinitialiser", "Réinitialiser"), (reset.GetAttribute("aria-label"), reset.GetAttribute("title")));
         await field.ClickAsync(".sort-key-reset");
         Assert.Null(manual);
     }

@@ -1,6 +1,8 @@
 /* Built on the contracts of the theme only (choix-implementation/socle/themes.md). The thumbnail of a visual, which opens the viewer:
    nothing of a button of the theme, the thumbnail alone, marked as opening a larger view. */
 .merge-visual {
+    /* The width of the thumbnails of the lists, or the smallest size of a button on a smartphone. */
+    --cover-width: max(2.25rem, var(--button-min-size));
     display: block;
     min-inline-size: 0;
     min-block-size: 0;

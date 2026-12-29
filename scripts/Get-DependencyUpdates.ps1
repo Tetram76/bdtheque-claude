@@ -5,9 +5,9 @@
     vulnerabilities of its NuGet packages and the result of the daily security audit.
 
 .DESCRIPTION
-    Version watch of gestion-projet/depot/mises-a-jour-des-dependances.md, checked by the agent at
-    each resumption of work, and run at most once per run of the daily security audit. It only reads official sources and changes nothing: the upgrade itself, with
-    its review, is the agent's work.
+    Version watch of gestion-projet/depot/mises-a-jour-des-dependances.md, run by the agent when the treatment of the
+    security harness is due, and by the daily security audit, which tells from the versions whether it is. It only reads
+    official sources and changes nothing: the upgrade itself, with its review, is the agent's work.
 
     Covered: NuGet packages (Directory.Packages.props) and local .NET tools, .NET SDK and runtime
     images, PostgreSQL image, ZAP image of the pentest audit, GitHub Actions of the workflows. Requires dotnet, git and an authenticated gh.
@@ -16,10 +16,14 @@
 param(
     # Versions published more recently are flagged, not hidden: the update policy
     # (gestion-projet/depot/mises-a-jour-des-dependances.md) waits 7 days before taking them.
-    [int] $MinimumAgeDays = 7
+    [int] $MinimumAgeDays = 7,
+    # File that also receives the versions, as a JSON array: what the daily security audit reads.
+    [string] $Json
 )
 
 $ErrorActionPreference = 'Stop'
+# Some fifty calls to services the repository does not control: a refusal now and then must not lose the whole watch.
+$PSDefaultParameterValues = @{ 'Invoke-RestMethod:MaximumRetryCount' = 3; 'Invoke-RestMethod:RetryIntervalSec' = 5 }
 Import-Module (Join-Path $PSScriptRoot 'DependencyUpdates.psm1') -Force
 $root = Split-Path $PSScriptRoot -Parent
 $now = [DateTimeOffset]::UtcNow
@@ -132,6 +136,7 @@ Get-ChildItem (Join-Path $root '.github/workflows') -Filter *.yml |
         Add-Update "Action $($_.Repo)" "v$($_.Version)" $_.Version $releases
     }
 
+if ($Json) { ConvertTo-Json -InputObject @($updates) | Set-Content -LiteralPath $Json -Encoding utf8NoBOM }
 $updates | Sort-Object Kind, Component | Format-Table -AutoSize | Out-String -Width 200 | Write-Output
 
 # Known vulnerabilities of NuGet packages, transitive ones included. GitHub's dependency graph cannot
@@ -169,7 +174,7 @@ else {
     $issue = gh api 'repos/{owner}/{repo}/issues?labels=security-audit,harness&state=all&per_page=1' | ConvertFrom-Json
     if ($LASTEXITCODE -ne 0) { throw "Reading the tracking issue of the security audit failed with exit code $LASTEXITCODE." }
     if ($issue) {
-        $known = [regex]::Match($issue[0].body, '(?s)```text\r?\n(.*?)```').Groups[1].Value.Trim()
+        $known = [regex]::Match($issue[0].body, '(?s)<!-- list -->\s*```text\r?\n(.*?)```').Groups[1].Value.Trim()
         Write-Output "Known vulnerabilities ($($issue[0].state), $($issue[0].html_url)):"
         Write-Output $(if ($known) { $known } else { 'none' })
     }

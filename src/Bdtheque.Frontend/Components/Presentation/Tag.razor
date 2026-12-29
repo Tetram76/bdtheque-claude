@@ -25,7 +25,7 @@
     }
     else if (OnRestore.HasDelegate)
     {
-        <button type="button" class="tag-restore" aria-label="@L["Restore.Label", Citation.Of(Text)]" @onclick="OnRestore">@L["Restore"]</button>
+        <button type="button" class="tag-restore" aria-label="@L["Restore.Label", Citation.Of(Text)]" title="@L["Restore"]" @onclick="OnRestore"><Icon Name="IconName.Restore" /></button>
     }
     else if (OnRemove.HasDelegate)
     {

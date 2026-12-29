@@ -73,7 +73,7 @@ else
                     @if (Entry.IsOmnibus)
                     {
                         <fieldset class="album-range" aria-describedby="album-range-help">
-                            <legend>@L["Range"]@if (RangeState.Modified) { <ModifiedMark /> }</legend>
+                            <legend><MarkedLabel Text="@L["Range"]" State="@DatumState("range")" /></legend>
                             <div class="album-range-fields">
                                 <label class="visually-hidden" for="album-range-start">@L["Range.Start"]</label>
                                 <input id="album-range-start" type="text" inputmode="numeric" maxlength="4" aria-invalid="@RangeInvalid"

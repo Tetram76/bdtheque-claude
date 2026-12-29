@@ -367,7 +367,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
         Assert.Equal("Album (la fiche elle-même) est l'un de Le Phare, La Grève", Lines(criteria)[1]);
         await OpenAsync(criteria, Lines(criteria)[1]);
         Assert.Equal(["Le Phare", "La Grève"], criteria.FindAll("dialog .tag-text").Select(Text));
-        Assert.Equal("Ajouter un album", criteria.Find("dialog .record-tags-add").GetAttribute("aria-label"));
+        Assert.Equal("Ajouter un album", criteria.Find("dialog .add-to-list").GetAttribute("aria-label"));
     }
 
     // The labels are asked with the conditions that designate records only, whatever else the criteria hold.

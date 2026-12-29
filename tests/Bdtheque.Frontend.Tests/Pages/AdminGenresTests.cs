@@ -142,7 +142,8 @@ public sealed class AdminGenresTests : BunitContext, IDisposable
         // The label of the field, under the head of its column, is for screen readers, with its mention.
         Assert.Equal("Libellé de «\u00A0Biographie\u00A0»", form.QuerySelector("label")!.FirstChild!.TextContent.Trim());
         Assert.Equal("(obligatoire)", form.QuerySelector("label.visually-hidden .field-note")!.TextContent);
-        Assert.Equal(["Enregistrer"], form.QuerySelectorAll("button[type='submit']").Select(Text));
+        // « Annuler », then the action, as in every entry (visuel/charte-graphique/convivialite-et-efficacite.md, ordre des boutons).
+        Assert.Equal([("A", "Annuler"), ("BUTTON", "Enregistrer")], form.QuerySelectorAll(".genre-actions > *").Select(action => (action.TagName, Text(action))));
         Assert.Equal($"{AppPaths.AdminGenres}?q=a", form.QuerySelector("a.button")!.GetAttribute("href"));
         // The other rows stay as they are, the genre changed being alone in its form.
         Assert.Equal(2, page.FindAll("div.genre-row:not(.genre-row-head)").Count);

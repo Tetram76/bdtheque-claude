@@ -1,0 +1,32 @@
+@using Bdtheque.Frontend.Entries
+
+@* The label of a datum and, once the user has changed it, its mark (ModifiedMark), whose room is kept from the start: its coming
+   widens no field and moves nothing (visuel/charte-graphique/convivialite-et-efficacite.md, #856). The mark is bound to the last
+   word of the label, or to its note: it never goes to a line without it. Without a state, a form that tracks nothing, the
+   label alone. *@
+@if (State is null)
+{
+    @Text@Note
+}
+else if (Note is not null)
+{
+    @Text<span class="marked-label-end">@Note<ModifiedMark Modified="State.Modified" /></span>
+}
+else
+{
+    @Text[..LastWord]<span class="marked-label-end">@Text[LastWord..]<ModifiedMark Modified="State.Modified" /></span>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = null!;
+
+    /// <summary>What follows the text inside the label (e.g. « (obligatoire) »), before the mark.</summary>
+    [Parameter]
+    public RenderFragment? Note { get; set; }
+
+    [Parameter, EditorRequired]
+    public EntryDatumState? State { get; set; }
+
+    private int LastWord => Text.LastIndexOf(' ') + 1;
+}
