@@ -315,6 +315,8 @@ public sealed class AdminPurchaseIntentsTests : BunitContext, IDisposable
         // are (fonctionnel/regles-metier/suppression-des-entites.md).
         Assert.Equal(["Suppression aussi de 1 visuel"], dialog.QuerySelectorAll(".deletion-impact li").Select(Text));
         var form = dialog.QuerySelector("form[method='post']")!;
+        // The verb of the question, not that of a deletion, which would let believe that the album goes (#868).
+        Assert.Equal("Retirer définitivement", Text(form.QuerySelector("button[type='submit']")!));
         Assert.Equal(
             [("Version", "43"), ("Fingerprint", "f1")],
             form.QuerySelectorAll("input[type='hidden']").Where(input => input.GetAttribute("name") is "Version" or "Fingerprint")
@@ -340,7 +342,7 @@ public sealed class AdminPurchaseIntentsTests : BunitContext, IDisposable
 
         var dialog = Open($"delete={OnEdition.Id}").Find("dialog");
 
-        Assert.Equal("Suppression impossible", Text(dialog.QuerySelector(".dialog-title")!));
+        Assert.Equal("Retrait impossible", Text(dialog.QuerySelector(".dialog-title")!));
         Assert.Equal("L'intention est encore désignée par :", Text(dialog.QuerySelector(".dialog-body > p")!));
         Assert.Equal(["1 recherche enregistrée : retirez l'intention de ses critères."], dialog.QuerySelectorAll(".deletion-refusal li").Select(Text));
     }

@@ -14,10 +14,10 @@ namespace Bdtheque.EndToEnd.Tests.Theming;
 [Collection(ApplicationCollection.Name)]
 public sealed class FestivalThemeTests(ApplicationHost application) : BrowserTest<ApplicationHost>(application)
 {
-    private static readonly ViewportSize Desktop = new() { Width = 1440, Height = 900 };
+    internal static readonly ViewportSize Desktop = new() { Width = 1440, Height = 900 };
 
     private const string Navy = "rgb(27, 35, 80)";
-    private const string Coral = "rgb(232, 99, 80)";
+    internal const string Coral = "rgb(232, 99, 80)";
     private const string White = "rgb(255, 255, 255)";
 
     [Fact]
@@ -72,27 +72,6 @@ public sealed class FestivalThemeTests(ApplicationHost application) : BrowserTes
         Assert.Equal(["\"B\" / \"\"", Coral, Navy, "50%"], disk);
     }
 
-    // The collection of these tests is empty: its welcome screen, three stations of the line, the plan of a line under
-    // construction in the one of the entrance (visuel/dashboard/le-festival-en-metro.md, Collection vide).
-    [Fact]
-    public async Task EmptyCollection_IsALineOfThreeStations_BetweenTwoTerminuses()
-    {
-        var page = await OpenAsync(AppPaths.Home);
-
-        var stations = await page.Locator(".home-board-empty .block[data-area]").EvaluateAllAsync<string[]>("""
-            blocks => blocks.map(block => {
-                const station = getComputedStyle(block, '::after');
-                return station.content === '"N" / ""' ? 'terminus' : station.borderTopColor === 'rgb(27, 35, 80)' ? 'station' : 'none';
-            })
-            """);
-        var track = await page.Locator(".home-board-empty [data-area='browse']").EvaluateAsync<string>(
-            "block => getComputedStyle(block, '::before').backgroundColor");
-
-        Assert.Equal(["terminus", "station", "terminus"], stations);
-        Assert.Equal(Coral, track);
-        await Assertions.Expect(page.Locator(".empty-collection-construction")).ToBeVisibleAsync();
-    }
-
     [Fact]
     public async Task Page_UsesTheFontOfTheTheme_ServedByTheApplication()
     {
@@ -109,5 +88,31 @@ public sealed class FestivalThemeTests(ApplicationHost application) : BrowserTes
         await PageReadiness.GotoAsync(page, path);
         await page.EvaluateAsync("() => document.fonts.ready");
         return page;
+    }
+}
+
+/// <summary>The welcome screen of an empty collection: a line of three stations, under construction.</summary>
+[Collection(EmptyCollectionApplication.Name)]
+public sealed class EmptyCollectionFestivalThemeTests(EmptyCollectionApplication application) : BrowserTest<EmptyCollectionApplication>(application)
+{
+    // The plan of a line under construction is in the station of the entrance (visuel/dashboard/le-festival-en-metro.md, Collection vide).
+    [Fact]
+    public async Task EmptyCollection_IsALineOfThreeStations_BetweenTwoTerminuses()
+    {
+        var page = await NewPageInThemeAsync(ThemeCatalog.Festival.Key, FestivalThemeTests.Desktop);
+        await PageReadiness.GotoAsync(page, AppPaths.Home);
+
+        var stations = await page.Locator(".home-board-empty .block[data-area]").EvaluateAllAsync<string[]>("""
+            blocks => blocks.map(block => {
+                const station = getComputedStyle(block, '::after');
+                return station.content === '"N" / ""' ? 'terminus' : station.borderTopColor === 'rgb(27, 35, 80)' ? 'station' : 'none';
+            })
+            """);
+        var track = await page.Locator(".home-board-empty [data-area='browse']").EvaluateAsync<string>(
+            "block => getComputedStyle(block, '::before').backgroundColor");
+
+        Assert.Equal(["terminus", "station", "terminus"], stations);
+        Assert.Equal(FestivalThemeTests.Coral, track);
+        await Assertions.Expect(page.Locator(".empty-collection-construction")).ToBeVisibleAsync();
     }
 }

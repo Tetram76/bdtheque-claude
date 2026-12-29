@@ -53,16 +53,6 @@
     text-decoration: line-through;
 }
 
-.tag-restore {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--color-accent-text);
-    font: inherit;
-    text-decoration: underline;
-    cursor: pointer;
-}
-
 /* The filled tag, paler, thinly framed: what a record displays through another, similar to what is its own, neither identical
    to it nor dashed as the action that adds one (visuel/charte-graphique/convivialite-et-efficacite.md, #821). */
 .tag[data-variant="inherited"] {
@@ -84,8 +74,10 @@
     block-size: 1em;
 }
 
-/* A hit area larger than its cross, without making the tag taller. */
-.tag-remove {
+/* A hit area larger than its cross, without making the tag taller. The arrow that restores a tag removed takes the place of its
+   cross, at its size: the tags after it do not move (visuel/charte-graphique/convivialite-et-efficacite.md, #856). */
+.tag-remove,
+.tag-restore {
     display: inline-flex;
     border: 0;
     background: transparent;
@@ -97,13 +89,15 @@
     color: inherit;
 }
 
-.tag-remove:hover {
+.tag-remove:hover,
+.tag-restore:hover {
     background: color-mix(in srgb, currentColor 15%, transparent);
 }
 
 /* On a smartphone, of the smallest size of a button, which a finger touches (#825): the tag grows to hold it. */
 @media (max-width: 47.99rem) {
-    .tag-remove {
+    .tag-remove,
+    .tag-restore {
         align-items: center;
         justify-content: center;
         min-inline-size: var(--button-min-size);

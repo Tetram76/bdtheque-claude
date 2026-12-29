@@ -5,7 +5,7 @@
    publication): a list of months, « — » for a month unknown, and the year, side by side (visuel/saisie-album/contenu.md).
    Each sized to its content. Interactive. *@
 <fieldset class="partial-date" aria-describedby="@DescribedBy">
-    <legend class="partial-date-legend">@Legend@if (State?.Modified == true) { <ModifiedMark /> }</legend>
+    <legend class="partial-date-legend"><MarkedLabel Text="@Legend" State="State" /></legend>
     <div class="partial-date-fields">
         <label class="visually-hidden" for="@($"{Id}-month")">@L["Month"]</label>
         <select id="@($"{Id}-month")" class="partial-date-month" aria-invalid="@Invalid" @onchange="ChooseMonthAsync">

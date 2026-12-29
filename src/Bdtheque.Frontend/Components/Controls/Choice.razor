@@ -5,7 +5,7 @@
    (a native input, an InputCheckbox bound to a form…), styled by the base theme. *@
 <label class="choice">
     @ChildContent
-    <span>@Label@if (State?.Modified == true) { <ModifiedMark /> }</span>
+    <span><MarkedLabel Text="@Label" State="State" /></span>
 </label>
 @if (State is { } state && Id is not null)
 {

@@ -176,6 +176,44 @@ public sealed class AdminPublisherFormTests(ApplicationHost application) : Brows
         Assert.Equal(["Carnets", "Escales"], (await GetAsync(publisher.Id)).Collections.Select(c => c.Name));
     }
 
+    // An action never moves what the screen already presents (visuel/charte-graphique/convivialite-et-efficacite.md, #856): a
+    // collection removed keeps the height of its row, its name where its field wrote it, and the rows below their place.
+    [Theory, InEachTheme]
+    public async Task RemovingACollection_LeavesItsNameAndTheRowsBelowWhereTheyAre(string theme)
+    {
+        var publisher = await PostAsync<PublisherForm>("/admin/publishers", new PublisherContent(
+            $"Dupuis {_marker}", null, [new(null, "Aire libre"), new(null, "Repérages")]));
+        foreach (var width in new[] { 414, 1440 })
+        {
+            var page = await NewPageAsync(theme, new ViewportSize { Width = width, Height = 900 });
+            await ApplicationHost.SignInAsync(page, AppPaths.AdminEditPublisher(publisher.Id));
+            await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+            var rows = page.Locator(".publisher-collection");
+            var before = await PlacesAsync(rows);
+
+            await page.GetByRole(AriaRole.Button, new() { Name = "Retirer « Aire libre »" }).ClickAsync();
+            await Assertions.Expect(page.GetByText("Retirée à l'enregistrement")).ToBeVisibleAsync();
+
+            var after = await PlacesAsync(rows);
+            Assert.Equal(before.Length, after.Length);
+            Assert.All(before.Zip(after), place => Assert.Equal(place.First, place.Second, tolerance: 0.6));
+        }
+
+        // From the top of the first row: that of the second one, and where the name of the first one is written.
+        static Task<double[]> PlacesAsync(ILocator rows) => rows.EvaluateAllAsync<double[]>("""
+            rows => {
+                const origin = rows[0].getBoundingClientRect();
+                const name = rows[0].querySelector('.publisher-collection-name');
+                const written = name.querySelector('input') ?? name;
+                const style = getComputedStyle(written);
+                const box = written.getBoundingClientRect();
+                return [rows[1].getBoundingClientRect().top - origin.top,
+                    box.left - origin.left + parseFloat(style.borderInlineStartWidth) + parseFloat(style.paddingInlineStart),
+                    (box.top + box.bottom) / 2 - origin.top];
+            }
+            """);
+    }
+
     /// <summary>
     /// Adds a collection and names it, once its row is rendered by the circuit: named before, the last row would still be
     /// the one before it.

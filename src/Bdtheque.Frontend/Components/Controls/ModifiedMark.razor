@@ -2,5 +2,19 @@
 
 @* The mark of a datum the user changed since the record was read (visuel/saisie-album/contenu.md, données modifiées,
    decisions of the user, #355): a filled pill « Modifié », green, after the label of the datum, inside it, so that screen
-   readers read the word with the label, the color not being the only signal. Written once, for every point of entry. *@
-<span class="modified-mark">@L["Modified"]</span>
+   readers read the word with the label, the color not being the only signal. Written once, for every point of entry.
+   Until then, its room, as wide as its word in the font of the theme: its coming moves nothing (#856). The word of the room is
+   drawn by its style sheet, so that it is no text of the page. *@
+@if (Modified)
+{
+    <span class="modified-mark">@L["Modified"]</span>
+}
+else
+{
+    <span class="modified-mark-room" data-text="@L["Modified"]" aria-hidden="true"></span>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public bool Modified { get; set; }
+}

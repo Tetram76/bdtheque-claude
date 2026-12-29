@@ -17,7 +17,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
 .adm-search{flex:1 1 260px;max-width:400px;margin-left:auto}
 /* A single column: the album's editions have their own page, reached from the list of albums. */
 .sa-layout{display:grid;grid-template-columns:minmax(0,878px);gap:22px}
-.sa-role{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 14px;align-items:start}
+.sa-role{display:grid;grid-template-columns:152px minmax(0,1fr);gap:6px 14px;align-items:start}
 .sa-status-sm{display:none}
 /* Volume numbering and publication date: two unrelated settings, in two blocks side by side. */
 .sa-duo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:stretch}
@@ -150,9 +150,11 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
               <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px">
                 <label for="f-key" style="{{lbl}}">Clé de tri <span style="font-weight: 400; color: {{t.muted}}">(obligatoire)</span></label>
                 <span style="padding: 0 8px; border: {{keyBadgeB}}; border-radius: {{t.btnR}}; background: {{keyBadgeBg}}; color: {{keyBadgeFg}}; font-weight: 700; font-size: 11px; letter-spacing: .04em; text-transform: uppercase">{{keyMode}}</span>
-                <sc-if value="{{keyManual}}"><button type="button" style="padding: 0; border: 0; background: transparent; color: {{t.link}}; font-family: {{t.fb}}; font-weight: 700; font-size: 13px; cursor: pointer">Réinitialiser</button></sc-if>
               </span>
-              <input id="f-key" type="text" readonly="{{keyReadonly}}" value="{{x.key}}" style="{{inp}}">
+              <div style="position: relative">
+                <input id="f-key" type="text" readonly="{{keyReadonly}}" value="{{x.key}}" style="{{inp}} {{keyPad}}">
+                <sc-if value="{{keyManual}}"><button type="button" aria-label="Réinitialiser" title="Réinitialiser" style="position: absolute; right: 8px; top: 7px; {{iconBtn}} color: {{t.muted}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4"></path></svg></button></sc-if>
+              </div>
               <span style="{{help}}">{{keyHelp}}</span>
             </div>
           </section>
@@ -224,7 +226,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
                   <span style="{{lbl}} padding-top: 6px">{{r.label}}<sc-if value="{{r.mod}}"><span style="{{modified}}">Modifié</span></sc-if></span>
                   <div style="min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
                     <sc-for list="{{r.people}}" as="p">
-                      <span style="{{chip}} {{p.style}}">{{p.name}}<sc-if value="{{p.kept}}"><button type="button" aria-label="Retirer {{p.name}} ({{r.label}})" style="{{chipX}}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if><sc-if value="{{p.removed}}"><button type="button" style="{{restore}}">Rétablir</button></sc-if></span>
+                      <span style="{{chip}} {{p.style}}">{{p.name}}<sc-if value="{{p.kept}}"><button type="button" aria-label="Retirer {{p.name}} ({{r.label}})" style="{{chipX}}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if><sc-if value="{{p.removed}}"><button type="button" aria-label="Rétablir {{p.name}}" title="Rétablir" style="{{chipX}}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-3M8 5L4 9l4 4"></path></svg></button></sc-if></span>
                     </sc-for>
                     <button type="button" style="{{addBtn}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Ajouter</button>
 <sc-if value="{{r.redo}}"><span style="{{redoLine}} flex-basis: 100%;"><span>Votre saisie : <strong>{{r.redo}}</strong></span><span style="display: inline-flex; gap: 12px"><button type="button" style="{{redoBtn}}">Reprendre</button><button type="button" style="{{redoBtn}}">Rejeter</button></span></span></sc-if>
@@ -242,7 +244,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
                 <span style="{{lbl}}">{{g.label}}<sc-if value="{{g.mod}}"><span style="{{modified}}">Modifié</span></sc-if></span>
                 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
                   <sc-for list="{{g.own}}" as="p">
-                    <span style="{{chip}} {{p.style}}">{{p.name}}<sc-if value="{{p.kept}}"><button type="button" aria-label="Retirer {{p.name}}" style="{{chipX}}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if><sc-if value="{{p.removed}}"><button type="button" style="{{restore}}">Rétablir</button></sc-if></span>
+                    <span style="{{chip}} {{p.style}}">{{p.name}}<sc-if value="{{p.kept}}"><button type="button" aria-label="Retirer {{p.name}}" style="{{chipX}}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if><sc-if value="{{p.removed}}"><button type="button" aria-label="Rétablir {{p.name}}" title="Rétablir" style="{{chipX}}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-3M8 5L4 9l4 4"></path></svg></button></sc-if></span>
                   </sc-for>
                   <button type="button" style="{{addBtn}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Ajouter</button>
                 </div>
@@ -403,7 +405,7 @@ const THEMES = {
     fd: "'Rubik Mono One', sans-serif", fdw: '400', fb: "'Space Grotesk', system-ui, sans-serif", h1size: 'clamp(20px, 2.4vw, 28px)',
     cBg: 'transparent', cB: '2px dashed #006BAA', cBT: '2px dashed #006BAA', cR: '0', cPad: 'clamp(14px, 2.2vw, 22px)',
     tBg: 'rgba(0,107,170,.07)', tB: '0', tR: '0', rowB: '2px dotted #F044A6',
-    inBg: '#FFFFFF', inB: '2px dashed #006BAA', inR: '0', btnR: '0', secB: '2px solid #006BAA', secText: '#006BAA', thR: '0',
+    inBg: '#FFFFFF', inB: '2px dashed #006BAA', inR: '0', btnR: '0', addStyle: 'solid', secB: '2px solid #006BAA', secText: '#006BAA', thR: '0',
     hBg: 'transparent', hText: '#006BAA', hLine: '2px dashed #006BAA', hInBg: 'transparent', hInB: '2px dashed #006BAA', hInText: '#006BAA',
     helpBg: '#006BAA', helpText: '#F4EFE4', helpR: '50%', helpB: '0',
     lgText: '#006BAA', lgTSh: '3px 2px 0 rgba(240,68,166,.85)', lgFont: "400 20px 'Rubik Mono One', sans-serif", lgTT: 'uppercase', lgDot: '#F044A6',
@@ -607,7 +609,6 @@ class View extends Mockup {
       redo: { year: redoOf('year'), summary: redoOf('summary'), rating: redoOf('rating') },
       redoLine: 'display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 4px 8px; border-left: 3px solid ' + t.infoBg + '; background: ' + t.cBg + '; color: ' + t.text + '; font-size: 13px;',
       redoBtn: 'padding: 0; border: 0; background: transparent; color: ' + t.link + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 13px; text-decoration: underline; cursor: pointer;',
-      restore: 'padding: 0 0 0 6px; border: 0; background: transparent; color: ' + t.link + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 12px; text-decoration: underline; cursor: pointer;',
       t, x, label,      icons: ICONS,
       hdrBg, hdrMuted: t.hMuted ?? t.muted,
       menuOpen, menuExpanded: menuOpen ? 'true' : 'false',
@@ -633,13 +634,14 @@ class View extends Mockup {
       iconBtn: 'width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: ' + t.text + '; cursor: pointer;',
       chip: 'display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 4px 0 12px; box-sizing: border-box; border-radius: ' + t.btnR + '; background: ' + t.nBg + '; color: ' + t.nFg + '; font-weight: 700; font-size: 13px;',
       chipX: 'width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer;',
-      addBtn: 'display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 12px; box-sizing: border-box; border: 2px dashed ' + t.line + '; border-radius: ' + t.btnR + '; background: transparent; color: ' + t.text + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 13px; cursor: pointer;',
+      addBtn: 'display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 12px; box-sizing: border-box; border: 2px ' + (t.addStyle || 'dashed') + ' ' + t.line + '; border-radius: ' + t.btnR + '; background: transparent; color: ' + t.text + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 13px; cursor: pointer;',
       menuBtn: 'display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 10px; border: 0; border-radius: ' + t.btnR + '; background: transparent; color: ' + t.text + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer;',
       err,
       titleError,
       titleInvalid: titleError ? 'true' : 'false',
       titleBorder: titleError ? '2px solid ' + t.del : t.inB,
       keyManual,
+      keyPad: keyManual ? 'padding-right: 44px;' : '',
       // Read-only without a title: an album without one stays sorted by the key of its series (#465).
       keyReadonly: !x.title,
       keyMode: keyManual ? 'Manuelle' : 'Auto',

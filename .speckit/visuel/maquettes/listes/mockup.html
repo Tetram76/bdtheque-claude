@@ -224,8 +224,8 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
               </span>
               <span role="cell" class="lr-act" style="position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 4px">
                 <sc-if value="{{r.editing}}">
-                  <button type="button" style="height: 34px; padding: 0 12px; border: 0; border-radius: {{t.btnR}}; background: {{t.acc}}; color: {{t.onAcc}}; font-family: {{t.fb}}; font-weight: 700; font-size: 13px; cursor: pointer">Enregistrer</button>
                   <button type="button" onClick="{{r.cancel}}" style="height: 34px; padding: 0 10px; border: 0; background: transparent; color: {{t.link}}; font-family: {{t.fb}}; font-weight: 700; font-size: 13px; cursor: pointer">Annuler</button>
+                  <button type="button" style="height: 34px; padding: 0 12px; border: 0; border-radius: {{t.btnR}}; background: {{t.acc}}; color: {{t.onAcc}}; font-family: {{t.fb}}; font-weight: 700; font-size: 13px; cursor: pointer">Enregistrer</button>
                 </sc-if>
                 <sc-if value="{{r.reading}}">
                   <sc-if value="{{r.primary}}"><button type="button" onClick="{{r.open}}" class="lr-edit" aria-label="{{r.primary}} : {{r.title}}" style="display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; box-sizing: border-box; border: {{t.secB}}; border-radius: {{t.btnR}}; background: transparent; color: {{t.secText}}; font-family: {{t.fb}}; font-weight: 700; font-size: 13px; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.primaryIcon}}"></path></svg><span class="lr-act-label">{{r.primary}}</span></button></sc-if>

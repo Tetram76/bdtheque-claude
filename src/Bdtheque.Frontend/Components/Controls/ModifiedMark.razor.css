@@ -1,6 +1,7 @@
 /* A pill of its own color (contracts --color-modified, --color-text-on-modified), apart from the alert color of a field in
    error and from the outline of the focus. Written in the font of the label, at the size of a note. */
-.modified-mark {
+.modified-mark,
+.modified-mark-room {
     display: inline-block;
     /* Taller than the line of its label by its border, a pill never makes that line taller
        (visuel/charte-graphique/convivialite-et-efficacite.md, #819): its negative margins take back the difference, without
@@ -20,4 +21,12 @@
     /* On the baseline of the label: raised, it no longer lines up with a mark beside the label (TitleSortKeyField). */
     vertical-align: baseline;
     white-space: nowrap;
+}
+
+.modified-mark-room {
+    visibility: hidden;
+}
+
+.modified-mark-room::before {
+    content: attr(data-text);
 }
