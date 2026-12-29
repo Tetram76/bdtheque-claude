@@ -2,14 +2,14 @@
 type: Gouvernance
 title: 'Types et champs personnalisés des tickets'
 description: 'Définition des types et des champs personnalisés des tickets du dépôt (identifiants, options), que l''API REST ne liste pas et qu''une session cloud ne peut pas lire ; à lire pour renseigner le type ou un champ d''un ticket depuis une session cloud.'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T17:40:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T16:58:33Z }
 ---
 
 # Types et champs personnalisés des tickets
 
 Une session dans le cloud n'atteint GitHub que par l'API REST : son proxy refuse l'API GraphQL (documentation de Claude Code, *Cloud environments*), et donc `gh issue` et `gh pr`, qui reposent sur elle. Or la **définition** des champs personnalisés des tickets (*issue fields*), leur identifiant et leurs options, ne se lit que par l'API GraphQL (`issueFields` du dépôt) : l'API REST n'a aucun point d'entrée qui les liste (documentation de GitHub, *REST API endpoints for issue field values*), alors qu'elle sait les **renseigner**, pourvu qu'on lui donne l'identifiant du champ. Ce concept porte donc ces définitions, pour qu'une session cloud puisse renseigner le type et les champs d'un ticket comme une session du poste.
 
-Ce concept ne prescrit pas de renseigner ces champs : il donne de quoi le faire quand une règle du `.speckit/` ou l'utilisateur le demande. Les règles du type d'un ticket sont celles d'[Issues](issues.md#type-dun-ticket).
+Ce concept ne prescrit pas de renseigner ces champs : il donne de quoi le faire quand une règle du `.speckit/` ou l'utilisateur le demande. Les règles du type d'un ticket et de son champ `Effort` sont celles d'[Issues](issues.md) ([type](issues.md#type-dun-ticket), [effort](issues.md#effort-dun-ticket)).
 
 ## Types
 
