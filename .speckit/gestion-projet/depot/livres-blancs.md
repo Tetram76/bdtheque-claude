@@ -4,7 +4,7 @@ title: 'Livres blancs du projet'
 description: 'Livres blancs du projet, version complète et digest, en Markdown et en PDF, dans un dossier dédié hors du /.speckit/ : objet, cible, forme, méthode d''analyse factuelle, mise à jour à la demande de l''utilisateur uniquement, historique des versions, PDF modifié avec son texte ; à lire pour rédiger ou modifier l''un d''eux.'
 applies_to:
   - 'docs/livre-blanc/**'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T22:27:18Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T22:42:22Z }
 ---
 
 # Livres blancs du projet
@@ -32,6 +32,7 @@ Les règles ci-dessous valent pour les deux documents, sauf mention contraire. L
 - **Un vrai livre blanc**, ni un simple constat ni une fiction.
 - **Écrit pour son lecteur** : il s'adresse à lui, et reste compréhensible par quelqu'un d'extérieur au projet.
 - **Des visuels plutôt qu'un long discours.**
+- **Un PDF mis en page comme une publication** (exigence de l'utilisateur), et non comme l'impression d'une page web : couverture, sommaire paginé, titre courant et numéros de page.
 - **Rien d'étranger à son objet** : pas de règles de conduite de l'agent, ni de sujets sans rapport réunis.
 
 ## Méthode : une analyse factuelle

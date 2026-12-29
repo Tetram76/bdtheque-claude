@@ -1,0 +1,106 @@
+/* Layout of the white papers as a publication (choix-implementation/outillage/pdf-des-livres-blancs.md). */
+:root {
+  --ink: #1b2430;
+  --navy: #14243d;
+  --blue: #1f6fcb;
+  --orange: #e0601a;
+  --muted: #5d6877;
+  --rule: #d5dbe3;
+  --sans: "Segoe UI", "Helvetica Neue", "Liberation Sans", Arial, sans-serif;
+  --serif: "Sitka Text", Georgia, "Liberation Serif", serif;
+}
+
+@page {
+  size: A4;
+  margin: 24mm 22mm 22mm;
+  @top-right { font: 7.5pt "Segoe UI", sans-serif; color: #5d6877; }
+  @bottom-left { content: "Projet BDthèque"; font: 7.5pt "Segoe UI", sans-serif; color: #5d6877; }
+  @bottom-right { content: counter(page); font: 600 8.5pt "Segoe UI", sans-serif; color: #14243d; }
+}
+/* The cover is printed on its own, before the pages it is counted with. */
+@page cover {
+  margin: 0;
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+
+@media print {
+  html, body { font-size: 10pt; background: #fff; }
+  html:not(:has(.cover)) { counter-reset: page 1; }
+  html:has(.cover), html:has(.cover) body { height: 296mm; overflow: hidden; background: var(--navy); }
+  body > main, body > main .content, body > main article {
+    margin: 0 !important; padding: 0 !important; max-width: none !important; width: auto !important; border: 0 !important;
+  }
+  .actionbar, .affix, .toc-offcanvas, .next-article, .contribution { display: none !important; }
+
+  article { font-family: var(--serif); font-size: 9.6pt; line-height: 1.58; color: var(--ink); font-variant-numeric: lining-nums; hyphens: none; }
+  article p { margin: 0 0 2.6mm; orphans: 3; widows: 3; }
+  article a { color: var(--blue); text-decoration: none; }
+  article a.external[href]::after { content: none; }
+  article code { font-size: .88em; color: var(--navy); background: #eef2f7; padding: 0 .3em; border-radius: 2px; }
+  article ul, article ol { padding-left: 5.5mm; margin: 0 0 3mm; }
+  article li { margin-bottom: 1.3mm; orphans: 3; widows: 3; }
+  article li::marker { color: var(--orange); font-family: var(--sans); font-weight: 600; }
+
+  /* Cover */
+  .cover { page: cover; position: relative; width: 210mm; height: 296mm; overflow: hidden; color: #fff; font-family: var(--sans); }
+  .cover > img { position: absolute; inset: 0; width: 210mm; height: 297mm; max-width: none; margin: 0; }
+  .cover .kicker { position: absolute; left: 20mm; top: 20mm; font-size: 11pt; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; }
+  .cover .edition { position: absolute; right: 20mm; top: 20.4mm; font-size: 9.5pt; color: #c5d0e0; }
+  .cover .title { position: absolute; left: 20mm; right: 24mm; top: 178mm; }
+  .cover h1 { font: 600 30pt/1.14 var(--sans); letter-spacing: -.01em; color: #fff; margin: 0 0 6mm; text-wrap: balance; }
+  .cover p { font-size: 12pt; line-height: 1.45; margin: 0 0 4mm; color: #fff; }
+  .cover p > em { font-style: normal; font-size: 10pt; color: #c5d0e0; }
+  .cover p > em a { color: #fff; }
+
+  /* Contents and history */
+  .front { break-after: page; }
+  .front h2 { font: 600 20pt/1.2 var(--sans); color: var(--navy); margin: 0 0 6mm; }
+  .front h2:not(:first-child) { font-size: 12pt; margin: 12mm 0 3mm; }
+  .contents { list-style: none; padding: 0 !important; margin: 0; font-family: var(--sans); }
+  .contents li { margin: 0; }
+  .contents a { display: flex; align-items: baseline; color: var(--ink); font-size: 9.5pt; padding: .9mm 0 .9mm 6mm; }
+  .contents .chapter a { font-size: 10.5pt; font-weight: 600; color: var(--navy); padding: 2.4mm 0 1mm; }
+  .contents a::after { content: none; }
+  .contents .dots { flex: 1; border-bottom: 1px dotted #a9b4c2; margin: 0 2mm; }
+  .front blockquote { margin: 10mm 0 0; }
+
+  /* Headings */
+  article h2, article h3, article h4 { break-after: avoid; font-family: var(--sans); color: var(--navy); }
+  article > h2 { font-size: 20pt; font-weight: 600; line-height: 1.2; margin: 11mm 0 4.5mm; padding-top: 3.5mm; border: 0; position: relative; }
+  article > h2::before { content: ""; position: absolute; top: 0; left: 0; width: 16mm; height: 1.1mm; background: var(--orange); }
+  article > h3 { font-size: 13.5pt; font-weight: 600; line-height: 1.25; margin: 7.5mm 0 2.4mm; }
+  article > h4 { font-size: 11pt; font-weight: 600; margin: 6mm 0 2mm; color: var(--blue); }
+  .front + h2 { margin-top: 0; }
+  article > h2 + h3 { margin-top: 4mm; }
+  /* The answer to the question the heading asks. */
+  article > h3 + p:has(> strong:only-child) { font: 600 11pt/1.4 var(--sans); color: var(--blue); break-after: avoid; }
+  article > h3 + p > strong:only-child { font-weight: inherit; }
+  /* What a sentence announces stays with it. */
+  article p:has(+ ul, + ol, + p > img, + .table-responsive, + table, + .mermaid, + pre) { break-after: avoid; }
+
+  article blockquote { border: 0; border-left: 1mm solid var(--orange); background: #faf6f0; color: var(--ink); padding: 3mm 4mm; font-size: 9.2pt; break-inside: avoid; }
+  article blockquote p { margin: 0; }
+
+  /* Tables: rules, no grid */
+  article table, article .table-responsive > table { width: 100%; font: 8.4pt/1.42 var(--sans); border: 0; border-collapse: collapse; margin: 2mm 0 5mm; break-inside: avoid; }
+  article .table-responsive { overflow: visible; }
+  article .table > :not(caption) > * > * { border: 0; border-bottom: .2mm solid var(--rule); padding: 1.7mm 2.4mm; vertical-align: top; background: none; box-shadow: none; }
+  article .table > thead > tr > * { background: var(--navy); color: #fff; font-weight: 600; vertical-align: bottom; border: 0; }
+  article .table > tbody > tr:last-child > * { border-bottom: .4mm solid var(--navy); }
+  /* A table longer than a page would leave one empty before it. */
+  article table:has(tbody > tr:nth-child(12)) { break-inside: auto; }
+  article tr { break-inside: avoid; }
+  article thead { break-after: avoid; }
+  article tbody tr:first-child { break-after: avoid; }
+  article tbody tr:last-child { break-before: avoid; }
+  article td a { white-space: nowrap; }
+
+  /* Figures */
+  article p:has(> img) { break-inside: avoid; margin: 3.5mm 0 4.5mm; }
+  article p > img { display: block; width: 100%; max-width: none; }
+  article .mermaid { break-inside: avoid; margin: 4mm 0; padding: 0; background: none; text-align: center; }
+  article details { margin: 0 0 4mm; }
+  article summary { list-style: none; font: 600 8.6pt var(--sans); color: var(--muted); break-after: avoid; }
+  article summary::-webkit-details-marker { display: none; }
+}
