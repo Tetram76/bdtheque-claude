@@ -175,6 +175,7 @@ function Test-Change($record) {
 }
 
 function Get-Category($record) {
+    if ($record.event -eq 'HookOutput') { return 'Imposé', 'Contexte ajouté par les hooks du dépôt' }
     $tool = [string] (Get-Field $record 'tool')
     $target = [string] (Get-Field $record 'target')
     if (@(Get-Images $record).Count) { return 'Découvert', 'Images' }
@@ -270,7 +271,7 @@ $records = @($records | Sort-Object {
         if ($id -and $batchAt.ContainsKey($id)) { $batchAt[$id] + '0' } else { $_.at + '1' }
     })
 # What the model received of a call: the texts, in bytes, and the images, by their dimensions.
-foreach ($record in $records | Where-Object { Get-Field $_ 'toolUseId' }) {
+foreach ($record in $records | Where-Object { $_.event -ne 'HookOutput' -and (Get-Field $_ 'toolUseId') }) {
     if ($result = $received[$record.toolUseId]) {
         $record | Add-Member -Force bytes ([long] $result.bytes)
         $record | Add-Member -Force images @(Get-Field $result 'images')
@@ -308,7 +309,8 @@ function Get-ImageTokens($image) {
 
 function Get-CallTokens($record) {
     $images = [long] ((Get-Images $record | ForEach-Object { Get-ImageTokens $_ } | Measure-Object -Sum).Sum)
-    (Get-Tokens ([long] (Get-Field $record 'bytes'))) + $images
+    # A refusal costs its text and the attempt it refuses, which the agent writes again.
+    (Get-Tokens ([long] (Get-Field $record 'bytes') + [long] (Get-Field $record 'refused'))) + $images
 }
 
 # The requests that followed a call in its own context, by context: that of the session ('') and that of each subagent.
@@ -322,7 +324,7 @@ for ($i = $records.Count - 1; $i -ge 0; $i--) {
     switch ($record.event) {
         { $_ -in 'PostToolBatch', 'UserPromptSubmit' } { $requestsAfter[$context] = [long] $requestsAfter[$context] + 1 }
         'SessionStart' { if ((Get-Field $record 'source') -eq 'compact') { $requestsAfter[$context] = 0 } }
-        { $_ -in 'PostToolUse', 'PostToolUseFailure' } {
+        { $_ -in 'PostToolUse', 'PostToolUseFailure', 'HookOutput' } {
             $group, $category = Get-Category $record
             $tokens = [long] (Get-CallTokens $record)
             # Each context reads again only what it holds itself: a call counts the requests of its own context.
@@ -340,7 +342,7 @@ $batchCount = @($ofSessionRecords | Where-Object event -EQ 'PostToolBatch').Coun
 $compactions = @($ofSessionRecords | Where-Object { $_.event -eq 'SessionStart' -and (Get-Field $_ 'source') -eq 'compact' }).Count
 $failures = @($records | Where-Object event -EQ 'error').Count
 
-"$($calls.Count) appels d'outils, $turnCount tour(s), $($turnCount + $batchCount) requête(s) au modèle, $compactions compactage(s) depuis $(if ($first) { 'le début de la session' } else { 'le relevé précédent' })."
+"$(@($calls | Where-Object { $_.Record.event -ne 'HookOutput' }).Count) appels d'outils, $turnCount tour(s), $($turnCount + $batchCount) requête(s) au modèle, $compactions compactage(s) depuis $(if ($first) { 'le début de la session' } else { 'le relevé précédent' })."
 $french = [Globalization.CultureInfo]::GetCultureInfo('fr-FR')
 "Modèle : $(if ($model) { "$model." } else { 'inconnu (palier haute résolution supposé pour les images).' })"
 if ($records.Count) {
@@ -468,7 +470,7 @@ if ($first) {
         "| ``$name`` | $bytes | $(Get-Tokens $bytes) |"
     }
     ''
-    "Non mesuré : l'invite système, les définitions des outils, la liste des skills et le contexte qu'ajoutent les hooks, que Claude Code ne donne à aucun script."
+    "Non mesuré : l'invite système, les définitions des outils, la liste des skills et le contexte qu'ajoutent les hooks autres que ceux du dépôt, que Claude Code ne donne à aucun script."
 }
 
 # The lines a Read covers, [first, last + 1): from its offset (the first line by default), as many as its limit, 2000 by

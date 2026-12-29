@@ -19,17 +19,13 @@
     (scripts/ConsumptionCost.psm1). An image a response holds is recorded by its dimensions, not by the bytes of its data:
     the model reads it as patches of its pixels.
 
-    A file per record: tool calls made together run their hooks at the same time, which would contend for a single file.
     A record that cannot be made is replaced by a record of its failure, so that the report counts it.
 #>
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 [Console]::InputEncoding = [Text.UTF8Encoding]::new($false)
 
-# The value of a property, $null when absent: the input of each hook has its own fields.
-function Get-Field($object, [string] $name) {
-    if ($object -is [Management.Automation.PSCustomObject] -and $object.PSObject.Properties[$name]) { $object.$name }
-}
+Import-Module (Join-Path $PSScriptRoot 'HookRecords.psm1')
 
 # The width and height of an image whose data a text holds in base64, $null for any other text. The model reads an
 # image as patches of its pixels, whatever the size of its file (documentation of Claude, Vision): its dimensions are
@@ -105,29 +101,13 @@ function Get-Target($toolInput) {
     }
 }
 
-function Write-Record([string] $folder, [hashtable] $record) {
-    New-Item -ItemType Directory -Force $folder | Out-Null
-    $record.at = $startedAt
-    $path = Join-Path $folder ('{0}-{1:N}.json' -f $record.at, [Guid]::NewGuid())
-    # Written whole under another name, then renamed, atomically within a folder: a summary made meanwhile, which reads
-    # the *.json files only, never reads a record half written.
-    $partial = "$path.partial"
-    [IO.File]::WriteAllText($partial, ($record | ConvertTo-Json -Compress -Depth 5))
-    [IO.File]::Move($partial, $path)
-}
-
 # Taken before the payload is read and processed, the time of the event rather than that of the end of its hook.
-# Compact, so that it sorts as text and that ConvertFrom-Json, which turns an ISO 8601 date into a local one, keeps it.
-$startedAt = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffffff')
+$startedAt = Get-RecordTime
 $text = [Console]::In.ReadToEnd()
-$folder = Join-Path ([IO.Path]::GetTempPath()) 'claude-consumption/unknown-session'
+$folder = Get-SessionFolder $null 'consumption'
 try {
     $payload = $text | ConvertFrom-Json
-    $scratchpad = Get-Field $payload 'scratchpad_dir'
-    $session = Get-Field $payload 'session_id'
-    $folder = if ($scratchpad) { Join-Path $scratchpad 'consumption' }
-    elseif ($session) { Join-Path ([IO.Path]::GetTempPath()) "claude-consumption/$session" }
-    else { $folder }
+    $folder = Get-SessionFolder $payload 'consumption'
 
     $hookEvent = Get-Field $payload 'hook_event_name'
     # The subagent the hook fires in, a field common to every hook: what happens in its context, tool calls as
@@ -182,8 +162,8 @@ try {
             $record.model = if ($model -is [Management.Automation.PSCustomObject]) { Get-Field $model 'id' } else { $model }
         }
     }
-    Write-Record $folder $record
+    Write-Record $folder $record $startedAt
 }
 catch {
-    Write-Record $folder @{ event = 'error'; message = $_.Exception.Message }
+    Write-Record $folder @{ event = 'error'; message = $_.Exception.Message } $startedAt
 }

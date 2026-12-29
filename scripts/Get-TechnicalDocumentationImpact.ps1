@@ -48,6 +48,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
+Import-Module (Join-Path $PSScriptRoot 'DocumentationMap.psm1')
 
 # The messages of the commits, in French, are read from git and written in UTF-8, whatever the code page of the console
 # when the output is redirected (the CI, the tests).
@@ -72,23 +73,6 @@ else {
 $changed = @($changed | Where-Object { $_ } | Sort-Object -Unique)
 # Documents (the .speckit, docs/tech itself, README, AGENTS.md…) are no implementation a page describes.
 $described = @($changed | Where-Object { -not $_.StartsWith($documentation) -and -not $_.StartsWith('.speckit/') -and -not $_.EndsWith('.md') })
-
-# Patterns of the front matter: '**' crosses folders, '*' does not.
-function ConvertTo-GlobRegex([string] $pattern) {
-    $escaped = [regex]::Escape($pattern).Replace('\*\*', "`u{1}").Replace('\*', '[^/]*').Replace("`u{1}", '.*')
-    [regex] "^$escaped$"
-}
-
-function Get-CodePattern([string] $path) {
-    $inHeader = $false; $inList = $false
-    foreach ($line in [IO.File]::ReadLines($path)) {
-        if ($line -eq '---') { if ($inHeader) { return } else { $inHeader = $true; continue } }
-        if (-not $inHeader) { return }
-        if ($line -match '^code:') { $inList = $true; continue }
-        if ($inList -and $line -match "^\s+-\s+'?(?<glob>[^']+)'?\s*$") { $Matches['glob']; continue }
-        $inList = $false
-    }
-}
 
 # The pattern of the files a link of a page designates, or nothing for a link that describes no file: an address, a link
 # out of the repository, into docs/tech or the .speckit, or to another document (README, AGENTS.md), to which the page
@@ -115,7 +99,7 @@ function Get-LinkPattern([string] $path) {
 
 $pages = foreach ($file in Get-ChildItem (Join-Path $Root $documentation) -Recurse -Filter *.md -File -ErrorAction SilentlyContinue) {
     if ($file.Name -eq 'index.md') { continue }
-    $patterns = @(@(Get-CodePattern $file.FullName) + @(Get-LinkPattern $file.FullName) | Sort-Object -Unique |
+    $patterns = @(@(Get-HeaderPattern $file.FullName 'code') + @(Get-LinkPattern $file.FullName) | Sort-Object -Unique |
             ForEach-Object { ConvertTo-GlobRegex $_ })
     [pscustomobject]@{
         Page = [IO.Path]::GetRelativePath($Root, $file.FullName).Replace('\', '/')

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 namespace Bdtheque.Infrastructure.Tests;
@@ -23,6 +24,7 @@ public sealed partial class SpeckitStructureTests
 
     // The shells whose commands the conditions of the hook name (.claude/settings.json).
     private static readonly string[] HookShells = ["Bash", "PowerShell"];
+    private static readonly string[] CommitPatterns = ["git commit*", "git * commit*"];
 
     [Fact]
     public void Concepts_CarryTheirHeader()
@@ -146,7 +148,7 @@ public sealed partial class SpeckitStructureTests
             .SelectMany(concept => (ReadHeader(concept)?.GetValueOrDefault("applies_to") ?? [])
                 .Skip(1)
                 .Select(pattern => (Concept: concept, Pattern: Unquote(pattern))))
-            .Where(item => !files.Any(Glob(item.Pattern).IsMatch))
+            .Where(item => !files.Any(RepositoryFiles.Glob(item.Pattern).IsMatch))
             .Select(item => $"{Relative(item.Concept)}: applies_to '{item.Pattern}' designates no file");
 
         Assert.Empty(violations);
@@ -169,7 +171,6 @@ public sealed partial class SpeckitStructureTests
     {
         // The hook runs only for the commands its conditions in .claude/settings.json name: a command of the table of
         // moments that no condition covers is a moment whose concepts are never recalled (a git commit, PR #694).
-        var settings = RepositoryFiles.Read(".claude/settings.json");
         var commands = RepositoryFiles.Read("AGENTS.md").Split('\n')
             .Select(line => line.Split('|'))
             .Where(cells => cells.Length >= 5)
@@ -180,14 +181,33 @@ public sealed partial class SpeckitStructureTests
         Assert.NotEmpty(commands);
         var violations =
             from shell in HookShells
-            let prefixes = HookConditionPattern().Matches(settings)
-                .Where(condition => condition.Groups["shell"].Value == shell)
+            let prefixes = DeclaredHooks("Show-SpeckitMoment.ps1")
+                .Select(hook => HookConditionPattern().Match(hook.Condition ?? ""))
+                .Where(condition => condition.Success && condition.Groups["shell"].Value == shell)
                 .Select(condition => condition.Groups["pattern"].Value.TrimEnd('*'))
                 .ToList()
             from command in commands
             where !prefixes.Any(prefix => (command + " ").StartsWith(prefix, StringComparison.Ordinal))
             select $"{shell}: no condition of the hook covers '{command}'";
         Assert.Empty(violations);
+    }
+
+    // A hook that is not declared, or whose matcher misses a tool, controls nothing and says nothing.
+    [Fact]
+    public void DocumentationReadHook_IsDeclaredForEveryWayToReadOrChangeAFile()
+    {
+        var hooks = DeclaredHooks("Confirm-DocumentationRead.ps1").ToList();
+        string[] editingTools = ["Edit", "Write", "MultiEdit", "NotebookEdit"];
+
+        Assert.All(editingTools, tool => Assert.Contains(hooks, hook => hook.Event == "PreToolUse" && hook.Handles(tool)));
+        Assert.All([.. editingTools, "Read"], tool => Assert.Contains(hooks, hook => hook.Event == "PostToolUse" && hook.Handles(tool)));
+        Assert.Contains(hooks, hook => hook.Event == "PreToolUse" && hook.Handles("mcp__github__push_files"));
+        Assert.Contains(hooks, hook => hook.Event == "PostCompact");
+        Assert.All(
+            from shell in HookShells from pattern in CommitPatterns select (shell, pattern),
+            commit => Assert.Contains(hooks, hook => hook.Handles(commit.shell) && hook.Condition == $"{commit.shell}({commit.pattern})"));
+        // In the background, a refusal comes too late, and a reading may not be recorded yet when the change is asked.
+        Assert.DoesNotContain(hooks, hook => hook.Async);
     }
 
     [Fact]
@@ -200,6 +220,19 @@ public sealed partial class SpeckitStructureTests
         Assert.NotEmpty(dates);
         Assert.Equal(dates.OrderDescending(), dates);
     }
+
+    private sealed record DeclaredHook(string Event, string? Matcher, string? Condition, bool Async)
+    {
+        public bool Handles(string tool) => Matcher is not null && Regex.IsMatch(tool, $"^({Matcher})$");
+    }
+
+    private static IEnumerable<DeclaredHook> DeclaredHooks(string script) =>
+        from hookEvent in JsonNode.Parse(RepositoryFiles.Read(".claude/settings.json"))!["hooks"]!.AsObject()
+        from entry in hookEvent.Value!.AsArray()
+        from hook in entry!["hooks"]!.AsArray()
+        where hook!["command"]!.GetValue<string>().Contains(script, StringComparison.Ordinal)
+        select new DeclaredHook(
+            hookEvent.Key, entry["matcher"]?.GetValue<string>(), hook["if"]?.GetValue<string>(), hook["async"]?.GetValue<bool>() ?? false);
 
     private static bool IsConcept(string path) => Path.GetFileName(path) is not ("index.md" or "log.md");
 
@@ -261,9 +294,6 @@ public sealed partial class SpeckitStructureTests
         }
     }
 
-    private static Regex Glob(string pattern) =>
-        new("^" + Regex.Escape(pattern).Replace(@"\*\*", "\u0001").Replace(@"\*", "[^/]*").Replace("\u0001", ".*") + "$");
-
     [GeneratedRegex(@"^\{ by: (?:[\w.-]+/[\w.-]+|human:\S+|process:\S+), at: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z \}$")]
     private static partial Regex GeneratedPattern();
 
@@ -307,6 +337,6 @@ public sealed partial class SpeckitStructureTests
     [GeneratedRegex("`(?<command>[^`]+)`")]
     private static partial Regex MomentCommandPattern();
 
-    [GeneratedRegex(@"""if"":\s*""(?<shell>Bash|PowerShell)\((?<pattern>[^)]+)\)""")]
+    [GeneratedRegex(@"^(?<shell>Bash|PowerShell)\((?<pattern>[^)]+)\)$")]
     private static partial Regex HookConditionPattern();
 }

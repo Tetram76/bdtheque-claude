@@ -21,7 +21,7 @@ public sealed class SpeckitConceptsScriptTests : IAsyncLifetime
         _git.Write(".speckit/frontend.md",
             "---\ntype: Choix d'implémentation\ntitle: 'Frontend'\ndescription: 'Le frontend.'\napplies_to:\n  - 'src/Bdtheque.Frontend/**'\n---\n\n# Frontend\n");
         _git.Write(".speckit/outillage.md",
-            "---\ntype: Choix d'implémentation\ntitle: 'Outillage'\ndescription: 'Les tests.'\napplies_to:\n  - 'tests/**'\n---\n\n# Outillage\n");
+            "---\ntype: Choix d'implémentation\ntitle: 'Outillage'\ndescription: 'Les tests.'\napplies_to:\n  - 'tests/**/*.cs'\n---\n\n# Outillage\n");
         _git.Write(".speckit/maintenance.md",
             "---\ntype: Gouvernance\ntitle: 'Maintenance'\ndescription: 'Le .speckit.'\napplies_to:\n  - '.speckit/**'\n---\n\n# Maintenance\n");
         _git.Write("src/Bdtheque.Frontend/App.razor", "<p>App</p>\n");
@@ -40,6 +40,8 @@ public sealed class SpeckitConceptsScriptTests : IAsyncLifetime
         await _git.CommitAsync("change the frontend");
         // Uncommitted and untracked changes count too: they are pushed once committed.
         _git.Write("tests/Bdtheque.Frontend.Tests/AppTests.cs", "class AppTests { }\n");
+        // '**/' stands for any number of folders, none included.
+        _git.Write("tests/Shared.cs", "class Shared { }\n");
 
         var result = await RunAsync();
 
@@ -52,6 +54,7 @@ public sealed class SpeckitConceptsScriptTests : IAsyncLifetime
                 $"  {LongPath}",
                 "outillage.md",
                 "  tests/Bdtheque.Frontend.Tests/AppTests.cs",
+                "  tests/Shared.cs",
             ],
             Lines(result.Output));
     }
