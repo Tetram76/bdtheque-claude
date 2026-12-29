@@ -246,10 +246,11 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
                     <span id="{{m.helpId}}" style="{{help}} max-width: 236px; color: {{m.helpColor}}; font-weight: {{m.helpWeight}}">{{m.help}}</span>
                   </fieldset>
                 </sc-for>
-                <div style="{{col}}">
-                  <span aria-hidden="true" style="{{lbl}} visibility: hidden">Gratuite</span>
+                <!-- Beside an amount, level with it, under the room of its label; alone on its line, without that room. -->
+                <div style="{{col}} gap: 0; align-self: stretch">
+                  <span aria-hidden="true" style="{{lbl}} flex: 1 1 0; max-height: calc(1lh + 4px)"></span>
                   <label style="{{check}} opacity: {{freeLock}}"><input type="checkbox" checked="{{free}}" disabled="{{isPurchase}}" style="{{box}}">Gratuite</label>
-                  <span style="{{help}} max-width: 200px">{{freeHelp}}</span>
+                  <span style="{{help}} max-width: 200px; margin-top: 4px">{{freeHelp}}</span>
                 </div>
               </div>
             </section>

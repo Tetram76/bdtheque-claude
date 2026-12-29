@@ -54,26 +54,15 @@
     max-inline-size: 100%;
 }
 
-/* Boxes to check, level with the controls of the fields beside them, under their labels. */
-.edition-flag {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xs);
-    padding-block-start: calc(var(--font-size-small) * var(--line-height-text) + var(--space-xs));
-}
-
 .edition-flags {
-    flex-direction: row;
+    display: flex;
     flex-wrap: wrap;
     gap: var(--space-xs) var(--space-l);
 }
 
-.edition-free {
-    max-inline-size: 16rem;
-}
-
 .edition-help {
-    margin: 0;
+    max-inline-size: 16rem;
+    margin: var(--space-xs) 0 0;
     font-size: var(--font-size-small);
     color: var(--color-text-muted);
 }

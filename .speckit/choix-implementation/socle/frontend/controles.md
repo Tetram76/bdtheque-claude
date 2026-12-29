@@ -8,12 +8,15 @@ applies_to:
   - 'src/Bdtheque.Frontend/wwwroot/modal-dialog.js'
   - 'src/Bdtheque.Frontend/wwwroot/popover-menus.js'
   - 'src/Bdtheque.Frontend/wwwroot/search-clear.js'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T23:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T11:53:22Z }
 ---
 
 # Frontend : contrôles
 
 - **Apparence des contrôles posée sur les éléments HTML eux-mêmes**, si bien qu'un contrôle natif et un contrôle de formulaire Blazor sont identiques. Un champ est **dimensionné à ce qu'il contient**, jamais étiré sur toute la largeur ([Contenu](../../../visuel/saisie-album/contenu.md)).
+- **Cases à cocher d'une ligne de champs placées par un composant commun** ([Contenu](../../../visuel/saisie-edition/contenu.md), case seule sur sa ligne, #857) : leur cellule prend la hauteur de sa ligne, et la place d'un libellé au-dessus d'elles n'est prise que sur la hauteur que des champs voisins leur laissent, si bien qu'elle est nulle quand elles sont seules, quels que soient la largeur de l'écran et la police du thème. Une ligne « Votre saisie » sous une case la rend plus haute que ses voisins, qui ne laissent plus de place à prendre : la cellule a alors sa propre ligne.
+  - **Alternative écartée (place du libellé toujours réservée)** : un vide au-dessus d'une case seule sur sa ligne (contrôle ergonomique, #857).
+  - **Alternative écartée (place retirée sous une largeur d'écran)** : la largeur où une case se retrouve seule dépend de la police du thème et des champs présentés.
 - **Mention « (obligatoire) » écrite par le composant commun des champs** ([Contenu](../../../visuel/saisie-album/contenu.md), mentions des champs) : chaque point de saisie dit seulement si son champ est obligatoire, et le composant pose la mention dans le libellé, affiché ou réservé aux lecteurs d'écran ; la règle, écrite une fois, ne peut plus diverger d'un point de saisie à l'autre (#412). Un libellé qui dit déjà « obligatoire » se passe d'`aria-required`, qui le ferait lire deux fois (documentation MDN, *aria-required*).
   - **Alternative écartée (mention passée en texte par chaque page)** : c'est ainsi que les points de saisie avaient divergé, le nom d'un univers marqué dans son panneau et non dans le dialogue de sa création sur place, son parent « facultatif » dans le seul dialogue (contrôle ergonomique, #412).
   - **Clé de tri comprise** ([Contenu](../../../visuel/saisie-album/contenu.md), #465) : son mode et sa réinitialisation suivent le libellé sur sa ligne, hors de lui, que le composant commun accepte ; son erreur est celle de tout champ. Ce qui suit le libellé est aligné sur sa ligne de base, comme la marque « Modifié » posée dans le libellé, si bien que la pastille du mode et cette marque sont à la même hauteur.

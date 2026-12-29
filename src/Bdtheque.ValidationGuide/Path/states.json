@@ -472,7 +472,7 @@
       "actions": [
         {
           "kind": "click",
-          "target": ".entry-form[data-interactive] .album-flag input[type=\"checkbox\"]",
+          "target": ".entry-form[data-interactive] .choices-beside-fields input[type=\"checkbox\"]",
           "instruction": "Cochez « Intégrale ».",
           "await": ".album-range"
         },
