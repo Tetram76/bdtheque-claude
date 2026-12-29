@@ -12,3 +12,9 @@
     flex: 1 1 0;
     max-block-size: calc(var(--font-size-small) * var(--line-height-text) + var(--space-xs));
 }
+
+/* What was entered, offered again under a box, makes the boxes higher than the fields beside them, which then leave no room to
+   take: they get a line of their own. */
+.choices-beside-fields:has(.redo-line) {
+    flex-basis: 100%;
+}

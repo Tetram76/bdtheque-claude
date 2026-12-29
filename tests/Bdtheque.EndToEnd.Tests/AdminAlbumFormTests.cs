@@ -260,6 +260,30 @@ public sealed class AdminAlbumFormTests(ApplicationHost application) : BrowserTe
         await Assertions.Expect(page.Locator("label[for=album-title] .modified-mark")).ToHaveTextAsync("Modifié");
     }
 
+    // What was entered in a box, offered again under it, makes it higher than the fields beside it: it stays in place.
+    [Theory, InEachTheme(1440), InEachTheme(414)]
+    public async Task Choices_AreLevelWithTheFieldBesideThem_AndHaveNoRoomAboveThemWhenAlone_OnceReloadedToo(string theme, int width)
+    {
+        var album = await CreateAlbumAsync(Content($"Album {_marker}"));
+        var page = await NewPageInThemeAsync(theme, new() { Width = width, Height = 900 });
+        await ApplicationHost.SignInAsync(page, AppPaths.AdminEditAlbum(album.Id));
+        await PageReadiness.WaitAsync(page);
+        await ControlsPage.WaitUntilInteractiveAsync(page);
+        await UpdateAsync(album, album.Content with { Summary = "Modifié ailleurs" });
+        await ChoicesLayout.AssertInPlaceAsync(page);
+
+        await page.GetByRole(AriaRole.Checkbox, new() { Name = "Intégrale" }).CheckAsync();
+        await Assertions.Expect(page.GetByLabel("Du tome")).ToBeVisibleAsync();
+        await page.GetByRole(AriaRole.Checkbox, new() { Name = "Hors-série" }).CheckAsync();
+        await ChoicesLayout.AssertInPlaceAsync(page);
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+        await page.GetByRole(AriaRole.Alert).GetByRole(AriaRole.Button, new() { Name = "Recharger la fiche" }).ClickAsync();
+        await Assertions.Expect(page.Locator("#album-omnibus-redo")).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator("#album-special-issue-redo")).ToBeVisibleAsync();
+        await ChoicesLayout.AssertInPlaceAsync(page);
+    }
+
     [Theory, InEachTheme]
     public async Task Series_WithAuthors_ChosenForAnAlbumWithout_GivesThemAtOnce_AndSaysSo(string theme)
     {

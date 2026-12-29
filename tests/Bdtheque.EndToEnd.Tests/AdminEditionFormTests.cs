@@ -244,6 +244,18 @@ public sealed class AdminEditionFormTests(ApplicationHost application) : Browser
         }
     }
 
+    [Theory, InEachTheme(1440), InEachTheme(414)]
+    public async Task Choices_AreLevelWithTheFieldBesideThem_AndHaveNoRoomAboveThemWhenAlone(string theme, int width)
+    {
+        var album = await CreateAlbumAsync();
+        var page = await NewPageInThemeAsync(theme, new() { Width = width, Height = 900 });
+        await ApplicationHost.SignInAsync(page, AppPaths.AdminNewAlbumEdition(album.Id));
+        await PageReadiness.WaitAsync(page);
+        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+
+        await ChoicesLayout.AssertInPlaceAsync(page);
+    }
+
     [Theory, InEachTheme]
     public async Task Amount_ATextThatIsNoAmount_ShowsAgainTheAmountThatWillBeSaved(string theme)
     {
