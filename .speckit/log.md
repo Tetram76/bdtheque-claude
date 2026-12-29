@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2026-12-30
+
+* **Exigence de l'utilisateur** : le relevé des versions contrôle toutes les technologies du projet, pas seulement celles de son code. **Choix** : PowerShell, Java et Ubuntu, dont le dépôt ne fixe que la série, n'y sont signalés que pour une série LTS plus récente ; une technologie ajoutée entre dans le relevé dans la même Pull Request, ce que vérifie un test ([Mises à jour des dépendances](gestion-projet/depot/mises-a-jour-des-dependances.md)).
+
 ## 2026-12-29
 
 * **Exigence de l'utilisateur** : le traitement du contrôle documentaire envisage aussi de réécrire certains passages, pour dire la même chose avec moins de tokens, sans perte de sens ni langage télégraphique ; la réécriture peut passer par la réorganisation d'un ou de plusieurs concepts, si elle permet un vrai gain ([Contrôle documentaire hebdomadaire](gestion-projet/gouvernance/controle-documentaire-hebdomadaire.md#traitement-des-entrées)).

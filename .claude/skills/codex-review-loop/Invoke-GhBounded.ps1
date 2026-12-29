@@ -1,3 +1,4 @@
+#Requires -Version 7.4
 # PowerShell counterpart of `timeout <seconds> gh …`, which PowerShell lacks:
 # dot-source this file, then call Invoke-GhBounded. Returns gh's output lines;
 # a failed or hung call throws, so it is never read as data.

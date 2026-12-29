@@ -1,7 +1,7 @@
 #Requires -Version 7
 <#
 .SYNOPSIS
-    Lists the newer versions available for every technology pinned in the repository, the known
+    Lists the newer versions available for every technology the project uses, not only those of its code, the known
     vulnerabilities of its NuGet packages and the result of the daily security audit.
 
 .DESCRIPTION
@@ -10,7 +10,10 @@
     official sources and changes nothing: the upgrade itself, with its review, is the agent's work.
 
     Covered: NuGet packages (Directory.Packages.props) and local .NET tools, .NET SDK and runtime
-    images, PostgreSQL image, ZAP image of the pentest audit, GitHub Actions of the workflows. Requires dotnet, git and an authenticated gh.
+    images, PostgreSQL image, ZAP image of the pentest audit, GitHub Actions of the workflows; then, by their long-term
+    support series only, PowerShell, Java, and Ubuntu, of the runners and of the Playwright image of the reference
+    captures. VersionWatchCoverageTests fails for a version stated in the repository that this script does not read.
+    Requires dotnet, git and an authenticated gh.
 #>
 [CmdletBinding()]
 param(
@@ -135,6 +138,48 @@ Get-ChildItem (Join-Path $root '.github/workflows') -Filter *.yml |
         }
         Add-Update "Action $($_.Repo)" "v$($_.Version)" $_.Version $releases
     }
+
+# The distinct versions that the versioned files state for a technology. None found stops the watch: the way the
+# repository states it has changed, and the technology would silently leave the watch. poc/ is no part of the project.
+function Get-DeclaredVersion([string] $technology, [string] $pattern, [string[]] $pathspec) {
+    $files = git -C $root ls-files -- $pathspec
+    if ($LASTEXITCODE -ne 0) { throw "${technology}: git ls-files failed with exit code $LASTEXITCODE." }
+    # Filtered here: git ls-files returns nothing for ':(exclude)poc' next to a pattern under another folder.
+    $versions = @($files | Where-Object { $_ -notlike 'poc/*' } | ForEach-Object { Join-Path $root $_ } | Where-Object { Test-Path -LiteralPath $_ } |
+            ForEach-Object { Select-String -LiteralPath $_ -Pattern $pattern } |
+            ForEach-Object { $_.Matches[0].Groups[1].Value } | Sort-Object -Unique)
+    if (-not $versions) { throw "${technology}: no version found in the repository." }
+    $versions
+}
+
+# PowerShell: each script states the series it requires, and runs on the one its environment provides (runner, SDK
+# image, workstation). Only the long-term support releases count, as for .NET.
+$powerShell = Invoke-RestMethod 'https://aka.ms/pwsh-buildinfo-lts'
+$powerShellVersion = $powerShell.ReleaseTag.TrimStart('v')
+Get-DeclaredVersion 'PowerShell' '^#Requires -Version (\d+(?:\.\d+)?)\s*$' '*.ps1', '*.psm1' |
+    ForEach-Object { New-SeriesUpdate 'PowerShell (LTS)' $_ $powerShellVersion ([version] $powerShellVersion).ToString(2) $powerShell.ReleaseDate @age } |
+    ForEach-Object { $updates.Add($_) }
+
+# Java of the SonarQube Cloud scanner, installed by the workflows from Eclipse Temurin.
+$javaSeries = (Invoke-RestMethod 'https://api.adoptium.net/v3/info/available_releases').most_recent_lts
+$java = @(Invoke-RestMethod "https://api.adoptium.net/v3/assets/feature_releases/$javaSeries/ga?architecture=x64&os=linux&image_type=jdk&vendor=eclipse&page_size=1")[0]
+Get-DeclaredVersion 'Java' 'java-version:\s*"?(\d+)' '.github/workflows/*.yml' |
+    ForEach-Object { New-SeriesUpdate 'Java (LTS)' $_ ($java.release_name -replace '^jdk-', '') $javaSeries $java.timestamp @age } |
+    ForEach-Object { $updates.Add($_) }
+
+# Ubuntu, of the runners, and of the Playwright image of the reference captures, whose tag bears its code name; the
+# version of Playwright itself is the one of its NuGet package.
+$ubuntuReleases = ConvertFrom-UbuntuMetaRelease (Invoke-RestMethod 'https://changelogs.ubuntu.com/meta-release-lts')
+$ubuntu = $ubuntuReleases | Where-Object Supported | Select-Object -Last 1
+Get-DeclaredVersion 'Ubuntu of the runners' 'runs-on:\s*ubuntu-(\d+\.\d+)' '.github/workflows/*.yml' |
+    ForEach-Object { New-SeriesUpdate 'Runner ubuntu (LTS)' $_ $ubuntu.Version $ubuntu.Version $ubuntu.Published @age } |
+    ForEach-Object { $updates.Add($_) }
+foreach ($name in Get-DeclaredVersion 'Ubuntu of the Playwright image' 'playwright/dotnet:v\S+-([a-z]+)"' 'scripts/*.ps1') {
+    $used = $ubuntuReleases | Where-Object Name -EQ $name
+    if (-not $used) { throw "Image playwright/dotnet: '$name' is no Ubuntu LTS." }
+    New-SeriesUpdate 'Image playwright/dotnet (Ubuntu)' $used.Version $ubuntu.Version $ubuntu.Version $ubuntu.Published @age |
+        ForEach-Object { $updates.Add($_) }
+}
 
 if ($Json) { ConvertTo-Json -InputObject @($updates) | Set-Content -LiteralPath $Json -Encoding utf8NoBOM }
 $updates | Sort-Object Kind, Component | Format-Table -AutoSize | Out-String -Width 200 | Write-Output
