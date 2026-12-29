@@ -33,7 +33,7 @@ Les montées de version relèvent de l'agent (point technique, [Prise de décisi
   - **Technologies dont le dépôt ne fixe que la série** : l'environnement qui les fournit (exécuteur, image, poste) en apporte les correctifs. Le relevé ne signale donc qu'une série LTS plus récente, jamais un correctif ni une version qui n'est pas LTS :
     - PowerShell, par la version que chaque script demande sur sa première ligne (`#Requires -Version`), obligatoire pour cette raison ;
     - Java, qu'installe le CI pour le scanner de SonarQube Cloud (`java-version`) ;
-    - Ubuntu, pour les exécuteurs GitHub et pour l'image de Playwright qui prend les captures de référence (`scripts/Test-Captures.ps1`), dont la version de Playwright est celle du package NuGet.
+    - Ubuntu, pour les exécuteurs GitHub et pour l'image de Playwright qui prend les captures de référence (`/scripts/Test-Captures.ps1`), dont la version de Playwright est celle du package NuGet.
   - **Technologie ajoutée, relevée dans la même Pull Request** : une technologie dont le dépôt écrit une version entre dans le relevé avec elle. `VersionWatchCoverageTests` échoue pour une image, un outil installé par un workflow, une action ou un script PowerShell dont le relevé ne lirait pas la version.
     - **Alternative écartée (liste du relevé tenue à la main, sans contrôle)** : rien ne révèle une technologie oubliée.
   - **Technologies sans version dans le dépôt** : `git`, `gh`, `jq`, Docker, BuildKit et Node.js viennent de l'exécuteur, de l'action qui les installe ou du poste. Le dépôt n'a rien à y monter, et le relevé ne les liste pas.
