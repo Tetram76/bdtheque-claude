@@ -160,7 +160,7 @@ jobs:
           if-no-files-found: warn
 
   # The end-to-end tests, shared out by theme between jobs that run side by side, each on a runner of its own: one run
-  # covering every theme would exceed 5 minutes (choix-implementation/socle/themes.md, captures de référence). Each job
+  # covering every theme would exceed 5 minutes (choix-implementation/outillage/captures-de-reference.md). Each job
   # runs the tests of its theme, those that run in each theme; the job of the first theme runs as well, once per push,
   # those that depend on no theme or check one of their own (TestThemes).
   end-to-end:

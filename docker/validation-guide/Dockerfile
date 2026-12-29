@@ -1,5 +1,5 @@
 # Guide of the validation of a theme, served by the validation environment alone
-# (choix-implementation/deploiement/environnement-de-validation-fonctionnelle.md). Never published: built on the machine
+# (choix-implementation/deploiement/guide-de-validation-d-un-theme.md). Never published: built on the machine
 # of the validation, like the images of the pull request.
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0.405 AS build
 ARG TARGETARCH

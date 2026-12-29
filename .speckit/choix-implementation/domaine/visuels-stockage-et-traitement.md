@@ -9,7 +9,7 @@ applies_to:
   - 'src/Bdtheque.Frontend/Api/VisualMediaRelay.cs'
   - 'src/Bdtheque.Frontend/Api/ApiUploadClient.cs'
   - 'src/Bdtheque.Frontend/Components/Controls/EditionVisualsEditor.razor'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-24T14:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:20:41Z }
 ---
 
 # Visuels : stockage et traitement
@@ -59,7 +59,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-24T14:30:00Z }
 ## Couleurs d'un visuel
 
 - **Trois couleurs tirées une fois, au téléversement**, de la version d'affichage, redressée et réduite, l'image que voit le visiteur ; enregistrées avec le visuel, quel que soit son type ([Visuel d'édition](../../modele-metier/visuel-d-edition.md)). Le thème « La couverture du jour » ([La couverture du jour](../../visuel/dashboard/la-couverture-du-jour.md)) les lit sur chaque page, et pour chaque album en volume : les calculer à l'affichage décoderait plusieurs images par page.
-  - **Alternative écartée (couleurs calculées dans le navigateur, sur l'image affichée)** : la page arriverait dans les couleurs du thème, puis changerait une fois l'image chargée, comme le tirage du thème écarté pour la même raison ([Thèmes](../socle/themes.md)) ; et les couleurs d'une page de l'administration, sans couverture affichée, seraient inconnues.
+  - **Alternative écartée (couleurs calculées dans le navigateur, sur l'image affichée)** : la page arriverait dans les couleurs du thème, puis changerait une fois l'image chargée, comme le tirage du thème écarté pour la même raison ([Thème de la visite](../socle/theme-de-la-visite.md)) ; et les couleurs d'une page de l'administration, sans couverture affichée, seraient inconnues.
 - **Couleurs comptées par teinte, une couleur franche l'emportant sur le papier et l'encre** : une page peinte du blanc d'un fond de couverture n'en montrerait rien ; seule une couverture sans couleur franche garde ses gris. La **profonde** est la dominante assombrie jusqu'à une luminosité où le texte blanc reste lisible quelle que soit la teinte ; l'**accent**, la couleur la plus présente d'une autre teinte, et à défaut une nuance claire ou sombre de la dominante : aucune teinte n'est inventée.
   - **Alternative écartée (bibliothèque d'extraction de palette)** : une dépendance de plus à épingler et à surveiller ([Suivi des versions et des vulnérabilités](../../contraintes-techniques/suivi-des-versions-et-des-vulnerabilites.md)), pour un histogramme de l'image réduite qui tient en quelques lignes sur SkiaSharp, déjà employé.
   - **Alternative écartée (k-moyennes)** : un résultat qui dépend de son initialisation, pour départager des couleurs qu'un histogramme par teinte sépare déjà.

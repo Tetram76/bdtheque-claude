@@ -18,7 +18,7 @@ public sealed partial class ThemeContrastTests
     private const double NonText = 3;
 
     // The pairs of colors of its identity for which a theme departs from the contrast of a text, decided by the user, pair
-    // by pair (choix-implementation/socle/themes.md): the threshold of a large text then stands in for it, whatever the size
+    // by pair (choix-implementation/socle/composants-et-contrastes-des-themes.md): the threshold of a large text then stands in for it, whatever the size
     // of the text and whatever the contract that lays it. « Le fanzine en risographie » lays white on its pink and its pink
     // on its paper (#807).
     private static readonly Dictionary<string, (string Foreground, string Background)[]> Derogations = new()

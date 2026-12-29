@@ -12,7 +12,7 @@
 
   <ItemGroup>
     <!-- The catalogue of the themes of the frontend, compiled as it is: a theme added to it has its guide with nothing else to
-         do (choix-implementation/socle/themes.md). Not the frontend referenced as a whole, which would bring its settings and
+         do (choix-implementation/deploiement/guide-de-validation-d-un-theme.md). Not the frontend referenced as a whole, which would bring its settings and
          its static assets into the guide. -->
     <Compile Include="..\Bdtheque.Frontend\Theming\Theme.cs" Link="Theming\Theme.cs" />
     <Compile Include="..\Bdtheque.Frontend\Theming\ThemeCatalog.cs" Link="Theming\ThemeCatalog.cs" />

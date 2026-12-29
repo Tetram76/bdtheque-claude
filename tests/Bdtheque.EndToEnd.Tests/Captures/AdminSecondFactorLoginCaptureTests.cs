@@ -7,7 +7,7 @@ namespace Bdtheque.EndToEnd.Tests.Captures;
 /// <summary>
 /// The login of an administrator account with a second factor (fonctionnel/structure-de-l-application.md), as a
 /// deployment exposed in HTTPS presents it: the code under the password, in each offered theme
-/// (choix-implementation/socle/themes.md, captures de référence). Without second factor, the login is captured by
+/// (choix-implementation/outillage/captures-de-reference.md). Without second factor, the login is captured by
 /// <see cref="ScreenCaptureTests"/>.
 /// </summary>
 [Collection(SecondFactorApplication.Name)]

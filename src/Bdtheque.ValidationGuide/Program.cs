@@ -3,7 +3,7 @@ using Microsoft.Extensions.Options;
 
 // The guide of validation of a theme, served by the validation environment alone (docker/validation/compose.yaml), never by
 // production: it leads the user, step by step, over the real screens of the version under validation, in the theme judged
-// (choix-implementation/deploiement/environnement-de-validation-fonctionnelle.md).
+// (choix-implementation/deploiement/guide-de-validation-d-un-theme.md).
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<GuideOptions>(builder.Configuration.GetSection("Guide"));
 builder.Services.AddSingleton(_ => GuideContent.Load(AppContext.BaseDirectory));

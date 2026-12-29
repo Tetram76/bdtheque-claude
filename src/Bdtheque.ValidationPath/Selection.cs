@@ -6,7 +6,7 @@ namespace Bdtheque.ValidationPath;
 /// <summary>
 /// Chooses the path of validation of a theme (gestion-projet/revue-tickets/validation-fonctionnelle.md, thème ajouté): what a
 /// theme changes, never every rule of every screen. A theme gives its values to the contracts of the base theme, which the
-/// screens read, and draws what it has of its own in its sheet (choix-implementation/socle/themes.md). The path is therefore
+/// screens read, and draws what it has of its own in its sheet (choix-implementation/deploiement/guide-de-validation-d-un-theme.md). The path is therefore
 /// the smallest set of states that shows every contract the screens read, the screens of the identity of a theme first; then,
 /// for each theme, the fewest states that add what its own sheet draws and those do not show.
 /// </summary>

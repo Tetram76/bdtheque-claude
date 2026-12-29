@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace Bdtheque.Frontend.Tests.Theming;
 
 /// <summary>
-/// The colours of the day of « La couverture du jour » (choix-implementation/socle/themes.md): those of the spotlight of the
+/// The colours of the day of « La couverture du jour » (choix-implementation/socle/couleurs-du-jour.md): those of the spotlight of the
 /// day of the browser, which the API draws if it is not drawn yet.
 /// </summary>
 public sealed class SpotlightDayColorsTests

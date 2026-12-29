@@ -8,7 +8,7 @@ namespace Bdtheque.EndToEnd.Tests.Captures;
 /// (Linux, the Chromium of Playwright, the fonts of the application), where a same page gives the same pixels, so that
 /// a difference is a change of the rendering. Only one unit of a component is let pass: the edges of a layer composited in
 /// 3D (an album in volume, turned with a perspective) vary by that much from one run of the CI to the next, which no
-/// setting of the browser corrects (choix-implementation/socle/themes.md, captures de référence).
+/// setting of the browser corrects (choix-implementation/outillage/captures-de-reference.md).
 /// </summary>
 public sealed record CaptureComparison
 {
