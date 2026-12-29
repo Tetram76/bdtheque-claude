@@ -260,8 +260,8 @@ public sealed class TicketUpkeepScriptTests : IAsyncLifetime
             $state = $env:FAKE_GH_STATE
             $call = $args -join ' '
             switch -Regex ($call) {
-                '^issue list --label ergonomy-audit --label harness --state all --limit 1 --json number,body$' {
-                    if (Test-Path "$state/issue.md") { @(@{ number = 371; body = [IO.File]::ReadAllText("$state/issue.md") }) | ConvertTo-Json -AsArray } else { '[]' }
+                '^issue list --label ergonomy-audit --label harness --state all --limit 1 --json number,body,state$' {
+                    if (Test-Path "$state/issue.md") { @(@{ number = 371; body = [IO.File]::ReadAllText("$state/issue.md"); state = 'OPEN' }) | ConvertTo-Json -AsArray } else { '[]' }
                     break
                 }
                 '^issue edit 371 --body-file \S+$' { Copy-Item $args[-1] "$state/edited.md"; Add-Content "$state/writes.txt" 'issue edit 371'; break }

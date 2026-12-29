@@ -23,11 +23,10 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'GitHub.psm1') -Force
 
-$found = @(Invoke-Gh issue list --label ergonomy-audit --label harness --state all --limit 1 --json 'number,body' | ConvertFrom-Json)
-if (-not $found) { throw 'No tracking issue of the ergonomics harness (labels ergonomy-audit and harness).' }
-$tracking = $found[0]
+$tracking = Get-HarnessIssue 'ergonomy-audit'
+if (-not $tracking) { throw 'No tracking issue of the ergonomics harness (labels ergonomy-audit and harness).' }
 
-# The whole line, its end included, whatever that end is: the other lines keep theirs.
+# Not through Set-HarnessIssue, which ends every line in its own way. The whole line, its end included, whatever that end is: the other lines keep theirs.
 $body = $tracking.body -replace "(?m)^[-*] #$Issue\b.*(?:\n|\z)", ''
 if ($body -ceq $tracking.body) {
     "The tracking issue #$($tracking.number) has no point for ticket #$Issue."
