@@ -55,14 +55,19 @@ user gave in this conversation; only the tickets within it are candidates.
 ## 1. The batch
 
 - A batch is **always run in parallel**, never one chantier after the other
-  by choice: **3 at once at most**, the harness sessions included (below),
-  fewer only when the resources (step 2.3)
-  or a dependency between chantiers require it. Never ask the user how many
+  by choice: **on the machine, 3 at once at most**, the harness sessions
+  included (below), fewer only when the resources (step 2.3)
+  or a dependency between chantiers require it. **In the cloud, no maximum**
+  (« Aucun maximum dans le cloud » of the concept): each session has its own
+  container, so no session waits for a place; launch every due harness
+  session and every chantier of the batch together, except those that
+  independence or a dependency holds back (step 2.2), launched as soon as the
+  merge they wait for is done. Never ask the user how many
   at once. Keeping that maximum is **your** responsibility, however a
   session starts (launched by you, or by the user from one of your
   proposals): never propose more sessions than there are free places, and
   as soon as you find the limit exceeded, bring the batch back within it
-  yourself.
+  yourself. All that is said below of places holds on the machine only.
 - The user gives the **number of chantiers** of the batch; never assume it.
   If never given, ask for it **only after** step 2.2: once every candidate is
   identified and ranked (dependencies and independence checked), present the
@@ -265,7 +270,8 @@ chantier's.
    (`scripts/Start-Validation.ps1 -PullRequest <n>`), one version at a time,
    which stays the shared resource of the batch.
 
-   Decide from these figures how many chantiers more fit, within the maximum
+   In the cloud, these figures do not limit the number of sessions (step 1).
+   On the machine, decide from them how many chantiers more fit, within the maximum
    of 3 at once (each harness session, while it runs, taking one), beside the
    heavy runs in progress (end-to-end tests, captures, `bdtheque-validation-*`
    containers of the functional validation), and launch that many of the
