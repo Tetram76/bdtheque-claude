@@ -95,23 +95,43 @@ public sealed class SeriesMergeTests
     }
 
     [Fact]
+    public void MergeTemplateContributions_KeepsACreditBothSeriesHoldOnce_EvenIfTheDuplicateIsRetained()
+    {
+        var kept = SeriesCredited("Astérix", (_goscinny, ContributionRole.Scenarist));
+        var merged = SeriesCredited("Asterix", (_goscinny, ContributionRole.Scenarist), (_uderzo, ContributionRole.Illustrator));
+        var held = Assert.Single(kept.TemplateContributions);
+        var duplicate = merged.TemplateContributions.Single(c => c.AuthorId == _goscinny.Id);
+        var moved = merged.TemplateContributions.Single(c => c.AuthorId == _uderzo.Id);
+
+        kept.MergeTemplateContributions(merged, [duplicate.Id, moved.Id]);
+
+        Assert.Equal([held, moved], kept.TemplateContributions);
+        Assert.Same(duplicate, Assert.Single(merged.TemplateContributions));
+    }
+
+    [Fact]
     public void MergeTemplateContributions_OfAContributionOfNeitherSeries_IsRefusedAndChangesNothing()
     {
         var kept = SeriesCredited("Astérix", (_goscinny, ContributionRole.Scenarist));
         var merged = SeriesCredited("Asterix", (_uderzo, ContributionRole.Illustrator));
-        var foreign = Assert.Single(SeriesCredited("Lucky Luke", (_morris, ContributionRole.Illustrator)).TemplateContributions);
+        var foreign = SeriesCredited("Lucky Luke", (_morris, ContributionRole.Illustrator), (_goscinny, ContributionRole.Scenarist))
+            .TemplateContributions.Select(c => c.Id).ToList();
 
-        DomainAssert.Throws<ArgumentException>(() => kept.MergeTemplateContributions(merged, [foreign.Id]));
+        var exception = DomainAssert.Throws<ArgumentException>(() => kept.MergeTemplateContributions(merged, foreign));
+
+        // Every contribution refused is named, told apart from the others: the journal says which ones they were.
+        Assert.Contains($"{foreign[0]}, {foreign[1]}", exception.Message);
 
         Assert.Single(kept.TemplateContributions);
         Assert.Single(merged.TemplateContributions);
     }
 
     [Fact]
-    public void MergeTemplateContributions_WithItself_IsRefused()
+    public void Merge_OfTheSeriesWithItself_IsRefused()
     {
         var series = SeriesCredited("Astérix", (_goscinny, ContributionRole.Scenarist));
 
+        DomainAssert.Throws<ArgumentException>(() => series.CreditsHeldOf(series));
         DomainAssert.Throws<ArgumentException>(() => series.MergeTemplateContributions(series, []));
     }
 
