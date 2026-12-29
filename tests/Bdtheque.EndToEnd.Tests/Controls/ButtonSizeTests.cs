@@ -12,26 +12,13 @@ namespace Bdtheque.EndToEnd.Tests.Controls;
 /// The size of the buttons on a smartphone (visuel/charte-graphique/convivialite-et-efficacite.md, #825): none is smaller than
 /// 40 px, which a finger touches without missing it, but the cross of a condition of the plan of the advanced search, which keeps
 /// its 24 px in a compact line and only reaches 40 px by its touch area. On a wider screen, a pointer aims: each button keeps
-/// its own size (ControlsTests, the cross of the choice of a record).
+/// its own size (ControlsTests, the cross of the choice of a record). Every screen captured is checked where it is captured
+/// (<see cref="SmallButtons"/>); here are the states no capture shows.
 /// </summary>
 [Collection(ApplicationCollection.Name)]
 public sealed class ButtonSizeTests(ApplicationHost application) : BrowserTest<ApplicationHost>(application)
 {
     private static readonly ViewportSize Smartphone = new() { Width = 414, Height = 896 };
-
-    // Every button shown in the page smaller than 40 px in one of its dimensions, by its class and its name. What is not a button
-    // to touch is left out: a word of a sentence that acts as a link (an addition, a restoring), and the parts of a line of the
-    // plan of the advanced search, compact by decision of the user (#768), its cross reaching 40 px by its touch area only.
-    private const string SmallButtons = """
-        () => [...document.querySelectorAll('button, [role=button], a.button, a.tag-remove, summary')]
-            .filter(element => !element.closest('.visually-hidden') && !element.matches('.visually-hidden'))
-            .filter(element => !element.matches('.criteria-add-link, .tag-restore, .rating-clear, .sort-key-reset, .redo-line-action, .criteria-menu-back'))
-            .filter(element => !element.closest('.criteria-plan .criteria-line'))
-            .map(element => [element, element.getBoundingClientRect()])
-            .filter(([element, box]) => box.width > 0 && box.height > 0 && getComputedStyle(element).visibility !== 'hidden')
-            .filter(([, box]) => box.width < 39.5 || box.height < 39.5)
-            .map(([element, box]) => `${element.className} « ${element.getAttribute('aria-label') ?? element.textContent.trim()} » ${box.width}x${box.height}`)
-        """;
 
     // The header of the consultation: the chevron of its menu, the arrow of the saved searches, the cross of its search.
     [Theory, InEachTheme]
@@ -46,7 +33,7 @@ public sealed class ButtonSizeTests(ApplicationHost application) : BrowserTest<A
         await Assertions.Expect(header.Locator(".scroll-row-chevron[data-direction='end']")).ToBeVisibleAsync();
         await Assertions.Expect(header.GetByRole(AriaRole.Button, new() { Name = "Recherches enregistrées", Exact = true })).ToBeVisibleAsync();
         await Assertions.Expect(header.Locator(".search-clear")).ToBeVisibleAsync();
-        Assert.Empty(await page.EvaluateAsync<string[]>(SmallButtons));
+        await SmallButtons.AssertNoneAsync(page);
     }
 
     // The controls shared by the screens: the cross of the choice of a record, that of a removable tag, the menu of the actions.
@@ -54,7 +41,7 @@ public sealed class ButtonSizeTests(ApplicationHost application) : BrowserTest<A
     public async Task Controls_OnASmartphone_HaveNoButtonUnder40px(string theme)
     {
         var token = $"Lagaffe{Guid.NewGuid():N}"[..13];
-        await PostGenreAsync(token);
+        await PostAsync<GenreForm>("/admin/genres", new CreateGenreRequest(token));
         var page = await NewPageAsync(theme, Smartphone);
         await PageReadiness.GotoAsync(page, ControlsPage.Path);
         await ControlsPage.WaitUntilInteractiveAsync(page);
@@ -66,7 +53,78 @@ public sealed class ButtonSizeTests(ApplicationHost application) : BrowserTest<A
 
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = $"Retirer « {token} »" })).ToBeVisibleAsync();
         await Assertions.Expect(page.Locator(".tag-remove")).ToBeVisibleAsync();
-        Assert.Empty(await page.EvaluateAsync<string[]>(SmallButtons));
+        await SmallButtons.AssertNoneAsync(page);
+    }
+
+    // The actions written as links of an entry form (#856), in the states no capture shows: the restoring of a tag removed, the
+    // reset of a sort key entered by hand, then what was entered, offered again after the reload of the record.
+    [Theory, InEachTheme]
+    public async Task EntryForm_OnASmartphone_HasNoActionWrittenAsALinkUnder40px(string theme)
+    {
+        var marker = Guid.NewGuid().ToString("N")[..8];
+        var genre = await PostAsync<GenreForm>("/admin/genres", new CreateGenreRequest($"Genre{marker}"));
+        var album = await PostAsync<AlbumForm>("/admin/albums", new AlbumContent(
+            $"Album {marker}", null, null, AlbumType.Regular, false, null, null, null, null, null, null, null, null, [genre.Id], [], []));
+        var page = await NewPageAsync(theme, Smartphone);
+        await ApplicationHost.SignInAsync(page, AppPaths.AdminEditAlbum(album.Id));
+        await PageReadiness.WaitAsync(page);
+        await ControlsPage.WaitUntilInteractiveAsync(page);
+
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Retirer « Genre{marker} »" }).ClickAsync();
+        await page.GetByLabel("Clé de tri").FillAsync($"Clef {marker}");
+        await Assertions.Expect(page.Locator(".tag-restore")).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator(".sort-key-reset")).ToBeVisibleAsync();
+        await SmallButtons.AssertNoneAsync(page);
+
+        using (var api = Application.CreateApiClient())
+        using (var response = await api.PutAsJsonAsync($"/admin/albums/{album.Id}",
+            new UpdateAlbumRequest(album.Content with { Summary = "Modifié ailleurs" }, album.Version)))
+            response.EnsureSuccessStatusCode();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Recharger la fiche" }).ClickAsync();
+        await Assertions.Expect(page.Locator(".redo-line-action")).Not.ToHaveCountAsync(0);
+        await SmallButtons.AssertNoneAsync(page);
+    }
+
+    // « Rétablir » of a collection removed is wider than the column of the actions: a smallest width of its own would let it shrink
+    // under its text, which would then overflow the row.
+    [Theory, InEachTheme]
+    public async Task CollectionRemoved_OnASmartphone_ItsRestoringStaysWithinItsRow(string theme)
+    {
+        var marker = Guid.NewGuid().ToString("N")[..8];
+        var publisher = await PostAsync<PublisherForm>("/admin/publishers",
+            new PublisherContent($"Dargaud {marker}", null, [new PublisherCollectionContent(null, $"Pilote {marker}")]));
+        var page = await NewPageAsync(theme, Smartphone);
+        await ApplicationHost.SignInAsync(page, AppPaths.AdminEditPublisher(publisher.Id));
+        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+
+        await page.Locator(".publisher-collection-remove").ClickAsync();
+        await Assertions.Expect(page.Locator(".publisher-collection-restore")).ToBeVisibleAsync();
+
+        await SmallButtons.AssertNoneAsync(page);
+        var overflow = await page.EvaluateAsync<double>("""
+            () => {
+                const text = document.createRange();
+                text.selectNodeContents(document.querySelector('.publisher-collection-restore'));
+                return text.getBoundingClientRect().right - document.querySelector('.publisher-collection').getBoundingClientRect().right;
+            }
+            """);
+        Assert.True(overflow <= 0, $"« Rétablir » overflows its row by {overflow} px.");
+    }
+
+    // The step of the path that the menu of the data goes back by.
+    [Theory, InEachTheme]
+    public async Task MenuOfTheData_OnASmartphone_HasNoButtonUnder40px(string theme)
+    {
+        var page = await NewPageAsync(theme, Smartphone);
+        await PageReadiness.GotoAsync(page, AppPaths.AdvancedSearch);
+        await page.Locator("form.criteria[data-interactive]").WaitForAsync();
+        await page.Locator(".criteria-sentence").First.ClickAsync();
+        await page.Locator("#criteria-panel-data").ClickAsync();
+        await page.Locator("#criteria-data-menu").GetByRole(AriaRole.Button, new() { Name = "Série", Exact = true }).ClickAsync();
+
+        await Assertions.Expect(page.Locator(".criteria-menu-back")).ToBeVisibleAsync();
+        await SmallButtons.AssertNoneAsync(page);
     }
 
     // The cross of a condition keeps its 24 px, and its line its height; its touch area covers the end of the line over its whole
@@ -97,11 +155,12 @@ public sealed class ButtonSizeTests(ApplicationHost application) : BrowserTest<A
         Assert.Equal([24, 24, 1, 1, 0, 0, 0], hits);
     }
 
-    private async Task PostGenreAsync(string label)
+    private async Task<TForm> PostAsync<TForm>(string path, object request)
     {
         using var api = Application.CreateApiClient();
-        using var response = await api.PostAsJsonAsync("/admin/genres", new CreateGenreRequest(label));
+        using var response = await api.PostAsJsonAsync(path, request);
         response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<TForm>())!;
     }
 
     // A saved search, which the arrow of the entry « Recherche avancée » needs to be shown.

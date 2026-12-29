@@ -54,6 +54,10 @@
 }
 
 .tag-restore {
+    /* Never narrower than its text, which a smallest width would allow in a flex line. */
+    flex: none;
+    min-inline-size: var(--button-min-size);
+    min-block-size: var(--button-min-size);
     padding: 0;
     border: 0;
     background: none;

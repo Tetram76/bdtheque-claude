@@ -145,6 +145,10 @@
 }
 
 .publisher-collection-restore {
+    /* Never narrower than its text, which a smallest width would allow in a flex line. */
+    flex: none;
+    min-inline-size: var(--button-min-size);
+    min-block-size: var(--button-min-size);
     padding: 0 var(--space-xs);
     border: 0;
     background: transparent;
@@ -153,31 +157,4 @@
     font-size: var(--font-size-small);
     font-weight: var(--font-weight-strong);
     cursor: pointer;
-}
-
-/* An action as compact as a tag, dashed as what is still to come, as the addition of a record to a form (RecordTags). */
-.publisher-collections-add {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-xs);
-    padding: 0.0625rem var(--space-s);
-    border: var(--border-width-control) dashed var(--color-control-border);
-    border-radius: var(--radius-control);
-    background: transparent;
-    color: var(--color-text);
-    font: inherit;
-    font-size: var(--font-size-small);
-    font-weight: var(--font-weight-strong);
-    line-height: var(--line-height-text);
-    cursor: pointer;
-}
-
-.publisher-collections-add:hover {
-    text-decoration: underline;
-}
-
-.publisher-collections-add ::deep .icon {
-    flex: none;
-    inline-size: 1em;
-    block-size: 1em;
 }

@@ -484,7 +484,7 @@
         },
         {
           "kind": "click",
-          "target": ".record-tags-add",
+          "target": ".add-to-list",
           "instruction": "Cliquez sur « Ajouter » d'un genre.",
           "await": ".record-tags-picker"
         }

@@ -1,0 +1,15 @@
+@* The action that adds an entry to a list being entered (« Ajouter » a genre, « Nouvelle collection »), the same wherever it is
+   (visuel/charte-graphique/convivialite-et-efficacite.md). *@
+<button type="button" class="add-to-list" aria-label="@Label" @onclick="OnClick"><Icon Name="IconName.Add" /><span>@Text</span></button>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = null!;
+
+    /// <summary>What it adds, when its text alone does not say it: its name for assistive technologies.</summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnClick { get; set; }
+}

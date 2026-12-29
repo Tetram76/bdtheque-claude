@@ -72,11 +72,11 @@ public sealed class EntryControlsTests : BunitContext, IDisposable
         var field = tags.Find("input[role=combobox]");
         Assert.Equal("add-scenarist", field.Id);
         Assert.Equal("Ajouter un auteur au scénario", field.GetAttribute("aria-label"));
-        Assert.Empty(tags.FindAll(".record-tags-add"));
+        Assert.Empty(tags.FindAll(".add-to-list"));
 
         // Left without a record chosen, the choice closes.
         await tags.BlurAsync("input[role=combobox]");
-        Assert.Single(tags.FindAll(".record-tags-add"));
+        Assert.Single(tags.FindAll(".add-to-list"));
     }
 
     [Fact]

@@ -285,6 +285,9 @@
        (visuel/charte-graphique/convivialite-et-efficacite.md, #825). None on a wider screen, where a pointer aims: a button
        smaller than the controls there takes max(its own size, this). */
     --button-min-size: 2.5rem;
+    /* The frame of the action that adds an entry to a list being entered (« + Ajouter », « + Nouvelle collection »): dashed, as
+       what is still to come; solid in a theme whose fields and frames are dashed. */
+    --addition-border-style: dashed;
     /* The cross that clears a search field (.search-clear): 24 px, or the smallest size of a button. */
     --search-clear-size: max(1.5rem, var(--button-min-size));
 

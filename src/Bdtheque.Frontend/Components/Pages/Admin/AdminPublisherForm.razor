@@ -134,7 +134,7 @@ else
                     <RedoLine Id="publisher-collections-redo" State="collectionsState" />
                 }
                 <span>
-                    <button type="button" class="publisher-collections-add" @onclick="AddCollection"><Icon Name="IconName.Add" /><span>@L["Collections.Add"]</span></button>
+                    <AddToListButton Text="@L["Collections.Add"]" OnClick="AddCollection" />
                 </span>
             </div>
         </Block>

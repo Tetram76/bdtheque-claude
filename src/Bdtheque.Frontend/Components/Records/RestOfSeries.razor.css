@@ -65,7 +65,7 @@
 .series-albums-toggle summary {
     display: inline-flex;
     align-items: center;
-    min-block-size: 1.625rem;
+    min-block-size: max(1.625rem, var(--button-min-size));
     padding: 0 var(--space-m) var(--space-s);
     color: var(--color-accent-text);
     font-size: var(--font-size-small);

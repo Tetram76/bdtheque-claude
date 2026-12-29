@@ -29,7 +29,7 @@
         }
         else
         {
-            <button type="button" class="record-tags-add" aria-label="@AddLabel" @onclick="Open"><Icon Name="IconName.Add" /><span>@AddText</span></button>
+            <AddToListButton Text="@AddText" Label="@AddLabel" OnClick="Open" />
         }
     </div>
     @foreach (var error in errors)

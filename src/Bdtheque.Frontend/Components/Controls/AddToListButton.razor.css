@@ -1,0 +1,29 @@
+/* Built on the contracts of the theme only (choix-implementation/socle/themes.md). As compact as a tag on a wide screen, of the
+   smallest size of a button on a smartphone; dashed as what is still to come, unless the theme dashes its fields and frames
+   too (--addition-border-style). Its border is a control border: it alone tells it from text, so it keeps its contrast. */
+.add-to-list {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-block-size: var(--button-min-size);
+    padding: 0.0625rem var(--space-s);
+    border: var(--border-width-control) var(--addition-border-style) var(--color-control-border);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-strong);
+    line-height: var(--line-height-text);
+    cursor: pointer;
+}
+
+.add-to-list:hover {
+    text-decoration: underline;
+}
+
+.add-to-list ::deep .icon {
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
+}

@@ -94,6 +94,8 @@
 }
 
 .criteria-menu-back {
+    min-inline-size: var(--button-min-size);
+    min-block-size: var(--button-min-size);
     padding: 0;
     border: 0;
     background: none;
@@ -212,6 +214,7 @@
 }
 
 .criteria-add-link {
+    min-block-size: var(--button-min-size);
     padding: 0;
     border: 0;
     background: none;
@@ -236,6 +239,7 @@
 }
 
 .criteria-panel-tab {
+    min-block-size: var(--button-min-size);
     margin-block-end: -1px;
     padding: var(--space-xs) 0;
     border: 0;
