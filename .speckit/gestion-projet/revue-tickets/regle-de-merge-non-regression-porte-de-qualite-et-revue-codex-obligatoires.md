@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Règle de merge : non-régression, porte de qualité et revue Codex obligatoires'
 description: 'Conditions de fusion d''une PR : non-régression, porte de qualité, approbation de Codex, validation fonctionnelle s''il y a lieu ; contrôles locaux avant push, ciblés sur la modification, suites complètes laissées au CI.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T14:01:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:28:26Z }
 ---
 
 # Règle de merge : non-régression, porte de qualité et revue Codex obligatoires
@@ -12,8 +12,8 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T14:01:00Z }
 - Tout merge sur `main` est conditionné à la **réussite des checks de non-régression** (pipeline CI), à la **réussite de la porte de qualité** de SonarQube Cloud sur le commit de tête ([Analyse SonarQube Cloud](analyse-sonarqube-cloud.md)) **et** à l'**approbation de la revue Codex** (voir « Revue de code » ci-dessous), ainsi qu'à la **validation fonctionnelle de l'utilisateur** lorsque la Pull Request y est soumise ([Validation fonctionnelle](validation-fonctionnelle.md)).
 - **Contrôles locaux avant push, ciblés sur la modification** (décision de l'utilisateur) : avant tout push sur la branche de PR, il suffit que l'agent exécute localement les contrôles de non-régression qui portent sur ce que le push modifie, pour détecter au plus tôt ce que la modification casse sans attendre le CI distant :
   - la compilation, pour toute modification du code, des projets et de la configuration de la solution, commentaires compris : elle valide les commentaires de documentation ;
-  - les tests qui portent sur ce que la modification change (code, projets et configuration de la solution, workflow CI, fichiers Docker), y compris les tests de bout en bout et les captures de référence ([Thèmes : mise en œuvre](../../choix-implementation/socle/themes.md), captures de référence) de l'écran modifié, dans les thèmes utiles ; une modification qui ne porte que sur des commentaires ne change le comportement de rien ;
-  - `scripts/Update-ThemeValidationPath.ps1`, une fois commitée toute modification d'une feuille de style ou d'un état du frontend : il dit aussitôt si le parcours de validation des thèmes est à jour, et le calcule de nouveau sinon ([Environnement de validation fonctionnelle](../../choix-implementation/deploiement/environnement-de-validation-fonctionnelle.md)) ; à défaut, le CI échoue ;
+  - les tests qui portent sur ce que la modification change (code, projets et configuration de la solution, workflow CI, fichiers Docker), y compris les tests de bout en bout et les captures de référence ([Captures de référence](../../choix-implementation/outillage/captures-de-reference.md)) de l'écran modifié, dans les thèmes utiles ; une modification qui ne porte que sur des commentaires ne change le comportement de rien ;
+  - `scripts/Update-ThemeValidationPath.ps1`, une fois commitée toute modification d'une feuille de style ou d'un état du frontend : il dit aussitôt si le parcours de validation des thèmes est à jour, et le calcule de nouveau sinon ([Guide de validation d'un thème](../../choix-implementation/deploiement/guide-de-validation-d-un-theme.md)) ; à défaut, le CI échoue ;
   - les exécutions répétées qu'exige un test qui a un facteur temps ([Tests qui dépendent du temps ou du thème](../gouvernance/tests-qui-dependent-du-temps-ou-du-theme.md)), que le CI ne fait pas ;
   - aucun pour une modification de la seule documentation (`.speckit/`, fichiers Markdown, skills), qu'aucun de ces contrôles ne vérifie.
 

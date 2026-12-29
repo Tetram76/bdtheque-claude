@@ -6,12 +6,12 @@ applies_to:
   - 'src/Bdtheque.Frontend/Audience/**'
   - 'src/Bdtheque.Frontend/Visits/**'
   - 'src/Bdtheque.Frontend/wwwroot/touch-screen.js'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T10:20:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:20:41Z }
 ---
 
 # Relevé par le frontend
 
-- **La visite de la mesure est portée par le cookie de visite du thème** ([Thèmes : mise en œuvre](../socle/themes.md), visite), à côté de son début et de son thème : une visite qui commence n'en a pas, la première utilisation relevée en ouvre une. Le cookie est écrit une seule fois par réponse, par un service de la requête que thème et mesure alimentent, et seulement s'il a changé.
+- **La visite de la mesure est portée par le cookie de visite du thème** ([Thème de la visite](../socle/theme-de-la-visite.md)), à côté de son début et de son thème : une visite qui commence n'en a pas, la première utilisation relevée en ouvre une. Le cookie est écrit une seule fois par réponse, par un service de la requête que thème et mesure alimentent, et seulement s'il a changé.
   - **Alternative écartée (cookie propre à la mesure)** : un second traceur pour la même session de navigation, dont la délimitation devrait rester alignée sur celle du thème, délimitation unique de la visite.
 - **Une visite par genre d'utilisateur** : la visite enregistrée dit si elle est celle de l'administrateur ou d'un visiteur ; une utilisation relevée sous l'autre genre (connexion, déconnexion, fin de session) en ouvre une nouvelle.
 - **La mesure ne fait jamais échouer une page** : une utilisation que l'`api` n'enregistre pas est journalisée en avertissement. Elle sert l'administrateur, jamais au détriment de l'utilisateur.

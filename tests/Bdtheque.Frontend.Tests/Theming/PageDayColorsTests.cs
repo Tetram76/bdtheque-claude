@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Http;
 namespace Bdtheque.Frontend.Tests.Theming;
 
 /// <summary>
-/// The colours of the day of the page a request renders, read before it is rendered (choix-implementation/socle/themes.md):
+/// The colours of the day of the page a request renders, read before it is rendered (choix-implementation/socle/couleurs-du-jour.md):
 /// for a theme painted by them only, never for the welcome screen, which has no theme.
 /// </summary>
 public sealed class PageDayColorsTests

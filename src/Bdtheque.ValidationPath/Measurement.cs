@@ -23,7 +23,7 @@ public sealed record Measurements(StateEnvironment Environment, IReadOnlyList<St
 /// </summary>
 public sealed class Measurement(Uri frontend, string login, string password, TextWriter log)
 {
-    /// <summary>The widths of the windows of a step, those of the reference captures (choix-implementation/socle/themes.md).</summary>
+    /// <summary>The widths of the windows of a step, those of the reference captures (choix-implementation/outillage/captures-de-reference.md).</summary>
     public static readonly IReadOnlyList<(int Width, int Height)> Windows = [(1440, 900), (414, 896)];
 
     // The page loaded, past the welcome screen of the first request of a browser, and drawn by « La planche encrée »; its
@@ -222,7 +222,7 @@ public sealed class Measurement(Uri frontend, string login, string password, Tex
             var rules = new List<CssRule>();
             foreach (var sheet in sheets)
                 rules.AddRange(await RulesOfAsync(sheet));
-            return rules.DistinctBy(rule => rule.Key).ToList();
+            return [.. rules.DistinctBy(rule => rule.Key)];
         }
 
         private async Task<IReadOnlyList<string>> KeysAsync(JsonElement usages)

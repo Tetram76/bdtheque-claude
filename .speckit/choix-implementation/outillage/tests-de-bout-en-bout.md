@@ -6,7 +6,7 @@ applies_to:
   - 'tests/Bdtheque.EndToEnd.Tests/**'
   - 'tests/Bdtheque.Testing/TestClock.cs'
   - 'src/Bdtheque.Frontend/Navigation/PageAssemblies.cs'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T13:40:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:20:41Z }
 ---
 
 # Tests de bout en bout
@@ -33,5 +33,5 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T13:40:00Z }
   - **Alternative écartée (boucle sur les thèmes dans le test)** : le premier thème en échec masque les suivants, et un test qui les parcourt tous ne se répartit pas entre les jobs du CI.
   - **Alternative écartée (classe de tests paramétrée par le thème)** : xunit 2 n'en connaît pas ; il faudrait un découvreur de tests sur mesure pour un résultat que le paramètre donne.
   - **Alternative écartée (thème fixe par défaut)** : un seul thème couvert, les autres jamais exercés.
-- **Composants partagés testés sur des pages propres aux tests**, avant qu'un écran les emploie, et fixés dans chaque thème par les captures ([Thèmes](../socle/themes.md)) ; l'application ne route ces pages que dans les tests.
+- **Composants partagés testés sur des pages propres aux tests**, avant qu'un écran les emploie, et fixés dans chaque thème par les captures ([Captures de référence](captures-de-reference.md)) ; l'application ne route ces pages que dans les tests.
 - **Un écran qui dépend de toute la collection** (ex. l'accueil) a sa propre application de test par état présenté : la base partagée reçoit les données des autres tests, qui changeraient son rendu selon l'ordre d'exécution.

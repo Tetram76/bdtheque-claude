@@ -1,6 +1,6 @@
 # Prototype : empreinte de rendu des captures
 
-Solution **réalisée puis écartée** pour le contrôle du rendu des écrans (#285), conservée pour pouvoir la reprendre si elle devenait pertinente. Rien de ce qu'elle contient n'est statué : elle ne fait partie ni de la solution (`Bdtheque.slnx`), ni du CI. Le choix retenu et la raison de l'écart sont dans `.speckit/choix-implementation/socle/themes.md` (captures de référence).
+Solution **réalisée puis écartée** pour le contrôle du rendu des écrans (#285), conservée pour pouvoir la reprendre si elle devenait pertinente. Rien de ce qu'elle contient n'est statué : elle ne fait partie ni de la solution (`Bdtheque.slnx`), ni du CI. Le choix retenu et la raison de l'écart sont dans `.speckit/choix-implementation/outillage/captures-de-reference.md`.
 
 ## Idée
 
@@ -55,4 +55,4 @@ git apply poc/empreinte-de-rendu/empreinte-de-rendu.patch
 ./scripts/Test-Captures.ps1
 ```
 
-Le premier contrôle prend et compare chaque capture, puis écrit son empreinte à côté de sa référence ; les empreintes sont à committer avec le code. Le choix est alors à documenter de nouveau dans `.speckit/choix-implementation/socle/themes.md`.
+Le premier contrôle prend et compare chaque capture, puis écrit son empreinte à côté de sa référence ; les empreintes sont à committer avec le code. Le choix est alors à documenter de nouveau dans `.speckit/choix-implementation/outillage/captures-de-reference.md`.

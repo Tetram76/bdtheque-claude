@@ -10,7 +10,7 @@ applies_to:
   - 'src/Bdtheque.Frontend/Visits/BrowserWelcome.cs'
   - 'src/Bdtheque.Frontend/Components/WelcomeScreen.razor'
   - 'Directory.Build.props'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T10:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:20:41Z }
 ---
 
 # Internationalisation
@@ -30,7 +30,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T10:00:00Z }
   - **Vérification à chaque page** : le script de chaque page vérifie le fuseau à chaque page et à chaque retour sur l'onglet, pour suivre un navigateur qui a changé de fuseau depuis que le cookie a été posé (conservée avec l'écran d'accueil, décision de l'utilisateur). Une page dont le contenu dépend du fuseau, et dont la requête n'a pas transmis le fuseau courant, est **rendue de nouveau** une fois le cookie à jour ; jamais si le navigateur refuse le cookie (ce serait sans fin), ni pour un fuseau inconnu que la requête a bien transmis. Le fuseau transmis, et non celui que le serveur a résolu, décide seul si la page est à jour.
   - Sans le cookie (refusé, aucun script) ou avec un fuseau inconnu, le serveur **présente** en **temps universel**.
   - La date du jour du navigateur, et le fuseau des recherches avancées ([Recherche avancée : mise en œuvre](../../recherche-avancee/recherche-avancee-mise-en-oeuvre.md)), viennent de ce cookie.
-  - **Date du jour du navigateur jamais devinée** : le temps universel ne sert qu'à présenter. Sans le fuseau, la date du jour est **inconnue**, et chaque usage dit explicitement ce qu'il fait sans elle : rien n'est décidé ni écrit pour une date que le navigateur n'a pas donnée (aucun tirage de l'édition à la une, [Édition « À la une » : mise en œuvre](../../domaine/edition-a-la-une-mise-en-oeuvre.md) ; thème de la visite tiré sans date, [Thèmes](../themes.md)).
+  - **Date du jour du navigateur jamais devinée** : le temps universel ne sert qu'à présenter. Sans le fuseau, la date du jour est **inconnue**, et chaque usage dit explicitement ce qu'il fait sans elle : rien n'est décidé ni écrit pour une date que le navigateur n'a pas donnée (aucun tirage de l'édition à la une, [Édition « À la une » : mise en œuvre](../../domaine/edition-a-la-une-mise-en-oeuvre.md) ; thème de la visite tiré sans date, [Thème de la visite](../theme-de-la-visite.md)).
     - **Alternative écartée (date du jour en temps universel sans le fuseau)** : entre minuit en temps universel et minuit dans le fuseau du visiteur, une page tirait et enregistrait l'édition à la une d'un jour que le visiteur ne vit pas, puis, rendue dans son fuseau, celle de son jour, que le tirage précédent rendait récente : une autre édition, et une mise à la une comptée à tort (constaté chaque nuit sur les captures, #340).
   - Le cookie vit un an, sous les 13 mois d'un traceur ([Mesure d'audience de l'interface web](../../../fonctionnel/mesure-audience.md)), et n'identifie personne : nécessaire à la présentation demandée, ce n'est pas une mesure d'audience.
   - **Alternative écartée (dates réécrites dans le navigateur par un script)** : le formatage du navigateur peut différer de celui de la culture de l'application, et le serveur ignorerait toujours le fuseau pour une saisie, une recherche ou la date du jour.

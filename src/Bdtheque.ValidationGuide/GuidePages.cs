@@ -10,7 +10,7 @@ namespace Bdtheque.ValidationGuide;
 /// </summary>
 public static class GuidePages
 {
-    /// <summary>The sizes of the windows of a step, those of the reference captures (choix-implementation/socle/themes.md).</summary>
+    /// <summary>The sizes of the windows of a step, those of the reference captures (choix-implementation/outillage/captures-de-reference.md).</summary>
     public static readonly IReadOnlyDictionary<string, (int Width, int Height, string Label)> Windows =
         new Dictionary<string, (int, int, string)>(StringComparer.Ordinal)
         {

@@ -159,5 +159,5 @@ Les tests de bout en bout installent eux-mêmes Chromium sans interface s'il man
 - Aucun test ne lit l'heure de la machine : il lit celle de l'application.
 - L'hôte des tests n'exécute aucune tâche de fond de l'application : un test exécute lui-même celle qu'il vérifie.
 - Aucun test de bout en bout ne laisse le thème au tirage, sauf les tests du tirage lui-même. Une théorie exécutée dans chaque thème porte le trait qui la répartit entre les jobs du CI.
-- Les références des captures ne changent qu'après la validation fonctionnelle du rendu ([Thèmes](../../../.speckit/choix-implementation/socle/themes.md), captures de référence).
+- Les références des captures ne changent qu'après la validation fonctionnelle du rendu ([Captures de référence](../../../.speckit/choix-implementation/outillage/captures-de-reference.md)).
 - Toute ressource qu'ouvre un test, qu'il s'agisse d'un contexte de navigateur, d'une connexion ou d'un conteneur, est libérée par ce test.

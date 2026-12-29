@@ -6,7 +6,7 @@ namespace Bdtheque.EndToEnd.Tests.Captures;
 
 /// <summary>
 /// Each screen implemented, captured in each offered theme, the theme being fixed rather than drawn: any difference with
-/// the reference capture fails (choix-implementation/socle/themes.md, captures de référence). A screen
+/// the reference capture fails (choix-implementation/outillage/captures-de-reference.md). A screen
 /// implemented adds itself to <see cref="Screens"/>; a theme added to the catalog gets its captures of every screen.
 /// </summary>
 [Collection(ApplicationCollection.Name)]
@@ -66,7 +66,7 @@ public sealed class ScreenCaptureTests(ApplicationHost application) : BrowserTes
 
     /// <summary>
     /// The capture of the page once loaded, the way every screen is captured. A page with a bar stuck to the bottom of the
-    /// screen is captured in a window as high as itself (choix-implementation/socle/themes.md, captures de référence):
+    /// screen is captured in a window as high as itself (choix-implementation/outillage/captures-de-reference.md):
     /// the bar lies at the bottom of the page, under the form, as at the end of its scrolling, and the capture does not
     /// change the window. A capture of the whole page beyond the window would leave the bar at the bottom of the window,
     /// over the form; and, enlarging the window while it is taken, it would change how the browser composites the bar, at
@@ -105,9 +105,9 @@ public sealed class ScreenCaptureTests(ApplicationHost application) : BrowserTes
     /// <summary>
     /// Makes the window as high as the page when the page has a bar stuck to the bottom of the screen, the way it is
     /// captured (<see cref="CaptureAsync"/>). A test that opens a modal dialog over such a page calls it before opening the
-    /// dialog: the window is never changed under an open modal dialog (choix-implementation/socle/themes.md, captures de
-    /// référence), which is then laid out once, in the window it is captured in; the window is refused to change otherwise
-    /// (#762).
+    /// dialog: the window is never changed under an open modal dialog
+    /// (choix-implementation/outillage/captures-de-reference.md), which is then laid out
+    /// once, in the window it is captured in; the window is refused to change otherwise (#762).
     /// </summary>
     internal static async Task FitWindowToPageAsync(IPage page)
     {

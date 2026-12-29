@@ -6,8 +6,7 @@ namespace Bdtheque.Frontend.Theming;
 /// <summary>
 /// The colours of the day of the page a request renders, set on its root element (Components/App.razor), read before the
 /// page is rendered: the root never waits for them, which Blazor does not do for a page re-executed for its status code
-/// (the page of an address that leads nowhere), sent as soon as rendered (choix-implementation/socle/themes.md, couleurs du
-/// jour).
+/// (the page of an address that leads nowhere), sent as soon as rendered (choix-implementation/socle/couleurs-du-jour.md).
 /// </summary>
 public sealed class PageDayColors(IDayColorsSource source, IThemeSelector themes, BrowserWelcome welcome)
 {

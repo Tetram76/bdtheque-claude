@@ -6,7 +6,7 @@ namespace Bdtheque.Frontend.Theming;
 /// <summary>
 /// The colours of the day of a theme painted by the cover of the edition in the spotlight (« La couverture du jour »,
 /// visuel/dashboard/la-couverture-du-jour.md), as custom properties of the page, which its stylesheet reads
-/// (choix-implementation/socle/themes.md, couleurs du jour). Every colour read with another is derived here, in the
+/// (choix-implementation/socle/couleurs-du-jour.md). Every colour read with another is derived here, in the
 /// hexadecimal notation of CSS, rather than mixed by the stylesheet: legibility is ensured whatever the cover, even a pale
 /// one, and checked by a test on any palette (ThemeContrastTests).
 /// </summary>

@@ -1,0 +1,53 @@
+---
+type: Plan d'implémentation
+title: 'Phase 3, partie 1 — Éléments de base'
+description: 'Phase 3, partie 1 (v0.1.0) : socle du frontend, environnement de validation, thème de base et trois thèmes, écrans qui ont une maquette, et leurs chantiers.'
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:19:58Z }
+---
+
+# Phase 3, partie 1 — Éléments de base
+
+**Version** : `v0.1.0`, avec les ajustements des phases 0 à 2 qui suivent la consolidation de la Phase 2.
+
+Socle du frontend, environnement de validation fonctionnelle, thème de base et trois thèmes, et les écrans qui ont une maquette : dashboard (collection vide comprise), accès à l'administration, listes de l'administration, fiches de saisie et fiches de consultation. Le chantier #161 (accès du frontend au volume des visuels) est tranché avant tout écran qui affiche un visuel ; #185 et #186 précèdent les écrans qui en dépendent. Le socle du frontend (ticket parent #191) est réalisé par trois sous-tickets, #238 à #240 ; le thème de base neutre, les contrats des thèmes et le thème de la visite (ticket parent #194), par cinq sous-tickets, #254 à #258 ; les listes des séries, des auteurs et des éditeurs de l'administration (ticket parent #201), par trois sous-tickets, #301 à #303 ; le thème « La couverture du jour » (ticket parent #309), par deux sous-tickets, les couleurs des couvertures (#311) puis le thème lui-même (#312) ; la fiche d'un album dans la consultation (ticket parent #210), par trois sous-tickets, la structure de la fiche et les éléments que réutilisent les fiches d'une série et d'un auteur (#321), puis les visuels et les éditions (#322), enfin les intentions d'acquisition et le reste de la série (#323) ; les listes des éditions et des intentions d'acquisition de l'administration (ticket parent #202), par deux sous-tickets, la liste des éditions (#333) puis celle des intentions d'acquisition (#334) ; la saisie d'une édition, de ses visuels et d'une intention d'acquisition (ticket parent #209), par deux sous-tickets, la fiche de saisie d'une édition et d'une intention d'acquisition (#361) puis ses visuels (#362).
+
+| Ticket | Titre |
+| --- | --- |
+| ~~#161~~ | Accès du frontend au volume des visuels |
+| ~~#238~~ | Structure du frontend, page « Pas encore implémenté » et outillage de non-régression du frontend |
+| ~~#239~~ | Appels à l'API, présentation des erreurs et localisation du frontend |
+| ~~#240~~ | Fuseau horaire du navigateur et alignement de la recherche avancée |
+| ~~#214~~ | Environnement de validation fonctionnelle |
+| ~~#192~~ | Données du dashboard dans l'API avant la Phase 4 |
+| ~~#193~~ | Paramétrage de l'application dans le modèle de domaine et l'API |
+| ~~#254~~ | Contrats des thèmes, thème de base neutre et captures de référence des écrans |
+| ~~#255~~ | Composants de présentation : blocs, boutons, étiquettes, couvertures et mention « Non renseigné » |
+| ~~#256~~ | Contrôles de saisie et composants interactifs : champs, choix d'une fiche, menu « ⋯ », dialogue, barre d'enregistrement |
+| ~~#257~~ | En-têtes, menus et navigation : consultation, administration, fil d'Ariane, navigation par initiale, pagination |
+| ~~#258~~ | Tirage du thème de la visite |
+| ~~#195~~ | Thème « La planche encrée » |
+| ~~#196~~ | Thème « La gazette » |
+| ~~#197~~ | Mesure d'audience dans l'interface web : relevé, visites, information et opposition |
+| ~~#198~~ | Dashboard et écran d'accueil d'une collection vide |
+| ~~#199~~ | Connexion et page d'accueil de l'administration |
+| ~~#200~~ | Liste des albums de l'administration |
+| ~~#301~~ | Liste des séries de l'administration |
+| ~~#311~~ | Couleurs des couvertures : dominante, profonde et accent de chaque visuel |
+| ~~#312~~ | Thème « La couverture du jour » : identité, déclinaison et captures |
+| ~~#302~~ | Liste des auteurs de l'administration |
+| ~~#303~~ | Liste des éditeurs de l'administration |
+| ~~#333~~ | Liste des éditions de l'administration |
+| ~~#334~~ | Liste des intentions d'acquisition de l'administration |
+| ~~#203~~ | Genres et univers : listes et saisie de l'administration |
+| ~~#204~~ | Page des éditions et intentions d'acquisition d'un album |
+| ~~#205~~ | Saisie d'un album |
+| ~~#206~~ | Saisie d'une série |
+| ~~#207~~ | Saisie d'un auteur |
+| ~~#208~~ | Saisie d'un éditeur et de ses collections |
+| ~~#361~~ | Saisie d'une édition et d'une intention d'acquisition |
+| ~~#362~~ | Visuels d'une édition sur sa fiche de saisie |
+| ~~#321~~ | Fiche d'un album : structure, identité, contributions, genres et univers, résumé |
+| ~~#322~~ | Fiche d'un album : visuels de l'édition, éditions de la collection et détail de l'édition choisie |
+| ~~#323~~ | Fiche d'un album : intentions d'acquisition et reste de la série |
+| ~~#211~~ | Fiche d'une série dans la consultation |
+| ~~#212~~ | Fiche d'un auteur dans la consultation |

@@ -6,7 +6,7 @@
 .DESCRIPTION
     The path of validation of a theme (gestion-projet/revue-tickets/validation-fonctionnelle.md, thème ajouté) is the
     smallest set of states of the screens that, together, show every style rule of the sheets every theme shares, the
-    screens of the identity of a theme first (choix-implementation/deploiement/environnement-de-validation-fonctionnelle.md).
+    screens of the identity of a theme first (choix-implementation/deploiement/guide-de-validation-d-un-theme.md).
     It is computed from the real screens, in the validation environment, and kept in
     src/Bdtheque.ValidationGuide/Path/theme-path.json, which the tests compare to the stylesheets and the states as they are.
 
