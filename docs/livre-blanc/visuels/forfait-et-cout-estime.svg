@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#191919">
+  <title id="t">Un mois de travail vaut près de vingt fois le forfait, au prix de l'API</title>
+  <desc id="d">Forfait : 100 dollars par mois. Coût estimé de 81 Pull Requests : 1 983 dollars.</desc>
+  <rect x="0.5" y="0.5" width="759" height="179" rx="8" fill="#ffffff" stroke="#e7e7e7"/>
+  <text x="24" y="36" font-size="17" font-weight="600">Un mois de travail vaut près de vingt fois le forfait, au prix de l'API</text>
+  <text x="24" y="58" font-size="14" fill="#666666">Prix du forfait et coût estimé des Pull Requests fusionnées du 3 au 29 décembre 2026</text>
+  <text x="238" y="101" text-anchor="end">Un mois de forfait Claude Max</text>
+  <path d="M250 84 H266 a4 4 0 0 1 4 4 V104 a4 4 0 0 1 -4 4 H250 Z" fill="#257de0"/>
+  <text x="280" y="101" font-weight="600">100 $</text>
+  <text x="238" y="141" text-anchor="end">81 Pull Requests</text>
+  <path d="M250 124 H632 a4 4 0 0 1 4 4 V144 a4 4 0 0 1 -4 4 H250 Z" fill="#257de0"/>
+  <text x="646" y="141" font-weight="600">1 983 $</text>
+  <path d="M250 76 V156" stroke="#c2c2c2"/>
+</svg>

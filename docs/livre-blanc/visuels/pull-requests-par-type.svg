@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#191919">
+  <title id="t">Pull Requests fusionnées, par type</title>
+  <desc id="d">Documentation et spécification : 184. Fonctionnalités : 144. Corrections : 98. Maintenance, refactorisation, tests et CI : 89.</desc>
+  <rect x="0.5" y="0.5" width="759" height="259" rx="8" fill="#ffffff" stroke="#e7e7e7"/>
+  <text x="24" y="36" font-size="17" font-weight="600">Pull Requests fusionnées, par type</text>
+  <text x="24" y="58" font-size="14" fill="#666666">Part des 515 Pull Requests, du 13 juin au 29 décembre 2026</text>
+  <text x="308" y="101" text-anchor="end">Documentation et spécification</text>
+  <path d="M320 84 H656 a4 4 0 0 1 4 4 V104 a4 4 0 0 1 -4 4 H320 Z" fill="#257de0"/>
+  <text x="670" y="101" font-weight="600">36 %</text>
+  <text x="308" y="141" text-anchor="end">Fonctionnalités</text>
+  <path d="M320 124 H582 a4 4 0 0 1 4 4 V144 a4 4 0 0 1 -4 4 H320 Z" fill="#257de0"/>
+  <text x="596" y="141" font-weight="600">28 %</text>
+  <text x="308" y="181" text-anchor="end">Corrections</text>
+  <path d="M320 164 H497 a4 4 0 0 1 4 4 V184 a4 4 0 0 1 -4 4 H320 Z" fill="#257de0"/>
+  <text x="511" y="181" font-weight="600">19 %</text>
+  <text x="308" y="221" text-anchor="end">Maintenance, refactorisation, tests et CI</text>
+  <path d="M320 204 H480 a4 4 0 0 1 4 4 V224 a4 4 0 0 1 -4 4 H320 Z" fill="#257de0"/>
+  <text x="494" y="221" font-weight="600">17 %</text>
+  <path d="M320 76 V236" stroke="#c2c2c2"/>
+</svg>

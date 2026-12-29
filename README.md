@@ -18,6 +18,11 @@ Application web de gestion de collection de bandes dessinées — réécriture d
 
 Ce document présente l'application, son installation et son exploitation. Pour maintenir le projet ou rejoindre l'équipe (organisation du code, développement local, tests, validation fonctionnelle, spécifications), ou pour valider une version avant de l'installer, voir [`README.dev.md`](README.dev.md).
 
+Le projet a un second objectif : évaluer la capacité d'un agent IA à produire une application complète en autonomie gouvernée. Ce qui lui est délégué, la façon dont il est contrôlé et les résultats obtenus sont présentés dans un livre blanc, en deux versions selon le lecteur :
+
+- la version complète ([en ligne](docs/livre-blanc/livre-blanc.md) ou [en PDF](docs/livre-blanc/livre-blanc.pdf)), avec la méthode et l'origine des chiffres, en priorité pour les équipes techniques ;
+- le digest ([en ligne](docs/livre-blanc/livre-blanc-digest.md) ou [en PDF](docs/livre-blanc/livre-blanc-digest.pdf)), qui en donne l'essentiel sans entrer dans la technique, pour tous les autres lecteurs.
+
 ## Versions
 
 Les versions publiées, leurs notes et leur paquet de déploiement sont sur la [page des releases](https://github.com/Tetram76/bdtheque-claude/releases). Jusqu'à la version 1.0.0, l'application est en **développement initial** : ses versions 0 ne sont pas destinées à la production, et rien n'est garanti d'une version à l'autre.
