@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Issues'
 description: 'Tickets GitHub : type, effort, étiquettes et leur description, tickets de suivi des harnais, décision de créer un ticket à l''initiative d''un agent, recherche d''un ticket existant ; à lire pour créer un ticket ou en décider.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T16:58:33Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T18:05:42Z }
 ---
 
 # Issues
@@ -100,7 +100,7 @@ Chaque harnais tient **un** ticket de suivi, que ne réalise aucune Pull Request
   - **Alternative écartée (trace dans un fichier du dépôt)** : elle exigerait un commit sur `main` à chaque traitement, ce qu'interdit [Règle absolue : interdiction de pousser directement sur `main`](../depot/regle-absolue-interdiction-de-pousser-directement-sur-main.md).
   - **Traitement dû** quand la description ne porte pas la ligne `Dernière prise en compte` : aucun traitement n'a suivi le dernier contrôle. [Harnais à la reprise du travail](../gouvernance/harnais-a-la-reprise-du-travail.md) précise ce qui, en outre, rend dû chaque harnais.
   - **Point traité, aussitôt retiré** : un point corrigé ou rejeté n'est plus à corriger. Dès que son traitement est acquis, c'est-à-dire dès que le contrôle ne le relèverait plus (marquage dans l'outil, fusion sur `main` de la Pull Request qui le corrige ou porte son rejet dans le code), l'agent le retire de la description, sans attendre le contrôle suivant ; ou, quand le contrôle seul sait ce qui reste (ex. vulnérabilités d'une image après une montée de version), il relance le contrôle, qui réécrit la description, puis remet la ligne de sa prise en compte. Retiré plus tôt, un point encore relevé reviendrait au contrôle suivant comme nouveau, et le ferait échouer pour lui.
-  - **Harnais sans contrôle automatique** (ergonomie, consommation) : seule la date de la dernière prise en compte y figure. Les points relevés du harnais ergonomique sont les tickets ouverts de ses suites, listés par leur numéro et leur titre, et l'agent retire un point à la fermeture de son ticket ; ceux du harnais consommation sont les constats de son traitement ([Traitement des relevés de consommation](../gouvernance/traitement-des-releves-de-consommation.md#ticket-de-suivi)).
+  - **Harnais sans contrôle automatique** (ergonomie, consommation) : seule la date de la dernière prise en compte y figure. Les points relevés du harnais ergonomique sont les tickets ouverts de ses suites, listés chacun sur sa ligne par leur numéro et leur titre (`- #<numéro> <titre>`), et le CI retire un point à la fermeture de son ticket ([Tenue des tickets par le CI](../../choix-implementation/outillage/tenue-des-tickets.md)) ; ceux du harnais consommation sont les constats de son traitement ([Traitement des relevés de consommation](../gouvernance/traitement-des-releves-de-consommation.md#ticket-de-suivi)).
   - **Dans le concept de chaque harnais**, la trace renvoie à cette règle, sans la redire : il ne précise que ce qui est propre au harnais.
 - **Ticket de suivi retrouvé par ses deux étiquettes** : un harnais, comme l'agent, le retrouve par l'étiquette du harnais **et** `harness`, jamais par la première seule, qui désigne aussi ses chantiers. Qui crée un ticket de suivi, harnais ou agent, lui pose les deux, ainsi que `agent` (§ Étiquette `agent`), un ticket de suivi n'étant jamais une demande de l'utilisateur.
 
