@@ -104,6 +104,53 @@ public sealed class AdminGenresTests(ApplicationHost application) : BrowserTest<
         await Assertions.Expect(Labels(page)).ToHaveTextAsync([$"Roman noir {_marker} Enregistré"]);
     }
 
+    // The numbers of a genre without any album nor series say nothing on two lines, and leave no gap under the field: its buttons
+    // are level with it, as on a wider screen (visuel/listes/saisie-selon-l-entite.md, #867).
+    [Theory, InEachTheme(414), InEachTheme(1440)]
+    public async Task Edit_InItsRow_ItsButtonsAreLevelWithTheField(string theme, int width)
+    {
+        var genre = await CreateGenreAsync($"Conte {_marker}");
+        var page = await NewPageAsync(theme, new ViewportSize { Width = width, Height = 900 });
+        await ApplicationHost.SignInAsync(page, $"{AppPaths.AdminGenres}?q={_marker}&edit={genre.Id}");
+        await PageReadiness.WaitAsync(page);
+
+        await AssertLevelAsync();
+
+        // Refused, its message under the field moves neither.
+        await page.GetByRole(AriaRole.Textbox, new() { Name = "Libellé de" }).FillAsync("");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+        await Assertions.Expect(page.Locator(".genre-main .field-error")).ToBeVisibleAsync();
+        await AssertLevelAsync();
+
+        async Task AssertLevelAsync()
+        {
+            var middles = await page.EvaluateAsync<double[]>("""
+                () => [...document.querySelectorAll('form.genre-row input[type=text], form.genre-row .genre-actions > *')]
+                    .map(element => element.getBoundingClientRect()).map(box => (box.top + box.bottom) / 2)
+                """);
+            Assert.Equal(3, middles.Length);
+            Assert.All(middles, middle => Assert.Equal(middles[0], middle, 0.5));
+        }
+    }
+
+    // Read, the row of such a genre holds on one line, its label centred on its actions (visuel/listes/principes-communs.md, ligne).
+    [Theory, InEachTheme(414), InEachTheme(1440)]
+    public async Task Row_OfAGenreWithoutWorks_HasItsLabelLevelWithItsActions(string theme, int width)
+    {
+        await CreateGenreAsync($"Conte {_marker}");
+        var page = await NewPageAsync(theme, new ViewportSize { Width = width, Height = 900 });
+        await ApplicationHost.SignInAsync(page, $"{AppPaths.AdminGenres}?q={_marker}");
+        await PageReadiness.WaitAsync(page);
+
+        var middles = await page.EvaluateAsync<double[]>("""
+            () => [...document.querySelectorAll('.genre-row:not(.genre-row-head) :is(.genre-main, .genre-actions)')]
+                .map(element => element.getBoundingClientRect()).map(box => (box.top + box.bottom) / 2)
+            """);
+
+        Assert.Equal(2, middles.Length);
+        Assert.Equal(middles[0], middles[1], 0.5);
+    }
+
     // Opened from another page, by the latest changes of the home of the administration: an enhanced navigation to another
     // path, after which Blazor gives the focus to the field (FocusOnNavigate). The field stays in the keyboard path, as on
     // a page that the browser loads.
@@ -119,7 +166,7 @@ public sealed class AdminGenresTests(ApplicationHost application) : BrowserTest<
         var label = page.GetByRole(AriaRole.Textbox, new() { Name = $"Libellé de « Western {_marker}" });
         await Assertions.Expect(label).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("Tab");
-        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" })).ToBeFocusedAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Annuler" })).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("Shift+Tab");
 
         await Assertions.Expect(label).ToBeFocusedAsync();

@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Le fanzine en risographie'
 description: 'Alternative « Le fanzine en risographie » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T19:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:20:00Z }
 ---
 
 # Le fanzine en risographie
@@ -17,7 +17,7 @@ Le dashboard présenté comme un fanzine imprimé en risographie : peu d'encres,
   - Les aplats qui se chevauchent se mélangent, comme deux encres superposées.
   - Les gros titres portent une ombre décalée de l'autre encre, qui imite le décalage d'impression.
 - **Typographie** : *Rubik Mono One*, une police large en capitales, pour le nom, les titres et les grands chiffres ; *Space Grotesk* pour le texte, et pour les chiffres des compteurs de l'accueil, que les contre-formes étroites de *Rubik Mono One* rendraient illisibles à leur taille (décision de l'utilisateur, #807).
-- **Mise en page** : un collage. Bandes de papier et couvertures sont légèrement inclinées, les couvertures sont tenues par un morceau de scotch, et les traits de séparation sont en pointillés. Les cadres et les champs l'étant aussi, une action qui ajoute à une liste, « + Ajouter », a un cadre plein, comme les boutons du thème, pour ne pas s'y confondre (décision de l'utilisateur, #807).
+- **Mise en page** : un collage. Bandes de papier et couvertures sont légèrement inclinées, les couvertures sont tenues par un morceau de scotch, et les traits de séparation sont en pointillés. Les cadres et les champs l'étant aussi, une action qui ajoute à une liste, « + Ajouter » ou « + Nouvelle collection », a un cadre plein, comme les boutons du thème, pour ne pas s'y confondre (décisions de l'utilisateur, #807, #856).
 
 ## Présentation
 

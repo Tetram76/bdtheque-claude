@@ -15,7 +15,15 @@
     {
         <div class="field-heading">
             @LabelElement
-            @Beside
+            @* The mark after what follows the label, on the line of it, which its coming does not move; in a second label of the
+               control, so that screen readers still read it with the name of the field. *@
+            <span class="field-beside">
+                @Beside
+                @if (State is not null)
+                {
+                    <label class="field-label field-modified" for="@Id"><ModifiedMark Modified="State.Modified" /></label>
+                }
+            </span>
         </div>
     }
     @ChildContent?.Invoke(Context)
@@ -93,14 +101,13 @@
     public int? Characters { get; set; }
 
     /// <summary>
-    /// What follows the label on its line, outside it so as not to be read with it (e.g. the mode of a sort key and the
-    /// button that resets it).
+    /// What follows the label on its line, outside it so as not to be read with it (e.g. the mode of a sort key).
     /// </summary>
     [Parameter]
     public RenderFragment? Beside { get; set; }
 
     /// <summary>
-    /// What the form tells of the datum of the field (EntryTracker): its mark once modified, after the label, inside it, and what
+    /// What the form tells of the datum of the field (EntryTracker): its mark once modified, after the label, inside it, or after <see cref="Beside"/>, and what
     /// the user had entered before the record was reloaded, under the field (visuel/saisie-album/contenu.md); none on a form that
     /// tracks nothing.
     /// </summary>
@@ -111,16 +118,10 @@
     public RenderFragment<FieldContext>? ChildContent { get; set; }
 
     private RenderFragment LabelElement => @<label class="@(LabelHidden ? "visually-hidden" : "field-label")" for="@Id">
-        @Label
-        @if (Required)
-        {
-            <span class="field-note">@L["Required"]</span>
-        }
-        @if (State?.Modified == true)
-        {
-            <ModifiedMark />
-        }
+        <MarkedLabel Text="@Label" Note="@(Required ? RequiredNote : null)" State="@(Beside is null ? State : null)" />
     </label>;
+
+    private RenderFragment RequiredNote => @<span class="field-note">@L["Required"]</span>;
 
     private string ErrorId => $"{Id}-error";
 

@@ -410,8 +410,8 @@
                 <span class="genre-modified" role="cell"></span>
             }
             <span class="genre-actions" role="cell">
-                <Button Type="submit" Variant="ButtonVariant.Primary" Label="@L["Save"]" />
                 <Button Href="@ListOnly.Href()" Label="@L["Cancel"]" />
+                <Button Type="submit" Variant="ButtonVariant.Primary" Label="@L["Save"]" />
             </span>
             @* Under the whole row, which is too narrow on a smartphone to hold it beside the actions. *@
             @if (_editProblem is { } problem)

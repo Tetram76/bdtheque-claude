@@ -6,6 +6,7 @@ using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 using Bdtheque.Contracts.Admin;
 using Bdtheque.Contracts.Enums;
+using Bdtheque.EndToEnd.Tests.Controls;
 using frontend::Bdtheque.Frontend.Navigation;
 using SkiaSharp;
 
@@ -147,6 +148,39 @@ public sealed partial class AlbumRecordTests(RecordsApplication application) : B
         Assert.True(await OnOneLineAsync(drawing));
     }
 
+    // The link that folds and unfolds the names reaches 40 px (visuel/charte-graphique/convivialite-et-efficacite.md, #825) without
+    // making its line taller: the role and its names stay where they are when it leaves their line, and its touch area leaves the
+    // names of the line above theirs.
+    [Theory, InEachTheme]
+    public async Task AuthorsOfARole_OnANarrowScreen_StayWhereTheyAre_WhenTheOthersUnfold(string theme)
+    {
+        var page = await NewPageAsync(theme, new ViewportSize { Width = 414, Height = 896 });
+        await PageReadiness.GotoAsync(page, AppPaths.Album(Application.AlbumId));
+        var drawing = page.Locator(".contributions app-fold-row").Nth(1);
+        await Assertions.Expect(drawing.Locator(".contributions-more")).ToHaveTextAsync(FoldedCount());
+        await SmallButtons.AssertNoneAsync(page);
+        var folded = await PlacesInRoleAsync(drawing);
+
+        await drawing.Locator(".contributions-more").ClickAsync();
+        await Assertions.Expect(drawing.GetByText("Réduire")).ToBeVisibleAsync();
+        await SmallButtons.AssertNoneAsync(page);
+        var unfolded = await PlacesInRoleAsync(drawing);
+
+        Assert.Equal(folded.Role, unfolded.Role, tolerance: 0.5);
+        Assert.Equal(folded.Names[0], unfolded.Names[0], tolerance: 0.5);
+        // The lines of names evenly spaced, that of the link included.
+        var lines = unfolded.Names.Select(top => Math.Round(top, 1)).Distinct().ToList();
+        Assert.True(lines.Count > 1);
+        Assert.All(lines.Zip(lines.Skip(1), (line, next) => next - line), step => Assert.Equal(lines[1] - lines[0], step, tolerance: 0.5));
+        Assert.True(await drawing.EvaluateAsync<bool>("""
+            row => [...row.querySelectorAll('.contributor')].every(name => {
+                name.scrollIntoView({ block: 'center' });
+                const box = name.getBoundingClientRect();
+                return document.elementFromPoint((box.left + box.right) / 2, box.bottom - 2) === name;
+            })
+            """));
+    }
+
     [Theory, InEachTheme]
     public async Task AuthorsOfARole_StayFolded_AcrossTheViewer(string theme)
     {
@@ -241,6 +275,20 @@ public sealed partial class AlbumRecordTests(RecordsApplication application) : B
 
     [GeneratedRegex(@"/albums/[0-9a-f-]+$")]
     private static partial Regex RecordAddress();
+
+    // The tops of the label of a role and of its names, from the top of its row.
+    private static async Task<(double Role, double[] Names)> PlacesInRoleAsync(ILocator row)
+    {
+        var tops = await row.EvaluateAsync<double[]>("""
+            row => {
+                const role = row.closest('dl > div');
+                return [role.querySelector('.contributions-role'), ...row.querySelectorAll('.contributor')]
+                    .filter(element => element.checkVisibility())
+                    .map(element => element.getBoundingClientRect().top - role.getBoundingClientRect().top);
+            }
+            """);
+        return (tops[0], tops[1..]);
+    }
 
     // The names shown of a row, and the link that unfolds the others, all on the line of the first name.
     private static Task<bool> OnOneLineAsync(ILocator row) => row.EvaluateAsync<bool>("""

@@ -145,7 +145,10 @@
     <value>Retirer la collection</value>
   </data>
   <data name="Collection.Restore" xml:space="preserve">
-    <value>Rétablir</value>
+    <value>Rétablir {0}</value>
+  </data>
+  <data name="Collection.Restore.Title" xml:space="preserve">
+    <value>Rétablir la collection</value>
   </data>
   <data name="Collection.Locked" xml:space="preserve">
     <value>Utilisée : ne peut pas être retirée</value>

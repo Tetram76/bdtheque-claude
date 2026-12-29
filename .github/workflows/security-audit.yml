@@ -6,9 +6,9 @@ name: Security audit
 # fails, hence only notifies the user who created the workflow, when a vulnerability absent from that list
 # shows up, the other jobs failing on a technical problem only: a known one does not repeat the
 # notification every day. It is no required check: a vulnerability that no
-# correction fixes yet never blocks a pull request. The agent reads the issue in its version watch, once
-# per run of this audit, and records the date of that watch in the issue body: rewriting the whole body
-# here removes it, which makes the next watch due (gestion-projet/revue-tickets/issues.md).
+# correction fixes yet never blocks a pull request. The issue also says what makes the treatment by the agent
+# due, established here without any agent: a new vulnerability, a correction that became available, the monthly
+# upgrade, or a job that failed (.github/scripts/Update-SecurityAudit.ps1).
 on:
   schedule:
     - cron: "11 6 * * *"
@@ -20,6 +20,11 @@ permissions:
 concurrency:
   group: security-audit
   cancel-in-progress: false
+
+# Declared, for pipefail: a listing whose query failed would otherwise read as "no vulnerability".
+defaults:
+  run:
+    shell: bash
 
 jobs:
   nuget:
@@ -41,6 +46,8 @@ jobs:
       # Every package, transitive ones included. The builds only warn about a vulnerable package
       # (Directory.Build.props), so that one no version fixes yet does not block the development.
       - name: Audit NuGet packages
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           dotnet restore Bdtheque.slnx
           dotnet list Bdtheque.slnx package --vulnerable --include-transitive --format json > vulnerable.json
@@ -49,12 +56,24 @@ jobs:
             | "nuget \($package.id): \(.advisoryurl)"' vulnerable.json \
             | sort -u > vulnerabilities-nuget.txt
           cat vulnerabilities-nuget.txt
+          # The version that corrects each one, once its advisory gives one.
+          : > corrections.txt
+          while read -r _ package advisory; do
+            gh api "/advisories/${advisory##*/}" > advisory.json
+            jq -r --arg package "${package%:}" '.ghsa_id as $id | .vulnerabilities[]
+              | select(.package.ecosystem == "nuget" and (.package.name | ascii_downcase) == ($package | ascii_downcase))
+              | .first_patched_version // empty | "nuget \($package): \(.) (\($id))"' advisory.json >> corrections.txt
+          done < vulnerabilities-nuget.txt
+          sort -u corrections.txt > corrections-nuget.txt
+          cat corrections-nuget.txt
 
       - name: Upload the findings
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vulnerabilities-nuget
-          path: vulnerabilities-nuget.txt
+          path: |
+            vulnerabilities-nuget.txt
+            corrections-nuget.txt
 
   images:
     name: Docker image (${{ matrix.image }})
@@ -131,89 +150,104 @@ jobs:
           grep -hoP 'uses:\s*\K[\w.-]+/[\w.-]+(/[\w./-]+)?@[0-9a-f]{40} # v\d+\.\d+\.\d+' .github/workflows/*.yml \
             | sed -E 's#^([^/]+/[^/@]+)[^@]*@#\1@#; s/@[0-9a-f]{40} # v/@/' | sort -u > actions.txt
           cat actions.txt
+          : > vulnerabilities.txt
+          : > corrections.txt
           while read -r action; do
-            gh api "/advisories?ecosystem=actions&affects=$action&per_page=100" \
-              --jq ".[] | \"action ${action%@*}: \(.html_url)\""
-          done < actions.txt | sort -u > vulnerabilities-actions.txt
-          cat vulnerabilities-actions.txt
+            gh api "/advisories?ecosystem=actions&affects=$action&per_page=100" > advisories.json
+            jq -r --arg action "${action%@*}" '.[] | "action \($action): \(.html_url)"' advisories.json >> vulnerabilities.txt
+            # The version that corrects each one, once its advisory gives one.
+            jq -r --arg action "${action%@*}" '.[] | .ghsa_id as $id | .vulnerabilities[]
+              | select(.package.ecosystem == "actions" and (.package.name | ascii_downcase | startswith($action | ascii_downcase)))
+              | .first_patched_version // empty | "action \($action): \(.) (\($id))"' advisories.json >> corrections.txt
+          done < actions.txt
+          sort -u vulnerabilities.txt > vulnerabilities-actions.txt
+          sort -u corrections.txt > corrections-actions.txt
+          cat vulnerabilities-actions.txt corrections-actions.txt
 
       - name: Upload the findings
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vulnerabilities-actions
-          path: vulnerabilities-actions.txt
+          path: |
+            vulnerabilities-actions.txt
+            corrections-actions.txt
 
+  # The version watch of the agent: whether a newer image may correct a vulnerability, and whether the monthly upgrade has
+  # something to upgrade. Deciding what to upgrade stays the agent's.
+  versions:
+    name: Available versions
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    # The runs of this audit and its tracking issue, which the watch also reads.
+    permissions:
+      contents: read
+      actions: read
+      issues: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The SDK of the Dockerfiles (SdkVersionTests).
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.405"
+          # The SDK of the runner image when it has it, without the LTS runtime pre-pass: no download (SdkVersionTests).
+          check-latest: false
+          skip-lts-prepass: true
+
+      - name: Restore
+        run: dotnet restore Bdtheque.slnx
+
+      - name: Watch the versions
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/Get-DependencyUpdates.ps1 -Json updates.json
+
+      - name: Upload the versions
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: versions
+          path: updates.json
+
+  # Even when a job failed: its missing result makes the treatment due, which the issue must say. A run on another branch,
+  # made to try a change, leaves its findings in its artifacts and its log.
   report:
     name: Report
-    needs: [nuget, images, actions]
+    needs: [nuget, images, actions, versions]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-26.04
     permissions:
+      contents: read
       issues: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
     outputs:
       findings: ${{ steps.update.outputs.findings }}
     steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
       - name: Download the findings
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: vulnerabilities-*
+          path: findings
           merge-multiple: true
 
-      # The issue body holds the list between two markers; a vulnerability missing from it is new. An entry
-      # names the component (package, or image of the matrix) and the advisory, not the version: an
-      # upgrade that leaves a known vulnerability in place does not report it again.
-      - name: Update the known vulnerabilities
+      # The notification job fails on a new vulnerability, this one on a technical problem only. An entry names the
+      # component (package, or image of the matrix) and the advisory, not the version: an upgrade that leaves a known
+      # vulnerability in place does not report it again.
+      - name: Update the tracking issue
         id: update
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          export LC_ALL=C
-          cat vulnerabilities-*.txt | sort -u > current.txt
-          gh label create security-audit --color B60205 --description "Security and dependency-updates harness: tracking issue and tickets opened from it" --force
-          # Borne by the tracking issue of every harness, and by them only, whereas security-audit also groups
-          # the chantiers of the harness: the tracking issue is the one with both (gestion-projet/revue-tickets/issues.md).
-          gh label create harness --color 5319E7 --description "Tracking issue of a harness, never any other ticket" --force
-          # Borne by every ticket created on an agent's own initiative, a tracking issue included, never by a request of the
-          # user (gestion-projet/revue-tickets/issues.md).
-          gh label create agent --color BFD4F2 --description "Ticket created on an agent's own initiative, not on a request of the user" --force
-          issue=$(gh issue list --label security-audit --label harness --state all --limit 1 --json number -q '.[0].number')
-          if [ -n "$issue" ]; then
-            # A single sed, which succeeds whether or not the list is empty (a filtering grep would fail
-            # on an empty one under pipefail).
-            gh issue view "$issue" --json body -q .body | tr -d '\r' \
-              | sed -n '/^<!-- list -->$/,/^<!-- end -->$/{/^<!--/d;/^```/d;p}' | sort -u > known.txt
-          else
-            : > known.txt
-          fi
-          comm -23 current.txt known.txt > new.txt
-          {
-            echo "Vulnérabilités connues des technologies du dépôt, tenues à jour chaque jour par le contrôle de sécurité (\`.github/workflows/security-audit.yml\`, \`gestion-projet/depot/mises-a-jour-des-dependances.md\`). Chacune est corrigée dès qu'une correction est disponible."
-            echo
-            echo "Dernier contrôle : $(date -u +%F)"
-            echo
-            echo "<!-- list -->"
-            echo '```text'
-            cat current.txt
-            echo '```'
-            echo "<!-- end -->"
-          } > body.md
-          if [ -z "$issue" ]; then
-            # Only the initial title: the user may change it, the issue being found by its labels alone. The type of
-            # a tracking issue is Task (gestion-projet/revue-tickets/issues.md), set at its creation through the REST API.
-            issue=$(gh api "repos/$GH_REPO/issues" -f title="Harnais sécurité : Vulnérabilités connues" -F body=@body.md \
-              -f type=Task -f 'labels[]=security-audit' -f 'labels[]=harness' -f 'labels[]=agent' --jq .number)
-          else
-            gh issue edit "$issue" --body-file body.md
-          fi
-          # Never closed, even with no entry left (gestion-projet/revue-tickets/issues.md): one found closed is reopened,
-          # by setting its state, which an open issue takes harmlessly. A refusal only warns: the issue is written, and
-          # the entries to notify are still to be passed on; the next run tries again.
-          gh api -X PATCH "repos/$GH_REPO/issues/$issue" -f state=open --silent \
-            || echo "::warning::The tracking issue #$issue could not be set open."
-          # The notification job fails on a new vulnerability, this one on a technical problem only.
-          cat new.txt
-          delimiter="findings-$(cat /proc/sys/kernel/random/uuid)"
-          { echo "findings<<$delimiter"; cat new.txt; echo "$delimiter"; } >> "$GITHUB_OUTPUT"
+          ./.github/scripts/Update-SecurityAudit.ps1 -Findings findings -New new.txt
+          $new = Get-Content new.txt
+          $new
+          $delimiter = "findings-$([guid]::NewGuid())"
+          @("findings<<$delimiter"; $new; $delimiter) | Add-Content $env:GITHUB_OUTPUT
 
   notify:
     name: Findings to treat

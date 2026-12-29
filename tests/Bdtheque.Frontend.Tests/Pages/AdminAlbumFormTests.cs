@@ -946,7 +946,8 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         Assert.NotNull(genres.QuerySelector(".classification-tags-name .modified-mark"));
         var removed = Tag(genres, "Humour");
         Assert.Equal("removed", removed.GetAttribute("data-variant"));
-        Assert.Equal("Rétablir", removed.QuerySelector(".tag-restore")!.TextContent);
+        var restore = removed.QuerySelector(".tag-restore")!;
+        Assert.Equal(("Rétablir «\u00A0Humour\u00A0»", "Rétablir"), (restore.GetAttribute("aria-label"), restore.GetAttribute("title")));
 
         await page.ClickAsync(() => Tag(page.FindAll(".classification-tags")[0], "Humour").QuerySelector(".tag-restore")!);
 

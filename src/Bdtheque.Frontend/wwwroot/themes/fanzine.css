@@ -142,6 +142,8 @@
     --border-block: 2px dashed #006BAA;
     --border-width-control: 2px;
     --border-style-field: dashed;
+    /* As the buttons of the theme: its fields and frames being dashed, a dashed action could not be told from them (#807, #856). */
+    --addition-border-style: solid;
     --border-width-help: 0;
     --radius-help: 50%;
     --border-header: 2px dashed #006BAA;
@@ -552,10 +554,3 @@
     rotate: -1.5deg;
     mix-blend-mode: multiply;
 }
-
-/* « Ajouter » of a list of records in a solid frame, as the buttons of the theme: its fields and frames are dashed,
-   which the dashed action could not be told from (#807). */
-[data-theme="fanzine"] .record-tags .record-tags-add {
-    border-style: solid;
-}
-

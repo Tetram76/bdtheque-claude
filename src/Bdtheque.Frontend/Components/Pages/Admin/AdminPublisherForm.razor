@@ -90,9 +90,11 @@ else
                                                 <input id="@control.Id" type="text" placeholder="@L["Collection.Name"]"
                                                        aria-describedby="@control.DescribedBy" aria-invalid="@control.Invalid"
                                                        @bind="collection.Name" @bind:event="oninput" />
-                                                @if (state?.Modified == true)
+                                                @* Its room kept from the start on every row, so that its coming does not narrow the name (#856);
+                                                   none for a new publisher, which has no mark. *@
+                                                @if (Entry.Id is not null)
                                                 {
-                                                    <span class="publisher-collection-mark" aria-hidden="true"><ModifiedMark /></span>
+                                                    <span class="publisher-collection-mark" aria-hidden="true"><ModifiedMark Modified="@(state?.Modified == true)" /></span>
                                                 }
                                             </span>
                                         </Field>
@@ -108,7 +110,10 @@ else
                                 <span class="publisher-collection-action">
                                     @if (collection.Removed)
                                     {
-                                        <button type="button" class="publisher-collection-restore" @onclick="() => collection.Removed = false">@L["Collection.Restore"]</button>
+                                        <button type="button" class="publisher-collection-restore" aria-label="@L["Collection.Restore", Citation.Of(Label(collection))]"
+                                                title="@L["Collection.Restore.Title"]" @onclick="() => collection.Removed = false">
+                                            <Icon Name="IconName.Restore" />
+                                        </button>
                                     }
                                     else if (collection.InUse)
                                     {
@@ -134,7 +139,7 @@ else
                     <RedoLine Id="publisher-collections-redo" State="collectionsState" />
                 }
                 <span>
-                    <button type="button" class="publisher-collections-add" @onclick="AddCollection"><Icon Name="IconName.Add" /><span>@L["Collections.Add"]</span></button>
+                    <AddToListButton Text="@L["Collections.Add"]" OnClick="AddCollection" />
                 </span>
             </div>
         </Block>

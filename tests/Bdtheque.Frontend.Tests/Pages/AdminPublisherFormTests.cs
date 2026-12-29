@@ -190,7 +190,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
         Assert.Equal("Retirée à l'enregistrement", removed.QuerySelector(".publisher-collection-count")!.TextContent.Trim());
         Assert.Equal("Modifications non enregistrées", page.Find(".save-bar-state-long").TextContent);
 
-        await page.ClickAsync(() => page.FindAll(".publisher-collection")[2].QuerySelector("button")!);
+        await page.ClickAsync("button[aria-label='Rétablir «\u00A0Les Romans (À suivre)\u00A0»']");
 
         Assert.Equal("Les Romans (À suivre)", page.FindAll(".publisher-collection")[2].QuerySelector("input")!.GetAttribute("value"));
         Assert.Equal("Aucune modification", page.Find(".save-bar-state-long").TextContent);
@@ -202,11 +202,11 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
         var page = OpenPublisher();
         // Named as every button that creates a record (« Nouvel album », « Nouveau genre »…), its accessible name included
         // (visuel/saisie-editeur/contenu.md, decision of the user, #620).
-        var add = page.Find(".publisher-collections-add");
+        var add = page.Find(".add-to-list");
         Assert.Equal("Nouvelle collection", add.TextContent.Trim());
         Assert.Null(add.GetAttribute("aria-label"));
 
-        await page.ClickAsync(".publisher-collections-add");
+        await page.ClickAsync(".add-to-list");
 
         var added = page.FindAll(".publisher-collection")[4];
         Assert.Equal("Nouvelle", added.QuerySelector(".tag")!.TextContent.Trim());
@@ -249,7 +249,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
 
         await page.InputAsync($"#publisher-collection-{FacSimile}", "Fac-similé (rééditions)");
         await page.ClickAsync("button[aria-label='Retirer «\u00A0Les Romans (À suivre)\u00A0»']");
-        await page.ClickAsync(".publisher-collections-add");
+        await page.ClickAsync(".add-to-list");
         await page.InputAsync(() => page.FindAll(".publisher-collection")[4].QuerySelector("input")!, "Sakka");
         await page.SubmitAsync("form");
 
@@ -421,7 +421,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
 
         await page.InputAsync("#publisher-name", "Casterman BD");
         await page.ClickAsync("button[aria-label='Retirer «\u00A0Les Romans (À suivre)\u00A0»']");
-        await page.ClickAsync(".publisher-collections-add");
+        await page.ClickAsync(".add-to-list");
         await page.InputAsync(() => page.FindAll(".publisher-collection")[4].QuerySelector("input")!, "Sakka");
         await page.SubmitAsync("form");
 
@@ -534,7 +534,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
         var page = OpenPublisher();
 
         await page.ClickAsync("button[aria-label='Retirer «\u00A0Les Romans (À suivre)\u00A0»']");
-        await page.ClickAsync(".publisher-collections-add");
+        await page.ClickAsync(".add-to-list");
 
         Assert.Equal("Nouvelle", page.FindAll(".publisher-collection")[4].QuerySelector(".tag")!.TextContent.Trim());
         Assert.Equal("Retirée à l'enregistrement", page.FindAll(".publisher-collection")[2].QuerySelector(".publisher-collection-count")!.TextContent.Trim());
@@ -547,7 +547,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
         var page = OpenNew();
 
         await page.InputAsync("#publisher-name", "Casterman");
-        await page.ClickAsync(".publisher-collections-add");
+        await page.ClickAsync(".add-to-list");
         await page.InputAsync(() => page.Find(".publisher-collection input"), "Écritures");
 
         Assert.Empty(page.FindAll(".modified-mark"));
@@ -643,7 +643,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
         var page = await ReloadedAfterAsync(async form =>
         {
             await form.ClickAsync("button[aria-label='Retirer «\u00A0Les Romans (À suivre)\u00A0»']");
-            await form.ClickAsync(".publisher-collections-add");
+            await form.ClickAsync(".add-to-list");
             await form.InputAsync(() => form.FindAll(".publisher-collection")[4].QuerySelector("input")!, "Sakka");
         });
         Assert.Equal(4, page.FindAll(".publisher-collection").Count);
