@@ -1,8 +1,9 @@
 namespace Bdtheque.Infrastructure.Tests;
 
 /// <summary>
-/// The GitHub Actions of the version watch (gestion-projet/depot/mises-a-jour-des-dependances.md), as
-/// scripts/DependencyUpdates.psm1 reads them for scripts/Get-DependencyUpdates.ps1: the releases of an action are its
+/// The version watch (gestion-projet/depot/mises-a-jour-des-dependances.md), as scripts/DependencyUpdates.psm1 reads
+/// its releases for scripts/Get-DependencyUpdates.ps1. A technology of which the repository states only the series is
+/// reported for a newer series, never for a patch, which its environment brings. For the GitHub Actions, the releases of an action are its
 /// vX.Y.Z tags, each with the commit it designates, read by git, which a cloud session's proxy lets read any public
 /// repository; the publication date of a release is read from the GitHub API, and a release whose date cannot be read
 /// is never taken for an old one, which would let it escape the wait of 7 days. git and gh are replaced by fakes, first
@@ -120,6 +121,68 @@ public sealed class DependencyUpdatesScriptTests : IDisposable
 
         Assert.False(result.Succeeded, result.Output);
         Assert.Contains($"Action {Repository}: git ls-remote failed with exit code 128.", result.Output);
+    }
+
+    [Theory]
+    [InlineData("7.4", "7.6.11", "7.6", "minor")]
+    [InlineData("7", "7.6.11", "7.6", "minor")]
+    [InlineData("21", "25.0.5.1+2", "25", "major")]
+    // The environment brings the patches of the series: nothing to change in the repository.
+    [InlineData("7.6", "7.6.11", "7.6", null)]
+    [InlineData("25", "25.0.5.1+2", "25", null)]
+    // A repository ahead of the long-term support is not sent back to it.
+    [InlineData("7.7", "7.6.11", "7.6", null)]
+    public async Task SeriesThatTheRepositoryFixes_IsReportedOnlyWhenANewerOneIsSupported(string current, string latest, string latestSeries, string? kind)
+    {
+        var result = await RunAsync($$"""
+            $update = New-SeriesUpdate 'Tool' '{{current}}' '{{latest}}' '{{latestSeries}}' '2026-11-20T00:00:00Z' -Now ([DateTimeOffset] '2026-12-02T00:00:00Z') -MinimumAgeDays 7
+            if ($update) { "$($update.Current)|$($update.Latest)|$($update.Kind)|$($update.TooRecent)" }
+            """);
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Equal(kind is null ? [] : [$"{current}|{latest}|{kind}|False"], Lines(result.Output));
+    }
+
+    [Fact]
+    public async Task UbuntuReleases_AreListedOldestFirst_WithTheirCodeNameDateAndSupport()
+    {
+        // As changelogs.ubuntu.com publishes it: the version bears its point release, and the form of the dates varies.
+        await File.WriteAllTextAsync(Path.Combine(_state, "meta-release-lts"), """
+            Dist: dapper
+            Name: Dapper Drake
+            Version: 6.06 LTS
+            Date: Thu, 01 Jun 2006 9:00:00 UTC
+            Supported: 0
+
+            Dist: noble
+            Name: Noble Numbat
+            Version: 24.04.5 LTS
+            Date: Thu, 25 April 2024 00:24:04 UTC
+            Supported: 1
+
+            Dist: resolute
+            Name: Resolute Raccoon
+            Version: 26.04.1 LTS
+            Date: Thu, 23 April 2026 00:26:04 UTC
+            Supported: 1
+            """);
+
+        var result = await RunAsync("""
+            ConvertFrom-UbuntuMetaRelease (Get-Content (Join-Path $env:FAKE_STATE 'meta-release-lts') -Raw) |
+                ForEach-Object { "$($_.Name)|$($_.Version)|$($_.Published.ToString('yyyy-MM-dd'))|$($_.Supported)" }
+            """);
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Equal(["dapper|6.06|2006-06-01|False", "noble|24.04|2024-04-25|True", "resolute|26.04|2026-04-23|True"], Lines(result.Output));
+    }
+
+    [Fact]
+    public async Task UnreadableUbuntuReleases_StopTheWatchWithTheirCause()
+    {
+        var result = await RunAsync("ConvertFrom-UbuntuMetaRelease '<html>Sign in</html>'");
+
+        Assert.False(result.Succeeded, result.Output);
+        Assert.Contains("No supported Ubuntu LTS", result.Output);
     }
 
     public void Dispose() => Directory.Delete(_state, recursive: true);

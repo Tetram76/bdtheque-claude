@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2026-12-30
+
+* **Exigence de l'utilisateur** : le relevé des versions contrôle toutes les technologies du projet, pas seulement celles de son code. **Choix** : PowerShell, Java et Ubuntu, dont le dépôt ne fixe que la série, n'y sont signalés que pour une série LTS plus récente ; une technologie ajoutée entre dans le relevé dans la même Pull Request, ce que vérifie un test ([Mises à jour des dépendances](gestion-projet/depot/mises-a-jour-des-dependances.md)).
+
 ## 2026-12-29
 
 * **Exigences de l'utilisateur** : les livres blancs du projet, version complète et digest, ont leurs règles : dossier dédié hors du `/.speckit/`, formats Markdown et PDF, cible, forme, analyse factuelle, mise à jour à sa demande uniquement, historique des versions en tête, PDF mis en page comme une publication et modifié dans le même commit de `main` que son texte ([Livres blancs du projet](gestion-projet/depot/livres-blancs.md)). **Choix** : la production des PDF et son contrôle par le CI ([PDF des livres blancs](choix-implementation/outillage/pdf-des-livres-blancs.md)). **Exigence de l'utilisateur** : seuls les liens internes au speckit sont relatifs, tout autre chemin du dépôt est absolu ([Maintenance du .speckit](gestion-projet/gouvernance/maintenance-du-speckit.md)).

@@ -1,7 +1,7 @@
 #Requires -Version 7
 <#
 .SYNOPSIS
-    The GitHub Actions of the version watch, as Get-DependencyUpdates.ps1 reads them.
+    The releases that Get-DependencyUpdates.ps1 reads for the version watch, and the lines it reports.
 
 .DESCRIPTION
     Version watch of gestion-projet/depot/mises-a-jour-des-dependances.md. The releases of an action and their commits
@@ -82,4 +82,47 @@ function New-Update {
     }
 }
 
-Export-ModuleMember -Function Get-ActionReleases, Get-ActionPublished, New-Update
+function New-SeriesUpdate {
+    <#
+    A line of the watch for a technology of which the repository states only the series (e.g. PowerShell 7.4, Java 21):
+    the environment that provides it brings its patches, so only a newer series calls for a change of the repository.
+    Returns nothing when the series in use is the latest one, or ahead of it.
+    #>
+    param(
+        [string] $Component, [string] $CurrentSeries, [string] $Latest, [string] $LatestSeries,
+        $Published, [DateTimeOffset] $Now, [int] $MinimumAgeDays
+    )
+    # [version] refuses a major version alone.
+    $currentVersion, $latestVersion = $CurrentSeries, $LatestSeries | ForEach-Object { [version] ($_ -match '\.' ? $_ : "$_.0") }
+    if ($latestVersion -gt $currentVersion) {
+        New-Update $Component $CurrentSeries $Latest $currentVersion $latestVersion $Published -Now $Now -MinimumAgeDays $MinimumAgeDays
+    }
+}
+
+function ConvertFrom-UbuntuMetaRelease {
+    <#
+    The long-term support releases of Ubuntu, oldest first, from the list its own upgrade tool reads
+    (changelogs.ubuntu.com/meta-release-lts): one block of "Key: value" lines per release. Name is the code name, which
+    the tags of some images bear instead of the version; the version loses its point release, which no tag bears.
+    #>
+    param([string] $Content)
+    $releases = foreach ($block in $Content -split '(?:\r?\n){2,}') {
+        if ($block -match '(?m)^Dist: (\S+)') {
+            $name = $Matches[1]
+            if ($block -notmatch '(?m)^Version: (\d+\.\d+)') { throw "Ubuntu ${name}: no version in the list of the releases." }
+            $version = $Matches[1]
+            if ($block -notmatch '(?m)^Date: \w+, (.+?) UTC') { throw "Ubuntu ${name}: no date in the list of the releases." }
+            [pscustomobject]@{
+                Name      = $name
+                Version   = $version
+                # Not ParseExact: the months are abbreviated or not, the hours on one digit or two.
+                Published = [DateTimeOffset]::Parse($Matches[1], [cultureinfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::AssumeUniversal)
+                Supported = $block -match '(?m)^Supported: 1'
+            }
+        }
+    }
+    if (-not ($releases | Where-Object Supported)) { throw 'No supported Ubuntu LTS in the list of the releases.' }
+    $releases | Sort-Object { [version] $_.Version }
+}
+
+Export-ModuleMember -Function Get-ActionReleases, Get-ActionPublished, New-Update, New-SeriesUpdate, ConvertFrom-UbuntuMetaRelease
