@@ -4,7 +4,7 @@ title: 'Livres blancs du projet'
 description: 'Ce qu''est un livre blanc, quel que soit son sujet (principe, forme, analyse factuelle, dossier hors du /.speckit/, Markdown et PDF, mise à jour à la demande de l''utilisateur uniquement), puis ce qui est propre aux deux du projet, version complète et digest (sujet, cible, contrôles présentés) ; à lire pour rédiger ou modifier l''un d''eux.'
 applies_to:
   - 'docs/livre-blanc/**'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T19:52:18Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T19:53:14Z }
 ---
 
 # Livres blancs du projet
@@ -20,7 +20,7 @@ Un livre blanc présente la solution au problème qu'il aborde, et non une parti
 - **Élément laissé de côté, signalé avec sa raison** : ce que le livre blanc ne présente pas de la solution est signalé, avec sa raison, au moins dans le livre blanc lui-même.
 - **Cible** : la cible d'un livre blanc est le public auquel il est destiné (ex. des équipes techniques). Chaque livre blanc a la sienne, et il est écrit pour elle : il s'adresse à ces lecteurs, et leur reste compréhensible même s'ils ne connaissent pas le projet.
 - **Des visuels plutôt qu'un long discours**, y compris dans les tableaux : le texte de leurs cellules est rendu facile à lire par des listes à puces ou d'autres repères visuels, et non laissé en phrases denses.
-- **L'intention, pas les ratés** : un livre blanc présente ce qui est voulu, même si la pratique a des ratés (ex. un contrôle hebdomadaire manqué à cause d'une panne reste présenté comme hebdomadaire). Il ne dresse pas la liste des ratés et n'en exagère pas l'importance : seuls y ont leur place ceux qui se produisent pratiquement toujours, ou au moins à une fréquence significative.
+- **L'intention, pas les ratés** : un livre blanc présente ce qui est voulu, même si la pratique a des ratés (ex. un contrôle hebdomadaire manqué à cause d'une panne ou de vacances reste présenté comme hebdomadaire). Il ne dresse pas la liste des ratés et n'en exagère pas l'importance : seuls y ont leur place ceux qui se produisent pratiquement toujours, ou au moins à une fréquence significative.
 - **Rien d'étranger à son objet** : il ne traite que du problème qu'il aborde et de sa solution, sans réunir des sujets qui n'ont pas de rapport entre eux.
 
 ### Méthode : une analyse factuelle
