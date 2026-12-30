@@ -1,6 +1,5 @@
 /* Under the page, aligned on its content (.app-main), apart from it by a rule: discreet, but on every page. */
 .app-footer {
-    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;

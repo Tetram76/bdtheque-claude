@@ -311,9 +311,16 @@
     padding: 1.875rem 2.75rem;
 }
 
-/* What is drawn past a case (the spikes of a noise, the lines past a corner) never widens the page. */
-[data-theme="planche"] .app-main {
+/* What is drawn past a case (the spikes of a noise, the lines past a corner) never widens the home page. Only there: the
+   save bar of a form fills the width of the screen, past the page. */
+[data-theme="planche"] .app-main:has(.home-board, .home-board-empty) {
     overflow-x: clip;
+}
+
+/* The foot of the home page, in the middle of which the number of the page is set. The foot of the other pages stays in the
+   flow: positioned, it would come above what a page paints behind it. */
+[data-theme="planche"] .app-footer:has(.footer-page-number) {
+    position: relative;
 }
 
 /* On a smartphone, the cover in the spotlight goes past its case without reaching the edge of the screen. */
