@@ -83,6 +83,9 @@ let currentScreen = 0;
 // The commit the user launched, which only they know: the head may have moved since, and what was pushed after the launch
 // was not seen. It is what they judge and validate, so it changes on their word alone, never when this page is updated.
 let launched = '';
+// The three parts of the saved progress arrive separately, in any order: nothing is judged before all have, since a
+// verdict replaces the whole record of its point.
+const awaited = new Set(['points', 'launched', 'commits']);
 let ready = false;
 // Controls are enabled or disabled by paint() alone, from the pending work of the page and of each card: a repaint may come
 // at any time, from a change of screen or of the saved progress, and would undo what another function has set. What is
@@ -96,14 +99,14 @@ let assets = null;
 
 const stateOf = id => records[id]?.state || 'todo';
 
-// A correction pushed after the launched commit is not on the user's screen yet. One whose commit is not listed yet cannot
-// be placed: it counts as not seen.
+// A correction or a validation recorded for a later commit than the launched one is not about what is on the user's screen.
+// One whose commit is not listed yet cannot be placed: it counts as later.
 const isUnseen = id => {
-  if (stateOf(id) !== 'fixed') {
+  if (!['fixed', 'ok'].includes(stateOf(id))) {
     return false;
   }
-  const corrected = commits.indexOf(records[id].commit);
-  return corrected < 0 || corrected > commits.indexOf(launched);
+  const recorded = commits.indexOf(records[id].commit);
+  return recorded < 0 || recorded > commits.indexOf(launched);
 };
 
 function listCommits() {
@@ -190,7 +193,7 @@ async function whilePending(owner, work) {
   }
 }
 
-const isCardLocked = card => !database || !launched || page.pending > 0 || card.pending > 0;
+const isCardLocked = card => !ready || !launched || page.pending > 0 || card.pending > 0;
 const isPageWorking = () => page.pending > 0 || Object.values(cards).some(card => card.pending > 0);
 
 // True once sent, otherwise the reason to show.
@@ -488,7 +491,11 @@ function stateText(id) {
   if (!ready) {
     return '';
   }
-  return launched && isUnseen(id) ? `Corrigé dans ${records[id].commit}, à relancer` : STATE_NAMES[stateOf(id)];
+  const state = stateOf(id);
+  if (!launched || !isUnseen(id)) {
+    return STATE_NAMES[state];
+  }
+  return `${state === 'ok' ? 'Validé sur' : 'Corrigé dans'} ${records[id].commit}, à relancer`;
 }
 
 function remarkItem(remark) {
@@ -549,6 +556,16 @@ function launchedText() {
     + `Vous continuez à juger ${launched} tant que vous n'avez pas relancé la commande.`;
 }
 
+function endText(done, allValidated) {
+  if (done) {
+    return 'Tous les points sont validés. Un dernier clic l\'annonce à Claude.';
+  }
+  if (allValidated) {
+    return `Des points ont été validés sur un commit plus récent que ${launched} : relancez la commande et indiquez-le.`;
+  }
+  return 'Ce bouton s\'active quand tous les points sont validés.';
+}
+
 function paint() {
   const counts = { ok: 0, ko: 0, fixed: 0, todo: 0 };
   for (const id of pointIds) {
@@ -558,16 +575,15 @@ function paint() {
   screenViews.forEach(paintScreen);
   paintProgress(counts);
 
-  const done = counts.ok === pointIds.length && launched !== '';
+  const allValidated = counts.ok === pointIds.length && launched !== '';
+  const done = ready && allValidated && !pointIds.some(isUnseen);
   const working = isPageWorking();
-  byId('run').disabled = !ready || !commits.length || working;
+  byId('run').disabled = !ready || working;
   byId('run').value = launched;
   byId('runtext').textContent = launchFailure + launchedText();
   byId('all').disabled = !done || working || validatedCommit === launched;
   byId('all').textContent = launched ? `Je valide le commit ${launched}` : 'Je valide ce commit';
-  byId('endtext').textContent = done
-    ? 'Tous les points sont validés. Un dernier clic l\'annonce à Claude.'
-    : 'Ce bouton s\'active quand tous les points sont validés.';
+  byId('endtext').textContent = endText(done, allValidated);
 }
 
 async function validateCommit() {
@@ -590,15 +606,26 @@ async function service(name) {
   }
 }
 
+// A first snapshot may be a copy the browser kept from an earlier visit; the one the database confirms follows by itself.
+function receive(part, snapshot) {
+  if (!snapshot.metadata.fromCache) {
+    awaited.delete(part);
+  }
+  ready = awaited.size === 0;
+  paint();
+}
+
 function readLaunched(snapshot) {
   launched = snapshot.data()?.commit || '';
-  paint();
+  receive('launched', snapshot);
 }
 
 function readCommits(snapshot) {
   commits = snapshot.data()?.list || [];
   listCommits();
-  paint();
+  if (commits.length) {
+    receive('commits', snapshot);
+  }
 }
 
 function readRecords(snapshot) {
@@ -608,8 +635,7 @@ function readRecords(snapshot) {
   for (const document of snapshot.docs) {
     records[document.id] = document.data();
   }
-  ready = true;
-  paint();
+  receive('points', snapshot);
 }
 
 byId('title').textContent = `Validation PR ${pullRequest} : ${subject}`;
