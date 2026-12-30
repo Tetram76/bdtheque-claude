@@ -522,6 +522,28 @@
     --home-spotlight-link-display: none;
     --home-stand-display: none;
     --home-page-number-display: none;
+    /* The columns of a newspaper (« La gazette »): the gap of the grid on a wide screen, and the rule drawn after its first
+       column, moved into the gap by its offset; the counters, each set apart from the one before it by a rule, their units as
+       captions; the latest entries as lines of a table, the publisher under the album, the date at the end of the
+       line, without the separator that joins them in the other themes. */
+    --home-wide-gap: var(--home-gap);
+    --home-column-rule: none;
+    --home-column-rule-offset: 0;
+    --home-counter-separator: var(--home-counter-border);
+    --home-counter-unit-size: inherit;
+    --home-counter-unit-weight: inherit;
+    --home-counter-unit-transform: none;
+    --home-counter-unit-spacing: normal;
+    --home-counter-figure-weight: bolder;
+    --home-latest-line-padding: 0;
+    --home-latest-line-rule: none;
+    --home-latest-text-grow: 0;
+    --home-latest-text-columns: none;
+    --home-latest-mention-display: inline;
+    --home-latest-mention-size: inherit;
+    --home-latest-publisher-area: auto;
+    --home-latest-date-area: auto;
+    --home-latest-separator-display: inline;
     /* The color of the line of the festival, which serves its stations, and the text read on it (« N » of a terminus). */
     --color-line: var(--color-accent);
     --color-text-on-line: var(--color-text-on-accent);

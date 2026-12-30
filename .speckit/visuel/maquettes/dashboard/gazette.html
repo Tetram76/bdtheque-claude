@@ -10,8 +10,7 @@
 body{margin:0}
 a{text-decoration:none;color:inherit}a:hover{text-decoration:underline;text-decoration-thickness:2px}
 @media (max-width: 900px){.cols > *{flex-basis:100% !important}}
-.une{display:grid;grid-template-columns:clamp(104px, 28vw, 240px) minmax(0, 1fr);grid-template-areas:"cover head" "cover also";align-items:start}
-@media (max-width: 640px){.une{grid-template-areas:"cover head" "also also"}}
+.une{display:grid;grid-template-columns:clamp(104px, 28vw, 240px) minmax(0, 1fr);align-items:start}
 .lettrine::first-letter{float:left;font-family:Fraunces,Georgia,serif;font-weight:800;font-size:3.3em;line-height:.8;padding:6px 5px 0 0}
 /* Stacked under the front page on a phone, the side column is set apart by a rule above it instead of beside it. */
 @media (max-width: 900px){.side{padding-left:0 !important;border-left:0 !important;padding-top:20px;border-top:4px double currentColor}}
@@ -118,31 +117,34 @@ a{text-decoration:none;color:inherit}a:hover{text-decoration:underline;text-deco
           </a>
         </div>
 
-        <div class="une" style="column-gap: clamp(14px, 3vw, 24px); row-gap: 14px">
-          <a href="#" style="grid-area: cover; display: flex; flex-direction: column; gap: 10px; text-decoration: none">
+        <div class="une" style="column-gap: clamp(14px, 3vw, 24px)">
+          <a href="#" style="display: flex; flex-direction: column; gap: 10px; text-decoration: none">
             <div style="padding: 8px; background: #FF7A6B; transform: rotate(-1.5deg)">
               <div style="aspect-ratio: 3 / 4; background: #2E2A33; display: flex; align-items: center; justify-content: center; color: #A79FB0; font-size: 13px">[Visuel de couverture]</div>
             </div>
           </a>
-          <div style="grid-area: head; min-width: 0; display: flex; flex-direction: column; gap: 8px">
-            <span style="align-self: flex-start; padding: 3px 10px; background: {{accent}}; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em">À la une aujourd'hui</span>
+          <div style="min-width: 0; display: flex; flex-direction: column; gap: 8px">
+            <span style="align-self: flex-start; padding: 3px 10px; background: {{accent}}; text-transform: uppercase; letter-spacing: .08em">À la une aujourd'hui !</span>
             <h2 style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: clamp(22px, 3.2vw, 34px); font-weight: 800; line-height: 1.05"><a href="#">Le Lotus bleu</a></h2>
             <p style="margin: 0; font-size: 15px; color: {{ink2}}">Les Aventures de Tintin - T. 5 · Casterman (Les Aventures de Tintin) [1946]</p>
             <p style="margin: 0; color: {{ink2}}; border-top: 1px solid {{rule}}; padding-top: 10px">Invité en Chine, Tintin s'attaque à un réseau de trafiquants d'opium, déjoue les manœuvres de l'occupant et se lie d'amitié avec le jeune Tchang.</p>
           </div>
-          <div style="grid-area: also; min-width: 0; display: flex; flex-direction: column; gap: 8px">
-            <h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .08em">Tout juste arrivés !</h3>
-            <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
-              <sc-for list="{{recents}}" as="r" hint-placeholder-count="6">
-                <li style="display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 14px; border-bottom: 1px solid {{rule}}">
-                  <a href="#" style="font-weight: 700">{{r.label}}</a>
-                  <span style="flex: none; color: {{ink2}}; font-size: 13px">{{r.date}}</span>
-                </li>
-              </sc-for>
-            </ul>
-            <a href="#" style="font-weight: 700; color: {{link}}">Tous les albums →</a>
-          </div>
         </div>
+
+        <!-- The latest entries under the edition of the day, each on its own line: the album, its publisher under it, its date at the end. -->
+        <section aria-labelledby="h-latest" style="min-width: 0; display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 2px solid {{ink}}">
+          <h2 id="h-latest" style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: 26px; font-weight: 800">Tout juste arrivés !</h2>
+          <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
+            <sc-for list="{{recents}}" as="r" hint-placeholder-count="6">
+              <li style="display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 6px 0; border-bottom: 1px solid {{rule}}">
+                <a href="#" style="color: {{link}}">{{r.label}}</a>
+                <span style="color: {{ink2}}; font-size: 14px">{{r.date}}</span>
+                <a href="#" style="grid-column: 1; justify-self: start; color: {{link}}; font-size: 14px">{{r.publisher}}</a>
+              </li>
+            </sc-for>
+          </ul>
+          <a href="#" style="align-self: flex-start; font-weight: 700; color: {{link}}">Tous les albums →</a>
+        </section>
       </section>
 
       <aside aria-label="Cours et palmarès" style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 28px; padding-left: 28px; border-left: 2px solid {{ink}}">
@@ -267,12 +269,12 @@ class View extends Mockup {
       typesAria,
       heroLine: HERO_LINES[this.state?.heroIndex ?? 0],
       recents: [
-        { label: 'Alors, tout tombe (Blacksad - T. 7)', date: '3 oct.' },
-        { label: "L'Iris blanc (Astérix - T. 40)", date: '28 sept.' },
-        { label: 'Les Indes fourbes', date: '21 sept.' },
-        { label: 'Le Château des étoiles - INT. [1 à 2]', date: '14 sept.' },
-        { label: 'Mister Prairie (Undertaker - T. 7)', date: '9 sept.' },
-        { label: 'Spirou et Fantasio - Hors-série 2', date: '2 sept.' }
+        { label: 'Alors, tout tombe (Blacksad - T. 7)', date: '3 oct.', publisher: 'Dargaud' },
+        { label: "L'Iris blanc (Astérix - T. 40)", date: '28 sept.', publisher: 'Albert René' },
+        { label: 'Les Indes fourbes', date: '21 sept.', publisher: 'Delcourt' },
+        { label: 'Le Château des étoiles - INT. [1 à 2]', date: '14 sept.', publisher: 'Rue de Sèvres' },
+        { label: 'Mister Prairie (Undertaker - T. 7)', date: '9 sept.', publisher: 'Dargaud' },
+        { label: 'Spirou et Fantasio - Hors-série 2', date: '2 sept.', publisher: 'Dupuis' }
       ],
       prices: [
         { label: 'Valeur connue', cur: '31 482 €', today: '44 910 €' },

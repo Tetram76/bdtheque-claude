@@ -10,6 +10,18 @@
         grid-template-columns: var(--home-columns);
         grid-template-areas: var(--home-areas);
         align-items: var(--home-align);
+        gap: var(--home-wide-gap);
+    }
+
+    /* The rule between the first column and the next one, down the whole grid (--home-column-rule), which its margin moves
+       into the gap (--home-column-rule-offset). */
+    .dashboard::after {
+        content: "";
+        grid-column: 1;
+        grid-row: 1 / -1;
+        place-self: stretch end;
+        margin-inline-end: var(--home-column-rule-offset);
+        border-inline-end: var(--home-column-rule);
     }
 
     /* The blocks of the cover are those of the grid while the cover is transparent to it (display: contents). */
@@ -81,6 +93,14 @@
     background: var(--home-counter-background);
     color: var(--home-counter-text);
     rotate: var(--home-counter-tilt);
+    font-size: var(--home-counter-unit-size);
+    font-weight: var(--home-counter-unit-weight);
+    letter-spacing: var(--home-counter-unit-spacing);
+    text-transform: var(--home-counter-unit-transform);
+}
+
+.dashboard-counters li + li {
+    border-inline-start: var(--home-counter-separator);
 }
 
 /* Hidden from sight only in a theme whose masthead gives it (--home-counter-albums-clip), never removed: a screen reader,
@@ -100,6 +120,8 @@
     color: var(--home-counter-figure-color);
     font-family: var(--home-counter-figure-font);
     font-size: var(--home-counter-figure-size);
+    font-weight: var(--home-counter-figure-weight);
+    letter-spacing: normal;
     line-height: 1;
 }
 
@@ -165,6 +187,8 @@
     display: flex;
     flex-direction: var(--home-latest-direction);
     gap: var(--space-s) var(--space-m);
+    padding-block: var(--home-latest-line-padding);
+    border-block-end: var(--home-latest-line-rule);
 }
 
 .dashboard-latest ::deep .cover-slot {
@@ -193,7 +217,28 @@
 
 .dashboard-latest li > div {
     display: grid;
+    flex-grow: var(--home-latest-text-grow);
+    grid-template-columns: var(--home-latest-text-columns);
+    column-gap: var(--space-m);
     min-width: 0;
+}
+
+/* The publisher and the date, one sentence by default, or each in its own place of the line (--home-latest-…-area). */
+.dashboard-latest .dashboard-muted {
+    display: var(--home-latest-mention-display);
+    font-size: var(--home-latest-mention-size);
+}
+
+.dashboard-latest-publisher {
+    grid-area: var(--home-latest-publisher-area);
+}
+
+.dashboard-latest-date {
+    grid-area: var(--home-latest-date-area);
+}
+
+.dashboard-latest-separator {
+    display: var(--home-latest-separator-display);
 }
 
 .dashboard-muted {

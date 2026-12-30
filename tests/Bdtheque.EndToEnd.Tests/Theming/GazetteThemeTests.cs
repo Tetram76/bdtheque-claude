@@ -126,7 +126,9 @@ public sealed class GazetteThemeTests(ApplicationHost application) : BrowserTest
 }
 
 /// <summary>
-/// The front page of a collection (visuel/dashboard/la-gazette.md, Présentation): its greeting is the headline, in italics.
+/// The front page of a collection (visuel/dashboard/la-gazette.md, Présentation): its greeting is the headline, in italics, its
+/// columns are set apart by a rule of ink, its counters are large figures between pale rules, its spotlight is announced by an
+/// amber label, and its latest entries are lines dated at their end.
 /// </summary>
 [Collection(CollectionApplication.Name)]
 public sealed class CollectionGazetteThemeTests(CollectionApplication application) : BrowserTest<CollectionApplication>(application)
@@ -135,12 +137,103 @@ public sealed class CollectionGazetteThemeTests(CollectionApplication applicatio
     [Fact]
     public async Task Greeting_IsAHeadlineInItalics()
     {
-        var page = await NewPageInThemeAsync(ThemeCatalog.Gazette.Key, GazetteThemeTests.Desktop);
-        await PageReadiness.GotoAsync(page, AppPaths.Home);
-        await page.EvaluateAsync("() => document.fonts.ready");
+        var page = await OpenAsync(GazetteThemeTests.Desktop);
 
         await HeadlineAssertions.IsInItalicsAsync(page, "greeting");
     }
+
+    [Fact]
+    public async Task Columns_AreSetApartByARuleOfInk_OnAWideScreenOnly()
+    {
+        var wide = await OpenAsync(GazetteThemeTests.Desktop);
+        var narrow = await OpenAsync(Smartphone);
+
+        // Down the whole page, at the same distance from the front page and from the side column.
+        var board = await BoxAsync(wide.Locator(".dashboard"));
+        var front = await BoxAsync(wide.Locator("[data-area='greeting']"));
+        var side = await BoxAsync(wide.Locator("[data-area='value']"));
+        var rule = await RuleAsync(wide);
+        Assert.Equal(["2px", GazetteThemeTests.Ink], [rule[0], rule[1]]);
+        Assert.Equal(board.Height, Pixels(rule[2]), 1.0);
+        Assert.Equal((side.X - front.X - front.Width) / 2 + 1, -Pixels(rule[3]), 1.0);
+        Assert.Equal("none", (await RuleAsync(narrow))[4]);
+    }
+
+    [Fact]
+    public async Task Counters_AreLargeFigures_BetweenPaleRules()
+    {
+        var page = await OpenAsync(GazetteThemeTests.Desktop);
+
+        var counters = await page.Locator(".dashboard-counters li").EvaluateAllAsync<string[]>("""
+            items => items.map(item => {
+                const style = getComputedStyle(item), figure = getComputedStyle(item.querySelector('strong'));
+                const rule = parseFloat(style.borderLeftWidth) > 0 ? style.borderLeftColor : 'no rule';
+                return [rule, style.textTransform, figure.fontSize].join(' ');
+            })
+            """);
+
+        Assert.Equal(["no rule uppercase 60px", $"{PaleRule} uppercase 60px", $"{PaleRule} uppercase 60px"], counters);
+    }
+
+    [Fact]
+    public async Task Spotlight_IsAnnouncedByAnAmberLabel()
+    {
+        var page = await OpenAsync(GazetteThemeTests.Desktop);
+        var title = page.Locator("[data-area='spotlight'] .block-title");
+
+        var label = await title.EvaluateAsync<string[]>(
+            "title => [getComputedStyle(title).backgroundColor, getComputedStyle(title).color, getComputedStyle(title).textTransform]");
+
+        Assert.Equal([GazetteThemeTests.Amber, GazetteThemeTests.Ink, "uppercase"], label);
+        Assert.True((await BoxAsync(title)).Width < (await BoxAsync(page.Locator("[data-area='spotlight']"))).Width / 2,
+            "The label is as wide as its block.");
+    }
+
+    [Theory, InlineData(1440), InlineData(768), InlineData(414), InlineData(320)]
+    public async Task LatestEntries_AreLinesDatedAtTheirEnd(int width)
+    {
+        var page = await OpenAsync(new ViewportSize { Width = width, Height = 900 });
+
+        var lines = await page.Locator(".dashboard-latest li").AllAsync();
+        Assert.NotEmpty(lines);
+        foreach (var line in lines)
+        {
+            var (box, album) = (await BoxAsync(line), await BoxAsync(line.Locator("a").First));
+            var (publisher, date) = (await BoxAsync(line.Locator(".dashboard-latest-publisher")), await BoxAsync(line.Locator(".dashboard-latest-date")));
+            Assert.Equal(box.X + box.Width, date.X + date.Width, 1.0);
+            Assert.True(date.X >= album.X + album.Width, "The date is not after the album.");
+            Assert.True(date.Y < publisher.Y, "The date is not on the line of the album.");
+            Assert.True(publisher.Y >= album.Y + album.Height - 1, "The publisher is not under the album.");
+            Assert.False(await line.Locator(".dashboard-latest-separator").IsVisibleAsync());
+            Assert.Equal(["1px", "solid", PaleRule], await line.EvaluateAsync<string[]>(
+                "line => (({ borderBottomWidth, borderBottomStyle, borderBottomColor }) => [borderBottomWidth, borderBottomStyle, borderBottomColor])(getComputedStyle(line))"));
+        }
+    }
+
+    private const string PaleRule = "rgb(217, 198, 207)";
+
+    private static readonly ViewportSize Smartphone = new() { Width = 414, Height = 900 };
+
+    private async Task<IPage> OpenAsync(ViewportSize viewport)
+    {
+        var page = await NewPageInThemeAsync(ThemeCatalog.Gazette.Key, viewport);
+        await PageReadiness.GotoAsync(page, AppPaths.Home);
+        await page.EvaluateAsync("() => document.fonts.ready");
+        return page;
+    }
+
+    // The rule between the columns, a drawing of the board set at the end of its first column, its margin leading it into the gap.
+    private static async Task<string[]> RuleAsync(IPage page) => await page.Locator(".dashboard").EvaluateAsync<string[]>("""
+        board => {
+            const rule = getComputedStyle(board, '::after');
+            return [rule.borderInlineEndWidth, rule.borderInlineEndColor, rule.height, rule.marginInlineEnd, rule.content];
+        }
+        """);
+
+    private static double Pixels(string length) => double.Parse(length.Replace("px", "", StringComparison.Ordinal), System.Globalization.CultureInfo.InvariantCulture);
+
+    private static async Task<LocatorBoundingBoxResult> BoxAsync(ILocator locator) =>
+        await locator.BoundingBoxAsync() ?? throw new InvalidOperationException($"{locator} is not displayed.");
 }
 
 /// <summary>
