@@ -587,6 +587,34 @@
       "file": "src/Bdtheque.Frontend/wwwroot/themes/librairie.css",
       "rules": ["[data-theme=\"librairie\"] .home-board .dashboard-spotlight-summary"],
       "reason": "L'écart au-dessus du résumé du coup de cœur ne paraît que pour une édition qui en a un, tirée au hasard chaque jour : le parcours ne peut pas compter sur elle."
+    },
+    {
+      "file": "src/Bdtheque.Frontend/wwwroot/themes/magazine.css",
+      "rules": [
+        "[data-theme=\"magazine\"] [data-area=\"spotlight\"] :is(.dashboard-spotlight-album,.dashboard-spotlight-edition):has(a:focus-visible)"
+      ],
+      "reason": "Le texte rendu entier de l'encart de la une ne paraît que lorsque le clavier atteint le lien qu'il contient : la mesure donne le focus à l'élément que la règle dessine, pas au lien qu'il contient."
+    },
+    {
+      "file": "src/Bdtheque.Frontend/wwwroot/themes/magazine.css",
+      "rules": [
+        "@media (max-width: 21rem) :: [data-theme=\"magazine\"] .home-board-empty>:is([data-area=\"browse\"],[data-area=\"start\"])",
+        "@media (max-width: 21rem) :: [data-theme=\"magazine\"] .home-board-empty>:is([data-area=\"browse\"],[data-area=\"start\"])::before"
+      ],
+      "reason": "Les numéros resserrés du sommaire d'une collection vide ne paraissent que sur un écran plus étroit que ceux de la validation."
+    },
+    {
+      "file": "src/Bdtheque.Frontend/wwwroot/themes/planche.css",
+      "rules": ["@media (max-width: 24rem) :: [data-theme=\"planche\"] .home-board-empty"],
+      "reason": "Les boutons resserrés d'une collection vide ne paraissent que sur un écran plus étroit que ceux de la validation."
+    },
+    {
+      "file": "src/Bdtheque.Frontend/wwwroot/themes/librairie.css",
+      "rules": [
+        "@media (max-width: 24rem),(min-width: 48rem) and (max-width: 64rem) :: [data-theme=\"librairie\"] .home-board-empty .empty-collection-links a",
+        "@media (max-width: 24rem) :: [data-theme=\"librairie\"] .home-board-empty ul.empty-collection-links a"
+      ],
+      "reason": "Les plaques resserrées d'une collection vide ne paraissent que sur un écran plus étroit que ceux de la validation, ou sur une tablette."
     }
   ]
 }
