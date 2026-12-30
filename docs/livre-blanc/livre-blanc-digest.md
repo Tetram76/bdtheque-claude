@@ -54,7 +54,7 @@ L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écri
 | Contrôles locaux | L'agent teste ce qu'il a modifié avant de l'envoyer | Les deux |
 | Relecture par l'agent | L'agent relit tout ce qu'il a modifié | Jugement |
 | Vérification des écrans | L'agent regarde le résultat, sur ordinateur et sur smartphone | Jugement |
-| Tests répétés | Un test sensible au temps est rejoué plusieurs fois | Jugement |
+| Tests répétés | Un test sensible au temps est rejoué plusieurs fois | Automatique |
 
 **À chaque modification**
 

@@ -129,7 +129,7 @@ Ce tableau résume le principe. Les 62 contrôles sont présentés un par un dan
 
 Deux notions servent à lire les tableaux.
 
-- **Déterministe** : le contrôle applique une règle fixe, sans jugement. Sur le même code, avec les mêmes outils et les mêmes données, il est conçu pour donner le même résultat. Un contrôle **non déterministe** repose sur l'appréciation d'une IA ou d'une personne, ou sur le hasard.
+- **Déterministe** : le contrôle applique une règle fixe, sans jugement. Sur le même code, avec les mêmes outils et les mêmes données, il est conçu pour donner le même résultat. Un contrôle **non déterministe** peut donner un résultat différent d'une fois à l'autre, le plus souvent parce qu'il repose sur l'appréciation d'une IA ou d'une personne.
 - **Effet** : un contrôle peut bloquer de deux façons. **Bloque** signifie qu'un outil refuse l'action. **Bloque par règle** signifie que rien ne l'empêche techniquement : l'agent doit s'arrêter de lui-même, parce qu'une règle du projet le lui impose.
 
 | Moment | Contrôles | Déterministes | En partie | Non déterministes |
@@ -156,7 +156,7 @@ Deux notions servent à lire les tableaux.
 | **Contrôles locaux**<br/>*Produit et outillage* | Compilation, tests et comparaisons d'écrans liés à la modification | Avant chaque push, sauf pour de la documentation seule | Bloque par règle | En partie : les tests, pas leur choix |
 | **Relecture par l'agent**<br/>*Produit et outillage* | L'agent relit toutes les lignes modifiées | Avant chaque push | Bloque par règle | Non |
 | **Rendu vérifié par l'agent**<br/>*Produit* | L'écran affiché correspond au résultat attendu, sur grand écran et sur smartphone, dans chaque thème | Chaque modification visible, avant de la présenter au propriétaire | Bloque par règle | Non |
-| **Répétition des tests sensibles au temps**<br/>*Outillage* | Un test qui dépend du temps réussit à chaque fois, y compris sur une machine chargée | Chaque ajout ou modification d'un tel test, ou du code qu'il exerce | Bloque par règle : un seul échec impose d'en traiter la cause | Non : il cherche un défaut dû au hasard |
+| **Répétition des tests sensibles au temps**<br/>*Outillage* | Un test qui dépend du temps réussit à chaque fois, y compris sur une machine chargée | Chaque ajout ou modification d'un tel test, ou du code qu'il exerce | Bloque par règle : un seul échec impose d'en traiter la cause | Non : le défaut recherché n'apparaît pas à chaque fois |
 
 ### À chaque Pull Request
 
