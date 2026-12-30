@@ -58,6 +58,65 @@ public sealed class CollectionHomeElementsTests(CollectionApplication applicatio
         Assert.False(await CouvertureThemeTests.ScrollsSidewaysAsync(page), "The home page scrolls sideways.");
     }
 
+    [Theory, InlineData(1440, "38px"), InlineData(414, "22px")]
+    public async Task Planche_Counters_AreCenteredInBold_AndTheLatestAlbumsNamedInASmallerBold(int width, string figureSize)
+    {
+        var page = await NewPageInThemeAsync(ThemeCatalog.Planche.Key, new ViewportSize { Width = width, Height = 900 });
+        await PageReadiness.GotoAsync(page, AppPaths.Home);
+
+        Assert.Equal(["center", "15px", "700"], await StylesAsync(page.Locator(".dashboard-counters li").First));
+        Assert.Equal(["center", figureSize, "900"], await StylesAsync(page.Locator(".dashboard-counters strong").First));
+        Assert.Equal(["start", "13px", "700"], await StylesAsync(page.Locator(".dashboard-latest li > div > a").First));
+        Assert.Equal(["start", "12px", "400"], await StylesAsync(page.Locator(".dashboard-latest-date").First));
+    }
+
+    // With the figures of thousands of albums, and as many arrivals as the home page presents, unlike the test collection.
+    [Theory, InlineData(1440), InlineData(768), InlineData(414), InlineData(320)]
+    public async Task Planche_CountersHoldInTheirInset_AndTheLinkToTheAlbumsNeverCoversADate(int width)
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Planche.Key, new ViewportSize { Width = width, Height = 900 }));
+
+        var overflow = await page.EvaluateAsync<double>("""
+            () => {
+                const text = element => {
+                    const range = document.createRange();
+                    range.selectNodeContents(element);
+                    return range.getBoundingClientRect();
+                };
+                const counters = [...document.querySelectorAll('.dashboard-counters li')];
+                for (const counter of counters) {
+                    counter.style.rotate = 'none';
+                    counter.querySelector('strong').textContent = '2\u202F847';
+                }
+                return Math.max(...counters.map(counter => text(counter).width - counter.clientWidth));
+            }
+            """);
+        var covered = await page.EvaluateAsync<double>("""
+            () => {
+                const list = document.querySelector('.dashboard-latest');
+                const arrivals = [...list.children];
+                for (let index = arrivals.length; index < 6; index++)
+                    list.append(arrivals[index % arrivals.length].cloneNode(true));
+                const dates = [...document.querySelectorAll('.dashboard-latest-date')].map(date => date.getBoundingClientRect().bottom);
+                return Math.max(...dates) - document.querySelector('.dashboard-caption').getBoundingClientRect().top;
+            }
+            """);
+
+        Assert.True(overflow <= 0, $"A counter goes {overflow} px past its inset.");
+        Assert.True(covered <= 0, $"The link to the albums covers {covered} px of a date.");
+    }
+
+    [Fact]
+    public async Task Planche_Help_IsInThePinkOfTheCases()
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Planche.Key, HomeElements.Desktop));
+
+        await Assertions.Expect(page.Locator(".header-help")).ToHaveCSSAsync("background-color", "rgb(244, 131, 174)");
+    }
+
+    private static async Task<string[]> StylesAsync(ILocator text) => await text.EvaluateAsync<string[]>(
+        "text => { const { textAlign, fontSize, fontWeight } = getComputedStyle(text); return [textAlign, fontSize, fontWeight]; }");
+
     [Fact]
     public async Task Librairie_PlateAndCounters_AreASingleSheet()
     {

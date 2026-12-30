@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'La planche encrée'
 description: 'Alternative « La planche encrée » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T14:24:05Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T14:55:01Z }
 ---
 
 # La planche encrée
@@ -21,14 +21,14 @@ Le dashboard présenté comme une **page de bande dessinée** : cases et bulles.
 - **Cartouches** : les mentions secondaires (ex. « Un album peut cumuler plusieurs genres. ») et le lien vers la liste des albums sont des cartouches blancs calés dans un coin de leur case, comme les récitatifs d'une BD.
 - **Sortie de case** : la mise en page joue avec le cadre. Dans un graphique en barres dont une barre domine nettement (au moins le double de la suivante), cette barre **dépasse de sa case par le haut**, pour exagérer sa prédominance, quel que soit l'écran, le chevauchement de la case qu'elle franchit faisant partie de l'effet (décision de l'utilisateur) ; la couverture à la une déborde de sa case sur le côté ; les longues pointes d'une bulle de bruit peuvent sortir de sa case.
 - **Typographie** : le lettrage des bulles est manuscrit (*Patrick Hand*) ou serif (*Fraunces*), les deux restant en lice ; titres et chiffres mis en avant en *Fraunces* ; texte en *Delius*, aux formes douces légèrement manuscrites, qui s'accorde à la planche sans gêner la lecture de longs textes.
-- **Navigation** : menu en pilules cernées de noir, l'entrée active en noir ; recherche et bouton d'aide cernés de noir ; logo dans un encart incliné à ombre noire décalée.
+- **Navigation** : menu en pilules cernées de noir, l'entrée active en noir ; recherche et bouton d'aide cernés de noir, le bouton d'aide toujours du même rose, celui des cases, sur toutes les pages (décision de l'utilisateur, #862) ; logo dans un encart incliné à ombre noire décalée.
 
 ## Présentation
 
 De haut en bas, en bandes, sur smartphone une case par bande, plus rapprochées que sur grand écran :
 
-- **Accueil** : la phrase d'accueil dans une grande bulle ; à côté, les **compteurs** dans trois encarts blancs légèrement inclinés.
-- **À la une aujourd'hui !** : la couverture, qui déborde de la case, le libellé de l'album en titre, celui de l'édition et le résumé ; à côté, **Tout juste arrivés !**, les couvertures des dernières éditions entrées, avec le libellé de l'album, l'éditeur et la date.
+- **Accueil** : la phrase d'accueil dans une grande bulle ; à côté, les **compteurs** dans trois encarts blancs légèrement inclinés, où le chiffre, en grand, et son mot, en gras, sont centrés (décision de l'utilisateur, #862).
+- **À la une aujourd'hui !** : la couverture, qui déborde de la case, le libellé de l'album en titre, celui de l'édition et le résumé ; à côté, **Tout juste arrivés !**, les couvertures des dernières éditions entrées, avec le libellé de l'album, en gras, l'éditeur et la date, plus petits.
 - **Ça vaut combien, tout ça ?** : les valeurs totales dans deux encarts blancs, puis les prix ; chaque montant en euros courants, suivi de son montant en euros du jour dans un petit encadré blanc. À côté, **Tomes, intégrales ou hors-séries ?** : trois barres verticales, dont celle des réguliers sort de la case.
 - **Plutôt quel genre ?** : les genres en étiquettes blanches cernées de noir, dont la taille suit le nombre d'albums ; à côté, **Chez quels éditeurs ?** : des barres horizontales.
 

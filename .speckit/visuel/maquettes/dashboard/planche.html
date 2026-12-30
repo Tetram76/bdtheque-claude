@@ -85,7 +85,7 @@ a.caption:hover{background:#111;color:#fff}
         <input id="q" type="search" placeholder="Rechercher…">
       </div>
       </sc-if>
-      <button type="button" class="help" aria-label="Aide sur cette page" style="background: {{c.help}}">?</button>
+      <button type="button" class="help" aria-label="Aide sur cette page" style="background: #F483AE">?</button>
     </div>
   </div></header>
 
@@ -142,8 +142,8 @@ a.caption:hover{background:#111;color:#fff}
 
     <section class="case" data-frame="" aria-label="La collection en chiffres" style="--span: 5; background: {{c.counters}}; --ink: {{ink}}; display: flex; gap: 10px; align-items: center; padding: 22px 18px">
       <sc-for list="{{counters}}" as="k">
-        <div class="inset" style="flex: 1 1 0; min-width: 0; padding: 10px 12px; transform: rotate({{k.rot}})">
-          <div class="big" style="font-size: clamp(22px, 3.2vw, 38px)">{{k.n}}</div>
+        <div class="inset" style="flex: 1 1 0; min-width: 0; padding: 10px 4px; text-align: center; transform: rotate({{k.rot}})">
+          <div class="big" style="font-size: clamp(22px, 2.7vw, 38px)">{{k.n}}</div>
           <div style="margin-top: 4px; font-weight: 700">{{k.label}}</div>
         </div>
       </sc-for>
@@ -310,7 +310,6 @@ class View extends Mockup {
     // Marks of a chart never take the hue of their case, in either version.
     const hueOf = (colour) => Math.max(variant.cases.indexOf(colour), variant.soft.indexOf(colour));
     const other = (exclude, n) => marks.filter((_, hue) => hue !== hueOf(exclude)).slice(0, n);
-    c.help = marks[order[1]];
     c.tome = marks[order[3]];
     // The narrow no-break space of the French thousands is missing from the display font.
     const fmt = (v) => v.toLocaleString('fr-FR').replace(/ /g, ' ');

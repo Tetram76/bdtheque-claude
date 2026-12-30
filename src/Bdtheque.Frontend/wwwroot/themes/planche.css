@@ -88,6 +88,8 @@
     --color-palette-6: #F483AE;
     --color-palette-7: #33C2B1;
     --color-text-on-palette: #111111;
+    /* The help, in the pink of the cases on every page. */
+    --color-help: #F483AE;
     /* The tints of the cases: yellow, blue, coral, green, violet, pink and turquoise, in their four-color process version,
        then in their softer « ligne claire » version. */
     --color-block-tint-1: #FFC93C;
@@ -142,6 +144,9 @@
     --home-align: stretch;
     --home-counter-border: 3px solid #111111;
     --home-counter-background: #FFFFFF;
+    --home-counter-figure-size: clamp(1.375rem, 2.7vw, 2.375rem);
+    --home-counter-unit-weight: var(--font-weight-strong);
+    --home-latest-mention-size: 0.75rem;
     --home-spotlight-cover-offset: -2.125rem;
     --home-spotlight-cover-shadow: 6px 6px 0 #111111;
     --home-latest-tilt: -1.5deg;
@@ -388,6 +393,31 @@
 
 [data-theme="planche"] .home-board :is([data-area="latest"], [data-area="start"]) .block-title {
     margin-inline-start: auto;
+}
+
+/* The words of the counters, in bold, a little apart from their figures. */
+[data-theme="planche"] .home-board .dashboard-counters li {
+    padding: 0.625rem 0.25rem;
+}
+
+[data-theme="planche"] .home-board .dashboard-counters strong {
+    margin-block-end: 0.25rem;
+}
+
+/* The latest arrivals named in bold under their cover, in a smaller text, their publisher and date lighter; under them, room
+   for the caption box of the link to the albums, which would cover the last date. */
+[data-theme="planche"] .home-board .block[data-area="latest"] {
+    padding-block-end: 2.125rem;
+}
+
+[data-theme="planche"] .home-board .dashboard-latest li > div {
+    font-size: 0.8125rem;
+    font-weight: var(--font-weight-strong);
+    line-height: 1.2;
+}
+
+[data-theme="planche"] .home-board .dashboard-latest .dashboard-muted {
+    font-weight: 400;
 }
 
 /* The shelf of an empty collection, its leaning book in a hue that is not the one of its case, apart from the black bookend;
