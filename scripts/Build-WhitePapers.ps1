@@ -148,7 +148,8 @@ function Find-Page([string] $pdf, [object[]] $headings) {
     }
 }
 
-filter ConvertTo-Comparable { $_.Normalize([Text.NormalizationForm]::FormKC) -replace '\s' }
+# Letters and digits alone: the fonts of Linux give their punctuation back as other characters.
+filter ConvertTo-Comparable { $_.Normalize([Text.NormalizationForm]::FormKC) -creplace '[^\p{Lu}\p{Ll}\p{Nd}]' }
 
 $staging = Join-Path ([IO.Path]::GetTempPath()) "bdtheque-white-papers-$PID"
 $previousNode = $env:PLAYWRIGHT_NODEJS_PATH

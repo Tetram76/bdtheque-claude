@@ -10,6 +10,7 @@
 
 | Version | Date | Modifications |
 | --- | --- | --- |
+| 2 | 30 décembre 2026 | Ajout de la liste des contrôles en place. |
 | 1 | 29 décembre 2026 | Première édition. |
 
 ## En bref
@@ -33,6 +34,72 @@ Peut-on confier à une intelligence artificielle tout le code d'une application 
 L'agent n'est pas pour autant laissé à lui-même. Les exigences et les règles de travail sont écrites avant le code, et chaque modification passe par plusieurs contrôles.
 
 ![Une personne décide, l'agent écrit, une personne essaie ce qui se voit, des automatismes contrôlent, une seconde IA relit](visuels-digest/parcours-d-une-modification.svg)
+
+## Comment son travail est-il contrôlé ?
+
+33 contrôles étaient en place le 30 décembre 2026. Un contrôle **automatique** applique une règle fixe, par un programme. Un contrôle par **jugement** repose sur l'appréciation d'une IA ou d'une personne. Certains combinent les deux.
+
+**Pendant le travail**
+
+| Contrôle | En bref | Nature |
+| --- | --- | --- |
+| Lecture imposée | L'agent ne peut pas modifier un fichier sans avoir lu les règles qui le concernent | Automatique |
+| Rappel des règles | À chaque étape, l'agent est averti des règles qu'il n'a pas lues | Automatique |
+| Compilation stricte | Le moindre avertissement technique est traité comme une erreur | Automatique |
+| Contrôles locaux et relecture | L'agent teste et relit son travail avant de l'envoyer | Les deux |
+| Vérification des écrans | L'agent regarde le résultat, sur ordinateur et sur smartphone | Jugement |
+| Tests répétés | Un test sensible au temps est rejoué plusieurs fois | Les deux |
+
+**À chaque modification**
+
+| Contrôle | En bref | Nature |
+| --- | --- | --- |
+| Tests automatiques | Les règles de l'application fonctionnent toujours | Automatique |
+| Cohérence du dépôt | Règles, documents et réglages concordent | Automatique |
+| Tests dans un navigateur | Chaque écran est comparé à une image de référence | Automatique |
+| Documentation technique | Elle suit les changements, ou leur absence est justifiée | Automatique |
+| Analyse de qualité | Un service extérieur note le nouveau code | Automatique |
+| Failles connues | Les composants livrés n'ont pas de faille connue et corrigeable | Automatique |
+| Dette de qualité | Les défauts déjà connus d'un fichier modifié sont traités | Automatique |
+| Détection de secrets | Aucune clé d'accès d'un format connu n'est publiée | Automatique |
+| Protection du code principal | Rien n'y entre sans passer par les contrôles exigés | Automatique |
+
+**Revues et décisions**
+
+| Contrôle | En bref | Nature |
+| --- | --- | --- |
+| Relecture par une seconde IA | Elle signale les défauts qu'elle voit | Jugement |
+| Traitement des remarques | L'agent vérifie chaque remarque, puis la corrige, la reporte ou la rejette | Jugement |
+| Essai par le propriétaire | Il essaie ce qui change pour lui, et donne son accord | Jugement |
+| Choix sur maquette | Il choisit l'apparence sur des images, avant le code | Jugement |
+| Cas attendus | Pour une décision difficile, il tranche sur des exemples concrets | Jugement |
+
+**À intervalle régulier**
+
+| Contrôle | En bref | Nature |
+| --- | --- | --- |
+| Composants extérieurs, chaque jour | Recherche des failles connues et des nouvelles versions | Les deux |
+| Test d'intrusion, chaque semaine | Un outil attaque l'application pour trouver ses failles | Les deux |
+| Qualité de tout le code, chaque semaine | Recherche des défauts et des faiblesses des tests | Les deux |
+| Ergonomie, chaque semaine | L'agent examine la cohérence et la clarté des écrans | Jugement |
+| Taille des règles, chaque semaine | Ce que l'agent doit lire reste limité | Les deux |
+| Bilans de l'agent, chaque semaine | Les bilans sont lus ensemble, pour corriger ce qui se répète | Les deux |
+
+**À la fin d'un travail et à la publication**
+
+| Contrôle | En bref | Nature |
+| --- | --- | --- |
+| Forme du bilan | Un bilan incomplet est refusé | Automatique |
+| Surveillance des sessions | Une session de travail inactive est repérée et relancée | Les deux |
+| Fin de session | Le travail est bien intégré, et rien ne traîne | Jugement |
+| Clôture d'une demande | Le résultat est comparé, point par point, à ce qui était demandé | Jugement |
+| Contrôles rejoués | Tout est vérifié de nouveau après l'intégration | Automatique |
+| Failles avant publication | Une dernière recherche de failles connues, chaque nuit si le code a changé | Automatique |
+| Publication d'une version | Le travail prévu est terminé, et le propriétaire donne son accord | Les deux |
+
+**Ils ne garantissent pas tout.** Un contrôle automatique peut vérifier qu'une règle a été lue, pas qu'elle a été bien appliquée. L'accord de la seconde IA et celui du propriétaire sont exigés par une règle que l'agent applique lui-même : aucun verrou technique ne les impose.
+
+La [version complète](livre-blanc.md#les-contrôles-en-détail) donne pour chacun son déclencheur, sa fréquence et son effet.
 
 ## Qu'a-t-il produit ?
 

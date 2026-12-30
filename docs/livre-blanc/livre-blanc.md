@@ -10,6 +10,7 @@
 
 | Version | Date | Modifications |
 | --- | --- | --- |
+| 2 | 30 décembre 2026 | Ajout de la liste détaillée des contrôles : nature, déclencheur, périodicité, effet, caractère déterministe ou non. |
 | 1 | 29 décembre 2026 | Première édition. |
 
 ## Résumé
@@ -86,7 +87,7 @@ Un retour, à l'une ou l'autre étape, ramène au code.
 - **Seconde IA** : Codex, d'un autre éditeur, relit les modifications : 508 des 515 Pull Requests fusionnées portent la trace de son passage, toutes sauf les sept premières. L'agent vérifie chaque remarque, puis l'applique, la reporte ou la rejette en le justifiant ([Revue Codex](../../.speckit/gestion-projet/revue-tickets/revue-codex-bloquante.md)).
 - **Validation humaine** : le propriétaire essaie ce qui change dans l'application avant la fusion ([Validation fonctionnelle](../../.speckit/gestion-projet/revue-tickets/validation-fonctionnelle.md)).
 
-Des contrôles réguliers complètent ceux des Pull Requests : dépendances, test d'intrusion, qualité, ergonomie, taille de la spécification et consommation de l'agent.
+Des contrôles réguliers complètent ceux des Pull Requests : dépendances, test d'intrusion, qualité, ergonomie, taille de la spécification et consommation de l'agent. La partie [Les contrôles en détail](#les-contrôles-en-détail) les présente tous.
 
 ### Une méthode ajustée en cours de route
 
@@ -97,6 +98,95 @@ Des contrôles réguliers complètent ceux des Pull Requests : dépendances, tes
 | 27 novembre | Les sessions ne corrigeaient pas la dette de qualité des fichiers qu'elles modifiaient, malgré une règle | Contrôle obligatoire avant la fusion ([PR 682](https://github.com/Tetram76/bdtheque-claude/pull/682)) |
 | 29 novembre | Rien ne disait ce que consommait l'agent | Bilan publié à la fin de chaque session de travail ([PR 700](https://github.com/Tetram76/bdtheque-claude/pull/700)) |
 | 29 décembre | La lecture des règles reposait sur la bonne volonté de l'agent | Modification refusée tant que les règles du fichier n'ont pas été lues ([PR 884](https://github.com/Tetram76/bdtheque-claude/pull/884)) |
+
+## Les contrôles en détail
+
+33 contrôles étaient en place le 30 décembre 2026. Certains portent sur le **travail de l'agent** : a-t-il suivi les règles ? Les autres portent sur le **produit** : le code est-il correct, sûr, conforme à ce qui était demandé ?
+
+| Moment | Contrôles | Déterministes | En partie | Non déterministes |
+| --- | ---: | ---: | ---: | ---: |
+| [Pendant le travail](#pendant-le-travail) | 6 | 3 | 1 | 2 |
+| [À chaque Pull Request](#à-chaque-pull-request) | 9 | 9 | 0 | 0 |
+| [Revues et décisions](#revues-et-décisions) | 5 | 0 | 0 | 5 |
+| [À intervalle régulier](#à-intervalle-régulier) | 6 | 0 | 5 | 1 |
+| [Fin de session, fusion et publication](#fin-de-session-fusion-et-publication) | 7 | 3 | 2 | 2 |
+| **Total** | **33** | **15** | **8** | **10** |
+
+**Comment lire les tableaux.**
+
+- **Déterministe** : le contrôle applique une règle fixe, sans jugement. Sur le même code, avec les mêmes outils et les mêmes données, il est conçu pour donner le même résultat. Un contrôle **non déterministe** repose sur l'appréciation d'une IA ou d'une personne, ou sur le hasard.
+- **Effet** : un contrôle peut bloquer de deux façons. **Bloque** signifie qu'un outil refuse l'action. **Bloque par règle** signifie que rien ne l'empêche techniquement : l'agent doit s'arrêter de lui-même, parce qu'une règle du projet le lui impose.
+
+### Pendant le travail
+
+| Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Déterministe |
+| --- | --- | --- | --- | --- |
+| **Lecture imposée**<br/>*Agent* | L'agent a lu en entier les règles et la documentation du fichier qu'il veut modifier | Chaque modification de fichier et chaque commit | Bloque : modification ou commit refusé, avec la liste de ce qui reste à lire | Oui |
+| **Rappel des règles de l'étape**<br/>*Agent* | L'agent a lu les règles de l'étape qu'il commence | Chaque commit, push, création ou fusion de Pull Request, création de ticket, publication | Rappel, sans blocage | Oui |
+| **Compilation stricte**<br/>*Produit* | Aucun avertissement du compilateur, aucune forme de test connue pour être instable | Chaque compilation, sur le poste et dans chaque Pull Request qui touche le code | Bloque : tout avertissement est une erreur, sauf ceux sur les vulnérabilités, suivies à part | Oui |
+| **Contrôles locaux et relecture**<br/>*Produit* | Tests liés à la modification, puis relecture de toutes les lignes modifiées par l'agent | Avant chaque push | Bloque par règle | En partie : les tests, mais ni leur choix ni la relecture |
+| **Rendu vérifié par l'agent**<br/>*Produit* | L'écran affiché correspond au résultat attendu, sur grand écran et sur smartphone, dans chaque thème | Chaque modification visible, avant de la présenter au propriétaire | Bloque par règle | Non |
+| **Répétition des tests sensibles au temps**<br/>*Produit* | Un test qui dépend du temps réussit à chaque fois, y compris sur une machine chargée | Chaque ajout ou modification d'un tel test, ou du code qu'il exerce | Bloque par règle : un seul échec impose d'en traiter la cause | Non : il cherche un défaut qui dépend du hasard |
+
+### À chaque Pull Request
+
+GitHub exécute ces contrôles à chaque push. Les plus lourds sont omis quand les fichiers modifiés ne peuvent pas les faire échouer.
+
+| Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Déterministe |
+| --- | --- | --- | --- | --- |
+| **Tests automatiques**<br/>*Produit* | Règles métier, API, base de données réelle et composants de l'interface ; le schéma de la base suit le modèle de données | Chaque push qui touche le code | Bloque la fusion | Oui |
+| **Cohérence du dépôt**<br/>*Agent et produit* | Structure et liens de la spécification et de la documentation, versions alignées, configuration, typographie, PDF à jour | Chaque push, même pour de la documentation seule | Bloque la fusion | Oui |
+| **Tests dans un navigateur**<br/>*Produit* | Parcours complets dans chaque thème, et comparaison au pixel de chaque écran avec une image de référence | Chaque push qui peut changer l'affichage | Bloque la fusion : exigé par GitHub pour 6 thèmes sur les 7 testés | Oui : heure, fuseau et thème sont fixés |
+| **Documentation technique**<br/>*Agent* | Chaque page qui décrit un fichier modifié est mise à jour, ou un commit dit pourquoi elle ne l'est pas ; les diagrammes s'affichent | Chaque push | Bloque la fusion | Oui |
+| **Analyse de qualité**<br/>*Produit* | SonarQube Cloud, sur le nouveau code : note A en fiabilité, sécurité et maintenabilité, au moins 80 % de couverture, au plus 3 % de lignes dupliquées, points sensibles tous examinés | Chaque push | Bloque la fusion | Oui, mais l'éditeur fait évoluer ses règles |
+| **Images Docker**<br/>*Produit* | Les images se construisent, sans vulnérabilité corrigeable dans leurs bibliothèques .NET | Chaque push qui modifie le contenu d'une image | Bloque la fusion | Oui, mais la base des vulnérabilités évolue |
+| **Dette de qualité**<br/>*Agent* | Chaque défaut déjà connu d'un fichier modifié est déclaré corrigé, rejeté ou reporté | Chaque push et chaque modification de la description | Bloque la fusion | Oui |
+| **Détection de secrets**<br/>*Produit* | Aucune clé ni aucun jeton d'accès d'un format reconnu dans le code | Chaque push | Bloque le push | Oui |
+| **Protection de la branche principale**<br/>*Agent* | Passage obligé par une Pull Request, commits signés, contrôles exigés réussis | Chaque fusion et chaque push sur cette branche | Bloque, sans dérogation prévue | Oui |
+
+### Revues et décisions
+
+| Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Déterministe |
+| --- | --- | --- | --- | --- |
+| **Revue par une seconde IA**<br/>*Produit* | Codex relit les lignes modifiées et signale les défauts | Pull Request déclarée prête, puis chaque push | Bloque par règle, jusqu'à l'approbation de la dernière version | Non |
+| **Traitement des remarques**<br/>*Agent et produit* | L'agent vérifie chaque remarque de Codex et de SonarQube Cloud, puis la corrige, la reporte ou la rejette avec une justification publique | Chaque remarque | Bloque par règle ; une remarque sur le fonctionnel est soumise au propriétaire, sauf si la spécification tranche déjà | Non |
+| **Validation fonctionnelle**<br/>*Produit* | Le propriétaire essaie la version sur son poste ; un nouveau thème a son propre parcours | Chaque Pull Request qui change ce qu'il voit ou utilise, avant la revue de Codex | Bloque par règle, jusqu'à son accord explicite | Non |
+| **Choix sur maquette**<br/>*Produit* | Le propriétaire compare l'état actuel et les options proposées | Chaque décision qui se voit à l'écran, avant le code | Bloque par règle, jusqu'à sa réponse | Non |
+| **Cas attendus**<br/>*Produit* | Le propriétaire décide de cas concrets : « quand… alors… » | Exceptionnel : une décision qu'une question simple ne suffit pas à trancher, avant le code | Bloque par règle ; les cas retenus deviennent des tests | Non |
+
+### À intervalle régulier
+
+Aucun de ces contrôles ne bloque une fusion. Chacun a deux temps : un **relevé**, qui inscrit ce qu'il trouve dans un ticket de suivi, et un **traitement**, où l'agent juge chaque point. Pour cinq d'entre eux, le relevé est automatique, au moins en partie. Le traitement, lui, n'est jamais déterministe.
+
+| Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Relevé déterministe |
+| --- | --- | --- | --- | --- |
+| **Dépendances**<br/>*Produit* | Vulnérabilités connues et nouvelles versions des bibliothèques, des images et des outils | Relevé programmé **chaque jour** ; traitement dès qu'il y a quelque chose à traiter | Vulnérabilité corrigée dès qu'une correction existe ; mises à jour ordinaires au plus une fois par mois | Oui, d'après des bases externes qui évoluent |
+| **Test d'intrusion**<br/>*Produit* | L'outil ZAP attaque l'application, avec et sans connexion | Relevé programmé **chaque semaine** ; traitement s'il trouve une faille | Failles corrigées, les plus graves d'abord, ou écartées avec leur raison | En partie : attaques programmées, mais de durée limitée |
+| **Qualité du code entier**<br/>*Produit* | Analyse de SonarQube Cloud, règles de style, et défauts simulés que les tests devraient détecter | Relevé programmé **chaque semaine** ; traitement des points urgents, ou en attente depuis un mois | Points urgents corrigés ; les autres le sont quand une Pull Request touche leur fichier | Oui |
+| **Ergonomie**<br/>*Produit* | Cohérence des écrans entre eux et avec la spécification, critique de chaque écran revu | **Chaque semaine**, à la reprise du travail, ou à la demande | Écarts présentés au propriétaire, qui se prononce avant la création des tickets | Non : l'agent examine lui-même |
+| **Taille de la spécification**<br/>*Agent* | Quantité de texte que l'agent doit lire, comparée à cinq limites | Relevé programmé **chaque semaine** ; traitement si une limite est dépassée | Textes découpés, déplacés ou réécrits sans en changer le sens | Oui |
+| **Bilans de session**<br/>*Agent* | Coût, lectures inutiles, erreurs et contretemps déclarés | Un bilan **à la fin de chaque tâche** ; traitement **chaque semaine** | Ce qui a induit en erreur est corrigé ; le reste, si le gain est significatif | En partie : les mesures, pas le jugement |
+
+### Fin de session, fusion et publication
+
+| Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Déterministe |
+| --- | --- | --- | --- | --- |
+| **Forme du bilan de session**<br/>*Agent* | Toutes les rubriques du bilan sont remplies | Chaque envoi d'un bilan | Bloque : envoi refusé | Oui |
+| **Surveillance des sessions parallèles**<br/>*Agent* | Aucune session ne reste inactive | En continu pendant un lot de tâches | Alerte la session de coordination, qui juge et relance | En partie : la détection, pas la suite donnée |
+| **Fin de session**<br/>*Agent* | Pull Request fusionnée, bilan publié, rien laissé derrière elle | Fin de chaque session d'un lot | Bloque par règle : la session reste ouverte tant qu'il manque quelque chose | Non |
+| **Clôture d'un ticket**<br/>*Agent* | Chaque élément demandé est comparé à ce qui a été réalisé | Chaque fusion qui ferme un ticket | Compte rendu publié, écarts compris, sans blocage | Non |
+| **Contrôles rejoués après la fusion**<br/>*Produit* | Tous les tests, images et analyses, sans en omettre | Chaque fusion | Signale un échec ; la fusion est déjà faite | Oui |
+| **Vulnérabilités avant publication**<br/>*Produit* | Les images à publier n'ont pas de vulnérabilité corrigeable dans leurs bibliothèques .NET | **Chaque nuit** si le code a changé, et chaque publication demandée | Bloque la publication des images | Oui, avec la même réserve que pour les images Docker |
+| **Publication d'une version**<br/>*Produit* | Tous les tickets prévus sont fermés, et le propriétaire approuve la version et ses notes | Chaque version, à la demande du propriétaire | Bloque par règle, jusqu'à son accord explicite | En partie : l'état des tickets, pas la décision |
+
+### Ce que ces contrôles ne garantissent pas
+
+- **Un contrôle déterministe vérifie une présence, pas toujours une justesse.** La lecture imposée prouve que l'agent a reçu la règle, pas qu'il l'applique. Le contrôle de la documentation accepte une justification sans juger si elle est bonne. Celui de la dette vérifie une déclaration, pas la correction elle-même.
+- **Les revues ne bloquent que par règle.** GitHub n'exige aucune approbation : l'accord de Codex et celui du propriétaire tiennent à une règle que l'agent applique lui-même.
+- **L'agent est souvent juge de son propre travail.** Il apprécie les remarques reçues, vérifie ses écrans et rédige ses bilans.
+- **L'effet propre de chaque contrôle n'est pas connu.** Rien ne mesure ce que chacun a évité, sauf dans les quelques cas présentés avec les résultats.
+
+Les règles complètes sont dans la spécification : [conditions de fusion](../../.speckit/gestion-projet/revue-tickets/regle-de-merge-non-regression-porte-de-qualite-et-revue-codex-obligatoires.md), [intégration continue](../../.speckit/gestion-projet/depot/integration-continue-ci.md), [lecture imposée](../../.speckit/choix-implementation/outillage/lecture-imposee.md) et [contrôles réguliers](../../.speckit/gestion-projet/gouvernance/harnais-a-la-reprise-du-travail.md).
 
 ## Les résultats
 
@@ -341,10 +431,11 @@ Dans ce projet, un agent IA a produit une application utilisable, dont les mesur
 
 ## Méthode et origine des chiffres
 
-Les chiffres ont été relevés le 29 décembre 2026, puis croisés entre eux : taille, type et mois des Pull Requests avec les remarques de Codex ; longueur des sessions avec les erreurs déclarées. Ce sont des comptages et des proportions. Seules les comparaisons tirées des bilans ont été confrontées au hasard, comme l'explique leur ligne ci-dessous.
+Les chiffres ont été relevés le 29 décembre 2026, sauf la liste des contrôles, établie le 30, puis croisés entre eux : taille, type et mois des Pull Requests avec les remarques de Codex ; longueur des sessions avec les erreurs déclarées. Ce sont des comptages et des proportions. Seules les comparaisons tirées des bilans ont été confrontées au hasard, comme l'explique leur ligne ci-dessous.
 
 | Donnée | Origine |
 | --- | --- |
+| Contrôles | Spécification du projet, confrontée aux programmes qui les exécutent (workflows de GitHub, scripts), aux règles de la branche principale lues par l'API de GitHub et aux critères de SonarQube Cloud lus par son API. Les simples automatismes, qui ne vérifient rien, ne sont pas comptés. Le découpage en 33 contrôles est celui de ce document. |
 | Pull Requests et versions | API de GitHub. Le type d'une Pull Request est celui qu'annonce son titre : 184 pour la documentation et la spécification, 144 pour des fonctionnalités, 98 pour des corrections et 89 pour le reste. |
 | Chronologie | Date de fusion de chaque Pull Request, par semaine commençant le lundi. La dernière semaine s'arrête au 29 décembre. |
 | Forfait | Changement de forfait et absence d'achat supplémentaire en décembre indiqués par le propriétaire du projet. Prix de la [page des tarifs de Claude](https://claude.com/pricing) au 29 décembre 2026, pour un paiement mensuel et hors taxes. |
