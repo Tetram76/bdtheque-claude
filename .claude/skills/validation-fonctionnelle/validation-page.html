@@ -71,7 +71,6 @@ async function readPoints() {
 }
 
 const { pullRequest, title: subject, commits, startOptions, screens } = await readPoints();
-const lastCommit = commits.at(-1);
 const pointIds = screens.flatMap(screen => screen.points.map(point => point.id));
 
 const records = {};
@@ -91,6 +90,22 @@ const stateOf = id => records[id]?.state || 'todo';
 // A correction pushed after the launched commit is not on the user's screen yet.
 const isUnseen = id =>
   stateOf(id) === 'fixed' && commits.indexOf(records[id].commit) > commits.indexOf(launched);
+
+// A correction may be recorded before this page is reloaded with the list that names its commit: that commit is then the
+// most recent one, which the user can launch and has not seen yet.
+function learnCommit(commit) {
+  if (commit && !commits.includes(commit)) {
+    commits.push(commit);
+    listCommits();
+  }
+}
+
+function listCommits() {
+  const newestFirst = [...commits].reverse();
+  byId('run').replaceChildren(
+    new Option('à indiquer', ''),
+    ...newestFirst.map((commit, index) => new Option(index === 0 ? `${commit} (dernier)` : commit, commit)));
+}
 
 const codeOf = error => error?.code || 'erreur';
 const plural = count => (count > 1 ? 's' : '');
@@ -490,6 +505,7 @@ function paintProgress(counts) {
 }
 
 function launchedText() {
+  const lastCommit = commits.at(-1);
   if (!launched) {
     return 'Indiquez le commit lancé pour commencer : la commande l\'affiche à la fin, ligne « Version validated ».';
   }
@@ -540,8 +556,8 @@ async function service(name) {
 }
 
 function readLaunched(snapshot) {
-  const commit = snapshot.data()?.commit;
-  launched = commits.includes(commit) ? commit : '';
+  launched = snapshot.data()?.commit || '';
+  learnCommit(launched);
   paint();
 }
 
@@ -551,15 +567,14 @@ function readRecords(snapshot) {
   }
   for (const document of snapshot.docs) {
     records[document.id] = document.data();
+    learnCommit(records[document.id].commit);
   }
   ready = true;
   paint();
 }
 
 byId('title').textContent = `Validation PR ${pullRequest} : ${subject}`;
-byId('run').append(
-  new Option('à indiquer', ''),
-  ...[...commits].reverse().map(commit => new Option(commit === lastCommit ? `${commit} (dernier)` : commit, commit)));
+listCommits();
 const options = startOptions ? ` ${startOptions}` : '';
 addCommand('git pull');
 addCommand(`pwsh ./scripts/Start-Validation.ps1 -PullRequest ${pullRequest}${options}`);
