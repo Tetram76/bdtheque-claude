@@ -148,8 +148,9 @@ function Find-Page([string] $pdf, [object[]] $headings) {
     }
 }
 
-# Letters and digits alone: the fonts of Linux give their punctuation back as other characters.
-filter ConvertTo-Comparable { $_.Normalize([Text.NormalizationForm]::FormKC) -creplace '[^\p{Lu}\p{Ll}\p{Nd}]' }
+# Letters and digits alone in a cloud session: its fallback fonts give the punctuation back as other characters.
+$ignored = if ($env:CLAUDE_CODE_REMOTE -eq 'true') { '[^\p{Lu}\p{Ll}\p{Nd}]' } else { '\s' }
+filter ConvertTo-Comparable { $_.Normalize([Text.NormalizationForm]::FormKC) -creplace $ignored }
 
 $staging = Join-Path ([IO.Path]::GetTempPath()) "bdtheque-white-papers-$PID"
 $previousNode = $env:PLAYWRIGHT_NODEJS_PATH
