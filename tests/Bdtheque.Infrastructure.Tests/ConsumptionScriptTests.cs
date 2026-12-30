@@ -985,7 +985,8 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
         string tool, string? target = null, int bytes = 0, int? subagentTokens = null, string? agentId = null, string? source = null,
         int? subagentToolUses = null, string eventName = "PostToolUse", int? offset = null, int? limit = null,
         string? toolUseId = null, string? model = null, int? durationMs = null, (int Width, int Height)[]? images = null,
-        string? transcript = null, int? written = null, int? refused = null)
+        string? transcript = null, int? written = null, int? refused = null, string? version = null,
+        (string Commit, string Path, int? Added)[]? committed = null)
     {
         var at = new DateTime(2026, 11, 29, 10, 0, 0, DateTimeKind.Utc).AddSeconds(++_records).ToString("yyyyMMddTHHmmssfffffff");
         var shapes = images?.Select(image => new { width = image.Width, height = image.Height });
@@ -994,7 +995,8 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
             : JsonSerializer.Serialize(new
             {
                 at, @event = eventName, tool, target, bytes, offset, limit, toolUseId, subagentTokens, subagentToolUses, agentId,
-                durationMs, images = shapes, written, refused,
+                durationMs, images = shapes, written, refused, version,
+                committed = committed?.Select(file => new { commit = file.Commit, path = file.Path, added = file.Added }),
             });
         return File.WriteAllTextAsync(Path.Combine(Records, $"{_records:D4}.json"), record);
     }

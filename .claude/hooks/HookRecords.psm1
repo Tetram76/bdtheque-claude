@@ -49,6 +49,16 @@ function Get-CommandPart([string] $CommandLine) {
     $text -split '&&|\|\||;|\r?\n' | ForEach-Object { $_.Trim() }
 }
 
+# The folder a git commit of the command line runs in, from the one the command starts in; $null without any commit.
+function Get-CommitDirectory([string] $Directory, [string] $CommandLine) {
+    foreach ($part in Get-CommandPart $CommandLine) {
+        if ($part -match '^(cd|Set-Location)\s+["'']?(?<path>[^"'']+?)["'']?$') { $Directory = [IO.Path]::Combine($Directory, $Matches['path']); continue }
+        if ($part -notmatch '^git(?<options>(\s+(-C\s+("[^"]+"|''[^'']+''|\S+)|-c\s+\S+|--\S+))*)\s+commit(\s|$)') { continue }
+        if ($Matches['options'] -cmatch '\s-C\s+["'']?(?<path>[^"'']+?)["'']?(\s+-|$)') { return [IO.Path]::Combine($Directory, $Matches['path']) }
+        return $Directory
+    }
+}
+
 # Gives Claude Code the output of a hook, once per call: Claude Code runs a hook as many times as the call meets of its
 # conditions (.claude/settings.json), a long command often meeting all of them. Records what it adds to the context: its
 # text, and, for a refusal, the text of the attempt, which the agent will have to write again.
@@ -64,4 +74,4 @@ function Write-HookOutput($Payload, [string] $Hook, [hashtable] $Output, [string
     @{ hookSpecificOutput = @{ hookEventName = Get-Field $Payload 'hook_event_name' } + $Output } | ConvertTo-Json -Depth 3 -Compress
 }
 
-Export-ModuleMember -Function Get-Field, Get-SessionFolder, Get-RecordTime, Write-Record, New-Mark, Get-CommandPart, Write-HookOutput
+Export-ModuleMember -Function Get-Field, Get-SessionFolder, Get-RecordTime, Write-Record, New-Mark, Get-CommandPart, Get-CommitDirectory, Write-HookOutput
