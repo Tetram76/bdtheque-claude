@@ -63,50 +63,58 @@ gh api 'repos/{owner}/{repo}/issues/<PR_NUMBER>/comments' -F 'body=@<BODY_FILE>'
 
 ## Codex budget cooldown — check before any trigger
 
-When Codex runs out of budget it posts "You have reached your Codex usage
-limits" on a PR. Any review triggered within **5 hours** of that notice is
-refused **and restarts the 5-hour delay**, whichever PR triggers it: the
-budget is shared (policy:
-`.speckit/gestion-projet/revue-tickets/revue-codex-bloquante.md#budget-de-codex-épuisé`). So, before
-**every** act that could trigger a review — creating a
-non-draft PR, marking a draft ready, pushing to a non-draft PR, or posting
-any comment with an `@codex` mention (Step 5 included) — run the check below.
-It scans the PRs that are open, or were closed less than 5 hours ago — not
-every PR: closing or merging the PR that carries the notice does not end the
-cooldown. A notice posted within the window bumped its PR's `updated_at`, so
-reading the comments of the PRs updated since the cutoff is enough. The PRs
-come most recently updated first, so the first page (100 PRs) holds every PR
-updated within 5 hours: paginating would read every PR of the repo, a cost
-that grows with it (3.5 s measured at 288 PRs, against 2.1 s for one page).
+Codex's usage has two quotas, shared by all PRs (policy:
+`.speckit/gestion-projet/revue-tickets/revue-codex-bloquante.md#budget-de-codex-épuisé`):
+one per **5-hour window**, which runs from the first use made in it, and a
+**weekly** one, reset on **Tuesday at 00:00**. Whether Codex reports an
+exhausted quota, and which one, is unknown: its former notice was a top-level
+comment, "You have reached your Codex usage limits". So, before **every** act
+that could trigger a review — creating a non-draft PR, marking a draft ready,
+pushing to a non-draft PR, or posting any comment with an `@codex` mention
+(Step 5 included) — run the check below. It reads the notices on every PR,
+closed ones included, in one query:
+
+- a notice blocks for 5 hours, after which the window it was posted in is over;
+- notices of the current week 5 hours apart or more, with no sign of a Codex
+  review since the first (no other Codex comment created or edited): the
+  weekly quota is the exhausted one, which blocks until the next Tuesday.
 
 ```powershell
 . .claude/skills/codex-review-loop/Invoke-GhBounded.ps1
-$window = 18000
-$cutoff = [DateTimeOffset]::UtcNow.AddSeconds(-$window).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
-# bounds per policy « Calcul du délai maximal »: longest measured duration
-# plus half — PR list 2.1 s → 3.2 s; comments 0.9 s → 1.3 s
+$now = [DateTimeOffset]::UtcNow
+$window = [timespan]::FromHours(5)
+$paris = [TimeZoneInfo]::FindSystemTimeZoneById('Europe/Paris')
+$today = [TimeZoneInfo]::ConvertTime($now, $paris).Date
+$tuesday = $today.AddDays(-(([int]$today.DayOfWeek + 5) % 7))
+$weekStart, $weekEnd = $tuesday, $tuesday.AddDays(7) | ForEach-Object { [DateTimeOffset]::new($_, $paris.GetUtcOffset($_)) }
+$since = (($now - $window), $weekStart | Sort-Object | Select-Object -First 1).UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
+# bound per policy « Calcul du délai maximal »: a week of comments, measured at 0.8 s, plus half
 try {
-  $prs = Invoke-GhBounded 3.2 'api', 'repos/{owner}/{repo}/pulls?state=all&sort=updated&direction=desc&per_page=100',
-           '--jq', ".[]|select(.updated_at>=""$cutoff"")|.number"
-  $last = ''
-  foreach ($n in $prs) {
-    $t = Invoke-GhBounded 1.3 'api', '--paginate', "repos/{owner}/{repo}/issues/$n/comments?since=$cutoff&per_page=100",
-           '--jq', ".[]|select(.user.login==""chatgpt-codex-connector[bot]"" and .created_at>=""$cutoff"" and (.body|test(""reached your Codex usage limits"")))|.created_at" |
-         Sort-Object | Select-Object -Last 1
-    if ($t -gt $last) { $last = $t }
-  }
+  $comments = @(Invoke-GhBounded 1.2 'api', '--paginate', "repos/{owner}/{repo}/issues/comments?since=$since&per_page=100",
+      '--jq', '.[]|select(.user.login=="chatgpt-codex-connector[bot]")|{created_at,updated_at,html_url,notice:(.body|test("usage limit";"i"))}' |
+    ConvertFrom-Json -DateKind Offset)
 } catch { 'query failed: retry'; exit 1 }
-if ($last) {
-  "blocked until $([DateTimeOffset]::Parse($last, [cultureinfo]::InvariantCulture).AddSeconds($window).UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'"))"
+$lastReview = $comments | Where-Object { -not $_.notice } | Sort-Object updated_at | Select-Object -Last 1
+$notices = @($comments | Where-Object notice | Sort-Object created_at)
+$unanswered = @($notices | Where-Object { $_.created_at -ge $weekStart -and (-not $lastReview -or $_.created_at -gt $lastReview.updated_at) })
+$until = $null
+if ($notices) { $until = $notices[-1].created_at + $window }
+if ($unanswered -and $unanswered[-1].created_at - $unanswered[0].created_at -ge $window) { $until = $weekEnd }
+if ($until -gt $now) {
+  "blocked until $([TimeZoneInfo]::ConvertTime($until, $paris).ToString('yyyy-MM-dd HH:mm')) (Paris) — last notice: $($notices[-1].html_url)"
 } else {
-  "clear (no notice since $cutoff)"
+  "clear (no notice in force since $since)"
 }
 ```
 
-`blocked` → do none of those acts: open the PR as a draft (drafts are out of
-Codex's scope, so pushing to one is fine), keep commits local or on a draft,
-and tell the user when the window ends. A failed query is not `clear`: retry.
-This check overrides every other step of this skill that triggers Codex.
+`blocked` → read the notice: if it names the exhausted quota, or its reset,
+that prevails over the computed end. Do none of those acts: open the PR as a
+draft (drafts are out of Codex's scope, so pushing to one is fine), keep
+commits local or on a draft, and tell the user when the delay ends. A failed
+query is not `clear`: retry. `clear` does not prove that quota is left, since
+Codex may stay silent: a review that does not start, even requested again, is
+handled by Step 1. This check overrides every other step of this skill that
+triggers Codex.
 
 Placeholder convention below: `{owner}` / `{repo}` are literal — `gh api`
 auto-expands them from the current repo in REST endpoint paths only. In
@@ -263,7 +271,7 @@ entered from Step 5 without a new push, the `@codex review` comment's
   (a top-level comment, or a review without threads): read it. A usage-limit
   message **suspends** the PR: no review is coming until Codex's budget is
   back, so tell the user and stop — no watcher, and no `@codex review`, which
-  would be refused and restart the 5-hour cooldown (see "Codex budget
+  would be refused (see "Codex budget
   cooldown"); resume only when the user asks, once the cooldown is over. Feedback
   reporting nothing to fix: re-arm with `-HandledUntil` set to now,
   `-LastTriggerAt` unchanged, and keep waiting for the approval — never answer it with `@codex review`, which would pay
@@ -284,7 +292,9 @@ entered from Step 5 without a new push, the `@codex review` comment's
   request a review of the head with a top-level `@codex review` comment and
   re-arm with that comment as `-LastTriggerAt`, keeping `-HeadAt` (the head is the
   same: a 👀 the stuck review left is that of the head). If it was, the PR is **suspended**
-  (below).
+  (below); for a review not started, tell the user that a Codex quota may be
+  exhausted, never that it is, and when each is reset at the latest (5 hours,
+  next Tuesday 00:00).
 - `timeout` (e.g. Codex approved but CI never completed),
   `GitHub queries keep failing`, or a suspended PR → tell the user and stop,
   with no watcher (a new one would only wait in vain); resume only when the

@@ -1,8 +1,8 @@
 ---
 type: Gouvernance
 title: 'Revue Codex (bloquante)'
-description: 'Revue Codex, condition du merge : ouverture de la PR, budget épuisé, statut et traitement des retours, retour qui touche le fonctionnel soumis à l''utilisateur avant correction, sauf discordance entre le .speckit et l''implémentation, cycle et surveillance.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T14:33:00Z }
+description: 'Revue Codex, condition du merge : ouverture de la PR, quotas de Codex (tranche de 5 heures, semaine) et budget épuisé, statut et traitement des retours, retour qui touche le fonctionnel soumis à l''utilisateur avant correction, sauf discordance entre le .speckit et l''implémentation, cycle et surveillance.'
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T00:07:14Z }
 ---
 
 # Revue Codex (bloquante)
@@ -22,15 +22,27 @@ Le passage d'un brouillon en « prête pour la revue » déclenche une revue Cod
 
 ## Budget de Codex épuisé
 
-Codex signale l'épuisement de son budget par un commentaire sur une PR (« limite d'usage atteinte »), qu'aucune revue ne suit. Toute revue déclenchée dans les **5 heures** qui suivent ce signalement est refusée et **réarme ce délai** de 5 heures, quelle que soit la PR qui la déclenche, le budget étant commun à toutes. Tant que le dernier signalement de Codex sur une PR ouverte, ou fermée depuis moins de 5 heures, date de moins de 5 heures, l'agent ne déclenche donc **jamais** de revue Codex, intentionnellement ou non :
+L'usage de Codex est limité par deux quotas, communs à toutes les PR :
+
+- un **quota par tranche de 5 heures**, la tranche étant décomptée à partir de la première utilisation qui y est faite ;
+- un **quota hebdomadaire**, remis à zéro le **mardi à 00h00**.
+
+On ne sait pas si Codex signale l'épuisement d'un quota, ni, s'il le fait, s'il dit lequel des deux est épuisé. L'agent ne suppose donc ni l'un ni l'autre :
+
+- **Codex le signale**, par un commentaire sur une PR (« limite d'usage atteinte »), qu'aucune revue ne suit : aucune revue n'est déclenchée, sur quelque PR que ce soit, avant la fin du délai :
+  - **quota nommé** par le commentaire : jusqu'à sa remise à zéro, soit 5 heures au plus après le signalement pour la tranche, le mardi suivant à 00h00 pour la semaine ;
+  - **quota non nommé** : pendant les **5 heures** qui suivent le signalement, au terme desquelles la tranche en cours est forcément écoulée. Si Codex signale de nouveau l'épuisement après ce délai, sans avoir mené aucune revue entre-temps, c'est le quota hebdomadaire qui est épuisé : aucune revue n'est déclenchée avant le mardi suivant à 00h00.
+- **Codex ne dit rien** : une revue qui ne démarre pas, même demandée de nouveau ([Cycle](revue-codex-bloquante.md#cycle), PR suspendue), peut venir d'un quota épuisé comme d'une panne. L'agent n'affirme ni l'un ni l'autre : il suspend la PR, et dit à l'utilisateur qu'un quota est peut-être épuisé et quand chacun est remis à zéro au plus tard.
+
+Pendant ce délai, l'agent ne déclenche **jamais** de revue Codex, intentionnellement ou non :
 
 - aucune PR créée hors brouillon, ni passée de brouillon à « prête pour la revue » : une PR à ouvrir l'est en brouillon ;
 - aucun commit poussé sur une PR qui n'est pas en brouillon ;
 - aucun commentaire qui sollicite Codex (`@codex review`, ou toute autre mention `@codex`).
 
-Avant chacun de ces actes, l'agent vérifie la date du dernier signalement de Codex sur ces PR : fermer ou fusionner la PR qui porte le signalement ne lève pas le délai. Cette règle prévaut sur toute autre qui prévoit de solliciter Codex (passage en « prête pour la revue », relance par `@codex review`). Une PR en brouillon étant hors du périmètre de Codex, le travail s'y poursuit normalement (création, push).
+Avant chacun de ces actes, l'agent vérifie les signalements de Codex sur toutes les PR : fermer ou fusionner la PR qui porte un signalement ne lève pas le délai. Cette règle prévaut sur toute autre qui prévoit de solliciter Codex (passage en « prête pour la revue », relance par `@codex review`). Une PR en brouillon étant hors du périmètre de Codex, le travail s'y poursuit normalement (création, push).
 
-La PR sur laquelle Codex a signalé son budget épuisé est en outre **suspendue** : l'agent le signale à l'utilisateur, n'arme plus d'observateur et ne relance pas Codex. Sa revue ne reprend que sur demande de l'utilisateur, une fois le délai écoulé.
+La PR sur laquelle Codex a signalé son budget épuisé est en outre **suspendue** : l'agent le signale à l'utilisateur, avec la fin du délai, n'arme plus d'observateur et ne relance pas Codex. Sa revue ne reprend que sur demande de l'utilisateur, une fois le délai écoulé.
 
 ## Statut des retours de Codex
 
@@ -73,7 +85,7 @@ Le traitement est répété **tant que Codex émet des retours**, jusqu'à sa va
   - Si la revue demandée pour l'un de ces deux motifs ne démarre pas ou reste à son tour bloquée, la PR est suspendue (ci-dessous) plutôt que de payer une demande de plus.
   - **PR suspendue** : une revue toujours non démarrée ou bloquée après une nouvelle demande de revue, ou une impossibilité durable d'interroger GitHub, **suspend** la PR, comme un budget de Codex épuisé ([Budget de Codex épuisé](revue-codex-bloquante.md#budget-de-codex-épuisé)) : rien n'y avancera sans intervention, et un nouvel observateur ne ferait qu'attendre en vain. L'agent le signale à l'utilisateur et n'arme plus d'observateur ; une PR suspendue n'est pas une PR en attente.
   - **Pas de push pendant une revue** : le 👍 de Codex ne désigne aucun commit ; seul le déroulé de la revue (Codex retire son 👍 et pose 👀 au début, conclut par un 👍 ou une revue) le rattache au commit de tête. L'agent ne pousse donc jamais pendant une revue en cours (👀 présent) : un push fait pendant une revue n'en déclenche pas de nouvelle, et le 👍 qui conclut la revue en cours passerait à tort pour l'approbation du nouveau commit. Si cela arrive malgré tout, l'agent attend la fin de cette revue, puis demande celle du commit de tête (`@codex review`).
-  - **Budget de Codex épuisé** : un commentaire de Codex signalant que sa limite d'usage est atteinte **suspend** la PR, et interdit pendant 5 heures tout acte qui déclencherait une revue, sur quelque PR que ce soit ([Budget de Codex épuisé](revue-codex-bloquante.md#budget-de-codex-épuisé)).
+  - **Budget de Codex épuisé** : un commentaire de Codex signalant que sa limite d'usage est atteinte **suspend** la PR, et interdit, jusqu'à la fin du délai, tout acte qui déclencherait une revue, sur quelque PR que ce soit ([Budget de Codex épuisé](revue-codex-bloquante.md#budget-de-codex-épuisé)).
 - Si **tous les retours sont rejetés ou différés sans ajouter de commit**, Codex ne relance pas la revue : l'agent la **force** par un commentaire `@codex review` sur la PR.
 - **Faux positif sur la signature des commits** : Codex peut signaler des commits non signés. Si la vérification (statut « Verified » côté GitHub) établit un faux positif, il se traite comme tout retour rejeté (réponse justifiée, appréciation 👎, résolution), et Codex est alors considéré comme n'ayant **plus rien d'autre à remonter**. L'agent relance la revue (`@codex review`) jusqu'à **3 fois** ; si Codex persiste sur ce seul faux positif, **sans autre commentaire**, la PR est considérée comme **validée par Codex**, en l'absence de validation finale.
 
