@@ -200,9 +200,11 @@ else
     // The publishers as they are now, the choices left behind: a navigation that loads the page anew.
     private void Reload() => Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
 
-    private RenderFragment? MergeProblem => _mergeProblem is not { } problem ? null
-        : @<SaveError Problem="problem" Conflict="@L["Problem.Conflict"]" NotFound="@L["Problem.NotFound"]" Technical="@L["Problem.Technical"]"
-                      CanReload="true" OnReload="Reload" OnRetry="MergeAsync" />;
+    private RenderFragment? MergeProblem => _mergeProblem is { } problem ? MergeErrorOf(problem) : null;
+
+    private RenderFragment MergeErrorOf(ApiProblem problem) =>
+        @<SaveError Problem="problem" Conflict="@L["Problem.Conflict"]" NotFound="@L["Problem.NotFound"]" Technical="@L["Problem.Technical"]"
+                    CanReload="true" OnReload="Reload" OnRetry="MergeAsync" />;
 
     /// <summary>The record each data of a publisher is kept from, none while the user has not chosen.</summary>
     public sealed class PublisherMergeChoices

@@ -87,39 +87,65 @@
         var label = Values.Of(Entity);
         return Entity switch
         {
-            EntityKind.Album => await PageAsync<AlbumCatalogListItem>(rows => @<CatalogAlbumRows Rows="rows" Label="@label" LabelFormat="format" />),
-            EntityKind.Series => await PageAsync<SeriesCatalogListItem>(rows => @<CatalogSeriesRows Rows="rows" Label="@label" />),
-            EntityKind.Author => await PageAsync<AuthorCatalogListItem>(rows => @<CatalogAuthorRows Rows="rows" Label="@label" />),
-            EntityKind.PurchaseIntent => await PageAsync<PurchaseIntentListItem>(rows => @<CatalogPurchaseIntentRows Rows="rows" Label="@label" LabelFormat="format" />),
-            // An edition leads to the record of its album, named with it.
-            EntityKind.Edition => await HitsAsync<EditionListItem>(row =>
-                @<RowEntry Detail="@Labels.Album(row.Album, format)"><a href="@AppPaths.Album(row.Album.Id)"><LabelText Text="@Labels.Edition(row.Edition)" /></a></RowEntry>),
-            // A visual leads to the record of the album of its edition, named with both.
-            EntityKind.EditionVisual => await HitsAsync<EditionVisualListItem>(row =>
-                @<RowEntry Detail="@($"{Labels.Album(row.Album, format)} · {Labels.Edition(row.Edition)}")"><a href="@AppPaths.Album(row.Album.Id)">@Values.Of(row.Type)</a></RowEntry>),
-            // A publisher leads to its website when it is known, as everywhere; a collection nowhere, named with its publisher.
-            EntityKind.Publisher => await HitsAsync<PublisherListItem>(publisher =>
-                @<RowEntry><PublisherName Name="@publisher.Name" Website="@publisher.Website" /></RowEntry>),
-            EntityKind.PublisherCollection => await HitsAsync<PublisherCollectionListItem>(collection =>
-                @<RowEntry Detail="@collection.PublisherName">@collection.Name</RowEntry>),
-            EntityKind.Genre => await HitsAsync<GenreListItem>(genre =>
-                @<RowEntry><a href="@AppPaths.AlbumsOfGenre(genre.Id)">@genre.Label</a></RowEntry>),
-            EntityKind.Universe => await HitsAsync<UniverseListItem>(universe =>
-                @<RowEntry Detail="@universe.ParentName"><a href="@AppPaths.UniverseRecord(universe.Id)">@universe.Name</a></RowEntry>),
-            // A contribution leads to the record of the album or of the series it is a contribution to, its author and role under it.
-            _ => await HitsAsync<ContributionListItem>(contribution =>
-                @<RowEntry Detail="@($"{Labels.Author(contribution.Author)} · {Values.Of(contribution.Role)}")">
-                    @if (contribution.Album is { } album)
-                    {
-                        <a href="@AppPaths.Album(album.Id)"><LabelText Text="@Labels.Album(album, format)" /></a>
-                    }
-                    else if (contribution.Series is { } series)
-                    {
-                        <a href="@AppPaths.SeriesRecord(series.Id)">@series.Title</a>
-                    }
-                </RowEntry>),
+            EntityKind.Album => await PageAsync<AlbumCatalogListItem>(rows => AlbumRows(rows, label, format)),
+            EntityKind.Series => await PageAsync<SeriesCatalogListItem>(rows => SeriesRows(rows, label)),
+            EntityKind.Author => await PageAsync<AuthorCatalogListItem>(rows => AuthorRows(rows, label)),
+            EntityKind.PurchaseIntent => await PageAsync<PurchaseIntentListItem>(rows => PurchaseIntentRows(rows, label, format)),
+            EntityKind.Edition => await HitsAsync<EditionListItem>(row => EditionEntry(row, format)),
+            EntityKind.EditionVisual => await HitsAsync<EditionVisualListItem>(row => EditionVisualEntry(row, format)),
+            EntityKind.Publisher => await HitsAsync<PublisherListItem>(PublisherEntry),
+            EntityKind.PublisherCollection => await HitsAsync<PublisherCollectionListItem>(PublisherCollectionEntry),
+            EntityKind.Genre => await HitsAsync<GenreListItem>(GenreEntry),
+            EntityKind.Universe => await HitsAsync<UniverseListItem>(UniverseEntry),
+            _ => await HitsAsync<ContributionListItem>(contribution => ContributionEntry(contribution, format)),
         };
     }
+
+    private static RenderFragment AlbumRows(IReadOnlyList<AlbumCatalogListItem> rows, string label, AlbumLabelFormat format) =>
+        @<CatalogAlbumRows Rows="rows" Label="@label" LabelFormat="format" />;
+
+    private static RenderFragment SeriesRows(IReadOnlyList<SeriesCatalogListItem> rows, string label) =>
+        @<CatalogSeriesRows Rows="rows" Label="@label" />;
+
+    private static RenderFragment AuthorRows(IReadOnlyList<AuthorCatalogListItem> rows, string label) =>
+        @<CatalogAuthorRows Rows="rows" Label="@label" />;
+
+    private static RenderFragment PurchaseIntentRows(IReadOnlyList<PurchaseIntentListItem> rows, string label, AlbumLabelFormat format) =>
+        @<CatalogPurchaseIntentRows Rows="rows" Label="@label" LabelFormat="format" />;
+
+    // An edition leads to the record of its album, named with it.
+    private RenderFragment EditionEntry(EditionListItem row, AlbumLabelFormat format) =>
+        @<RowEntry Detail="@Labels.Album(row.Album, format)"><a href="@AppPaths.Album(row.Album.Id)"><LabelText Text="@Labels.Edition(row.Edition)" /></a></RowEntry>;
+
+    // A visual leads to the record of the album of its edition, named with both.
+    private RenderFragment EditionVisualEntry(EditionVisualListItem row, AlbumLabelFormat format) =>
+        @<RowEntry Detail="@($"{Labels.Album(row.Album, format)} · {Labels.Edition(row.Edition)}")"><a href="@AppPaths.Album(row.Album.Id)">@Values.Of(row.Type)</a></RowEntry>;
+
+    // A publisher leads to its website when it is known, as everywhere; a collection nowhere, named with its publisher.
+    private static RenderFragment PublisherEntry(PublisherListItem publisher) =>
+        @<RowEntry><PublisherName Name="@publisher.Name" Website="@publisher.Website" /></RowEntry>;
+
+    private static RenderFragment PublisherCollectionEntry(PublisherCollectionListItem collection) =>
+        @<RowEntry Detail="@collection.PublisherName">@collection.Name</RowEntry>;
+
+    private static RenderFragment GenreEntry(GenreListItem genre) =>
+        @<RowEntry><a href="@AppPaths.AlbumsOfGenre(genre.Id)">@genre.Label</a></RowEntry>;
+
+    private static RenderFragment UniverseEntry(UniverseListItem universe) =>
+        @<RowEntry Detail="@universe.ParentName"><a href="@AppPaths.UniverseRecord(universe.Id)">@universe.Name</a></RowEntry>;
+
+    // A contribution leads to the record of the album or of the series it is a contribution to, its author and role under it.
+    private RenderFragment ContributionEntry(ContributionListItem contribution, AlbumLabelFormat format) =>
+        @<RowEntry Detail="@($"{Labels.Author(contribution.Author)} · {Values.Of(contribution.Role)}")">
+            @if (contribution.Album is { } album)
+            {
+                <a href="@AppPaths.Album(album.Id)"><LabelText Text="@Labels.Album(album, format)" /></a>
+            }
+            else if (contribution.Series is { } series)
+            {
+                <a href="@AppPaths.SeriesRecord(series.Id)">@series.Title</a>
+            }
+        </RowEntry>;
 
     private async Task<Results> PageAsync<T>(Func<IReadOnlyList<T>, RenderFragment> rows)
     {
@@ -129,7 +155,10 @@
 
     // The records of an entity without a list of the consultation, one per line.
     private Task<Results> HitsAsync<T>(Func<T, RenderFragment> entry) =>
-        PageAsync<T>(items => @<RecordHits TItem="T" Items="items" Entry="item => entry(item)" />);
+        PageAsync<T>(items => HitsOf(items, entry));
+
+    private static RenderFragment HitsOf<T>(IReadOnlyList<T> items, Func<T, RenderFragment> entry) =>
+        @<RecordHits TItem="T" Items="items" Entry="item => entry(item)" />;
 
     /// <param name="TotalCount">The records that satisfy the criteria.</param>
     /// <param name="Shown">The records of the page.</param>

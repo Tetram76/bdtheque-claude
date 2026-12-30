@@ -347,10 +347,12 @@ else
         _sentCollections.IndexOf(collection.Key) is var index and >= 0 ? $"/collections/{index}/name" : "";
 
     // The three categories told apart at first glance, each with what the user can do about it (visuel/saisie-editeur/contenu.md).
-    private RenderFragment? SaveProblem => _saveProblem is not { } problem ? null
-        : @<SaveError Problem="problem" OffersEntryAgain="true" Conflict="@L["Problem.Functional.Conflict"]" NotFound="@L["Problem.Functional.NotFound"]"
-                      Technical="@L["Problem.Technical.Text"]" CanReload="@(Entry!.Id is not null)" OnReload="ReloadAsync" OnShowChanges="ShowChangesAsync"
-                      OnRetry="SaveAsync" Business="@RefusedRemoval(problem)" RefusalHint="RefusalHint" />;
+    private RenderFragment? SaveProblem => _saveProblem is { } problem ? SaveErrorOf(problem) : null;
+
+    private RenderFragment SaveErrorOf(ApiProblem problem) =>
+        @<SaveError Problem="problem" OffersEntryAgain="true" Conflict="@L["Problem.Functional.Conflict"]" NotFound="@L["Problem.Functional.NotFound"]"
+                    Technical="@L["Problem.Technical.Text"]" CanReload="@(Entry!.Id is not null)" OnReload="ReloadAsync" OnShowChanges="ShowChangesAsync"
+                    OnRetry="SaveAsync" Business="@RefusedRemoval(problem)" RefusalHint="RefusalHint" />;
 
     // The removal of a collection refused, as any deletion is, naming the collection the error designates, which the content
     // no longer cited (visuel/saisie-editeur/contenu.md, decision of the user, #471); its lines say what blocks it.
@@ -363,9 +365,10 @@ else
     // supprimez-les »).
     private string RefusalHint(string kind) => L[$"Collection.Refusal.Hint.{kind}"];
 
-    private RenderFragment? Dates => Entry is { CreatedAt: { } created, ModifiedAt: { } modified }
-        ? @<text>@L["Dates.Created"] <LocalDateTime Value="created" />@L["Dates.Modified"] <LocalDateTime Value="modified" />.</text>
-        : null;
+    private RenderFragment? Dates => Entry is { CreatedAt: { } created, ModifiedAt: { } modified } ? DatesOf(created, modified) : null;
+
+    private RenderFragment DatesOf(DateTimeOffset created, DateTimeOffset modified) =>
+        @<text>@L["Dates.Created"] <LocalDateTime Value="created" />@L["Dates.Modified"] <LocalDateTime Value="modified" />.</text>;
 
     // The data of the publisher, in the order of the form, compared on what is entered against what was read
     // (visuel/saisie-album/contenu.md, données modifiées): for their mark, « Voir mes changements » and the entry left behind

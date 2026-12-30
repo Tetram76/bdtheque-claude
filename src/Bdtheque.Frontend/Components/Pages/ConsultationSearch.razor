@@ -110,72 +110,90 @@
     {
         var query = CatalogSeriesListQuery.All with { Text = text };
         var page = (await Api.GetAsync<SeriesCatalogList>(query.ApiPath(HitCount))).Series;
-        return new(EntityKind.Series, page.TotalCount, page.Items.Count, query.Href(),
-            @<CatalogSeriesRows Rows="page.Items" Label="@L["Group.Series"]" />);
+        return new(EntityKind.Series, page.TotalCount, page.Items.Count, query.Href(), SeriesRows(page.Items));
     }
+
+    private RenderFragment SeriesRows(IReadOnlyList<SeriesCatalogListItem> rows) =>
+        @<CatalogSeriesRows Rows="rows" Label="@L["Group.Series"]" />;
 
     private async Task<HitGroup> AlbumsAsync(string text, AlbumLabelFormat format)
     {
         var query = CatalogAlbumListQuery.All with { Text = text };
         var page = (await Api.GetAsync<AlbumCatalogList>(query.ApiPath(HitCount))).Albums;
-        return new(EntityKind.Album, page.TotalCount, page.Items.Count, query.Href(),
-            @<CatalogAlbumRows Rows="page.Items" Label="@L["Group.Album"]" LabelFormat="format" />);
+        return new(EntityKind.Album, page.TotalCount, page.Items.Count, query.Href(), AlbumRows(page.Items, format));
     }
+
+    private RenderFragment AlbumRows(IReadOnlyList<AlbumCatalogListItem> rows, AlbumLabelFormat format) =>
+        @<CatalogAlbumRows Rows="rows" Label="@L["Group.Album"]" LabelFormat="format" />;
 
     // A publisher has neither record nor list in the consultation: it leads to its website when it is known, as everywhere.
     private async Task<HitGroup> PublishersAsync(string text)
     {
         var page = await Api.GetAsync<Page<PublisherListItem>>(CatalogPath("publishers", text));
-        return new(EntityKind.Publisher, page.TotalCount, page.Items.Count, null, Hits(page.Items, publisher =>
-            @<RowEntry><PublisherName Name="@publisher.Name" Website="@publisher.Website" /></RowEntry>));
+        return new(EntityKind.Publisher, page.TotalCount, page.Items.Count, null, Hits(page.Items, PublisherEntry));
     }
+
+    private static RenderFragment PublisherEntry(PublisherListItem publisher) =>
+        @<RowEntry><PublisherName Name="@publisher.Name" Website="@publisher.Website" /></RowEntry>;
 
     // A collection leads nowhere, named with its publisher, which tells it apart from those of the same name.
     private async Task<HitGroup> CollectionsAsync(string text)
     {
         var page = await Api.GetAsync<Page<PublisherCollectionListItem>>(CatalogPath("publisher-collections", text));
-        return new(EntityKind.PublisherCollection, page.TotalCount, page.Items.Count, null, Hits(page.Items, collection =>
-            @<RowEntry Detail="@collection.PublisherName">@collection.Name</RowEntry>));
+        return new(EntityKind.PublisherCollection, page.TotalCount, page.Items.Count, null, Hits(page.Items, CollectionEntry));
     }
+
+    private static RenderFragment CollectionEntry(PublisherCollectionListItem collection) =>
+        @<RowEntry Detail="@collection.PublisherName">@collection.Name</RowEntry>;
 
     // An edition of the collection, found by its ISBN, presented by the record of its album, which its label leads to.
     private async Task<HitGroup> EditionsAsync(string text, AlbumLabelFormat format)
     {
         var page = await Api.GetAsync<Page<EditionListItem>>($"{CatalogPath("editions", text)}&inCollection=true");
-        return new(EntityKind.Edition, page.TotalCount, page.Items.Count, null, Hits(page.Items, row =>
-            @<RowEntry Detail="@Labels.Album(row.Album, format)"><a href="@AppPaths.Album(row.Album.Id)"><LabelText Text="@Labels.Edition(row.Edition)" /></a></RowEntry>));
+        return new(EntityKind.Edition, page.TotalCount, page.Items.Count, null, Hits(page.Items, row => EditionEntry(row, format)));
     }
+
+    private RenderFragment EditionEntry(EditionListItem row, AlbumLabelFormat format) =>
+        @<RowEntry Detail="@Labels.Album(row.Album, format)"><a href="@AppPaths.Album(row.Album.Id)"><LabelText Text="@Labels.Edition(row.Edition)" /></a></RowEntry>;
 
     private async Task<HitGroup> PurchaseIntentsAsync(string text, AlbumLabelFormat format)
     {
         var query = CatalogPurchaseIntentListQuery.All with { Text = text };
         var page = (await Api.GetAsync<PurchaseIntentCatalogList>(query.ApiPath(HitCount))).Intents;
-        return new(EntityKind.PurchaseIntent, page.TotalCount, page.Items.Count, query.Href(),
-            @<CatalogPurchaseIntentRows Rows="page.Items" Label="@L["Group.PurchaseIntent"]" LabelFormat="format" />);
+        return new(EntityKind.PurchaseIntent, page.TotalCount, page.Items.Count, query.Href(), PurchaseIntentRows(page.Items, format));
     }
+
+    private RenderFragment PurchaseIntentRows(IReadOnlyList<PurchaseIntentListItem> rows, AlbumLabelFormat format) =>
+        @<CatalogPurchaseIntentRows Rows="rows" Label="@L["Group.PurchaseIntent"]" LabelFormat="format" />;
 
     private async Task<HitGroup> AuthorsAsync(string text)
     {
         var query = CatalogAuthorListQuery.All with { Text = text };
         var page = await Api.GetAsync<Page<AuthorCatalogListItem>>(query.ApiPath(HitCount));
-        return new(EntityKind.Author, page.TotalCount, page.Items.Count, query.Href(),
-            @<CatalogAuthorRows Rows="page.Items" Label="@L["Group.Author"]" />);
+        return new(EntityKind.Author, page.TotalCount, page.Items.Count, query.Href(), AuthorRows(page.Items));
     }
+
+    private RenderFragment AuthorRows(IReadOnlyList<AuthorCatalogListItem> rows) =>
+        @<CatalogAuthorRows Rows="rows" Label="@L["Group.Author"]" />;
 
     private async Task<HitGroup> GenresAsync(string text)
     {
         var page = await Api.GetAsync<Page<GenreListItem>>(CatalogPath("genres", text));
-        return new(EntityKind.Genre, page.TotalCount, page.Items.Count, null, Hits(page.Items, genre =>
-            @<RowEntry><a href="@AppPaths.AlbumsOfGenre(genre.Id)">@genre.Label</a></RowEntry>));
+        return new(EntityKind.Genre, page.TotalCount, page.Items.Count, null, Hits(page.Items, GenreEntry));
     }
+
+    private static RenderFragment GenreEntry(GenreListItem genre) =>
+        @<RowEntry><a href="@AppPaths.AlbumsOfGenre(genre.Id)">@genre.Label</a></RowEntry>;
 
     // A sub-universe is named with its parent, which tells it apart from those of the same name under another one.
     private async Task<HitGroup> UniversesAsync(string text)
     {
         var page = await Api.GetAsync<Page<UniverseListItem>>(CatalogPath("universes", text));
-        return new(EntityKind.Universe, page.TotalCount, page.Items.Count, null, Hits(page.Items, universe =>
-            @<RowEntry Detail="@universe.ParentName"><a href="@AppPaths.UniverseRecord(universe.Id)">@universe.Name</a></RowEntry>));
+        return new(EntityKind.Universe, page.TotalCount, page.Items.Count, null, Hits(page.Items, UniverseEntry));
     }
+
+    private static RenderFragment UniverseEntry(UniverseListItem universe) =>
+        @<RowEntry Detail="@universe.ParentName"><a href="@AppPaths.UniverseRecord(universe.Id)">@universe.Name</a></RowEntry>;
 
     private static string CatalogPath(string list, string text) =>
         $"/catalog/{list}?{ListQuery.TextName}={Uri.EscapeDataString(text)}&pageSize={HitCount}";

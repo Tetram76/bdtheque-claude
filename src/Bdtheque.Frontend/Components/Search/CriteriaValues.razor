@@ -39,13 +39,7 @@ else
                                 OnAdd="record => Rule.Values.Add(record.ToString())" OnRemove="record => Rule.Values.Remove(record.ToString())" />
             break;
         default:
-            @Between(index => @<text>
-                <label class="visually-hidden" for="@($"{Id}-value-{index}")">@L[index == 0 ? "Value" : "Value.Second", Name]</label>
-                <input id="@($"{Id}-value-{index}")" type="number" step="1" inputmode="numeric" class="criteria-number" required="@Required"
-                       min="@(index == 1 && Rule.EqualBound is { Length: > 0 } first ? int.Parse(first, CultureInfo.InvariantCulture) + 1 : null)"
-                       aria-invalid="@(index == 1 && Rule.BoundsEqual ? "true" : null)" aria-describedby="@(index == 1 && Rule.BoundsEqual ? $"{Id}-bounds" : null)"
-                       @bind:get="Rule.Values[index]" @bind:set="value => Rule.Values[index] = value ?? string.Empty" @bind:event="oninput" />
-            </text>)
+            @Between(NumberInput)
             @EqualBounds()
             break;
     }
@@ -77,9 +71,19 @@ else
     // Two equal bounds, said under the values as soon as they are, as any error of a field (decision of the user, #768): the panel
     // is not validated, and a field the browser cannot check (a month chosen before its year) would otherwise leave « Valider »
     // silent. The second bound is described by it.
-    private RenderFragment? EqualBounds() => Rule.BoundsEqual
-        ? @<span class="criteria-bounds-error"><FieldError Id="@($"{Id}-bounds")" Text="@L["Bounds.Equal"]" /></span>
-        : null;
+    private RenderFragment? EqualBounds() => Rule.BoundsEqual ? BoundsError : null;
+
+    private RenderFragment BoundsError =>
+        @<span class="criteria-bounds-error"><FieldError Id="@($"{Id}-bounds")" Text="@L["Bounds.Equal"]" /></span>;
+
+    private RenderFragment NumberInput(int index) =>
+        @<text>
+            <label class="visually-hidden" for="@($"{Id}-value-{index}")">@L[index == 0 ? "Value" : "Value.Second", Name]</label>
+            <input id="@($"{Id}-value-{index}")" type="number" step="1" inputmode="numeric" class="criteria-number" required="@Required"
+                   min="@(index == 1 && Rule.EqualBound is { Length: > 0 } first ? int.Parse(first, CultureInfo.InvariantCulture) + 1 : null)"
+                   aria-invalid="@(index == 1 && Rule.BoundsEqual ? "true" : null)" aria-describedby="@(index == 1 && Rule.BoundsEqual ? $"{Id}-bounds" : null)"
+                   @bind:get="Rule.Values[index]" @bind:set="value => Rule.Values[index] = value ?? string.Empty" @bind:event="oninput" />
+        </text>;
 
     // One value, or two joined by « et » for « est compris entre » and « n'est pas compris entre »: each bound in one piece, its
     // month and its year together, the second led by « et », passing under the first as a whole when the line lacks room.
@@ -101,16 +105,16 @@ else
     private RenderFragment? Precision()
     {
         var finest = Rule.FinestPrecision;
-        if (finest == SearchDatePrecision.Year)
-            return null;
+        return finest == SearchDatePrecision.Year ? null : PrecisionToggle(finest);
+    }
 
-        // Two or three precisions, chosen in one click (decision of the user, #768).
-        return @<span class="criteria-precision-line">
+    // Two or three precisions, chosen in one click (decision of the user, #768).
+    private RenderFragment PrecisionToggle(SearchDatePrecision finest) =>
+        @<span class="criteria-precision-line">
             <CriteriaToggle Id="@($"{Id}-precision")" Label="@L["Precision", Name]" Selected="@Rule.Precision.ToString()"
                             Options="@([.. Enum.GetValues<SearchDatePrecision>().Where(p => p <= finest).Select(p => (p.ToString(), L[$"Precision.{p}"].Value))])"
                             OnChange="value => Rule.ChangePrecision(Enum.Parse<SearchDatePrecision>(value))" />
         </span>;
-    }
 
     private RenderFragment DateInput(string id, int index, string label) => Rule.Precision switch
     {
@@ -128,7 +132,11 @@ else
     private RenderFragment MonthInput(string id, int index, string label)
     {
         var (year, month, _) = DateValue.Parts(Rule.Values[index]);
-        return @<span class="criteria-month">
+        return MonthAndYear(id, index, label, year, month);
+    }
+
+    private RenderFragment MonthAndYear(string id, int index, string label, string year, string month) =>
+        @<span class="criteria-month">
             <label class="visually-hidden" for="@($"{id}-month")">@L["Month", label]</label>
             <select id="@($"{id}-month")" required="@Required" aria-invalid="@EqualInvalid(index)" aria-describedby="@EqualDescribed(index)" @bind:get="month" @bind:set="value => Rule.Values[index] = DateValue.Of(year, value ?? string.Empty)">
                 <option value="" selected="@(month.Length == 0)">@L["Month.Choose"]</option>
@@ -140,7 +148,6 @@ else
             </select>
             @Year(id, label, year, null, value => Rule.Values[index] = DateValue.Of(value ?? string.Empty, month))
         </span>;
-    }
 
     // The second bound in error when it equals the first, which the message under the values says (decision of the user, #768).
     private string? EqualInvalid(int index) => index == 1 && Rule.BoundsEqual ? "true" : null;
@@ -179,30 +186,32 @@ else
     private RenderFragment Members()
     {
         var members = CriteriaTexts.Members(Rule.Field);
-        if (CriteriaRule.ValueCount(Rule.Comparison).Maximum == 1 && members.Count <= CriteriaToggle.MostOptions)
-        {
-            // A yes or no, or a member among two or three, chosen in one click (decision of the user, #768).
-            return @<CriteriaToggle Id="@($"{Id}-value-0")" Label="@L["Value", Name]" Required="Required" Selected="@Rule.Values[0]"
-                                   Options="@([.. members.Select(member => (member, Texts.Member(Rule.Field, member)))])"
-                                   OnChange="value => Rule.Values[0] = value" />;
-        }
-
         if (CriteriaRule.ValueCount(Rule.Comparison).Maximum == 1)
-        {
-            return @<text>
-                <label class="visually-hidden" for="@($"{Id}-value-0")">@L["Value", Name]</label>
-                <select id="@($"{Id}-value-0")" class="criteria-member" required="@Required" @bind:get="Rule.Values[0]" @bind:set="value => Rule.Values[0] = value ?? string.Empty">
-                    <option value="" selected="@(Rule.Values[0].Length == 0)">@L["Member.Choose"]</option>
-                    @foreach (var member in members)
-                    {
-                        <option value="@member" selected="@(member == Rule.Values[0])">@Texts.Member(Rule.Field, member)</option>
-                    }
-                </select>
-            </text>;
-        }
+            return members.Count <= CriteriaToggle.MostOptions ? MemberToggle(members) : MemberList(members);
 
-        var others = members.Where(m => !Rule.Values.Contains(m)).ToList();
-        return @<span class="criteria-members">
+        return MemberTags([.. members.Where(m => !Rule.Values.Contains(m))]);
+    }
+
+    // A yes or no, or a member among two or three, chosen in one click (decision of the user, #768).
+    private RenderFragment MemberToggle(IReadOnlyList<string> members) =>
+        @<CriteriaToggle Id="@($"{Id}-value-0")" Label="@L["Value", Name]" Required="Required" Selected="@Rule.Values[0]"
+                         Options="@([.. members.Select(member => (member, Texts.Member(Rule.Field, member)))])"
+                         OnChange="value => Rule.Values[0] = value" />;
+
+    private RenderFragment MemberList(IReadOnlyList<string> members) =>
+        @<text>
+            <label class="visually-hidden" for="@($"{Id}-value-0")">@L["Value", Name]</label>
+            <select id="@($"{Id}-value-0")" class="criteria-member" required="@Required" @bind:get="Rule.Values[0]" @bind:set="value => Rule.Values[0] = value ?? string.Empty">
+                <option value="" selected="@(Rule.Values[0].Length == 0)">@L["Member.Choose"]</option>
+                @foreach (var member in members)
+                {
+                    <option value="@member" selected="@(member == Rule.Values[0])">@Texts.Member(Rule.Field, member)</option>
+                }
+            </select>
+        </text>;
+
+    private RenderFragment MemberTags(IReadOnlyList<string> others) =>
+        @<span class="criteria-members">
             @foreach (var value in Rule.Values)
             {
                 <Tag Text="@Texts.Member(Rule.Field, value)" OnRemove="() => Rule.Values.Remove(value)" />
@@ -219,7 +228,6 @@ else
                 </select>
             }
         </span>;
-    }
 
     private void Add(string member)
     {

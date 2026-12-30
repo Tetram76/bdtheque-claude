@@ -91,7 +91,12 @@
 
     private string TypeName => VisualLabels.TypeOf([.. Visuals.Select(v => v.Type)], Position - 1, Values, L);
 
-    private RenderFragment Step(int position, string label, IconName icon) => HrefOf is not null
-        ? @<a class="visual-step" href="@HrefOf(position)" aria-label="@label"><Icon Name="icon" /></a>
-        : @<button type="button" class="visual-step" aria-label="@label" @onclick="() => Show.InvokeAsync(position)"><Icon Name="icon" /></button>;
+    private RenderFragment Step(int position, string label, IconName icon) =>
+        HrefOf is { } hrefOf ? StepLink(hrefOf, position, label, icon) : StepButton(position, label, icon);
+
+    private static RenderFragment StepLink(Func<int, string> hrefOf, int position, string label, IconName icon) =>
+        @<a class="visual-step" href="@hrefOf(position)" aria-label="@label"><Icon Name="icon" /></a>;
+
+    private RenderFragment StepButton(int position, string label, IconName icon) =>
+        @<button type="button" class="visual-step" aria-label="@label" @onclick="() => Show.InvokeAsync(position)"><Icon Name="icon" /></button>;
 }
