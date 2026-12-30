@@ -33,10 +33,12 @@ browser of the agent, no reference captures shown as a validation.
    validation (step 5), and a capture failure of the CI does not prevent it.
 2. **Load the validation data the screen needs** (`Bdtheque.ValidationData`),
    if the chantier adds cases, in the same draft.
-3. **Ask for the validation**, in one message, as the first of these two sections
-   prescribes:
-   - screen by screen, what is new or changed, the state or case to observe,
-     the address and the width where to observe it; what does not change;
+3. **Create the validation page** (section below; not for a theme, which has
+   its guide), then **ask for the validation**, in one message, as the first of
+   these two sections prescribes:
+   - the link of the page, which holds screen by screen what is new or changed,
+     the state or case to observe, the address and the width where to observe
+     it; and what does not change;
    - **every command**, complete and ready to copy, each in its own block, in
      the order the user runs them: `git pull` (scripts of `main`),
      `pwsh ./scripts/Start-Validation.ps1 -PullRequest <number>` (with
@@ -45,11 +47,16 @@ browser of the agent, no reference captures shown as a validation.
      `pwsh ./scripts/Stop-Validation.ps1`.
      Never refer to an earlier message nor to the documentation.
    Then wait: nothing else on the chantier until the user answers.
-4. **Each feedback** → fixed in the draft PR (code, tests), pushed at once,
-   then step 3 again with the new head commit. **No reference capture** in
-   between: the capture failures of the CI on the draft are expected, and are
-   not fixed until step 5.
-5. **Explicit validation of the head commit** → only then the reference
+4. **Each feedback** → arrives one at a time, while the user goes on judging:
+   fixed in the draft PR (code, tests), pushed at once, then the page is updated
+   with the new head commit (section below), and the commands given again.
+   **No reference capture** in between: the capture failures of the CI on the
+   draft are expected, and are not fixed until step 5.
+5. **Explicit validation of a commit**, the one the user launched, which the
+   message of the page names: never the pull request, nor the commits pushed
+   since, which the user has probably not seen. Compare it with the head
+   (`git diff <commit> <head>`): any difference visible on screen goes back to
+   step 3. Otherwise → only then the reference
    captures of the screens the chantier changes are updated, in the themes
    that matter (`scripts/Test-Captures.ps1 -Update -Filter <name>`, which filters
    on the names of the tests, not of the reference files: a screen of
@@ -57,6 +64,41 @@ browser of the agent, no reference captures shown as a validation.
    suffix, `AdminHome`; a theme; the CI compares all the others), the SonarQube
    Cloud analysis is handled, and the PR is marked « ready for review »
    (`codex-review-loop`).
+
+## Validation page
+
+`validation-page.html`, beside this file, is the same for every pull request;
+what belongs to one is in `points.json`, published beside it:
+
+```json
+{ "pullRequest": 910, "title": "recherche avancée", "startOptions": "",
+  "screens": [ { "title": "…", "where": "how to reach the screen", "path": "/",
+    "points": [ { "id": "stable-id", "title": "…", "action": "À faire", "expected": "Vous devez voir",
+                  "before": "optional", "themes": true } ] } ] }
+```
+
+`startOptions` holds the options of `Start-Validation.ps1` (`-Empty`…); `themes`,
+optional, adds a link per theme. Few points per screen, each a single thing to do
+and to see, in plain French.
+
+- **Create**, with the tools of the `claude-artifacts` server: `publish_files`
+  with the page as `index.html` and `points.json` (title « Validation PR
+  <number> »), then `declare_capabilities` with `db`, `comments` and `assets`.
+  The artifact is private; never share it.
+- **List the commits** the user may have launched, in the document `run/commits`
+  of the database (`db_write`): `{ "list": ["bf2e842"] }`, short hashes, oldest
+  first. The user picks theirs in the page, which is locked without this list.
+- **Receive**: a problem arrives as a comment, `[PR <n>, <commit>] <screen> /
+  <point> (<id>) : <text> [captures : <asset ids>]`. Read each capture with
+  `read_asset`, and answer in the thread. The state of every point is in the
+  collection `points` (`db_list`): `ok`, `ko`, `todo` or `fixed`; a point
+  without a document has not been judged. The commit launched is in `run/current`.
+- **After a fix is pushed**: at once, first add the new commit at the end of
+  `run/commits`, never replacing the others; then set to `fixed`, with that
+  `commit` (`db_write`, keeping `remarks`), the point and every validated one
+  the fix may have touched. An open page follows without being reloaded.
+- **Delete** the artifact (`delete_artifact`, which the user confirms) once the
+  pull request is merged or abandoned.
 
 A question of the user about this procedure is answered by quoting the
 `.speckit/` sections above, never by inventing another way.
