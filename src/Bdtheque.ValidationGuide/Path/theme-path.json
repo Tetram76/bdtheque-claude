@@ -1,6 +1,6 @@
 {
-  "fingerprint": "cff4644146d022a7a9b4da1e46997fa331945b0b5e7178cabc92dfe9ae43da7e",
-  "contractCount": 274,
+  "fingerprint": "91cd17c0fc09af189f881054adffb8bac0aec5a3a01325770fa7f03bb9532723",
+  "contractCount": 275,
   "steps": [
     {
       "state": "dashboard",
@@ -42,7 +42,7 @@
     },
     {
       "state": "album-record",
-      "new": 25,
+      "new": 26,
       "alsoCovers": [
         "album-visual",
         "album-record-wished",
@@ -53,10 +53,14 @@
         "src/Bdtheque.Frontend/Components/Pages/AlbumRecord.razor.css",
         "src/Bdtheque.Frontend/Components/Presentation/Classification.razor",
         "src/Bdtheque.Frontend/Components/Presentation/Classification.razor.css",
+        "src/Bdtheque.Frontend/Components/Presentation/ContributionsByRole.razor",
+        "src/Bdtheque.Frontend/Components/Presentation/ContributionsByRole.razor.css",
         "src/Bdtheque.Frontend/Components/Presentation/Tag.razor",
         "src/Bdtheque.Frontend/Components/Presentation/Tag.razor.css",
         "src/Bdtheque.Frontend/Components/Presentation/UniverseChain.razor",
         "src/Bdtheque.Frontend/Components/Presentation/UniverseChain.razor.css",
+        "src/Bdtheque.Frontend/Components/Records/EditionFacts.razor",
+        "src/Bdtheque.Frontend/Components/Records/EditionFacts.razor.css",
         "src/Bdtheque.Frontend/Components/Records/EditionVisuals.razor",
         "src/Bdtheque.Frontend/Components/Records/EditionVisuals.razor.css",
         "src/Bdtheque.Frontend/Components/Records/RecordVisual.razor",
