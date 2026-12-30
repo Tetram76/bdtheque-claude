@@ -113,14 +113,35 @@ public sealed partial class ConsumptionScriptTests
     public async Task Hook_RecordsTheVersionOfTheFileRead()
     {
         await WriteAsync(Root, "src/App.cs", "one\n");
-        var first = await HookReadAsync("src/App.cs");
-        var same = await HookReadAsync("src/App.cs");
+        var first = await HookReadAsync("src/App.cs", "one\n");
+        var same = await HookReadAsync("src/App.cs", "one\n");
         await WriteAsync(Root, "src/App.cs", "two\n");
-        var changed = await HookReadAsync("src/App.cs");
+        var changed = await HookReadAsync("src/App.cs", "two\n");
 
         Assert.NotNull(first);
         Assert.Equal(first, same);
         Assert.NotEqual(first, changed);
+    }
+
+    [Fact]
+    public async Task Hook_RecordsAnotherVersion_WhenTheFileChangedBeforeItRan()
+    {
+        // The hook runs in the background: a command may change the file between the reading and its hook.
+        await WriteAsync(Root, "src/App.cs", "two\n");
+
+        var late = await HookReadAsync("src/App.cs", "one\n");
+        var next = await HookReadAsync("src/App.cs", "two\n");
+
+        Assert.NotNull(late);
+        Assert.NotEqual(late, next);
+    }
+
+    [Fact]
+    public async Task Hook_RecordsOneVersion_ForTwoPartsOfAFile()
+    {
+        await WriteAsync(Root, "src/App.cs", "\uFEFFone\r\ntwo\r\n");
+
+        Assert.Equal(await HookReadAsync("src/App.cs", "one"), await HookReadAsync("src/App.cs", "two", 2));
     }
 
     [Fact]
@@ -235,10 +256,10 @@ public sealed partial class ConsumptionScriptTests
         tool_input = new { command }, tool_response = new { stdout = "" }, duration_ms = 1000,
     });
 
-    private async Task<string?> HookReadAsync(string file) => (await RunHookAsync(new
+    private async Task<string?> HookReadAsync(string file, string content, int startLine = 1) => (await RunHookAsync(new
     {
         session_id = "session", scratchpad_dir = Scratchpad, hook_event_name = "PostToolUse", tool_name = "Read", cwd = Root,
-        tool_input = new { file_path = Path.Combine(Root, file) }, tool_response = new { type = "text" },
+        tool_input = new { file_path = Path.Combine(Root, file) }, tool_response = new { type = "text", file = new { content, startLine, numLines = content.Split('\n').Length } },
     })).GetProperty("version").GetString();
 
     // The record the hook adds to those already there.

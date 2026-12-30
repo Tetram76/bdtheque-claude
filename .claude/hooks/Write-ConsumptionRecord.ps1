@@ -29,6 +29,7 @@ $ErrorActionPreference = 'Stop'
 [Console]::InputEncoding = [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 
 Import-Module (Join-Path $PSScriptRoot 'HookRecords.psm1')
+Import-Module (Join-Path $PSScriptRoot 'DocumentationReads.psm1')
 
 # The width and height of an image whose data a text holds in base64, $null for any other text. The model reads an
 # image as patches of its pixels, whatever the size of its file (documentation of Claude, Vision): its dimensions are
@@ -181,9 +182,7 @@ try {
             $record.subagentTokens = Get-Field $response 'totalTokens'
             $record.subagentToolUses = Get-Field $response 'totalToolUseCount'
             # The content the call read: a file changed since, whatever changed it, is not read again but anew.
-            if ($record.tool -eq 'Read' -and $hookEvent -eq 'PostToolUse' -and (Test-Path -LiteralPath $record.target -PathType Leaf)) {
-                $record.version = (Get-FileHash -LiteralPath $record.target -Algorithm SHA256).Hash
-            }
+            if ($record.tool -eq 'Read' -and $hookEvent -eq 'PostToolUse') { $record.version = Get-ReadVersion $response $record.target }
             if ($record.tool -in 'Bash', 'PowerShell' -and
                 ($directory = Get-CommitDirectory (Get-Field $payload 'cwd') $record.target)) {
                 # The hook starts after the call it records, late on a loaded machine: a minute covers the delay. A commit
