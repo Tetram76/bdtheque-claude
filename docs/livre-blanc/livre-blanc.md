@@ -101,7 +101,7 @@ Des contrôles réguliers complètent ceux des Pull Requests : dépendances, tes
 
 ## Les contrôles en détail
 
-62 contrôles étaient en place le 30 décembre 2026. Chacun porte sur un ou plusieurs de ces trois objets.
+62 contrôles étaient en place le 30 décembre 2026. Ils portent sur trois objets.
 
 - **Le travail de l'agent** : a-t-il suivi les règles, et travaille-t-il efficacement ?
 - **Le produit** : l'application fait-elle ce qui était demandé ? Est-elle bien construite, sûre et agréable à utiliser ?
@@ -123,119 +123,155 @@ L'agent écrit tout le code. Personne d'autre ne peut donc dire, de mémoire, si
 | **L'agent répète la même erreur**, ou consomme plus que nécessaire. | À la fin de chaque tâche, il déclare ses erreurs et ce qu'il a consommé. Ces bilans sont relus ensemble chaque semaine, pour corriger ce qui l'a induit en erreur. |
 | **Un contrôle ne détecte plus rien**, sans que personne s'en aperçoive. | Les outils de contrôle ont leurs propres tests. Chaque semaine, des défauts sont introduits exprès dans les règles métier, pour voir si les tests les détectent. |
 
-Ce tableau résume le principe. Les 62 contrôles sont présentés un par un dans les parties suivantes, dans l'ordre du travail.
+Ce tableau résume le principe. Les 62 contrôles sont présentés un par un dans les parties suivantes, selon ce qu'ils contrôlent.
 
 ### Vue d'ensemble
 
-Trois notions servent à lire les tableaux.
+Quatre notions servent à lire les tableaux.
 
 - **Déterministe** : le contrôle applique une règle fixe, sans jugement. Sur le même code, avec les mêmes outils et les mêmes données, il est conçu pour donner le même résultat. Un contrôle **non déterministe** peut donner un résultat différent d'une fois à l'autre, le plus souvent parce qu'il repose sur l'appréciation d'une IA ou d'une personne.
 - **Nature technique** : ce qui exécute un contrôle déterministe, ou la partie déterministe d'un contrôle, est écrit en italique dans la dernière colonne.
   - **Hook de l'agent** : contrôle que Claude Code, l'outil de l'agent, lance de lui-même avant ou après une action de l'agent. Il ne voit que ce que fait l'agent.
   - **Hook Git** : contrôle que Git lance de lui-même, par exemple à chaque commit, quel que soit son auteur. Le dépôt n'en contient aucun : les contrôles faits au moment d'un commit sont des hooks de l'agent.
-  - **GitHub Actions** : service de GitHub qui exécute des scripts, des tests ou des outils, à chaque modification ou à heure fixe.
+  - **GitHub Actions** : service de GitHub qui exécute des scripts, des tests ou des outils, à chaque modification ou à heure fixe. Sur une Pull Request, les contrôles les plus lourds sont omis quand les fichiers modifiés ne peuvent pas les faire échouer.
   - **Ruleset** : règles que GitHub applique lui-même à la branche principale. C'est lui qui interdit la fusion quand un contrôle exigé échoue.
 - **Effet** : un contrôle peut bloquer de deux façons. **Bloque** signifie qu'un outil refuse l'action. **Bloque par règle** signifie que rien ne l'empêche techniquement : l'agent doit s'arrêter de lui-même, parce qu'une règle du projet le lui impose.
+- **Relevé et traitement** : la plupart des contrôles faits à intervalle régulier ont deux temps. Un relevé cherche les problèmes, puis l'agent les juge lors du traitement. Aucun de ces contrôles ne bloque une fusion.
+
+Les contrôles sont regroupés selon ce qu'ils contrôlent.
+
+| Ce qui est contrôlé | Contrôles | Déterministes | En partie | Non déterministes |
+| --- | ---: | ---: | ---: | ---: |
+| [Le respect des règles par l'agent](#le-respect-des-règles-par-lagent) | 7 | 5 | 1 | 1 |
+| [La conformité de l'application](#la-conformité-de-lapplication) | 11 | 2 | 1 | 8 |
+| [Le code et son fonctionnement](#le-code-et-son-fonctionnement) | 16 | 8 | 3 | 5 |
+| [La sécurité](#la-sécurité) | 6 | 3 | 3 | 0 |
+| [La spécification et la documentation](#la-spécification-et-la-documentation) | 7 | 6 | 1 | 0 |
+| [L'outillage et les contrôles eux-mêmes](#loutillage-et-les-contrôles-eux-mêmes) | 9 | 6 | 2 | 1 |
+| [Le déroulement des sessions](#le-déroulement-des-sessions) | 6 | 1 | 3 | 2 |
+| **Total** | **62** | **31** | **14** | **17** |
+
+Les mêmes contrôles, selon le moment du travail où ils ont lieu :
 
 | Moment | Contrôles | Déterministes | En partie | Non déterministes |
 | --- | ---: | ---: | ---: | ---: |
-| [Pendant le travail](#pendant-le-travail) | 12 | 5 | 2 | 5 |
-| [À chaque Pull Request](#à-chaque-pull-request) | 21 | 21 | 0 | 0 |
-| [Revues et décisions](#revues-et-décisions) | 9 | 0 | 1 | 8 |
-| [À intervalle régulier](#à-intervalle-régulier) | 10 | 0 | 9 | 1 |
-| [Sessions, fusion et publication](#sessions-fusion-et-publication) | 10 | 5 | 2 | 3 |
+| Pendant le travail | 12 | 5 | 2 | 5 |
+| À chaque Pull Request | 21 | 21 | 0 | 0 |
+| Revues et décisions | 9 | 0 | 1 | 8 |
+| À intervalle régulier | 10 | 0 | 9 | 1 |
+| Sessions, fusion et publication | 10 | 5 | 2 | 3 |
 | **Total** | **62** | **31** | **14** | **17** |
 
-### Pendant le travail
+### Le respect des règles par l'agent
+
+L'agent suit-il les règles du projet ?
 
 | Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Déterministe |
 | --- | --- | --- | --- | --- |
-| **Lecture imposée**<br/>*Agent* | L'agent a lu en entier les règles et la documentation du fichier qu'il veut modifier | Chaque modification de fichier | Bloque : modification refusée, avec la liste de ce qui reste à lire | Oui<br/>*Hook de l'agent* |
-| **Lecture vérifiée au commit**<br/>*Agent* | La même chose, pour les fichiers modifiés par une commande qui échappe au contrôle précédent | Chaque commit | Bloque : commit refusé | Oui<br/>*Hook de l'agent* |
-| **Rappel des règles de l'étape**<br/>*Agent* | L'agent a lu les règles de l'étape qu'il commence | Chaque commit, push, création ou fusion de Pull Request, création de ticket, publication | Rappel, sans blocage | Oui<br/>*Hook de l'agent* |
-| **Règles des fichiers modifiés**<br/>*Agent* | Un script liste les règles qui régissent les fichiers modifiés ; l'agent lit celles qu'il n'a pas lues | Avant chaque push | Bloque par règle | En partie : la liste, pas la lecture<br/>*Script PowerShell* |
-| **Sources vérifiées**<br/>*Agent* | Les choix techniques s'appuient sur une documentation officielle, et chaque affirmation au propriétaire sur une vérification | Chaque choix technique et chaque réponse | Bloque par règle | Non |
-| **Tests écrits avant le code**<br/>*Produit* | Un test échoue d'abord, puis le code le fait réussir | Chaque ajout ou changement de logique | Bloque par règle ; rien ne vérifie l'ordre | Non |
-| **Compilation stricte**<br/>*Produit* | Aucun avertissement du compilateur | Chaque compilation, sur le poste et dans chaque Pull Request qui touche le code | Bloque : tout avertissement est une erreur, sauf ceux sur les vulnérabilités, suivies à part | Oui<br/>*Réglage du compilateur .NET* |
-| **Formes de test interdites**<br/>*Outillage* | Aucun test n'emploie une forme connue pour le rendre instable | Chaque compilation des tests | Bloque : la compilation échoue | Oui<br/>*Analyseur du compilateur .NET* |
-| **Contrôles locaux**<br/>*Produit et outillage* | Compilation, tests et comparaisons d'écrans liés à la modification | Avant chaque push, sauf pour de la documentation seule | Bloque par règle | En partie : les tests, pas leur choix<br/>*Compilateur et tests automatiques* |
-| **Relecture par l'agent**<br/>*Produit et outillage* | L'agent relit toutes les lignes modifiées | Avant chaque push | Bloque par règle | Non |
-| **Rendu vérifié par l'agent**<br/>*Produit* | L'écran affiché correspond au résultat attendu, sur grand écran et sur smartphone, dans chaque thème | Chaque modification visible, avant de la présenter au propriétaire | Bloque par règle | Non |
-| **Répétition des tests sensibles au temps**<br/>*Outillage* | Un test qui dépend du temps réussit à chaque fois, y compris sur une machine chargée | Chaque ajout ou modification d'un tel test, ou du code qu'il exerce | Bloque par règle : un seul échec impose d'en traiter la cause | Non : le défaut recherché n'apparaît pas à chaque fois |
+| **Lecture imposée** | L'agent a lu en entier les règles et la documentation du fichier qu'il veut modifier | Chaque modification de fichier | Bloque : modification refusée, avec la liste de ce qui reste à lire | Oui<br/>*Hook de l'agent* |
+| **Lecture vérifiée au commit** | La même chose, pour les fichiers modifiés par une commande qui échappe au contrôle précédent | Chaque commit | Bloque : commit refusé | Oui<br/>*Hook de l'agent* |
+| **Rappel des règles de l'étape** | L'agent a lu les règles de l'étape qu'il commence | Chaque commit, push, création ou fusion de Pull Request, création de ticket, publication | Rappel, sans blocage | Oui<br/>*Hook de l'agent* |
+| **Règles des fichiers modifiés** | Un script liste les règles qui régissent les fichiers modifiés ; l'agent lit celles qu'il n'a pas lues | Avant chaque push | Bloque par règle | En partie : la liste, pas la lecture<br/>*Script PowerShell* |
+| **Sources vérifiées** | Les choix techniques s'appuient sur une documentation officielle, et chaque affirmation au propriétaire sur une vérification | Chaque choix technique et chaque réponse | Bloque par règle | Non |
+| **Protection de la branche principale** | Passage obligé par une Pull Request, contrôles exigés réussis | Chaque fusion et chaque push sur cette branche | Bloque, sans dérogation prévue | Oui<br/>*Ruleset de GitHub* |
+| **Signature des commits** | L'auteur de chaque commit est authentifié | Chaque fusion | Bloque la fusion | Oui<br/>*Ruleset de GitHub* |
 
-### À chaque Pull Request
+### La conformité de l'application
 
-GitHub exécute ces contrôles. Les plus lourds sont omis quand les fichiers modifiés ne peuvent pas les faire échouer.
+L'application fait-elle ce que le propriétaire a voulu, et avec l'aspect qu'il a choisi ?
 
 | Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Déterministe |
 | --- | --- | --- | --- | --- |
-| **Tests automatiques**<br/>*Produit* | Règles métier, API, base de données réelle et composants de l'interface | Chaque push qui touche le code | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
-| **Base de données et contrat de l'API**<br/>*Produit* | La base suit le modèle de données ; la base et l'API correspondent à leur description | Chaque push qui touche le code | Bloque la fusion | Oui<br/>*Commande d'Entity Framework et tests .NET, dans GitHub Actions* |
-| **Tests dans un navigateur**<br/>*Produit* | Parcours complets de l'application, dans chaque thème | Chaque push qui peut changer l'affichage | Bloque la fusion, pour chaque thème ; l'agent a oublié de l'imposer pour le dernier ajouté ([ticket 881](https://github.com/Tetram76/bdtheque-claude/issues/881)) | Oui : heure, fuseau et thème sont fixés<br/>*Tests Playwright, dans GitHub Actions* |
-| **Captures de référence**<br/>*Produit* | Chaque écran, dans chaque thème, est identique au pixel près à son image de référence | Chaque push qui peut changer l'affichage | Bloque la fusion, avec la même réserve | Oui<br/>*Tests Playwright, dans GitHub Actions* |
-| **Stabilité du réseau de test**<br/>*Outillage* | Le réseau n'a pas changé pendant les tests dans un navigateur, ce qui les fausserait | Chaque exécution de ces tests | Bloque la fusion, avec la même réserve | Oui<br/>*Script shell, dans GitHub Actions* |
-| **Environnement de validation**<br/>*Outillage* | Les données et le parcours présentés au propriétaire suivent l'application | Chaque push qui touche le code | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
-| **Structure de la spécification et de la documentation**<br/>*Agent* | Plans, liens, descriptions et éléments cités existent et concordent | Chaque push | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
-| **Configuration et versions**<br/>*Produit et outillage* | Versions des outils alignées et suivies, actions GitHub figées, déclencheur dangereux interdit, base de données isolée | Chaque push | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
-| **Tests des outils de contrôle**<br/>*Outillage* | Les scripts des contrôles et le verrou de lecture fonctionnent | Chaque push | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
-| **Typographie des textes**<br/>*Produit* | Les textes affichés respectent la typographie française | Chaque push | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
-| **PDF des livres blancs**<br/>*Agent* | Chaque PDF correspond à son texte | Chaque push | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
-| **Impact sur la documentation technique**<br/>*Agent* | Chaque page qui décrit un fichier modifié est mise à jour, ou un commit dit pourquoi elle ne l'est pas | Chaque push | Bloque la fusion | Oui<br/>*Script PowerShell, dans GitHub Actions* |
-| **Références générées**<br/>*Agent* | Les pages produites depuis le code sont à jour | Chaque push | Bloque la fusion | Oui<br/>*Script PowerShell, dans GitHub Actions* |
-| **Site et diagrammes de la documentation**<br/>*Agent* | Le site se construit, et ses diagrammes s'affichent lisiblement | Chaque push qui touche la documentation technique ou son outillage | Bloque la fusion | Oui<br/>*Tests Playwright, dans GitHub Actions* |
-| **Analyse de qualité**<br/>*Produit et outillage* | SonarQube Cloud, sur le nouveau code : note A en fiabilité, sécurité et maintenabilité, au moins 80 % de couverture, au plus 3 % de lignes dupliquées, points sensibles tous examinés | Chaque push | Bloque la fusion | Oui, mais l'éditeur fait évoluer ses règles<br/>*Service externe, SonarQube Cloud* |
-| **Construction des images Docker**<br/>*Produit* | Les images à installer se construisent | Chaque push qui modifie leur contenu | Bloque la fusion | Oui<br/>*Construction Docker, dans GitHub Actions* |
-| **Vulnérabilités des images Docker**<br/>*Produit* | Aucune vulnérabilité corrigeable dans leurs bibliothèques .NET | Chaque push qui modifie leur contenu | Bloque la fusion | Oui, mais la base des vulnérabilités évolue<br/>*Docker Scout, dans GitHub Actions* |
-| **Dette de qualité**<br/>*Agent* | Chaque défaut déjà connu d'un fichier modifié est déclaré corrigé, rejeté ou reporté | Chaque push et chaque modification de la description | Bloque la fusion | Oui<br/>*Script PowerShell, dans GitHub Actions* |
-| **Détection de secrets**<br/>*Produit et outillage* | Aucune clé ni aucun jeton d'accès d'un format reconnu dans les fichiers du dépôt | Chaque push | Bloque le push | Oui<br/>*Service de GitHub* |
-| **Protection de la branche principale**<br/>*Agent* | Passage obligé par une Pull Request, contrôles exigés réussis | Chaque fusion et chaque push sur cette branche | Bloque, sans dérogation prévue | Oui<br/>*Ruleset de GitHub* |
-| **Signature des commits**<br/>*Agent* | L'auteur de chaque commit est authentifié | Chaque fusion | Bloque la fusion | Oui<br/>*Ruleset de GitHub* |
+| **Accord sur les exigences** | Le propriétaire décide de ce que fait l'application, de ses données et de son apparence | Chaque exigence ajoutée, modifiée ou ambiguë | Bloque par règle, jusqu'à son accord explicite | Non |
+| **Choix sur maquette** | Le propriétaire compare l'état actuel et les options proposées | Chaque décision qui se voit à l'écran, avant le code | Bloque par règle, jusqu'à sa réponse | Non |
+| **Cas attendus** | Le propriétaire décide de cas concrets : « quand… alors… » | Exceptionnel : une décision qu'une question simple ne suffit pas à trancher, avant le code | Bloque par règle ; les cas retenus deviennent des tests | Non |
+| **Rendu vérifié par l'agent** | L'écran affiché correspond au résultat attendu, sur grand écran et sur smartphone, dans chaque thème | Chaque modification visible, avant de la présenter au propriétaire | Bloque par règle | Non |
+| **Captures de référence** | Chaque écran, dans chaque thème, est identique au pixel près à son image de référence | Chaque push qui peut changer l'affichage | Bloque la fusion, avec la même réserve que les tests dans un navigateur | Oui<br/>*Tests Playwright, dans GitHub Actions* |
+| **Typographie des textes** | Les textes affichés respectent la typographie française | Chaque push | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
+| **Validation fonctionnelle** | Le propriétaire essaie la version sur son poste | Chaque Pull Request qui change ce qu'il voit ou utilise, avant la revue de Codex | Bloque par règle, jusqu'à son accord explicite | Non |
+| **Validation d'un thème** | Le propriétaire juge la cohérence d'ensemble d'un thème, sur un parcours guidé | Chaque nouveau thème, et exceptionnellement un changement important | Bloque par règle, jusqu'à son accord explicite | Non |
+| **Ergonomie** | Cohérence des écrans entre eux et avec la spécification, critique de chaque écran revu | **Chaque semaine**, à la reprise du travail, ou à la demande | Écarts présentés au propriétaire, qui se prononce avant la création des tickets | Non : l'agent examine lui-même |
+| **Clôture d'un ticket** | Chaque élément demandé est comparé à ce qui a été réalisé | Chaque fusion qui ferme un ticket | Compte rendu publié, écarts compris, sans blocage | Non |
+| **Publication d'une version** | Tous les tickets prévus sont fermés, et le propriétaire approuve la version et ses notes | Chaque version, à la demande du propriétaire | Bloque par règle, jusqu'à son accord explicite | En partie : l'état des tickets, pas la décision<br/>*Jalon de GitHub* |
 
-### Revues et décisions
+### Le code et son fonctionnement
+
+Le code fonctionne-t-il, et est-il bien écrit ?
 
 | Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Déterministe |
 | --- | --- | --- | --- | --- |
-| **Revue par une seconde IA**<br/>*Produit et outillage* | Codex relit les lignes modifiées et signale les défauts | Pull Request déclarée prête, puis chaque push | Bloque par règle, jusqu'à l'approbation de la dernière version | Non |
-| **Surveillance de la revue**<br/>*Agent* | Une revue attendue a bien démarré et abouti | Chaque attente d'une revue | Rend la main à l'agent, qui réagit | En partie : la détection, pas la réaction<br/>*Script PowerShell* |
-| **Traitement des remarques de Codex**<br/>*Agent, produit et outillage* | L'agent vérifie chaque remarque, cherche la cause du défaut, puis la corrige, la reporte ou la rejette avec une justification publique | Chaque remarque | Bloque par règle ; ce qui touche le fonctionnel est soumis au propriétaire, sauf si la spécification tranche déjà | Non |
-| **Traitement des problèmes de SonarQube Cloud**<br/>*Agent, produit et outillage* | Chaque nouveau problème est corrigé, reporté ou rejeté avec une justification publique, même s'il ne fait pas échouer l'analyse | Avant la revue de Codex, puis après chaque push | Bloque par règle | Non |
-| **Accord sur les exigences**<br/>*Produit* | Le propriétaire décide de ce que fait l'application, de ses données et de son apparence | Chaque exigence ajoutée, modifiée ou ambiguë | Bloque par règle, jusqu'à son accord explicite | Non |
-| **Choix sur maquette**<br/>*Produit* | Le propriétaire compare l'état actuel et les options proposées | Chaque décision qui se voit à l'écran, avant le code | Bloque par règle, jusqu'à sa réponse | Non |
-| **Cas attendus**<br/>*Produit* | Le propriétaire décide de cas concrets : « quand… alors… » | Exceptionnel : une décision qu'une question simple ne suffit pas à trancher, avant le code | Bloque par règle ; les cas retenus deviennent des tests | Non |
-| **Validation fonctionnelle**<br/>*Produit* | Le propriétaire essaie la version sur son poste | Chaque Pull Request qui change ce qu'il voit ou utilise, avant la revue de Codex | Bloque par règle, jusqu'à son accord explicite | Non |
-| **Validation d'un thème**<br/>*Produit* | Le propriétaire juge la cohérence d'ensemble d'un thème, sur un parcours guidé | Chaque nouveau thème, et exceptionnellement un changement important | Bloque par règle, jusqu'à son accord explicite | Non |
+| **Tests écrits avant le code** | Un test échoue d'abord, puis le code le fait réussir | Chaque ajout ou changement de logique | Bloque par règle ; rien ne vérifie l'ordre | Non |
+| **Compilation stricte** | Aucun avertissement du compilateur | Chaque compilation, sur le poste et dans chaque Pull Request qui touche le code | Bloque : tout avertissement est une erreur, sauf ceux sur les vulnérabilités, suivies à part | Oui<br/>*Réglage du compilateur .NET* |
+| **Contrôles locaux** | Compilation, tests et comparaisons d'écrans liés à la modification | Avant chaque push, sauf pour de la documentation seule | Bloque par règle | En partie : les tests, pas leur choix<br/>*Compilateur et tests automatiques* |
+| **Relecture par l'agent** | L'agent relit toutes les lignes modifiées | Avant chaque push | Bloque par règle | Non |
+| **Tests automatiques** | Règles métier, API, base de données réelle et composants de l'interface | Chaque push qui touche le code | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
+| **Base de données et contrat de l'API** | La base suit le modèle de données ; la base et l'API correspondent à leur description | Chaque push qui touche le code | Bloque la fusion | Oui<br/>*Commande d'Entity Framework et tests .NET, dans GitHub Actions* |
+| **Tests dans un navigateur** | Parcours complets de l'application, dans chaque thème | Chaque push qui peut changer l'affichage | Bloque la fusion, pour chaque thème ; l'agent a oublié de l'imposer pour le dernier ajouté ([ticket 881](https://github.com/Tetram76/bdtheque-claude/issues/881)) | Oui : heure, fuseau et thème sont fixés<br/>*Tests Playwright, dans GitHub Actions* |
+| **Construction des images Docker** | Les images à installer se construisent | Chaque push qui modifie leur contenu | Bloque la fusion | Oui<br/>*Construction Docker, dans GitHub Actions* |
+| **Analyse de qualité** | SonarQube Cloud, sur le nouveau code : note A en fiabilité, sécurité et maintenabilité, au moins 80 % de couverture, au plus 3 % de lignes dupliquées, points sensibles tous examinés | Chaque push | Bloque la fusion | Oui, mais l'éditeur fait évoluer ses règles<br/>*Service externe, SonarQube Cloud* |
+| **Traitement des problèmes de SonarQube Cloud** | Chaque nouveau problème est corrigé, reporté ou rejeté avec une justification publique, même s'il ne fait pas échouer l'analyse | Avant la revue de Codex, puis après chaque push | Bloque par règle | Non |
+| **Revue par une seconde IA** | Codex relit les lignes modifiées et signale les défauts | Pull Request déclarée prête, puis chaque push | Bloque par règle, jusqu'à l'approbation de la dernière version | Non |
+| **Traitement des remarques de Codex** | L'agent vérifie chaque remarque, cherche la cause du défaut, puis la corrige, la reporte ou la rejette avec une justification publique | Chaque remarque | Bloque par règle ; ce qui touche le fonctionnel est soumis au propriétaire, sauf si la spécification tranche déjà | Non |
+| **Dette de qualité** | Chaque défaut déjà connu d'un fichier modifié est déclaré corrigé, rejeté ou reporté | Chaque push et chaque modification de la description | Bloque la fusion | Oui<br/>*Script PowerShell, dans GitHub Actions* |
+| **Analyse du code entier** | SonarQube Cloud analyse le code dans son ensemble, et non le seul nouveau code | Relevé programmé **chaque semaine** ; traitement des points urgents | Points urgents corrigés | En partie : le relevé, pas le traitement<br/>*Service externe, SonarQube Cloud, lu par GitHub Actions* |
+| **Règles de style** | Écarts aux règles d'écriture et syntaxes plus récentes non employées | Relevé programmé **chaque semaine** ; traitement avec le fichier concerné, ou après un mois | Corrigés quand une Pull Request touche leur fichier, sinon par une session dédiée | En partie : le relevé, pas le traitement<br/>*Analyseurs .NET, dans GitHub Actions* |
+| **Contrôles rejoués après la fusion** | Tous les tests, images et analyses, sans en omettre | Chaque fusion | Signale un échec ; la fusion est déjà faite | Oui<br/>*Workflow GitHub Actions* |
 
-### À intervalle régulier
+### La sécurité
 
-Un **relevé** cherche les problèmes, puis l'agent les juge lors du **traitement**. Aucun ne bloque une fusion.
-
-| Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Relevé déterministe |
-| --- | --- | --- | --- | --- |
-| **Failles des dépendances**<br/>*Produit et outillage* | Failles connues des bibliothèques, des images et des actions GitHub | Relevé programmé **chaque jour** ; traitement dès qu'une faille est relevée | Corrigée dès qu'une correction existe | Oui, d'après des bases externes qui évoluent<br/>*Commande NuGet, Docker Scout et base de GitHub, dans GitHub Actions* |
-| **Nouvelles versions**<br/>*Produit et outillage* | Versions plus récentes de toutes les technologies, outils du projet compris | Relevé programmé **chaque jour** ; mises à jour ordinaires au plus une fois par mois | Mise à jour après examen de ce qu'elle change | Oui, d'après des sources externes<br/>*Script PowerShell, dans GitHub Actions* |
-| **Test d'intrusion**<br/>*Produit* | L'outil ZAP attaque l'application en marche, avec et sans connexion | Relevé programmé **chaque semaine** ; traitement s'il trouve une faille | Failles corrigées, les plus graves d'abord, ou écartées avec leur raison | En partie : attaques programmées, mais de durée limitée<br/>*Outil ZAP, dans GitHub Actions* |
-| **Analyse du code entier**<br/>*Produit et outillage* | SonarQube Cloud analyse le code dans son ensemble, et non le seul nouveau code | Relevé programmé **chaque semaine** ; traitement des points urgents | Points urgents corrigés | Oui<br/>*Service externe, SonarQube Cloud, lu par GitHub Actions* |
-| **Règles de style**<br/>*Produit et outillage* | Écarts aux règles d'écriture et syntaxes plus récentes non employées | Relevé programmé **chaque semaine** ; traitement avec le fichier concerné, ou après un mois | Corrigés quand une Pull Request touche leur fichier, sinon par une session dédiée | Oui<br/>*Analyseurs .NET, dans GitHub Actions* |
-| **Tests de mutation**<br/>*Outillage* | Les tests détectent des défauts introduits volontairement dans les règles métier | Relevé programmé **chaque semaine** ; traitement comme pour le style | Tests complétés, comme pour le style | Oui<br/>*Outil Stryker, dans GitHub Actions* |
-| **Ergonomie**<br/>*Produit* | Cohérence des écrans entre eux et avec la spécification, critique de chaque écran revu | **Chaque semaine**, à la reprise du travail, ou à la demande | Écarts présentés au propriétaire, qui se prononce avant la création des tickets | Non : l'agent examine lui-même |
-| **Taille de la spécification**<br/>*Agent* | Quantité de texte que l'agent doit lire, comparée à cinq limites | Relevé programmé **chaque semaine** ; traitement si une limite est dépassée | Textes découpés, déplacés ou réécrits sans en changer le sens | Oui<br/>*Script PowerShell, dans GitHub Actions* |
-| **Bilans de session**<br/>*Agent* | Coût, lectures inutiles, erreurs et contretemps déclarés | Un bilan **à la fin de chaque tâche** ; traitement **chaque semaine** | Ce qui a induit en erreur est corrigé ; le reste, si le gain est significatif | En partie : les mesures, pas le jugement<br/>*Hook de l'agent pour l'enregistrement, script PowerShell pour le calcul* |
-| **Contrôles réguliers dus**<br/>*Agent* | Aucun contrôle régulier n'attend son traitement | À chaque reprise du travail | Traitement confié à une session dédiée | En partie : critères fixes, lus par l'agent<br/>*Règle écrite, sans outil* |
-
-### Sessions, fusion et publication
+L'application, ses composants et les outils du projet ont-ils des failles ? Un secret est-il exposé ?
 
 | Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Déterministe |
 | --- | --- | --- | --- | --- |
-| **Lancement d'une session**<br/>*Agent* | Les tâches menées en parallèle sont indépendantes, et la machine peut les supporter | Avant chaque lancement | Bloque par règle : tâche retardée ou écartée | Non |
-| **Surveillance des sessions parallèles**<br/>*Agent* | Aucune session ne reste inactive | En continu pendant un lot de tâches | Alerte la session de coordination, qui juge et relance | En partie : la détection, pas la suite donnée<br/>*Script PowerShell* |
-| **Forme du bilan de session**<br/>*Agent* | Toutes les rubriques du bilan sont remplies | Chaque envoi d'un bilan | Bloque : envoi refusé | Oui<br/>*Script PowerShell* |
-| **Fin de session**<br/>*Agent* | Pull Request fusionnée, bilan publié, rien laissé derrière elle | Fin de chaque session d'un lot | Bloque par règle : la session reste ouverte tant qu'il manque quelque chose | Non |
-| **Clôture d'un ticket**<br/>*Agent et produit* | Chaque élément demandé est comparé à ce qui a été réalisé | Chaque fusion qui ferme un ticket | Compte rendu publié, écarts compris, sans blocage | Non |
-| **Tickets de suivi protégés**<br/>*Agent* | Le ticket de suivi d'un contrôle régulier n'est pas fermé | Chaque fermeture de ticket | Ticket rouvert aussitôt | Oui<br/>*Script shell, dans GitHub Actions* |
-| **Contrôles rejoués après la fusion**<br/>*Produit et outillage* | Tous les tests, images et analyses, sans en omettre | Chaque fusion | Signale un échec ; la fusion est déjà faite | Oui<br/>*Workflow GitHub Actions* |
-| **Publication de la documentation**<br/>*Agent* | Le site de la documentation se construit | Chaque fusion | Bloque la publication du site | Oui<br/>*Script PowerShell, dans GitHub Actions* |
-| **Vulnérabilités avant publication**<br/>*Produit* | Les images à publier n'ont pas de vulnérabilité corrigeable dans leurs bibliothèques .NET | **Chaque nuit** si le code a changé, et chaque publication demandée | Bloque la publication des images | Oui, mais la base des vulnérabilités évolue<br/>*Docker Scout, dans GitHub Actions* |
-| **Publication d'une version**<br/>*Produit* | Tous les tickets prévus sont fermés, et le propriétaire approuve la version et ses notes | Chaque version, à la demande du propriétaire | Bloque par règle, jusqu'à son accord explicite | En partie : l'état des tickets, pas la décision<br/>*Jalon de GitHub* |
+| **Détection de secrets** | Aucune clé ni aucun jeton d'accès d'un format reconnu dans les fichiers du dépôt | Chaque push | Bloque le push | Oui<br/>*Service de GitHub* |
+| **Vulnérabilités des images Docker** | Aucune vulnérabilité corrigeable dans leurs bibliothèques .NET | Chaque push qui modifie leur contenu | Bloque la fusion | Oui, mais la base des vulnérabilités évolue<br/>*Docker Scout, dans GitHub Actions* |
+| **Vulnérabilités avant publication** | Les images à publier n'ont pas de vulnérabilité corrigeable dans leurs bibliothèques .NET | **Chaque nuit** si le code a changé, et chaque publication demandée | Bloque la publication des images | Oui, mais la base des vulnérabilités évolue<br/>*Docker Scout, dans GitHub Actions* |
+| **Failles des dépendances** | Failles connues des bibliothèques, des images et des actions GitHub | Relevé programmé **chaque jour** ; traitement dès qu'une faille est relevée | Corrigée dès qu'une correction existe | En partie : le relevé, d'après des bases externes qui évoluent<br/>*Commande NuGet, Docker Scout et base de GitHub, dans GitHub Actions* |
+| **Nouvelles versions** | Versions plus récentes de toutes les technologies, outils du projet compris | Relevé programmé **chaque jour** ; mises à jour ordinaires au plus une fois par mois | Mise à jour après examen de ce qu'elle change | En partie : le relevé, d'après des sources externes<br/>*Script PowerShell, dans GitHub Actions* |
+| **Test d'intrusion** | L'outil ZAP attaque l'application en marche, avec et sans connexion | Relevé programmé **chaque semaine** ; traitement s'il trouve une faille | Failles corrigées, les plus graves d'abord, ou écartées avec leur raison | En partie : attaques programmées, mais de durée limitée<br/>*Outil ZAP, dans GitHub Actions* |
+
+### La spécification et la documentation
+
+Les textes du projet sont-ils à jour, bien rangés et pas trop longs ?
+
+| Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Déterministe |
+| --- | --- | --- | --- | --- |
+| **Structure de la spécification et de la documentation** | Plans, liens, descriptions et éléments cités existent et concordent | Chaque push | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
+| **Impact sur la documentation technique** | Chaque page qui décrit un fichier modifié est mise à jour, ou un commit dit pourquoi elle ne l'est pas | Chaque push | Bloque la fusion | Oui<br/>*Script PowerShell, dans GitHub Actions* |
+| **Références générées** | Les pages produites depuis le code sont à jour | Chaque push | Bloque la fusion | Oui<br/>*Script PowerShell, dans GitHub Actions* |
+| **Site et diagrammes de la documentation** | Le site se construit, et ses diagrammes s'affichent lisiblement | Chaque push qui touche la documentation technique ou son outillage | Bloque la fusion | Oui<br/>*Tests Playwright, dans GitHub Actions* |
+| **Publication de la documentation** | Le site de la documentation se construit | Chaque fusion | Bloque la publication du site | Oui<br/>*Script PowerShell, dans GitHub Actions* |
+| **PDF des livres blancs** | Chaque PDF correspond à son texte | Chaque push | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
+| **Taille de la spécification** | Quantité de texte que l'agent doit lire, comparée à cinq limites | Relevé programmé **chaque semaine** ; traitement si une limite est dépassée | Textes découpés, déplacés ou réécrits sans en changer le sens | En partie : le relevé, pas le traitement<br/>*Script PowerShell, dans GitHub Actions* |
+
+### L'outillage et les contrôles eux-mêmes
+
+Peut-on se fier aux outils, aux tests et aux contrôles ?
+
+| Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Déterministe |
+| --- | --- | --- | --- | --- |
+| **Tests des outils de contrôle** | Les scripts des contrôles et le verrou de lecture fonctionnent | Chaque push | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
+| **Formes de test interdites** | Aucun test n'emploie une forme connue pour le rendre instable | Chaque compilation des tests | Bloque : la compilation échoue | Oui<br/>*Analyseur du compilateur .NET* |
+| **Répétition des tests sensibles au temps** | Un test qui dépend du temps réussit à chaque fois, y compris sur une machine chargée | Chaque ajout ou modification d'un tel test, ou du code qu'il exerce | Bloque par règle : un seul échec impose d'en traiter la cause | Non : le défaut recherché n'apparaît pas à chaque fois |
+| **Stabilité du réseau de test** | Le réseau n'a pas changé pendant les tests dans un navigateur, ce qui les fausserait | Chaque exécution de ces tests | Bloque la fusion, avec la même réserve que les tests dans un navigateur | Oui<br/>*Script shell, dans GitHub Actions* |
+| **Tests de mutation** | Les tests détectent des défauts introduits volontairement dans les règles métier | Relevé programmé **chaque semaine** ; traitement avec le fichier concerné, ou après un mois | Tests complétés quand une Pull Request touche leur fichier, sinon par une session dédiée | En partie : le relevé, pas le traitement<br/>*Outil Stryker, dans GitHub Actions* |
+| **Environnement de validation** | Les données et le parcours présentés au propriétaire suivent l'application | Chaque push qui touche le code | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
+| **Configuration et versions** | Versions des outils alignées et suivies, actions GitHub figées, déclencheur dangereux interdit, base de données isolée | Chaque push | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
+| **Tickets de suivi protégés** | Le ticket de suivi d'un contrôle régulier n'est pas fermé | Chaque fermeture de ticket | Ticket rouvert aussitôt | Oui<br/>*Script shell, dans GitHub Actions* |
+| **Contrôles réguliers dus** | Aucun contrôle régulier n'attend son traitement | À chaque reprise du travail | Traitement confié à une session dédiée | En partie : critères fixes, lus par l'agent<br/>*Règle écrite, sans outil* |
+
+### Le déroulement des sessions
+
+Les sessions de travail avancent-elles, et vont-elles à leur terme ?
+
+| Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Déterministe |
+| --- | --- | --- | --- | --- |
+| **Lancement d'une session** | Les tâches menées en parallèle sont indépendantes, et la machine peut les supporter | Avant chaque lancement | Bloque par règle : tâche retardée ou écartée | Non |
+| **Surveillance des sessions parallèles** | Aucune session ne reste inactive | En continu pendant un lot de tâches | Alerte la session de coordination, qui juge et relance | En partie : la détection, pas la suite donnée<br/>*Script PowerShell* |
+| **Surveillance de la revue** | Une revue attendue a bien démarré et abouti | Chaque attente d'une revue | Rend la main à l'agent, qui réagit | En partie : la détection, pas la réaction<br/>*Script PowerShell* |
+| **Forme du bilan de session** | Toutes les rubriques du bilan sont remplies | Chaque envoi d'un bilan | Bloque : envoi refusé | Oui<br/>*Script PowerShell* |
+| **Bilans de session** | Coût, lectures inutiles, erreurs et contretemps déclarés | Un bilan **à la fin de chaque tâche** ; traitement **chaque semaine** | Ce qui a induit en erreur est corrigé ; le reste, si le gain est significatif | En partie : les mesures, pas le jugement<br/>*Hook de l'agent pour l'enregistrement, script PowerShell pour le calcul* |
+| **Fin de session** | Pull Request fusionnée, bilan publié, rien laissé derrière elle | Fin de chaque session d'un lot | Bloque par règle : la session reste ouverte tant qu'il manque quelque chose | Non |
 
 **Ce qui n'est pas dans cette liste.** Les automatismes du projet n'y figurent pas, car ils ne vérifient rien par eux-mêmes : tri des fichiers modifiés, qui choisit les contrôles à exécuter, enregistrement de l'activité de l'agent, alerte au propriétaire quand un contrôle régulier trouve un problème, tenue des tickets et de leurs étiquettes.
 

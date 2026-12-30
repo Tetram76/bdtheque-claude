@@ -39,7 +39,7 @@ L'agent n'est pas pour autant laissé à lui-même. Les exigences et les règles
 
 L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écrit. Il faut donc d'autres moyens de savoir ce qu'il vaut. 62 contrôles étaient en place le 30 décembre 2026, tous énumérés ici. Un contrôle **automatique** applique une règle fixe, par un programme. Un contrôle par **jugement** repose sur l'appréciation d'une IA ou d'une personne. Certains combinent les deux.
 
-**Pendant le travail**
+**Le respect des règles par l'agent**
 
 | Contrôle | En bref | Nature |
 | --- | --- | --- |
@@ -48,83 +48,93 @@ L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écri
 | Rappel des règles | À chaque étape, l'agent est averti des règles qu'il n'a pas lues | Automatique |
 | Règles des fichiers modifiés | Une dernière liste des règles à lire, avant d'envoyer le travail | Les deux |
 | Sources vérifiées | L'agent vérifie ce qu'il affirme, au lieu de se fier à sa mémoire | Jugement |
-| Tests écrits d'abord | Le résultat attendu est fixé par un test avant d'écrire le code | Jugement |
-| Compilation stricte | Le moindre avertissement technique est traité comme une erreur | Automatique |
-| Tests fiables | Les façons d'écrire un test qui le rendraient instable sont refusées | Automatique |
-| Contrôles locaux | L'agent teste ce qu'il a modifié avant de l'envoyer | Les deux |
-| Relecture par l'agent | L'agent relit tout ce qu'il a modifié | Jugement |
-| Vérification des écrans | L'agent regarde le résultat, sur ordinateur et sur smartphone | Jugement |
-| Tests répétés | Un test sensible au temps est rejoué plusieurs fois | Automatique |
-
-**À chaque modification**
-
-| Contrôle | En bref | Nature |
-| --- | --- | --- |
-| Tests automatiques | Les règles de l'application fonctionnent toujours | Automatique |
-| Structure des données | La base de données correspond à ce qui est décrit | Automatique |
-| Tests dans un navigateur | L'application est parcourue comme le ferait un utilisateur | Automatique |
-| Comparaison des écrans | Chaque écran est comparé à une image de référence | Automatique |
-| Conditions des tests | Rien n'a perturbé les tests pendant leur exécution | Automatique |
-| Environnement d'essai | Ce que le propriétaire essaie correspond à l'application actuelle | Automatique |
-| Structure des documents | Les règles et la documentation sont bien rangées, sans lien mort | Automatique |
-| Réglages et versions | Les outils sont à la version prévue, et les réglages restent sûrs | Automatique |
-| Contrôle des contrôles | Les outils qui surveillent l'agent sont eux-mêmes testés | Automatique |
-| Typographie | Les textes affichés suivent les usages français | Automatique |
-| PDF à jour | Le PDF de ce document correspond à son texte | Automatique |
-| Documentation à jour | Elle suit les changements, ou leur absence est justifiée | Automatique |
-| Pages générées | Les pages tirées du code correspondent au code | Automatique |
-| Site de documentation | Il se construit, et ses schémas s'affichent | Automatique |
-| Analyse de qualité | Un service extérieur note le nouveau code | Automatique |
-| Construction | L'application peut être préparée pour l'installation | Automatique |
-| Failles connues | Les composants livrés n'ont pas de faille connue et corrigeable | Automatique |
-| Dette de qualité | Le sort des défauts déjà connus d'un fichier modifié est déclaré | Automatique |
-| Détection de secrets | Aucune clé d'accès d'un format connu n'est publiée | Automatique |
 | Protection du code principal | Rien n'y entre sans passer par les contrôles exigés | Automatique |
 | Signature | L'origine de chaque modification est authentifiée | Automatique |
 
-**Revues et décisions**
+**La conformité de l'application**
 
 | Contrôle | En bref | Nature |
 | --- | --- | --- |
-| Relecture par une seconde IA | Elle signale les défauts qu'elle voit | Jugement |
-| Suivi de la relecture | Une relecture qui ne démarre pas ou n'aboutit pas est repérée | Les deux |
-| Suite donnée aux remarques | L'agent vérifie chaque remarque, puis la corrige, la reporte ou la rejette | Jugement |
-| Suite donnée à l'analyse | Chaque problème signalé est traité, même mineur | Jugement |
 | Accord sur les exigences | Rien ne change dans ce que fait l'application sans l'accord du propriétaire | Jugement |
 | Choix sur maquette | Le propriétaire choisit l'apparence sur des images, avant le code | Jugement |
 | Cas attendus | Pour une décision difficile, il tranche sur des exemples concrets | Jugement |
+| Vérification des écrans | L'agent regarde le résultat, sur ordinateur et sur smartphone | Jugement |
+| Comparaison des écrans | Chaque écran est comparé à une image de référence | Automatique |
+| Typographie | Les textes affichés suivent les usages français | Automatique |
 | Essai par le propriétaire | Il essaie ce qui change pour lui, et donne son accord | Jugement |
 | Essai d'un habillage | Il juge chaque nouvel habillage graphique sur un parcours guidé | Jugement |
+| Ergonomie, chaque semaine | L'agent examine la cohérence et la clarté des écrans | Jugement |
+| Clôture d'une demande | Le résultat est comparé, point par point, à ce qui était demandé | Jugement |
+| Publication d'une version | Le travail prévu est terminé, et le propriétaire donne son accord | Les deux |
 
-**À intervalle régulier**
+**Le code et son fonctionnement**
 
 | Contrôle | En bref | Nature |
 | --- | --- | --- |
+| Tests écrits d'abord | Le résultat attendu est fixé par un test avant d'écrire le code | Jugement |
+| Compilation stricte | Le moindre avertissement technique est traité comme une erreur | Automatique |
+| Contrôles locaux | L'agent teste ce qu'il a modifié avant de l'envoyer | Les deux |
+| Relecture par l'agent | L'agent relit tout ce qu'il a modifié | Jugement |
+| Tests automatiques | Les règles de l'application fonctionnent toujours | Automatique |
+| Structure des données | La base de données correspond à ce qui est décrit | Automatique |
+| Tests dans un navigateur | L'application est parcourue comme le ferait un utilisateur | Automatique |
+| Construction | L'application peut être préparée pour l'installation | Automatique |
+| Analyse de qualité | Un service extérieur note le nouveau code | Automatique |
+| Suite donnée à l'analyse | Chaque problème signalé est traité, même mineur | Jugement |
+| Relecture par une seconde IA | Elle signale les défauts qu'elle voit | Jugement |
+| Suite donnée aux remarques | L'agent vérifie chaque remarque, puis la corrige, la reporte ou la rejette | Jugement |
+| Dette de qualité | Le sort des défauts déjà connus d'un fichier modifié est déclaré | Automatique |
+| Analyse de tout le code, chaque semaine | Le code est analysé dans son ensemble, pas seulement le nouveau | Les deux |
+| Style du code, chaque semaine | Recherche des écarts aux règles d'écriture | Les deux |
+| Contrôles rejoués | Tout est vérifié de nouveau après l'intégration | Automatique |
+
+**La sécurité**
+
+| Contrôle | En bref | Nature |
+| --- | --- | --- |
+| Détection de secrets | Aucune clé d'accès d'un format connu n'est publiée | Automatique |
+| Failles connues | Les composants livrés n'ont pas de faille connue et corrigeable | Automatique |
+| Failles avant publication | Une dernière recherche de failles connues, chaque nuit si le code a changé | Automatique |
 | Failles des composants, chaque jour | Recherche des failles connues, y compris dans les outils du projet | Les deux |
 | Nouvelles versions, chaque jour | Recherche des mises à jour, y compris pour les outils du projet | Les deux |
 | Test d'intrusion, chaque semaine | Un outil attaque l'application pour trouver ses failles | Les deux |
-| Analyse de tout le code, chaque semaine | Le code est analysé dans son ensemble, pas seulement le nouveau | Les deux |
-| Style du code, chaque semaine | Recherche des écarts aux règles d'écriture | Les deux |
-| Solidité des tests, chaque semaine | Des défauts sont simulés pour voir si les tests les détectent | Les deux |
-| Ergonomie, chaque semaine | L'agent examine la cohérence et la clarté des écrans | Jugement |
+
+**La spécification et la documentation**
+
+| Contrôle | En bref | Nature |
+| --- | --- | --- |
+| Structure des documents | Les règles et la documentation sont bien rangées, sans lien mort | Automatique |
+| Documentation à jour | Elle suit les changements, ou leur absence est justifiée | Automatique |
+| Pages générées | Les pages tirées du code correspondent au code | Automatique |
+| Site de documentation | Il se construit, et ses schémas s'affichent | Automatique |
+| Documentation publiée | Elle n'est mise en ligne que si elle se construit | Automatique |
+| PDF à jour | Le PDF de ce document correspond à son texte | Automatique |
 | Taille des règles, chaque semaine | Ce que l'agent doit lire reste limité | Les deux |
-| Bilans de l'agent, chaque semaine | Les bilans sont lus ensemble, pour corriger ce qui se répète | Les deux |
+
+**L'outillage et les contrôles eux-mêmes**
+
+| Contrôle | En bref | Nature |
+| --- | --- | --- |
+| Contrôle des contrôles | Les outils qui surveillent l'agent sont eux-mêmes testés | Automatique |
+| Tests fiables | Les façons d'écrire un test qui le rendraient instable sont refusées | Automatique |
+| Tests répétés | Un test sensible au temps est rejoué plusieurs fois | Automatique |
+| Conditions des tests | Rien n'a perturbé les tests pendant leur exécution | Automatique |
+| Solidité des tests, chaque semaine | Des défauts sont simulés pour voir si les tests les détectent | Les deux |
+| Environnement d'essai | Ce que le propriétaire essaie correspond à l'application actuelle | Automatique |
+| Réglages et versions | Les outils sont à la version prévue, et les réglages restent sûrs | Automatique |
+| Suivi protégé | La liste des problèmes à traiter ne peut pas être fermée par erreur | Automatique |
 | Contrôles en attente | À chaque reprise, l'agent vérifie qu'aucun contrôle régulier n'est en retard | Les deux |
 
-**Organisation, intégration et publication**
+**Le déroulement des sessions**
 
 | Contrôle | En bref | Nature |
 | --- | --- | --- |
 | Lancement d'une tâche | Les tâches menées ensemble ne se gênent pas | Jugement |
 | Surveillance des sessions | Une session de travail inactive est repérée et relancée | Les deux |
+| Suivi de la relecture | Une relecture qui ne démarre pas ou n'aboutit pas est repérée | Les deux |
 | Forme du bilan | Un bilan incomplet est refusé | Automatique |
+| Bilans de l'agent, chaque semaine | Les bilans sont lus ensemble, pour corriger ce qui se répète | Les deux |
 | Fin de session | Le travail est bien intégré, et rien ne traîne | Jugement |
-| Clôture d'une demande | Le résultat est comparé, point par point, à ce qui était demandé | Jugement |
-| Suivi protégé | La liste des problèmes à traiter ne peut pas être fermée par erreur | Automatique |
-| Contrôles rejoués | Tout est vérifié de nouveau après l'intégration | Automatique |
-| Documentation publiée | Elle n'est mise en ligne que si elle se construit | Automatique |
-| Failles avant publication | Une dernière recherche de failles connues, chaque nuit si le code a changé | Automatique |
-| Publication d'une version | Le travail prévu est terminé, et le propriétaire donne son accord | Les deux |
 
 **Ils ne garantissent pas tout.** Un contrôle automatique peut vérifier qu'une règle a été lue, pas qu'elle a été bien appliquée. L'accord de la seconde IA et celui du propriétaire sont exigés par une règle que l'agent applique lui-même : aucun verrou technique ne les impose.
 
