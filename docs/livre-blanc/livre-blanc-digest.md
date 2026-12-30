@@ -103,7 +103,7 @@ L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écri
 | Failles des composants, chaque jour | Recherche des failles connues, y compris dans les outils du projet | Les deux |
 | Nouvelles versions, chaque jour | Recherche des mises à jour, y compris pour les outils du projet | Les deux |
 | Test d'intrusion, chaque semaine | Un outil attaque l'application pour trouver ses failles | Les deux |
-| Analyse de tout le code, chaque semaine | L'ancien code est réexaminé, pas seulement le nouveau | Les deux |
+| Analyse de tout le code, chaque semaine | Le code est analysé dans son ensemble, pas seulement le nouveau | Les deux |
 | Style du code, chaque semaine | Recherche des écarts aux règles d'écriture | Les deux |
 | Solidité des tests, chaque semaine | Des défauts sont simulés pour voir si les tests les détectent | Les deux |
 | Ergonomie, chaque semaine | L'agent examine la cohérence et la clarté des écrans | Jugement |
