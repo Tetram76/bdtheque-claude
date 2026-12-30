@@ -344,7 +344,10 @@ function themeLinks(path) {
     if (links.childNodes.length) {
       links.append(' · ');
     }
-    links.append(link(`${APPLICATION}${path}?theme=${theme}`, theme));
+    // The path may already carry the parameters of the state to judge.
+    const address = new URL(path, APPLICATION);
+    address.searchParams.set('theme', theme);
+    links.append(link(address.href, theme));
   }
   return links;
 }
