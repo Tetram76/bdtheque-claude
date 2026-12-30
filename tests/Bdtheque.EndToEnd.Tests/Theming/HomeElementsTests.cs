@@ -114,6 +114,71 @@ public sealed class CollectionHomeElementsTests(CollectionApplication applicatio
         await Assertions.Expect(page.Locator(".header-help")).ToHaveCSSAsync("background-color", "rgb(244, 131, 174)");
     }
 
+    // With a title and a summary longer than those of the test collection. A narrow tablet has the smallest cover of all.
+    [Theory]
+    [InlineData(1440, 1 / 3.0, true)]
+    [InlineData(1280, 1 / 3.0, true)]
+    [InlineData(1024, 1 / 3.0, true)]
+    [InlineData(768, 0.45, false)]
+    [InlineData(767, 1 / 3.0, true)]
+    [InlineData(414, 0.4, false)]
+    [InlineData(360, 0.4, false)]
+    [InlineData(320, 0.4, false)]
+    public async Task Magazine_Tag_LeavesMostOfTheCoverInSight_WhateverItsTexts(int width, double hiddenAtMost, bool withSummary)
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Magazine.Key, new ViewportSize { Width = width, Height = 900 }));
+
+        // Measured upright: the box of a tilted element is larger than what it hides.
+        var hidden = await page.EvaluateAsync<double>("""
+            () => {
+                const spotlight = document.querySelector("[data-area='spotlight']");
+                const tag = spotlight.querySelector('.dashboard-spotlight > div');
+                spotlight.querySelector('.dashboard-spotlight-album a').textContent = 'Les enquêtes de la rue des marins perdus '.repeat(4);
+                spotlight.querySelector('.dashboard-spotlight-edition a').textContent = 'Les éditions du bout du quai '.repeat(4);
+                spotlight.querySelector('.dashboard-spotlight-summary').textContent = 'Un marin disparaît, une malle voyage seule. '.repeat(10);
+                document.querySelector(".home-board > [data-area='cover']").style.rotate = tag.style.rotate = 'none';
+                const cover = spotlight.querySelector('.cover').getBoundingClientRect();
+                const over = tag.getBoundingClientRect();
+                const overlap = (start, end) => Math.max(0, Math.min(cover[end], over[end]) - Math.max(cover[start], over[start]));
+                return overlap('left', 'right') * overlap('top', 'bottom') / (cover.width * cover.height);
+            }
+            """);
+
+        Assert.InRange(hidden, 0.01, hiddenAtMost);
+        Assert.Equal(withSummary, await page.Locator(".dashboard-spotlight-summary").IsVisibleAsync());
+        Assert.False(await CouvertureThemeTests.ScrollsSidewaysAsync(page), "The home page scrolls sideways.");
+    }
+
+    [Fact]
+    public async Task Magazine_LinkOfTheTag_IsWholeOnceReachedByTheKeyboard()
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Magazine.Key, HomeElements.Desktop));
+        var album = page.Locator(".dashboard-spotlight-album");
+        await album.Locator("a").EvaluateAsync("link => link.textContent = 'Les enquêtes de la rue des marins perdus '.repeat(4)");
+        Assert.True(await IsCutAsync(album), "A long title is not cut.");
+
+        await page.Keyboard.PressAsync("Tab");
+        await album.Locator("a").FocusAsync();
+
+        Assert.False(await IsCutAsync(album), "The focused link is still cut, with its outline.");
+
+        static async Task<bool> IsCutAsync(ILocator text) => await text.EvaluateAsync<bool>(
+            "text => getComputedStyle(text).overflow !== 'visible' && text.scrollHeight > text.clientHeight");
+    }
+
+    [Fact]
+    public async Task Magazine_Counters_AreInBold_CloseToOneAnother()
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Magazine.Key, HomeElements.Desktop));
+
+        Assert.Equal(["8px", "6px 12px", "800"], await page.Locator(".dashboard-counters").EvaluateAsync<string[]>("""
+            counters => {
+                const counter = getComputedStyle(counters.querySelector("[data-counter='series']"));
+                return [getComputedStyle(counters).columnGap, counter.padding, counter.fontWeight];
+            }
+            """));
+    }
+
     private static async Task<string[]> StylesAsync(ILocator text) => await text.EvaluateAsync<string[]>(
         "text => { const { textAlign, fontSize, fontWeight } = getComputedStyle(text); return [textAlign, fontSize, fontWeight]; }");
 

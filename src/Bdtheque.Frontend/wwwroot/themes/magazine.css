@@ -178,6 +178,7 @@
     --home-counter-figure-font: var(--font-text);
     --home-counter-figure-size: inherit;
     --home-counter-figure-color: var(--color-feature);
+    --home-counter-unit-weight: var(--font-weight-strong);
     /* The edition in the spotlight: its album, the catch line of its summary and, small, its edition, on a yellow tag laid
        on its cover, tilted, with an offset black shadow. */
     --home-spotlight-text-display: flex;
@@ -269,10 +270,11 @@
 }
 
 /* The cover of the magazine, of the format of a page, red, tilted, with an offset black shadow; its texts white, its
-   rules and frames of black ink. Reduced and centred on a smartphone, above the contents. */
+   rules and frames of black ink. Reduced and centred on a smartphone, above the contents, never so narrow that the yellow
+   tag would hide most of the cover of the edition. */
 [data-theme="magazine"] .home-board > [data-area="cover"] {
     --focus-gap: var(--color-accent);
-    inline-size: min(100% - 1.25rem, clamp(15.625rem, 70vw, 22rem));
+    inline-size: min(100% - 1.25rem, clamp(18.125rem, 70vw, 22rem));
     aspect-ratio: 210 / 297;
     /* The format of the page sets its height, never its content: the cover of the edition takes the height left. */
     min-block-size: 0;
@@ -341,9 +343,56 @@
     line-height: 0.95;
 }
 
+[data-theme="magazine"] .home-board .dashboard-counters {
+    gap: 0.5rem;
+}
+
+[data-theme="magazine"] .home-board .dashboard-counters li {
+    padding: 0.375rem 0.75rem;
+}
+
+/* The yellow tag leaves most of the cover of the edition in sight, however long its texts: its album holds on two lines,
+   its edition on one, its summary on what the height of that cover, measured on its container, allows. */
+[data-theme="magazine"] [data-area="spotlight"] .dashboard-spotlight {
+    container-type: size;
+}
+
+[data-theme="magazine"] [data-area="spotlight"] .dashboard-spotlight > div {
+    --home-spotlight-text-max-width: 70%;
+}
+
+[data-theme="magazine"] [data-area="spotlight"] :is(.dashboard-spotlight-album, .dashboard-spotlight-edition) {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
 /* Its edition, smaller than its catch line. */
 [data-theme="magazine"] [data-area="spotlight"] .dashboard-spotlight-edition {
     font-size: 0.6875rem;
+    -webkit-line-clamp: 1;
+}
+
+/* Reached by the keyboard, a link is whole: cut, it would lose the outline of its focus with the end of its text. */
+[data-theme="magazine"] [data-area="spotlight"] :is(.dashboard-spotlight-album, .dashboard-spotlight-edition):has(a:focus-visible) {
+    display: block;
+    overflow: visible;
+}
+
+@container (max-height: 16.99rem) {
+    [data-theme="magazine"] [data-area="spotlight"] .dashboard-spotlight > div {
+        --home-spotlight-summary-lines: 1;
+    }
+}
+
+/* On the smallest covers, those of a smartphone, one line of the summary would say nothing: the tag does without it. */
+@container (max-height: 11.99rem) {
+    [data-theme="magazine"] [data-area="spotlight"] .dashboard-spotlight > div {
+        --home-spotlight-text-max-width: 78%;
+        --home-spotlight-text-inset: auto -0.625rem -0.5rem auto;
+        --home-spotlight-summary-display: none;
+    }
 }
 
 /* The mention « À la une », a black tag laid on the top of the cover of the edition, which a thick black frame borders. */

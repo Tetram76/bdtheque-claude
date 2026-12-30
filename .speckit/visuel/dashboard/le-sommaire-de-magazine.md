@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Le sommaire de magazine'
 description: 'Alternative « Le sommaire de magazine » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T10:12:47Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T16:08:38Z }
 ---
 
 # Le sommaire de magazine
@@ -25,8 +25,9 @@ Le dashboard présenté comme la couverture et le sommaire d'un magazine populai
   - un bandeau entre deux filets : « N° », suivi du nombre d'albums, le mois et la mention « Gratuit » (elle cache un easter egg, [Easter eggs](../../fonctionnel/easter-eggs.md)) ;
   - la couverture de l'édition **à la une** ([Page d'accueil](../../fonctionnel/page-accueil.md)), sur presque toute la hauteur ;
   - la **phrase d'accueil** en gros titre blanc, tirée au hasard dans la liste commune ;
-  - des étiquettes noires, qui donnent le nombre de séries et d'éditions ;
-  - une étiquette jaune inclinée, posée sur la couverture, qui annonce l'édition à la une : le libellé de son album, une accroche tirée du résumé de l'album, abrégé, et, en petit, le libellé de l'édition.
+  - des étiquettes noires, en gras et rapprochées, qui donnent le nombre de séries et d'éditions ;
+  - une étiquette noire, « À la une aujourd'hui ! », posée sur le haut de la couverture de l'édition ;
+  - une étiquette jaune inclinée, posée sur le bas de cette couverture, qui annonce l'édition à la une : le libellé de son album, une accroche tirée du résumé de l'album, abrégé, et, en petit, le libellé de l'édition. Elle reste petite pour ne pas trop masquer la couverture, quelle que soit la longueur de ses textes (décision de l'utilisateur, #862) : elle n'en couvre pas plus d'un tiers sur grand écran, environ un tiers sur smartphone, et un peu plus sur une tablette étroite, où la couverture est la plus petite. Le libellé de l'album tient sur deux lignes au plus, celui de l'édition sur une, et le résumé sur deux, ou une seule quand la couverture est plus basse ; sur les plus petites couvertures, celles d'un smartphone et d'une tablette étroite, elle n'a pas de résumé. Un libellé coupé est donné en entier quand son lien reçoit le focus du clavier.
 - Les dernières éditions entrées ne sont plus mises en avant sur la couverture : elles restent la rubrique « Tout juste arrivés ! » du sommaire.
 - **Au sommaire**, à droite : une rubrique par statistique, chacune avec un grand numéro de page coloré, son titre, une accroche et un petit visuel, sauf mention contraire.
   - **Tout juste arrivés !** : la liste des dernières éditions entrées, sans accroche : pour chacune, la vignette de sa couverture, le libellé de son album, son éditeur et sa date ; puis un lien vers la liste des albums. Une accroche ne citerait que deux de ces albums, quand la liste les donne tous.

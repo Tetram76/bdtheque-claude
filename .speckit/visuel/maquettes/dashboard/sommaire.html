@@ -13,6 +13,9 @@ a{text-decoration:none;color:inherit}
 .entry:hover .pageno{transform:rotate(-4deg) scale(1.06)}
 .pageno{transition:transform .2s ease}
 @media (max-width: 640px){.featured-tag{max-width:64% !important;bottom:-8px !important;padding:4px 7px !important}.featured-tag > :first-child{font-size:12px !important}.featured-tag > :nth-child(2){font-size:10px !important}.featured-tag > :nth-child(3){font-size:9px !important}}
+/* The tag of the edition leaves most of its cover in sight: its texts are cut, and a phone does without the summary. */
+.cut{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+@media (max-width: 640px){.edition-tag{max-width:78% !important;bottom:-8px !important}.edition-tag > :nth-child(2){display:none}}
 </style>
 <script src="../shared/mockup.js"></script>
 </head>
@@ -101,17 +104,18 @@ a{text-decoration:none;color:inherit}
 
     <sc-if value="{{full}}">
 
-    <section aria-labelledby="h-hero" style="flex: 0 1 clamp(250px, 34vw, 460px); min-width: 0; margin: 0 auto; aspect-ratio: 210 / 297; padding: clamp(14px, 2vw, 24px); box-sizing: border-box; background: #DE1C2B; color: #111111; display: flex; flex-direction: column; box-shadow: 18px 18px 0 #111111; transform: rotate(-1.5deg)">
+    <section aria-labelledby="h-hero" style="flex: 0 1 clamp(290px, 34vw, 460px); min-width: 0; margin: 0 auto; aspect-ratio: 210 / 297; padding: clamp(14px, 2vw, 24px); box-sizing: border-box; background: #DE1C2B; color: #111111; display: flex; flex-direction: column; box-shadow: 18px 18px 0 #111111; transform: rotate(-1.5deg)">
       <a href="#" style="font-family: Anton, Impact, sans-serif; font-size: clamp(48px, 7vw, 104px); line-height: .85; letter-spacing: -0.01em; text-transform: uppercase; color: #FFFFFF">BDthèque</a>
       <div style="display: flex; justify-content: space-between; margin-top: 8px; padding: 4px 0; border-top: 3px solid #111111; border-bottom: 3px solid #111111; font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .06em">
         <span>N° 2 847</span><span>Octobre</span><span>Gratuit</span>
       </div>
       <a href="#" style="position: relative; flex: 1; margin: 18px 0; background: #2E2A33; display: flex; align-items: center; justify-content: center; color: #A79FB0; font-size: 13px; border: 4px solid #111111">
         <span>[Couverture de l'édition à la une]</span>
-        <span class="featured-tag" style="position: absolute; right: -10px; bottom: 14px; max-width: 78%; padding: 6px 10px; background: #FFD60A; color: #111111; transform: rotate(3deg); display: flex; flex-direction: column; gap: 1px; line-height: 1.2; box-shadow: 4px 4px 0 #111111">
-          <span style="font-family: Anton, Impact, sans-serif; font-size: 15px; text-transform: uppercase">À la une : Le Lotus bleu (Les Aventures de Tintin - T. 5)</span>
-          <span style="font-weight: 600; font-size: 12px">Tintin en Chine, face aux trafiquants d'opium…</span>
-          <span style="font-size: 10px">Casterman (Les Aventures de Tintin) [1946]</span>
+        <span style="position: absolute; left: -4px; top: -16px; padding: 3px 10px; background: #111111; color: #FFFFFF; font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .06em">À la une aujourd'hui !</span>
+        <span class="edition-tag" style="position: absolute; right: -10px; bottom: 14px; max-width: 70%; padding: 6px 10px; background: #FFD60A; color: #111111; transform: rotate(3deg); display: flex; flex-direction: column; gap: 1px; line-height: 1.2; box-shadow: 4px 4px 0 #111111">
+          <span class="cut" style="font-family: Anton, Impact, sans-serif; font-size: 15px; line-height: 1.1; text-transform: uppercase">Le Lotus bleu (Les Aventures de Tintin - T. 5)</span>
+          <span class="cut" style="font-size: 12px; line-height: 1.5">Tintin en Chine, face aux trafiquants d'opium : un mystérieux message le mène de l'Inde à Shanghai, où il se lie d'amitié avec Tchang.</span>
+          <span class="cut" style="font-size: 11px; line-height: 1.5; -webkit-line-clamp: 1">Casterman (Les Aventures de Tintin) [1946]</span>
         </span>
       </a>
       <h1 id="h-hero" style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: clamp(24px, 3.2vw, 44px); line-height: .95; text-transform: uppercase; color: #FFFFFF">{{heroLine}}</h1>
