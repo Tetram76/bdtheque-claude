@@ -397,8 +397,11 @@ p.empty-collection-links a {
 
 .empty-collection-shelf {
     display: var(--home-shelf-display);
-    inline-size: min(100%, 16rem);
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 11.625rem;
     margin-block-start: var(--space-m);
+    border-block-end: 6px solid var(--color-text);
 }
 
 /* The outlines of the books to come, stretched on the whole width of the text without thickening their dashes. */
@@ -424,22 +427,30 @@ p.empty-collection-links a {
 
 .shelf-slot {
     fill: none;
-    stroke: var(--color-text-muted);
-    stroke-width: 1.5;
-    stroke-dasharray: 4 3;
+    stroke: var(--color-text);
+    stroke-width: 2;
+    stroke-dasharray: 6 4;
 }
 
 .shelf-book {
     fill: var(--color-accent);
     stroke: var(--color-text);
-    stroke-width: 1.5;
+    stroke-width: 3;
 }
 
-.shelf-end,
-.shelf-board {
+.shelf-title {
     fill: var(--color-text);
-    stroke: var(--color-text);
-    stroke-width: 2;
+    font-family: var(--font-heading);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-anchor: middle;
+    text-transform: uppercase;
+    dominant-baseline: central;
+}
+
+.shelf-end {
+    fill: var(--color-text);
 }
 
 /* On the surface of the call, whatever it is, the mention keeps the color of its text. */

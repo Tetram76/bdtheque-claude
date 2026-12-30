@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'La planche encrée'
 description: 'Alternative « La planche encrée » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:10:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T14:24:05Z }
 ---
 
 # La planche encrée
@@ -25,7 +25,7 @@ Le dashboard présenté comme une **page de bande dessinée** : cases et bulles.
 
 ## Présentation
 
-De haut en bas, en bandes :
+De haut en bas, en bandes, sur smartphone une case par bande, plus rapprochées que sur grand écran :
 
 - **Accueil** : la phrase d'accueil dans une grande bulle ; à côté, les **compteurs** dans trois encarts blancs légèrement inclinés.
 - **À la une aujourd'hui !** : la couverture, qui déborde de la case, le libellé de l'album en titre, celui de l'édition et le résumé ; à côté, **Tout juste arrivés !**, les couvertures des dernières éditions entrées, avec le libellé de l'album, l'éditeur et la date.
@@ -34,5 +34,5 @@ De haut en bas, en bandes :
 
 ## Collection vide
 
-- Une case pleine largeur : le titre, « Page blanche : le premier album reste à encrer ! », dans une grande bulle, les textes et l'étagère vide (un tome penché contre un serre-livre noir, des emplacements en pointillés).
+- Une case pleine largeur : le titre, « Page blanche : le premier album reste à encrer ! », dans une grande bulle, les textes et l'étagère vide, à droite des textes sur grand écran, sous eux et sur toute leur largeur sur smartphone : un serre-livre noir, le premier livre, marqué « TOME 1 », penché contre lui, puis les emplacements des suivants, en pointillés.
 - **On jette un œil quand même ?** et **C'est votre collection ?** : deux cases côte à côte, de largeurs différentes ; les liens en étiquettes blanches, le bouton « Ouvrir l'administration → » en noir, la mention de la connexion en cartouche.

@@ -323,10 +323,12 @@
     position: relative;
 }
 
-/* On a smartphone, the cover in the spotlight goes past its case without reaching the edge of the screen. */
+/* On a smartphone, the cover in the spotlight goes past its case without reaching the edge of the screen, and the cases, one
+   under the other, are closer. */
 @media (max-width: 47.99rem) {
     [data-theme="planche"] {
         --home-spotlight-cover-offset: -1.25rem;
+        --home-gap: 0.875rem;
     }
 }
 
@@ -389,10 +391,9 @@
 }
 
 /* The shelf of an empty collection, its leaning book in a hue that is not the one of its case, apart from the black bookend;
-   large, on the right of the texts, on a wide screen. */
+   on the right of the texts, on a wide screen. */
 [data-theme="planche"] .home-board-empty .shelf-book {
     fill: var(--color-palette-5);
-    stroke-width: 2;
 }
 
 [data-theme="planche"] .home-board-empty .block:is([data-tint="5"], [data-tint="12"]) .shelf-book {
@@ -415,7 +416,5 @@
     [data-theme="planche"] .home-board-empty .empty-collection-shelf {
         grid-column: 2;
         grid-row: 1 / span 4;
-        justify-self: end;
-        inline-size: min(100%, 26rem);
     }
 }

@@ -121,6 +121,39 @@ public sealed class EmptyCollectionHomeElementsTests(EmptyCollectionApplication 
         Assert.InRange(Math.Abs(block.Y + block.Height - (mention.Y + mention.Height)), 0, 6);
     }
 
+    [Theory, InlineData(1440, true), InlineData(768, true), InlineData(414, false), InlineData(320, false)]
+    public async Task Planche_Shelf_OpensWithTheFirstVolume_BeforeThePlacesOfTheOthers(int width, bool besideTheTexts)
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Planche.Key, new() { Width = width, Height = 900 }));
+
+        var text = await HomeElements.BoxAsync(page.Locator(".empty-collection-text"));
+        var lead = await HomeElements.BoxAsync(page.Locator(".empty-collection-lead"));
+        var shelf = await HomeElements.BoxAsync(page.Locator(".empty-collection-shelf"));
+        var volume = await HomeElements.BoxAsync(page.Locator(".shelf-book"));
+        var place = await HomeElements.BoxAsync(page.Locator(".shelf-slot").First);
+
+        Assert.True(volume.X < place.X, "The first volume is not at the start of the shelf.");
+        Assert.True(volume.X >= shelf.X && volume.Y >= shelf.Y, "The first volume sticks out of the shelf.");
+        Assert.Equal("Tome 1", await page.Locator(".shelf-title").InnerHTMLAsync());
+        // Up to the end of the case: from its middle beside the texts, on its whole width under them.
+        Assert.Equal(text.X + text.Width, shelf.X + shelf.Width, 1.0);
+        Assert.Equal(besideTheTexts, shelf.X >= lead.X + lead.Width);
+        Assert.Equal(!besideTheTexts, Math.Abs(shelf.Width - text.Width) < 1);
+    }
+
+    [Fact]
+    public async Task Planche_Cases_AreCloserOnASmartphone()
+    {
+        var wide = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Planche.Key, HomeElements.Desktop));
+        var narrow = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Planche.Key, HomeElements.Smartphone));
+
+        Assert.Equal("26px", await RowGapAsync(wide));
+        Assert.Equal("14px", await RowGapAsync(narrow));
+
+        static async Task<string> RowGapAsync(IPage page) =>
+            await page.Locator(".home-board").EvaluateAsync<string>("board => getComputedStyle(board).rowGap");
+    }
+
     [Fact]
     public async Task Couverture_FirstAlbum_IsBesideTheTexts_AndAboveThemOnASmartphone()
     {

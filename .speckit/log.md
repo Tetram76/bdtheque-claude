@@ -2,6 +2,7 @@
 
 ## 2026-12-30
 
+* **Décision de l'utilisateur** (#862) : l'accueil de la planche reçoit de sa maquette l'étagère d'une collection vide, ouverte par le premier livre, marqué « TOME 1 », et des cases plus rapprochées sur smartphone ([La planche encrée](visuel/dashboard/la-planche-encree.md)).
 * **Décision de l'utilisateur** (#862) : l'accueil de la gazette reçoit de sa maquette le trait vertical entre ses colonnes, les grands chiffres des compteurs, l'étiquette ambre de l'édition à la une et les dates à droite des dernières éditions entrées ; celui d'une collection vide, le même trait vertical, le trait sous son titre, le chapô dans la police des titres, l'étagère en pointillés sur toute la largeur du texte, les liens en gras sous un filet et, sur smartphone, le double filet au-dessus de la colonne latérale ([La gazette](visuel/dashboard/la-gazette.md)).
 * **Décision de l'utilisateur** (#862) : le pied de page de toutes les pages est séparé par le trait de la maquette du thème dans [Le festival en métro](visuel/dashboard/le-festival-en-metro.md), [La gazette](visuel/dashboard/la-gazette.md) et [Le fanzine en risographie](visuel/dashboard/le-fanzine-en-risographie.md).
 * **Décision de l'utilisateur** (#862) : sur l'accueil du fanzine, les couvertures gardent leurs couleurs, sans trame ([Le fanzine en risographie](visuel/dashboard/le-fanzine-en-risographie.md)).
