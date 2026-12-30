@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Validation d'une PR</title>
+<meta name="claude:search" content="Suivi de la validation fonctionnelle d'un commit de Pull Request : points à juger écran par écran, avancement, signalement de problèmes avec captures d'écran, puis validation du commit.">
+<meta name="claude:search" content="Liste de validation d'une version d'application, écran par écran. Chaque point dit où aller, quoi faire et ce qu'il faut voir ; on le valide d'un clic ou on envoie un problème à Claude, avec des captures d'écran. Une barre montre ce qui est validé et ce qui reste. Checklist de recette.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111827,#eef1f5);--soft:light-dark(#5a6473,#a4adba);--line:light-dark(#d5dae1,#333b47);--field:light-dark(#f3f5f8,#1a2029);--blue:light-dark(#0a4fdc,#7eabff);--ok:light-dark(#00733f,#4fd08f);--ko:light-dark(#c81e1a,#ff8a80);--fix:light-dark(#8a5300,#ffc14d);--on:light-dark(#fff,#0e1116)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+main,header>div{max-width:860px;margin:auto;padding:0 16px}
+header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0 8px}
+h1{font-size:19px;line-height:1.15;margin:0 0 6px}h2{font-size:20px;line-height:1.15;margin:16px 0 4px}h3{font-size:16px;line-height:1.3;margin:0}
+p{margin:0}button,textarea{font:inherit;color:inherit}
+button{min-height:28px;padding:0 10px;font-size:14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;font-weight:600}
+button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}[hidden]{display:none!important}
+#bar{display:flex;height:8px;border-radius:6px;overflow:hidden;background:var(--field)}#bar i{height:100%}
+.b-ok{background:var(--ok)}.b-ko{background:var(--ko)}.b-fix{background:var(--fix)}
+#count{margin-top:4px;font-weight:600}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.soft{color:var(--soft)}
+.point{border-top:1px solid var(--line);padding:12px 0}
+.top{display:flex;gap:12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}.top h3{flex:1 1 260px}
+.st{font-weight:600}[data-s=ok] .st{color:var(--ok)}[data-s=ko] .st{color:var(--ko)}[data-s=fixed] .st{color:var(--fix)}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 14px;margin:8px 0}dt{color:var(--soft)}dd{margin:0}dd.see{font-weight:600}
+.act{display:flex;flex-wrap:wrap;gap:8px}.act .good{background:var(--ok);border-color:var(--ok);color:var(--on)}
+[data-s=ok]{padding:8px 0}[data-s=ok] dl,[data-s=ok] .act:has(.bad),[data-s=ok] .good,[data-s=ok] .bad,[data-s=ok] form{display:none}
+.point:not([data-s=ok]) .undo{display:none}
+form{margin-top:12px}textarea{width:100%;min-height:64px;padding:10px;border:1px solid var(--soft);border-radius:8px;background:var(--field);font-size:16px}
+form .send{background:var(--ko);border-color:var(--ko);color:var(--on)}
+.rem{margin:10px 0 0;padding:0;list-style:none}.rem li{background:var(--field);border-radius:8px;padding:8px 12px;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.shots{display:flex;flex-wrap:wrap;gap:10px}.shots:not(:empty){margin-top:10px}.shots figure{margin:0}.shots img{display:block;height:110px;max-width:100%;border:1px solid var(--line);border-radius:6px;object-fit:contain;background:var(--field)}.shots figure button{margin-top:4px;width:100%}.over{outline:3px dashed var(--blue);outline-offset:4px}form .act{margin-top:10px}
+.msg{margin-top:8px;font-weight:600}.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;border-top:1px solid var(--line);padding:12px 0}
+details{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:6px 12px}summary{cursor:pointer;font-weight:600}
+.cmd{display:flex;gap:10px;align-items:center;margin-top:10px}.cmd code{flex:1;overflow-x:auto;white-space:nowrap;background:var(--field);padding:6px 10px;border-radius:6px;font-size:14px}
+label.f{display:flex;gap:8px;align-items:center;min-height:32px}label.f input{width:16px;height:16px}
+#end{border-top:3px solid var(--ink);margin:10px 0 60px;padding-top:18px}#end button{margin-top:12px;background:var(--blue);border-color:var(--blue);color:var(--on)}
+a{color:var(--blue)}@media(max-width:560px){dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:8px}}
+@media(pointer:coarse){button{min-height:40px;padding:0 12px}label.f{min-height:40px}}
+select{min-height:28px;font:inherit;font-size:14px;color:inherit;background:var(--bg,Canvas);border:1px solid var(--line);border-radius:6px;padding:0 6px}@media(pointer:coarse){select{min-height:40px;font-size:16px}}
+</style></head><body>
+<header><div><h1 id="title">Validation</h1><div id="bar" aria-hidden="true"></div><p id="count" role="status">Chargement de votre avancement…</p></div></header>
+<main>
+<label class="f" for="run">Commit lancé <select id="run" disabled></select></label>
+<p class="soft" id="runtext"></p>
+<p class="soft" style="margin-top:10px">Valider un point n'envoie aucun message ; signaler un problème l'envoie aussitôt à Claude, avec vos captures d'écran.</p>
+<details><summary>Lancer et arrêter la version à valider</summary><div id="cmds"></div><p class="soft" style="margin-top:10px">Application : <a href="http://localhost:8180" target="_blank" rel="noopener">http://localhost:8180</a>. L'identifiant et le mot de passe de l'administration s'affichent au lancement.</p></details>
+<nav id="tabs" aria-label="Écrans"></nav>
+<label class="f"><input type="checkbox" id="hide"> Masquer les points validés</label>
+<div id="screens"></div>
+<div id="end"><p id="endtext"></p><button id="all" disabled>Je valide ce commit</button><p class="msg" id="allmsg" role="status"></p></div>
+</main>
+<script>
+(async()=>{
+// Everything that belongs to one pull request is in points.json (its format: SKILL.md); this page is the same for all of them.
+const APP='http://localhost:8180',THEMES=['planche','gazette','couverture','magazine','festival','fanzine','librairie'];
+const NAMES={todo:'À voir',ok:'Validé',ko:'Problème envoyé',fixed:'Corrigé, à revoir'};
+const {pullRequest:PR,title:SUBJECT,commits:COMMITS,startOptions,screens:S}=await (await fetch('points.json')).json();
+const CMDS=['git pull',`pwsh ./scripts/Start-Validation.ps1 -PullRequest ${PR}${startOptions?' '+startOptions:''}`,'pwsh ./scripts/Stop-Validation.ps1'];
+const $=i=>document.getElementById(i), el=(n,c,t)=>{const e=document.createElement(n);if(c)e.className=c;if(t)e.textContent=t;return e};
+const ids=S.flatMap(s=>s.points.map(p=>p.id)), docs={}, cards={}; let cur=0,db=null,com=null,assets=null,ready=false;
+const keep=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}}, kept=k=>{try{return localStorage.getItem(k)||''}catch{return''}};
+const link=(href,t)=>{const a=el('a','',t);a.href=href;a.target='_blank';a.rel='noopener';return a};
+const pic=n=>{const a=link('/_blob/'+n,''),i=el('img');i.src=a.href;i.alt='Capture d\'écran, à ouvrir en grand';a.append(i);return a};
+$('title').textContent=`Validation PR ${PR} : ${SUBJECT}`;
+// The commit the user launched, which only they know: the head may have moved since, and what was pushed after the launch
+// was not seen. It is what they judge and validate, so it changes on their word alone, never when this page is updated.
+let run='';const LAST=COMMITS.at(-1);
+$('run').append(new Option('à indiquer',''),...[...COMMITS].reverse().map(c=>new Option(c===LAST?c+' (dernier)':c,c)));
+$('run').onchange=async()=>{const c=$('run').value,was=run;run=c;paint();try{await db.doc('run/current').set({commit:c,at:new Date().toISOString()})}catch{run=was;paint();$('runtext').textContent='Commit lancé non enregistré. Réessayez.'}};
+// A correction pushed after the launched commit is not on the user's screen yet.
+const unseen=id=>st(id)==='fixed'&&COMMITS.indexOf(docs[id].commit)>COMMITS.indexOf(run);
+
+const st=id=>docs[id]?.state||'todo';
+for(const c of CMDS){const d=el('div','cmd'),b=el('button','','Copier');b.type='button';d.append(el('code','',c),b);b.onclick=async()=>{try{await navigator.clipboard.writeText(c);b.textContent='Copié'}catch{getSelection().selectAllChildren(d.firstChild)}};$('cmds').append(d)}
+S.forEach((s,i)=>{
+ const b=el('button');b.type='button';b.onclick=()=>{cur=i;paint()};$('tabs').append(b);s.tab=b;
+ const x=s.box=el('section');const w=el('p','soft',s.where+' ');w.append(link(APP+s.path,'Ouvrir l\'écran'));x.append(el('h2','',s.title),w);const list=el('div');list.style.marginTop='10px';x.append(list);
+ for(const {id,title:t,action:doit,expected:see,before,themes} of s.points){
+  const c=cards[id]=el('article','point'),top=el('div','top');c.id='p-'+id;c.stEl=el('span','st');const u=el('button','undo','Revenir dessus');top.append(el('h3','',t),c.stEl,u);c.append(top);
+  const dl=el('dl');const row=(a,v,k)=>{const d=el('dd',k,v);dl.append(el('dt','',a),d);return d};row('À faire',doit);row('Vous devez voir',see,'see');if(before)row('Avant',before);
+  if(themes){const d=row('Thèmes','');THEMES.forEach((n,j)=>{if(j)d.append(' · ');d.append(link(APP+s.path+'?theme='+n,n))})}
+  const act=el('div','act'),g=el('button','good','C\'est bon'),bad=el('button','bad','Signaler un problème');for(const q of[g,bad,u])q.type='button';act.append(g,bad);
+  const f=el('form'),ta=el('textarea'),send=el('button','send','Envoyer à Claude'),pick=el('button','','Ajouter une capture'),file=el('input'),shots=el('div','shots'),fa=el('div','act');ta.id='t-'+id;ta.setAttribute('aria-label','Problème constaté : '+t);ta.placeholder='Ce qui ne va pas. Collez ici vos captures d\'écran (Ctrl+V).';ta.value=kept(ta.id);pick.type='button';file.type='file';file.accept='image/png,image/jpeg,image/webp,image/gif';file.multiple=true;file.hidden=true;
+  let imgs=[];try{imgs=JSON.parse(kept('i-'+id)||'[]')}catch{}
+  const draw=()=>{keep('i-'+id,imgs.length?JSON.stringify(imgs):'');shots.replaceChildren(...imgs.map(n=>{const g=el('figure'),x=el('button','','Retirer');x.type='button';g.append(pic(n),x);
+   x.onclick=()=>{imgs=imgs.filter(m=>m!==n);draw();assets?.delete(n).catch(()=>{})};return g}))};
+  const add=async files=>{const l=[...files].filter(b=>b.type.startsWith('image/'));if(!l.length)return;if(!assets){c.msg.textContent='Ajout de captures indisponible ici.';return}
+   send.disabled=true;c.msg.textContent='Ajout de la capture…';let err='';
+   for(const b of l)try{imgs.push((await assets.upload(b)).id);draw()}catch(e){err='Capture non ajoutée ('+(e?.code||'erreur')+').'}
+   send.disabled=false;c.msg.textContent=err};
+  pick.onclick=()=>file.click();file.onchange=()=>{const l=[...file.files];file.value='';add(l)};
+  f.addEventListener('paste',e=>{const l=[...e.clipboardData.files];if(l.some(b=>b.type.startsWith('image/'))){e.preventDefault();add(l)}});
+  f.ondragover=e=>{e.preventDefault();f.classList.add('over')};f.ondragleave=()=>f.classList.remove('over');f.ondrop=e=>{e.preventDefault();f.classList.remove('over');add(e.dataTransfer.files)};
+  draw();f.hidden=!ta.value&&!imgs.length;fa.append(send,pick);f.append(ta,shots,file,fa);
+  c.rem=el('ul','rem');c.msg=el('p','msg');c.msg.setAttribute('role','status');c.append(dl,act,f,c.rem,c.msg);list.append(c);
+  c.btns=[g,u,send];
+  g.onclick=()=>save(id,'ok');u.onclick=()=>save(id,'todo');bad.onclick=()=>{f.hidden=!f.hidden;if(!f.hidden)ta.focus()};ta.oninput=()=>keep(ta.id,ta.value);
+  f.onsubmit=async e=>{e.preventDefault();const v=ta.value.trim(),sent=[...imgs];if(!v&&!sent.length)return;send.disabled=true;c.msg.textContent='Envoi…';
+   const r=await tell(c,`[PR ${PR}, ${run}] ${s.title} / ${t} (${id}) : ${v||'voir la capture'}${sent.length?' [captures : '+sent.join(', ')+']':''}`);send.disabled=false;
+   if(r!==true){c.msg.textContent=r;return}
+   ta.value='';keep(ta.id,'');imgs=[];draw();f.hidden=true;c.msg.textContent='Envoyé. Vous pouvez continuer.';await save(id,'ko',{text:v,shots:sent})};
+ }
+ const foot=el('div','foot'),pr=el('button','','Écran précédent'),nx=el('button','','Écran suivant');pr.disabled=!i;nx.disabled=i==S.length-1;const go=n=>{cur=n;paint();scrollTo(0,0)};pr.onclick=()=>go(i-1);nx.onclick=()=>go(i+1);foot.append(pr,nx);x.append(foot);$('screens').append(x);
+});
+async function tell(node,text){
+ try{if(!com)return'Envoi indisponible ici : votre texte est gardé, copiez-le dans la conversation.';
+  const can=await com.canSendToClaude();if(can!=='available')return'Claude n\'est pas joignable pour l\'instant ('+can+'). Votre texte est gardé.';
+  await com.sendToClaude({anchor:await com.anchorFor(node),text});return true}catch(e){return'Non envoyé ('+(e?.code||'erreur')+'). Votre texte est gardé.'}}
+async function save(id,state,remark){
+ const c=cards[id],old=docs[id]||{};const next={state,commit:run,at:new Date().toISOString(),remarks:remark?[...(old.remarks||[]),{...remark,commit:run}]:(old.remarks||[])};
+ c.btns.forEach(b=>b.disabled=true);
+ try{await db.doc('points/'+id).set(next);docs[id]=next;if(!remark)c.msg.textContent=''}catch(e){c.msg.textContent='Avancement non enregistré ('+(e?.code||'erreur')+'). Réessayez.'}
+ c.btns.forEach(b=>b.disabled=false);paint()}
+function paint(){
+ const n={ok:0,ko:0,fixed:0,todo:0};
+ for(const id of ids){const c=cards[id],s=st(id);n[s]=(n[s]||0)+1;c.dataset.s=s;c.stEl.textContent=!ready?'':run&&unseen(id)?`Corrigé dans ${docs[id].commit}, à relancer`:NAMES[s];c.hidden=$('hide').checked&&s=='ok';c.btns[1].disabled=!db||!run;c.btns[0].disabled=!db||!run||unseen(id);
+  c.rem.replaceChildren(...(docs[id]?.remarks||[]).map(r=>{const l=el('li','',r.text),h=el('div','shots');h.append(...(r.shots||[]).map(pic));l.append(h);return l}))}
+ S.forEach((s,i)=>{const left=s.points.filter(p=>st(p.id)!='ok').length;s.tab.textContent=s.title+(ready?(left?` (${left} à voir)`:' ✓'):'');s.tab.setAttribute('aria-current',i==cur);s.box.hidden=i!=cur});
+ $('bar').replaceChildren(...[['ok','b-ok'],['fixed','b-fix'],['ko','b-ko']].map(([k,c])=>{const i=el('i',c);i.style.width=100*n[k]/ids.length+'%';return i}));
+ if(ready)$('count').textContent=[`${n.ok} validé${n.ok>1?'s':''} sur ${ids.length}`,n.todo&&`${n.todo} à voir`,n.fixed&&`${n.fixed} corrigé${n.fixed>1?'s':''} à revoir`,n.ko&&`${n.ko} en cours de correction`].filter(Boolean).join(' · ');
+ const done=n.ok==ids.length&&!!run;$('run').disabled=!ready;$('run').value=run;$('all').textContent=run?`Je valide le commit ${run}`:'Je valide ce commit';
+ $('runtext').textContent=!run?'Indiquez le commit lancé pour commencer : la commande l\'affiche à la fin, ligne « Version validated ».':run!==LAST?`Un commit plus récent existe (${LAST}). Vous continuez à juger ${run} tant que vous n'avez pas relancé la commande.`:'';
+ $('all').disabled=!done;$('endtext').textContent=done?'Tous les points sont validés. Un dernier clic l\'annonce à Claude.':'Ce bouton s\'active quand tous les points sont validés.';
+}
+$('hide').onchange=paint;
+$('all').onclick=async()=>{$('all').disabled=true;const r=await tell($('end'),`[PR ${PR}, ${run}] Je valide le commit ${run} : tous les points sont validés.`);$('allmsg').textContent=r===true?'Validation envoyée.':r;if(r!==true)$('all').disabled=false};
+paint();
+const slow=setTimeout(()=>{if(!ready)$('count').textContent='Avancement indisponible : ouvrez la page connecté à claude.ai.'},10000);
+(async()=>{assets=await window.claude?.use('assets')??null})().catch(()=>{});
+(async()=>{com=await window.claude?.use('comments')??null})().catch(()=>{});
+(async()=>{db=await window.claude?.use('db')??null;if(!db)return;
+ db.doc('run/current').onSnapshot(d=>{const c=d.data()?.commit;run=COMMITS.includes(c)?c:'';paint()},()=>{});
+ db.collection('points').onSnapshot(q=>{for(const k in docs)delete docs[k];for(const d of q.docs)docs[d.id]=d.data();ready=true;clearTimeout(slow);paint()},()=>{$('count').textContent='Avancement illisible pour l\'instant.'})})().catch(()=>{});
+})().catch(()=>{document.getElementById('count').textContent='Points à juger illisibles : rechargez la page.'});
+</script></body></html>
