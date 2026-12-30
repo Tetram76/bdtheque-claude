@@ -203,7 +203,7 @@ public sealed class CollectionHomeElementsTests(CollectionApplication applicatio
         var date = page.Locator(".dashboard-latest-date").First;
         Assert.Equal("Mis en rayon le\u00A012/10/2026", await date.InnerTextAsync());
 
-        var (lines, pastTheCard) = (await date.EvaluateAsync<double[]>("""
+        var linesAndPastTheCard = await date.EvaluateAsync<double[]>("""
             date => {
                 const range = document.createRange();
                 let past = -Infinity, lines = 0;
@@ -215,10 +215,10 @@ public sealed class CollectionHomeElementsTests(CollectionApplication applicatio
                 }
                 return [lines, past];
             }
-            """)) switch { var measures => (measures[0], measures[1]) };
+            """);
 
-        Assert.Equal(1, lines);
-        Assert.True(pastTheCard <= 0, $"The date goes {pastTheCard} px past its card.");
+        Assert.Equal(1, linesAndPastTheCard[0]);
+        Assert.True(linesAndPastTheCard[1] <= 0, $"The date goes {linesAndPastTheCard[1]} px past its card.");
     }
 }
 
