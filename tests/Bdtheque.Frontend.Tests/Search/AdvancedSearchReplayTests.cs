@@ -193,6 +193,20 @@ public sealed class AdvancedSearchReplayTests : BunitContext, IDisposable
         Assert.Equal(["4", "5"], address.Values!["/conditions/1"]);
     }
 
+    // The search modified since, in another tab: the page, which reads it again at each launch, gives its new digest, and the values
+    // asked are then those of the search whose results it presents.
+    [Fact]
+    public void ASearchModifiedSince_HasItsNewVariableConditionsAsked()
+    {
+        var criteria = Open();
+        Assert.Equal("Tome est compris entre", Text(criteria.Find(".criteria-replay-sentence")));
+        Search(new SearchCriterion("title", Contains, []), "/conditions/0");
+
+        criteria.Render(parameters => parameters.Add(c => c.ReplayDigest, "modified"));
+
+        Assert.Equal("Titre contient", Text(Assert.Single(criteria.FindAll(".criteria-replay-sentence"))));
+    }
+
     // Until the circuit has read the search, a link to the template with the values of the address, as the page renders it.
     [Fact]
     public void BeforeTheCircuit_UtiliserCommeModele_IsALinkToTheTemplateWithTheValuesOfTheAddress()
@@ -219,6 +233,7 @@ public sealed class AdvancedSearchReplayTests : BunitContext, IDisposable
     private IRenderedComponent<AdvancedSearchCriteria> Open(IReadOnlyDictionary<string, IReadOnlyList<string>>? values = null) =>
         Render<AdvancedSearchCriteria>(parameters => parameters
             .Add(c => c.Replay, Saved)
+            .Add(c => c.ReplayDigest, "read")
             .Add(c => c.ReplayValues, values)
             .Add(c => c.ReplayName, "Albums de Gaule par tome"));
 

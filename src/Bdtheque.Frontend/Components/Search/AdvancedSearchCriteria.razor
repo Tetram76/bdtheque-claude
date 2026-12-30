@@ -173,6 +173,13 @@ else
     [Parameter]
     public IReadOnlyDictionary<string, IReadOnlyList<string>>? ReplayValues { get; set; }
 
+    /// <summary>
+    /// The digest of <see cref="Replay"/> as its page read it: the component, which a launch keeps, reads the search again once it
+    /// changes, the values asked being then always those of the search whose results the page presents.
+    /// </summary>
+    [Parameter]
+    public string? ReplayDigest { get; set; }
+
     /// <summary>The name of <see cref="Replay"/>, which heads the screen of the replay; read by its page.</summary>
     [Parameter]
     public string? ReplayName { get; set; }
@@ -192,8 +199,10 @@ else
     private ElementReference? _replayForm;
     private IJSObjectReference? _module;
 
-    // The saved search replayed; none until it is read, the values entered then those of its criteria.
+    // The saved search replayed; none until it is read, the values entered then those of its criteria. With the digest it was read
+    // for.
     private SavedSearchDetail? _replayed;
+    private string? _replayedDigest;
 
     /// <summary>
     /// What the saved search replayed retains, its variable conditions asked until it is launched with their values; read by the
@@ -285,13 +294,16 @@ else
     // The criteria of the saved search replayed, as the screen builds them, its variable conditions given the values of the address.
     private async Task ReplayedAsync(Guid replayed)
     {
-        // Read once: the values of a new address, those of the search just launched, are then placed at once. Read again, the search
-        // would come after the results are shown, and its criteria would replace the values typed meanwhile.
-        if (_replayed?.Id != replayed)
+        // Read again only once modified: the values of a new address, those of the search just launched, are otherwise placed at
+        // once. Read at each launch, the search would come after the results are shown, and its criteria would replace the values
+        // typed meanwhile.
+        if (_replayed?.Id != replayed || _replayedDigest != ReplayDigest)
         {
+            var digest = ReplayDigest;
             try
             {
                 _replayed = await Api.GetAsync<SavedSearchDetail>($"/catalog/saved-searches/{replayed}");
+                _replayedDigest = digest;
             }
             catch (ApiProblemException exception)
             {

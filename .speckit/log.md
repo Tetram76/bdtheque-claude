@@ -2,6 +2,7 @@
 
 ## 2026-12-30
 
+* **Choix** (#862) : au rejeu, l'îlot des critères ne relit la recherche enregistrée que si elle a changé depuis, d'après une empreinte que lui donne la page ([Écran de la recherche avancée : mise en œuvre](choix-implementation/recherche-avancee/ecran-de-la-recherche-avancee-mise-en-oeuvre.md)).
 * **Décision de l'utilisateur** (#862) : le livre penché de l'étagère vide de la planche est cerné de noir sur ses quatre côtés, bas compris ([La planche encrée](visuel/dashboard/la-planche-encree.md)).
 * **Décision de l'utilisateur** (#862) : sur l'accueil d'une collection vide de la gazette, la hauteur des livres à venir de l'étagère est tirée au hasard à chaque affichage ([La gazette](visuel/dashboard/la-gazette.md)).
 * **Décision de l'utilisateur** (#862) : sur l'accueil de la librairie, la date de chaque dernière édition entrée suit la mention « Mis en rayon le », sur une seule ligne, les couvertures restant à trois par rangée sur smartphone ([La vitrine de librairie](visuel/dashboard/la-vitrine-de-librairie.md)).
