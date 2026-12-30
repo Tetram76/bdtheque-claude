@@ -101,9 +101,11 @@ Des contrôles réguliers complètent ceux des Pull Requests : dépendances, tes
 
 ## Les contrôles en détail
 
-62 contrôles étaient en place le 30 décembre 2026. Ils portent sur le travail de l'agent et sur l'application, mais aussi sur l'outillage du projet, qui sert à la construire, à la tester et à la contrôler : un outil compromis pourrait altérer l'application ou exposer les secrets du projet, sans que le code de l'application soit en cause.
+63 contrôles étaient en place le 30 décembre 2026. Ils portent sur le travail de l'agent et sur l'application, mais aussi sur l'outillage du projet, qui sert à la construire, à la tester et à la contrôler : un outil compromis pourrait altérer l'application ou exposer les secrets du projet, sans que le code de l'application soit en cause.
 
 Les uns ont lieu à chaque modification, les autres à intervalle régulier : une faille peut être découverte dans un composant qui n'a pas changé, et des écrans corrects un par un peuvent manquer de cohérence entre eux.
+
+Un contrôle vérifie un travail ou une action, et ce qu'il trouve a une suite : un refus, une correction ou un signalement.
 
 ### La réponse au problème posé
 
@@ -119,7 +121,7 @@ L'agent écrit tout le code. Personne d'autre ne peut donc dire, de mémoire, si
 | **L'agent répète la même erreur**<br/>Ou consomme plus que nécessaire | • À la fin de chaque tâche, il déclare ses erreurs et ce qu'il a consommé<br/>• Chaque semaine, ces bilans sont relus ensemble, pour corriger ce qui l'a induit en erreur |
 | **Un contrôle ne détecte plus rien**<br/>Sans que personne s'en aperçoive | • La plupart des outils de contrôle ont leurs propres tests<br/>• Chaque semaine, des défauts sont introduits exprès dans les règles métier, pour voir si les tests les détectent |
 
-Ce tableau résume le principe. Les 62 contrôles sont présentés un par un dans les parties suivantes, regroupés en cinq sujets.
+Ce tableau résume le principe. Les 63 contrôles sont présentés un par un dans les parties suivantes, regroupés en cinq sujets.
 
 ### Vue d'ensemble
 
@@ -138,24 +140,24 @@ Quatre notions servent à lire les tableaux.
   - 🔧 **Corrige** : rien n'est bloqué ; ce que le contrôle a trouvé est corrigé ensuite.
 - **Relevé et traitement** : la plupart des contrôles faits à intervalle régulier ont deux temps. Un relevé cherche les problèmes, puis l'agent les juge lors du traitement. Aucun de ces contrôles ne bloque une fusion.
 
-**Le projet privilégie les contrôles déterministes**, pour que les contrôles soient plus efficaces et mieux respectés : un outil applique la même règle à chaque fois, sans dépendre de l'attention de l'agent ni de sa bonne volonté. Autre avantage : l'exécution d'un tel contrôle ne consomme aucun token, l'unité de texte que facture un modèle d'IA ; seul ce qu'il renvoie à l'agent, un refus par exemple, en consomme. 45 contrôles sur 62 le sont, en tout ou en partie. Les autres reposent sur un jugement, par exemple l'accord du propriétaire ou la pertinence d'une remarque.
+**Le projet privilégie les contrôles déterministes**, pour que les contrôles soient plus efficaces et mieux respectés : un outil applique la même règle à chaque fois, sans dépendre de l'attention de l'agent ni de sa bonne volonté. Autre avantage : l'exécution d'un tel contrôle ne consomme aucun token, l'unité de texte que facture un modèle d'IA ; seul ce qu'il renvoie à l'agent, un refus par exemple, en consomme. 47 contrôles sur 63 le sont, en tout ou en partie. Les autres reposent sur un jugement, par exemple l'accord du propriétaire ou la pertinence d'une remarque.
 
 Les contrôles sont regroupés en cinq sujets, et chacun n'est présenté qu'une fois.
 
-![Contrôles déterministes, en partie, non déterministes : travail de l'agent 6, 4 et 3 ; conformité de l'application 2, 1 et 8 ; qualité du code 8, 3 et 5 ; sécurité et mises à jour 4, 3 et 0 ; fiabilité des documents et des contrôles 11, 3 et 1 ; au total 31, 14 et 17](visuels/controles-par-sujet.svg)
+![Contrôles déterministes, en partie, non déterministes : travail de l'agent 6, 5 et 3 ; conformité de l'application 3, 1 et 8 ; qualité du code 8, 3 et 4 ; sécurité et mises à jour 4, 3 et 0 ; fiabilité des documents et des contrôles 11, 3 et 1 ; au total 32, 15 et 16](visuels/controles-par-sujet.svg)
 
 Les mêmes contrôles, par sujet et selon le moment du travail où ils ont lieu :
 
 | Sujet | Pendant le travail | À chaque Pull Request | Revues et décisions | À intervalle régulier | Sessions, fusion et publication | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Le travail de l'agent | 5 | 2 | 1 | 1 | 4 | **13** |
-| La conformité de l'application | 1 | 2 | 5 | 1 | 2 | **11** |
-| La qualité du code | 4 | 6 | 3 | 2 | 1 | **16** |
+| Le travail de l'agent | 5 | 3 | 1 | 1 | 4 | **14** |
+| La conformité de l'application | 1 | 3 | 5 | 1 | 2 | **12** |
+| La qualité du code | 3 | 6 | 3 | 2 | 1 | **15** |
 | La sécurité et les mises à jour | – | 3 | – | 3 | 1 | **7** |
 | La fiabilité des documents et des contrôles | 2 | 8 | – | 3 | 2 | **15** |
-| **Total** | **12** | **21** | **9** | **10** | **10** | **62** |
+| **Total** | **11** | **23** | **9** | **10** | **10** | **63** |
 
-Les 21 contrôles faits à chaque Pull Request sont tous déterministes ; parmi les 9 des revues et décisions, 8 ne le sont pas.
+Sur les 23 contrôles faits à chaque Pull Request, 22 sont déterministes et le dernier l'est en partie ; parmi les 9 des revues et décisions, 8 ne le sont pas.
 
 ### Le travail de l'agent
 
@@ -167,7 +169,8 @@ Ces contrôles portent sur le respect des règles du projet par l'agent, et sur 
 | **Lecture vérifiée au commit** | • Même vérification<br/>• Pour les fichiers modifiés par une commande, qui échappe au contrôle précédent | Chaque commit | ⛔ **Bloque**<br/>Commit refusé | ⚙️ **Oui**<br/>*Hook de l'agent* |
 | **Rappel des règles de l'étape** | Règles de l'étape qui commence lues | • Commit, push<br/>• Création ou fusion d'une Pull Request<br/>• Création d'un ticket<br/>• Publication | 🔔 **Signale**<br/>Rappel, sans blocage | ⚙️ **Oui**<br/>*Hook de l'agent* |
 | **Règles des fichiers modifiés** | • Un script liste les règles qui régissent les fichiers modifiés<br/>• L'agent lit celles qu'il n'a pas lues | Avant chaque push | ✋ **Bloque par règle** | **En partie**<br/>⚙️ la liste<br/>*Script PowerShell*<br/>🧠 la lecture |
-| **Sources vérifiées** | • Choix technique : appuyé sur une documentation officielle<br/>• Affirmation au propriétaire : appuyée sur une vérification | • Chaque choix technique<br/>• Chaque réponse | ✋ **Bloque par règle** | 🧠 **Non** |
+| **Pull Request en conflit** | • La Pull Request peut être fusionnée sans conflit avec la branche principale<br/>• En cas de conflit, GitHub n'exécute aucun de ses contrôles | Après chaque push | ✋ **Bloque par règle**<br/>Conflit résolu aussitôt | **En partie**<br/>⚙️ l'état de la Pull Request<br/>*Calculé par GitHub*<br/>🧠 sa lecture par l'agent |
+| **Accord avant la création d'un ticket** | Aucune tâche en cours ne traite déjà le problème | Chaque ticket qu'une session veut créer pendant un lot de tâches | ✋ **Bloque par règle**<br/>Jusqu'à l'accord de la session de coordination | 🧠 **Non** |
 | **Protection de la branche principale** | • Passage obligé par une Pull Request<br/>• Contrôles exigés réussis | • Chaque fusion<br/>• Chaque push sur cette branche | ⛔ **Bloque**<br/>Sans dérogation prévue | ⚙️ **Oui**<br/>*Ruleset de GitHub* |
 | **Authenticité des commits** | • Signature cryptographique de chaque commit, vérifiée par GitHub<br/>• Elle prouve son origine, et qu'il n'a pas été modifié depuis<br/>• La mention de l'agent, en fin de message, est un simple texte : elle ne prouve rien | Chaque fusion | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Ruleset de GitHub* |
 | **Lancement d'une session** | • Tâches parallèles indépendantes<br/>• Machine capable de les supporter | Avant chaque lancement | ✋ **Bloque par règle**<br/>Tâche retardée ou écartée | 🧠 **Non** |
@@ -188,6 +191,7 @@ Ces contrôles comparent l'application à ce que le propriétaire a voulu, dans 
 | **Cas attendus** | Le propriétaire décide de cas concrets : « quand… alors… » | • Exceptionnel, avant le code<br/>• Décision qu'une question simple ne suffit pas à trancher | ✋ **Bloque par règle**<br/>Les cas retenus deviennent des tests | 🧠 **Non** |
 | **Rendu vérifié par l'agent** | • Écran conforme au résultat attendu<br/>• Sur grand écran et sur smartphone<br/>• Dans chaque thème | Chaque modification visible, avant de la présenter au propriétaire | ✋ **Bloque par règle** | 🧠 **Non** |
 | **Captures de référence** | • Chaque écran, dans chaque thème<br/>• Identique au pixel près à son image de référence | Chaque push qui peut changer l'affichage | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests Playwright, dans GitHub Actions* |
+| **Contraste des couleurs** | • Textes assez lisibles sur leur fond, dans chaque thème<br/>• Seuils de la norme d'accessibilité WCAG, sauf exceptions décidées par le propriétaire | Chaque push qui touche le code | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
 | **Typographie des textes** | Espaces de la ponctuation, dans les textes français de l'interface | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
 | **Validation fonctionnelle** | Le propriétaire essaie la version sur son poste | • Chaque Pull Request qui change ce qu'il voit ou utilise<br/>• Avant la revue de Codex | ✋ **Bloque par règle**<br/>Jusqu'à son accord explicite | 🧠 **Non** |
 | **Validation d'un thème** | • Cohérence d'ensemble du thème, jugée par le propriétaire<br/>• Sur un parcours guidé | • Chaque nouveau thème<br/>• Exceptionnellement, un changement important | ✋ **Bloque par règle**<br/>Jusqu'à son accord explicite | 🧠 **Non** |
@@ -201,7 +205,6 @@ Ces contrôles portent sur le bon fonctionnement du code et sur la façon dont i
 
 | Contrôle | Ce qu'il vérifie | Quand | Effet | Déterministe |
 | --- | --- | --- | --- | --- |
-| **Tests écrits avant le code** | • Un test échoue d'abord<br/>• Le code le fait ensuite réussir | Chaque ajout ou changement de logique | ✋ **Bloque par règle**<br/>Rien ne vérifie l'ordre | 🧠 **Non** |
 | **Compilation stricte** | Aucun avertissement du compilateur | • Chaque compilation sur le poste<br/>• Chaque Pull Request | ⛔ **Bloque**<br/>• Tout avertissement est une erreur<br/>• Sauf ceux sur les vulnérabilités, suivies à part | ⚙️ **Oui**<br/>*Réglage du compilateur .NET* |
 | **Contrôles locaux** | • Compilation<br/>• Tests<br/>• Comparaisons d'écrans liées à la modification | Avant chaque push, sauf pour de la documentation seule | ✋ **Bloque par règle** | **En partie**<br/>⚙️ les tests<br/>*Compilateur et tests automatiques*<br/>🧠 leur choix |
 | **Relecture par l'agent** | Toutes les lignes modifiées | Avant chaque push | ✋ **Bloque par règle** | 🧠 **Non** |
@@ -252,9 +255,9 @@ Ces contrôles portent sur la spécification, sur la documentation, et sur les t
 | **Tests de mutation** | • Des défauts sont introduits volontairement dans les règles métier<br/>• Les tests doivent les détecter | • Relevé **chaque semaine**<br/>• Traitement avec le fichier concerné, ou après un mois | 🔧 **Corrige**<br/>• Tests complétés quand une Pull Request touche leur fichier<br/>• Sinon, par une session dédiée | **En partie**<br/>⚙️ le relevé<br/>*Outil Stryker, dans GitHub Actions*<br/>🧠 le traitement |
 | **Environnement de validation** | Les données et le parcours présentés au propriétaire suivent l'application | Chaque push qui touche le code | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
 | **Tickets de suivi protégés** | Le ticket de suivi d'un contrôle régulier n'est pas fermé | Chaque fermeture de ticket | 🔧 **Corrige**<br/>Ticket rouvert aussitôt | ⚙️ **Oui**<br/>*Script shell, dans GitHub Actions* |
-| **Contrôles réguliers dus** | Aucun contrôle régulier n'attend son traitement | Chaque reprise du travail | 🔧 **Corrige**<br/>Traitement confié à une session dédiée | **En partie**<br/>⚙️ les critères, fixes<br/>*Règle écrite, sans outil*<br/>🧠 leur lecture par l'agent |
+| **Contrôles réguliers dus** | Aucun contrôle régulier n'attend son traitement | Chaque reprise du travail | 🔧 **Corrige**<br/>Traitement confié à une session dédiée | **En partie**<br/>⚙️ l'exécution de certains de ces contrôles<br/>*Workflows GitHub Actions*<br/>🧠 la décision de les mener, par l'agent |
 
-**Ce qui n'est pas dans cette liste.** Les automatismes du projet n'y figurent pas, car ils ne vérifient rien par eux-mêmes : tri des fichiers modifiés, qui choisit les contrôles à exécuter, enregistrement de l'activité de l'agent, alerte au propriétaire quand un contrôle régulier trouve un problème, tenue des tickets et de leurs étiquettes.
+**Ce qui n'est pas dans cette liste.** Les automatismes du projet n'y figurent pas, car ils ne vérifient rien par eux-mêmes : tri des fichiers modifiés, qui choisit les contrôles à exécuter, enregistrement de l'activité de l'agent, alerte au propriétaire quand un contrôle régulier trouve un problème, tenue des tickets et de leurs étiquettes. Les règles de conduite n'y figurent pas non plus : elles disent à l'agent comment travailler, par exemple écrire un test avant le code, sans que rien ne vérifie qu'il les a suivies.
 
 ### Ce que ces contrôles ne garantissent pas
 
@@ -514,7 +517,7 @@ Les chiffres ont été relevés le 29 décembre 2026, sauf la liste des contrôl
 
 | Donnée | Origine |
 | --- | --- |
-| Contrôles | • Spécification du projet, confrontée aux programmes qui les exécutent (workflows de GitHub, scripts), aux règles de la branche principale lues par l'API de GitHub et aux critères de SonarQube Cloud lus par son API<br/>• Les automatismes cités à la fin de la liste ne sont pas comptés<br/>• Le découpage en 62 contrôles est celui de ce document |
+| Contrôles | • Spécification du projet, confrontée aux programmes qui les exécutent (workflows de GitHub, scripts), aux règles de la branche principale lues par l'API de GitHub et aux critères de SonarQube Cloud lus par son API<br/>• Les automatismes cités à la fin de la liste ne sont pas comptés<br/>• Le découpage en 63 contrôles est celui de ce document |
 | Pull Requests et versions | • API de GitHub<br/>• Le type d'une Pull Request est celui qu'annonce son titre : 184 pour la documentation et la spécification, 144 pour des fonctionnalités, 98 pour des corrections et 89 pour le reste |
 | Chronologie | • Date de fusion de chaque Pull Request, par semaine commençant le lundi<br/>• La dernière semaine s'arrête au 29 décembre |
 | Forfait | • Changement de forfait et absence d'achat supplémentaire en décembre indiqués par le propriétaire du projet<br/>• Prix de la [page des tarifs de Claude](https://claude.com/pricing) au 29 décembre 2026, pour un paiement mensuel et hors taxes |

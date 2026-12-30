@@ -37,14 +37,14 @@ L'agent n'est pas pour autant laissé à lui-même. Les exigences et les règles
 
 ## Comment son travail est-il contrôlé ?
 
-L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écrit. Il faut donc d'autres moyens de savoir ce qu'il vaut. 62 contrôles étaient en place le 30 décembre 2026, tous énumérés ici. Ils sont de deux natures, que certains combinent :
+L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écrit. Il faut donc d'autres moyens de savoir ce qu'il vaut. 63 contrôles étaient en place le 30 décembre 2026, tous énumérés ici. Ils sont de deux natures, que certains combinent :
 
 - ⚙️ **automatique** : un programme applique une règle fixe ;
 - 🧠 **jugement** : une IA ou une personne apprécie.
 
 **Le projet privilégie les contrôles automatiques**, pour qu'ils soient plus efficaces et mieux respectés : un programme applique la même règle à chaque fois, sans compter sur l'attention de l'agent. Ce programme n'utilise pas d'IA : son exécution n'entame pas le budget qui lui est consacré. Le jugement reste nécessaire là où aucune règle fixe ne peut trancher.
 
-![Contrôles automatiques, en partie, non automatiques : travail de l'agent 6, 4 et 3 ; conformité de l'application 2, 1 et 8 ; qualité du code 8, 3 et 5 ; sécurité et mises à jour 4, 3 et 0 ; fiabilité des documents et des contrôles 11, 3 et 1](visuels-digest/controles-par-sujet.svg)
+![Contrôles automatiques, en partie, non automatiques : travail de l'agent 6, 5 et 3 ; conformité de l'application 3, 1 et 8 ; qualité du code 8, 3 et 4 ; sécurité et mises à jour 4, 3 et 0 ; fiabilité des documents et des contrôles 11, 3 et 1](visuels-digest/controles-par-sujet.svg)
 
 **Le travail de l'agent**
 
@@ -54,7 +54,8 @@ L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écri
 | Lecture vérifiée | La même vérification, quand l'agent enregistre son travail | ⚙️ Automatique |
 | Rappel des règles | Aux principales étapes, l'agent est averti des règles qu'il n'a pas lues | ⚙️ Automatique |
 | Règles des fichiers modifiés | Une dernière liste des règles à lire, avant d'envoyer le travail | ⚙️🧠 Les deux |
-| Sources vérifiées | L'agent vérifie ce qu'il affirme, au lieu de se fier à sa mémoire | 🧠 Jugement |
+| Modification en conflit | Une modification incompatible avec le code principal est repérée et corrigée | ⚙️🧠 Les deux |
+| Accord avant une demande | Avant d'en créer une, on vérifie qu'aucune tâche en cours ne traite déjà le problème | 🧠 Jugement |
 | Protection du code principal | Rien n'y entre sans passer par les contrôles exigés | ⚙️ Automatique |
 | Authenticité | Une clé électronique prouve l'origine de chaque modification | ⚙️ Automatique |
 | Lancement d'une tâche | Les tâches menées ensemble ne se gênent pas | 🧠 Jugement |
@@ -73,6 +74,7 @@ L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écri
 | Cas attendus | Pour une décision difficile, il tranche sur des exemples concrets | 🧠 Jugement |
 | Vérification des écrans | L'agent regarde le résultat, sur ordinateur et sur smartphone | 🧠 Jugement |
 | Comparaison des écrans | Chaque écran est comparé à une image de référence | ⚙️ Automatique |
+| Contraste des couleurs | Les textes restent lisibles sur leur fond, dans chaque habillage | ⚙️ Automatique |
 | Typographie | Les espaces de la ponctuation suivent les usages français | ⚙️ Automatique |
 | Essai par le propriétaire | Il essaie ce qui change pour lui, et donne son accord | 🧠 Jugement |
 | Essai d'un habillage | Il juge chaque nouvel habillage graphique sur un parcours guidé | 🧠 Jugement |
@@ -84,7 +86,6 @@ L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écri
 
 | Contrôle | En bref | Nature |
 | --- | --- | --- |
-| Tests écrits d'abord | Le résultat attendu est fixé par un test avant d'écrire le code | 🧠 Jugement |
 | Compilation stricte | Le moindre avertissement technique est traité comme une erreur | ⚙️ Automatique |
 | Contrôles locaux | L'agent teste ce qu'il a modifié avant de l'envoyer | ⚙️🧠 Les deux |
 | Relecture par l'agent | L'agent relit tout ce qu'il a modifié | 🧠 Jugement |
@@ -135,7 +136,7 @@ L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écri
 
 **Ils ne garantissent pas tout.** Un contrôle automatique peut vérifier qu'une règle a été lue, pas qu'elle a été bien appliquée. Le test d'intrusion n'atteint pas les échanges des pages interactives une fois affichées. L'accord de la seconde IA et celui du propriétaire sont exigés par une règle que l'agent applique lui-même : aucun verrou technique ne les impose.
 
-Les automatismes qui ne vérifient rien, comme le classement des demandes, ne sont pas dans cette liste. La [version complète](livre-blanc.md#les-contrôles-en-détail) donne pour chacun son déclencheur, sa fréquence et son effet.
+Les automatismes qui ne vérifient rien, comme le classement des demandes, ne sont pas dans cette liste, ni les règles de conduite de l'agent, dont rien ne vérifie le respect. La [version complète](livre-blanc.md#les-contrôles-en-détail) donne pour chacun son déclencheur, sa fréquence et son effet.
 
 ## Qu'a-t-il produit ?
 
