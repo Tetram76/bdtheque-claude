@@ -25,12 +25,12 @@
         {
             <span class="record-tags-picker">
                 <RecordPicker Id="@Id" Kind="Kind" AutoFocus="true" ValueChanged="AddAsync" OnLeave="Close" OnCreate="CreateAsync"
-                              CreateLabel="CreateLabel" Pending="Pending" aria-label="@AddLabel" />
+                              CreateLabel="CreateLabel" Pending="Pending" aria-label="@AddLabel" aria-invalid="@(Missing ? "true" : null)" />
             </span>
         }
         else
         {
-            <AddToListButton Text="@AddText" Label="@AddLabel" OnClick="Open" />
+            <AddToListButton Text="@AddText" Label="@AddLabel" Invalid="Missing" OnClick="Open" />
         }
     </div>
     @foreach (var error in errors)
@@ -104,6 +104,10 @@
     /// <summary>The records added on the spot, not created yet, which the choice suggests too (see <see cref="RecordPicker.Pending"/>).</summary>
     [Parameter]
     public IReadOnlyList<RecordOption> Pending { get; set; } = [];
+
+    /// <summary>Whether a record is asked and none is given: adding one is then in error, as a field.</summary>
+    [Parameter]
+    public bool Missing { get; set; }
 
     private void Open() => _adding = true;
 

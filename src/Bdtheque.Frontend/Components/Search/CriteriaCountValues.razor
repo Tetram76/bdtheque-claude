@@ -12,8 +12,8 @@
         <span class="criteria-and">@L["And"]</span>
     }
     <label class="visually-hidden" for="@($"{Id}-{position}")">@L[position == 0 ? "Count" : "Count.Second", Name]</label>
-    <input id="@($"{Id}-{position}")" type="number" step="1" min="@Count.Minimum(position)" inputmode="numeric" required="@Required"
-           class="criteria-number criteria-count" aria-invalid="@(Count.IsTooSmall(position) ? "true" : null)"
+    <input id="@($"{Id}-{position}")" type="number" step="1" min="@Count.Minimum(position)" inputmode="numeric" aria-required="@(Required ? "true" : null)"
+           class="criteria-number criteria-count" aria-invalid="@(Count.IsTooSmall(position) || Missing(position) ? "true" : null)"
            @bind:get="Count.Values[position]" @bind:set="text => Count.Values[position] = text ?? string.Empty" @bind:event="oninput" />
 }
 
@@ -32,4 +32,10 @@
     /// <summary>Whether every number is asked before the search leaves: in the replay of a saved search.</summary>
     [Parameter]
     public bool Required { get; set; }
+
+    /// <summary>Whether a search was refused for want of values: each number still missing is in error.</summary>
+    [Parameter]
+    public bool Refused { get; set; }
+
+    private bool Missing(int position) => Refused && WholeNumber.Written(Count.Values[position]).Length == 0;
 }

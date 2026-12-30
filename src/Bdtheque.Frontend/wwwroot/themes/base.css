@@ -675,11 +675,12 @@ a:hover {
 
 /* Controls: fields, lists and boxes to check, the same on every page, inside a Field or not. Their height is the one of
    the buttons; their border keeps its contrast with the surface (--color-control-border), unlike a decorative rule. A list
-   the application draws itself (a button that opens a listbox: ListPicker) is a list, the same as a native one. */
+   the application draws itself (a button that opens a listbox: ListPicker) is a list, the same as a native one; so is, to
+   the eye, the field of a value chosen in a menu (.menu-field: CriteriaPanel, #860). */
 
 input:not([type="checkbox"], [type="radio"], [type="hidden"]),
 select,
-button[role="combobox"],
+button:is([role="combobox"], .menu-field),
 textarea {
     inline-size: 100%;
     min-inline-size: 0;
@@ -695,6 +696,12 @@ input:not([type="checkbox"], [type="radio"], [type="hidden"]),
 select,
 button[role="combobox"] {
     block-size: var(--control-height);
+}
+
+/* As high as a list, higher when what it names, the path of a data, takes several lines. */
+.menu-field {
+    min-block-size: var(--control-height);
+    text-align: start;
 }
 
 textarea {
@@ -755,7 +762,7 @@ input[type="search"]:placeholder-shown + .search-clear {
 
 /* A list draws its own arrow, in the color of its text: the arrow of the system differs from one device to another. */
 select,
-button[role="combobox"] {
+button:is([role="combobox"], .menu-field) {
     appearance: none;
     padding-inline-end: calc(var(--control-padding-inline) + 1.25rem);
     background-image:

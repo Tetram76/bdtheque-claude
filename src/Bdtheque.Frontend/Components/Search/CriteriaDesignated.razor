@@ -5,7 +5,8 @@
 @* The records a condition designates, the record itself or that of a link to a single record (visuel/recherche-avancee/recherche-avancee.md):
    each a tag removed by its cross, then « + Ajouter », which opens the choice of a record by its name. *@
 <RecordTags Id="@($"{Id}-records")" Kind="KindOf(Entity)" Items="@([.. Records.Select(r => new RecordOption(r, Labels.Of(r), null))])"
-            AddText="@L["AddValue.Text"]" AddLabel="@L[$"AddRecord.{Entity}"]" OnAdd="Add" OnRemove="option => OnRemove.InvokeAsync(option.Id)" />
+            AddText="@L["AddValue.Text"]" AddLabel="@L[$"AddRecord.{Entity}"]" OnAdd="Add" OnRemove="option => OnRemove.InvokeAsync(option.Id)"
+            Missing="Refused && Records.Count == 0" />
 
 @code {
     [Parameter, EditorRequired]
@@ -20,6 +21,10 @@
 
     [Parameter, EditorRequired]
     public CriteriaLabels Labels { get; set; } = null!;
+
+    /// <summary>Whether a search was refused for want of values: adding a record is in error as long as none is designated.</summary>
+    [Parameter]
+    public bool Refused { get; set; }
 
     [Parameter]
     public EventCallback<Guid> OnAdd { get; set; }

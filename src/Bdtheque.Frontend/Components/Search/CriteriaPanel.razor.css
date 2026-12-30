@@ -21,19 +21,10 @@
     font-weight: var(--font-weight-strong);
 }
 
-/* The field of the data, and of the data compared: a control, which opens the menu anchored under it. */
+/* The field of the data, and of the data compared, which opens the menu anchored under it: a list (themes/base.css), its data
+   strong once chosen. */
 .criteria-panel-field {
-    inline-size: 100%;
-    min-block-size: var(--control-height);
-    padding-inline: var(--space-s);
-    box-sizing: border-box;
-    border: var(--border-width-control) solid var(--color-control-border);
-    border-radius: var(--radius-control);
-    background: var(--color-control-background);
     color: var(--color-text-muted);
-    font: inherit;
-    text-align: start;
-    cursor: pointer;
 }
 
 .criteria-panel-field[data-chosen] {

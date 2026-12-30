@@ -1,6 +1,6 @@
 @* The action that adds an entry to a list being entered (« Ajouter » a genre, « Nouvelle collection »), the same wherever it is
    (visuel/charte-graphique/convivialite-et-efficacite.md). *@
-<button type="button" class="add-to-list" aria-label="@Label" @onclick="OnClick"><Icon Name="IconName.Add" /><span>@Text</span></button>
+<button type="button" class="add-to-list" aria-label="@Label" data-error-focus="@(Invalid ? "true" : null)" @onclick="OnClick"><Icon Name="IconName.Add" /><span>@Text</span></button>
 
 @code {
     [Parameter, EditorRequired]
@@ -9,6 +9,13 @@
     /// <summary>What it adds, when its text alone does not say it: its name for assistive technologies.</summary>
     [Parameter]
     public string? Label { get; set; }
+
+    /// <summary>
+    /// Whether the list lacks the entry it must have: bordered as a control in error, it is what to act on, marked for the focus
+    /// (entry-form.js), as aria-invalid does not apply to a button (ARIA 1.2).
+    /// </summary>
+    [Parameter]
+    public bool Invalid { get; set; }
 
     [Parameter, EditorRequired]
     public EventCallback OnClick { get; set; }

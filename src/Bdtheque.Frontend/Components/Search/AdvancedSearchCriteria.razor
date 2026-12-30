@@ -13,7 +13,9 @@
 @inject ApiClient Api
 @inject AudienceRecorder Recorder
 @inject CriteriaExplanation Explanations
+@inject IJSRuntime JS
 @implements IHandleEvent
+@implements IAsyncDisposable
 
 @* The criteria of the advanced search (visuel/recherche-avancee/), in the terms of the business, never in those of a query
    language (fonctionnel/recherche-avancee/recherche-avancee.md): a plan in sentences with holes (decision of the user, #768),
@@ -55,18 +57,14 @@ else if (Replay is not null)
 {
     @* The replay of a saved search (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md): its criteria are not shown, only
        its variable conditions, each its sentence and the fields of its values, as the panel of a condition enters them, then
-       « Rechercher ». The values are asked before any launch: a value missing keeps the search from leaving. *@
-    <form class="criteria criteria-replay" @onsubmit="ReplaySearch" data-interactive="@(RendererInfo.IsInteractive ? "true" : null)">
+       « Rechercher ». The values are asked before any launch: a value missing keeps the search from leaving, its field in error,
+       without a text (decision of the user, #859). *@
+    <form class="criteria criteria-replay" @ref="_replayForm" @onsubmit="ReplaySearch" data-interactive="@(RendererInfo.IsInteractive ? "true" : null)">
         <Block Title="@L["Replay.Title"]" class="advanced-search-criteria">
             <div class="criteria-body">
                 @foreach (var variable in VariablesOf(_root, Root, []))
                 {
                     @ReplayLine(variable)
-                }
-                @if (_replayMissing)
-                {
-                    @* A business error the screen finds itself, as the API would report a value missing. *@
-                    <ErrorMessage Problem="@(new ApiProblem(ProblemCategory.Business, null, null, null))" Message="@L["Replay.Missing"]" />
                 }
                 <div class="criteria-replay-actions">
                     <Button Type="submit" Variant="ButtonVariant.Primary" Icon="IconName.Search" Label="@L["Search"]" />
@@ -187,9 +185,12 @@ else
     private Task<AuthenticationState>? Authentication { get; set; }
 
     // The variable conditions of the saved search replayed, by the pointer it keeps for each (CriteriaVariables.Read), and whether
-    // a value was missing at the search.
+    // the last search was refused, a value missing: the fields without one are then in error, and the first gets the focus.
     private IReadOnlyDictionary<string, object> _replayVariables = new Dictionary<string, object>();
-    private bool _replayMissing;
+    private bool _replayRefused;
+    private bool _revealMissing;
+    private ElementReference? _replayForm;
+    private IJSObjectReference? _module;
 
     // Whether the saved search replayed is read, the values entered then those of its criteria.
     private bool _replayRead;
@@ -308,8 +309,8 @@ else
     private void ReplaySearch()
     {
         var values = CriteriaVariables.ValuesOf(_root, _replayVariables);
-        _replayMissing = values.Values.Any(given => given.Count == 0 || given.Any(string.IsNullOrWhiteSpace));
-        if (!_replayMissing)
+        _replayRefused = _revealMissing = values.Values.Any(given => given.Count == 0 || given.Any(string.IsNullOrWhiteSpace));
+        if (!_replayRefused)
             Navigation.NavigateTo(new SavedSearchReplayAddress(Replay!.Value, values).Href());
     }
 
@@ -369,14 +370,15 @@ else
     }
 
     private RenderFragment RuleFields(CriteriaRule rule, EntityKind entity) =>
-        @<CriteriaValues Rule="rule" Entity="entity" Id="@($"criterion-{rule.Key}")" Name="@Texts.Of(entity, rule.Field)" Labels="_labels" Required="true" />;
+        @<CriteriaValues Rule="rule" Entity="entity" Id="@($"criterion-{rule.Key}")" Name="@Texts.Of(entity, rule.Field)" Labels="_labels" Required="true"
+                         Refused="_replayRefused" />;
 
     private RenderFragment LinkFields(CriteriaLink link) =>
-        @<CriteriaDesignated Id="@($"criterion-{link.Key}")" Entity="link.Target.Entity" Labels="_labels" Records="link.Records"
+        @<CriteriaDesignated Id="@($"criterion-{link.Key}")" Entity="link.Target.Entity" Labels="_labels" Records="link.Records" Refused="_replayRefused"
                              OnAdd="link.Records.Add" OnRemove="record => link.Records.Remove(record)" />;
 
-    private static RenderFragment CountFields(LinkCount count, ReplayVariable variable) =>
-        @<CriteriaCountValues Count="count" Id="@($"criterion-count-{count.Key}")" Name="@variable.Links[^1]" Required="true" />;
+    private RenderFragment CountFields(LinkCount count, ReplayVariable variable) =>
+        @<CriteriaCountValues Count="count" Id="@($"criterion-count-{count.Key}")" Name="@variable.Links[^1]" Required="true" Refused="_replayRefused" />;
 
     private RenderFragment ReplayLineOf(ReplayVariable variable, int key, string sentence, RenderFragment values) =>
         @<div class="criteria-replay-line" @key="key">
@@ -575,6 +577,28 @@ else
         {
             _focusLine = null;
             await line.FocusAsync();
+        }
+
+        if (_revealMissing && _replayForm is { } form)
+        {
+            _revealMissing = false;
+            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", $"./{Assets["entry-form.js"]}");
+            await _module.InvokeVoidAsync("revealProblem", form);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_module is not null)
+        {
+            try
+            {
+                await _module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // The circuit is gone, and the module with it.
+            }
         }
     }
 
@@ -886,7 +910,10 @@ else
     private RenderFragment RemovedLine(Removal removed) =>
         @<div class="criteria-line criteria-removed" role="status" @key="@($"removed-{removed.Node.Key}")">
             <span class="criteria-conjunction"></span>
-            <span>@(RemovedText(removed.Node) + " — ")<button type="button" class="criteria-add-link" @ref="_restore" @onclick="Restore">@L["Restore"]</button></span>
+            <span class="criteria-text">@RemovedText(removed.Node)</span>
+            <button type="button" class="criteria-remove criteria-restore" aria-label="@L["Restore"]" title="@L["Restore"]" @ref="_restore" @onclick="Restore">
+                <Icon Name="IconName.Restore" />
+            </button>
         </div>;
 
     // « Condition retirée », or « Groupe retiré (3 conditions) » for a group or the block of a linked list, counting what it held at

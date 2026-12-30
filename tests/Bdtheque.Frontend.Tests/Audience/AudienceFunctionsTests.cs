@@ -71,12 +71,26 @@ public sealed class AudienceFunctionsTests
         { AudienceFunctions.AdminPublisherForm.Key, AudienceFunctions.AdminNewPublisherForm.Key },
         { AudienceFunctions.AdminEditionForm.Key, AudienceFunctions.AdminNewEditionForm.Key },
         { AudienceFunctions.AdminPurchaseIntentForm.Key, AudienceFunctions.AdminNewPurchaseIntentForm.Key },
+        { AudienceFunctions.AdminSavedSearch.Key, AudienceFunctions.AdminNewSavedSearch.Key },
     };
 
     [Theory]
     [MemberData(nameof(EntryForms))]
     public void NewRecordForm_BelongsToTheScreenOfItsEntryForm(string form, string newForm) =>
         Assert.Equal(AudienceFunctionNames.ScreenOf(Names.Of(form)), AudienceFunctionNames.ScreenOf(Names.Of(newForm)));
+
+    // Named after another screen, the creation or the change of a record would be left out of the filter on its entry form (#861).
+    public static TheoryData<string> Forms => [.. EntryForms.Select(row => (string)row[0])];
+
+    [Theory]
+    [MemberData(nameof(Forms))]
+    public void CreationAndChangeOfARecord_BelongToTheScreenOfItsEntryForm(string form)
+    {
+        var screen = AudienceFunctionNames.ScreenOf(Names.Of(form));
+
+        Assert.Equal(screen + " · création", Names.Of(form + ".created"));
+        Assert.Equal(screen + " · enregistrement", Names.Of(form + ".saved"));
+    }
 
     [Fact]
     public void FunctionNoLongerFollowed_KeepsItsKey() =>

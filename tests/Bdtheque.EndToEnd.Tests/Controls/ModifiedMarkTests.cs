@@ -127,6 +127,10 @@ public sealed class ModifiedMarkTests(ApplicationHost application) : BrowserTest
             }
             // Named in the message of a mark that does not come.
             await Assertions.Expect(form.Locator($"[data-datum=\"{name}\"]").Locator(Marks)).Not.ToHaveCountAsync(0);
+            // The answer of the check of an ISBN comes after its mark, and moves what follows it: awaited, for the next datum not to
+            // be blamed for it.
+            if (name == "edition-isbn")
+                await Assertions.Expect(form.Locator("#edition-isbn-help")).ToBeVisibleAsync();
             if (!WithItsOwnEffect.Contains(name) && await page.EvaluateAsync<string?>(FirstMoved) is { } what)
                 moved.Add(what);
         }

@@ -181,6 +181,115 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.UniverseRecord(child.Id)));
     }
 
+    // The line of a condition opens its panel wherever it is clicked from its sentence to its end, between it and its cross as after
+    // it; the cross keeps its action. Its margin, before the sentence, opens nothing, and does not signal the line (visuel/
+    // recherche-avancee/recherche-avancee.md, decision of the user, #860).
+    [Theory, InEachTheme]
+    public async Task AClickOnTheLineOfACondition_FromItsSentence_OpensItsPanel_ItsCrossRemovingIt(string theme)
+    {
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.AdvancedSearch);
+        await WaitUntilInteractiveAsync(page);
+        var line = Criteria(page).Locator(".criteria-condition");
+        var box = (await line.BoundingBoxAsync())!;
+        var cross = (await line.Locator(".criteria-remove").BoundingBoxAsync())!;
+
+        var sentence = (await line.Locator(".criteria-sentence").BoundingBoxAsync())!.X - box.X;
+        // What is tinted is what is clicked: it starts with the sentence, but for the few pixels that keep its bar off the letters.
+        var start = await line.EvaluateAsync<float>("line => parseFloat(getComputedStyle(line, '::before').left)");
+        Assert.InRange(sentence - start, 4, 10);
+        const string tint = "line => getComputedStyle(line).backgroundColor + getComputedStyle(line, '::before').backgroundColor";
+        var rest = await line.EvaluateAsync<string>(tint);
+
+        foreach (var x in new[] { 2, start - 2 })
+        {
+            // Forced: the driver otherwise waits for the line to take the pointer, which its margin never does.
+            await line.HoverAsync(new() { Position = new() { X = x, Y = box.Height / 2 }, Force = true });
+            Assert.Equal(rest, await line.EvaluateAsync<string>(tint));
+            Assert.True(await line.EvaluateAsync<bool>("""
+                (line, x) => {
+                    const box = line.getBoundingClientRect();
+                    return document.elementFromPoint(box.left + x, box.top + box.height / 2).closest("button") === null;
+                }
+                """, (double)x)); // The driver hands no float over to the page.
+        }
+
+        foreach (var x in new[] { start + 2, cross.X - box.X - 2, box.Width - 2 })
+        {
+            await line.HoverAsync(new() { Position = new() { X = x, Y = box.Height / 2 } });
+            Assert.NotEqual(rest, await line.EvaluateAsync<string>(tint));
+            Assert.Equal("rgba(0, 0, 0, 0)", await line.EvaluateAsync<string>("line => getComputedStyle(line).backgroundColor"));
+            await line.ClickAsync(new() { Position = new() { X = x, Y = box.Height / 2 } });
+            await Assertions.Expect(Panel(page)).ToBeVisibleAsync();
+            await page.Keyboard.PressAsync("Escape");
+            await Assertions.Expect(Panel(page)).ToHaveCountAsync(0);
+        }
+
+        await line.Locator(".criteria-remove").ClickAsync();
+        await Assertions.Expect(line).ToHaveCountAsync(0);
+        await Assertions.Expect(Panel(page)).ToHaveCountAsync(0);
+    }
+
+    // The fields that open the menu of a data look like the list of the comparison between them, whatever the theme (visuel/
+    // recherche-avancee/recherche-avancee.md, decision of the user, #860).
+    [Theory, InEachTheme]
+    public async Task TheFieldsOfTheData_LookLikeAList(string theme)
+    {
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.AdvancedSearch);
+        await WaitUntilInteractiveAsync(page);
+        await Line(page, "Titre contient …").ClickAsync();
+        await Panel(page).GetByRole(AriaRole.Tab, new() { Name = "Une autre donnée", Exact = true }).ClickAsync();
+        await Assertions.Expect(Panel(page).Locator("#criteria-panel-other")).ToBeVisibleAsync();
+
+        var list = await LookAsync("#criteria-panel-comparison");
+
+        Assert.Contains("linear-gradient", list, StringComparison.Ordinal);
+        Assert.Equal(list, await LookAsync("#criteria-panel-data"));
+        Assert.Equal(list, await LookAsync("#criteria-panel-other"));
+
+        Task<string> LookAsync(string field) => Panel(page).Locator(field).EvaluateAsync<string>("""
+            element => {
+                const style = getComputedStyle(element);
+                return ["backgroundImage", "backgroundPosition", "backgroundSize", "backgroundRepeat", "backgroundColor", "paddingInlineStart",
+                    "paddingInlineEnd", "borderBlockStart", "borderRadius", "height", "color", "cursor"].map(name => `${name}: ${style[name]}`).join("\n");
+            }
+            """);
+    }
+
+    // What opens gives the focus to a useful element, never to its cross: the first field of the panel, the search of the menu of a
+    // data, where the name of the data is typed at once. Closed, the menu gives it back to its field; a condition added then given
+    // up, the focus is put nowhere (visuel/charte-graphique/convivialite-et-efficacite.md, decisions of the user, #860).
+    [Theory, InEachTheme]
+    public async Task ThePanelAndItsMenus_OpenOnAUsefulElement(string theme)
+    {
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.AdvancedSearch);
+        await WaitUntilInteractiveAsync(page);
+        var data = Panel(page).Locator("#criteria-panel-data");
+        var search = page.Locator("#criteria-data-menu .criteria-menu-search");
+
+        await Line(page, "Titre contient …").ClickAsync();
+        await Assertions.Expect(data).ToBeFocusedAsync();
+        await data.ClickAsync();
+        await Assertions.Expect(search).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await Assertions.Expect(data).ToBeFocusedAsync();
+        await Panel(page).GetByRole(AriaRole.Tab, new() { Name = "Une autre donnée", Exact = true }).ClickAsync();
+        await Panel(page).Locator("#criteria-panel-other").ClickAsync();
+        await Assertions.Expect(page.Locator("#criteria-other-menu .criteria-menu-search")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await page.Keyboard.PressAsync("Escape");
+        await Assertions.Expect(Panel(page)).ToHaveCountAsync(0);
+
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Ajouter une condition", Exact = true }).ClickAsync();
+        await Assertions.Expect(search).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await page.Keyboard.PressAsync("Escape");
+        await Assertions.Expect(Panel(page)).ToHaveCountAsync(0);
+        await Assertions.Expect(page.Locator(":focus")).ToHaveCountAsync(0);
+    }
+
     // Escape closes the menu of the data first, a popover above the panel, then the panel, the criteria intact (visuel/recherche-avancee/
     // recherche-avancee.md).
     [Theory, InEachTheme]
@@ -219,11 +328,33 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
         await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Retirer le groupe", Exact = true }).ClickAsync();
 
         var restore = Criteria(page).GetByRole(AriaRole.Status).GetByRole(AriaRole.Button, new() { Name = "Rétablir", Exact = true });
-        await Assertions.Expect(Criteria(page).GetByRole(AriaRole.Status)).ToHaveTextAsync("Groupe retiré (1 condition) — Rétablir");
+        await Assertions.Expect(Criteria(page).GetByRole(AriaRole.Status)).ToHaveTextAsync("Groupe retiré (1 condition)");
         await Assertions.Expect(restore).ToBeFocusedAsync();
         await restore.ClickAsync();
         await Assertions.Expect(Line(page, $"Titre contient « {_marker} »")).ToHaveCountAsync(1);
         await Assertions.Expect(Criteria(page).GetByRole(AriaRole.Status)).ToHaveCountAsync(0);
+    }
+
+    // The arrow that restores a condition removed takes the place of the cross that removed it, at its size, and its line that of the
+    // condition: nothing moves (decision of the user, #860).
+    [Theory, InEachTheme]
+    public async Task ARemovedCondition_ItsRestoringTakesThePlaceOfItsRemoval(string theme)
+    {
+        const string place = "e => { const b = e.getBoundingClientRect(), l = e.closest('.criteria-line').getBoundingClientRect(); return [b.x, b.y, b.width, b.height, l.y, l.height].map(Math.round).join(' '); }";
+        foreach (var width in new[] { 1280, 414 })
+        {
+            var page = await NewPageAsync(theme, new ViewportSize { Width = width, Height = 900 });
+            await PageReadiness.GotoAsync(page, AppPaths.AdvancedSearch);
+            await WaitUntilInteractiveAsync(page);
+            var cross = Criteria(page).Locator(".criteria-condition .criteria-remove");
+            var before = await cross.EvaluateAsync<string>(place);
+
+            await cross.ClickAsync();
+
+            var restore = Criteria(page).GetByRole(AriaRole.Status).GetByRole(AriaRole.Button, new() { Name = "Rétablir", Exact = true });
+            await Assertions.Expect(restore).ToBeVisibleAsync();
+            Assert.Equal(before, await restore.EvaluateAsync<string>(place));
+        }
     }
 
     // fonctionnel/recherche-avancee/recherches-enregistrees.md: the administrator makes a condition variable in its panel, its line
