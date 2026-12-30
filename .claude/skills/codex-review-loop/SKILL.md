@@ -65,8 +65,8 @@ gh api 'repos/{owner}/{repo}/issues/<PR_NUMBER>/comments' -F 'body=@<BODY_FILE>'
 
 Codex's usage has two quotas, shared by all PRs (policy:
 `.speckit/gestion-projet/revue-tickets/revue-codex-bloquante.md#budget-de-codex-épuisé`):
-one per **5-hour window**, which runs from the first use made in it, and a
-**weekly** one, reset on **Tuesday at 00:00**. Whether Codex reports an
+one per **5-hour window**, which runs from the first overall use of Codex in
+it, not from the first review of a given PR, and a **weekly** one, reset on **Tuesday at 00:00**. Whether Codex reports an
 exhausted quota, and which one, is unknown: its former notice was a top-level
 comment, "You have reached your Codex usage limits". So, before **every** act
 that could trigger a review — creating a non-draft PR, marking a draft ready,

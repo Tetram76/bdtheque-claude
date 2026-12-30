@@ -2,7 +2,7 @@
 
 ## 2026-12-30
 
-* **Information de l'utilisateur** : l'usage de Codex est limité par un quota hebdomadaire, remis à zéro le mardi à 00h00, et par un quota par tranche de 5 heures, décomptée à partir de sa première utilisation ; on ne sait pas si Codex signale leur épuisement, ni lequel est épuisé. **Choix** : la conduite à tenir quand Codex signale l'épuisement, ou ne dit rien ([Revue Codex (bloquante)](gestion-projet/revue-tickets/revue-codex-bloquante.md#budget-de-codex-épuisé)).
+* **Information de l'utilisateur** : l'usage de Codex est limité par un quota hebdomadaire, remis à zéro le mardi à 00h00, et par un quota par tranche de 5 heures, décomptée à partir de la première utilisation globale de Codex ; on ne sait pas si Codex signale leur épuisement, ni lequel est épuisé. **Choix** : la conduite à tenir quand Codex signale l'épuisement, ou ne dit rien ([Revue Codex (bloquante)](gestion-projet/revue-tickets/revue-codex-bloquante.md#budget-de-codex-épuisé)).
 * **Exigence de l'utilisateur** : le relevé des versions contrôle toutes les technologies du projet, pas seulement celles de son code. **Choix** : PowerShell, Java et Ubuntu, dont le dépôt ne fixe que la série, n'y sont signalés que pour une série LTS plus récente ; une technologie ajoutée entre dans le relevé dans la même Pull Request, ce que vérifie un test ([Mises à jour des dépendances](gestion-projet/depot/mises-a-jour-des-dependances.md)).
 
 ## 2026-12-29

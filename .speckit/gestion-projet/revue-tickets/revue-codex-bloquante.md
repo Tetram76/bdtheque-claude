@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Revue Codex (bloquante)'
 description: 'Revue Codex, condition du merge : ouverture de la PR, quotas de Codex (tranche de 5 heures, semaine) et budget épuisé, statut et traitement des retours, retour qui touche le fonctionnel soumis à l''utilisateur avant correction, sauf discordance entre le .speckit et l''implémentation, cycle et surveillance.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T00:07:14Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T00:09:53Z }
 ---
 
 # Revue Codex (bloquante)
@@ -24,7 +24,7 @@ Le passage d'un brouillon en « prête pour la revue » déclenche une revue Cod
 
 L'usage de Codex est limité par deux quotas, communs à toutes les PR :
 
-- un **quota par tranche de 5 heures**, la tranche étant décomptée à partir de la première utilisation qui y est faite ;
+- un **quota par tranche de 5 heures**, la tranche étant décomptée à partir de la première utilisation globale de Codex qui y est faite, et non de la première revue d'une PR donnée ;
 - un **quota hebdomadaire**, remis à zéro le **mardi à 00h00**.
 
 On ne sait pas si Codex signale l'épuisement d'un quota, ni, s'il le fait, s'il dit lequel des deux est épuisé. L'agent ne suppose donc ni l'un ni l'autre :
