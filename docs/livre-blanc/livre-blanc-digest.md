@@ -4,13 +4,13 @@
 
 *Pour ceux qui veulent savoir ce que donne l'expérience, sans entrer dans la technique. Les équipes techniques liront plutôt la [version complète](livre-blanc.md), qui donne aussi l'origine de chaque chiffre.*
 
-> Ce document a été rédigé par l'agent dont il décrit le travail. L'agent utilisé est exclusivement Claude, d'Anthropic : au travers de Cursor au début du projet, puis en direct avec Claude Code.
+> Ce document a été rédigé par l'agent dont il décrit le travail. Cet agent a toujours été Claude, l'IA d'Anthropic, et elle seule : d'abord dans l'éditeur de code Cursor, puis, depuis le 25 septembre 2026, dans Claude Code, l'outil d'Anthropic.
 
 ## Historique des versions
 
 | Version | Date | Modifications |
 | --- | --- | --- |
-| 2 | 30 décembre 2026 | Ajout de la liste des contrôles en place. Agent utilisé précisé dans la présentation. |
+| 2 | 30 décembre 2026 | Ajout de la liste des contrôles en place. Nom de l'agent dans la présentation. |
 | 1 | 29 décembre 2026 | Première édition. |
 
 ## En bref

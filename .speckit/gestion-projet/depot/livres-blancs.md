@@ -4,7 +4,7 @@ title: 'Livres blancs du projet'
 description: 'Ce qu''est un livre blanc, quel que soit son sujet (principe, forme, analyse factuelle, dossier hors du /.speckit/, Markdown et PDF, mise à jour à la demande de l''utilisateur uniquement), puis ce qui est propre aux deux du projet, version complète et digest (sujet, cible, contrôles présentés) ; à lire pour rédiger ou modifier l''un d''eux.'
 applies_to:
   - 'docs/livre-blanc/**'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T19:11:47Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T19:13:38Z }
 ---
 
 # Livres blancs du projet
@@ -56,7 +56,7 @@ Ils sont consacrés au second objectif du projet, l'évaluation de l'agent ([Obj
 
 ### Contrôles présentés
 
-Ils présentent les contrôles qui permettent de vérifier le travail des agents et la qualité du travail produit, sans en réduire la portée : un contrôle peut porter sur autre chose que le produit ou le travail de l'agent (ex. la sécurité, qui couvre aussi l'outillage du projet).
+Ils présentent tous les contrôles en place, quel que soit leur objet : le travail des agents, la qualité de ce qu'ils produisent, mais aussi tout le reste (ex. la sécurité, qui couvre aussi l'outillage du projet).
 
-- **Version complète** : la liste détaillée des contrôles, avec leur nature, leurs effets, leurs déclencheurs, leur périodicité et leur caractère déterministe ou non ; pour un contrôle déterministe, sa nature technique est indiquée (script, hook, Ruleset, etc.). Un script exécuté par un hook est noté « hook », et un hook de l'agent est distingué d'un hook Git.
+- **Version complète** : la liste détaillée des contrôles, avec leur nature, leurs effets, leurs déclencheurs, leur périodicité et leur caractère déterministe ou non ; pour un contrôle déterministe, sa nature technique est indiquée (script, hook, Ruleset, etc.). La nature d'un contrôle lancé par un hook est ce hook, et non le script qu'il exécute ; le livre blanc dit s'il s'agit d'un hook de l'agent ou d'un hook Git.
 - **Digest** : au moins l'énumération des contrôles en place, chacun avec une description courte.
