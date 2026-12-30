@@ -49,7 +49,7 @@ L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écri
 | Règles des fichiers modifiés | Une dernière liste des règles à lire, avant d'envoyer le travail | Les deux |
 | Sources vérifiées | L'agent vérifie ce qu'il affirme, au lieu de se fier à sa mémoire | Jugement |
 | Protection du code principal | Rien n'y entre sans passer par les contrôles exigés | Automatique |
-| Signature | L'origine de chaque modification est authentifiée | Automatique |
+| Authenticité | Une clé électronique prouve l'origine de chaque modification | Automatique |
 | Lancement d'une tâche | Les tâches menées ensemble ne se gênent pas | Jugement |
 | Surveillance des sessions | Une session de travail inactive est repérée et relancée | Les deux |
 | Suivi de la relecture | Une relecture qui ne démarre pas ou n'aboutit pas est repérée | Les deux |
