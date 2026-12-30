@@ -101,13 +101,9 @@ Des contrôles réguliers complètent ceux des Pull Requests : dépendances, tes
 
 ## Les contrôles en détail
 
-62 contrôles étaient en place le 30 décembre 2026. Ils portent sur trois objets.
+62 contrôles étaient en place le 30 décembre 2026. Ils portent sur le travail de l'agent et sur l'application, mais aussi sur l'outillage du projet, qui sert à la construire, à la tester et à la contrôler : un outil compromis pourrait altérer l'application ou exposer les secrets du projet, sans que le code de l'application soit en cause.
 
-- **Le travail de l'agent** : a-t-il suivi les règles, et travaille-t-il efficacement ?
-- **Le produit** : l'application fait-elle ce qui était demandé ? Est-elle bien construite, sûre et agréable à utiliser ?
-- **L'outillage du projet** : ce qui sert à construire, tester et contrôler l'application est-il sûr et à jour ? Un outil compromis pourrait altérer le produit ou exposer les secrets du projet, sans que le code de l'application soit en cause.
-
-Ces questions se posent pour chaque modification, mais aussi pour l'ensemble au fil du temps : une faille peut être découverte dans un composant qui n'a pas changé, et des écrans corrects un par un peuvent manquer de cohérence entre eux.
+Les uns ont lieu à chaque modification, les autres à intervalle régulier : une faille peut être découverte dans un composant qui n'a pas changé, et des écrans corrects un par un peuvent manquer de cohérence entre eux.
 
 ### La réponse au problème posé
 
@@ -123,7 +119,7 @@ L'agent écrit tout le code. Personne d'autre ne peut donc dire, de mémoire, si
 | **L'agent répète la même erreur**, ou consomme plus que nécessaire. | À la fin de chaque tâche, il déclare ses erreurs et ce qu'il a consommé. Ces bilans sont relus ensemble chaque semaine, pour corriger ce qui l'a induit en erreur. |
 | **Un contrôle ne détecte plus rien**, sans que personne s'en aperçoive. | Les outils de contrôle ont leurs propres tests. Chaque semaine, des défauts sont introduits exprès dans les règles métier, pour voir si les tests les détectent. |
 
-Ce tableau résume le principe. Les 62 contrôles sont présentés un par un dans les parties suivantes, selon ce qu'ils contrôlent.
+Ce tableau résume le principe. Les 62 contrôles sont présentés un par un dans les parties suivantes, regroupés en cinq sujets.
 
 ### Vue d'ensemble
 
@@ -138,17 +134,15 @@ Quatre notions servent à lire les tableaux.
 - **Effet** : un contrôle peut bloquer de deux façons. **Bloque** signifie qu'un outil refuse l'action. **Bloque par règle** signifie que rien ne l'empêche techniquement : l'agent doit s'arrêter de lui-même, parce qu'une règle du projet le lui impose.
 - **Relevé et traitement** : la plupart des contrôles faits à intervalle régulier ont deux temps. Un relevé cherche les problèmes, puis l'agent les juge lors du traitement. Aucun de ces contrôles ne bloque une fusion.
 
-Les contrôles sont regroupés selon ce qu'ils contrôlent.
+Les contrôles sont regroupés en cinq sujets, et chacun n'est présenté qu'une fois.
 
-| Ce qui est contrôlé | Contrôles | Déterministes | En partie | Non déterministes |
+| Sujet | Contrôles | Déterministes | En partie | Non déterministes |
 | --- | ---: | ---: | ---: | ---: |
-| [Le respect des règles par l'agent](#le-respect-des-règles-par-lagent) | 7 | 5 | 1 | 1 |
+| [Le travail de l'agent](#le-travail-de-lagent) | 13 | 6 | 4 | 3 |
 | [La conformité de l'application](#la-conformité-de-lapplication) | 11 | 2 | 1 | 8 |
-| [Le code et son fonctionnement](#le-code-et-son-fonctionnement) | 16 | 8 | 3 | 5 |
-| [La sécurité](#la-sécurité) | 6 | 3 | 3 | 0 |
-| [La spécification et la documentation](#la-spécification-et-la-documentation) | 7 | 6 | 1 | 0 |
-| [L'outillage et les contrôles eux-mêmes](#loutillage-et-les-contrôles-eux-mêmes) | 9 | 6 | 2 | 1 |
-| [Le déroulement des sessions](#le-déroulement-des-sessions) | 6 | 1 | 3 | 2 |
+| [La qualité du code](#la-qualité-du-code) | 16 | 8 | 3 | 5 |
+| [La sécurité et les mises à jour](#la-sécurité-et-les-mises-à-jour) | 7 | 4 | 3 | 0 |
+| [La fiabilité des documents et des contrôles](#la-fiabilité-des-documents-et-des-contrôles) | 15 | 11 | 3 | 1 |
 | **Total** | **62** | **31** | **14** | **17** |
 
 Les mêmes contrôles, selon le moment du travail où ils ont lieu :
@@ -162,9 +156,9 @@ Les mêmes contrôles, selon le moment du travail où ils ont lieu :
 | Sessions, fusion et publication | 10 | 5 | 2 | 3 |
 | **Total** | **62** | **31** | **14** | **17** |
 
-### Le respect des règles par l'agent
+### Le travail de l'agent
 
-L'agent suit-il les règles du projet ?
+Ces contrôles portent sur le respect des règles du projet par l'agent, et sur le déroulement de ses sessions de travail.
 
 | Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Déterministe |
 | --- | --- | --- | --- | --- |
@@ -175,10 +169,16 @@ L'agent suit-il les règles du projet ?
 | **Sources vérifiées** | Les choix techniques s'appuient sur une documentation officielle, et chaque affirmation au propriétaire sur une vérification | Chaque choix technique et chaque réponse | Bloque par règle | Non |
 | **Protection de la branche principale** | Passage obligé par une Pull Request, contrôles exigés réussis | Chaque fusion et chaque push sur cette branche | Bloque, sans dérogation prévue | Oui<br/>*Ruleset de GitHub* |
 | **Signature des commits** | L'auteur de chaque commit est authentifié | Chaque fusion | Bloque la fusion | Oui<br/>*Ruleset de GitHub* |
+| **Lancement d'une session** | Les tâches menées en parallèle sont indépendantes, et la machine peut les supporter | Avant chaque lancement | Bloque par règle : tâche retardée ou écartée | Non |
+| **Surveillance des sessions parallèles** | Aucune session ne reste inactive | En continu pendant un lot de tâches | Alerte la session de coordination, qui juge et relance | En partie : la détection, pas la suite donnée<br/>*Script PowerShell* |
+| **Surveillance de la revue** | Une revue attendue a bien démarré et abouti | Chaque attente d'une revue | Rend la main à l'agent, qui réagit | En partie : la détection, pas la réaction<br/>*Script PowerShell* |
+| **Forme du bilan de session** | Toutes les rubriques du bilan sont remplies | Chaque envoi d'un bilan | Bloque : envoi refusé | Oui<br/>*Script PowerShell* |
+| **Bilans de session** | Coût, lectures inutiles, erreurs et contretemps déclarés | Un bilan **à la fin de chaque tâche** ; traitement **chaque semaine** | Ce qui a induit en erreur est corrigé ; le reste, si le gain est significatif | En partie : les mesures, pas le jugement<br/>*Hook de l'agent pour l'enregistrement, script PowerShell pour le calcul* |
+| **Fin de session** | Pull Request fusionnée, bilan publié, rien laissé derrière elle | Fin de chaque session d'un lot | Bloque par règle : la session reste ouverte tant qu'il manque quelque chose | Non |
 
 ### La conformité de l'application
 
-L'application fait-elle ce que le propriétaire a voulu, et avec l'aspect qu'il a choisi ?
+Ces contrôles comparent l'application à ce que le propriétaire a voulu, dans son fonctionnement comme dans son aspect.
 
 | Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Déterministe |
 | --- | --- | --- | --- | --- |
@@ -194,9 +194,9 @@ L'application fait-elle ce que le propriétaire a voulu, et avec l'aspect qu'il 
 | **Clôture d'un ticket** | Chaque élément demandé est comparé à ce qui a été réalisé | Chaque fusion qui ferme un ticket | Compte rendu publié, écarts compris, sans blocage | Non |
 | **Publication d'une version** | Tous les tickets prévus sont fermés, et le propriétaire approuve la version et ses notes | Chaque version, à la demande du propriétaire | Bloque par règle, jusqu'à son accord explicite | En partie : l'état des tickets, pas la décision<br/>*Jalon de GitHub* |
 
-### Le code et son fonctionnement
+### La qualité du code
 
-Le code fonctionne-t-il, et est-il bien écrit ?
+Ces contrôles portent sur le bon fonctionnement du code et sur la façon dont il est écrit.
 
 | Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Déterministe |
 | --- | --- | --- | --- | --- |
@@ -217,9 +217,9 @@ Le code fonctionne-t-il, et est-il bien écrit ?
 | **Règles de style** | Écarts aux règles d'écriture et syntaxes plus récentes non employées | Relevé programmé **chaque semaine** ; traitement avec le fichier concerné, ou après un mois | Corrigés quand une Pull Request touche leur fichier, sinon par une session dédiée | En partie : le relevé, pas le traitement<br/>*Analyseurs .NET, dans GitHub Actions* |
 | **Contrôles rejoués après la fusion** | Tous les tests, images et analyses, sans en omettre | Chaque fusion | Signale un échec ; la fusion est déjà faite | Oui<br/>*Workflow GitHub Actions* |
 
-### La sécurité
+### La sécurité et les mises à jour
 
-L'application, ses composants et les outils du projet ont-ils des failles ? Un secret est-il exposé ?
+Ces contrôles portent sur l'application, sur ses composants et sur les outils du projet : failles, secrets exposés, versions.
 
 | Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Déterministe |
 | --- | --- | --- | --- | --- |
@@ -229,10 +229,11 @@ L'application, ses composants et les outils du projet ont-ils des failles ? Un s
 | **Failles des dépendances** | Failles connues des bibliothèques, des images et des actions GitHub | Relevé programmé **chaque jour** ; traitement dès qu'une faille est relevée | Corrigée dès qu'une correction existe | En partie : le relevé, d'après des bases externes qui évoluent<br/>*Commande NuGet, Docker Scout et base de GitHub, dans GitHub Actions* |
 | **Nouvelles versions** | Versions plus récentes de toutes les technologies, outils du projet compris | Relevé programmé **chaque jour** ; mises à jour ordinaires au plus une fois par mois | Mise à jour après examen de ce qu'elle change | En partie : le relevé, d'après des sources externes<br/>*Script PowerShell, dans GitHub Actions* |
 | **Test d'intrusion** | L'outil ZAP attaque l'application en marche, avec et sans connexion | Relevé programmé **chaque semaine** ; traitement s'il trouve une faille | Failles corrigées, les plus graves d'abord, ou écartées avec leur raison | En partie : attaques programmées, mais de durée limitée<br/>*Outil ZAP, dans GitHub Actions* |
+| **Configuration et versions** | Versions des outils alignées et suivies, actions GitHub figées, déclencheur dangereux interdit, base de données isolée | Chaque push | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
 
-### La spécification et la documentation
+### La fiabilité des documents et des contrôles
 
-Les textes du projet sont-ils à jour, bien rangés et pas trop longs ?
+Ces contrôles portent sur la spécification, sur la documentation, et sur les tests et les outils qui servent à contrôler le reste.
 
 | Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Déterministe |
 | --- | --- | --- | --- | --- |
@@ -243,35 +244,14 @@ Les textes du projet sont-ils à jour, bien rangés et pas trop longs ?
 | **Publication de la documentation** | Le site de la documentation se construit | Chaque fusion | Bloque la publication du site | Oui<br/>*Script PowerShell, dans GitHub Actions* |
 | **PDF des livres blancs** | Chaque PDF correspond à son texte | Chaque push | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
 | **Taille de la spécification** | Quantité de texte que l'agent doit lire, comparée à cinq limites | Relevé programmé **chaque semaine** ; traitement si une limite est dépassée | Textes découpés, déplacés ou réécrits sans en changer le sens | En partie : le relevé, pas le traitement<br/>*Script PowerShell, dans GitHub Actions* |
-
-### L'outillage et les contrôles eux-mêmes
-
-Peut-on se fier aux outils, aux tests et aux contrôles ?
-
-| Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Déterministe |
-| --- | --- | --- | --- | --- |
 | **Tests des outils de contrôle** | Les scripts des contrôles et le verrou de lecture fonctionnent | Chaque push | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
 | **Formes de test interdites** | Aucun test n'emploie une forme connue pour le rendre instable | Chaque compilation des tests | Bloque : la compilation échoue | Oui<br/>*Analyseur du compilateur .NET* |
 | **Répétition des tests sensibles au temps** | Un test qui dépend du temps réussit à chaque fois, y compris sur une machine chargée | Chaque ajout ou modification d'un tel test, ou du code qu'il exerce | Bloque par règle : un seul échec impose d'en traiter la cause | Non : le défaut recherché n'apparaît pas à chaque fois |
 | **Stabilité du réseau de test** | Le réseau n'a pas changé pendant les tests dans un navigateur, ce qui les fausserait | Chaque exécution de ces tests | Bloque la fusion, avec la même réserve que les tests dans un navigateur | Oui<br/>*Script shell, dans GitHub Actions* |
 | **Tests de mutation** | Les tests détectent des défauts introduits volontairement dans les règles métier | Relevé programmé **chaque semaine** ; traitement avec le fichier concerné, ou après un mois | Tests complétés quand une Pull Request touche leur fichier, sinon par une session dédiée | En partie : le relevé, pas le traitement<br/>*Outil Stryker, dans GitHub Actions* |
 | **Environnement de validation** | Les données et le parcours présentés au propriétaire suivent l'application | Chaque push qui touche le code | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
-| **Configuration et versions** | Versions des outils alignées et suivies, actions GitHub figées, déclencheur dangereux interdit, base de données isolée | Chaque push | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
 | **Tickets de suivi protégés** | Le ticket de suivi d'un contrôle régulier n'est pas fermé | Chaque fermeture de ticket | Ticket rouvert aussitôt | Oui<br/>*Script shell, dans GitHub Actions* |
 | **Contrôles réguliers dus** | Aucun contrôle régulier n'attend son traitement | À chaque reprise du travail | Traitement confié à une session dédiée | En partie : critères fixes, lus par l'agent<br/>*Règle écrite, sans outil* |
-
-### Le déroulement des sessions
-
-Les sessions de travail avancent-elles, et vont-elles à leur terme ?
-
-| Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Déterministe |
-| --- | --- | --- | --- | --- |
-| **Lancement d'une session** | Les tâches menées en parallèle sont indépendantes, et la machine peut les supporter | Avant chaque lancement | Bloque par règle : tâche retardée ou écartée | Non |
-| **Surveillance des sessions parallèles** | Aucune session ne reste inactive | En continu pendant un lot de tâches | Alerte la session de coordination, qui juge et relance | En partie : la détection, pas la suite donnée<br/>*Script PowerShell* |
-| **Surveillance de la revue** | Une revue attendue a bien démarré et abouti | Chaque attente d'une revue | Rend la main à l'agent, qui réagit | En partie : la détection, pas la réaction<br/>*Script PowerShell* |
-| **Forme du bilan de session** | Toutes les rubriques du bilan sont remplies | Chaque envoi d'un bilan | Bloque : envoi refusé | Oui<br/>*Script PowerShell* |
-| **Bilans de session** | Coût, lectures inutiles, erreurs et contretemps déclarés | Un bilan **à la fin de chaque tâche** ; traitement **chaque semaine** | Ce qui a induit en erreur est corrigé ; le reste, si le gain est significatif | En partie : les mesures, pas le jugement<br/>*Hook de l'agent pour l'enregistrement, script PowerShell pour le calcul* |
-| **Fin de session** | Pull Request fusionnée, bilan publié, rien laissé derrière elle | Fin de chaque session d'un lot | Bloque par règle : la session reste ouverte tant qu'il manque quelque chose | Non |
 
 **Ce qui n'est pas dans cette liste.** Les automatismes du projet n'y figurent pas, car ils ne vérifient rien par eux-mêmes : tri des fichiers modifiés, qui choisit les contrôles à exécuter, enregistrement de l'activité de l'agent, alerte au propriétaire quand un contrôle régulier trouve un problème, tenue des tickets et de leurs étiquettes.
 

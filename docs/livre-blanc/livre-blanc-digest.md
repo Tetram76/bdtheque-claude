@@ -39,7 +39,7 @@ L'agent n'est pas pour autant laissé à lui-même. Les exigences et les règles
 
 L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écrit. Il faut donc d'autres moyens de savoir ce qu'il vaut. 62 contrôles étaient en place le 30 décembre 2026, tous énumérés ici. Un contrôle **automatique** applique une règle fixe, par un programme. Un contrôle par **jugement** repose sur l'appréciation d'une IA ou d'une personne. Certains combinent les deux.
 
-**Le respect des règles par l'agent**
+**Le travail de l'agent**
 
 | Contrôle | En bref | Nature |
 | --- | --- | --- |
@@ -50,6 +50,12 @@ L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écri
 | Sources vérifiées | L'agent vérifie ce qu'il affirme, au lieu de se fier à sa mémoire | Jugement |
 | Protection du code principal | Rien n'y entre sans passer par les contrôles exigés | Automatique |
 | Signature | L'origine de chaque modification est authentifiée | Automatique |
+| Lancement d'une tâche | Les tâches menées ensemble ne se gênent pas | Jugement |
+| Surveillance des sessions | Une session de travail inactive est repérée et relancée | Les deux |
+| Suivi de la relecture | Une relecture qui ne démarre pas ou n'aboutit pas est repérée | Les deux |
+| Forme du bilan | Un bilan incomplet est refusé | Automatique |
+| Bilans de l'agent, chaque semaine | Les bilans sont lus ensemble, pour corriger ce qui se répète | Les deux |
+| Fin de session | Le travail est bien intégré, et rien ne traîne | Jugement |
 
 **La conformité de l'application**
 
@@ -67,7 +73,7 @@ L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écri
 | Clôture d'une demande | Le résultat est comparé, point par point, à ce qui était demandé | Jugement |
 | Publication d'une version | Le travail prévu est terminé, et le propriétaire donne son accord | Les deux |
 
-**Le code et son fonctionnement**
+**La qualité du code**
 
 | Contrôle | En bref | Nature |
 | --- | --- | --- |
@@ -88,7 +94,7 @@ L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écri
 | Style du code, chaque semaine | Recherche des écarts aux règles d'écriture | Les deux |
 | Contrôles rejoués | Tout est vérifié de nouveau après l'intégration | Automatique |
 
-**La sécurité**
+**La sécurité et les mises à jour**
 
 | Contrôle | En bref | Nature |
 | --- | --- | --- |
@@ -98,8 +104,9 @@ L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écri
 | Failles des composants, chaque jour | Recherche des failles connues, y compris dans les outils du projet | Les deux |
 | Nouvelles versions, chaque jour | Recherche des mises à jour, y compris pour les outils du projet | Les deux |
 | Test d'intrusion, chaque semaine | Un outil attaque l'application pour trouver ses failles | Les deux |
+| Réglages et versions | Les outils sont à la version prévue, et les réglages restent sûrs | Automatique |
 
-**La spécification et la documentation**
+**La fiabilité des documents et des contrôles**
 
 | Contrôle | En bref | Nature |
 | --- | --- | --- |
@@ -110,31 +117,14 @@ L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écri
 | Documentation publiée | Elle n'est mise en ligne que si elle se construit | Automatique |
 | PDF à jour | Le PDF de ce document correspond à son texte | Automatique |
 | Taille des règles, chaque semaine | Ce que l'agent doit lire reste limité | Les deux |
-
-**L'outillage et les contrôles eux-mêmes**
-
-| Contrôle | En bref | Nature |
-| --- | --- | --- |
 | Contrôle des contrôles | Les outils qui surveillent l'agent sont eux-mêmes testés | Automatique |
 | Tests fiables | Les façons d'écrire un test qui le rendraient instable sont refusées | Automatique |
 | Tests répétés | Un test sensible au temps est rejoué plusieurs fois | Automatique |
 | Conditions des tests | Rien n'a perturbé les tests pendant leur exécution | Automatique |
 | Solidité des tests, chaque semaine | Des défauts sont simulés pour voir si les tests les détectent | Les deux |
 | Environnement d'essai | Ce que le propriétaire essaie correspond à l'application actuelle | Automatique |
-| Réglages et versions | Les outils sont à la version prévue, et les réglages restent sûrs | Automatique |
 | Suivi protégé | La liste des problèmes à traiter ne peut pas être fermée par erreur | Automatique |
 | Contrôles en attente | À chaque reprise, l'agent vérifie qu'aucun contrôle régulier n'est en retard | Les deux |
-
-**Le déroulement des sessions**
-
-| Contrôle | En bref | Nature |
-| --- | --- | --- |
-| Lancement d'une tâche | Les tâches menées ensemble ne se gênent pas | Jugement |
-| Surveillance des sessions | Une session de travail inactive est repérée et relancée | Les deux |
-| Suivi de la relecture | Une relecture qui ne démarre pas ou n'aboutit pas est repérée | Les deux |
-| Forme du bilan | Un bilan incomplet est refusé | Automatique |
-| Bilans de l'agent, chaque semaine | Les bilans sont lus ensemble, pour corriger ce qui se répète | Les deux |
-| Fin de session | Le travail est bien intégré, et rien ne traîne | Jugement |
 
 **Ils ne garantissent pas tout.** Un contrôle automatique peut vérifier qu'une règle a été lue, pas qu'elle a été bien appliquée. L'accord de la seconde IA et celui du propriétaire sont exigés par une règle que l'agent applique lui-même : aucun verrou technique ne les impose.
 
