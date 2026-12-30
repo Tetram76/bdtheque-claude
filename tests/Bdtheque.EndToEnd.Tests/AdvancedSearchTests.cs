@@ -206,6 +206,33 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
         await Assertions.Expect(Panel(page)).ToHaveCountAsync(0);
     }
 
+    // The fields that open the menu of a data look like the list of the comparison between them, whatever the theme (visuel/
+    // recherche-avancee/recherche-avancee.md, decision of the user, #860).
+    [Theory, InEachTheme]
+    public async Task TheFieldsOfTheData_LookLikeAList(string theme)
+    {
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.AdvancedSearch);
+        await WaitUntilInteractiveAsync(page);
+        await Line(page, "Titre contient …").ClickAsync();
+        await Panel(page).GetByRole(AriaRole.Tab, new() { Name = "Une autre donnée", Exact = true }).ClickAsync();
+        await Assertions.Expect(Panel(page).Locator("#criteria-panel-other")).ToBeVisibleAsync();
+
+        var list = await LookAsync("#criteria-panel-comparison");
+
+        Assert.Contains("linear-gradient", list, StringComparison.Ordinal);
+        Assert.Equal(list, await LookAsync("#criteria-panel-data"));
+        Assert.Equal(list, await LookAsync("#criteria-panel-other"));
+
+        Task<string> LookAsync(string field) => Panel(page).Locator(field).EvaluateAsync<string>("""
+            element => {
+                const style = getComputedStyle(element);
+                return ["backgroundImage", "backgroundPosition", "backgroundSize", "backgroundRepeat", "backgroundColor", "paddingInlineStart",
+                    "paddingInlineEnd", "borderBlockStart", "borderRadius", "height", "color"].map(name => `${name}: ${style[name]}`).join("\n");
+            }
+            """);
+    }
+
     // Escape closes the menu of the data first, a popover above the panel, then the panel, the criteria intact (visuel/recherche-avancee/
     // recherche-avancee.md).
     [Theory, InEachTheme]

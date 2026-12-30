@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Recherche avancée'
 description: 'Écran de la recherche avancée de la consultation : entité recherchée, critères en plan de phrases à trous, panneau d''une condition, menu de sa donnée, groupes, fiches et listes liées, valeurs, comparaison à une autre donnée, conditions variables, enregistrement, résultats, erreurs, smartphone ; à lire pour tout écran de recherche avancée.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T10:00:00Z }
 ---
 
 # Recherche avancée
@@ -25,7 +25,7 @@ De haut en bas :
   - **Retrait rétablissable, sans confirmation** (décision de l'utilisateur) : un groupe retiré laisse à sa place la ligne « Groupe retiré (3 conditions) — **Rétablir** », qui le rétablit à sa place avec tout ce qu'il contient ; une condition retirée, « Condition retirée — **Rétablir** ». Seul le dernier retrait se rétablit : la ligne disparaît au retrait suivant, à tout autre changement des critères, et à la recherche.
   - Avant toute recherche, une première condition, sur la première donnée de l'entité, attend d'être remplie (« Titre contient … »).
 - **Panneau d'une condition** (décision de l'utilisateur, #768) : un panneau latéral par-dessus l'écran, comme celui de l'enregistrement d'une recherche ([Saisie selon l'entité](../listes/saisie-selon-l-entite.md)), où **tous les réglages de la condition** se font ([Convivialité et efficacité](../charte-graphique/convivialite-et-efficacite.md), réglages dans le panneau). La ligne de la condition reste signalée dans le plan tant qu'il est ouvert. De haut en bas, chaque réglage sous son libellé :
-  - **Donnée** : un champ qui ouvre le **menu de la donnée**, accroché sous lui (ci-dessous) ;
+  - **Donnée** : un champ qui ouvre le **menu de la donnée**, accroché sous lui (ci-dessous) ; il a l'aspect d'une liste du thème, sa flèche, sa marge et son cadre compris, comme le champ de l'autre donnée comparée, pour se lire comme un choix et non comme un texte à saisir (décision de l'utilisateur, #860) ;
   - **Comparaison** : une liste, des comparaisons du type de la donnée, accordées à elle (« est égale à » pour une date, « est égal à » pour un nombre) ([Comparaisons](../../fonctionnel/recherche-avancee/comparaisons.md)) ; le respect des majuscules et des accents fait partie de la comparaison d'un texte, qui est proposée deux fois, « contient » puis « contient exactement », « commence par » puis « commence exactement par »… (décision de l'utilisateur, #768) ;
   - des **onglets** qui coiffent ce à quoi la condition est comparée, et qui donnent sa forme à la condition plutôt qu'ils ne la règlent, si bien qu'ils ne se présentent pas comme ses réglages (décisions de l'utilisateur, #768) : **« Une valeur »** ; **« Une autre donnée »**, quand la donnée peut se comparer à une autre (ci-dessous) ; en dernier, pour l'administrateur connecté, **« Une variable »**, une valeur demandée à chaque lancement de la recherche enregistrée (ci-dessous). Sans autre onglet que « Une valeur », il n'y en a pas ;
   - la ou les **valeurs**, selon le type de la donnée (ci-dessous), sous l'onglet « Une valeur » ou « Une variable », sous leur libellé sans onglet ;

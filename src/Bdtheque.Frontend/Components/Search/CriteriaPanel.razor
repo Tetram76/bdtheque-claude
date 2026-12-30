@@ -16,7 +16,7 @@
         <ChildContent>
             <div class="criteria-panel-setting">
                 <span class="criteria-panel-label" id="criteria-panel-data-label">@L["Panel.Data"]</span>
-                <button type="button" id="criteria-panel-data" class="criteria-panel-field" popovertarget="criteria-data-menu"
+                <button type="button" id="criteria-panel-data" class="menu-field criteria-panel-field" popovertarget="criteria-data-menu"
                         aria-labelledby="criteria-panel-data-label criteria-panel-data" data-chosen="@(Editing.Draft is not null)">
                     @(Editing.Draft is null ? L["Panel.Data.Choose"] : DataText())
                 </button>
@@ -308,7 +308,7 @@
         {
             <div class="criteria-panel-setting">
                 <span class="visually-hidden" id="criteria-panel-other-label">@L["Panel.Other"]</span>
-                <button type="button" id="criteria-panel-other" class="criteria-panel-field" popovertarget="criteria-other-menu"
+                <button type="button" id="criteria-panel-other" class="menu-field criteria-panel-field" popovertarget="criteria-other-menu"
                         aria-labelledby="criteria-panel-other-label criteria-panel-other" data-chosen="true">
                     @string.Join(L["Path.Separator"], Texts.Path(Leaf, other.Links).Append(Texts.Of(other.EntityAlong(other.Links).Entity, other.Field)))
                 </button>
