@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'La gazette'
 description: 'Alternative « La gazette » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T11:35:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T11:17:00Z }
 ---
 
 # La gazette
