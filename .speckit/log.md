@@ -2,6 +2,7 @@
 
 ## 2026-12-30
 
+* **Décision de l'utilisateur** (#862) : la rubrique « Tout juste arrivés ! » du sommaire de magazine est la liste des dernières éditions entrées, sans accroche ([Le sommaire de magazine](visuel/dashboard/le-sommaire-de-magazine.md)).
 * **Décisions de l'utilisateur** déjà prises à la validation de deux accueils, reportées dans leur concept et leur maquette (#862) : la une de « La gazette » n'a ni grand titre de journal ni « Numéro zéro » ([La gazette](visuel/dashboard/la-gazette.md)) ; dans « La couverture du jour », l'album à la une se tient à côté des textes de son édition, la phrase d'accueil et les compteurs ayant leurs propres blocs ([La couverture du jour](visuel/dashboard/la-couverture-du-jour.md)).
 * **Choix d'implémentation** (#906) : le balisage écrit dans le code C# d'un composant est seul dans son propre membre, ce qu'un test vérifie ([Frontend : rendu et styles](choix-implementation/socle/frontend/rendu-et-styles.md)).
 * **Exigence de l'utilisateur** (#905) : toute session, dans un lot ou non, fait le ménage derrière elle dès que son travail est terminé, sans le demander à l'utilisateur ni le lui proposer ([Règles de travail de l'agent](gestion-projet/gouvernance/regles-de-travail-de-l-agent.md)).

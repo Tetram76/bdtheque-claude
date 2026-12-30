@@ -128,12 +128,18 @@ a{text-decoration:none;color:inherit}
         <span class="pageno" style="font-family: Anton, Impact, sans-serif; font-size: clamp(44px, 5.4vw, 64px); line-height: .9; color: #DE1C2B">04</span>
         <span style="display: flex; flex-direction: column; gap: 6px">
           <h2 style="margin: 0; font-weight: 800; font-size: clamp(20px, 2.4vw, 26px); line-height: 1.1"><a href="#">Tout juste arrivés !</a></h2>
-          <span style="color: {{t.soft}}">Six nouveautés, dont le tome 7 de Blacksad et le 40ᵉ Astérix.</span>
-          <span style="display: flex; gap: 8px; margin-top: 6px">
+          <ul style="display: grid; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none">
             <sc-for list="{{recents}}" as="r" hint-placeholder-count="6">
-              <a href="#" aria-label="{{r.label}}" title="{{r.label}}" style="display: block; width: 44px; aspect-ratio: 3 / 4; background: #2E2A33; border: 3px solid {{r.c}}"></a>
+              <li style="display: flex; gap: 12px">
+                <span aria-hidden="true" style="flex: none; width: 40px; aspect-ratio: 3 / 4; background: #2E2A33"></span>
+                <span style="display: grid; align-content: start">
+                  <a href="#" style="color: #1D4ED8; text-decoration: underline">{{r.label}}</a>
+                  <span style="color: {{t.soft}}"><a href="#" style="color: #1D4ED8; text-decoration: underline">{{r.publisher}}</a> · {{r.date}}</span>
+                </span>
+              </li>
             </sc-for>
-          </span>
+          </ul>
+          <a href="#" style="margin-top: 6px; font-size: 13px; font-weight: 700; color: #1D4ED8; text-decoration: underline">Tous les albums →</a>
         </span>
       </div>
 
@@ -232,12 +238,12 @@ class View extends Mockup {
       accent: this.props.accent ?? '#DE1C2B',
       heroLine: HERO_LINES[this.state?.heroIndex ?? 0],
       recents: [
-        { label: 'Alors, tout tombe (Blacksad - T. 7)', c: '#DE1C2B' },
-        { label: "L'Iris blanc (Astérix - T. 40)", c: '#1D4ED8' },
-        { label: 'Les Indes fourbes', c: '#FFD60A' },
-        { label: 'Le Château des étoiles - INT. [1 à 2]', c: t.ink },
-        { label: 'Mister Prairie (Undertaker - T. 7)', c: '#DE1C2B' },
-        { label: 'Spirou et Fantasio - Hors-série 2', c: '#1D4ED8' }
+        { label: 'Alors, tout tombe (Blacksad - T. 7)', publisher: 'Dargaud', date: '03/10/2026' },
+        { label: "L'Iris blanc (Astérix - T. 40)", publisher: 'Albert René', date: '28/09/2026' },
+        { label: 'Les Indes fourbes', publisher: 'Delcourt', date: '21/09/2026' },
+        { label: 'Le Château des étoiles - INT. [1 à 2]', publisher: 'Rue de Sèvres', date: '14/09/2026' },
+        { label: 'Mister Prairie (Undertaker - T. 7)', publisher: 'Dargaud', date: '09/09/2026' },
+        { label: 'Spirou et Fantasio - Hors-série 2', publisher: 'Dupuis', date: '02/09/2026' }
       ],
       genres: genres.map(([name, v], i) => ({ name, fs: (13 + Math.round(v / 612 * 17)) + 'px', fi: i % 2 ? 'italic' : 'normal', c: inks[i % 3] })),
       // Podium order: second, first, third, as on a real podium.
