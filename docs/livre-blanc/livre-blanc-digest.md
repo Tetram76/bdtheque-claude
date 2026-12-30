@@ -4,13 +4,13 @@
 
 *Pour ceux qui veulent savoir ce que donne l'expérience, sans entrer dans la technique. Les équipes techniques liront plutôt la [version complète](livre-blanc.md), qui donne aussi l'origine de chaque chiffre.*
 
-> Ce document a été rédigé par l'agent dont il décrit le travail. Cet agent a toujours été Claude, l'IA d'Anthropic, et elle seule : d'abord dans l'éditeur de code Cursor, puis, depuis le 25 septembre 2026, dans Claude Code, l'outil d'Anthropic.
+> Ce document a été rédigé par l'agent dont il décrit le travail. Cet agent a toujours été Claude, l'IA d'Anthropic, et elle seule : d'abord dans l'éditeur de code Cursor, puis, depuis le 25 septembre 2026, dans Claude Code, l'outil d'Anthropic. Les chiffres ont été relevés le 29 décembre 2026, sauf la liste des contrôles, établie le 30.
 
 ## Historique des versions
 
 | Version | Date | Modifications |
 | --- | --- | --- |
-| 2 | 30 décembre 2026 | Ajout de la liste des contrôles en place. Nom de l'agent dans la présentation. |
+| 2 | 30 décembre 2026 | Ajout de la liste des contrôles en place. Nom de l'agent et date des chiffres dans la présentation. |
 | 1 | 29 décembre 2026 | Première édition. |
 
 ## En bref
@@ -52,7 +52,7 @@ L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écri
 | --- | --- | --- |
 | Lecture imposée | L'agent ne peut pas modifier un fichier sans avoir lu les règles qui le concernent | ⚙️ Automatique |
 | Lecture vérifiée | La même vérification, quand l'agent enregistre son travail | ⚙️ Automatique |
-| Rappel des règles | À chaque étape, l'agent est averti des règles qu'il n'a pas lues | ⚙️ Automatique |
+| Rappel des règles | Aux principales étapes, l'agent est averti des règles qu'il n'a pas lues | ⚙️ Automatique |
 | Règles des fichiers modifiés | Une dernière liste des règles à lire, avant d'envoyer le travail | ⚙️🧠 Les deux |
 | Sources vérifiées | L'agent vérifie ce qu'il affirme, au lieu de se fier à sa mémoire | 🧠 Jugement |
 | Protection du code principal | Rien n'y entre sans passer par les contrôles exigés | ⚙️ Automatique |
@@ -60,7 +60,7 @@ L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écri
 | Lancement d'une tâche | Les tâches menées ensemble ne se gênent pas | 🧠 Jugement |
 | Surveillance des sessions | Une session de travail inactive est repérée et relancée | ⚙️🧠 Les deux |
 | Suivi de la relecture | Une relecture qui ne démarre pas ou n'aboutit pas est repérée | ⚙️🧠 Les deux |
-| Forme du bilan | Un bilan incomplet est refusé | ⚙️ Automatique |
+| Forme du bilan | Un bilan auquel il manque une rubrique ou une précision exigée est refusé | ⚙️ Automatique |
 | Bilans de l'agent, chaque semaine | Les bilans sont lus ensemble, pour corriger ce qui se répète | ⚙️🧠 Les deux |
 | Fin de session | Le travail est bien intégré, et rien ne traîne | 🧠 Jugement |
 
@@ -73,7 +73,7 @@ L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écri
 | Cas attendus | Pour une décision difficile, il tranche sur des exemples concrets | 🧠 Jugement |
 | Vérification des écrans | L'agent regarde le résultat, sur ordinateur et sur smartphone | 🧠 Jugement |
 | Comparaison des écrans | Chaque écran est comparé à une image de référence | ⚙️ Automatique |
-| Typographie | Les textes affichés suivent les usages français | ⚙️ Automatique |
+| Typographie | Les espaces de la ponctuation suivent les usages français | ⚙️ Automatique |
 | Essai par le propriétaire | Il essaie ce qui change pour lui, et donne son accord | 🧠 Jugement |
 | Essai d'un habillage | Il juge chaque nouvel habillage graphique sur un parcours guidé | 🧠 Jugement |
 | Ergonomie, chaque semaine | L'agent examine la cohérence et la clarté des écrans | 🧠 Jugement |
@@ -99,17 +99,17 @@ L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écri
 | Dette de qualité | Le sort des défauts déjà connus d'un fichier modifié est déclaré | ⚙️ Automatique |
 | Analyse de tout le code, chaque semaine | Le code est analysé dans son ensemble, pas seulement le nouveau | ⚙️🧠 Les deux |
 | Style du code, chaque semaine | Recherche des écarts aux règles d'écriture | ⚙️🧠 Les deux |
-| Contrôles rejoués | Tout est vérifié de nouveau après l'intégration | ⚙️ Automatique |
+| Contrôles rejoués | Les tests, la construction et les analyses sont refaits après l'intégration | ⚙️ Automatique |
 
 **La sécurité et les mises à jour**
 
 | Contrôle | En bref | Nature |
 | --- | --- | --- |
 | Détection de secrets | Aucune clé d'accès d'un format connu n'est publiée | ⚙️ Automatique |
-| Failles connues | Les composants livrés n'ont pas de faille connue et corrigeable | ⚙️ Automatique |
-| Failles avant publication | Une dernière recherche de failles connues, chaque nuit si le code a changé | ⚙️ Automatique |
+| Failles connues | Les bibliothèques .NET livrées avec l'application n'ont pas de faille connue et corrigeable | ⚙️ Automatique |
+| Failles avant publication | La même recherche juste avant la publication, chaque nuit si le code a changé | ⚙️ Automatique |
 | Failles des composants, chaque jour | Recherche des failles connues, y compris dans les outils du projet | ⚙️🧠 Les deux |
-| Nouvelles versions, chaque jour | Recherche des mises à jour, y compris pour les outils du projet | ⚙️🧠 Les deux |
+| Nouvelles versions, chaque jour | Recherche des mises à jour des composants dont le projet fixe la version, outils compris | ⚙️🧠 Les deux |
 | Test d'intrusion, chaque semaine | Un outil attaque l'application pour trouver ses failles | ⚙️🧠 Les deux |
 | Réglages et versions | Les outils sont à la version prévue, et les réglages restent sûrs | ⚙️ Automatique |
 
@@ -124,7 +124,7 @@ L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écri
 | Documentation publiée | Elle n'est mise en ligne que si elle se construit | ⚙️ Automatique |
 | PDF à jour | Le PDF de ce document correspond à son texte | ⚙️ Automatique |
 | Taille des règles, chaque semaine | Ce que l'agent doit lire reste limité | ⚙️🧠 Les deux |
-| Contrôle des contrôles | Les outils qui surveillent l'agent sont eux-mêmes testés | ⚙️ Automatique |
+| Contrôle des contrôles | La plupart des outils de contrôle sont eux-mêmes testés | ⚙️ Automatique |
 | Tests fiables | Les façons d'écrire un test qui le rendraient instable sont refusées | ⚙️ Automatique |
 | Tests répétés | Un test sensible au temps est rejoué plusieurs fois | Non automatique : l'agent le lance |
 | Conditions des tests | Rien n'a perturbé les tests pendant leur exécution | ⚙️ Automatique |
@@ -133,7 +133,7 @@ L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écri
 | Suivi protégé | La liste des problèmes à traiter ne peut pas être fermée par erreur | ⚙️ Automatique |
 | Contrôles en attente | À chaque reprise, l'agent vérifie qu'aucun contrôle régulier n'est en retard | ⚙️🧠 Les deux |
 
-**Ils ne garantissent pas tout.** Un contrôle automatique peut vérifier qu'une règle a été lue, pas qu'elle a été bien appliquée. L'accord de la seconde IA et celui du propriétaire sont exigés par une règle que l'agent applique lui-même : aucun verrou technique ne les impose.
+**Ils ne garantissent pas tout.** Un contrôle automatique peut vérifier qu'une règle a été lue, pas qu'elle a été bien appliquée. Le test d'intrusion n'atteint pas les échanges des pages interactives une fois affichées. L'accord de la seconde IA et celui du propriétaire sont exigés par une règle que l'agent applique lui-même : aucun verrou technique ne les impose.
 
 Les automatismes qui ne vérifient rien, comme le classement des demandes, ne sont pas dans cette liste. La [version complète](livre-blanc.md#les-contrôles-en-détail) donne pour chacun son déclencheur, sa fréquence et son effet.
 
