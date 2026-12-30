@@ -1,9 +1,9 @@
 ---
 type: Gouvernance
 title: 'Qualité du code'
-description: 'Exigence de rigueur (cause de fond, relecture, propre dès le départ, rendu vérifié), pragmatisme, KISS, DRY, YAGNI sans code naïf, SOLID, secure by design ; s''applique à tout travail, l''écriture du code étant précisée par Écriture du code.'
+description: 'Exigence de rigueur (cause de fond, relecture, propre dès le départ, rendu vérifié), contrôle déterministe toujours privilégié, pragmatisme, KISS, DRY, YAGNI sans code naïf, SOLID, secure by design ; s''applique à tout travail, l''écriture du code étant précisée par Écriture du code.'
 tags: [socle]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T10:46:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T19:34:30Z }
 ---
 
 # Qualité du code
@@ -15,6 +15,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T10:46:00Z }
   - **Relecture exigeante** : avant de présenter un travail comme terminé, et avant tout push, l'agent le relit comme le ferait un relecteur exigeant, documentation à l'appui. Il ne compte ni sur la revue de code ni sur le CI pour trouver ce qu'il aurait dû voir.
   - **Propre dès le départ** (exigence de l'utilisateur) : le code est écrit propre dès sa première version, conforme à toutes les règles du `.speckit/` en vigueur. Les harnais ne s'assurent que de ce que le code **déjà écrit** ne s'écarte pas des normes ou contraintes ajoutées depuis ([Contrôle qualité hebdomadaire](../depot/controle-qualite-hebdomadaire.md)) : l'agent n'attend jamais qu'un harnais remonte le problème à la première occasion pour corriger ce qu'il aurait dû écrire correctement (ex. un `null` reçu dans un type qui l'exclut, un contrôle de ce qui ne peut pas exister).
   - **Rendu vérifié par l'agent** : toute création ou modification qui a un aspect visuel est vérifiée par l'agent lui-même sur son rendu, sur grand écran et sur smartphone, dans chaque thème proposé, selon [Rendu vérifié par l'agent](rendu-verifie-par-l-agent.md).
+- **Contrôle déterministe, toujours privilégié** (exigence de l'utilisateur) : quand un contrôle est mis en place, qu'il porte sur le travail de l'agent, sur l'application ou sur l'outillage, un contrôle déterministe (hook, script, test, analyseur, Ruleset…) est toujours privilégié, pour augmenter l'efficacité des contrôles et leur respect. Un contrôle qui repose sur un jugement, ou sur une consigne que l'agent applique de lui-même, n'est retenu que pour ce qu'aucune règle fixe ne peut vérifier ; quand une partie seulement d'un contrôle peut être déterministe, cette partie l'est.
 - **Pragmatisme : on ne cherche pas le code parfait.** L'exigence de rigueur porte sur un code correct, simple et vérifié, pas sur un code parfait : la solution retenue est la plus simple qui répond au besoin réel, et le travail s'arrête dès qu'elle y répond, vérifiée dans la proportion de son risque (non-régression, ci-dessous). Ne sont jamais une raison de poursuivre : un mécanisme de plus pour un cas que la solution rend déjà rare et sans effet visible, la réécriture répétée d'un code ou d'un test qui fait déjà ce qu'on attend de lui, la recherche d'une forme idéale. Une conception qui se complique au fil des corrections signale une mauvaise piste : l'agent revient alors au besoin et à la règle la plus simple qui le satisfait, plutôt que d'ajouter un mécanisme de plus.
 - Le projet est guidé par les principes **KISS, DRY, YAGNI et SOLID**. Toute décision (architecture, conception, implémentation, revue) doit s'y conformer :
   - **KISS** (*Keep It Simple, Stupid*) : privilégier la solution la plus simple qui répond au besoin réel, éviter la complexité non justifiée.

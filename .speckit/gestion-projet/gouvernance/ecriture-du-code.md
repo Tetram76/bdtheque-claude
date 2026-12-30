@@ -11,7 +11,7 @@ applies_to:
   - '.claude/hooks/**'
   - '.github/**'
   - 'docker/**'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T10:05:43Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T19:34:30Z }
 ---
 
 # Écriture du code
@@ -31,7 +31,7 @@ Ces règles précisent, pour l'écriture de tout code (code de l'application, te
 ## Tests
 
 - **Méthodologie TDD (Test-Driven Development)** : toute implémentation de logique métier ou technique non triviale suit le cycle **Red → Green → Refactor** : écrire d'abord un test qui échoue pour le comportement visé (Red), écrire ensuite le code de production minimal qui le fait passer (Green), puis refactoriser le code — production et tests — une fois au vert (Refactor). Le test est **toujours écrit avant** le code qu'il vérifie, jamais après-coup pour documenter un comportement déjà implémenté.
-- **Non-régression** : toute modification doit être accompagnée d'un moyen de vérifier qu'elle ne sera pas silencieusement annulée par une modification future. Le moyen de contrôle (test unitaire, test d'intégration, test de contrat, assertion, etc.) doit être **proportionné à la portée et au risque de la modification** : on n'écrit pas une suite de tests complète pour un changement trivial, mais toute logique métier ou technique non triviale doit être couverte — et développée selon le cycle TDD ci-dessus. La règle vaut pour tout livrable, ce que l'utilisateur voit et utilise compris (écrans, comportements, rendu) : la validation fonctionnelle de l'utilisateur ([Validation fonctionnelle](../revue-tickets/validation-fonctionnelle.md)) n'en tient jamais lieu. Elle accepte un comportement à un instant donné ; le moyen de contrôle le garantit dans la durée. Tout comportement validé est donc fixé par ce moyen dans la Pull Request qui le réalise.
+- **Non-régression** : toute modification doit être accompagnée d'un moyen de vérifier qu'elle ne sera pas silencieusement annulée par une modification future. Le moyen de contrôle (test unitaire, test d'intégration, test de contrat, assertion, etc.), déterministe chaque fois que c'est possible ([Qualité du code](qualite-du-code.md), contrôle déterministe), doit être **proportionné à la portée et au risque de la modification** : on n'écrit pas une suite de tests complète pour un changement trivial, mais toute logique métier ou technique non triviale doit être couverte — et développée selon le cycle TDD ci-dessus. La règle vaut pour tout livrable, ce que l'utilisateur voit et utilise compris (écrans, comportements, rendu) : la validation fonctionnelle de l'utilisateur ([Validation fonctionnelle](../revue-tickets/validation-fonctionnelle.md)) n'en tient jamais lieu. Elle accepte un comportement à un instant donné ; le moyen de contrôle le garantit dans la durée. Tout comportement validé est donc fixé par ce moyen dans la Pull Request qui le réalise.
   - **Tests qui dépendent du temps ou du thème** : un tel test, ajouté ou modifié, ou dont le code exercé change, suit [Tests qui dépendent du temps ou du thème](tests-qui-dependent-du-temps-ou-du-theme.md) : validé sur plusieurs exécutions, thème imposé et exécuté dans chaque thème proposé.
 
 ## Code optimisé pour l'agent
