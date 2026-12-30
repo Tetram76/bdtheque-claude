@@ -61,10 +61,10 @@
     <value>Créer l&apos;album</value>
   </data>
   <data name="Dates.Created" xml:space="preserve">
-    <value>Album créé le</value>
+    <value>Album créé</value>
   </data>
   <data name="Dates.Modified" xml:space="preserve">
-    <value>, modifié le</value>
+    <value>modifié</value>
   </data>
   <data name="Edit" xml:space="preserve">
     <value>Modifier l&apos;album</value>

@@ -299,7 +299,7 @@ else if (_administrator && Entry is not null)
     private RenderFragment? Dates => Entry is { CreatedAt: { } created, ModifiedAt: { } modified } ? DatesOf(created, modified) : null;
 
     private RenderFragment DatesOf(DateTimeOffset created, DateTimeOffset modified) =>
-        @<text>@L["Dates.Created"] <LocalDateTime Value="created" />@L["Dates.Modified"] <LocalDateTime Value="modified" />.</text>;
+        @<RecordDates Created="@L["Dates.Created"]" CreatedAt="created" Modified="@L["Dates.Modified"]" ModifiedAt="modified" />;
 
     // The three categories told apart at first glance, as on the other panels (visuel/listes/saisie-selon-l-entite.md).
     private RenderFragment? SaveProblem => _problem is { } problem ? SaveErrorOf(problem) : null;

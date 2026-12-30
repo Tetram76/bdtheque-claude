@@ -52,10 +52,10 @@
     <value>critères modifiés</value>
   </data>
   <data name="Dates.Created" xml:space="preserve">
-    <value>Recherche créée le</value>
+    <value>Recherche créée</value>
   </data>
   <data name="Dates.Modified" xml:space="preserve">
-    <value>, modifiée le</value>
+    <value>modifiée</value>
   </data>
   <data name="Explanation" xml:space="preserve">
     <value>En clair</value>

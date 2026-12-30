@@ -99,7 +99,7 @@ else
                 {
                     @head.Links<text> · </text>
                 }
-                @L["Modified"] <LocalDateTime Value="head.ModifiedAt" DateOnly />
+                @L[$"Modified.{head.Kind}"] <LocalDateTime Value="head.ModifiedAt" DateOnly />
             </span>
         </span>;
 }

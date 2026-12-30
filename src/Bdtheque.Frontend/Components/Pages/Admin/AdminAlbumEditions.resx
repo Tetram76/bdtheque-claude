@@ -160,10 +160,10 @@
     <value>Retirer l&apos;intention…</value>
   </data>
   <data name="Dates.Created" xml:space="preserve">
-    <value>Album créé le</value>
+    <value>Album créé</value>
   </data>
   <data name="Dates.Modified" xml:space="preserve">
-    <value>, modifié le</value>
+    <value>modifié</value>
   </data>
   <data name="Deletion.Title" xml:space="preserve">
     <value>Supprimer cette édition ?</value>

@@ -153,7 +153,8 @@ else
     private IReadOnlyList<string> ConfirmedHomonyms =>
         Merge.Homonyms(EntityKind.PublisherCollection, [.. Preview!.Homonyms.Select(h => h.FirstName)]) is { } homonyms ? [homonyms] : [];
 
-    private MergeRecordHead Head(PublisherMergeRecord record, MergeSide side) => Merge.Head(record.Name, MergeTexts.Of(Preview!.Links, side), record.ModifiedAt);
+    private MergeRecordHead Head(PublisherMergeRecord record, MergeSide side) =>
+        Merge.Head(EntityKind.Publisher, record.Name, MergeTexts.Of(Preview!.Links, side), record.ModifiedAt);
 
     private void OpenConfirmation()
     {

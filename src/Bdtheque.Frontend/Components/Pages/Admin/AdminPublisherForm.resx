@@ -154,10 +154,10 @@
     <value>Utilisée : ne peut pas être retirée</value>
   </data>
   <data name="Dates.Created" xml:space="preserve">
-    <value>Éditeur créé le</value>
+    <value>Éditeur créé</value>
   </data>
   <data name="Dates.Modified" xml:space="preserve">
-    <value>, modifié le</value>
+    <value>modifié</value>
   </data>
   <data name="Problem.Functional.Conflict" xml:space="preserve">
     <value>L&apos;éditeur a été modifié entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé.</value>

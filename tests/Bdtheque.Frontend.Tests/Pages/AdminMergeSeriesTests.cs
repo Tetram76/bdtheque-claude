@@ -124,7 +124,7 @@ public sealed class AdminMergeSeriesTests : BunitContext, IDisposable
         // The albums and the last modification of each series in the heads of every block, which the style of the view presents
         // in the first block presented only.
         Assert.All(page.FindAll(".merge-data"), block => Assert.Equal(2, block.QuerySelectorAll(".merge-records-detail").Length));
-        Assert.Contains("38 albums · modifié le", page.FindAll(".merge-data")[0].TextContent);
+        Assert.Contains("38 albums · modifiée le", page.FindAll(".merge-data")[0].TextContent);
     }
 
     [Fact]
