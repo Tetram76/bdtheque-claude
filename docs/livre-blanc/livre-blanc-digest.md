@@ -4,12 +4,13 @@
 
 *Pour ceux qui veulent savoir ce que donne l'expérience, sans entrer dans la technique. Les équipes techniques liront plutôt la [version complète](livre-blanc.md), qui donne aussi l'origine de chaque chiffre.*
 
-> Ce document a été rédigé par l'agent dont il décrit le travail.
+> Ce document a été rédigé par l'agent dont il décrit le travail. Cet agent a toujours été Claude, l'IA d'Anthropic, et elle seule : d'abord dans l'éditeur de code Cursor, puis, depuis le 25 septembre 2026, dans Claude Code, l'outil d'Anthropic. Les chiffres ont été relevés le 29 décembre 2026, sauf ceux des contrôles, établis le 30.
 
 ## Historique des versions
 
 | Version | Date | Modifications |
 | --- | --- | --- |
+| 2 | 30 décembre 2026 | Présentation des contrôles en place. Nom de l'agent et date des chiffres dans la présentation. |
 | 1 | 29 décembre 2026 | Première édition. |
 
 ## En bref
@@ -33,6 +34,32 @@ Peut-on confier à une intelligence artificielle tout le code d'une application 
 L'agent n'est pas pour autant laissé à lui-même. Les exigences et les règles de travail sont écrites avant le code, et chaque modification passe par plusieurs contrôles.
 
 ![Une personne décide, l'agent écrit, une personne essaie ce qui se voit, des automatismes contrôlent, une seconde IA relit](visuels-digest/parcours-d-une-modification.svg)
+
+## Comment son travail est-il contrôlé ?
+
+L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écrit. Il faut donc d'autres moyens de savoir ce qu'il vaut. 63 contrôles étaient en place le 30 décembre 2026. En voici le principe :
+
+| Ce qui peut mal tourner | Ce que fait le projet |
+| --- | --- |
+| **L'agent ne suit pas une règle** | Un outil l'empêche de modifier un fichier dont il n'a pas lu les règles |
+| **L'application ne fait pas ce que le propriétaire voulait** | Il décide avant le code, puis essaie ce qui change pour lui avant l'intégration |
+| **Le code contient un défaut** | Des tests, un service d'analyse et une seconde IA le vérifient |
+| **Un défaut est passé quand même** | Chaque semaine, tout le code est analysé, et un outil attaque l'application pour trouver ses failles |
+| **Une faille est découverte dans un composant** | Elle est cherchée chaque jour, et corrigée dès qu'une correction existe |
+| **L'agent répète la même erreur** | Il déclare ses erreurs après chaque tâche, et ses bilans sont relus ensemble chaque semaine |
+| **Un contrôle ne détecte plus rien** | Des défauts sont introduits exprès, pour voir si les tests les trouvent |
+
+La liste des 63 contrôles, trop technique pour ce document, est dans l'[annexe de la version complète](livre-blanc.md#annexe-des-contrôles).
+
+Un contrôle est **automatique** quand un programme fait la vérification ; sinon, il repose sur le **jugement** d'une IA ou d'une personne. Certains combinent les deux.
+
+**Le projet privilégie les contrôles automatiques**, pour qu'ils soient plus efficaces et mieux respectés : un programme fait la même vérification à chaque fois, sans compter sur l'attention de l'agent. Ce programme n'utilise pas d'IA : son exécution n'entame pas le budget qui lui est consacré. Le jugement sert là où aucun programme ne peut trancher.
+
+![Contrôles automatiques, en partie, non automatiques : travail de l'agent 6, 5 et 3 ; conformité de l'application 3, 1 et 8 ; qualité du code 8, 3 et 4 ; sécurité et mises à jour 4, 3 et 0 ; fiabilité des documents et des contrôles 11, 3 et 1](visuels-digest/controles-par-sujet.svg)
+
+**Ils ne garantissent pas tout.** Un contrôle automatique peut vérifier qu'une règle a été lue, pas qu'elle a été bien appliquée. Le test d'intrusion n'atteint pas les échanges des pages interactives une fois affichées. L'accord de la seconde IA et celui du propriétaire sont exigés par une règle que l'agent applique lui-même : aucun verrou ne les impose.
+
+Les automatismes qui ne vérifient rien, comme le classement des demandes, ne sont pas comptés, ni les règles de conduite de l'agent, dont rien ne vérifie le respect.
 
 ## Qu'a-t-il produit ?
 
