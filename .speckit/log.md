@@ -2,6 +2,7 @@
 
 ## 2026-12-30
 
+* **Choix d'implémentation** (#906) : le balisage écrit dans le code C# d'un composant est seul dans son propre membre, ce qu'un test vérifie ([Frontend : rendu et styles](choix-implementation/socle/frontend/rendu-et-styles.md)).
 * **Choix** (#903) : les images et les polices sont exclues de l'analyse SonarQube Cloud, qui les lisait comme du texte sur chaque Pull Request, avec un avertissement par fichier ([Analyse de la qualité du code](gestion-projet/depot/analyse-de-la-qualite-du-code.md)).
 * **Exigence de l'utilisateur** : le relevé des versions contrôle toutes les technologies du projet, pas seulement celles de son code. **Choix** : PowerShell, Java et Ubuntu, dont le dépôt ne fixe que la série, n'y sont signalés que pour une série LTS plus récente ; une technologie ajoutée entre dans le relevé dans la même Pull Request, ce que vérifie un test ([Mises à jour des dépendances](gestion-projet/depot/mises-a-jour-des-dependances.md)).
 

@@ -74,15 +74,14 @@ else
 
     // A row of the detail, none for a data not set.
     // A value whose class keeps it whole: an ISBN is a single block (fonctionnel/presentation/libelle-d-une-edition.md).
-    private static RenderFragment Row(string label, string? value, string? valueClass = null) => __builder =>
-    {
-        if (value is null)
-            return;
-        <div>
-            <dt>@label</dt>
-            <dd class="@valueClass">@value</dd>
-        </div>
-    };
+    private static RenderFragment Row(string label, string? value, string? valueClass = null) =>
+        @<text>@if (value is not null)
+        {
+            <div>
+                <dt>@label</dt>
+                <dd class="@valueClass">@value</dd>
+            </div>
+        }</text>;
 
     private string? AcquisitionAmount =>
         AmountOf(Edition.AcquisitionAmount, Edition.AcquisitionCurrency) ?? (Edition.IsFree ? L["Free"].Value : null);

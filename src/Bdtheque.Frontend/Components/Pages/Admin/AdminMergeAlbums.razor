@@ -362,20 +362,23 @@ else
 
     // What the data chosen make of the album, as its entry form says it: its label and its sort key, or the failure to compute
     // the sort key; nothing of a part left to choose.
-    private RenderFragment? Result => !KeptLabelChosen && _sortKey is null && _sortKeyProblem is null ? null : @<span class="merge-album-result">
-        @if (KeptLabelChosen)
-        {
-            <span>@L["Result.Label"] : <strong><LabelText Text="@KeptLabel" /></strong></span>
-        }
-        @if (_sortKey is { } sortKey)
-        {
-            <span>@L["Result.SortKey"] : <strong>@sortKey</strong></span>
-        }
-        else if (_sortKeyProblem is { } problem)
-        {
-            <ErrorMessage Problem="problem" Compact="true" TechnicalText="@L["Result.Failed"]" />
-        }
-    </span>;
+    private RenderFragment? Result => !KeptLabelChosen && _sortKey is null && _sortKeyProblem is null ? null : ResultLines;
+
+    private RenderFragment ResultLines =>
+        @<span class="merge-album-result">
+            @if (KeptLabelChosen)
+            {
+                <span>@L["Result.Label"] : <strong><LabelText Text="@KeptLabel" /></strong></span>
+            }
+            @if (_sortKey is { } sortKey)
+            {
+                <span>@L["Result.SortKey"] : <strong>@sortKey</strong></span>
+            }
+            else if (_sortKeyProblem is { } problem)
+            {
+                <ErrorMessage Problem="problem" Compact="true" TechnicalText="@L["Result.Failed"]" />
+            }
+        </span>;
 
     // Whether every part of the label is chosen.
     private bool KeptLabelChosen => new[] { TitleKey, SeriesKey, TypeKey, SpecialIssueKey, VolumeKey }.All(key => Choices![key] is not null);
@@ -466,7 +469,9 @@ else
     // The albums as they are now, the choices left behind: a navigation that loads the page anew.
     private void Reload() => Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
 
-    private RenderFragment? MergeProblem => _mergeProblem is not { } problem ? null
-        : @<SaveError Problem="problem" Conflict="@L["Problem.Conflict"]" NotFound="@L["Problem.NotFound"]" Technical="@L["Problem.Technical"]"
-                      CanReload="true" OnReload="Reload" OnRetry="MergeAsync" />;
+    private RenderFragment? MergeProblem => _mergeProblem is { } problem ? MergeErrorOf(problem) : null;
+
+    private RenderFragment MergeErrorOf(ApiProblem problem) =>
+        @<SaveError Problem="problem" Conflict="@L["Problem.Conflict"]" NotFound="@L["Problem.NotFound"]" Technical="@L["Problem.Technical"]"
+                    CanReload="true" OnReload="Reload" OnRetry="MergeAsync" />;
 }

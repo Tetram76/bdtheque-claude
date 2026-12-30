@@ -200,11 +200,15 @@ else
             if (Choices!.Name is null || Choices.Parent is null)
                 return null;
             var parent = Choices.Parent == MergeSide.Second ? Preview!.Second.Parent : Preview!.First.Parent;
-            if (parent is null)
-                return @<span>@L["Result.Classed"] : <strong>@L["Result.Top", KeptName]</strong></span>;
-            return @<span>@L["Result.Classed"] : <strong>@($"{Path(parent)}{L["Separator"]}{KeptName}")</strong></span>;
+            return parent is null ? TopLevelLine : ParentLine(parent);
         }
     }
+
+    private RenderFragment TopLevelLine =>
+        @<span>@L["Result.Classed"] : <strong>@L["Result.Top", KeptName]</strong></span>;
+
+    private RenderFragment ParentLine(UniverseInHierarchy parent) =>
+        @<span>@L["Result.Classed"] : <strong>@($"{Path(parent)}{L["Separator"]}{KeptName}")</strong></span>;
 
     // What is attached to the universe, as the list of the universes says it (« 4 séries · 31 albums · 3 sous-univers »).
     private MergeRecordHead Head(UniverseMergeRecord record, MergeSide side) => Merge.Head(record.Name, MergeTexts.Of(Preview!.Links, side), record.ModifiedAt);
@@ -260,9 +264,11 @@ else
     // The universes as they are now, the choices left behind: a navigation that loads the page anew.
     private void Reload() => Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
 
-    private RenderFragment? MergeProblem => _mergeProblem is not { } problem ? null
-        : @<SaveError Problem="problem" Conflict="@L["Problem.Conflict"]" NotFound="@L["Problem.NotFound"]" Technical="@L["Problem.Technical"]"
-                      CanReload="true" OnReload="Reload" OnRetry="MergeAsync" />;
+    private RenderFragment? MergeProblem => _mergeProblem is { } problem ? MergeErrorOf(problem) : null;
+
+    private RenderFragment MergeErrorOf(ApiProblem problem) =>
+        @<SaveError Problem="problem" Conflict="@L["Problem.Conflict"]" NotFound="@L["Problem.NotFound"]" Technical="@L["Problem.Technical"]"
+                    CanReload="true" OnReload="Reload" OnRetry="MergeAsync" />;
 
     /// <summary>The record each data of a universe is kept from, none while the user has not chosen.</summary>
     public sealed class UniverseMergeChoices

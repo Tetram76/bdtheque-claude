@@ -424,17 +424,23 @@ else
     private string? AddedError(Guid key) => Errors.ForAdded(_sentRecords, key);
 
     // The three categories told apart at first glance, each with what the user can do about it (visuel/saisie-album/contenu.md).
-    private RenderFragment? SaveProblem => _saveProblem is not { } problem ? null
-        : @<SaveError Problem="problem" OffersEntryAgain="true" Conflict="@L["Problem.Functional.Conflict"]" NotFound="@L["Problem.Functional.NotFound"]"
-                      Technical="@L["Problem.Technical.Text"]" CanReload="@(Entry!.Id is not null)" OnReload="ReloadAsync" OnShowChanges="ShowChangesAsync"
-                      OnRetry="SaveAsync" />;
+    private RenderFragment? SaveProblem => _saveProblem is { } problem ? SaveErrorOf(problem) : null;
+
+    private RenderFragment SaveErrorOf(ApiProblem problem) =>
+        @<SaveError Problem="problem" OffersEntryAgain="true" Conflict="@L["Problem.Functional.Conflict"]" NotFound="@L["Problem.Functional.NotFound"]"
+                    Technical="@L["Problem.Technical.Text"]" CanReload="@(Entry!.Id is not null)" OnReload="ReloadAsync" OnShowChanges="ShowChangesAsync"
+                    OnRetry="SaveAsync" />;
 
     // An album not in the collection, at first glance; nothing for a new album, not saved yet.
-    private RenderFragment? Status => Entry!.CollectionState is { } state ? @<CollectionStatus State="state" /> : null;
+    private RenderFragment? Status => Entry!.CollectionState is { } state ? StatusOf(state) : null;
 
-    private RenderFragment? Dates => Entry is { CreatedAt: { } created, ModifiedAt: { } modified }
-        ? @<text>@L["Dates.Created"] <LocalDateTime Value="created" />@L["Dates.Modified"] <LocalDateTime Value="modified" />.</text>
-        : null;
+    private static RenderFragment StatusOf(AlbumCollectionState state) =>
+        @<CollectionStatus State="state" />;
+
+    private RenderFragment? Dates => Entry is { CreatedAt: { } created, ModifiedAt: { } modified } ? DatesOf(created, modified) : null;
+
+    private RenderFragment DatesOf(DateTimeOffset created, DateTimeOffset modified) =>
+        @<text>@L["Dates.Created"] <LocalDateTime Value="created" />@L["Dates.Modified"] <LocalDateTime Value="modified" />.</text>;
 
     // The data of the album, in the order of the form, compared on what is entered against what was read
     // (visuel/saisie-album/contenu.md, données modifiées): for their mark, « Voir mes changements » and the entry left behind

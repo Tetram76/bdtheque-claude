@@ -84,11 +84,11 @@
     // The menu of the data, anchored under its field: a field to search a data at any depth, the path followed from the record of
     // the group, then the data of the record reached, its linked records, each followed by an arrow that goes down into it, and its
     // linked lists. Open with the panel of a condition added.
-    private RenderFragment DataMenu()
-    {
-        var menu = Editing.Menu(Texts.Names);
-        return @<div popover id="criteria-data-menu" class="criteria-menu" role="group" aria-label="@L["Menu.Label"]"
-                     data-open-with-dialog="@(Editing.Original is null && Editing.Draft is null ? true : null)">
+    private RenderFragment DataMenu() => DataMenuOf(Editing.Menu(Texts.Names));
+
+    private RenderFragment DataMenuOf(CriteriaMenu menu) =>
+        @<div popover id="criteria-data-menu" class="criteria-menu" role="group" aria-label="@L["Menu.Label"]"
+              data-open-with-dialog="@(Editing.Original is null && Editing.Draft is null ? true : null)">
             @Search(Editing.Query, query => Editing.Query = query)
             @if (Editing.Query.Trim().Length > 0)
             {
@@ -99,7 +99,6 @@
                 @Steps(menu.At(Editing.Position), Editing.Scope.Entity.Entity, Editing.Position, "criteria-data-menu", choice => Editing.Choose(choice), linksChosen: true)
             }
         </div>;
-    }
 
     // The link that leads to the record reached, when it can itself be chosen as the data of the condition.
     private static SearchLinkDescription? Itself(List<SearchLinkDescription> position, bool linksChosen) =>
@@ -111,18 +110,22 @@
 
     // The results of a search, each by its path, the shortest first; choosing one closes the menu.
     private RenderFragment Results(IReadOnlyList<MenuChoice> found, string menu, EntityKind from, Action<MenuChoice> choose) =>
-        found.Count == 0
-            ? @<p class="criteria-menu-nothing">@L["Menu.Nothing"]</p>
-            : @<ul class="criteria-menu-list">
-                @foreach (var choice in found)
-                {
-                    <li>
-                        <button type="button" class="criteria-menu-item" popovertarget="@menu" popovertargetaction="hide" @onclick="() => choose(choice)">
-                            @ChoiceText(from, choice)
-                        </button>
-                    </li>
-                }
-            </ul>;
+        found.Count == 0 ? NothingFound : ResultList(found, menu, from, choose);
+
+    private RenderFragment NothingFound =>
+        @<p class="criteria-menu-nothing">@L["Menu.Nothing"]</p>;
+
+    private RenderFragment ResultList(IReadOnlyList<MenuChoice> found, string menu, EntityKind from, Action<MenuChoice> choose) =>
+        @<ul class="criteria-menu-list">
+            @foreach (var choice in found)
+            {
+                <li>
+                    <button type="button" class="criteria-menu-item" popovertarget="@menu" popovertargetaction="hide" @onclick="() => choose(choice)">
+                        @ChoiceText(from, choice)
+                    </button>
+                </li>
+            }
+        </ul>;
 
     private string ChoiceText(EntityKind from, MenuChoice choice)
     {
@@ -147,20 +150,26 @@
                 : [new(Texts.Itself(Texts.Path(from, position).Last()), menu, () => choose(new MenuChoice([.. position.Take(position.Count - 1)], null, itself)))],
             .. step.Fields.Select(field => new MenuEntry(Texts.Of(entity, field), menu, () => choose(new MenuChoice([.. position], field, null)))),
         ];
-        return @<text>
-            @MenuPath(from, position)
-            @MenuSection(L[$"Fields.{entity}"], fields)
-            @MenuSection(L["Menu.Records"], [.. step.Records.Select(link => new MenuEntry(Texts.Of(entity, link), null, () => position.Add(link)))])
-            @MenuSection(L["Menu.Lists"], [.. step.Lists.Select(link => new MenuEntry(Texts.Of(entity, link), menu, () => choose(new MenuChoice([.. position], null, link))))])
-        </text>;
+        return StepSections(step, from, position, menu, choose, fields);
     }
+
+    private RenderFragment StepSections(
+        MenuStep step, EntityKind from, List<SearchLinkDescription> position, string menu, Action<MenuChoice> choose, List<MenuEntry> fields) =>
+        @<text>
+            @MenuPath(from, position)
+            @MenuSection(L[$"Fields.{step.Entity.Entity}"], fields)
+            @MenuSection(L["Menu.Records"], [.. step.Records.Select(link => new MenuEntry(Texts.Of(step.Entity.Entity, link), null, () => position.Add(link)))])
+            @MenuSection(L["Menu.Lists"], [.. step.Lists.Select(link => new MenuEntry(Texts.Of(step.Entity.Entity, link), menu, () => choose(new MenuChoice([.. position], null, link))))])
+        </text>;
 
     // An entry of the menu: one that chooses closes the menu, one that goes down keeps it open (no menu).
     private sealed record MenuEntry(string Text, string? Menu, Action Click);
 
     // A part of the menu under its heading, none without entries.
-    private RenderFragment? MenuSection(string head, List<MenuEntry> entries) => entries.Count == 0 ? null
-        : @<text>
+    private RenderFragment? MenuSection(string head, List<MenuEntry> entries) => entries.Count == 0 ? null : SectionOf(head, entries);
+
+    private RenderFragment SectionOf(string head, List<MenuEntry> entries) =>
+        @<text>
             <p class="criteria-menu-head">@head</p>
             <ul class="criteria-menu-list">
                 @foreach (var entry in entries)
@@ -340,18 +349,21 @@
                 rule.CompareTo(other);
         }
 
-        return @<div popover id="criteria-other-menu" class="criteria-menu" role="group" aria-label="@L["Panel.Other"]">
+        return OtherMenuOf(other, Choose);
+    }
+
+    private RenderFragment OtherMenuOf(CriteriaOperand other, Action<MenuChoice> choose) =>
+        @<div popover id="criteria-other-menu" class="criteria-menu" role="group" aria-label="@L["Panel.Other"]">
             @Search(Editing.OtherQuery, query => Editing.OtherQuery = query)
             @if (Editing.OtherQuery.Trim().Length > 0)
             {
-                @Results(CriteriaMenu.Compared(other, Editing.OtherQuery, Texts.Names), "criteria-other-menu", Leaf, Choose)
+                @Results(CriteriaMenu.Compared(other, Editing.OtherQuery, Texts.Names), "criteria-other-menu", Leaf, choose)
             }
             else
             {
-                @Steps(CriteriaMenu.ComparedAt(other, Editing.OtherPosition), Leaf, Editing.OtherPosition, "criteria-other-menu", Choose, linksChosen: false)
+                @Steps(CriteriaMenu.ComparedAt(other, Editing.OtherPosition), Leaf, Editing.OtherPosition, "criteria-other-menu", choose, linksChosen: false)
             }
         </div>;
-    }
 
     // A condition on a link to a single record: what it tests, the records it designates, constant or variable.
     private RenderFragment LinkSettings(CriteriaLink link) => @<text>
@@ -389,10 +401,10 @@
 
     // A linked list: its numbers, any of which will do, « ou » between two, each on a line of its own, its comparison, its number or
     // its two bounds and its cross (decision of the user, #768), constant or variable under it; « Ajouter un nombre » under them.
-    private RenderFragment Counts(CriteriaLink list)
-    {
-        var name = Texts.Of(Leaf, list.Link);
-        return @<div class="criteria-panel-setting">
+    private RenderFragment Counts(CriteriaLink list) => CountsOf(list, Texts.Of(Leaf, list.Link));
+
+    private RenderFragment CountsOf(CriteriaLink list, string name) =>
+        @<div class="criteria-panel-setting">
             <span class="criteria-panel-label">@L["Panel.Counts"]</span>
             @for (var index = 0; index < list.Counts.Count; index++)
             {
@@ -423,7 +435,6 @@
             }
             <button type="button" class="criteria-add-link" @onclick="list.AddCount">@L["Panel.AddCount"]</button>
         </div>;
-    }
 
     // The values of the lists of two choices, rather than booleans, which a list would write as attributes present or absent.
     private const string Constant = "constant";

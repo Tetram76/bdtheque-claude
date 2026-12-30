@@ -195,13 +195,16 @@
 
     // The three categories told apart at first glance, as on an entry form (visuel/listes/saisie-selon-l-entite.md): no
     // « Voir mes changements », what was typed staying in the panel until the reload.
-    private RenderFragment? SaveProblem => _problem is not { } problem ? null
-        : @<SaveError Problem="problem" OffersEntryAgain="true" Conflict="@L["Problem.Functional.Conflict"]" NotFound="@L["Problem.Functional.NotFound"]"
-                      Technical="@L["Problem.Technical.Text"]" CanReload="@(Entry!.Id is not null)" OnReload="ReloadAsync" OnRetry="SaveAsync" />;
+    private RenderFragment? SaveProblem => _problem is { } problem ? SaveErrorOf(problem) : null;
 
-    private RenderFragment? Dates => Entry is { CreatedAt: { } created, ModifiedAt: { } modified }
-        ? @<text>@L["Dates.Created"] <LocalDateTime Value="created" />@L["Dates.Modified"] <LocalDateTime Value="modified" />.</text>
-        : null;
+    private RenderFragment SaveErrorOf(ApiProblem problem) =>
+        @<SaveError Problem="problem" OffersEntryAgain="true" Conflict="@L["Problem.Functional.Conflict"]" NotFound="@L["Problem.Functional.NotFound"]"
+                    Technical="@L["Problem.Technical.Text"]" CanReload="@(Entry!.Id is not null)" OnReload="ReloadAsync" OnRetry="SaveAsync" />;
+
+    private RenderFragment? Dates => Entry is { CreatedAt: { } created, ModifiedAt: { } modified } ? DatesOf(created, modified) : null;
+
+    private RenderFragment DatesOf(DateTimeOffset created, DateTimeOffset modified) =>
+        @<text>@L["Dates.Created"] <LocalDateTime Value="created" />@L["Dates.Modified"] <LocalDateTime Value="modified" />.</text>;
 
     // The fields of the content the panel enters, in their order in the panel, each the datum the tracker compares.
     private const string FirstNameField = "/firstName";

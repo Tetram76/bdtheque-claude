@@ -1,10 +1,10 @@
 ---
 type: Choix d'implémentation
 title: 'Frontend : rendu et styles'
-description: 'Blazor rendu côté serveur, statique par défaut, JavaScript réservé à ce que seul le navigateur sait faire, CSS sans framework, ancrage du défilement désactivé ; à lire pour tout écran.'
+description: 'Blazor rendu côté serveur, statique par défaut, JavaScript réservé à ce que seul le navigateur sait faire, CSS sans framework, balisage du code C# seul dans son propre membre, ancrage du défilement désactivé ; à lire pour tout écran.'
 applies_to:
   - 'src/Bdtheque.Frontend/**'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T12:02:29Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T00:34:02Z }
 ---
 
 # Frontend : rendu et styles
@@ -20,4 +20,6 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T12:02:29Z }
   - **Alternative écartée (Bootstrap)** : son apparence, que l'exigence de rendu exclut ([Design et charte graphique](../../../fonctionnel/design-et-charte-graphique.md)), devrait être neutralisée règle par règle par chaque thème, devenu une surcharge de Bootstrap plutôt qu'une variante du thème de base.
   - **Alternative écartée (MudBlazor ou toute bibliothèque de composants)** : une apparence propre tout aussi présente, et des composants qui exigent l'interactivité.
 
+- **Balisage écrit dans le code C# d'un composant, seul dans son propre membre** (`RenderFragment Nom(…) =>`, puis le balisage pour toute expression) : une condition, un choix ou un argument appelle ce membre, au lieu de contenir le balisage. Le compilateur Razor place la fin d'une instruction qui en contient d'après la longueur du code qu'il génère, et non d'après la source : la couverture compte alors des lignes sans code, parfois au-delà de la fin du fichier, que SonarQube Cloud refuse avec un avertissement. Un test le vérifie sur tous les composants.
+  - **Alternative écartée (réglage de la collecte ou de l'analyse)** : ni l'une ni l'autre ne corrige des lignes que le compilateur a déjà mal placées dans les symboles.
 - **Ancrage du défilement désactivé** (`overflow-anchor`) : une navigation améliorée donne un instant à chaque élément les attributs de la page reçue, sans ceux qu'un script a posés (forme d'une bulle, noms repliés d'un rôle) ; le navigateur, ancrant le défilement sur cet instant, déplaçait la page sous le visiteur une fois les attributs reposés (constaté sur la visionneuse d'une fiche). Une page rendue par le serveur arrive entière, ses couvertures dans une place réservée : rien ne grandit ensuite au-dessus du visiteur, que l'ancrage compenserait.

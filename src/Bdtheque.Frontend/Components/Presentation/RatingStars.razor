@@ -14,13 +14,11 @@
     [Parameter, EditorRequired]
     public AlbumRating? Rating { get; set; }
 
-    private static RenderFragment Stars(int rating) => __builder =>
-    {
-        @for (var star = 1; star <= 5; star++)
+    private static RenderFragment Stars(int rating) =>
+        @<text>@for (var star = 1; star <= 5; star++)
         {
             <svg class="star" data-on="@(star <= rating ? "" : null)" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.3L12 17.5 6.5 20.4l1-6.3L3 9.7l6.2-.9z" />
             </svg>
-        }
-    };
+        }</text>;
 }

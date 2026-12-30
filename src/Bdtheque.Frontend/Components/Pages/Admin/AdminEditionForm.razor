@@ -825,21 +825,27 @@ else
     // The three categories told apart at first glance, each with what the user can do about it (visuel/saisie-edition/contenu.md).
     // A conflict can always be reloaded: a new edition or intent is written, as a modified one, under the version of its album,
     // which the form read and which only a reload reads anew.
-    private RenderFragment? SaveProblem => _saveProblem is not { } problem ? null
-        : @<SaveError Problem="problem" OffersEntryAgain="true" Conflict="@L["Problem.Functional.Conflict"]" NotFound="@L["Problem.Functional.NotFound"]"
-                      Technical="@L["Problem.Technical.Text"]" CanReload="true" OnReload="ReloadAsync" OnShowChanges="ShowChangesAsync"
-                      OnRetry="SaveAsync" />;
+    private RenderFragment? SaveProblem => _saveProblem is { } problem ? SaveErrorOf(problem) : null;
+
+    private RenderFragment SaveErrorOf(ApiProblem problem) =>
+        @<SaveError Problem="problem" OffersEntryAgain="true" Conflict="@L["Problem.Functional.Conflict"]" NotFound="@L["Problem.Functional.NotFound"]"
+                    Technical="@L["Problem.Technical.Text"]" CanReload="true" OnReload="ReloadAsync" OnShowChanges="ShowChangesAsync"
+                    OnRetry="SaveAsync" />;
 
     // Just above the first block, as on the other entry forms (decision of the user, #209): those of the edition, or, for an
     // edition targeted by an intent, when the intent was set and when its edition was last modified.
     private RenderFragment? Dates => Entry switch
     {
-        { PurchaseIntentCreatedAt: { } set, ModifiedAt: { } modified } =>
-            @<text>@L["Dates.IntentSet"] <LocalDateTime Value="set" />@L["Dates.Modified"] <LocalDateTime Value="modified" />.</text>,
-        { CreatedAt: { } created, ModifiedAt: { } modified, EnteredCollectionAt: { } entered } =>
-            @<text>@L["Dates.Created"] <LocalDateTime Value="created" />@L["Dates.Entered"] <LocalDateTime Value="entered" />@L["Dates.Modified"] <LocalDateTime Value="modified" />.</text>,
+        { PurchaseIntentCreatedAt: { } set, ModifiedAt: { } modified } => IntentDatesOf(set, modified),
+        { CreatedAt: { } created, ModifiedAt: { } modified, EnteredCollectionAt: { } entered } => EditionDatesOf(created, entered, modified),
         _ => null,
     };
+
+    private RenderFragment IntentDatesOf(DateTimeOffset set, DateTimeOffset modified) =>
+        @<text>@L["Dates.IntentSet"] <LocalDateTime Value="set" />@L["Dates.Modified"] <LocalDateTime Value="modified" />.</text>;
+
+    private RenderFragment EditionDatesOf(DateTimeOffset created, DateTimeOffset entered, DateTimeOffset modified) =>
+        @<text>@L["Dates.Created"] <LocalDateTime Value="created" />@L["Dates.Entered"] <LocalDateTime Value="entered" />@L["Dates.Modified"] <LocalDateTime Value="modified" />.</text>;
 
     // The data of the edition, in the order of the form, compared on what is entered against what was read
     // (visuel/saisie-album/contenu.md, données modifiées): for their mark, « Voir mes changements » and the entry left behind at

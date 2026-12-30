@@ -358,15 +358,28 @@ else
         var (key, sentence, values) = variable.Condition switch
         {
             CriteriaRule rule => (rule.Key, $"{Texts.Of(entity, rule.Field)} {ComparisonText(entity, rule, rule.Comparison)}",
-                (RenderFragment)(@<CriteriaValues Rule="rule" Entity="entity" Id="@($"criterion-{rule.Key}")" Name="@Texts.Of(entity, rule.Field)" Labels="_labels" Required="true" />)),
+                RuleFields(rule, entity)),
             CriteriaLink link => (link.Key, $"{Texts.Of(entity, link.Link)} {Texts.Of(entity, link.Link, link.Test, link.Records.Count)}",
-                @<CriteriaDesignated Id="@($"criterion-{link.Key}")" Entity="link.Target.Entity" Labels="_labels" Records="link.Records"
-                                     OnAdd="link.Records.Add" OnRemove="record => link.Records.Remove(record)" />),
+                LinkFields(link)),
             LinkCount count => (count.Key, $"{L["Count.Lead"]} {Texts.Count(count.Comparison)}",
-                @<CriteriaCountValues Count="count" Id="@($"criterion-count-{count.Key}")" Name="@variable.Links[^1]" Required="true" />),
+                CountFields(count, variable)),
             _ => throw new UnreachableException(),
         };
-        return @<div class="criteria-replay-line" @key="key">
+        return ReplayLineOf(variable, key, sentence, values);
+    }
+
+    private RenderFragment RuleFields(CriteriaRule rule, EntityKind entity) =>
+        @<CriteriaValues Rule="rule" Entity="entity" Id="@($"criterion-{rule.Key}")" Name="@Texts.Of(entity, rule.Field)" Labels="_labels" Required="true" />;
+
+    private RenderFragment LinkFields(CriteriaLink link) =>
+        @<CriteriaDesignated Id="@($"criterion-{link.Key}")" Entity="link.Target.Entity" Labels="_labels" Records="link.Records"
+                             OnAdd="link.Records.Add" OnRemove="record => link.Records.Remove(record)" />;
+
+    private static RenderFragment CountFields(LinkCount count, ReplayVariable variable) =>
+        @<CriteriaCountValues Count="count" Id="@($"criterion-count-{count.Key}")" Name="@variable.Links[^1]" Required="true" />;
+
+    private RenderFragment ReplayLineOf(ReplayVariable variable, int key, string sentence, RenderFragment values) =>
+        @<div class="criteria-replay-line" @key="key">
             <p class="criteria-replay-sentence">
                 @if (variable.Links.Count > 0)
                 {
@@ -376,7 +389,6 @@ else
             </p>
             <div class="criteria-values">@values</div>
         </div>;
-    }
 
     // The labels of the records the criteria designate, asked with the conditions that designate them only; a record that no longer
     // exists is no longer designated, as the search finds nothing it would designate.
@@ -633,21 +645,29 @@ else
         var from = EntityAt(scope, list).Entity;
         var name = string.Join(L["Path.Separator"], Texts.Path(scope.Entity.Entity, list.Path).Append(Texts.Of(from, list.Link)));
         var (hole, noun, plural) = Counted(list, from);
-        var conditions = list.Conditions?.Mode ?? GroupMode.All;
-        var into = new CriteriaScope(list.Target, true, list.Link);
-        return @<div class="criteria-group" @key="list.Key">
+        var head = new ListHead(name, hole, noun, plural, list.Conditions?.Mode ?? GroupMode.All);
+        return ListBlock(group, index, list, scope, head, new CriteriaScope(list.Target, true, list.Link));
+    }
+
+    /// <summary>What the head of the block of a linked list says.</summary>
+    /// <param name="Name">The list by its path, which the labels of its buttons give.</param>
+    /// <param name="Mode">How its conditions are combined, « toutes » as long as it has none.</param>
+    private sealed record ListHead(string Name, string Hole, string Noun, bool Plural, GroupMode Mode);
+
+    private RenderFragment ListBlock(CriteriaGroup group, int index, CriteriaLink list, CriteriaScope scope, ListHead head, CriteriaScope into) =>
+        @<div class="criteria-group" @key="list.Key">
             <div class="criteria-line criteria-head" data-selected="@(_editing?.Original == list ? true : null)">
                 @Conjunction(group, index)
-                <span class="criteria-text">@ListLead(list, scope)<button type="button" class="criteria-hole" aria-label="@L["List.Count", name]" @ref="_lines[list.Key]"
+                <span class="criteria-text">@ListLead(list, scope)<button type="button" class="criteria-hole" aria-label="@L["List.Count", head.Name]" @ref="_lines[list.Key]"
                             data-missing="@(Searched && list.Counts.Any(c => !c.IsVariable && c.Values.Any(v => WholeNumber.Written(v).Length == 0)) ? true : null)" data-variable="@(list.Counts.Any(c => c.IsVariable) ? true : null)"
-                            @onclick="() => Open(group, list, scope)">@hole</button>@if (noun.Length > 0)
+                            @onclick="() => Open(group, list, scope)">@head.Hole</button>@if (head.Noun.Length > 0)
                     {
-                        @(" ")<strong>@noun</strong>
+                        @(" ")<strong>@head.Noun</strong>
                     }@if (list.Counts.Any(c => c.IsVariable))
                     {
                         <span class="visually-hidden">@(L["Mark.Separator"] + L["Variable.Mark"])</span>
-                    }@($" {L[plural ? "List.Fulfils.Plural" : "List.Fulfils.One"]} ")@Mode(conditions, mode => list.EnsureConditions().Mode = mode, L["List.Mode", name], $"criteria-mode-{list.Key}")@(" " + Rest(conditions))</span>
-                <button type="button" class="criteria-remove" aria-label="@L["RemoveCondition", name]" title="@L["RemoveCondition", name]" @onclick="() => Remove(group, list)">
+                    }@($" {L[head.Plural ? "List.Fulfils.Plural" : "List.Fulfils.One"]} ")@Mode(head.Mode, mode => list.EnsureConditions().Mode = mode, L["List.Mode", head.Name], $"criteria-mode-{list.Key}")@(" " + Rest(head.Mode))</span>
+                <button type="button" class="criteria-remove" aria-label="@L["RemoveCondition", head.Name]" title="@L["RemoveCondition", head.Name]" @onclick="() => Remove(group, list)">
                     <Icon Name="IconName.Close" />
                 </button>
             </div>
@@ -656,7 +676,6 @@ else
                 @Adds(list.EnsureConditions, into)
             </div>
         </div>;
-    }
 
     // « ont », or, for a list of a linked record, its path then « a », before the number of the records.
     private string ListLead(CriteriaLink list, CriteriaScope scope) =>
@@ -701,9 +720,13 @@ else
             CriteriaLink link => Texts.Of(entity, link.Link),
             _ => throw new UnreachableException(),
         }));
-        var holes = Holes(condition, entity);
-        return @<div class="criteria-line criteria-condition" @key="condition.Key" data-selected="@(_editing?.Original == condition ? true : null)"
-                     data-missing="@(holes.Any(h => h.Missing) ? true : null)">
+        return ConditionLine(group, index, condition, scope, name, entity, Holes(condition, entity));
+    }
+
+    private RenderFragment ConditionLine(
+        CriteriaGroup group, int index, CriteriaCondition condition, CriteriaScope scope, string name, EntityKind entity, IReadOnlyList<Hole> holes) =>
+        @<div class="criteria-line criteria-condition" @key="condition.Key" data-selected="@(_editing?.Original == condition ? true : null)"
+              data-missing="@(holes.Any(h => h.Missing) ? true : null)">
             @Conjunction(group, index)
             <button type="button" class="criteria-sentence" @ref="_lines[condition.Key]" @onclick="() => Open(group, condition, scope)">@foreach (var part in Sentence(condition, name, entity, holes))
                 {
@@ -713,7 +736,6 @@ else
                 <Icon Name="IconName.Close" />
             </button>
         </div>;
-    }
 
     /// <summary>A hole of a sentence: a value, or the other data compared, missing when a search was made without it.</summary>
     private sealed record Hole(string Text, bool Missing = false, bool Data = false, bool Variable = false);
@@ -733,12 +755,27 @@ else
 
     private static RenderFragment Written(SentencePart part) => part.Kind switch
     {
-        PartKind.Hole => @<span class="criteria-hole" data-missing="@(part.Hole!.Missing ? true : null)" data-data="@(part.Hole.Data ? true : null)" data-variable="@(part.Hole.Variable ? true : null)">@part.Text</span>,
-        PartKind.Hidden => @<span class="visually-hidden">@part.Text</span>,
-        PartKind.Mark => @<em class="criteria-mark">@part.Text</em>,
-        PartKind.Data => @<strong class="criteria-data">@part.Text</strong>,
-        _ => @<text>@part.Text</text>,
+        PartKind.Hole => HolePart(part),
+        PartKind.Hidden => HiddenPart(part),
+        PartKind.Mark => MarkPart(part),
+        PartKind.Data => DataPart(part),
+        _ => WordsPart(part),
     };
+
+    private static RenderFragment HolePart(SentencePart part) =>
+        @<span class="criteria-hole" data-missing="@(part.Hole!.Missing ? true : null)" data-data="@(part.Hole.Data ? true : null)" data-variable="@(part.Hole.Variable ? true : null)">@part.Text</span>;
+
+    private static RenderFragment HiddenPart(SentencePart part) =>
+        @<span class="visually-hidden">@part.Text</span>;
+
+    private static RenderFragment MarkPart(SentencePart part) =>
+        @<em class="criteria-mark">@part.Text</em>;
+
+    private static RenderFragment DataPart(SentencePart part) =>
+        @<strong class="criteria-data">@part.Text</strong>;
+
+    private static RenderFragment WordsPart(SentencePart part) =>
+        @<text>@part.Text</text>;
 
     // The data by its path, the comparison, then its holes and what follows them: « Titre contient « pirate » », « est comprise entre
     // 1990 et 2010 », « est l'une de Bien, Très bien », « est postérieure à la donnée Album › Date de première publication »; then,
@@ -844,12 +881,13 @@ else
     // The line of the last removal, at the position of what was removed from this group: before the child now at that position,
     // or after the last child.
     private RenderFragment? RemovedAt(CriteriaGroup group, int index) =>
-        _removed is { } removed && removed.Group == group && removed.Index == index
-            ? @<div class="criteria-line criteria-removed" role="status" @key="@($"removed-{removed.Node.Key}")">
-                <span class="criteria-conjunction"></span>
-                <span>@(RemovedText(removed.Node) + " — ")<button type="button" class="criteria-add-link" @ref="_restore" @onclick="Restore">@L["Restore"]</button></span>
-            </div>
-            : null;
+        _removed is { } removed && removed.Group == group && removed.Index == index ? RemovedLine(removed) : null;
+
+    private RenderFragment RemovedLine(Removal removed) =>
+        @<div class="criteria-line criteria-removed" role="status" @key="@($"removed-{removed.Node.Key}")">
+            <span class="criteria-conjunction"></span>
+            <span>@(RemovedText(removed.Node) + " — ")<button type="button" class="criteria-add-link" @ref="_restore" @onclick="Restore">@L["Restore"]</button></span>
+        </div>;
 
     // « Condition retirée », or « Groupe retiré (3 conditions) » for a group or the block of a linked list, counting what it held at
     // every level.

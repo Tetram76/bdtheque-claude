@@ -289,18 +289,24 @@ else if (_administrator && Entry is not null)
 
     // The criteria built on the screen before the search was reloaded, offered again as any datum (#779), under their explanation
     // when it can be read.
-    private RenderFragment? CriteriaRedo => Entry!.Id is null ? null : @<RedoLine Id="saved-search-criteria-redo" State="CriteriaState" />;
+    private RenderFragment? CriteriaRedo => Entry!.Id is null ? null : CriteriaRedoLine;
+
+    private RenderFragment CriteriaRedoLine =>
+        @<RedoLine Id="saved-search-criteria-redo" State="CriteriaState" />;
 
     private EntryDatumState CriteriaState => Tracker.State(CriteriaField, this) with { Take = EventCallback.Factory.Create(this, TakeCriteria) };
 
-    private RenderFragment? Dates => Entry is { CreatedAt: { } created, ModifiedAt: { } modified }
-        ? @<text>@L["Dates.Created"] <LocalDateTime Value="created" />@L["Dates.Modified"] <LocalDateTime Value="modified" />.</text>
-        : null;
+    private RenderFragment? Dates => Entry is { CreatedAt: { } created, ModifiedAt: { } modified } ? DatesOf(created, modified) : null;
+
+    private RenderFragment DatesOf(DateTimeOffset created, DateTimeOffset modified) =>
+        @<text>@L["Dates.Created"] <LocalDateTime Value="created" />@L["Dates.Modified"] <LocalDateTime Value="modified" />.</text>;
 
     // The three categories told apart at first glance, as on the other panels (visuel/listes/saisie-selon-l-entite.md).
-    private RenderFragment? SaveProblem => _problem is not { } problem ? null
-        : @<SaveError Problem="problem" OffersEntryAgain="true" Conflict="@L["Problem.Functional.Conflict"]" NotFound="@L["Problem.Functional.NotFound"]"
-                      Technical="@L["Problem.Technical.Text"]" CanReload="@(Entry!.Id is not null)" OnReload="ReloadAsync" OnRetry="SaveAsync" />;
+    private RenderFragment? SaveProblem => _problem is { } problem ? SaveErrorOf(problem) : null;
+
+    private RenderFragment SaveErrorOf(ApiProblem problem) =>
+        @<SaveError Problem="problem" OffersEntryAgain="true" Conflict="@L["Problem.Functional.Conflict"]" NotFound="@L["Problem.Functional.NotFound"]"
+                    Technical="@L["Problem.Technical.Text"]" CanReload="@(Entry!.Id is not null)" OnReload="ReloadAsync" OnRetry="SaveAsync" />;
 
     // The fields of the content the panel enters, each the datum the tracker compares; a modification sends its content under
     // /content, next to its version, where its errors designate them.
