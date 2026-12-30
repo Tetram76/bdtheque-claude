@@ -2,6 +2,7 @@
 
 ## 2026-12-30
 
+* **Décision de l'utilisateur** (#862) : sur l'accueil du fanzine, les couvertures gardent leurs couleurs, sans trame ([Le fanzine en risographie](visuel/dashboard/le-fanzine-en-risographie.md)).
 * **Décision de l'utilisateur** (#862) : la rubrique « Tout juste arrivés ! » du sommaire de magazine est la liste des dernières éditions entrées, sans accroche ([Le sommaire de magazine](visuel/dashboard/le-sommaire-de-magazine.md)).
 * **Décisions de l'utilisateur** déjà prises à la validation de deux accueils, reportées dans leur concept et leur maquette (#862) : la une de « La gazette » n'a ni grand titre de journal ni « Numéro zéro » ([La gazette](visuel/dashboard/la-gazette.md)) ; dans « La couverture du jour », l'album à la une se tient à côté des textes de son édition, la phrase d'accueil et les compteurs ayant leurs propres blocs ([La couverture du jour](visuel/dashboard/la-couverture-du-jour.md)).
 * **Précision** (#865), validée par l'utilisateur : sur smartphone, ce qui reste à choisir dans la barre de fusion prend sa propre ligne quand la place manque ([Fusion de deux fiches](visuel/fusion/fusion-de-deux-fiches.md)). **Exigence de l'utilisateur** (#863) : la phrase des dates d'une fiche ne répète jamais une même date ([Langue et culture d'affichage](fonctionnel/presentation/langue-et-culture-d-affichage.md)). **Choix** (#863) : la phrase des dates d'une fiche est écrite une fois, par un composant commun ([Frontend : présentation](choix-implementation/socle/frontend/presentation.md)).
