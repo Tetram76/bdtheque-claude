@@ -89,7 +89,7 @@
   article .table > thead > tr > * { background: var(--navy); color: #fff; font-weight: 600; vertical-align: bottom; border: 0; }
   article .table > tbody > tr:last-child > * { border-bottom: .4mm solid var(--navy); }
   /* A table longer than a page would leave one empty before it. */
-  article table:has(tbody > tr:nth-child(12)) { break-inside: auto; }
+  article table:has(tbody > tr:nth-child(10)) { break-inside: auto; }
   article tr { break-inside: avoid; }
   article thead { break-after: avoid; }
   article tbody tr:first-child { break-after: avoid; }
