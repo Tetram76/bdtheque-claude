@@ -12,6 +12,9 @@ a{text-decoration:none;color:inherit}
 a:hover{color:#A3472F}
 .book{transition:transform .25s ease}
 a:hover .book{transform:translateY(-6px)}
+/* The arrow holds on the line of the name, where the three plaques share a narrow place. */
+@media (max-width:384px),(min-width:768px) and (max-width:1024px){.shelf{padding-inline:8px !important}}
+@media (max-width:384px){.shelf>span:last-child{font-size:16px !important}}
 </style>
 <script src="../shared/mockup.js"></script>
 </head>
@@ -110,16 +113,16 @@ a:hover .book{transform:translateY(-6px)}
         <p style="margin: 0">La base documentaire se parcourt déjà : fiches d'albums, de séries et d'auteurs, et recherche avancée.</p>
         <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
           <sc-for list="{{shelves}}" as="s" hint-placeholder-count="3">
-            <a href="#" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; background: #1E3B2F; color: #F5EEDF; border: 1px solid #B8924A; outline: 3px solid #1E3B2F">
+            <a href="#" class="shelf" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; white-space: nowrap; background: #1E3B2F; color: #F5EEDF; border: 1px solid #B8924A; outline: 3px solid #1E3B2F">
               <span style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #BC9853">Rayon</span>
-              <span style="font-family: 'DM Serif Display', serif; font-size: 20px; line-height: 1.1; color: #D8B972">{{s}}</span>
+              <span style="font-family: 'DM Serif Display', serif; font-size: 20px; line-height: 1.1; color: #D8B972">{{s}} →</span>
             </a>
           </sc-for>
         </div>
         <div style="display: flex">
           <a href="#" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 16px; background: #FBF7EE; border: 1px solid #B8924A; outline: 3px solid #F5EEDF">
             <span style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #76654F">Au comptoir</span>
-            <span style="font-family: 'DM Serif Display', serif; font-size: 20px; line-height: 1.1; color: #1E3B2F">Recherche avancée</span>
+            <span style="font-family: 'DM Serif Display', serif; font-size: 20px; line-height: 1.1; color: #1E3B2F">Recherche avancée →</span>
           </a>
         </div>
       </section>

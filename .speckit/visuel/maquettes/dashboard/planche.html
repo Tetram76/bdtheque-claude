@@ -48,6 +48,7 @@ a.caption:hover{background:#111;color:#fff}
 .bar .n{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;font-family:Fraunces,Georgia,serif;font-weight:800;font-size:18px}
 .bar.out .n{bottom:auto;top:8px;padding:2px 8px;border:2px solid #111;background:#fff;color:#111}
 .bar.out{box-shadow:5px 0 0 #111;z-index:5}
+@media (max-width:384px){.browse{padding:5px 9px!important}}
 @media (max-width:700px){
   .page{gap:14px;padding-top:40px}
   .case{grid-column:1/-1}
@@ -118,12 +119,12 @@ a.caption:hover{background:#111;color:#fff}
       <div class="head"><h2 id="h-browse" data-bubble="question">On jette un œil quand même ?</h2></div>
       <p style="margin: 0 0 14px">La base documentaire se parcourt déjà : fiches d'albums, de séries et d'auteurs, et recherche avancée.</p>
       <div style="display: flex; flex-wrap: wrap; gap: 8px">
-        <a href="#" class="inset" style="padding: 5px 14px; border-radius: 999px; font-weight: 700">Albums</a>
-        <a href="#" class="inset" style="padding: 5px 14px; border-radius: 999px; font-weight: 700">Séries</a>
-        <a href="#" class="inset" style="padding: 5px 14px; border-radius: 999px; font-weight: 700">Auteurs</a>
+        <a href="#" class="inset browse" style="padding: 5px 14px; border-radius: 999px; font-weight: 700">Albums →</a>
+        <a href="#" class="inset browse" style="padding: 5px 14px; border-radius: 999px; font-weight: 700">Séries →</a>
+        <a href="#" class="inset browse" style="padding: 5px 14px; border-radius: 999px; font-weight: 700">Auteurs →</a>
       </div>
       <div style="display: flex; margin-top: 8px">
-        <a href="#" class="inset" style="padding: 5px 14px; border-radius: 999px; font-weight: 700">Recherche avancée</a>
+        <a href="#" class="inset browse" style="padding: 5px 14px; border-radius: 999px; font-weight: 700">Recherche avancée →</a>
       </div>
     </section>
 

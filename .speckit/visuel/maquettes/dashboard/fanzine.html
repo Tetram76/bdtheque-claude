@@ -76,11 +76,11 @@ a:hover .cut{transform:rotate(0deg) scale(1.03) !important}
         <p style="margin: 0">La base documentaire se parcourt déjà : fiches d'albums, de séries et d'auteurs, et recherche avancée.</p>
         <div style="display: flex; flex-wrap: wrap; gap: 10px">
           <sc-for list="{{browse}}" as="b" hint-placeholder-count="3">
-            <a href="#" class="cut" style="padding: 6px 14px; background: {{b.bg}}; color: {{b.tc}}; font-weight: 700; font-size: 18px; transform: rotate({{b.rot}}); mix-blend-mode: multiply">{{b.label}}</a>
+            <a href="#" class="cut" style="padding: 6px 14px; background: {{b.bg}}; color: {{b.tc}}; font-weight: 700; font-size: 18px; transform: rotate({{b.rot}}); mix-blend-mode: multiply">{{b.label}} →</a>
           </sc-for>
         </div>
         <div style="display: flex">
-          <a href="#" class="cut" style="padding: 6px 14px; background: #006BAA; color: #F4EFE4; font-weight: 700; font-size: 18px; transform: rotate(1.5deg); mix-blend-mode: multiply">Recherche avancée</a>
+          <a href="#" class="cut" style="padding: 6px 14px; background: #006BAA; color: #F4EFE4; font-weight: 700; font-size: 18px; transform: rotate(1.5deg); mix-blend-mode: multiply">Recherche avancée →</a>
         </div>
       </section>
 

@@ -164,7 +164,6 @@
     --home-browse-link-decoration: none;
     --home-browse-link-border: 3px solid #111111;
     --home-browse-link-radius: 999px;
-    --home-browse-arrow-display: none;
     --home-start-padding: 0;
     --home-start-button-fill: #111111;
     --home-start-button-text: #FFFFFF;
@@ -346,6 +345,13 @@
 
 [data-theme="planche"] .home-board-empty .empty-collection-links a {
     display: inline-block;
+}
+
+/* Tighter on a narrow smartphone, where the arrow would push the third list to its own line. */
+@media (max-width: 24rem) {
+    [data-theme="planche"] .home-board-empty {
+        --home-browse-link-padding: 0.3125rem 0.5625rem;
+    }
 }
 
 [data-theme="planche"] .home-board-empty .empty-collection-start {

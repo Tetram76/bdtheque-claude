@@ -64,10 +64,6 @@
     display: var(--home-poster-tag-display);
 }
 
-.empty-collection-arrow {
-    display: var(--home-browse-arrow-display);
-}
-
 /* The plan of a line under construction (visuel/dashboard/le-festival-en-metro.md, Collection vide), shown only by the
    festival (--home-construction-display): a card, its tag « Prochainement » in the feature color; then the line, of the
    color of the line of the theme (--color-line), from the terminus of the entrance to the first album, a station
@@ -163,7 +159,8 @@
 
 .construction-track {
     flex: 1 1 0;
-    min-inline-size: 0.75rem;
+    /* Short enough for the plan to hold on the narrowest smartphone. */
+    min-inline-size: 0.25rem;
     block-size: 0.5rem;
     background: var(--color-line);
 }

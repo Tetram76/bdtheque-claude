@@ -494,12 +494,10 @@
     /* The festival (visuel/dashboard/le-festival-en-metro.md): the name of the station of each block, above its title, in a
        theme that shows it, never in one that shows the mention of the blocks of the other pages only (« La gazette »); the
        tags of its posters (« Festival permanent · entrée libre », « Tête d'affiche »); for an empty collection, the plan of a
-       line under construction in place of the counters, and the arrow of the links to the lists of the documentary base,
-       which the festival leaves out of its passes. */
+       line under construction in place of the counters. */
     --home-kicker-display: none;
     --home-poster-tag-display: none;
     --home-construction-display: none;
-    --home-browse-arrow-display: inline;
     /* The fanzine (visuel/dashboard/le-fanzine-en-risographie.md): the masthead of the zine above the greeting, its name
        and its issue (« Zine n° … · Prix libre », « Numéro zéro » for an empty collection); for an empty collection, the
        empty place of a cover where the first album will be pasted. Decorations, which only that theme shows. */

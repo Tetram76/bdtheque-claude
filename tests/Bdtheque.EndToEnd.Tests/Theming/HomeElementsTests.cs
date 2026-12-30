@@ -234,6 +234,36 @@ public sealed class EmptyCollectionHomeElementsTests(EmptyCollectionApplication 
     }
 
     [Fact]
+    public async Task Planche_ThreeLists_HoldOnOneLine_OnANarrowSmartphone()
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Planche.Key, new() { Width = 360, Height = 900 }));
+
+        var tops = await page.Locator("ul.empty-collection-links li").EvaluateAllAsync<double[]>(
+            "items => items.map(item => item.getBoundingClientRect().top)");
+        Assert.Equal(3, tops.Length);
+        Assert.Single(tops.Distinct());
+    }
+
+    [Theory, InlineData(1440), InlineData(1024), InlineData(768), InlineData(414), InlineData(360), InlineData(320)]
+    public async Task Librairie_ArrowOfAPlaque_StaysOnTheLineOfItsName_WithinThePlaque(int width)
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Librairie.Key, new() { Width = width, Height = 900 }));
+
+        var held = await page.Locator(".empty-collection-links a").EvaluateAllAsync<bool[]>("""
+            links => links.map(link => {
+                const arrow = link.querySelector('.empty-collection-arrow').getBoundingClientRect();
+                const name = document.createRange();
+                name.selectNodeContents([...link.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.data.trim()));
+                const right = link.getBoundingClientRect().right - parseFloat(getComputedStyle(link).paddingRight);
+                return arrow.width > 0 && Math.abs(arrow.top - name.getBoundingClientRect().top) < 2 && arrow.right <= right + 0.5;
+            })
+            """);
+
+        Assert.Equal(4, held.Length);
+        Assert.All(held, Assert.True);
+    }
+
+    [Fact]
     public async Task Planche_MentionOfTheLogin_IsInTheCornerOfItsCase()
     {
         var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Planche.Key, HomeElements.Desktop));
@@ -294,10 +324,10 @@ public sealed class EmptyCollectionHomeElementsTests(EmptyCollectionApplication 
     }
 
     // The four buttons open a page, as the one of the administration does: all five say so by the same arrow.
-    [Fact]
-    public async Task Magazine_EveryButton_HasItsArrow()
+    [Theory, InEachTheme]
+    public async Task EveryButton_HasItsArrow(string theme)
     {
-        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Magazine.Key, HomeElements.Desktop));
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(theme, HomeElements.Desktop));
 
         var labels = await page.Locator(".empty-collection-links a, .empty-collection-start a").EvaluateAllAsync<string[]>(
             "links => links.map(link => link.innerText.trim())");
@@ -316,10 +346,10 @@ public sealed class EmptyCollectionHomeElementsTests(EmptyCollectionApplication 
         await Assertions.Expect(page.Locator("ul.empty-collection-links")).ToHaveCSSAsync("column-gap", "8px");
     }
 
-    [Fact]
-    public async Task Magazine_NarrowestSmartphone_NeverScrollsSideways()
+    [Theory, InEachTheme]
+    public async Task NarrowestSmartphone_NeverScrollsSideways(string theme)
     {
-        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Magazine.Key, new() { Width = 320, Height = 900 }));
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(theme, new() { Width = 320, Height = 900 }));
 
         Assert.False(await CouvertureThemeTests.ScrollsSidewaysAsync(page), "The home page scrolls sideways.");
     }
