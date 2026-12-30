@@ -53,7 +53,7 @@ Une lecture est enregistrée avec la première et la dernière ligne que l'outil
 
 Avant un `git commit`, le hook cherche dans la ligne de commande la copie de travail visée, qu'elle soit donnée par `cd` ou par `git -C`, et liste tous les fichiers changés de cette copie, indexés ou non, y compris ceux que Git ne suit pas encore. Il ne cherche pas à savoir lesquels le commit prendra : cela dépend aussi des chemins que cite la commande et de ce qu'elle indexe elle-même avant le commit. Deux sortes de fichiers sont laissées de côté : ceux dont le contenu est celui qu'a laissé un outil d'édition, déjà contrôlés, et, pour un merge, ceux qu'il apporte sans que sa résolution les ait changés.
 
-Un texte passé à une commande n'est pas pris pour une commande : `Get-CommandPart`, dans [`HookRecords.psm1`](../../../.claude/hooks/HookRecords.psm1), retire de la ligne le contenu de ses *here-documents* avant de la découper.
+Un texte passé à une commande n'est pas pris pour une commande : `Get-CommandPart`, dans [`HookRecords.psm1`](../../../.claude/hooks/HookRecords.psm1), retire de la ligne le contenu de ses *here-documents* avant de la découper. La recherche de la copie de travail est faite par `Get-CommitDirectory`, dans le même module, que le [relevé de consommation](releve-de-consommation.md) emploie aussi pour relever les fichiers d'un commit.
 
 ## Le rappel des moments
 

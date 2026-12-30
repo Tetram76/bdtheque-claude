@@ -80,17 +80,30 @@ function Get-UnreadDocument($Payload, [string] $Root, [string[]] $Document) {
     }
 }
 
-# Records the lines a Read gave of a document. Compared with the disk rather than trusted: a document changed between the
-# reading and its hook was not read in its version on the disk.
+# Whether the lines a Read gave are those of a text. Compared rather than trusted: a file changed between the reading and
+# its hook was not read in its version on the disk.
+function Test-ReadFrom($Read, [string] $Text) {
+    $lines = $Text.Split("`n")
+    $first = [int] (Get-Field $Read 'startLine'); $last = $first + [int] (Get-Field $Read 'numLines') - 1
+    $first -ge 1 -and $last -le $lines.Count -and ($lines[($first - 1)..($last - 1)] -join "`n") -ceq (ConvertTo-ReadText $Read.content)
+}
+
+# Records the lines a Read gave of a document.
 function Add-DocumentReading($Payload, [string] $Root, [string] $Document) {
     $read = Get-Field (Get-Field $Payload 'tool_response') 'file'
-    $content = Get-Field $read 'content'
-    if ($null -eq $content) { return }
+    if ($null -eq (Get-Field $read 'content')) { return }
     $text = ConvertTo-ReadText ([IO.File]::ReadAllText((Join-Path $Root $Document)))
-    $lines = $text.Split("`n")
-    $first = [int] $read.startLine; $last = $first + [int] $read.numLines - 1
-    if ($first -lt 1 -or $last -gt $lines.Count -or ($lines[($first - 1)..($last - 1)] -join "`n") -cne (ConvertTo-ReadText $content)) { return }
-    Add-Reading $Payload $Document (Get-TextHash $text) $first $last
+    if (-not (Test-ReadFrom $read $text)) { return }
+    Add-Reading $Payload $Document (Get-TextHash $text) $read.startLine ($read.startLine + $read.numLines - 1)
+}
+
+# The version of a file a Read gave: that of the disk, the same for every part of the file, or, when the disk no longer
+# holds what was read, that of the lines read. A reading without text (image, PDF) has that of the disk.
+function Get-ReadVersion($Response, [string] $Path) {
+    $read = Get-Field $Response 'file'
+    if ($null -eq (Get-Field $read 'content')) { return Get-FileHashOrNone $Path }
+    $text = if ([IO.File]::Exists($Path)) { ConvertTo-ReadText ([IO.File]::ReadAllText($Path)) }
+    if ($null -ne $text -and (Test-ReadFrom $read $text)) { Get-TextHash $text } else { Get-TextHash (ConvertTo-ReadText $read.content) }
 }
 
 # A document the agent changed itself is known to it in its new version when it knew the version it changed: that
@@ -135,5 +148,5 @@ function Test-Controlled($Payload, [string] $Root, [string] $Relative) {
     [IO.File]::Exists($mark) -and [IO.File]::ReadAllText($mark) -eq (Get-FileHashOrNone (Join-Path $Root $Relative))
 }
 
-Export-ModuleMember -Function Get-WorkingCopy, Get-RelativePath, Test-Document, Get-UnreadDocument, Add-DocumentReading,
+Export-ModuleMember -Function Get-WorkingCopy, Get-RelativePath, Test-Document, Get-UnreadDocument, Add-DocumentReading, Get-ReadVersion,
     Add-DocumentChange, Set-Announced, Clear-AgentReading, Set-Controlled, Test-Controlled

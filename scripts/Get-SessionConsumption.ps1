@@ -24,7 +24,8 @@
     - for the first report of the session, the instructions loaded at its start that a file holds;
     - the cost in dollars of the requests to the model, its subagents included, estimated from the usage the transcript
       of the session records (scripts/ConsumptionCost.psm1), and its share between the files of the repository the
-      session changed, or, having changed none, read: what the weekly treatment relates to the parts of the application
+      session changed, by an editing tool or by a command, whose commits the hook records, or, having changed none,
+      read: what the weekly treatment relates to the parts of the application
       (gestion-projet/gouvernance/traitement-des-releves-de-consommation.md);
     - the part of that cost the report itself took, from the request that ran its first summary on, set against that of
       the work of the session: its first run writes the time it started at in report-start.txt, which the submission
@@ -360,6 +361,8 @@ if ($records.Count) {
     "Durée couverte par les enregistrements : $([int][Math]::Floor($span.TotalHours)):$($span.ToString('mm\:ss'))."
 }
 "Tokens estimés à $($BytesPerToken.ToString($french)) octets par token pour un texte, et pour une image d'après ses pixels, par carrés de 28 pixels, après le redimensionnement qu'en fait le modèle ; « tokens × requêtes » : ce que la session a relu de chaque résultat, à chaque requête au modèle qui l'a suivi tant qu'il est resté dans son contexte."
+$unread = @($calls | Where-Object { Get-Field $_.Record 'commitUnread' }).Count
+if ($unread) { ''; "$unread commande(s) de commit dont les fichiers n'ont pas pu être relevés, faute d'avoir pu lire l'historique de leur copie de travail : il peut manquer des fichiers modifiés à la répartition du coût." }
 if ($failures) { ''; "$failures enregistrement(s) du hook en échec : ce relevé est incomplet." }
 # Without a single batch recorded, the requests are unknown, not absent: the product would read as nothing read again.
 if ($calls.Count -and -not $batchCount) { ''; "Aucune fin de lot d'appels relevée (évènement PostToolBatch) : les requêtes au modèle, et les « tokens × requêtes », ne sont pas mesurées." }
@@ -430,7 +433,9 @@ else {
 
 # The share of the cost of each file of the repository the session changed, or, having changed none, read: what the
 # treatment relates to the parts of the application. A file weighs what its calls kept in the context, the tokens each
-# read or wrote, times the requests to the model that read them, its own included.
+# read or wrote, times the requests to the model that read them, its own included. A file a command changed is known by
+# its commit: what the model wrote of it, inside its commands, weighs as the lines the commit added, unless an editing
+# tool wrote the file, whose calls weigh already.
 ''
 '### Répartition du coût entre fichiers'
 ''
@@ -446,20 +451,42 @@ foreach ($call in $calls) {
     if (Test-Change $call.Record) { $entry.Changed = $true }
     $entry.Weight += ($call.Tokens + (Get-Tokens ([long] (Get-Field $call.Record 'written')))) * ($call.Requests + 1)
 }
+# Those whose writing calls weigh in this report: what an earlier report weighed is no weight here.
+$edited = @($byFile.Values | Where-Object Changed | ForEach-Object Path)
+# A commit two commands saw counts once, a command that follows a report seeing again those the report counted.
+$counted = [Collections.Generic.HashSet[string]]::new()
+foreach ($name in $reported) {
+    foreach ($file in @(Get-Field $parsed[$name] 'committed') | Where-Object { $_ }) { $counted.Add("$($file.commit) $(Get-RelativePath $file.path)") | Out-Null }
+}
+foreach ($call in $calls) {
+    foreach ($file in @(Get-Field $call.Record 'committed') | Where-Object { $_ }) {
+        $relative = Get-RelativePath $file.path
+        if (-not $relative -or -not $counted.Add("$($file.commit) $relative")) { continue }
+        if (-not $byFile.Contains($relative)) { $byFile[$relative] = [pscustomobject]@{ Path = $relative; Changed = $false; Weight = [long] 0 } }
+        $byFile[$relative].Changed = $true
+        if ($relative -notin $edited) { $byFile[$relative].Weight += (Get-Tokens ([long] $file.added)) * ($call.Requests + 1) }
+    }
+}
 $shared = @($byFile.Values | Where-Object Changed)
+$weightless = @($shared | Where-Object Weight -EQ 0 | Sort-Object Path)
 $basis = 'modifiés'
 if (-not $shared) { $shared = @($byFile.Values); $basis = 'lus, aucun n''ayant été modifié' }
 $total = Get-Total $shared Weight
 if ($null -eq $cost) { 'Coût non réparti : le coût estimé est indisponible.' }
+elseif ($weightless -and -not $total) { 'Coût non réparti : aucun des fichiers modifiés n''a de poids mesuré.' }
 elseif (-not $shared -or -not $total) { 'Coût non réparti : aucun fichier du dépôt lu ni modifié.' }
 else {
-    "Le coût estimé, réparti entre les fichiers du dépôt $basis, au prorata de leur poids dans le contexte : les tokens lus et écrits de chacun de leurs appels, fois les requêtes au modèle qui les ont lus, la sienne comprise."
+    "Le coût estimé, réparti entre les fichiers du dépôt $basis, au prorata de leur poids dans le contexte : les tokens lus et écrits de chacun de leurs appels, fois les requêtes au modèle qui les ont lus, la sienne comprise ; pour un fichier modifié par une commande, les lignes ajoutées par ses commits."
     ''
     '| Fichier | Poids | Coût estimé (USD) |'
     '| --- | ---: | ---: |'
-    foreach ($entry in $shared | Sort-Object { - $_.Weight }, Path) {
+    foreach ($entry in $shared | Where-Object Weight -GT 0 | Sort-Object { - $_.Weight }, Path) {
         "| $(Format-Cell $entry.Path) | $($entry.Weight) | $(($cost * $entry.Weight / $total).ToString('0.00', $invariant)) |"
     }
+}
+if ($weightless) {
+    ''
+    "Modifiés aussi, sans poids mesuré (fichier binaire, ou dont la session n'a ni lu ni ajouté de texte) : $(($weightless | ForEach-Object { Format-Cell $_.Path }) -join ', ')."
 }
 
 if ($first) {
@@ -558,9 +585,10 @@ function Write-LongestSection([object[]] $contextCalls, [string] $level) {
     }
 }
 
-# The readings of each file since the context last changed it, one item per file and per change, with the tokens of the
-# lines read again: they were already in the context. Only the overlap counts, in proportion of the lines read: the rest
-# of a file whose output was cut was never read.
+# The readings of each file since it last changed, by an edit of the context or by anything else, which the version each
+# reading records tells, one item per file and per change, with the tokens of the lines read again: they were already in
+# the context. Only the overlap counts, in proportion of the lines read: the rest of a file whose output was cut was
+# never read.
 function Get-FileReading([object[]] $contextCalls) {
     $current = @{}
     foreach ($call in $contextCalls) {
@@ -568,8 +596,10 @@ function Get-FileReading([object[]] $contextCalls) {
         $key = ([IO.Path]::IsPathRooted($target) ? [IO.Path]::GetFullPath($target) : $target).ToLowerInvariant()
         if (Test-Change $call.Record) { $current.Remove($key) }
         if ([string] (Get-Field $call.Record 'tool') -ne 'Read') { continue }
+        $version = Get-Field $call.Record 'version'
+        if ($version -and $current.ContainsKey($key) -and $current[$key].Version -ne $version) { $current.Remove($key) }
         if (-not $current.ContainsKey($key)) {
-            $current[$key] = [pscustomobject]@{ Target = $target; Count = 0; Tokens = 0; Ranges = [Collections.Generic.List[object]]::new() }
+            $current[$key] = [pscustomobject]@{ Target = $target; Version = $version; Count = 0; Tokens = 0; Ranges = [Collections.Generic.List[object]]::new() }
             $current[$key]
         }
         $entry = $current[$key]
