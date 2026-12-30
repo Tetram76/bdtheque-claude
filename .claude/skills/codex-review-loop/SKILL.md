@@ -95,7 +95,10 @@ $since = (($now - $window), $weekStart | Sort-Object | Select-Object -First 1).U
 try {
   $comments = @(Invoke-GhBounded 1.2 'api', '--paginate', "repos/{owner}/{repo}/issues/comments?since=$since&per_page=100",
       '--jq', '.[]|select(.user.login=="chatgpt-codex-connector[bot]")|{created_at,updated_at,html_url,notice:(.body|test("usage limit";"i"))}' |
-    ConvertFrom-Json -DateKind Offset)
+    ConvertFrom-Json | ForEach-Object {
+      # explicit: ConvertFrom-Json only has -DateKind from PowerShell 7.5 on
+      $_.created_at = [DateTimeOffset]$_.created_at; $_.updated_at = [DateTimeOffset]$_.updated_at; $_
+    })
 } catch { 'query failed: retry'; exit 1 }
 $lastReview = $comments | Where-Object { -not $_.notice } | Sort-Object updated_at | Select-Object -Last 1
 $notices = @($comments | Where-Object notice | Sort-Object created_at)
