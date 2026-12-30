@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Rejeu d''une recherche enregistrée'
 description: 'Menu des recherches enregistrées sous « Recherche avancée », écran du rejeu sans les critères, valeurs des conditions variables demandées avant tout lancement, « Utiliser comme modèle », smartphone ; à lire pour tout rejeu d''une recherche enregistrée dans la consultation.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T09:00:00Z }
 ---
 
 # Rejeu d'une recherche enregistrée
@@ -29,7 +29,7 @@ Page à part, de haut en bas :
   - une ligne par condition variable, dans l'ordre des critères : sa phrase, c'est-à-dire la donnée et la comparaison, précédées du nom du lien pour une condition sur une fiche liée (« Éditions » puis « Éditeur est l'un de »), puis ses champs de valeur, tels que sur l'écran de la recherche avancée (la précision d'une date comprise) ;
   - les champs commencent vides, une condition variable n'ayant ni valeur enregistrée ni valeur par défaut ;
   - puis **« Rechercher »**, bouton principal.
-  - **Les valeurs sont demandées avant tout lancement** : la recherche n'est jamais lancée sans elles. Une valeur manquante met son champ en erreur, et la recherche ne part pas.
+  - **Les valeurs sont demandées avant tout lancement** : la recherche n'est jamais lancée sans elles. Une valeur manquante met son champ en erreur, et la recherche ne part pas : chaque champ vide prend le cadre d'erreur, sans aucun texte, et le premier reçoit le focus (décision de l'utilisateur, #859).
 - **Sans condition variable**, la recherche est lancée à l'ouverture de l'écran : ses résultats suivent la description.
 - **Bloc « Résultats »**, une fois la recherche lancée, présenté comme celui de l'écran de la recherche avancée : les fiches présentées comme dans la consultation, la pagination, « Aucune fiche ne remplit ces critères. » sans résultat.
 - **Smartphone** : chaque condition variable sur plusieurs lignes, sa phrase, puis ses champs ; les résultats comme dans leur liste au smartphone.

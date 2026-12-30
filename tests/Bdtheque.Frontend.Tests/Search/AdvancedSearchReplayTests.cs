@@ -55,18 +55,87 @@ public sealed class AdvancedSearchReplayTests : BunitContext, IDisposable
         Assert.DoesNotContain("Gaule", criteria.Find("form.criteria").OuterHtml, StringComparison.Ordinal);
     }
 
+    // The fields left empty take the frame of an error, and the first of them the focus, without any text (decision of the user,
+    // #859); the browser says nothing of them, whose bubble named only the first.
     [Fact]
-    public async Task AValueMissing_KeepsTheSearchFromLeaving_AndSaysSo()
+    public async Task AValueMissing_KeepsTheSearchFromLeaving_ItsFieldAloneInError_AndFocused_WithoutText()
     {
+        var reveal = JSInterop.SetupModule(module => module.Identifier == "import" && ((string)module.Arguments[0]!).EndsWith("entry-form.js"))
+            .SetupVoid("revealProblem", _ => true);
         var criteria = Open();
         var navigation = Services.GetRequiredService<NavigationManager>();
         var before = navigation.Uri;
+        Assert.Empty(criteria.FindAll("[aria-invalid]"));
 
         await criteria.InputAsync(() => criteria.FindAll(".criteria-replay-line input[type=number]")[0], "1", "the first tome");
+        var text = Text(criteria.Find("form.criteria"));
         await criteria.SubmitAsync("form");
 
         Assert.Equal(before, navigation.Uri);
-        Assert.EndsWith("Donnez une valeur à chaque condition de la recherche.", Text(criteria.Find(".criteria-replay [data-error-category]")), StringComparison.Ordinal);
+        var fields = criteria.FindAll(".criteria-replay-line input[type=number]");
+        Assert.Equal([null, "true"], fields.Select(f => f.GetAttribute("aria-invalid")));
+        Assert.All(fields, field => Assert.False(field.HasAttribute("required")));
+        Assert.Equal(text, Text(criteria.Find("form.criteria")));
+        Assert.Single(reveal.Invocations);
+    }
+
+    [Fact]
+    public async Task AFieldInError_LeavesItOnceGivenItsValue()
+    {
+        var criteria = Open();
+        await criteria.SubmitAsync("form");
+        Assert.Equal(2, criteria.FindAll("[aria-invalid=true]").Count);
+
+        await criteria.InputAsync(() => criteria.FindAll(".criteria-replay-line input[type=number]")[0], "1", "the first tome");
+
+        Assert.Null(criteria.FindAll(".criteria-replay-line input[type=number]")[0].GetAttribute("aria-invalid"));
+        Assert.Equal("true", criteria.FindAll(".criteria-replay-line input[type=number]")[1].GetAttribute("aria-invalid"));
+    }
+
+    // Whatever the type of its data, the control that enters the value missing, by its label.
+    public static TheoryData<string, SearchCondition, string, string> MissingValues => new()
+    {
+        { "a text", new SearchCriterion("title", Contains, []), "/conditions/0", "Valeur de « Titre »" },
+        { "a number", new SearchCriterion("volumeNumber", EqualTo, []), "/conditions/0", "Valeur de « Tome »" },
+        { "a year", new SearchCriterion("firstPublicationDate", EqualTo, []), "/conditions/0", "Valeur de « Date de première publication », année" },
+        { "a member of a list", new SearchCriterion("rating", Is, []), "/conditions/0", "Valeur de « Appréciation »" },
+        { "a member of a toggle", new SearchCriterion("possession", Is, []), "/conditions/0", "Valeur de « Possession »" },
+        { "a yes or no", new SearchCriterion("specialIssue", Is, []), "/conditions/0", "Valeur de « Hors-série »" },
+        { "members as tags", new SearchCriterion("rating", IsOneOf, []), "/conditions/0", "Ajouter une valeur à « Appréciation »" },
+        { "records", new SearchCriterion("record", IsOneOf, []), "/conditions/0", "Ajouter un album" },
+        { "linked records", new SearchLink("series", new SearchCriterion("record", IsOneOf, [])), "/conditions/0/condition", "Ajouter une série" },
+        {
+            "a number of linked records",
+            new SearchLink("editions", null, new SearchQuantifier(SearchQuantifierKind.Count, EqualTo, [])), "/conditions/0/quantifier", "Nombre de « Éditions »"
+        },
+    };
+
+    [Theory]
+    [MemberData(nameof(MissingValues))]
+    public async Task TheControlOfAValueMissing_IsInError_WhateverItsType(string type, SearchCondition condition, string variable, string label)
+    {
+        Search(condition, variable);
+        var criteria = Open();
+        Assert.Empty(InError(criteria));
+
+        await criteria.SubmitAsync("form");
+
+        Assert.True(InError(criteria) is [var control] && control == label, $"{type}: {string.Join(", ", InError(criteria))}");
+    }
+
+    // The parts of a date, each its own field: only those missing.
+    [Fact]
+    public async Task ADateToTheMonth_WithoutItsYear_OnlyItsYearInError()
+    {
+        Search(new SearchCriterion("firstPublicationDate", EqualTo, []), "/conditions/0");
+        var criteria = Open();
+        await criteria.ChangeAsync(() => criteria.Find("input[type=radio][value=Month]"), "Month", "the precision");
+        await criteria.ChangeAsync(() => criteria.Find(".criteria-month select"), "03", "the month");
+
+        await criteria.SubmitAsync("form");
+
+        Assert.Equal("true", criteria.Find(".criteria-year").GetAttribute("aria-invalid"));
+        Assert.Null(criteria.Find(".criteria-month select").GetAttribute("aria-invalid"));
     }
 
     [Fact]
@@ -114,11 +183,23 @@ public sealed class AdvancedSearchReplayTests : BunitContext, IDisposable
         Assert.Equal(new SavedSearchReplayAddress(Saved, values, Template: true).Href(), criteria.Find(".saved-search-replay-heading a").GetAttribute("href"));
     }
 
+    // The saved search replayed, of a single condition, whose variable one is that of the pointer.
+    private void Search(SearchCondition condition, string variable) =>
+        _api.Answers[$"/catalog/saved-searches/{Saved}"] = new SavedSearchDetail(
+            Saved, "Albums de Gaule par tome", null, EntityKind.Album, new SearchGroup(SearchOperator.And, [condition]), [variable]);
+
+    // The controls in error, by the label that names them: a field, a group of radio buttons, or a button, which is not said invalid.
+    private static List<string> InError(IRenderedComponent<AdvancedSearchCriteria> criteria) =>
+        [.. criteria.FindAll("[aria-invalid=true], button[data-error-focus]").Select(control =>
+            Words(control.GetAttribute("aria-label") ?? criteria.Find($"label[for='{control.Id}']").TextContent))];
+
     private IRenderedComponent<AdvancedSearchCriteria> Open(IReadOnlyDictionary<string, IReadOnlyList<string>>? values = null) =>
         Render<AdvancedSearchCriteria>(parameters => parameters
             .Add(c => c.Replay, Saved)
             .Add(c => c.ReplayValues, values)
             .Add(c => c.ReplayName, "Albums de Gaule par tome"));
 
-    private static string Text(IElement element) => string.Join(' ', element.TextContent.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+    private static string Text(IElement element) => Words(element.TextContent);
+
+    private static string Words(string text) => string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 }

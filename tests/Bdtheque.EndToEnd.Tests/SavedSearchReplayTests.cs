@@ -44,8 +44,10 @@ public sealed partial class SavedSearchReplayTests(ApplicationHost application) 
         var explanation = page.Locator(".advanced-search-explanation");
         await Assertions.Expect(explanation).ToContainTextAsync("valeur demandée au rejeu");
 
-        // Without its value, the search does not leave.
+        // Without its value, the search does not leave: its field is in error, and focused (decision of the user, #859).
         await Values(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true }).ClickAsync();
+        await Assertions.Expect(value).ToHaveAttributeAsync("aria-invalid", "true");
+        await Assertions.Expect(value).ToBeFocusedAsync();
         await Assertions.Expect(page).ToHaveURLAsync(ReplayWithoutValues());
 
         await value.FillAsync($"{_marker} un");
@@ -57,6 +59,39 @@ public sealed partial class SavedSearchReplayTests(ApplicationHost application) 
         // The value presented again, as searched, and said with the value of the launch.
         await Assertions.Expect(Values(page).GetByLabel("Valeur de « Libellé »", new() { Exact = true })).ToHaveValueAsync($"{_marker} un");
         await Assertions.Expect(explanation).ToContainTextAsync($"« {_marker} un »");
+    }
+
+    // Every field left empty is in error, whatever enters its value, and the first gets the focus: a number given, the toggle of a
+    // yes or no, whose first button does, then the addition of a record, a button.
+    [Theory, InEachTheme]
+    public async Task TheValuesMissing_AreInError_TheFirstFocused_WhateverEntersThem(string theme)
+    {
+        var saved = await PostSavedSearchAsync($"Albums {_marker}",
+        [
+            new SearchCriterion("volumeNumber", SearchComparison.EqualTo, []),
+            new SearchCriterion("specialIssue", SearchComparison.Is, []),
+            new SearchLink("series", new SearchCriterion("record", SearchComparison.IsOneOf, [])),
+        ], ["/conditions/0", "/conditions/1", "/conditions/2/condition"], EntityKind.Album);
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.SavedSearchReplay(saved.Id));
+        await WaitUntilInteractiveAsync(page);
+        await Values(page).GetByRole(AriaRole.Spinbutton).FillAsync("3");
+        var search = Values(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true });
+
+        await search.ClickAsync();
+
+        var toggle = Values(page).GetByRole(AriaRole.Radiogroup);
+        var add = Values(page).GetByRole(AriaRole.Button, new() { Name = "Ajouter une série", Exact = true });
+        await Assertions.Expect(toggle).ToHaveAttributeAsync("aria-invalid", "true");
+        await Assertions.Expect(add).ToHaveAttributeAsync("data-error-focus", "true");
+        await Assertions.Expect(Values(page).GetByRole(AriaRole.Spinbutton)).Not.ToHaveAttributeAsync("aria-invalid", "true");
+        await Assertions.Expect(toggle.GetByRole(AriaRole.Radio).First).ToBeFocusedAsync();
+
+        await toggle.GetByText("Oui", new() { Exact = true }).ClickAsync();
+        await Assertions.Expect(toggle).Not.ToHaveAttributeAsync("aria-invalid", "true");
+        await search.ClickAsync();
+        await Assertions.Expect(add).ToBeFocusedAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(ReplayWithoutValues());
     }
 
     [Theory, InEachTheme]
@@ -113,11 +148,12 @@ public sealed partial class SavedSearchReplayTests(ApplicationHost application) 
         // The handle of the value the wait returns, of no use.
         await (await page.WaitForFunctionAsync("() => document.querySelector('form.criteria[data-interactive]') !== null")).DisposeAsync();
 
-    private async Task<SavedSearchForm> PostSavedSearchAsync(string name, IReadOnlyList<SearchCondition> conditions, IReadOnlyList<string> variables)
+    private async Task<SavedSearchForm> PostSavedSearchAsync(
+        string name, IReadOnlyList<SearchCondition> conditions, IReadOnlyList<string> variables, EntityKind entity = EntityKind.Genre)
     {
         using var api = Application.CreateApiClient();
         using var response = await api.PostAsJsonAsync("/admin/saved-searches", new SavedSearchContent(
-            name, null, EntityKind.Genre, new SearchGroup(SearchOperator.And, conditions), variables));
+            name, null, entity, new SearchGroup(SearchOperator.And, conditions), variables));
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<SavedSearchForm>())!;
     }

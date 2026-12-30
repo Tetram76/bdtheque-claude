@@ -181,6 +181,31 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.UniverseRecord(child.Id)));
     }
 
+    // The whole line of a condition, signalled on hover, opens its panel wherever it is clicked, before its sentence, and between it
+    // and its cross as after it; the cross keeps its action (visuel/charte-graphique/convivialite-et-efficacite.md, #860).
+    [Theory, InEachTheme]
+    public async Task AClickAnywhereOnTheLineOfACondition_OpensItsPanel_ItsCrossRemovingIt(string theme)
+    {
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.AdvancedSearch);
+        await WaitUntilInteractiveAsync(page);
+        var line = Criteria(page).Locator(".criteria-condition");
+        var box = (await line.BoundingBoxAsync())!;
+        var cross = (await line.Locator(".criteria-remove").BoundingBoxAsync())!;
+
+        foreach (var x in new[] { 2, cross.X - box.X - 2, box.Width - 2 })
+        {
+            await line.ClickAsync(new() { Position = new() { X = x, Y = box.Height / 2 } });
+            await Assertions.Expect(Panel(page)).ToBeVisibleAsync();
+            await page.Keyboard.PressAsync("Escape");
+            await Assertions.Expect(Panel(page)).ToHaveCountAsync(0);
+        }
+
+        await line.Locator(".criteria-remove").ClickAsync();
+        await Assertions.Expect(line).ToHaveCountAsync(0);
+        await Assertions.Expect(Panel(page)).ToHaveCountAsync(0);
+    }
+
     // Escape closes the menu of the data first, a popover above the panel, then the panel, the criteria intact (visuel/recherche-avancee/
     // recherche-avancee.md).
     [Theory, InEachTheme]

@@ -112,7 +112,7 @@ public sealed class SavedSearchReplayTests : BunitContext, IDisposable
         Assert.Equal("Tome est compris entre", Text(line.QuerySelector(".criteria-replay-sentence")!));
         var fields = line.QuerySelectorAll("input[type=number]");
         Assert.Equal(2, fields.Length);
-        Assert.All(fields, field => Assert.True(field.HasAttribute("required") && string.IsNullOrEmpty(field.GetAttribute("value"))));
+        Assert.All(fields, field => Assert.True(field.GetAttribute("aria-required") == "true" && string.IsNullOrEmpty(field.GetAttribute("value"))));
         Assert.Empty(page.FindAll(".advanced-search-results"));
         Assert.Empty(_api.Written);
     }

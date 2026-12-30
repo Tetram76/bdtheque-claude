@@ -100,7 +100,7 @@ Les scripts de l'application sont courts, écrits à la main et sans dépendance
 | `combobox.js` | Ce module retient l'action des touches du clavier qu'emploient les listes d'options : celle d'un choix de fiche par son nom, tant qu'elle est ouverte, et celle d'un choix dans une liste, dont le bouton ne doit pas être cliqué par Entrée ou Espace. |
 | `saved-row.js` | Il amène au milieu de l'écran la ligne de la fiche qui vient d'être enregistrée, que sa liste signale, au chargement comme après une navigation améliorée. |
 | `touch-drag.js` | Il permet de glisser au doigt, après un appui long, les visuels d'une édition. Il soulève une copie de la vignette sous le doigt, encadre celle dont elle prendra la place, fait défiler la page au bord de l'écran, et traduit le geste en évènements `dragstart`, `drop` et `dragend` : [`EditionVisualsEditor`](../../../src/Bdtheque.Frontend/Components/Controls/EditionVisualsEditor.razor) réordonne ainsi les visuels par le même code qu'à la souris. |
-| `entry-form.js` | Ce module met en vue le premier champ à corriger après un refus de l'API, dans une fiche de saisie comme dans un panneau latéral. Il donne aussi le focus au premier champ d'une fiche de saisie en page, à son arrivée. |
+| `entry-form.js` | Ce module met en vue le premier champ à corriger après un refus de l'API, dans une fiche de saisie comme dans un panneau latéral, et le premier champ sans valeur au rejeu d'une recherche enregistrée. Il donne aussi le focus au premier champ d'une fiche de saisie en page, à son arrivée. |
 | `themes/planche.js` | Il réalise le dessin propre au thème « La planche encrée ». |
 
 ## Tests

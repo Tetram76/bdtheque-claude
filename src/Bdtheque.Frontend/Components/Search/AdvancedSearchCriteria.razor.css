@@ -67,6 +67,14 @@
     cursor: pointer;
 }
 
+/* The click of the sentence reaches its whole line, as the hover that signals it does (#860): its conjunction, its padding and
+   the gap before the cross; positioned on the line (.criteria-line). */
+button.criteria-sentence::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
 .criteria-condition:hover,
 .criteria-line[data-selected] {
     background: var(--color-nest);
@@ -151,6 +159,8 @@ button.criteria-hole {
 .criteria-remove {
     flex: none;
     align-self: center;
+    /* Above the area of the sentence, which covers the line; not positioned, for its own touch area to stay that of the line. */
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
