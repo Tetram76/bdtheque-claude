@@ -81,6 +81,10 @@ let currentScreen = 0;
 // was not seen. It is what they judge and validate, so it changes on their word alone, never when this page is updated.
 let launched = '';
 let ready = false;
+// The buttons are enabled or disabled by paint() alone, from this state and the pending work of each card: a repaint may
+// come at any time, from a change of screen or of the saved progress, and would undo what another function has set.
+let sendingValidation = false;
+let validatedCommit = '';
 let database = null;
 let comments = null;
 let assets = null;
@@ -172,6 +176,18 @@ function capture(assetId) {
   return node;
 }
 
+// Pending work is counted, not flagged: captures may be added while others are still uploading.
+async function whilePending(card, work) {
+  card.pending += 1;
+  paint();
+  try {
+    await work();
+  } finally {
+    card.pending -= 1;
+    paint();
+  }
+}
+
 // True once sent, otherwise the reason to show.
 async function sendToClaude(node, text) {
   if (!comments) {
@@ -189,16 +205,18 @@ async function sendToClaude(node, text) {
   }
 }
 
-async function savePoint(id, state, remark) {
+function savePoint(id, state, remark) {
+  return whilePending(cards[id], () => writePoint(id, state, remark));
+}
+
+async function writePoint(id, state, remark) {
   const card = cards[id];
   const remarks = [...(records[id]?.remarks || [])];
   if (remark) {
     remarks.push({ ...remark, commit: launched });
   }
   const record = { state, commit: launched, at: new Date().toISOString(), remarks };
-  for (const action of card.actions) {
-    action.disabled = true;
-  }
+  validatedCommit = '';
   try {
     await database.doc(`points/${id}`).set(record);
     records[id] = record;
@@ -208,7 +226,6 @@ async function savePoint(id, state, remark) {
   } catch (error) {
     card.message.textContent = `Avancement non enregistré (${codeOf(error)}). Réessayez.`;
   }
-  paint();
 }
 
 async function saveLaunched() {
@@ -272,7 +289,6 @@ function reportForm(point, card, reference) {
       card.message.textContent = 'Ajout de captures indisponible ici.';
       return;
     }
-    send.disabled = true;
     card.message.textContent = 'Ajout de la capture…';
     let failure = '';
     for (const image of images) {
@@ -284,22 +300,26 @@ function reportForm(point, card, reference) {
       }
     }
     card.message.textContent = failure;
-    paint();
   }
 
   async function report() {
+    if (card.pending) {
+      return;
+    }
+    await whilePending(card, sendReport);
+  }
+
+  async function sendReport() {
     const remark = { text: text.value.trim(), shots: [...captureIds] };
     if (!remark.text && !remark.shots.length) {
       return;
     }
-    send.disabled = true;
     card.message.textContent = 'Envoi…';
     const list = remark.shots.length ? ` [captures : ${remark.shots.join(', ')}]` : '';
     const sent = await sendToClaude(
       card.node, `[PR ${pullRequest}, ${launched}] ${reference} : ${remark.text || 'voir la capture'}${list}`);
     if (sent !== true) {
       card.message.textContent = sent;
-      paint();
       return;
     }
     text.value = '';
@@ -313,13 +333,13 @@ function reportForm(point, card, reference) {
   file.onchange = () => {
     const files = [...file.files];
     file.value = '';
-    addCaptures(files);
+    whilePending(card, () => addCaptures(files));
   };
   form.onpaste = event => {
     const files = [...event.clipboardData.files];
     if (files.some(item => item.type.startsWith('image/'))) {
       event.preventDefault();
-      addCaptures(files);
+      whilePending(card, () => addCaptures(files));
     }
   };
   form.ondragover = event => {
@@ -330,7 +350,8 @@ function reportForm(point, card, reference) {
   form.ondrop = event => {
     event.preventDefault();
     form.classList.remove('over');
-    addCaptures(event.dataTransfer.files);
+    const files = [...event.dataTransfer.files];
+    whilePending(card, () => addCaptures(files));
   };
   form.onsubmit = event => {
     event.preventDefault();
@@ -387,6 +408,7 @@ function pointCard(screen, point) {
   const actions = element('div', 'act');
   const card = {
     node,
+    pending: 0,
     state: element('span', 'st'),
     remarks: element('ul', 'rem'),
     message: element('output', 'msg'),
@@ -395,7 +417,6 @@ function pointCard(screen, point) {
   };
   const { form, send, toggle } = reportForm(point, card, `${screen.title} / ${point.title} (${point.id})`);
   card.send = send;
-  card.actions = [card.good, card.undo, send];
   cards[point.id] = card;
 
   node.id = `p-${point.id}`;
@@ -470,7 +491,7 @@ function remarkItem(remark) {
 function paintPoint(id) {
   const card = cards[id];
   const state = stateOf(id);
-  const locked = !database || !launched;
+  const locked = !database || !launched || card.pending > 0;
   card.node.dataset.s = state;
   card.node.hidden = byId('hide').checked && state === 'ok';
   card.state.textContent = stateText(id);
@@ -526,10 +547,12 @@ function paint() {
   paintProgress(counts);
 
   const done = counts.ok === pointIds.length && launched !== '';
-  byId('run').disabled = !ready;
+  // What is being sent and saved names one commit: it does not change halfway.
+  const working = sendingValidation || Object.values(cards).some(card => card.pending > 0);
+  byId('run').disabled = !ready || working;
   byId('run').value = launched;
   byId('runtext').textContent = launchedText();
-  byId('all').disabled = !done;
+  byId('all').disabled = !done || sendingValidation || validatedCommit === launched;
   byId('all').textContent = launched ? `Je valide le commit ${launched}` : 'Je valide ce commit';
   byId('endtext').textContent = done
     ? 'Tous les points sont validés. Un dernier clic l\'annonce à Claude.'
@@ -537,11 +560,17 @@ function paint() {
 }
 
 async function validateCommit() {
-  byId('all').disabled = true;
+  const commit = launched;
+  sendingValidation = true;
+  paint();
   const sent = await sendToClaude(
-    byId('end'), `[PR ${pullRequest}, ${launched}] Je valide le commit ${launched} : tous les points sont validés.`);
+    byId('end'), `[PR ${pullRequest}, ${commit}] Je valide le commit ${commit} : tous les points sont validés.`);
+  sendingValidation = false;
+  if (sent === true) {
+    validatedCommit = commit;
+  }
   byId('allmsg').textContent = sent === true ? 'Validation envoyée.' : sent;
-  byId('all').disabled = sent === true;
+  paint();
 }
 
 // ---- Start
