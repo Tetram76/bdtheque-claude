@@ -200,7 +200,8 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
 
         foreach (var x in new[] { 2, sentence - 2 })
         {
-            await line.HoverAsync(new() { Position = new() { X = x, Y = box.Height / 2 } });
+            // Forced: the driver otherwise waits for the line to take the pointer, which its margin never does.
+            await line.HoverAsync(new() { Position = new() { X = x, Y = box.Height / 2 }, Force = true });
             Assert.Equal(rest, await line.EvaluateAsync<string>(tint));
             Assert.True(await line.EvaluateAsync<bool>("""
                 (line, x) => {

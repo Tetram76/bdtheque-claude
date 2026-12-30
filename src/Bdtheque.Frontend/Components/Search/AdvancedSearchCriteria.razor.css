@@ -76,8 +76,16 @@ button.criteria-sentence::after {
     inset-inline-start: calc(1.75rem + 2 * var(--space-s));
 }
 
-/* Signalled from what is clicked only: its margin opens nothing. */
-.criteria-condition:has(:is(.criteria-sentence, .criteria-remove):hover),
+/* Its buttons alone take the pointer: its margin opens nothing, and does not signal the line. */
+.criteria-condition {
+    pointer-events: none;
+}
+
+.criteria-condition > button {
+    pointer-events: auto;
+}
+
+.criteria-condition:hover,
 .criteria-line[data-selected] {
     background: var(--color-nest);
     box-shadow: inset 3px 0 0 var(--color-accent);
