@@ -4,7 +4,7 @@ title: 'Livres blancs du projet'
 description: 'Livres blancs du projet, version complète et digest, en Markdown et en PDF, dans un dossier dédié hors du /.speckit/ : objet, cible, forme, méthode d''analyse factuelle, mise à jour à la demande de l''utilisateur uniquement, historique des versions, PDF modifié avec son texte ; à lire pour rédiger ou modifier l''un d''eux.'
 applies_to:
   - 'docs/livre-blanc/**'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T18:31:27Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T18:47:32Z }
 ---
 
 # Livres blancs du projet
@@ -36,9 +36,9 @@ Les règles ci-dessous valent pour les deux documents, sauf mention contraire. L
 - **Un PDF mis en page comme une publication** (exigence de l'utilisateur), et non comme l'impression d'une page web : couverture, sommaire paginé, titre courant et numéros de page.
 - **Rien d'étranger à son objet** : pas de règles de conduite de l'agent, ni de sujets sans rapport réunis.
 
-## Contrôles présentés
+## Contrôles présentés par ces deux livres blancs
 
-Exigences de l'utilisateur. Les livres blancs présentent les contrôles qui permettent de vérifier le travail des agents et la qualité du travail produit, sans en réduire la portée : un contrôle peut porter sur autre chose que le produit ou le travail de l'agent (ex. la sécurité, qui couvre aussi l'outillage du projet).
+Exigences de l'utilisateur, propres à ces deux livres blancs, dont le sujet est l'efficacité de l'IA : un autre livre blanc n'a pas à présenter les contrôles si cela n'a pas d'intérêt pour son sujet. Ces deux-ci présentent ceux qui permettent de vérifier le travail des agents et la qualité du travail produit, sans en réduire la portée : un contrôle peut porter sur autre chose que le produit ou le travail de l'agent (ex. la sécurité, qui couvre aussi l'outillage du projet).
 
 - **Version complète** : la liste détaillée des contrôles, avec leur nature, leurs effets, leurs déclencheurs, leur périodicité et leur caractère déterministe ou non.
 - **Digest** : au moins l'énumération des contrôles en place, chacun avec une description courte.
