@@ -104,37 +104,46 @@ function Get-Target($toolInput) {
     }
 }
 
-# The files of the commits made in a folder since a time, each with the bytes of the lines its commit added, $null for a
-# binary file; nothing, not even an empty list, when git finds no working copy there. The reflog tells the commits made
-# here from what a merge, a rebase or a switch of branch brought, and what an amended commit held before: only what the
-# amendment changed is counted.
-function Get-CommittedFile([string] $directory, [DateTimeOffset] $since) {
-    $root = git -C $directory rev-parse --show-toplevel 2>$null
-    if ($LASTEXITCODE) { return }
-    $git = { git -c core.quotePath=false -C $root @args; if ($LASTEXITCODE) { throw "git $args" } }
+# The commits made in a working copy since a time, each with the state it started from. The reflog tells them from what a
+# merge, a rebase or a switch of branch brought, and gives what an amended commit held before: only what the amendment
+# changed is counted.
+function Get-RecentCommit($git, [DateTimeOffset] $since) {
     $entries = @(& $git log -g -n 50 --date=unix '--format=%H%x09%gd%x09%gs' | ForEach-Object {
             $commit, $selector, $action = $_ -split "`t", 3
             [pscustomobject]@{ Commit = $commit; At = [long] ($selector -replace '^.*@\{(\d+)\}$', '$1'); Action = $action }
         })
-    $files = for ($i = 0; $i -lt $entries.Count -and $entries[$i].At -ge $since.ToUnixTimeSeconds(); $i++) {
+    for ($i = 0; $i -lt $entries.Count -and $entries[$i].At -ge $since.ToUnixTimeSeconds(); $i++) {
         if ($entries[$i].Action -notmatch '^commit( \((initial|amend)\))?:') { continue }
-        $commit = $entries[$i].Commit
         $from = if ($Matches[2] -eq 'initial') { '' | & $git mktree }
         elseif ($i + 1 -lt $entries.Count) { $entries[$i + 1].Commit }
-        else { "$commit^" }
-        foreach ($line in & $git diff-tree -r --no-renames --numstat $from $commit) {
+        else { "$($entries[$i].Commit)^" }
+        [pscustomobject]@{ Commit = $entries[$i].Commit; From = $from }
+    }
+}
+
+# The bytes of the lines a commit added to a file.
+function Get-AddedByte($git, $change, [string] $path) {
+    $total = 0
+    # The header of the patch, whose '+++' names the file, ends at the first hunk.
+    $inHunk = $false
+    foreach ($text in & $git diff-tree -r --no-renames -p -U0 $change.From $change.Commit -- ":(top,literal)$path") {
+        if ($text.StartsWith('@@')) { $inHunk = $true }
+        elseif ($inHunk -and $text.StartsWith('+')) { $total += [Text.Encoding]::UTF8.GetByteCount($text) }
+    }
+    $total
+}
+
+# The files of the commits made in a folder since a time, each with the bytes of the lines its commit added, $null for a
+# binary file; nothing, not even an empty list, when git finds no working copy there.
+function Get-CommittedFile([string] $directory, [DateTimeOffset] $since) {
+    $root = git -C $directory rev-parse --show-toplevel 2>$null
+    if ($LASTEXITCODE) { return }
+    $git = { git -c core.quotePath=false -C $root @args; if ($LASTEXITCODE) { throw "git $args" } }.GetNewClosure()
+    $files = foreach ($change in Get-RecentCommit $git $since) {
+        foreach ($line in & $git diff-tree -r --no-renames --numstat $change.From $change.Commit) {
             $added, $null, $path = $line -split "`t", 3
-            $bytes = if ($added -ne '-') {
-                $total = 0
-                # The header of the patch, whose '+++' names the file, ends at the first hunk.
-                $inHunk = $false
-                foreach ($text in & $git diff-tree -r --no-renames -p -U0 $from $commit -- ":(top,literal)$path") {
-                    if ($text.StartsWith('@@')) { $inHunk = $true }
-                    elseif ($inHunk -and $text.StartsWith('+')) { $total += [Text.Encoding]::UTF8.GetByteCount($text) }
-                }
-                $total
-            }
-            @{ commit = $commit; path = Join-Path $root $path; added = $bytes }
+            $bytes = if ($added -ne '-') { Get-AddedByte $git $change $path }
+            @{ commit = $change.Commit; path = Join-Path $root $path; added = $bytes }
         }
     }
     , @($files)

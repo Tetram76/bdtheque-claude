@@ -43,6 +43,18 @@ public sealed partial class ConsumptionScriptTests
     }
 
     [Fact]
+    public async Task Hook_RecordsTheFilesOfTheFirstCommitOfARepository()
+    {
+        await Processes.GitAsync(Root, "init", "--quiet", "--initial-branch=main");
+        await WriteAsync(Root, "src/App.cs", "one\n");
+        await CommitAsync("first");
+
+        var record = await HookAsync("git commit -m first", Root);
+
+        Assert.Contains(Committed(record), file => file.Path.EndsWith("App.cs", StringComparison.Ordinal) && file.Added == 4);
+    }
+
+    [Fact]
     public async Task Hook_LeavesOutTheCommitsTheCommandDidNotMake()
     {
         await InitializeRepositoryAsync();
