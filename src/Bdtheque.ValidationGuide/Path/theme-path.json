@@ -1,10 +1,10 @@
 {
-  "fingerprint": "95128ca6e17eb79b5c3d66bb78c5329f1e220993025ba27f7af919099a2286a7",
-  "contractCount": 293,
+  "fingerprint": "8d3ee47bbecc20aec6cad083410a94403d104b9f90de098cc6d42e94146951e7",
+  "contractCount": 294,
   "steps": [
     {
       "state": "dashboard",
-      "new": 148,
+      "new": 149,
       "alsoCovers": [
         "not-yet-implemented"
       ],
