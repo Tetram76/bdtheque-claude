@@ -4,7 +4,7 @@ title: 'Livres blancs du projet'
 description: 'Ce qu''est un livre blanc, quel que soit son sujet (principe, forme, analyse factuelle, dossier hors du /.speckit/, Markdown et PDF, mise à jour à la demande de l''utilisateur uniquement), puis ce qui est propre aux deux du projet, version complète et digest (sujet, cible, contrôles présentés) ; à lire pour rédiger ou modifier l''un d''eux.'
 applies_to:
   - 'docs/livre-blanc/**'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T18:52:38Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T18:53:41Z }
 ---
 
 # Livres blancs du projet
@@ -18,9 +18,9 @@ Ce concept dit d'abord ce qu'est un livre blanc, quel que soit son sujet, puis c
 Un livre blanc présente la solution au problème qu'il aborde, et non une partie de la solution. Ce n'est ni un simple constat, ni une fiction.
 
 - **Élément laissé de côté, signalé avec sa raison** : ce que le livre blanc ne présente pas de la solution est signalé, avec sa raison, au moins dans le livre blanc lui-même.
-- **Cible** : chaque livre blanc a la sienne, à laquelle il s'adresse ; il reste compréhensible par quelqu'un d'extérieur au projet.
+- **Cible** : la cible d'un livre blanc est le public auquel il est destiné (ex. des équipes techniques). Chaque livre blanc a la sienne, et il est écrit pour elle : il s'adresse à ces lecteurs, et leur reste compréhensible même s'ils ne connaissent pas le projet.
 - **Des visuels plutôt qu'un long discours.**
-- **Rien d'étranger à son objet** : pas de sujets sans rapport réunis.
+- **Rien d'étranger à son objet** : il ne traite que du problème qu'il aborde et de sa solution, sans réunir des sujets qui n'ont pas de rapport entre eux.
 
 ### Méthode : une analyse factuelle
 
@@ -28,7 +28,7 @@ C'est le point sur lequel l'utilisateur insiste le plus : un livre blanc est une
 
 - **Aucune interprétation présentée comme un fait** : le texte dit ce que les données établissent, et rien de plus.
 - **Pas de mesure, pas de conclusion** : quand rien ne mesure l'effet d'un changement (une règle, un outil, un réglage), le livre blanc écrit que cet effet n'est pas connu. Il n'affirme ni que le changement a été utile, ni qu'il a été sans effet.
-- **Aucun écart présenté comme une évolution s'il peut venir du hasard.**
+- **Aucun écart présenté comme une évolution s'il peut venir du hasard** : une différence entre deux mesures ne prouve pas à elle seule que quelque chose a changé.
 - **Des chiffres datés et sourcés.**
 
 ### Emplacement et formats
@@ -51,8 +51,8 @@ Ils sont consacrés au second objectif du projet, l'évaluation de l'agent ([Obj
 
 ### Deux versions, dans `/docs/livre-blanc/`
 
-- **La version complète** porte toute l'analyse. Sa cible : en priorité les équipes techniques. Elle indique à quelle date les chiffres ont été relevés, et d'où vient chacun d'eux (GitHub, SonarQube Cloud, bilans de session…).
-- **Le digest** en est tiré : il n'affirme rien qu'elle n'établisse. Sa cible : les autres publics, qui intéressent aussi le projet, sans un document pour chacun d'eux.
+- **La version complète** porte toute l'analyse. Sa cible est, en priorité, les équipes techniques. Elle indique à quelle date les chiffres ont été relevés, et d'où vient chacun d'eux (GitHub, SonarQube Cloud, bilans de session…).
+- **Le digest** est la version courte, tirée de la version complète : il n'affirme rien qu'elle n'établisse. Sa cible est l'ensemble des autres publics, qui intéressent aussi le projet : ce seul document s'adresse à tous.
 
 ### Contrôles présentés
 
