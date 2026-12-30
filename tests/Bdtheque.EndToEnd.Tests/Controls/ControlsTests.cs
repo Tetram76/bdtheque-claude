@@ -22,6 +22,7 @@ public sealed partial class ControlsTests(ApplicationHost application) : Browser
         await toggle.ClickAsync();
 
         await Assertions.Expect(menu).ToBeVisibleAsync();
+        await Assertions.Expect(menu.GetByRole(AriaRole.Link).First).ToBeFocusedAsync();
         var (button, panel) = (await toggle.BoundingBoxAsync(), await menu.BoundingBoxAsync());
         Assert.True(panel!.Y >= button!.Y + button.Height, "The menu is not under its button.");
         Assert.Equal(button.X + button.Width, panel.X + panel.Width, 1);

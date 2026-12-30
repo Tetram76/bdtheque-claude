@@ -27,10 +27,23 @@
     min-block-size: 1.75rem;
     padding: 0.125rem var(--space-s);
     box-sizing: border-box;
-    /* Square on the side of the bar of the accent that marks it, rounded as a nested block on the other. */
-    border-radius: 0 var(--radius-nest) var(--radius-nest) 0;
-    /* The touch area of its cross is positioned on it (.criteria-remove::after). */
+    /* The touch area of its cross and its mark are positioned on it (.criteria-remove::after, .criteria-line::before), the mark
+       under its text but above the block. */
     position: relative;
+    isolation: isolate;
+    /* Where its sentence starts, but for the gap after its conjunction, which keeps the bar of its mark off the letters. */
+    --line-start: calc(1.75rem + var(--space-s));
+}
+
+/* The mark of a line, tint and bar: from its sentence to its end, never in the margin before it (decision of the user, #860). */
+.criteria-line::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    inset-inline-start: var(--line-start);
+    z-index: -1;
+    /* Square on the side of its bar, rounded as a nested block on the other. */
+    border-radius: 0 var(--radius-nest) var(--radius-nest) 0;
 }
 
 /* « Rechercher des [albums] qui remplissent [toutes] les conditions suivantes : », the head of the plan. */
@@ -53,7 +66,7 @@
     min-inline-size: 0;
 }
 
-/* The sentence of a condition, a button whose whole line is signalled on hover, no part of it looking like a link
+/* The sentence of a condition, a button whose whole line is signalled when it is hovered, no part of it looking like a link
    (visuel/charte-graphique/convivialite-et-efficacite.md, élément modifiable signalé au survol). */
 .criteria-sentence {
     flex: 1 1 auto;
@@ -67,18 +80,32 @@
     cursor: pointer;
 }
 
-.criteria-condition:hover,
-.criteria-line[data-selected] {
+/* The click of the sentence reaches the end of its line, and its whole height, over what its mark covers: what is signalled is what
+   is clicked, never the margin before it (decision of the user, #860); positioned on the line (.criteria-line). */
+button.criteria-sentence::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    inset-inline-start: var(--line-start);
+}
+
+/* Its buttons alone take the pointer: its margin opens nothing, and does not signal the line. */
+.criteria-condition {
+    pointer-events: none;
+}
+
+.criteria-condition > button {
+    pointer-events: auto;
+}
+
+.criteria-condition:hover::before,
+.criteria-line[data-selected]::before {
     background: var(--color-nest);
     box-shadow: inset 3px 0 0 var(--color-accent);
 }
 
-.criteria-condition:hover {
-    cursor: pointer;
-}
-
 /* A line whose value is missing in the criteria searched, signalled in the colour of an alert. */
-.criteria-line[data-missing] {
+.criteria-line[data-missing]::before {
     box-shadow: inset 3px 0 0 var(--color-alert);
 }
 
@@ -151,6 +178,8 @@ button.criteria-hole {
 .criteria-remove {
     flex: none;
     align-self: center;
+    /* Above the area of the sentence, which covers the line; not positioned, for its own touch area to stay that of the line. */
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -201,7 +230,7 @@ button.criteria-hole {
     padding-block-start: var(--space-s);
 }
 
-/* The additions and the restoring of a removal are links. */
+/* The additions are links. */
 .criteria-add-link {
     padding: 0;
     border: 0;
@@ -218,9 +247,10 @@ button.criteria-hole {
     font-style: italic;
 }
 
-.criteria-removed .criteria-add-link {
-    font-style: normal;
-    font-weight: var(--font-weight-strong);
+/* Its arrow takes the place of the cross that removed the condition, as for a tag or a collection removed (decision of the user,
+   #860). */
+.criteria-restore {
+    color: var(--color-accent-text);
 }
 
 /* The bar of the actions, after the block of the criteria, held at the bottom of the screen while they are in view, as the bar
