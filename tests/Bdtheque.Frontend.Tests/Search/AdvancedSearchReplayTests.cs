@@ -109,7 +109,7 @@ public sealed class AdvancedSearchReplayTests : BunitContext, IDisposable
             (new SearchLink("editions", null, new SearchQuantifier(SearchQuantifierKind.Count, EqualTo, [])), "/conditions/0/quantifier", "Nombre de « Éditions »"),
     };
 
-    public static TheoryData<string> MissingValues => new(Missing.Keys);
+    public static TheoryData<string> MissingValues => [.. Missing.Keys];
 
     [Theory]
     [MemberData(nameof(MissingValues))]
