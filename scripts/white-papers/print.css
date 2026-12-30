@@ -95,6 +95,9 @@
   article tbody tr:first-child { break-after: avoid; }
   article tbody tr:last-child { break-before: avoid; }
   article td a { white-space: nowrap; }
+  article td ul { padding-left: 3mm; margin: .6mm 0 0; }
+  article td ul:first-child { margin-top: 0; }
+  article td li { margin-bottom: .5mm; }
 
   /* Figures */
   article p:has(> img) { break-inside: avoid; margin: 3.5mm 0 4.5mm; }

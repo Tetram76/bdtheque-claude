@@ -111,13 +111,13 @@ L'agent écrit tout le code. Personne d'autre ne peut donc dire, de mémoire, si
 
 | Ce qui peut mal tourner | Ce que fait le projet |
 | --- | --- |
-| **L'agent ne suit pas une règle**, parce qu'il ne l'a pas lue ou l'a oubliée. | Un outil refuse qu'il modifie un fichier tant qu'il n'a pas lu les règles de ce fichier. À chaque étape de son travail, un rappel lui signale les règles qu'il n'a pas lues. |
-| **L'application ne fait pas ce que le propriétaire voulait.** | Le propriétaire décide de ce qu'elle doit faire avant que le code soit écrit, et choisit l'aspect des écrans sur des images. Il essaie ensuite tout ce qui change pour lui, et doit donner son accord avant l'intégration. |
-| **Le code contient un défaut.** | Des tests automatiques vérifient que l'application fonctionne et que ses écrans n'ont pas changé par erreur. Un service extérieur, SonarQube Cloud, analyse le code, puis une seconde IA le relit. |
-| **Un défaut est passé quand même.** | Chaque semaine, le code est analysé dans son ensemble, un outil attaque l'application pour trouver ses failles, et l'agent examine la clarté et la cohérence des écrans. |
-| **Une faille est découverte dans un composant** ou un outil que le projet utilise, mais n'a pas écrit. | Un relevé automatique cherche chaque jour les failles connues. L'agent installe la version corrigée dès qu'elle existe. |
-| **L'agent répète la même erreur**, ou consomme plus que nécessaire. | À la fin de chaque tâche, il déclare ses erreurs et ce qu'il a consommé. Ces bilans sont relus ensemble chaque semaine, pour corriger ce qui l'a induit en erreur. |
-| **Un contrôle ne détecte plus rien**, sans que personne s'en aperçoive. | Les outils de contrôle ont leurs propres tests. Chaque semaine, des défauts sont introduits exprès dans les règles métier, pour voir si les tests les détectent. |
+| **L'agent ne suit pas une règle**<br/>Il ne l'a pas lue, ou l'a oubliée | <ul><li>Un outil refuse qu'il modifie un fichier dont il n'a pas lu les règles</li><li>À chaque étape, un rappel lui signale celles qu'il n'a pas lues</li></ul> |
+| **L'application ne fait pas ce que le propriétaire voulait** | <ul><li>**Avant le code**, le propriétaire décide de ce qu'elle doit faire, et choisit l'aspect des écrans sur des images</li><li>**Avant l'intégration**, il essaie tout ce qui change pour lui, et doit donner son accord</li></ul> |
+| **Le code contient un défaut** | <ul><li>Des tests automatiques vérifient que l'application fonctionne, et que ses écrans n'ont pas changé par erreur</li><li>Un service extérieur, SonarQube Cloud, analyse le code</li><li>Une seconde IA le relit</li></ul> |
+| **Un défaut est passé quand même** | Chaque semaine :<ul><li>le code est analysé dans son ensemble</li><li>un outil attaque l'application pour trouver ses failles</li><li>l'agent examine la clarté et la cohérence des écrans</li></ul> |
+| **Une faille est découverte dans un composant**<br/>Ou dans un outil que le projet utilise, mais n'a pas écrit | <ul><li>Chaque jour, un relevé automatique cherche les failles connues</li><li>L'agent installe la version corrigée dès qu'elle existe</li></ul> |
+| **L'agent répète la même erreur**<br/>Ou consomme plus que nécessaire | <ul><li>À la fin de chaque tâche, il déclare ses erreurs et ce qu'il a consommé</li><li>Chaque semaine, ces bilans sont relus ensemble, pour corriger ce qui l'a induit en erreur</li></ul> |
+| **Un contrôle ne détecte plus rien**<br/>Sans que personne s'en aperçoive | <ul><li>Les outils de contrôle ont leurs propres tests</li><li>Chaque semaine, des défauts sont introduits exprès dans les règles métier, pour voir si les tests les détectent</li></ul> |
 
 Ce tableau résume le principe. Les 62 contrôles sont présentés un par un dans les parties suivantes, regroupés en cinq sujets.
 
@@ -126,26 +126,23 @@ Ce tableau résume le principe. Les 62 contrôles sont présentés un par un dan
 Quatre notions servent à lire les tableaux.
 
 - **Déterministe** : le contrôle applique une règle fixe, sans jugement. Sur le même code, avec les mêmes outils et les mêmes données, il est conçu pour donner le même résultat. Un contrôle **non déterministe** peut donner un résultat différent d'une fois à l'autre, le plus souvent parce qu'il repose sur l'appréciation d'une IA ou d'une personne.
-- **Nature technique** : ce qui exécute un contrôle déterministe, ou la partie déterministe d'un contrôle, est écrit en italique dans la dernière colonne.
+- **Nature technique** : ce qui exécute un contrôle déterministe, ou la partie déterministe d'un contrôle, est écrit en italique dans la dernière colonne. ⚙️ désigne ce que fait l'outil, 🧠 ce qui relève d'un jugement.
   - **Hook de l'agent** : contrôle que Claude Code, l'outil de l'agent, lance de lui-même avant ou après une action de l'agent. Il ne voit que ce que fait l'agent.
   - **Hook Git** : contrôle que Git lance de lui-même, par exemple à chaque commit, quel que soit son auteur. Le dépôt n'en contient aucun : les contrôles faits au moment d'un commit sont des hooks de l'agent.
   - **GitHub Actions** : service de GitHub qui exécute des scripts, des tests ou des outils, à chaque modification ou à heure fixe. Sur une Pull Request, les contrôles les plus lourds sont omis quand les fichiers modifiés ne peuvent pas les faire échouer.
   - **Ruleset** : règles que GitHub applique lui-même à la branche principale. C'est lui qui interdit la fusion quand un contrôle exigé échoue.
-- **Effet** : un contrôle peut bloquer de deux façons. **Bloque** signifie qu'un outil refuse l'action. **Bloque par règle** signifie que rien ne l'empêche techniquement : l'agent doit s'arrêter de lui-même, parce qu'une règle du projet le lui impose.
+- **Effet** : ce que provoque le contrôle.
+  - ⛔ **Bloque** : un outil refuse l'action.
+  - ✋ **Bloque par règle** : rien ne l'empêche techniquement ; l'agent doit s'arrêter de lui-même, parce qu'une règle du projet le lui impose.
+  - 🔔 **Signale** : rien n'est bloqué ; l'agent ou le propriétaire est informé.
+  - 🔧 **Corrige** : rien n'est bloqué ; ce que le contrôle a trouvé est corrigé ensuite.
 - **Relevé et traitement** : la plupart des contrôles faits à intervalle régulier ont deux temps. Un relevé cherche les problèmes, puis l'agent les juge lors du traitement. Aucun de ces contrôles ne bloque une fusion.
 
 **Le projet privilégie les contrôles déterministes**, pour que les contrôles soient plus efficaces et mieux respectés : un outil applique la même règle à chaque fois, sans dépendre de l'attention de l'agent ni de sa bonne volonté. Autre avantage : l'exécution d'un tel contrôle ne consomme aucun token, l'unité de texte que facture un modèle d'IA ; seul ce qu'il renvoie à l'agent, un refus par exemple, en consomme. 45 contrôles sur 62 le sont, en tout ou en partie. Les autres reposent sur un jugement, par exemple l'accord du propriétaire ou la pertinence d'une remarque.
 
 Les contrôles sont regroupés en cinq sujets, et chacun n'est présenté qu'une fois.
 
-| Sujet | Contrôles | Déterministes | En partie | Non déterministes |
-| --- | ---: | ---: | ---: | ---: |
-| [Le travail de l'agent](#le-travail-de-lagent) | 13 | 6 | 4 | 3 |
-| [La conformité de l'application](#la-conformité-de-lapplication) | 11 | 2 | 1 | 8 |
-| [La qualité du code](#la-qualité-du-code) | 16 | 8 | 3 | 5 |
-| [La sécurité et les mises à jour](#la-sécurité-et-les-mises-à-jour) | 7 | 4 | 3 | 0 |
-| [La fiabilité des documents et des contrôles](#la-fiabilité-des-documents-et-des-contrôles) | 15 | 11 | 3 | 1 |
-| **Total** | **62** | **31** | **14** | **17** |
+![Contrôles déterministes, en partie, non déterministes : travail de l'agent 6, 4 et 3 ; conformité de l'application 2, 1 et 8 ; qualité du code 8, 3 et 5 ; sécurité et mises à jour 4, 3 et 0 ; fiabilité des documents et des contrôles 11, 3 et 1 ; au total 31, 14 et 17](visuels/controles-par-sujet.svg)
 
 Les mêmes contrôles, par sujet et selon le moment du travail où ils ont lieu :
 
@@ -164,98 +161,98 @@ Les 21 contrôles faits à chaque Pull Request sont tous déterministes ; parmi 
 
 Ces contrôles portent sur le respect des règles du projet par l'agent, et sur le déroulement de ses sessions de travail.
 
-| Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Déterministe |
+| Contrôle | Ce qu'il vérifie | Quand | Effet | Déterministe |
 | --- | --- | --- | --- | --- |
-| **Lecture imposée** | L'agent a lu en entier les règles et la documentation du fichier qu'il veut modifier | Chaque modification de fichier | Bloque : modification refusée, avec la liste de ce qui reste à lire | Oui<br/>*Hook de l'agent* |
-| **Lecture vérifiée au commit** | La même chose, pour les fichiers modifiés par une commande qui échappe au contrôle précédent | Chaque commit | Bloque : commit refusé | Oui<br/>*Hook de l'agent* |
-| **Rappel des règles de l'étape** | L'agent a lu les règles de l'étape qu'il commence | Chaque commit, push, création ou fusion de Pull Request, création de ticket, publication | Rappel, sans blocage | Oui<br/>*Hook de l'agent* |
-| **Règles des fichiers modifiés** | Un script liste les règles qui régissent les fichiers modifiés ; l'agent lit celles qu'il n'a pas lues | Avant chaque push | Bloque par règle | En partie : la liste, pas la lecture<br/>*Script PowerShell* |
-| **Sources vérifiées** | Les choix techniques s'appuient sur une documentation officielle, et chaque affirmation au propriétaire sur une vérification | Chaque choix technique et chaque réponse | Bloque par règle | Non |
-| **Protection de la branche principale** | Passage obligé par une Pull Request, contrôles exigés réussis | Chaque fusion et chaque push sur cette branche | Bloque, sans dérogation prévue | Oui<br/>*Ruleset de GitHub* |
-| **Authenticité des commits** | Chaque commit porte une signature cryptographique, que GitHub vérifie : elle prouve son origine, et qu'il n'a pas été modifié depuis. La mention de l'agent, à la fin du message de commit, est autre chose : un simple texte, qui ne prouve rien | Chaque fusion | Bloque la fusion | Oui<br/>*Ruleset de GitHub* |
-| **Lancement d'une session** | Les tâches menées en parallèle sont indépendantes, et la machine peut les supporter | Avant chaque lancement | Bloque par règle : tâche retardée ou écartée | Non |
-| **Surveillance des sessions parallèles** | Aucune session ne reste inactive | En continu pendant un lot de tâches | Alerte la session de coordination, qui juge et relance | En partie : la détection, pas la suite donnée<br/>*Script PowerShell* |
-| **Surveillance de la revue** | Une revue attendue a bien démarré et abouti | Chaque attente d'une revue | Rend la main à l'agent, qui réagit | En partie : la détection, pas la réaction<br/>*Script PowerShell* |
-| **Forme du bilan de session** | Toutes les rubriques du bilan sont remplies | Chaque envoi d'un bilan | Bloque : envoi refusé | Oui<br/>*Script PowerShell* |
-| **Bilans de session** | Coût, lectures inutiles, erreurs et contretemps déclarés | Un bilan **à la fin de chaque tâche** ; traitement **chaque semaine** | Ce qui a induit en erreur est corrigé ; le reste, si le gain est significatif | En partie : les mesures, pas le jugement<br/>*Hook de l'agent pour l'enregistrement, script PowerShell pour le calcul* |
-| **Fin de session** | Pull Request fusionnée, bilan publié, rien laissé derrière elle | Fin de chaque session d'un lot | Bloque par règle : la session reste ouverte tant qu'il manque quelque chose | Non |
+| **Lecture imposée** | <ul><li>Règles du fichier à modifier lues en entier</li><li>Documentation de ce fichier aussi</li></ul> | Chaque modification de fichier | ⛔ **Bloque**<br/>Modification refusée, avec la liste de ce qui reste à lire | ⚙️ **Oui**<br/>*Hook de l'agent* |
+| **Lecture vérifiée au commit** | <ul><li>Même vérification</li><li>Pour les fichiers modifiés par une commande, qui échappe au contrôle précédent</li></ul> | Chaque commit | ⛔ **Bloque**<br/>Commit refusé | ⚙️ **Oui**<br/>*Hook de l'agent* |
+| **Rappel des règles de l'étape** | Règles de l'étape qui commence lues | <ul><li>Commit, push</li><li>Création ou fusion d'une Pull Request</li><li>Création d'un ticket</li><li>Publication</li></ul> | 🔔 **Signale**<br/>Rappel, sans blocage | ⚙️ **Oui**<br/>*Hook de l'agent* |
+| **Règles des fichiers modifiés** | <ul><li>Un script liste les règles qui régissent les fichiers modifiés</li><li>L'agent lit celles qu'il n'a pas lues</li></ul> | Avant chaque push | ✋ **Bloque par règle** | **En partie**<br/>⚙️ la liste<br/>*Script PowerShell*<br/>🧠 la lecture |
+| **Sources vérifiées** | <ul><li>Choix technique : appuyé sur une documentation officielle</li><li>Affirmation au propriétaire : appuyée sur une vérification</li></ul> | <ul><li>Chaque choix technique</li><li>Chaque réponse</li></ul> | ✋ **Bloque par règle** | 🧠 **Non** |
+| **Protection de la branche principale** | <ul><li>Passage obligé par une Pull Request</li><li>Contrôles exigés réussis</li></ul> | <ul><li>Chaque fusion</li><li>Chaque push sur cette branche</li></ul> | ⛔ **Bloque**<br/>Sans dérogation prévue | ⚙️ **Oui**<br/>*Ruleset de GitHub* |
+| **Authenticité des commits** | <ul><li>Signature cryptographique de chaque commit, vérifiée par GitHub</li><li>Elle prouve son origine, et qu'il n'a pas été modifié depuis</li><li>La mention de l'agent, en fin de message, est un simple texte : elle ne prouve rien</li></ul> | Chaque fusion | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Ruleset de GitHub* |
+| **Lancement d'une session** | <ul><li>Tâches parallèles indépendantes</li><li>Machine capable de les supporter</li></ul> | Avant chaque lancement | ✋ **Bloque par règle**<br/>Tâche retardée ou écartée | 🧠 **Non** |
+| **Surveillance des sessions parallèles** | Aucune session ne reste inactive | En continu pendant un lot de tâches | 🔔 **Signale**<br/>Alerte la session de coordination, qui juge et relance | **En partie**<br/>⚙️ la détection<br/>*Script PowerShell*<br/>🧠 la suite donnée |
+| **Surveillance de la revue** | Une revue attendue a bien démarré et abouti | Chaque attente d'une revue | 🔔 **Signale**<br/>Rend la main à l'agent, qui réagit | **En partie**<br/>⚙️ la détection<br/>*Script PowerShell*<br/>🧠 la réaction |
+| **Forme du bilan de session** | Toutes les rubriques sont remplies | Chaque envoi d'un bilan | ⛔ **Bloque**<br/>Envoi refusé | ⚙️ **Oui**<br/>*Script PowerShell* |
+| **Bilans de session** | <ul><li>Coût</li><li>Lectures inutiles</li><li>Erreurs et contretemps déclarés</li></ul> | <ul><li>Bilan **à la fin de chaque tâche**</li><li>Traitement **chaque semaine**</li></ul> | 🔧 **Corrige**<ul><li>Ce qui a induit en erreur</li><li>Le reste, si le gain est significatif</li></ul> | **En partie**<br/>⚙️ les mesures<br/>*Hook de l'agent pour l'enregistrement, script PowerShell pour le calcul*<br/>🧠 le jugement |
+| **Fin de session** | <ul><li>Pull Request fusionnée</li><li>Bilan publié</li><li>Rien laissé derrière elle</li></ul> | Fin de chaque session d'un lot | ✋ **Bloque par règle**<br/>Session ouverte tant qu'il manque quelque chose | 🧠 **Non** |
 
 ### La conformité de l'application
 
 Ces contrôles comparent l'application à ce que le propriétaire a voulu, dans son fonctionnement comme dans son aspect.
 
-| Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Déterministe |
+| Contrôle | Ce qu'il vérifie | Quand | Effet | Déterministe |
 | --- | --- | --- | --- | --- |
-| **Accord sur les exigences** | Le propriétaire décide de ce que fait l'application, de ses données et de son apparence | Chaque exigence ajoutée, modifiée ou ambiguë | Bloque par règle, jusqu'à son accord explicite | Non |
-| **Choix sur maquette** | Le propriétaire compare l'état actuel et les options proposées | Chaque décision qui se voit à l'écran, avant le code | Bloque par règle, jusqu'à sa réponse | Non |
-| **Cas attendus** | Le propriétaire décide de cas concrets : « quand… alors… » | Exceptionnel : une décision qu'une question simple ne suffit pas à trancher, avant le code | Bloque par règle ; les cas retenus deviennent des tests | Non |
-| **Rendu vérifié par l'agent** | L'écran affiché correspond au résultat attendu, sur grand écran et sur smartphone, dans chaque thème | Chaque modification visible, avant de la présenter au propriétaire | Bloque par règle | Non |
-| **Captures de référence** | Chaque écran, dans chaque thème, est identique au pixel près à son image de référence | Chaque push qui peut changer l'affichage | Bloque la fusion, avec la même réserve que les tests dans un navigateur | Oui<br/>*Tests Playwright, dans GitHub Actions* |
-| **Typographie des textes** | Les textes affichés respectent la typographie française | Chaque push | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
-| **Validation fonctionnelle** | Le propriétaire essaie la version sur son poste | Chaque Pull Request qui change ce qu'il voit ou utilise, avant la revue de Codex | Bloque par règle, jusqu'à son accord explicite | Non |
-| **Validation d'un thème** | Le propriétaire juge la cohérence d'ensemble d'un thème, sur un parcours guidé | Chaque nouveau thème, et exceptionnellement un changement important | Bloque par règle, jusqu'à son accord explicite | Non |
-| **Ergonomie** | Cohérence des écrans entre eux et avec la spécification, critique de chaque écran revu | **Chaque semaine**, à la reprise du travail, ou à la demande | Écarts présentés au propriétaire, qui se prononce avant la création des tickets | Non : l'agent examine lui-même |
-| **Clôture d'un ticket** | Chaque élément demandé est comparé à ce qui a été réalisé | Chaque fusion qui ferme un ticket | Compte rendu publié, écarts compris, sans blocage | Non |
-| **Publication d'une version** | Tous les tickets prévus sont fermés, et le propriétaire approuve la version et ses notes | Chaque version, à la demande du propriétaire | Bloque par règle, jusqu'à son accord explicite | En partie : l'état des tickets, pas la décision<br/>*Jalon de GitHub* |
+| **Accord sur les exigences** | Le propriétaire décide :<ul><li>de ce que fait l'application</li><li>de ses données</li><li>de son apparence</li></ul> | Chaque exigence ajoutée, modifiée ou ambiguë | ✋ **Bloque par règle**<br/>Jusqu'à son accord explicite | 🧠 **Non** |
+| **Choix sur maquette** | Le propriétaire compare l'état actuel et les options proposées | Chaque décision qui se voit à l'écran, avant le code | ✋ **Bloque par règle**<br/>Jusqu'à sa réponse | 🧠 **Non** |
+| **Cas attendus** | Le propriétaire décide de cas concrets : « quand… alors… » | <ul><li>Exceptionnel, avant le code</li><li>Décision qu'une question simple ne suffit pas à trancher</li></ul> | ✋ **Bloque par règle**<br/>Les cas retenus deviennent des tests | 🧠 **Non** |
+| **Rendu vérifié par l'agent** | <ul><li>Écran conforme au résultat attendu</li><li>Sur grand écran et sur smartphone</li><li>Dans chaque thème</li></ul> | Chaque modification visible, avant de la présenter au propriétaire | ✋ **Bloque par règle** | 🧠 **Non** |
+| **Captures de référence** | <ul><li>Chaque écran, dans chaque thème</li><li>Identique au pixel près à son image de référence</li></ul> | Chaque push qui peut changer l'affichage | ⛔ **Bloque**<br/>Fusion refusée, avec la même réserve que les tests dans un navigateur | ⚙️ **Oui**<br/>*Tests Playwright, dans GitHub Actions* |
+| **Typographie des textes** | Typographie française des textes affichés | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
+| **Validation fonctionnelle** | Le propriétaire essaie la version sur son poste | <ul><li>Chaque Pull Request qui change ce qu'il voit ou utilise</li><li>Avant la revue de Codex</li></ul> | ✋ **Bloque par règle**<br/>Jusqu'à son accord explicite | 🧠 **Non** |
+| **Validation d'un thème** | <ul><li>Cohérence d'ensemble du thème, jugée par le propriétaire</li><li>Sur un parcours guidé</li></ul> | <ul><li>Chaque nouveau thème</li><li>Exceptionnellement, un changement important</li></ul> | ✋ **Bloque par règle**<br/>Jusqu'à son accord explicite | 🧠 **Non** |
+| **Ergonomie** | <ul><li>Cohérence des écrans entre eux</li><li>Cohérence avec la spécification</li><li>Critique de chaque écran revu</li></ul> | <ul><li>**Chaque semaine**, à la reprise du travail</li><li>À la demande</li></ul> | 🔔 **Signale**<br/>Écarts présentés au propriétaire, qui se prononce avant la création des tickets | 🧠 **Non**<br/>L'agent examine lui-même |
+| **Clôture d'un ticket** | Chaque élément demandé, comparé à ce qui a été réalisé | Chaque fusion qui ferme un ticket | 🔔 **Signale**<br/>Compte rendu publié, écarts compris, sans blocage | 🧠 **Non** |
+| **Publication d'une version** | <ul><li>Tous les tickets prévus sont fermés</li><li>Le propriétaire approuve la version et ses notes</li></ul> | Chaque version, à la demande du propriétaire | ✋ **Bloque par règle**<br/>Jusqu'à son accord explicite | **En partie**<br/>⚙️ l'état des tickets<br/>*Jalon de GitHub*<br/>🧠 la décision |
 
 ### La qualité du code
 
 Ces contrôles portent sur le bon fonctionnement du code et sur la façon dont il est écrit.
 
-| Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Déterministe |
+| Contrôle | Ce qu'il vérifie | Quand | Effet | Déterministe |
 | --- | --- | --- | --- | --- |
-| **Tests écrits avant le code** | Un test échoue d'abord, puis le code le fait réussir | Chaque ajout ou changement de logique | Bloque par règle ; rien ne vérifie l'ordre | Non |
-| **Compilation stricte** | Aucun avertissement du compilateur | Chaque compilation, sur le poste et dans chaque Pull Request qui touche le code | Bloque : tout avertissement est une erreur, sauf ceux sur les vulnérabilités, suivies à part | Oui<br/>*Réglage du compilateur .NET* |
-| **Contrôles locaux** | Compilation, tests et comparaisons d'écrans liés à la modification | Avant chaque push, sauf pour de la documentation seule | Bloque par règle | En partie : les tests, pas leur choix<br/>*Compilateur et tests automatiques* |
-| **Relecture par l'agent** | L'agent relit toutes les lignes modifiées | Avant chaque push | Bloque par règle | Non |
-| **Tests automatiques** | Règles métier, API, base de données réelle et composants de l'interface | Chaque push qui touche le code | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
-| **Base de données et contrat de l'API** | La base suit le modèle de données ; la base et l'API correspondent à leur description | Chaque push qui touche le code | Bloque la fusion | Oui<br/>*Commande d'Entity Framework et tests .NET, dans GitHub Actions* |
-| **Tests dans un navigateur** | Parcours complets de l'application, dans chaque thème | Chaque push qui peut changer l'affichage | Bloque la fusion, pour chaque thème ; l'agent a oublié de l'imposer pour le dernier ajouté ([ticket 881](https://github.com/Tetram76/bdtheque-claude/issues/881)) | Oui : heure, fuseau et thème sont fixés<br/>*Tests Playwright, dans GitHub Actions* |
-| **Construction des images Docker** | Les images à installer se construisent | Chaque push qui modifie leur contenu | Bloque la fusion | Oui<br/>*Construction Docker, dans GitHub Actions* |
-| **Analyse de qualité** | SonarQube Cloud, sur le nouveau code : note A en fiabilité, sécurité et maintenabilité, au moins 80 % de couverture, au plus 3 % de lignes dupliquées, points sensibles tous examinés | Chaque push | Bloque la fusion | Oui, mais l'éditeur fait évoluer ses règles<br/>*Service externe, SonarQube Cloud* |
-| **Traitement des problèmes de SonarQube Cloud** | Chaque nouveau problème est corrigé, reporté ou rejeté avec une justification publique, même s'il ne fait pas échouer l'analyse | Avant la revue de Codex, puis après chaque push | Bloque par règle | Non |
-| **Revue par une seconde IA** | Codex relit les lignes modifiées et signale les défauts | Pull Request déclarée prête, puis chaque push | Bloque par règle, jusqu'à l'approbation de la dernière version | Non |
-| **Traitement des remarques de Codex** | L'agent vérifie chaque remarque, cherche la cause du défaut, puis la corrige, la reporte ou la rejette avec une justification publique | Chaque remarque | Bloque par règle ; ce qui touche le fonctionnel est soumis au propriétaire, sauf si la spécification tranche déjà | Non |
-| **Dette de qualité** | Chaque défaut déjà connu d'un fichier modifié est déclaré corrigé, rejeté ou reporté | Chaque push et chaque modification de la description | Bloque la fusion | Oui<br/>*Script PowerShell, dans GitHub Actions* |
-| **Analyse du code entier** | SonarQube Cloud analyse le code dans son ensemble, et non le seul nouveau code | Relevé programmé **chaque semaine** ; traitement des points urgents | Points urgents corrigés | En partie : le relevé, pas le traitement<br/>*Service externe, SonarQube Cloud, lu par GitHub Actions* |
-| **Règles de style** | Écarts aux règles d'écriture et syntaxes plus récentes non employées | Relevé programmé **chaque semaine** ; traitement avec le fichier concerné, ou après un mois | Corrigés quand une Pull Request touche leur fichier, sinon par une session dédiée | En partie : le relevé, pas le traitement<br/>*Analyseurs .NET, dans GitHub Actions* |
-| **Contrôles rejoués après la fusion** | Tous les tests, images et analyses, sans en omettre | Chaque fusion | Signale un échec ; la fusion est déjà faite | Oui<br/>*Workflow GitHub Actions* |
+| **Tests écrits avant le code** | <ul><li>Un test échoue d'abord</li><li>Le code le fait ensuite réussir</li></ul> | Chaque ajout ou changement de logique | ✋ **Bloque par règle**<br/>Rien ne vérifie l'ordre | 🧠 **Non** |
+| **Compilation stricte** | Aucun avertissement du compilateur | <ul><li>Chaque compilation sur le poste</li><li>Chaque Pull Request qui touche le code</li></ul> | ⛔ **Bloque**<ul><li>Tout avertissement est une erreur</li><li>Sauf ceux sur les vulnérabilités, suivies à part</li></ul> | ⚙️ **Oui**<br/>*Réglage du compilateur .NET* |
+| **Contrôles locaux** | <ul><li>Compilation</li><li>Tests</li><li>Comparaisons d'écrans liées à la modification</li></ul> | Avant chaque push, sauf pour de la documentation seule | ✋ **Bloque par règle** | **En partie**<br/>⚙️ les tests<br/>*Compilateur et tests automatiques*<br/>🧠 leur choix |
+| **Relecture par l'agent** | Toutes les lignes modifiées | Avant chaque push | ✋ **Bloque par règle** | 🧠 **Non** |
+| **Tests automatiques** | <ul><li>Règles métier</li><li>API</li><li>Base de données réelle</li><li>Composants de l'interface</li></ul> | Chaque push qui touche le code | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
+| **Base de données et contrat de l'API** | <ul><li>La base suit le modèle de données</li><li>La base et l'API correspondent à leur description</li></ul> | Chaque push qui touche le code | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Commande d'Entity Framework et tests .NET, dans GitHub Actions* |
+| **Tests dans un navigateur** | <ul><li>Parcours complets de l'application</li><li>Dans chaque thème</li></ul> | Chaque push qui peut changer l'affichage | ⛔ **Bloque**<ul><li>Fusion refusée, pour chaque thème</li><li>Oubli de l'agent pour le dernier thème ajouté ([ticket 881](https://github.com/Tetram76/bdtheque-claude/issues/881))</li></ul> | ⚙️ **Oui**<br/>*Tests Playwright, dans GitHub Actions*<br/>Heure, fuseau et thème sont fixés |
+| **Construction des images Docker** | Les images à installer se construisent | Chaque push qui modifie leur contenu | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Construction Docker, dans GitHub Actions* |
+| **Analyse de qualité** | <ul><li>Nouveau code seulement</li><li>Note A en fiabilité, sécurité et maintenabilité</li><li>Couverture : au moins 80 %</li><li>Lignes dupliquées : au plus 3 %</li><li>Points sensibles tous examinés</li></ul> | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Service externe, SonarQube Cloud*<br/>L'éditeur fait évoluer ses règles |
+| **Traitement des problèmes de SonarQube Cloud** | <ul><li>Chaque nouveau problème est corrigé, reporté, ou rejeté avec une justification publique</li><li>Même s'il ne fait pas échouer l'analyse</li></ul> | <ul><li>Avant la revue de Codex</li><li>Puis après chaque push</li></ul> | ✋ **Bloque par règle** | 🧠 **Non** |
+| **Revue par une seconde IA** | Codex relit les lignes modifiées et signale les défauts | <ul><li>Pull Request déclarée prête</li><li>Puis chaque push</li></ul> | ✋ **Bloque par règle**<br/>Jusqu'à l'approbation de la dernière version | 🧠 **Non** |
+| **Traitement des remarques de Codex** | <ul><li>L'agent vérifie la remarque</li><li>Il cherche la cause du défaut</li><li>Il corrige, reporte, ou rejette avec une justification publique</li></ul> | Chaque remarque | ✋ **Bloque par règle**<br/>Le fonctionnel est soumis au propriétaire, sauf si la spécification tranche déjà | 🧠 **Non** |
+| **Dette de qualité** | Chaque défaut déjà connu d'un fichier modifié est déclaré corrigé, rejeté ou reporté | <ul><li>Chaque push</li><li>Chaque modification de la description</li></ul> | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Script PowerShell, dans GitHub Actions* |
+| **Analyse du code entier** | SonarQube Cloud, sur tout le code et non le seul nouveau code | <ul><li>Relevé **chaque semaine**</li><li>Traitement des points urgents</li></ul> | 🔧 **Corrige**<br/>Points urgents | **En partie**<br/>⚙️ le relevé<br/>*Service externe, SonarQube Cloud, lu par GitHub Actions*<br/>🧠 le traitement |
+| **Règles de style** | <ul><li>Écarts aux règles d'écriture</li><li>Syntaxes plus récentes non employées</li></ul> | <ul><li>Relevé **chaque semaine**</li><li>Traitement avec le fichier concerné, ou après un mois</li></ul> | 🔧 **Corrige**<ul><li>Quand une Pull Request touche le fichier</li><li>Sinon, par une session dédiée</li></ul> | **En partie**<br/>⚙️ le relevé<br/>*Analyseurs .NET, dans GitHub Actions*<br/>🧠 le traitement |
+| **Contrôles rejoués après la fusion** | Tous les tests, images et analyses, sans en omettre | Chaque fusion | 🔔 **Signale**<br/>Un échec est signalé ; la fusion est déjà faite | ⚙️ **Oui**<br/>*Workflow GitHub Actions* |
 
 ### La sécurité et les mises à jour
 
 Ces contrôles portent sur l'application, sur ses composants et sur les outils du projet : failles, secrets exposés, versions.
 
-| Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Déterministe |
+| Contrôle | Ce qu'il vérifie | Quand | Effet | Déterministe |
 | --- | --- | --- | --- | --- |
-| **Détection de secrets** | Aucune clé ni aucun jeton d'accès d'un format reconnu dans les fichiers du dépôt | Chaque push | Bloque le push | Oui<br/>*Service de GitHub* |
-| **Vulnérabilités des images Docker** | Aucune vulnérabilité corrigeable dans leurs bibliothèques .NET | Chaque push qui modifie leur contenu | Bloque la fusion | Oui, mais la base des vulnérabilités évolue<br/>*Docker Scout, dans GitHub Actions* |
-| **Vulnérabilités avant publication** | Les images à publier n'ont pas de vulnérabilité corrigeable dans leurs bibliothèques .NET | **Chaque nuit** si le code a changé, et chaque publication demandée | Bloque la publication des images | Oui, mais la base des vulnérabilités évolue<br/>*Docker Scout, dans GitHub Actions* |
-| **Failles des dépendances** | Failles connues des bibliothèques, des images et des actions GitHub | Relevé programmé **chaque jour** ; traitement dès qu'une faille est relevée | Corrigée dès qu'une correction existe | En partie : le relevé, d'après des bases externes qui évoluent<br/>*Commande NuGet, Docker Scout et base de GitHub, dans GitHub Actions* |
-| **Nouvelles versions** | Versions plus récentes de toutes les technologies, outils du projet compris | Relevé programmé **chaque jour** ; mises à jour ordinaires au plus une fois par mois | Mise à jour après examen de ce qu'elle change | En partie : le relevé, d'après des sources externes<br/>*Script PowerShell, dans GitHub Actions* |
-| **Test d'intrusion** | L'outil ZAP attaque l'application en marche, avec et sans connexion | Relevé programmé **chaque semaine** ; traitement s'il trouve une faille | Failles corrigées, les plus graves d'abord, ou écartées avec leur raison | En partie : attaques programmées, mais de durée limitée<br/>*Outil ZAP, dans GitHub Actions* |
-| **Configuration et versions** | Versions des outils alignées et suivies, actions GitHub figées, déclencheur dangereux interdit, base de données isolée | Chaque push | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
+| **Détection de secrets** | Aucune clé ni aucun jeton d'accès d'un format reconnu dans le dépôt | Chaque push | ⛔ **Bloque**<br/>Push refusé | ⚙️ **Oui**<br/>*Service de GitHub* |
+| **Vulnérabilités des images Docker** | Aucune vulnérabilité corrigeable dans leurs bibliothèques .NET | Chaque push qui modifie leur contenu | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Docker Scout, dans GitHub Actions*<br/>La base des vulnérabilités évolue |
+| **Vulnérabilités avant publication** | Même vérification, sur les images à publier | <ul><li>**Chaque nuit**, si le code a changé</li><li>Chaque publication demandée</li></ul> | ⛔ **Bloque**<br/>Images non publiées | ⚙️ **Oui**<br/>*Docker Scout, dans GitHub Actions*<br/>La base des vulnérabilités évolue |
+| **Failles des dépendances** | Failles connues :<ul><li>des bibliothèques</li><li>des images</li><li>des actions GitHub</li></ul> | <ul><li>Relevé **chaque jour**</li><li>Traitement dès qu'une faille est relevée</li></ul> | 🔧 **Corrige**<br/>Dès qu'une correction existe | **En partie**<br/>⚙️ le relevé, d'après des bases externes qui évoluent<br/>*Commande NuGet, Docker Scout et base de GitHub, dans GitHub Actions*<br/>🧠 le traitement |
+| **Nouvelles versions** | Versions plus récentes de toutes les technologies, outils du projet compris | <ul><li>Relevé **chaque jour**</li><li>Mises à jour ordinaires : au plus une fois par mois</li></ul> | 🔧 **Corrige**<br/>Mise à jour, après examen de ce qu'elle change | **En partie**<br/>⚙️ le relevé, d'après des sources externes<br/>*Script PowerShell, dans GitHub Actions*<br/>🧠 le traitement |
+| **Test d'intrusion** | <ul><li>L'outil ZAP attaque l'application en marche</li><li>Avec et sans connexion</li></ul> | <ul><li>Relevé **chaque semaine**</li><li>Traitement s'il trouve une faille</li></ul> | 🔧 **Corrige**<ul><li>Les failles les plus graves d'abord</li><li>Ou écartées, avec leur raison</li></ul> | **En partie**<br/>⚙️ les attaques programmées, de durée limitée<br/>*Outil ZAP, dans GitHub Actions*<br/>🧠 le traitement |
+| **Configuration et versions** | <ul><li>Versions des outils alignées et suivies</li><li>Actions GitHub figées</li><li>Déclencheur dangereux interdit</li><li>Base de données isolée</li></ul> | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
 
 ### La fiabilité des documents et des contrôles
 
 Ces contrôles portent sur la spécification, sur la documentation, et sur les tests et les outils qui servent à contrôler le reste.
 
-| Contrôle | Ce qu'il vérifie | Déclencheur et périodicité | Effet | Déterministe |
+| Contrôle | Ce qu'il vérifie | Quand | Effet | Déterministe |
 | --- | --- | --- | --- | --- |
-| **Structure de la spécification et de la documentation** | Plans, liens, descriptions et éléments cités existent et concordent | Chaque push | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
-| **Impact sur la documentation technique** | Chaque page qui décrit un fichier modifié est mise à jour, ou un commit dit pourquoi elle ne l'est pas | Chaque push | Bloque la fusion | Oui<br/>*Script PowerShell, dans GitHub Actions* |
-| **Références générées** | Les pages produites depuis le code sont à jour | Chaque push | Bloque la fusion | Oui<br/>*Script PowerShell, dans GitHub Actions* |
-| **Site et diagrammes de la documentation** | Le site se construit, et ses diagrammes s'affichent lisiblement | Chaque push qui touche la documentation technique ou son outillage | Bloque la fusion | Oui<br/>*Tests Playwright, dans GitHub Actions* |
-| **Publication de la documentation** | Le site de la documentation se construit | Chaque fusion | Bloque la publication du site | Oui<br/>*Script PowerShell, dans GitHub Actions* |
-| **PDF des livres blancs** | Chaque PDF correspond à son texte | Chaque push | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
-| **Taille de la spécification** | Quantité de texte que l'agent doit lire, comparée à cinq limites | Relevé programmé **chaque semaine** ; traitement si une limite est dépassée | Textes découpés, déplacés ou réécrits sans en changer le sens | En partie : le relevé, pas le traitement<br/>*Script PowerShell, dans GitHub Actions* |
-| **Tests des outils de contrôle** | Les scripts des contrôles et le verrou de lecture fonctionnent | Chaque push | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
-| **Formes de test interdites** | Aucun test n'emploie une forme connue pour le rendre instable | Chaque compilation des tests | Bloque : la compilation échoue | Oui<br/>*Analyseur du compilateur .NET* |
-| **Répétition des tests sensibles au temps** | Un test qui dépend du temps réussit à chaque fois, y compris sur une machine chargée | Chaque ajout ou modification d'un tel test, ou du code qu'il exerce | Bloque par règle : un seul échec impose d'en traiter la cause | Non : le défaut recherché n'apparaît pas à chaque fois |
-| **Stabilité du réseau de test** | Le réseau n'a pas changé pendant les tests dans un navigateur, ce qui les fausserait | Chaque exécution de ces tests | Bloque la fusion, avec la même réserve que les tests dans un navigateur | Oui<br/>*Script shell, dans GitHub Actions* |
-| **Tests de mutation** | Les tests détectent des défauts introduits volontairement dans les règles métier | Relevé programmé **chaque semaine** ; traitement avec le fichier concerné, ou après un mois | Tests complétés quand une Pull Request touche leur fichier, sinon par une session dédiée | En partie : le relevé, pas le traitement<br/>*Outil Stryker, dans GitHub Actions* |
-| **Environnement de validation** | Les données et le parcours présentés au propriétaire suivent l'application | Chaque push qui touche le code | Bloque la fusion | Oui<br/>*Tests .NET, dans GitHub Actions* |
-| **Tickets de suivi protégés** | Le ticket de suivi d'un contrôle régulier n'est pas fermé | Chaque fermeture de ticket | Ticket rouvert aussitôt | Oui<br/>*Script shell, dans GitHub Actions* |
-| **Contrôles réguliers dus** | Aucun contrôle régulier n'attend son traitement | À chaque reprise du travail | Traitement confié à une session dédiée | En partie : critères fixes, lus par l'agent<br/>*Règle écrite, sans outil* |
+| **Structure de la spécification et de la documentation** | Plans, liens, descriptions et éléments cités existent et concordent | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
+| **Impact sur la documentation technique** | <ul><li>Chaque page qui décrit un fichier modifié est mise à jour</li><li>Ou un commit dit pourquoi elle ne l'est pas</li></ul> | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Script PowerShell, dans GitHub Actions* |
+| **Références générées** | Les pages produites depuis le code sont à jour | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Script PowerShell, dans GitHub Actions* |
+| **Site et diagrammes de la documentation** | <ul><li>Le site se construit</li><li>Ses diagrammes s'affichent lisiblement</li></ul> | Chaque push qui touche la documentation technique ou son outillage | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests Playwright, dans GitHub Actions* |
+| **Publication de la documentation** | Le site de la documentation se construit | Chaque fusion | ⛔ **Bloque**<br/>Site non publié | ⚙️ **Oui**<br/>*Script PowerShell, dans GitHub Actions* |
+| **PDF des livres blancs** | Chaque PDF correspond à son texte | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
+| **Taille de la spécification** | <ul><li>Quantité de texte que l'agent doit lire</li><li>Comparée à cinq limites</li></ul> | <ul><li>Relevé **chaque semaine**</li><li>Traitement si une limite est dépassée</li></ul> | 🔧 **Corrige**<br/>Textes découpés, déplacés ou réécrits, sans en changer le sens | **En partie**<br/>⚙️ le relevé<br/>*Script PowerShell, dans GitHub Actions*<br/>🧠 le traitement |
+| **Tests des outils de contrôle** | <ul><li>Les scripts des contrôles fonctionnent</li><li>Le verrou de lecture aussi</li></ul> | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
+| **Formes de test interdites** | Aucun test n'emploie une forme connue pour le rendre instable | Chaque compilation des tests | ⛔ **Bloque**<br/>La compilation échoue | ⚙️ **Oui**<br/>*Analyseur du compilateur .NET* |
+| **Répétition des tests sensibles au temps** | <ul><li>Le test réussit à chaque fois</li><li>Y compris sur une machine chargée</li></ul> | Chaque ajout ou modification d'un tel test, ou du code qu'il exerce | ✋ **Bloque par règle**<br/>Un seul échec impose d'en traiter la cause | **Non**<br/>Le défaut recherché n'apparaît pas à chaque fois |
+| **Stabilité du réseau de test** | Le réseau n'a pas changé pendant les tests dans un navigateur, ce qui les fausserait | Chaque exécution de ces tests | ⛔ **Bloque**<br/>Fusion refusée, avec la même réserve que les tests dans un navigateur | ⚙️ **Oui**<br/>*Script shell, dans GitHub Actions* |
+| **Tests de mutation** | <ul><li>Des défauts sont introduits volontairement dans les règles métier</li><li>Les tests doivent les détecter</li></ul> | <ul><li>Relevé **chaque semaine**</li><li>Traitement avec le fichier concerné, ou après un mois</li></ul> | 🔧 **Corrige**<ul><li>Tests complétés quand une Pull Request touche leur fichier</li><li>Sinon, par une session dédiée</li></ul> | **En partie**<br/>⚙️ le relevé<br/>*Outil Stryker, dans GitHub Actions*<br/>🧠 le traitement |
+| **Environnement de validation** | Les données et le parcours présentés au propriétaire suivent l'application | Chaque push qui touche le code | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
+| **Tickets de suivi protégés** | Le ticket de suivi d'un contrôle régulier n'est pas fermé | Chaque fermeture de ticket | 🔧 **Corrige**<br/>Ticket rouvert aussitôt | ⚙️ **Oui**<br/>*Script shell, dans GitHub Actions* |
+| **Contrôles réguliers dus** | Aucun contrôle régulier n'attend son traitement | Chaque reprise du travail | 🔧 **Corrige**<br/>Traitement confié à une session dédiée | **En partie**<br/>⚙️ les critères, fixes<br/>*Règle écrite, sans outil*<br/>🧠 leur lecture par l'agent |
 
 **Ce qui n'est pas dans cette liste.** Les automatismes du projet n'y figurent pas, car ils ne vérifient rien par eux-mêmes : tri des fichiers modifiés, qui choisit les contrôles à exécuter, enregistrement de l'activité de l'agent, alerte au propriétaire quand un contrôle régulier trouve un problème, tenue des tickets et de leurs étiquettes.
 
@@ -412,9 +409,9 @@ Une session ne connaît pas le déroulement des autres. Son bilan garde ce qu'el
 
 | Objectif | Ce que dit le bilan | Ce qu'ont déclaré 200 bilans |
 | --- | --- | --- |
-| **Coût** | Ce que la session a consommé, et ce qu'elle a lu pour rien | 575 lectures inutiles |
-| **Efficacité** | Ce qu'elle a dû chercher faute de l'avoir reçu, et ce qui lui a fait perdre du temps | 228 recherches évitables et 425 contretemps |
-| **Erreurs** | Ce qui l'a trompée, et la règle qui aurait dû l'éviter | 374 erreurs |
+| **Coût** | <ul><li>Ce que la session a consommé</li><li>Ce qu'elle a lu pour rien</li></ul> | 575 lectures inutiles |
+| **Efficacité** | <ul><li>Ce qu'elle a dû chercher faute de l'avoir reçu</li><li>Ce qui lui a fait perdre du temps</li></ul> | <ul><li>228 recherches évitables</li><li>425 contretemps</li></ul> |
+| **Erreurs** | <ul><li>Ce qui l'a trompée</li><li>La règle qui aurait dû l'éviter</li></ul> | 374 erreurs |
 
 Un contretemps est une commande à relancer, un essai abandonné, un travail à reprendre ou une panne d'un service. Par exemple, une session a attendu environ quatre minutes les réponses de SonarQube Cloud, avant de les obtenir en quelques secondes avec une autre commande.
 
@@ -422,8 +419,8 @@ Un contretemps est une commande à relancer, un essai abandonné, un travail à 
 
 | Partie | Comment elle est établie | Ce qu'elle contient |
 | --- | --- | --- |
-| **Chiffrée** | **Déterministe** : chaque action de la session est enregistrée automatiquement, puis un script fait les calculs. L'agent n'y intervient pas. | Nombre d'actions et d'appels au modèle, coût estimé, quantité lue et relue, commandes en échec, durée |
-| **Jugement** | **Par l'agent** : à la fin de la session, il lit la partie chiffrée et apprécie son propre travail. Un script vérifie que chaque rubrique est remplie, pas que son contenu est juste. | Lectures utiles et inutiles, recherches évitables, erreurs et leur origine, contretemps |
+| **Chiffrée** | ⚙️ **Déterministe**<ul><li>Chaque action de la session est enregistrée automatiquement</li><li>Un script fait les calculs</li><li>L'agent n'y intervient pas</li></ul> | <ul><li>Nombre d'actions et d'appels au modèle</li><li>Coût estimé</li><li>Quantité lue et relue</li><li>Commandes en échec</li><li>Durée</li></ul> |
+| **Jugement** | 🧠 **Par l'agent**<ul><li>À la fin de la session, il lit la partie chiffrée et apprécie son propre travail</li><li>Un script vérifie que chaque rubrique est remplie, pas que son contenu est juste</li></ul> | <ul><li>Lectures utiles et inutiles</li><li>Recherches évitables</li><li>Erreurs et leur origine</li><li>Contretemps</li></ul> |
 
 ```mermaid
 flowchart LR
@@ -492,11 +489,11 @@ Parmi ces contrôles, le projet privilégie ceux qui sont déterministes, pour q
 
 | Recommandation | Sur quoi elle s'appuie | Solidité |
 | --- | --- | --- |
-| **Découper le travail en petites modifications.** | Part des Pull Requests avec une remarque : de 8 % à 81 % selon la taille | Tendance nette sur 318 Pull Requests, mais effet du nombre de lignes non isolé |
-| **Ajouter la revue d'une seconde IA aux tests.** | 290 remarques jugées utiles en trois mois | Utilité jugée par l'agent, gravité non mesurée |
-| **Automatiser le contrôle d'une règle importante qui n'est pas suivie**, plutôt que d'en écrire une autre. | Une règle est citée pour 58 % des erreurs où la question a été posée. Dette de qualité : de 300 à 310 points du 12 au 23 novembre avec une simple règle ; de 88 à 65 du 30 novembre au 29 décembre avec un contrôle obligatoire | Erreurs déclarées par l'agent. Baisse modérée : un travail dédié, le 26 novembre, avait fait bien plus, de 310 à moins de 40 points |
-| **Demander un bilan de chaque session, et les traiter ensemble.** | Une erreur signalée par 12 bilans sur 61, puis par aucun des 139 suivants ; un contretemps signalé par 20 bilans sur 92, puis par 1 sur 108 ; lectures inutiles imposées par étape, de 1,7 à 1,0 par session | Baisse nette sur les points corrigés, sur deux jours seulement pour les lectures ; pas de changement net du total des erreurs ni de celui des contretemps |
-| **Organiser les règles pour que l'agent ne lise que les siennes.** | Lecture de départ réduite de 76 % | Mesure directe, effet sur la qualité non mesuré |
+| **Découper le travail en petites modifications.** | Part des Pull Requests avec une remarque : de 8 % à 81 % selon la taille | <ul><li>Tendance nette sur 318 Pull Requests</li><li>Effet du nombre de lignes non isolé</li></ul> |
+| **Ajouter la revue d'une seconde IA aux tests.** | 290 remarques jugées utiles en trois mois | <ul><li>Utilité jugée par l'agent</li><li>Gravité non mesurée</li></ul> |
+| **Automatiser le contrôle d'une règle importante qui n'est pas suivie**, plutôt que d'en écrire une autre. | <ul><li>Une règle est citée pour 58 % des erreurs où la question a été posée</li><li>Dette avec une simple règle : de 300 à 310 points, du 12 au 23 novembre</li><li>Dette avec un contrôle obligatoire : de 88 à 65 points, du 30 novembre au 29 décembre</li></ul> | <ul><li>Erreurs déclarées par l'agent</li><li>Baisse modérée : un travail dédié, le 26 novembre, avait fait bien plus, de 310 à moins de 40 points</li></ul> |
+| **Demander un bilan de chaque session, et les traiter ensemble.** | <ul><li>Une erreur : 12 bilans sur 61, puis aucun des 139 suivants</li><li>Un contretemps : 20 bilans sur 92, puis 1 sur 108</li><li>Lectures inutiles imposées par étape : de 1,7 à 1,0 par session</li></ul> | <ul><li>Baisse nette sur les points corrigés, sur deux jours seulement pour les lectures</li><li>Pas de changement net du total des erreurs, ni de celui des contretemps</li></ul> |
+| **Organiser les règles pour que l'agent ne lise que les siennes.** | Lecture de départ réduite de 76 % | <ul><li>Mesure directe</li><li>Effet sur la qualité non mesuré</li></ul> |
 | **Garder à une personne les décisions sur le produit.** | Répartition en vigueur dans le projet | Choix du projet, non comparé à un autre |
 
 ### Ce qui reste à étudier
@@ -518,20 +515,20 @@ Les chiffres ont été relevés le 29 décembre 2026, sauf la liste des contrôl
 
 | Donnée | Origine |
 | --- | --- |
-| Contrôles | Spécification du projet, confrontée aux programmes qui les exécutent (workflows de GitHub, scripts), aux règles de la branche principale lues par l'API de GitHub et aux critères de SonarQube Cloud lus par son API. Les automatismes cités à la fin de la liste ne sont pas comptés. Le découpage en 62 contrôles est celui de ce document. |
-| Pull Requests et versions | API de GitHub. Le type d'une Pull Request est celui qu'annonce son titre : 184 pour la documentation et la spécification, 144 pour des fonctionnalités, 98 pour des corrections et 89 pour le reste. |
-| Chronologie | Date de fusion de chaque Pull Request, par semaine commençant le lundi. La dernière semaine s'arrête au 29 décembre. |
-| Forfait | Changement de forfait et absence d'achat supplémentaire en décembre indiqués par le propriétaire du projet. Prix de la [page des tarifs de Claude](https://claude.com/pricing) au 29 décembre 2026, pour un paiement mensuel et hors taxes. |
-| Coût estimé | Relevé de 173 sessions du 3 au 29 décembre, au tarif public de l'API, hors taxes. Le coût d'une Pull Request ne comprend pas celui de la coordination. 81 des 88 Pull Requests fusionnées sur la période sont chiffrées : 26 de documentation, 23 corrections, 20 fonctionnalités et 12 autres. |
-| Lignes modifiées | Lignes ajoutées et retirées, fichiers générés compris. Pull Requests fusionnées de septembre à décembre, hors type documentation. |
+| Contrôles | <ul><li>Spécification du projet, confrontée aux programmes qui les exécutent (workflows de GitHub, scripts), aux règles de la branche principale lues par l'API de GitHub et aux critères de SonarQube Cloud lus par son API</li><li>Les automatismes cités à la fin de la liste ne sont pas comptés</li><li>Le découpage en 62 contrôles est celui de ce document</li></ul> |
+| Pull Requests et versions | <ul><li>API de GitHub</li><li>Le type d'une Pull Request est celui qu'annonce son titre : 184 pour la documentation et la spécification, 144 pour des fonctionnalités, 98 pour des corrections et 89 pour le reste</li></ul> |
+| Chronologie | <ul><li>Date de fusion de chaque Pull Request, par semaine commençant le lundi</li><li>La dernière semaine s'arrête au 29 décembre</li></ul> |
+| Forfait | <ul><li>Changement de forfait et absence d'achat supplémentaire en décembre indiqués par le propriétaire du projet</li><li>Prix de la [page des tarifs de Claude](https://claude.com/pricing) au 29 décembre 2026, pour un paiement mensuel et hors taxes</li></ul> |
+| Coût estimé | <ul><li>Relevé de 173 sessions du 3 au 29 décembre, au tarif public de l'API, hors taxes</li><li>Le coût d'une Pull Request ne comprend pas celui de la coordination</li><li>81 des 88 Pull Requests fusionnées sur la période sont chiffrées : 26 de documentation, 23 corrections, 20 fonctionnalités et 12 autres</li></ul> |
+| Lignes modifiées | <ul><li>Lignes ajoutées et retirées, fichiers générés compris</li><li>Pull Requests fusionnées de septembre à décembre, hors type documentation</li></ul> |
 | Lignes de code | Fichiers `.cs` et `.razor` de `src/`, et `.cs` de `tests/`, commentaires et lignes vides compris. |
 | Qualité du code | [SonarQube Cloud](https://sonarcloud.io/summary/overall?id=Tetram76_bdtheque-claude), branche `main`. |
-| Remarques de Codex | Commentaires posés sur le code, réponses exclues. Les tableaux ne retiennent que les Pull Requests fusionnées, au mois de leur fusion ; les totaux de 460 et de 321 les retiennent toutes, au mois du commentaire. |
-| Remarques utiles | Réactions 👍 (290) et 👎 (28) posées par l'agent d'octobre à décembre ; 3 remarques n'en ont pas. Avant octobre, 17 remarques sur 139 seulement en ont une. |
+| Remarques de Codex | <ul><li>Commentaires posés sur le code, réponses exclues</li><li>Les tableaux ne retiennent que les Pull Requests fusionnées, au mois de leur fusion ; les totaux de 460 et de 321 les retiennent toutes, au mois du commentaire</li></ul> |
+| Remarques utiles | <ul><li>Réactions 👍 (290) et 👎 (28) posées par l'agent d'octobre à décembre ; 3 remarques n'en ont pas</li><li>Avant octobre, 17 remarques sur 139 seulement en ont une</li></ul> |
 | Dette de qualité | Écarts de style et mutants survivants (défauts simulés que les tests ne détectent pas), comptés dans les versions successives du [ticket 381](https://github.com/Tetram76/bdtheque-claude/issues/381). |
-| Erreurs déclarées | Bilans publiés par les sessions. Une erreur est comptée comme relevée par le propriétaire seulement si le bilan le dit clairement ; les cas douteux sont exclus. Les règles citées n'ont pas été vérifiées une à une, et quelques-unes ont été écrites après l'erreur. |
-| Bilans de session | Points déclarés par les sessions elles-mêmes, réponses vides exclues. Une erreur, une recherche ou un contretemps recopié d'un bilan à l'autre n'est compté qu'une fois. Les signalements d'un même problème ont été repérés par mots-clés, puis relus : un cas décrit autrement a pu échapper. Les périodes sont séparées par la fusion des Pull Requests 776, 799 et 871. Les lectures imposées par étape sont comptées sur les 133 bilans de nature connue, hors coordination : 112 avant le 28 décembre, 21 après. Pour savoir si un écart peut venir du hasard, les bilans ont été répartis 2 000 fois au hasard entre les deux périodes. Un écart au moins aussi grand apparaît dans 21 % des tirages pour le total des erreurs, 84 % pour celui des contretemps et 2 % pour les lectures imposées par étape. La même vérification entre sessions résumées et non résumées donne 1 % pour leurs erreurs par action. Le coût des bilans est mesuré sur 114 sessions. |
+| Erreurs déclarées | <ul><li>Bilans publiés par les sessions</li><li>Une erreur est comptée comme relevée par le propriétaire seulement si le bilan le dit clairement ; les cas douteux sont exclus</li><li>Les règles citées n'ont pas été vérifiées une à une, et quelques-unes ont été écrites après l'erreur</li></ul> |
+| Bilans de session | <ul><li>Points déclarés par les sessions elles-mêmes, réponses vides exclues</li><li>Une erreur, une recherche ou un contretemps recopié d'un bilan à l'autre n'est compté qu'une fois</li><li>Les signalements d'un même problème ont été repérés par mots-clés, puis relus : un cas décrit autrement a pu échapper</li><li>Les périodes sont séparées par la fusion des Pull Requests 776, 799 et 871</li><li>Les lectures imposées par étape sont comptées sur les 133 bilans de nature connue, hors coordination : 112 avant le 28 décembre, 21 après</li><li>Pour savoir si un écart peut venir du hasard, les bilans ont été répartis 2 000 fois au hasard entre les deux périodes</li><li>Un écart au moins aussi grand apparaît dans 21 % des tirages pour le total des erreurs, 84 % pour celui des contretemps et 2 % pour les lectures imposées par étape</li><li>La même vérification entre sessions résumées et non résumées donne 1 % pour leurs erreurs par action</li><li>Le coût des bilans est mesuré sur 114 sessions</li></ul> |
 | Sessions résumées et actions de l'agent | Partie chiffrée des bilans, présente dans 199 sur 200. |
 | État du plan | [Suivi d'implémentation](../../.speckit/suivi-implementation/suivi-d-implementation.md), jalons et versions de GitHub. |
-| Quantité lue | Taille des fichiers Markdown de la spécification, journal des changements compris, avant et après la Pull Request 281, puis le 29 décembre. La lecture de départ comprend les consignes de l'agent (`AGENTS.md`). Avant le 4 novembre, elle excluait déjà les documents visuels et ceux de la reprise des données. |
-| Outils et modèles | Attributions inscrites dans les commits. Le modèle employé dans Cursor est indiqué par le propriétaire du projet. |
+| Quantité lue | <ul><li>Taille des fichiers Markdown de la spécification, journal des changements compris, avant et après la Pull Request 281, puis le 29 décembre</li><li>La lecture de départ comprend les consignes de l'agent (`AGENTS.md`)</li><li>Avant le 4 novembre, elle excluait déjà les documents visuels et ceux de la reprise des données</li></ul> |
+| Outils et modèles | <ul><li>Attributions inscrites dans les commits</li><li>Le modèle employé dans Cursor est indiqué par le propriétaire du projet</li></ul> |
