@@ -4,7 +4,7 @@ title: 'Livres blancs du projet'
 description: 'Ce qu''est un livre blanc, quel que soit son sujet (principe, forme, analyse factuelle, dossier hors du /.speckit/, Markdown et PDF, mise à jour à la demande de l''utilisateur uniquement), puis ce qui est propre aux deux du projet, version complète et digest (sujet, cible, contrôles présentés) ; à lire pour rédiger ou modifier l''un d''eux.'
 applies_to:
   - 'docs/livre-blanc/**'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T18:51:27Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T18:52:38Z }
 ---
 
 # Livres blancs du projet
@@ -18,7 +18,7 @@ Ce concept dit d'abord ce qu'est un livre blanc, quel que soit son sujet, puis c
 Un livre blanc présente la solution au problème qu'il aborde, et non une partie de la solution. Ce n'est ni un simple constat, ni une fiction.
 
 - **Élément laissé de côté, signalé avec sa raison** : ce que le livre blanc ne présente pas de la solution est signalé, avec sa raison, au moins dans le livre blanc lui-même.
-- **Écrit pour son lecteur** : il s'adresse à lui, et reste compréhensible par quelqu'un d'extérieur au projet.
+- **Cible** : chaque livre blanc a la sienne, à laquelle il s'adresse ; il reste compréhensible par quelqu'un d'extérieur au projet.
 - **Des visuels plutôt qu'un long discours.**
 - **Rien d'étranger à son objet** : pas de sujets sans rapport réunis.
 
@@ -51,8 +51,8 @@ Ils sont consacrés au second objectif du projet, l'évaluation de l'agent ([Obj
 
 ### Deux versions, dans `/docs/livre-blanc/`
 
-- **La version complète**, en priorité pour les équipes techniques, porte toute l'analyse. Elle indique à quelle date les chiffres ont été relevés, et d'où vient chacun d'eux (GitHub, SonarQube Cloud, bilans de session…).
-- **Le digest**, pour les autres publics, qui intéressent aussi le projet, en est tiré : il n'affirme rien qu'elle n'établisse. Il n'y a pas un document pour chacun de ces publics.
+- **La version complète** porte toute l'analyse. Sa cible : en priorité les équipes techniques. Elle indique à quelle date les chiffres ont été relevés, et d'où vient chacun d'eux (GitHub, SonarQube Cloud, bilans de session…).
+- **Le digest** en est tiré : il n'affirme rien qu'elle n'établisse. Sa cible : les autres publics, qui intéressent aussi le projet, sans un document pour chacun d'eux.
 
 ### Contrôles présentés
 
