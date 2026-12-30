@@ -66,18 +66,21 @@ gh api 'repos/{owner}/{repo}/issues/<PR_NUMBER>/comments' -F 'body=@<BODY_FILE>'
 Codex's usage has two quotas, shared by all PRs (policy:
 `.speckit/gestion-projet/revue-tickets/revue-codex-bloquante.md#budget-de-codex-épuisé`):
 one per **5-hour window**, which runs from the first overall use of Codex in
-it, not from the first review of a given PR, and a **weekly** one, reset on **Tuesday at 00:00**. Whether Codex reports an
-exhausted quota, and which one, is unknown: its former notice was a top-level
-comment, "You have reached your Codex usage limits". So, before **every** act
+it, not from the first review of a given PR, and a **weekly** one, reset on
+**Tuesday at 00:00**. Whether Codex reports an exhausted quota, and which one,
+is unknown: its notices so far were a top-level comment, "You have reached your
+Codex usage limits", that names no quota. So, before **every** act
 that could trigger a review — creating a non-draft PR, marking a draft ready,
 pushing to a non-draft PR, or posting any comment with an `@codex` mention
 (Step 5 included) — run the check below. It reads the notices on every PR,
 closed ones included, in one query:
 
-- a notice blocks for 5 hours, after which the window it was posted in is over;
-- notices of the current week 5 hours apart or more, with no sign of a Codex
-  review since the first (no other Codex comment created or edited): the
-  weekly quota is the exhausted one, which blocks until the next Tuesday.
+- the last notice blocks for 5 hours; a review triggered meanwhile is refused
+  **and restarts the 5-hour delay**, whichever PR triggers it;
+- two successive notices of the current week 5 hours apart or more, with no
+  sign of a Codex review since the first (no other Codex comment created or
+  edited): the weekly quota is the exhausted one, which blocks until the next
+  Tuesday.
 
 ```powershell
 . .claude/skills/codex-review-loop/Invoke-GhBounded.ps1
@@ -99,7 +102,9 @@ $notices = @($comments | Where-Object notice | Sort-Object created_at)
 $unanswered = @($notices | Where-Object { $_.created_at -ge $weekStart -and (-not $lastReview -or $_.created_at -gt $lastReview.updated_at) })
 $until = $null
 if ($notices) { $until = $notices[-1].created_at + $window }
-if ($unanswered -and $unanswered[-1].created_at - $unanswered[0].created_at -ge $window) { $until = $weekEnd }
+for ($i = 1; $i -lt $unanswered.Count; $i++) {
+  if ($unanswered[$i].created_at - $unanswered[$i - 1].created_at -ge $window) { $until = $weekEnd }
+}
 if ($until -gt $now) {
   "blocked until $([TimeZoneInfo]::ConvertTime($until, $paris).ToString('yyyy-MM-dd HH:mm')) (Paris) — last notice: $($notices[-1].html_url)"
 } else {
@@ -271,7 +276,7 @@ entered from Step 5 without a new push, the `@codex review` comment's
   (a top-level comment, or a review without threads): read it. A usage-limit
   message **suspends** the PR: no review is coming until Codex's budget is
   back, so tell the user and stop — no watcher, and no `@codex review`, which
-  would be refused (see "Codex budget
+  would be refused and restart the 5-hour cooldown (see "Codex budget
   cooldown"); resume only when the user asks, once the cooldown is over. Feedback
   reporting nothing to fix: re-arm with `-HandledUntil` set to now,
   `-LastTriggerAt` unchanged, and keep waiting for the approval — never answer it with `@codex review`, which would pay

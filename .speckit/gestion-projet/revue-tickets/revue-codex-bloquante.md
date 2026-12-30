@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Revue Codex (bloquante)'
 description: 'Revue Codex, condition du merge : ouverture de la PR, quotas de Codex (tranche de 5 heures, semaine) et budget épuisé, statut et traitement des retours, retour qui touche le fonctionnel soumis à l''utilisateur avant correction, sauf discordance entre le .speckit et l''implémentation, cycle et surveillance.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T00:09:53Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T00:10:48Z }
 ---
 
 # Revue Codex (bloquante)
@@ -30,8 +30,8 @@ L'usage de Codex est limité par deux quotas, communs à toutes les PR :
 On ne sait pas si Codex signale l'épuisement d'un quota, ni, s'il le fait, s'il dit lequel des deux est épuisé. L'agent ne suppose donc ni l'un ni l'autre :
 
 - **Codex le signale**, par un commentaire sur une PR (« limite d'usage atteinte »), qu'aucune revue ne suit : aucune revue n'est déclenchée, sur quelque PR que ce soit, avant la fin du délai :
-  - **quota nommé** par le commentaire : jusqu'à sa remise à zéro, soit 5 heures au plus après le signalement pour la tranche, le mardi suivant à 00h00 pour la semaine ;
-  - **quota non nommé** : pendant les **5 heures** qui suivent le signalement, au terme desquelles la tranche en cours est forcément écoulée. Si Codex signale de nouveau l'épuisement après ce délai, sans avoir mené aucune revue entre-temps, c'est le quota hebdomadaire qui est épuisé : aucune revue n'est déclenchée avant le mardi suivant à 00h00.
+  - **quota nommé** par le commentaire : jusqu'à sa remise à zéro, soit 5 heures après le dernier signalement pour la tranche, avec le même réarmement que ci-dessous, le mardi suivant à 00h00 pour la semaine ;
+  - **quota non nommé**, ce qu'a toujours été le signalement : pendant les **5 heures** qui suivent le dernier signalement. Toute revue déclenchée pendant ces 5 heures est refusée et **réarme ce délai**, quelle que soit la PR qui la déclenche. Si Codex signale de nouveau l'épuisement après ce délai, sans avoir mené aucune revue entre-temps, c'est le quota hebdomadaire qui est épuisé : aucune revue n'est déclenchée avant le mardi suivant à 00h00.
 - **Codex ne dit rien** : une revue qui ne démarre pas, même demandée de nouveau ([Cycle](revue-codex-bloquante.md#cycle), PR suspendue), peut venir d'un quota épuisé comme d'une panne. L'agent n'affirme ni l'un ni l'autre : il suspend la PR, et dit à l'utilisateur qu'un quota est peut-être épuisé et quand chacun est remis à zéro au plus tard.
 
 Pendant ce délai, l'agent ne déclenche **jamais** de revue Codex, intentionnellement ou non :
