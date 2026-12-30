@@ -451,10 +451,8 @@ foreach ($call in $calls) {
     if (Test-Change $call.Record) { $entry.Changed = $true }
     $entry.Weight += ($call.Tokens + (Get-Tokens ([long] (Get-Field $call.Record 'written')))) * ($call.Requests + 1)
 }
-$edited = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-foreach ($record in $parsed.Values | Where-Object { Test-Change $_ }) {
-    if ($relative = Get-RelativePath ([string] (Get-Field $record 'target'))) { $edited.Add($relative) | Out-Null }
-}
+# Those whose writing calls weigh in this report: what an earlier report weighed is no weight here.
+$edited = @($byFile.Values | Where-Object Changed | ForEach-Object Path)
 # A commit two commands saw counts once, a command that follows a report seeing again those the report counted.
 $counted = [Collections.Generic.HashSet[string]]::new()
 foreach ($name in $reported) {
@@ -466,7 +464,7 @@ foreach ($call in $calls) {
         if (-not $relative -or -not $counted.Add("$($file.commit) $relative")) { continue }
         if (-not $byFile.Contains($relative)) { $byFile[$relative] = [pscustomobject]@{ Path = $relative; Changed = $false; Weight = [long] 0 } }
         $byFile[$relative].Changed = $true
-        if (-not $edited.Contains($relative)) { $byFile[$relative].Weight += (Get-Tokens ([long] $file.added)) * ($call.Requests + 1) }
+        if ($relative -notin $edited) { $byFile[$relative].Weight += (Get-Tokens ([long] $file.added)) * ($call.Requests + 1) }
     }
 }
 $shared = @($byFile.Values | Where-Object Changed)
