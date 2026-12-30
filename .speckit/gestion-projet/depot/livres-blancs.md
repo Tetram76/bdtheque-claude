@@ -4,7 +4,7 @@ title: 'Livres blancs du projet'
 description: 'Livres blancs du projet, version complète et digest, en Markdown et en PDF, dans un dossier dédié hors du /.speckit/ : objet, cible, forme, méthode d''analyse factuelle, mise à jour à la demande de l''utilisateur uniquement, historique des versions, PDF modifié avec son texte ; à lire pour rédiger ou modifier l''un d''eux.'
 applies_to:
   - 'docs/livre-blanc/**'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T22:42:22Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T18:31:27Z }
 ---
 
 # Livres blancs du projet
@@ -29,11 +29,19 @@ Les règles ci-dessous valent pour les deux documents, sauf mention contraire. L
 
 ## Forme
 
-- **Un vrai livre blanc**, ni un simple constat ni une fiction.
+- **Un vrai livre blanc**, ni un simple constat ni une fiction : son principe est de présenter la solution au problème abordé, et non une partie de la solution (exigence de l'utilisateur).
+  - **Élément laissé de côté, signalé avec sa raison** (exigence de l'utilisateur) : ce que le livre blanc ne présente pas de la solution est signalé, avec sa raison, au moins dans le livre blanc lui-même.
 - **Écrit pour son lecteur** : il s'adresse à lui, et reste compréhensible par quelqu'un d'extérieur au projet.
 - **Des visuels plutôt qu'un long discours.**
 - **Un PDF mis en page comme une publication** (exigence de l'utilisateur), et non comme l'impression d'une page web : couverture, sommaire paginé, titre courant et numéros de page.
 - **Rien d'étranger à son objet** : pas de règles de conduite de l'agent, ni de sujets sans rapport réunis.
+
+## Contrôles présentés
+
+Exigences de l'utilisateur. Les livres blancs présentent les contrôles qui permettent de vérifier le travail des agents et la qualité du travail produit, sans en réduire la portée : un contrôle peut porter sur autre chose que le produit ou le travail de l'agent (ex. la sécurité, qui couvre aussi l'outillage du projet).
+
+- **Version complète** : la liste détaillée des contrôles, avec leur nature, leurs effets, leurs déclencheurs, leur périodicité et leur caractère déterministe ou non.
+- **Digest** : au moins l'énumération des contrôles en place, chacun avec une description courte.
 
 ## Méthode : une analyse factuelle
 
