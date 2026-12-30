@@ -6,7 +6,7 @@ applies_to:
   - 'scripts/Build-WhitePapers.ps1'
   - 'scripts/white-papers/**'
   - 'tests/Bdtheque.Infrastructure.Tests/WhitePaperPdfTests.cs'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T22:41:04Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T19:46:47Z }
 ---
 
 # PDF des livres blancs
@@ -18,7 +18,7 @@ Mise en œuvre de la règle selon laquelle le PDF suit son texte ([Livres blancs
   - **Alternative écartée (Pandoc)** : un outil de plus à installer et à surveiller, avec un moteur de PDF, et sans rendu de Mermaid.
   - **Alternative écartée (PDF imprimé à la main depuis un navigateur)** : rien ne garantirait deux fois la même mise en page.
 - **Node.js de Playwright** : DocFX en a besoin pour piloter son navigateur, et le projet ne l'installe pas. À défaut de Node.js sur le poste, le script lui désigne, par la variable que DocFX prévoit, celui qu'apporte le package Playwright des tests.
-- **Adaptations au papier** : les liens relatifs mènent à GitHub, les parties repliées sont ouvertes, un montant en dollars n'est pas pris pour une formule, un nombre reste sur la ligne de son unité, et les apostrophes sont typographiques.
+- **Adaptations au papier** : les liens relatifs mènent à GitHub, les parties repliées sont ouvertes, un montant en dollars n'est pas pris pour une formule, un nombre reste sur la ligne de son unité, les apostrophes sont typographiques, et les puces d'une cellule de tableau deviennent une vraie liste. Dans le Markdown, ces puces sont écrites en texte (`•`), séparées par `<br/>` : des lecteurs de Markdown ignorent les balises de liste HTML et colleraient les points les uns aux autres.
 - **Mise en page d'une publication** (exigence de l'utilisateur), propre au PDF : couverture, sommaire paginé, titre courant et numéros de page. La feuille de style et l'illustration de la couverture sont dans `/scripts/white-papers/`. La couverture et la page du sommaire reprennent les premières lignes du Markdown (titre, sous-titre, cible, auteur, historique des versions) : le script échoue si elles n'ont plus cette forme.
   - **Deux productions successives** : le navigateur ne sait pas imprimer le numéro de la page où mène un lien. Le script relève donc la page de chaque titre dans un premier PDF, avec la bibliothèque de lecture que DocFX embarque, puis inscrit ces numéros dans le second et vérifie qu'ils sont justes.
   - **Alternative écartée (sommaire de DocFX, `pdfTocPage`)** : il liste les pages du site, donc le seul document, et non ses parties.

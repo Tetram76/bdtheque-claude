@@ -1,7 +1,7 @@
 # Dépôt
 
 * [Repository](repository.md) - Dépôt GitHub et services rattachés, gérés par l'agent via leurs API ; documentation du dépôt (README.md, README.dev.md, renvoi aux livres blancs).
-* [Livres blancs du projet](livres-blancs.md) - Livres blancs du projet, version complète et digest, en Markdown et en PDF, dans un dossier dédié hors du /.speckit/ : objet, cible, forme, méthode d'analyse factuelle, mise à jour à la demande de l'utilisateur uniquement, historique des versions, PDF modifié avec son texte ; à lire pour rédiger ou modifier l'un d'eux.
+* [Livres blancs du projet](livres-blancs.md) - Ce qu'est un livre blanc, quel que soit son sujet (principe, forme, analyse factuelle, dossier hors du /.speckit/, Markdown et PDF, mise à jour à la demande de l'utilisateur uniquement), puis ce qui est propre aux deux du projet, version complète et digest (sujet, cible, contrôles présentés) ; à lire pour rédiger ou modifier l'un d'eux.
 * [Signature des commits](signature-des-commits.md) - Commits signés et vérifiés, vérification sur GitHub seulement ; s'applique à tout commit.
 * [Configuration du repository GitHub](configuration-du-repository-github.md) - Réglages du dépôt GitHub, Ruleset de main, sécurité du dépôt, GitHub Pages, merge fait par l'agent au nom de l'utilisateur, jamais par un collaborateur ; à lire pour toute modification de la configuration GitHub.
 * [Intégration continue (CI)](integration-continue-ci.md) - Workflows du CI, tests et images selon ce que modifie la Pull Request, PR en conflit sans checks, checks requis alignés sur le Ruleset, secrets, quotas et échecs d'un service extérieur ; à lire pour modifier le CI, après un push ou devant un check en échec.
