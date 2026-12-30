@@ -195,10 +195,13 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
         var cross = (await line.Locator(".criteria-remove").BoundingBoxAsync())!;
 
         var sentence = (await line.Locator(".criteria-sentence").BoundingBoxAsync())!.X - box.X;
-        const string tint = "line => getComputedStyle(line).backgroundColor";
+        // What is tinted is what is clicked: it starts with the sentence, but for the few pixels that keep its bar off the letters.
+        var start = await line.EvaluateAsync<float>("line => parseFloat(getComputedStyle(line, '::before').left)");
+        Assert.InRange(sentence - start, 4, 10);
+        const string tint = "line => getComputedStyle(line).backgroundColor + getComputedStyle(line, '::before').backgroundColor";
         var rest = await line.EvaluateAsync<string>(tint);
 
-        foreach (var x in new[] { 2, sentence - 2 })
+        foreach (var x in new[] { 2, start - 2 })
         {
             // Forced: the driver otherwise waits for the line to take the pointer, which its margin never does.
             await line.HoverAsync(new() { Position = new() { X = x, Y = box.Height / 2 }, Force = true });
@@ -211,10 +214,11 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
                 """, (double)x)); // The driver hands no float over to the page.
         }
 
-        foreach (var x in new[] { sentence + 2, cross.X - box.X - 2, box.Width - 2 })
+        foreach (var x in new[] { start + 2, cross.X - box.X - 2, box.Width - 2 })
         {
             await line.HoverAsync(new() { Position = new() { X = x, Y = box.Height / 2 } });
             Assert.NotEqual(rest, await line.EvaluateAsync<string>(tint));
+            Assert.Equal("rgba(0, 0, 0, 0)", await line.EvaluateAsync<string>("line => getComputedStyle(line).backgroundColor"));
             await line.ClickAsync(new() { Position = new() { X = x, Y = box.Height / 2 } });
             await Assertions.Expect(Panel(page)).ToBeVisibleAsync();
             await page.Keyboard.PressAsync("Escape");

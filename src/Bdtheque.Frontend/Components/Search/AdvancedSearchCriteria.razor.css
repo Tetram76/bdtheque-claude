@@ -27,10 +27,23 @@
     min-block-size: 1.75rem;
     padding: 0.125rem var(--space-s);
     box-sizing: border-box;
-    /* Square on the side of the bar of the accent that marks it, rounded as a nested block on the other. */
-    border-radius: 0 var(--radius-nest) var(--radius-nest) 0;
-    /* The touch area of its cross is positioned on it (.criteria-remove::after). */
+    /* The touch area of its cross and its mark are positioned on it (.criteria-remove::after, .criteria-line::before), the mark
+       under its text but above the block. */
     position: relative;
+    isolation: isolate;
+    /* Where its sentence starts, but for the gap after its conjunction, which keeps the bar of its mark off the letters. */
+    --line-start: calc(1.75rem + var(--space-s));
+}
+
+/* The mark of a line, tint and bar: from its sentence to its end, never in the margin before it (decision of the user, #860). */
+.criteria-line::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    inset-inline-start: var(--line-start);
+    z-index: -1;
+    /* Square on the side of its bar, rounded as a nested block on the other. */
+    border-radius: 0 var(--radius-nest) var(--radius-nest) 0;
 }
 
 /* « Rechercher des [albums] qui remplissent [toutes] les conditions suivantes : », the head of the plan. */
@@ -67,13 +80,13 @@
     cursor: pointer;
 }
 
-/* The click of the sentence reaches the end of its line, and its whole height, but never the margin before it: the padding of the
-   line, its conjunction and the gap after it (decision of the user, #860); positioned on the line (.criteria-line). */
+/* The click of the sentence reaches the end of its line, and its whole height, over what its mark covers: what is signalled is what
+   is clicked, never the margin before it (decision of the user, #860); positioned on the line (.criteria-line). */
 button.criteria-sentence::after {
     content: "";
     position: absolute;
     inset: 0;
-    inset-inline-start: calc(1.75rem + 2 * var(--space-s));
+    inset-inline-start: var(--line-start);
 }
 
 /* Its buttons alone take the pointer: its margin opens nothing, and does not signal the line. */
@@ -85,14 +98,14 @@ button.criteria-sentence::after {
     pointer-events: auto;
 }
 
-.criteria-condition:hover,
-.criteria-line[data-selected] {
+.criteria-condition:hover::before,
+.criteria-line[data-selected]::before {
     background: var(--color-nest);
     box-shadow: inset 3px 0 0 var(--color-accent);
 }
 
 /* A line whose value is missing in the criteria searched, signalled in the colour of an alert. */
-.criteria-line[data-missing] {
+.criteria-line[data-missing]::before {
     box-shadow: inset 3px 0 0 var(--color-alert);
 }
 
