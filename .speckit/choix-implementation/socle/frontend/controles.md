@@ -8,7 +8,7 @@ applies_to:
   - 'src/Bdtheque.Frontend/wwwroot/modal-dialog.js'
   - 'src/Bdtheque.Frontend/wwwroot/popover-menus.js'
   - 'src/Bdtheque.Frontend/wwwroot/search-clear.js'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T15:46:10Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T11:00:00Z }
 ---
 
 # Frontend : contrôles
@@ -47,10 +47,12 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T15:46:10Z }
   - **Alternative écartée (croix du navigateur, stylée par le thème)** : Firefox n'en dessine aucune, elle n'est ni atteinte au clavier ni nommée, et ne ferait que vider le champ, la liste restant filtrée.
   - **Alternative écartée (croix montrée par un script selon le texte)** : un script pour ce qu'une pseudo-classe du navigateur dit déjà.
   - **Alternative écartée (lien vers la page en cours pour l'en-tête)** : une requête et un affichage relevé par la mesure d'audience pour vider un champ.
-- **Menus en *popover* du navigateur**, ancrés à leur bouton par le positionnement par ancre de CSS : fermeture sur un clic en dehors ou Échap, premier plan, sans interactivité ni script, dans une page statique (*Baseline* de web.dev : Safari 18.3, Firefox 147).
+- **Menus en *popover* du navigateur**, ancrés à leur bouton par le positionnement par ancre de CSS : ouverture, fermeture sur un clic en dehors ou Échap, premier plan, sans interactivité ni script, dans une page statique (*Baseline* de web.dev : Safari 18.3, Firefox 147).
   - **Alternative écartée (menu interactif, ou `<details>` refermé par un script)** : une connexion ou un script pour ce que le navigateur offre.
   - **Menu refermé après une navigation améliorée**, par un script : Blazor garde les éléments de la page qu'il reçoit, et leur place au premier plan avec eux, si bien que l'entrée choisie dans le menu de l'administration menait à sa page sous le menu encore ouvert (constaté, #610). Une fois sa page reçue, l'entrée a servi.
     - **Alternative écartée (liens du menu sans navigation améliorée)** : chaque entrée rechargerait la page entière, scripts et feuilles compris, pour fermer un menu.
+  - **Focus donné à l'ouverture par le même script** ([Convivialité et efficacité](../../../visuel/charte-graphique/convivialite-et-efficacite.md), #860), à la recherche du menu ou à sa première entrée visible : le navigateur le laisse sur le bouton, et le lui rend à la fermeture.
+    - **Alternative écartée (`autofocus` sur la première entrée)** : `FocusOnNavigate` viserait, à l'arrivée sur une page, l'entrée d'un menu fermé au lieu du titre ([Structure](structure.md)), et chaque menu devrait désigner la sienne.
 - **Dialogues `<dialog>` modaux**, ouverts par un script dès leur insertion (seul un script ouvre un dialogue en modal, au-dessus d'une page inerte), et de nouveau après une navigation améliorée qui garde le dialogue dans un autre état (la synchronisation des attributs par Blazor lui retire l'attribut qui le montre ouvert), rendus quand l'adresse les demande ; la fermeture, choix sûr, a le focus.
   - **Alternative écartée (dialogue non modal rendu par le serveur)** : la page resterait accessible au clavier dessous, et Échap ne le fermerait pas.
   - **Entrée dans un champ d'un dialogue qui appartient à un formulaire de la page derrière lui** (dialogue d'une fiche créée sur place, dans le formulaire de la fiche qui la cite) déclenche l'action principale du dialogue, le même script retenant la touche : le navigateur enverrait sinon ce formulaire (envoi implicite du HTML), enregistrant la fiche sans ce que le dialogue ajoute (constaté dans le panneau d'un univers et la saisie d'un album, #485). Un dialogue qui porte le bouton d'envoi du formulaire de son champ (un panneau latéral, le dialogue d'un nouveau genre, une confirmation) garde l'envoi par Entrée.

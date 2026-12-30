@@ -8,7 +8,8 @@
    a text, a whole number, a date at the precision chosen (the year in a field, the month in a list, the day in a date picker),
    a member chosen in a list, or in a toggle among two or three, several as tags, or records designated; two joined by
    « et » for « est compris entre », none for « est renseigné ». In the panel of a condition and in the replay of a saved search,
-   which asks each of them (Required). *@
+   which asks each of them (Required), those missing in error once a search was refused for want of them (Refused): the frame of
+   an error, without a text (decision of the user, #859). *@
 @if (Rule.Other is not null || CriteriaRule.ValueCount(Rule.Comparison).Maximum == 0)
 {
     @if (Rule.Other is not null && Rule.Field.Type == SearchDataType.Date)
@@ -23,7 +24,8 @@ else
     {
         case SearchDataType.Text:
             <label class="visually-hidden" for="@($"{Id}-value-0")">@L["Value", Name]</label>
-            <input id="@($"{Id}-value-0")" type="text" class="criteria-text" required="@Required"
+            <input id="@($"{Id}-value-0")" type="text" class="criteria-text" aria-required="@Asked"
+                   aria-invalid="@Missing(string.IsNullOrWhiteSpace(Rule.Values[0]))"
                    @bind:get="Rule.Values[0]" @bind:set="value => Rule.Values[0] = value ?? string.Empty" @bind:event="oninput" />
             break;
         case SearchDataType.Date:
@@ -35,7 +37,7 @@ else
             @Members()
             break;
         case SearchDataType.Record:
-            <CriteriaDesignated Id="@Id" Entity="Entity" Labels="Labels" Records="@([.. Rule.Values.Select(Guid.Parse)])"
+            <CriteriaDesignated Id="@Id" Entity="Entity" Labels="Labels" Records="@([.. Rule.Values.Select(Guid.Parse)])" Refused="Refused"
                                 OnAdd="record => Rule.Values.Add(record.ToString())" OnRemove="record => Rule.Values.Remove(record.ToString())" />
             break;
         default:
@@ -68,6 +70,15 @@ else
     [Parameter]
     public bool Required { get; set; }
 
+    /// <summary>Whether a search was refused for want of values: each one still missing is in error.</summary>
+    [Parameter]
+    public bool Refused { get; set; }
+
+    private string? Asked => Required ? "true" : null;
+
+    // In error, for a value missing in the search refused, as the search tells it.
+    private string? Missing(bool missing) => Refused && missing ? "true" : null;
+
     // Two equal bounds, said under the values as soon as they are, as any error of a field (decision of the user, #768): the panel
     // is not validated, and a field the browser cannot check (a month chosen before its year) would otherwise leave « Valider »
     // silent. The second bound is described by it.
@@ -79,9 +90,9 @@ else
     private RenderFragment NumberInput(int index) =>
         @<text>
             <label class="visually-hidden" for="@($"{Id}-value-{index}")">@L[index == 0 ? "Value" : "Value.Second", Name]</label>
-            <input id="@($"{Id}-value-{index}")" type="number" step="1" inputmode="numeric" class="criteria-number" required="@Required"
+            <input id="@($"{Id}-value-{index}")" type="number" step="1" inputmode="numeric" class="criteria-number" aria-required="@Asked"
                    min="@(index == 1 && Rule.EqualBound is { Length: > 0 } first ? int.Parse(first, CultureInfo.InvariantCulture) + 1 : null)"
-                   aria-invalid="@(index == 1 && Rule.BoundsEqual ? "true" : null)" aria-describedby="@(index == 1 && Rule.BoundsEqual ? $"{Id}-bounds" : null)"
+                   aria-invalid="@(EqualInvalid(index) ?? Missing(WholeNumber.Written(Rule.Values[index]).Length == 0))" aria-describedby="@EqualDescribed(index)"
                    @bind:get="Rule.Values[index]" @bind:set="value => Rule.Values[index] = value ?? string.Empty" @bind:event="oninput" />
         </text>;
 
@@ -125,8 +136,9 @@ else
 
     private RenderFragment DayInput(string id, int index, string label) => @<text>
         <label class="visually-hidden" for="@id">@label</label>
-        <input id="@id" type="date" class="criteria-day" required="@Required" value="@Rule.Values[index]" min="@LeastDay(index)"
-               aria-invalid="@EqualInvalid(index)" aria-describedby="@EqualDescribed(index)" @onchange="args => Rule.Values[index] = args.Value as string ?? string.Empty" />
+        <input id="@id" type="date" class="criteria-day" aria-required="@Asked" value="@Rule.Values[index]" min="@LeastDay(index)"
+               aria-invalid="@(EqualInvalid(index) ?? Missing(DateValue.Written(Rule.Values[index], SearchDatePrecision.Day).Length == 0))" aria-describedby="@EqualDescribed(index)"
+               @onchange="args => Rule.Values[index] = args.Value as string ?? string.Empty" />
     </text>;
 
     private RenderFragment MonthInput(string id, int index, string label)
@@ -138,7 +150,8 @@ else
     private RenderFragment MonthAndYear(string id, int index, string label, string year, string month) =>
         @<span class="criteria-month">
             <label class="visually-hidden" for="@($"{id}-month")">@L["Month", label]</label>
-            <select id="@($"{id}-month")" required="@Required" aria-invalid="@EqualInvalid(index)" aria-describedby="@EqualDescribed(index)" @bind:get="month" @bind:set="value => Rule.Values[index] = DateValue.Of(year, value ?? string.Empty)">
+            <select id="@($"{id}-month")" aria-required="@Asked" aria-invalid="@(EqualInvalid(index) ?? Missing(month.Length == 0))" aria-describedby="@EqualDescribed(index)"
+                    @bind:get="month" @bind:set="value => Rule.Values[index] = DateValue.Of(year, value ?? string.Empty)">
                 <option value="" selected="@(month.Length == 0)">@L["Month.Choose"]</option>
                 @for (var number = 1; number <= 12; number++)
                 {
@@ -175,11 +188,14 @@ else
     // that after the first bound, when the second equals it.
     private RenderFragment Year(string id, string label, string year, int? least, Action<string?> set) => @<text>
         <label class="visually-hidden" for="@($"{id}-year")">@L["Year", label]</label>
-        <input id="@($"{id}-year")" type="text" inputmode="numeric" maxlength="4" class="criteria-year" required="@Required" placeholder="@L["Year.Placeholder"]"
+        <input id="@($"{id}-year")" type="text" inputmode="numeric" maxlength="4" class="criteria-year" aria-required="@Asked" placeholder="@L["Year.Placeholder"]"
                pattern="@(least is { } from ? YearPattern.From(from) : null)" title="@(least is { } at ? L["Year.From", at].Value : null)"
-               aria-invalid="@(least is { } bound && DateValue.Written(year, SearchDatePrecision.Year) is { Length: > 0 } written && int.Parse(written, CultureInfo.InvariantCulture) < bound ? "true" : null)"
+               aria-invalid="@(IsTooEarly(year, least) ? "true" : Missing(DateValue.Written(year, SearchDatePrecision.Year).Length == 0))"
                @bind:get="year" @bind:set="set" @bind:event="oninput" />
     </text>;
+
+    private static bool IsTooEarly(string year, int? least) =>
+        least is { } bound && DateValue.Written(year, SearchDatePrecision.Year) is { Length: > 0 } written && int.Parse(written, CultureInfo.InvariantCulture) < bound;
 
     // A member chosen in a list for « est » and « n'est pas »; for « est l'un de » and « n'est aucun de », the members chosen as
     // tags, each removable, and the list of the others to add one.
@@ -194,14 +210,15 @@ else
 
     // A yes or no, or a member among two or three, chosen in one click (decision of the user, #768).
     private RenderFragment MemberToggle(IReadOnlyList<string> members) =>
-        @<CriteriaToggle Id="@($"{Id}-value-0")" Label="@L["Value", Name]" Required="Required" Selected="@Rule.Values[0]"
+        @<CriteriaToggle Id="@($"{Id}-value-0")" Label="@L["Value", Name]" Required="Required" Missing="Refused && Rule.Values[0].Length == 0" Selected="@Rule.Values[0]"
                          Options="@([.. members.Select(member => (member, Texts.Member(Rule.Field, member)))])"
                          OnChange="value => Rule.Values[0] = value" />;
 
     private RenderFragment MemberList(IReadOnlyList<string> members) =>
         @<text>
             <label class="visually-hidden" for="@($"{Id}-value-0")">@L["Value", Name]</label>
-            <select id="@($"{Id}-value-0")" class="criteria-member" required="@Required" @bind:get="Rule.Values[0]" @bind:set="value => Rule.Values[0] = value ?? string.Empty">
+            <select id="@($"{Id}-value-0")" class="criteria-member" aria-required="@Asked" aria-invalid="@Missing(Rule.Values[0].Length == 0)"
+                    @bind:get="Rule.Values[0]" @bind:set="value => Rule.Values[0] = value ?? string.Empty">
                 <option value="" selected="@(Rule.Values[0].Length == 0)">@L["Member.Choose"]</option>
                 @foreach (var member in members)
                 {
@@ -219,7 +236,7 @@ else
             @if (others.Count > 0)
             {
                 <label class="visually-hidden" for="@($"{Id}-add")">@L["AddValue", Name]</label>
-                <select id="@($"{Id}-add")" class="criteria-member" @bind:get="string.Empty" @bind:set="value => Add(value ?? string.Empty)">
+                <select id="@($"{Id}-add")" class="criteria-member" aria-invalid="@Missing(Rule.Values.Count == 0)" @bind:get="string.Empty" @bind:set="value => Add(value ?? string.Empty)">
                     <option value="" selected>@L["AddValue.Text"]</option>
                     @foreach (var member in others)
                     {

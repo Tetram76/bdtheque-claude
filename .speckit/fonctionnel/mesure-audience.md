@@ -2,7 +2,7 @@
 type: Règle métier
 title: 'Mesure d''audience de l''interface web'
 description: 'Mesure d''audience de l''interface web conforme à la CNIL : fonctions suivies, visites, minimisation, indicateurs, information et opposition, conservation.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T16:12:48Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T11:00:00Z }
 ---
 
 # Mesure d'audience de l'interface web
@@ -24,6 +24,7 @@ Comme celle de l'outil pour agents IA (cf. [Interface pour agents IA](agents-ia/
 - **Fiche présentée et paramètres** : une même fonction utilisée plusieurs fois sur le même objet n'a pas la même signification que sur des objets différents. Chaque utilisation porte donc ce sur quoi elle porte :
   - un **écran** qui présente une fiche précise (ex. la fiche d'un album) désigne cette fiche : trois affichages successifs de la fiche d'un même album se distinguent de trois fiches d'album différentes ;
   - une **action** porte ses **paramètres** (ex. texte ou critères d'une recherche, variables du rejeu d'une recherche enregistrée, entrée de navigation, numéro de page, fiche enregistrée ou supprimée) : la même recherche relancée trois fois se distingue de trois recherches différentes. Les paramètres ne portent jamais de secret (mot de passe, valeur d'un jeton d'accès).
+    - **Recherche avancée, sans ses critères** (décision de l'utilisateur, #861) : une recherche avancée lancée ne porte que l'entité recherchée, jamais ses critères : avec eux, il n'y aurait pratiquement plus de regroupement possible, et la mesure perdrait son intérêt.
 - **Visites** : une visite est une **session de navigation** : celle du navigateur, qui couvre tous ses onglets et fenêtres ; ouvrir un nouvel onglet ou une nouvelle fenêtre du même navigateur ne commence pas une nouvelle visite, ouvrir un autre navigateur, si. Les utilisations d'un même utilisateur au cours d'une même visite sont regroupées, pour que le **parcours** suivi pendant une visite reste lisible et qu'une fonction utilisée de nombreuses fois au cours d'une seule visite ne pèse pas comme une fonction utilisée au cours de nombreuses visites.
 - **Minimisation** : la mesure d'audience est **la moins identifiante possible**. Une visite ne porte rien qui identifie l'utilisateur (ni adresse IP, ni identité, ni appareil précis), et rien ne permet de reconnaître un même visiteur d'une visite à l'autre.
 - **Type d'appareil** : chaque visite indique seulement la **catégorie** d'appareil employée, **ordinateur**, **tablette** ou **smartphone** (les supports de [Compatibilité multi-supports](../contraintes-techniques/architecture-deploiement/compatibilite-multi-supports.md)), pour distinguer les usages sur ordinateur des usages mobiles.

@@ -18,6 +18,13 @@
     cursor: pointer;
 }
 
+/* Bordered as a control in error (themes/base.css), in a solid line as it. */
+.add-to-list[data-error-focus] {
+    border-style: solid;
+    border-color: var(--color-alert);
+    box-shadow: inset 0 0 0 1px var(--color-alert);
+}
+
 .add-to-list:hover {
     text-decoration: underline;
 }

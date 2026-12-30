@@ -390,9 +390,6 @@
   <data name="Replay.Title" xml:space="preserve">
     <value>Valeurs de la recherche</value>
   </data>
-  <data name="Replay.Missing" xml:space="preserve">
-    <value>Donnez une valeur à chaque condition de la recherche.</value>
-  </data>
   <data name="Explanation" xml:space="preserve">
     <value>En clair</value>
   </data>

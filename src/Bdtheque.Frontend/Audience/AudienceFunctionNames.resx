@@ -715,10 +715,10 @@
     <value>Rejeu d'une recherche enregistrée · utilisée comme modèle</value>
   </data>
   <data name="admin.saved-search.created" xml:space="preserve">
-    <value>Recherche avancée · recherche enregistrée créée</value>
+    <value>Saisie d&apos;une recherche enregistrée · création</value>
   </data>
   <data name="admin.saved-search.saved" xml:space="preserve">
-    <value>Recherche avancée · recherche enregistrée modifiée</value>
+    <value>Saisie d&apos;une recherche enregistrée · enregistrement</value>
   </data>
   <data name="admin.saved-search" xml:space="preserve">
     <value>Saisie d'une recherche enregistrée</value>

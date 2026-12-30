@@ -61,6 +61,9 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
     /// <summary>The only argument of the program, passed by scripts/Start-Validation.ps1 on demand.</summary>
     public const string PaleCoverSpotlightArgument = "--pale-cover-spotlight";
 
+    // The link of an album to its series, by its key in the schema of the search.
+    private const string SeriesLink = "series";
+
     /// <summary>Whether the arguments of the program ask for the pale cover in the spotlight.</summary>
     /// <exception cref="ArgumentException">Any other argument: the load stops rather than load data other than those asked for.</exception>
     public static bool PaleCoverInTheSpotlight(string[] arguments) => arguments switch
@@ -239,15 +242,25 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         await data.SavedSearchAsync("savedSearch.omegaByVolume",
             "Albums d'Ωmega par tome", EntityKind.Album,
             new SearchGroup(SearchOperator.And,
-                [new SearchLink("series", new SearchCriterion("record", SearchComparison.Is, [omega.ToString()])), new SearchCriterion("volumeNumber", SearchComparison.Between, ["1", "3"])]),
+                [new SearchLink(SeriesLink, new SearchCriterion("record", SearchComparison.Is, [omega.ToString()])), new SearchCriterion("volumeNumber", SearchComparison.Between, ["1", "3"])]),
             "Les albums de la série Ωmega, entre deux tomes demandés à chaque lancement de la recherche.",
             ["/conditions/1"]);
+        // A saved search whose variable conditions keep no value, one for each way to enter it (a number, a yes or no, records): its
+        // replay launched empty shows every field in error (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md, #859).
+        await data.SavedSearchAsync("Albums à retrouver", EntityKind.Album,
+            new SearchGroup(SearchOperator.And,
+                [
+                    new SearchCriterion("volumeNumber", SearchComparison.EqualTo, []),
+                    new SearchCriterion("specialIssue", SearchComparison.Is, []),
+                    new SearchLink(SeriesLink, new SearchCriterion("record", SearchComparison.IsOneOf, [])),
+                ]),
+            variables: ["/conditions/0", "/conditions/1", "/conditions/2/condition"]);
         // A saved search of which a condition compares a data of a related record: the advanced search, opening it, says the data
         // by its path, « Série › Statut est Terminée » (visuel/recherche-avancee/recherche-avancee.md, #768).
         await data.SavedSearchAsync(
             "Albums des séries terminées", EntityKind.Album,
             new SearchGroup(SearchOperator.And,
-                [new SearchLink("series", new SearchCriterion("status", SearchComparison.Is, ["Completed"])), new SearchCriterion("firstPublicationDate", SearchComparison.GreaterThan, ["2000"])]));
+                [new SearchLink(SeriesLink, new SearchCriterion("status", SearchComparison.Is, ["Completed"])), new SearchCriterion("firstPublicationDate", SearchComparison.GreaterThan, ["2000"])]));
 
         // A series catalogued only, volume after volume: the list of the albums of the administration counts more than a page.
         var chronicles = await data.SeriesAsync(Series("Chroniques de Port-Grisé", SeriesStatus.InProgress, Template(null, null, null),
