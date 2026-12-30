@@ -166,7 +166,7 @@ GitHub exécute ces contrôles. Les plus lourds sont omis quand les fichiers mod
 | --- | --- | --- | --- | --- |
 | **Tests automatiques**<br/>*Produit* | Règles métier, API, base de données réelle et composants de l'interface | Chaque push qui touche le code | Bloque la fusion | Oui |
 | **Base de données et contrat de l'API**<br/>*Produit* | La base suit le modèle de données ; la base et l'API correspondent à leur description | Chaque push qui touche le code | Bloque la fusion | Oui |
-| **Tests dans un navigateur**<br/>*Produit* | Parcours complets de l'application, dans chaque thème | Chaque push qui peut changer l'affichage | Bloque la fusion : exigé par GitHub pour 6 thèmes sur les 7 testés | Oui : heure, fuseau et thème sont fixés |
+| **Tests dans un navigateur**<br/>*Produit* | Parcours complets de l'application, dans chaque thème | Chaque push qui peut changer l'affichage | Bloque la fusion, pour chaque thème ; l'agent a oublié de l'imposer pour le dernier ajouté ([ticket 881](https://github.com/Tetram76/bdtheque-claude/issues/881)) | Oui : heure, fuseau et thème sont fixés |
 | **Captures de référence**<br/>*Produit* | Chaque écran, dans chaque thème, est identique au pixel près à son image de référence | Chaque push qui peut changer l'affichage | Bloque la fusion, avec la même réserve | Oui |
 | **Stabilité du réseau de test**<br/>*Outillage* | Le réseau n'a pas changé pendant les tests dans un navigateur, ce qui les fausserait | Chaque exécution de ces tests | Bloque la fusion, avec la même réserve | Oui |
 | **Environnement de validation**<br/>*Outillage* | Les données et le parcours présentés au propriétaire suivent l'application | Chaque push qui touche le code | Bloque la fusion | Oui |
@@ -237,6 +237,7 @@ Aucun ne bloque une fusion. La plupart ont deux temps : un **relevé** des probl
 ### Ce que ces contrôles ne garantissent pas
 
 - **Un contrôle déterministe vérifie une présence, pas toujours une justesse.** La lecture imposée prouve que l'agent a reçu la règle, pas qu'il l'applique. Le contrôle de la documentation accepte une justification sans juger si elle est bonne. Celui de la dette vérifie une déclaration, pas la correction elle-même.
+- **L'agent peut mal installer un contrôle.** La spécification demande que GitHub exige tous les contrôles d'une Pull Request. En ajoutant le septième thème, le 21 décembre, l'agent n'a pas inscrit ses tests parmi ceux que GitHub exige, alors qu'une règle le demandait. L'oubli a été relevé le 29 décembre, et sa correction est prévue ([ticket 881](https://github.com/Tetram76/bdtheque-claude/issues/881)).
 - **Les revues ne bloquent que par règle.** GitHub n'exige aucune approbation : l'accord de Codex et celui du propriétaire tiennent à une règle que l'agent applique lui-même.
 - **L'agent est souvent juge de son propre travail.** Il apprécie les remarques reçues, vérifie ses écrans et rédige ses bilans.
 - **L'effet propre de chaque contrôle n'est pas connu.** Rien ne mesure ce que chacun a évité, sauf dans les quelques cas présentés avec les résultats.
