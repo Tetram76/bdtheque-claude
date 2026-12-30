@@ -53,7 +53,7 @@
     min-inline-size: 0;
 }
 
-/* The sentence of a condition, a button whose whole line is signalled on hover, no part of it looking like a link
+/* The sentence of a condition, a button whose whole line is signalled when it is hovered, no part of it looking like a link
    (visuel/charte-graphique/convivialite-et-efficacite.md, élément modifiable signalé au survol). */
 .criteria-sentence {
     flex: 1 1 auto;
@@ -67,22 +67,20 @@
     cursor: pointer;
 }
 
-/* The click of the sentence reaches its whole line, as the hover that signals it does (#860): its conjunction, its padding and
-   the gap before the cross; positioned on the line (.criteria-line). */
+/* The click of the sentence reaches the end of its line, and its whole height, but never the margin before it: the padding of the
+   line, its conjunction and the gap after it (decision of the user, #860); positioned on the line (.criteria-line). */
 button.criteria-sentence::after {
     content: "";
     position: absolute;
     inset: 0;
+    inset-inline-start: calc(1.75rem + 2 * var(--space-s));
 }
 
-.criteria-condition:hover,
+/* Signalled from what is clicked only: its margin opens nothing. */
+.criteria-condition:has(:is(.criteria-sentence, .criteria-remove):hover),
 .criteria-line[data-selected] {
     background: var(--color-nest);
     box-shadow: inset 3px 0 0 var(--color-accent);
-}
-
-.criteria-condition:hover {
-    cursor: pointer;
 }
 
 /* A line whose value is missing in the criteria searched, signalled in the colour of an alert. */

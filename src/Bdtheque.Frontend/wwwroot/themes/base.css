@@ -652,7 +652,6 @@ button[role="combobox"] {
 .menu-field {
     min-block-size: var(--control-height);
     text-align: start;
-    cursor: pointer;
 }
 
 textarea {

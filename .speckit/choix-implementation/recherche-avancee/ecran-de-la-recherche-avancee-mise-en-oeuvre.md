@@ -9,7 +9,7 @@ applies_to:
   - 'src/Bdtheque.Frontend/Components/Pages/Admin/AdminSavedSearch.razor'
   - 'src/Bdtheque.Frontend/Components/Pages/SavedSearchReplay.razor'
   - 'src/Bdtheque.Frontend/Components/Layout/SavedSearchesMenu.razor'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T11:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T10:21:00Z }
 ---
 
 # Écran de la recherche avancée : mise en œuvre
@@ -41,7 +41,7 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T11:00:00Z }
     - **Alternative écartée (seconde borne qui ne peut être avant la première)** : le panneau refusait sans rien dire des bornes que leur ordre suffit à corriger (constaté à la validation fonctionnelle de #768).
   - **Portée d'un groupe** : l'entité dont ses conditions comparent les données, celle recherchée ou la fiche d'une liste liée ; la fiche elle-même y est proposée, une fiche au bout d'un lien vers une seule se désignant par ce lien.
   - **Textes accordés** au nom du lien (genre), le nom de chaque lien dans les textes de l'écran, à la clé du schéma (`Link.{entité}.{clé}`).
-- **Ligne d'une condition, cliquable en entier** (décision de l'utilisateur, #860) : la zone du bouton de sa phrase est étendue à la ligne par un pseudo-élément, sous la croix, qui garde son action ; un seul bouton reste au clavier et aux lecteurs d'écran, sans script.
+- **Ligne d'une condition, cliquable à partir de sa phrase** (décision de l'utilisateur, #860) : la zone du bouton de sa phrase est étendue par un pseudo-élément jusqu'à la fin de la ligne, sous la croix, qui garde son action ; la ligne se signale au survol de ces deux boutons, et non de sa marge ; un seul bouton reste au clavier et aux lecteurs d'écran, sans script.
 - **Panneau d'une condition, sur une copie** (`CriteriaEditing`) : ses réglages changent une copie de la condition, qui prend sa place dans son groupe à « Valider », ou s'ajoute à sa fin pour une condition ajoutée ; « Annuler », sa croix ou Échap laissent les critères intacts, et le dernier retrait à rétablir. Une donnée choisie à travers une liste liée forme le bloc de cette liste à la validation seulement. Le panneau a son propre formulaire, qui porte la validation du navigateur, sans boîte dans la page (`display: contents`).
   - **Alternative écartée (réglages appliqués sur place, défaits par « Annuler »)** : chaque réglage changerait le plan sous le panneau, et l'annulation devrait restituer tout ce qu'un réglage défait (valeurs gardées, précision d'une date, autre donnée).
 - **Onglets de la forme de la condition** (décisions de l'utilisateur, #768) : le motif des onglets de l'ARIA (`tablist`, `tab`, `tabpanel`), « Une valeur », « Une autre donnée » et « Une variable », dont le choisi est `aria-selected`, chacun atteint par la tabulation ; « Une variable » rend la condition variable (`IsVariable`) en gardant ses valeurs, qu'« Une valeur » garde aussi.

@@ -181,10 +181,11 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.Of(AppPaths.UniverseRecord(child.Id)));
     }
 
-    // The whole line of a condition, signalled on hover, opens its panel wherever it is clicked, before its sentence, and between it
-    // and its cross as after it; the cross keeps its action (visuel/charte-graphique/convivialite-et-efficacite.md, #860).
+    // The line of a condition opens its panel wherever it is clicked from its sentence to its end, between it and its cross as after
+    // it; the cross keeps its action. Its margin, before the sentence, opens nothing, and does not signal the line (visuel/
+    // recherche-avancee/recherche-avancee.md, decision of the user, #860).
     [Theory, InEachTheme]
-    public async Task AClickAnywhereOnTheLineOfACondition_OpensItsPanel_ItsCrossRemovingIt(string theme)
+    public async Task AClickOnTheLineOfACondition_FromItsSentence_OpensItsPanel_ItsCrossRemovingIt(string theme)
     {
         var page = await NewPageAsync(theme);
         await PageReadiness.GotoAsync(page, AppPaths.AdvancedSearch);
@@ -193,8 +194,26 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
         var box = (await line.BoundingBoxAsync())!;
         var cross = (await line.Locator(".criteria-remove").BoundingBoxAsync())!;
 
-        foreach (var x in new[] { 2, cross.X - box.X - 2, box.Width - 2 })
+        var sentence = (await line.Locator(".criteria-sentence").BoundingBoxAsync())!.X - box.X;
+        const string tint = "line => getComputedStyle(line).backgroundColor";
+        var rest = await line.EvaluateAsync<string>(tint);
+
+        foreach (var x in new[] { 2, sentence - 2 })
         {
+            await line.HoverAsync(new() { Position = new() { X = x, Y = box.Height / 2 } });
+            Assert.Equal(rest, await line.EvaluateAsync<string>(tint));
+            Assert.True(await line.EvaluateAsync<bool>("""
+                (line, x) => {
+                    const box = line.getBoundingClientRect();
+                    return document.elementFromPoint(box.left + x, box.top + box.height / 2).closest("button") === null;
+                }
+                """, (double)x)); // The driver hands no float over to the page.
+        }
+
+        foreach (var x in new[] { sentence + 2, cross.X - box.X - 2, box.Width - 2 })
+        {
+            await line.HoverAsync(new() { Position = new() { X = x, Y = box.Height / 2 } });
+            Assert.NotEqual(rest, await line.EvaluateAsync<string>(tint));
             await line.ClickAsync(new() { Position = new() { X = x, Y = box.Height / 2 } });
             await Assertions.Expect(Panel(page)).ToBeVisibleAsync();
             await page.Keyboard.PressAsync("Escape");
@@ -228,7 +247,7 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
             element => {
                 const style = getComputedStyle(element);
                 return ["backgroundImage", "backgroundPosition", "backgroundSize", "backgroundRepeat", "backgroundColor", "paddingInlineStart",
-                    "paddingInlineEnd", "borderBlockStart", "borderRadius", "height", "color"].map(name => `${name}: ${style[name]}`).join("\n");
+                    "paddingInlineEnd", "borderBlockStart", "borderRadius", "height", "color", "cursor"].map(name => `${name}: ${style[name]}`).join("\n");
             }
             """);
     }
