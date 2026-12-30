@@ -147,6 +147,7 @@
     --border-width-help: 0;
     --radius-help: 50%;
     --border-header: 2px dashed #006BAA;
+    --border-footer: 2px dashed #006BAA;
     --shadow-block: none;
     --shadow-raised: 7px 6px 0 rgb(240 68 166 / 0.85);
     --border-floating: 2px solid #006BAA;
@@ -164,9 +165,9 @@
     --home-empty-columns: minmax(0, 6fr) minmax(0, 5fr);
     --home-gap: 2.75rem 2.25rem;
     --home-zine-display: flex;
+    --home-imprint-display: inline;
     --home-paste-display: flex;
     --home-shelf-display: none;
-    --home-browse-arrow-display: none;
     --home-counters-display: block;
     --home-counter-albums-position: absolute;
     --home-counter-figure-display: block;
@@ -450,8 +451,12 @@
     flex: 1 1 22rem;
 }
 
-[data-theme="fanzine"] .home-board-empty [data-area="main"] .empty-collection-aside {
+/* No wider than a line reads easily, as the dashed rule under them. */
+[data-theme="fanzine"] .home-board-empty .empty-collection-text p {
     max-inline-size: 58ch;
+}
+
+[data-theme="fanzine"] .home-board-empty [data-area="main"] .empty-collection-aside {
     padding-block-start: 0.625rem;
     border-block-start: 2px dashed var(--color-text);
     color: inherit;
@@ -532,6 +537,11 @@
     rotate: 28deg;
 }
 
+/* The text and its links, set apart by the gap of their block alone. */
+[data-theme="fanzine"] .home-board-empty [data-area="browse"] :is(p, ul) {
+    margin-block: 0;
+}
+
 /* The links to the lists, bands of paper slightly tilted, blue, pink and yellow, then the advanced search on a blue band;
    the call to the administration on a pink band. Their inks mix where they overlap. */
 [data-theme="fanzine"] .home-board-empty .empty-collection-links {
@@ -544,6 +554,13 @@
     mix-blend-mode: multiply;
 }
 
+/* As high as a finger needs on a smartphone. */
+@media (max-width: 47.99rem) {
+    [data-theme="fanzine"] .home-board-empty .empty-collection-links a {
+        padding-block: calc((var(--button-min-size) - 1lh) / 2);
+    }
+}
+
 [data-theme="fanzine"] .empty-collection-links a[data-link="albums"] { background: #006BAA; color: #F4EFE4; rotate: -2deg; }
 [data-theme="fanzine"] .empty-collection-links a[data-link="series"] { background: #F044A6; color: #FFFFFF; rotate: 1.5deg; }
 [data-theme="fanzine"] .empty-collection-links a[data-link="authors"] { background: #FFE800; color: #006BAA; rotate: -1deg; }
@@ -553,4 +570,38 @@
     font-size: var(--font-size-large);
     rotate: -1.5deg;
     mix-blend-mode: multiply;
+}
+
+/* The empty place of a cover stands beside the whole greeting, its masthead and its title included, on a wide screen. */
+@media (min-width: 48rem) {
+    [data-theme="fanzine"] .home-board-empty .block[data-area="main"] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 2.5rem;
+        align-content: start;
+    }
+
+    [data-theme="fanzine"] .home-board-empty [data-area="main"] .empty-collection-main {
+        display: contents;
+    }
+
+    [data-theme="fanzine"] .home-board-empty .empty-collection-paste {
+        grid-column: 2;
+        grid-row: 1 / span 3;
+        align-self: center;
+        margin-inline: 2.5rem;
+    }
+}
+
+/* The link to the albums on the line of the title of the latest arrivals, at its end, on a wide screen. */
+@media (min-width: 48rem) {
+    [data-theme="fanzine"] .home-board .block[data-area="latest"] {
+        position: relative;
+    }
+
+    [data-theme="fanzine"] .home-board .dashboard-caption {
+        position: absolute;
+        inset: 0.25rem 0 auto auto;
+        font-size: var(--font-size-text);
+    }
 }

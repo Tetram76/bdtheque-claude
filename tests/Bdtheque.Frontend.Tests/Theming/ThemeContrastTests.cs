@@ -79,6 +79,11 @@ public sealed partial class ThemeContrastTests
         ("delete", "control-background", Text),
         .. Enumerable.Range(1, 7).Select(index => ("text-on-palette", $"palette-{index}", Text)),
         .. Enumerable.Range(1, 7).Select(index => ($"text-on-monogram-{index}", $"monogram-{index}", Text)),
+        // The links of an empty collection to its lists, each on its own tint in a theme that draws them as pills
+        // (visuel/dashboard/la-couverture-du-jour.md).
+        ("text-albums-link", "palette-2", Text),
+        ("text-series-link", "palette-4", Text),
+        ("text-authors-link", "palette-5", Text),
         // The header: its texts, its search field, the tag of the administration and the help button.
         ("text-on-header", "header", Text),
         ("text-on-header", "header-field", Text),
@@ -177,6 +182,9 @@ public sealed partial class ThemeContrastTests
         ("day-light-on-deep", "surface-inverse", Text),
         ("day-light-on-deep", "day-reflection", Text),
         ("day-light-on-deep", "header-field", Text),
+        // The call to the administration of an empty collection, on a field of the header, and the pill of the advanced search.
+        ("text-on-inverse", "header-field", Text),
+        ("day-deep-text", "day-tint", Text),
     ];
 
     // Covers of every kind (visuel/dashboard/la-couverture-du-jour.md, Lisibilité): none (the theme's own colours), pale

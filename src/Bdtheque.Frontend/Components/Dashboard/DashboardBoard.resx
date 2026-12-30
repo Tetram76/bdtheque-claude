@@ -27,6 +27,9 @@
   <data name="Greeting.5" xml:space="preserve">
     <value>Attention, ça déborde des étagères !</value>
   </data>
+  <data name="Greeting.Form.gazette" xml:space="preserve">
+    <value>« {0} »</value>
+  </data>
   <data name="Issue" xml:space="preserve">
     <value>Édition du jour · n°</value>
   </data>
@@ -65,6 +68,9 @@
   </data>
   <data name="Latest.Title" xml:space="preserve">
     <value>Tout juste arrivés !</value>
+  </data>
+  <data name="Latest.Shelved" xml:space="preserve">
+    <value>Mis en rayon le</value>
   </data>
   <data name="Latest.AllAlbums" xml:space="preserve">
     <value>Tous les albums</value>
@@ -110,6 +116,21 @@
   </data>
   <data name="Spotlight.Title.librairie" xml:space="preserve">
     <value>Le coup de cœur du jour</value>
+  </data>
+  <data name="Spotlight.Title.couverture" xml:space="preserve">
+    <value>À la une aujourd'hui</value>
+  </data>
+  <data name="Spotlight.Title.festival" xml:space="preserve">
+    <value>À l'affiche aujourd'hui !</value>
+  </data>
+  <data name="Spotlight.Title.fanzine" xml:space="preserve">
+    <value>À la une !</value>
+  </data>
+  <data name="Spotlight.Open" xml:space="preserve">
+    <value>Voir l'album</value>
+  </data>
+  <data name="Stand" xml:space="preserve">
+    <value>Stand</value>
   </data>
   <data name="Spotlight.Recommendation" xml:space="preserve">
     <value>Le libraire vous le recommande !</value>

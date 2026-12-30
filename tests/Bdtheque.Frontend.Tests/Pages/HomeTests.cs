@@ -91,7 +91,7 @@ public sealed class HomeTests : BunitContext, IDisposable
     // of the page, the only heading of level 1, whatever the decorations that paint them elsewhere (the window of a bookshop).
     [Theory]
     [InlineData("planche", "Page blanche\u00A0: le premier album reste à encrer\u202F!")]
-    [InlineData("gazette", "Exclusif\u00A0: le premier album fera bientôt la une\u202F!")]
+    [InlineData("gazette", "«\u00A0Exclusif\u00A0: le premier album fera bientôt la une\u202F!\u00A0»")]
     [InlineData("couverture", "Tout commence par un premier album.")]
     [InlineData("magazine", "Premier album au prochain numéro\u202F!")]
     [InlineData("festival", "Prochain arrêt\u00A0: premier album\u202F!")]
@@ -138,6 +138,39 @@ public sealed class HomeTests : BunitContext, IDisposable
         Assert.Equal([("Ouvrir l'administration", AppPaths.AdminHome)], LinksOf(page, "C'est votre collection\u202F?").Select(l => (l.Text, l.Href)));
     }
 
+    // The books to come of the bare shelf (visuel/dashboard/la-gazette.md, Collection vide): no pattern repeats along it, and
+    // two books side by side never look alike.
+    [Fact]
+    public void EmptyCollection_DrawsTheHeightsOfTheBooksToCome_AtEachDisplay()
+    {
+        _catalog.Dashboard = new Dashboard(null);
+
+        var displays = Enumerable.Range(0, 20).Select(_ => BooksToCome(Render<Home>())).ToList();
+
+        Assert.All(displays, books =>
+        {
+            Assert.Equal(28, books.Count);
+            Assert.All(books, book => Assert.Equal(64, book.Top + book.Height));
+            Assert.All(books, book => Assert.InRange(book.Height, 40, 63));
+            Assert.All(books.Zip(books.Skip(1)), pair => Assert.True(Math.Abs(pair.First.Height - pair.Second.Height) >= 4));
+        });
+        Assert.Equal(displays.Count, displays.Select(books => string.Join(' ', books)).Distinct().Count());
+    }
+
+    // The leaning book shows its lower edge, which the board does not hide (visuel/dashboard/la-planche-encree.md).
+    [Fact]
+    public void EmptyCollection_OutlinesTheLeaningBookOnItsFourSides()
+    {
+        _catalog.Dashboard = new Dashboard(null);
+
+        Assert.EndsWith("Z", Render<Home>().Find(".shelf-book").GetAttribute("d"), StringComparison.Ordinal);
+    }
+
+    private static List<(int Top, int Height)> BooksToCome(IRenderedComponent<Home> page) =>
+        [.. page.FindAll(".bare-shelf-slot").Select(book => (
+            int.Parse(book.GetAttribute("y")!, CultureInfo.InvariantCulture),
+            int.Parse(book.GetAttribute("height")!, CultureInfo.InvariantCulture)))];
+
     [Fact]
     public void Dashboard_GreetsWithOneOfItsPhrases_AndCountsTheCollection()
     {
@@ -150,6 +183,22 @@ public sealed class HomeTests : BunitContext, IDisposable
         Assert.Equal(["1 234 albums", "56 séries", "1 300 éditions"],
             page.FindAll("[data-counter]").Select(c => c.TextContent.Trim().Replace(' ', ' ').Replace(' ', ' ')));
         Assert.Empty(page.FindComponents<NoHeaderSearch>());
+    }
+
+    // The greeting is the headline of a newspaper, between quotation marks (visuel/dashboard/la-gazette.md); any other theme
+    // shows it as it is.
+    [Fact]
+    public void Dashboard_GreetsBetweenQuotationMarks_InTheGazetteOnly()
+    {
+        _catalog.Dashboard = Collection();
+
+        foreach (var theme in ThemeCatalog.Offered)
+        {
+            _theme = theme;
+            var greeting = Greeting(Render<Home>());
+
+            Assert.Contains(greeting, theme == ThemeCatalog.Gazette ? Greetings.Select(phrase => $"«\u00A0{phrase}\u00A0»") : Greetings);
+        }
     }
 
     [Fact]
@@ -196,11 +245,14 @@ public sealed class HomeTests : BunitContext, IDisposable
         Assert.Equal(3, page.FindAll("[data-counter]").Count);
     }
 
-    // The edition in the spotlight is the favourite of the bookseller in a bookshop (visuel/dashboard/la-vitrine-de-librairie.md),
-    // and in the common words in the other themes.
+    // The edition in the spotlight is the favourite of the bookseller in a bookshop, on the bill of a festival: the concept of
+    // each theme gives its title (visuel/dashboard/), in the common words for the others.
     [Theory]
     [InlineData("planche", "À la une aujourd'hui\u202F!")]
-    [InlineData("fanzine", "À la une aujourd'hui\u202F!")]
+    [InlineData("magazine", "À la une aujourd'hui\u202F!")]
+    [InlineData("couverture", "À la une aujourd'hui")]
+    [InlineData("festival", "À l'affiche aujourd'hui\u202F!")]
+    [InlineData("fanzine", "À la une\u202F!")]
     [InlineData("librairie", "Le coup de cœur du jour")]
     public void Spotlight_IsTitledInTheWordsOfTheTheme(string theme, string title)
     {
@@ -210,6 +262,20 @@ public sealed class HomeTests : BunitContext, IDisposable
         var page = Render<Home>();
 
         Assert.Equal(AppPaths.Album(AlbumId), BlockOf(page, title).QuerySelector("a")!.GetAttribute("href"));
+    }
+
+    // Each heading of the contents of a magazine leads to its list (visuel/dashboard/le-sommaire-de-magazine.md).
+    [Theory]
+    [InlineData("magazine", AppPaths.Albums)]
+    [InlineData("planche", null)]
+    public void LatestTitle_LeadsToTheAlbums_InTheMagazineOnly(string theme, string? href)
+    {
+        _theme = ThemeCatalog.Offered.Single(offered => offered.Key == theme);
+        _catalog.Dashboard = Collection();
+
+        var title = BlockOf(Render<Home>(), "Tout juste arrivés\u202F!").QuerySelector(".block-title")!;
+
+        Assert.Equal(href, title.QuerySelector("a")?.GetAttribute("href"));
     }
 
     [Fact]
@@ -244,6 +310,17 @@ public sealed class HomeTests : BunitContext, IDisposable
         var unknown = BlockOf(Render<Home>(), "À la une aujourd'hui\u202F!");
         Assert.Null(unknown.QuerySelector("a.publisher"));
         Assert.Equal("Casterman", unknown.QuerySelector("span.publisher")!.TextContent);
+    }
+
+    // A line never breaks between « T. » and the number of a volume (visuel/listes/principes-communs.md, tome insécable).
+    [Fact]
+    public void Labels_KeepTheNumberOfAVolumeWithItsMention()
+    {
+        _catalog.Dashboard = Collection();
+
+        var page = Render<Home>();
+
+        Assert.Equal(["T. 5", "T. 5", "T. 1"], page.FindAll(".dashboard .label-volume").Select(volume => volume.TextContent));
     }
 
     [Fact]

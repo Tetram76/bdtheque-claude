@@ -115,7 +115,7 @@
     <value>Page blanche : le premier album reste à encrer !</value>
   </data>
   <data name="Title.gazette" xml:space="preserve">
-    <value>Exclusif : le premier album fera bientôt la une !</value>
+    <value>« Exclusif : le premier album fera bientôt la une ! »</value>
   </data>
   <data name="Title.couverture" xml:space="preserve">
     <value>Tout commence par un premier album.</value>
@@ -137,6 +137,9 @@
   </data>
   <data name="Door.Soon" xml:space="preserve">
     <value>Ouverture prochaine</value>
+  </data>
+  <data name="Shelf.FirstVolume" xml:space="preserve">
+    <value>Tome 1</value>
   </data>
   <data name="Bookcase.Card" xml:space="preserve">
     <value>Arrivage prochainement</value>

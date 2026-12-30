@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Le fanzine en risographie'
 description: 'Alternative « Le fanzine en risographie » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:20:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T18:22:28Z }
 ---
 
 # Le fanzine en risographie
@@ -17,7 +17,7 @@ Le dashboard présenté comme un fanzine imprimé en risographie : peu d'encres,
   - Les aplats qui se chevauchent se mélangent, comme deux encres superposées.
   - Les gros titres portent une ombre décalée de l'autre encre, qui imite le décalage d'impression.
 - **Typographie** : *Rubik Mono One*, une police large en capitales, pour le nom, les titres et les grands chiffres ; *Space Grotesk* pour le texte, et pour les chiffres des compteurs de l'accueil, que les contre-formes étroites de *Rubik Mono One* rendraient illisibles à leur taille (décision de l'utilisateur, #807).
-- **Mise en page** : un collage. Bandes de papier et couvertures sont légèrement inclinées, les couvertures sont tenues par un morceau de scotch, et les traits de séparation sont en pointillés. Les cadres et les champs l'étant aussi, une action qui ajoute à une liste, « + Ajouter » ou « + Nouvelle collection », a un cadre plein, comme les boutons du thème, pour ne pas s'y confondre (décisions de l'utilisateur, #807, #856).
+- **Mise en page** : un collage. Bandes de papier et couvertures sont légèrement inclinées, les couvertures sont tenues par un morceau de scotch et gardent leurs couleurs, qu'une impression en une seule encre leur ferait perdre avec la lisibilité de leur titre, et les traits de séparation sont en pointillés, celui du pied de page, bleu, compris sur toutes les pages. Les cadres et les champs l'étant aussi, une action qui ajoute à une liste, « + Ajouter » ou « + Nouvelle collection », a un cadre plein, comme les boutons du thème, pour ne pas s'y confondre (décisions de l'utilisateur, #807, #856).
 
 ## Présentation
 
@@ -27,8 +27,8 @@ Le dashboard présenté comme un fanzine imprimé en risographie : peu d'encres,
   - la mention « Zine n° », suivie du nombre d'albums, et « Prix libre » ;
   - la **phrase d'accueil**, tirée au hasard dans la liste commune, sur une bande rose légèrement inclinée ;
   - les **compteurs**, en trois disques qui se chevauchent : bleu pour les albums, rose pour les séries, jaune pour les éditions.
-- **À la une !** : la couverture de l'édition à la une, plus grande, imprimée en trame rose avec une ombre jaune décalée, tenue par un scotch bleu (il cache un easter egg, [Easter eggs](../../fonctionnel/easter-eggs.md)) et légèrement inclinée ; à côté, le libellé de son album en capitales, le libellé de l'édition en rose, puis le résumé de l'album sous un trait en pointillés.
-- **Tout juste arrivés !** : les couvertures des dernières éditions entrées, imprimées en trame bleue avec une ombre rose décalée, tenues par un morceau de scotch jaune et légèrement inclinées. Sous chacune, le libellé de l'album, l'éditeur et la date. Un lien mène à la liste des albums.
+- **À la une !** : la couverture de l'édition à la une, plus grande, dans ses couleurs, avec une ombre jaune décalée, tenue par un scotch bleu (il cache un easter egg, [Easter eggs](../../fonctionnel/easter-eggs.md)) et légèrement inclinée ; à côté, le libellé de son album en capitales, le libellé de l'édition en rose, puis le résumé de l'album sous un trait en pointillés.
+- **Tout juste arrivés !** : les couvertures des dernières éditions entrées, dans leurs couleurs, avec une ombre rose décalée, tenues par un morceau de scotch jaune et légèrement inclinées. Sous chacune, le libellé de l'album, l'éditeur et la date. Un lien mène à la liste des albums.
 - **Ça vaut combien, tout ça ?** :
   - la valeur totale estimée en très grands chiffres roses, ombrés de bleu, puis son montant en euros du jour ;
   - la valeur totale connue, avec son montant en euros du jour ;
@@ -37,10 +37,11 @@ Le dashboard présenté comme un fanzine imprimé en risographie : peu d'encres,
 - **Tomes, intégrales ou hors-séries ?** : trois disques qui se chevauchent, dont la surface suit le nombre d'albums : bleu pour les réguliers, rose pour les intégrales, jaune pour les hors-séries. Les nombres et les pourcentages sont écrits en dessous.
 - **Plutôt quel genre ?** : les genres sur des bandes de papier découpées et inclinées, alternativement bleues, roses et jaunes. La taille de chaque bande suit le nombre d'albums, qui est écrit à côté du nom.
 - **Chez quels éditeurs ?** : des barres tramées, alternativement bleues et roses, dont la longueur suit le nombre d'éditions possédées.
+- **Pied de page de l'accueil**, avec et sans albums : la mention « Imprimé en deux couleurs et demie », clin d'œil à l'impression d'un fanzine, sur sa propre ligne sur smartphone (décision de l'utilisateur, #862).
 
 ## Collection vide
 
-- **Accueil** : le nom « BDTHÈQUE » en très grand, avec son ombre rose décalée, et la mention « Numéro zéro · Prix libre ». Le titre, « Encre fraîche, pages blanches ! », suit sur une bande rose légèrement inclinée, puis les textes en bleu, le dernier en petit sous un trait en pointillés.
+- **Accueil** : le nom « BDTHÈQUE » en très grand, avec son ombre rose décalée, et la mention « Numéro zéro · Prix libre ». Le titre, « Encre fraîche, pages blanches ! », suit sur une bande rose légèrement inclinée, puis les textes en bleu, sur une largeur de ligne courte, le dernier en petit sous un trait en pointillés.
 - **Illustration**, à côté (dessous sur smartphone) : l'emplacement vide d'une couverture, en pointillés bleus légèrement inclinés, doublés de pointillés roses décalés comme une impression mal calée, tenu par deux morceaux de scotch, jaune et bleu. Il porte « Collez ici » en capitales et, en rose, « la couverture du premier album ».
-- **On jette un œil quand même ?** : les liens Albums, Séries et Auteurs sont des bandes de papier inclinées, bleue, rose et jaune, puis une bande bleue « Recherche avancée ».
+- **On jette un œil quand même ?** : les liens Albums, Séries et Auteurs sont des bandes de papier inclinées, bleue, rose et jaune, puis une bande bleue « Recherche avancée », proches du texte et les unes des autres.
 - **C'est votre collection ?**, à côté (dessous sur smartphone) : le lien « Ouvrir l'administration → » sur une bande rose inclinée.

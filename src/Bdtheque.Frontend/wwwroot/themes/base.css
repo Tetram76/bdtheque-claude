@@ -61,6 +61,24 @@
     unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+@font-face {
+    font-family: "Fraunces";
+    font-style: italic;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("../fonts/fraunces/fraunces-latin-wght-italic.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Fraunces";
+    font-style: italic;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("../fonts/fraunces/fraunces-latin-ext-wght-italic.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 :root {
     /* Colors */
     --color-background: #F6F5F2;
@@ -163,6 +181,10 @@
     --color-palette-6: #BFE4DF;
     --color-palette-7: #F0C6DA;
     --color-text-on-palette: #1D1D21;
+    /* The links of an empty collection to its lists, in a theme that draws each as a pill of its own tint of the palette. */
+    --color-text-albums-link: var(--color-text-on-palette);
+    --color-text-series-link: var(--color-text-on-palette);
+    --color-text-authors-link: var(--color-text-on-palette);
     /* The tones of the monogram of an author, who has no cover (visuel/listes/liste-par-liste.md), each drawn from the author
        itself: the secondary palette by default, its seven colors making two neighbours rarely alike. */
     --color-monogram-1: var(--color-palette-1);
@@ -247,6 +269,8 @@
     --radius-help: var(--radius-control);
     /* The rule under the header. */
     --border-header: 1px solid var(--color-rule);
+    /* The rule above the footer. */
+    --border-footer: 1px solid var(--color-rule);
     --shadow-block: none;
     --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.08);
     /* A surface laid over the page (a menu, a dialog, the list of a field, the bar of a form): always bordered and
@@ -460,6 +484,8 @@
     --home-browse-link-weight: inherit;
     --home-browse-link-transform: none;
     --home-browse-link-decoration: underline;
+    --home-browse-link-border: none;
+    --home-browse-link-radius: 0;
     --home-search-link-fill: var(--home-browse-link-fill);
     --home-search-link-text: var(--home-browse-link-text);
     --home-start-padding: var(--space-m);
@@ -468,12 +494,10 @@
     /* The festival (visuel/dashboard/le-festival-en-metro.md): the name of the station of each block, above its title, in a
        theme that shows it, never in one that shows the mention of the blocks of the other pages only (« La gazette »); the
        tags of its posters (« Festival permanent · entrée libre », « Tête d'affiche »); for an empty collection, the plan of a
-       line under construction in place of the counters, and the arrow of the links to the lists of the documentary base,
-       which the festival leaves out of its passes. */
+       line under construction in place of the counters. */
     --home-kicker-display: none;
     --home-poster-tag-display: none;
     --home-construction-display: none;
-    --home-browse-arrow-display: inline;
     /* The fanzine (visuel/dashboard/le-fanzine-en-risographie.md): the masthead of the zine above the greeting, its name
        and its issue (« Zine n° … · Prix libre », « Numéro zéro » for an empty collection); for an empty collection, the
        empty place of a cover where the first album will be pasted. Decorations, which only that theme shows. */
@@ -494,6 +518,39 @@
     --home-browse-mention-display: none;
     --home-empty-title-position: static;
     --home-empty-title-clip: none;
+    /* What a single theme adds: « Voir l'album → » after the summary of the edition in the spotlight (« La couverture du
+       jour »), « Stand » before the publisher of an edition (« Le festival en métro »), « Mis en rayon le » before the date of an
+       arrival (« La vitrine de librairie »), and, in the foot, how a zine was printed (« Le fanzine en risographie ») and the
+       number of the page of a comic (« La planche encrée »). */
+    --home-spotlight-link-display: none;
+    --home-stand-display: none;
+    --home-shelved-display: none;
+    --home-imprint-display: none;
+    --home-page-number-display: none;
+    /* The columns of a newspaper (« La gazette »): the gap of the grid on a wide screen, and the rule drawn after its first
+       column, moved into the gap by its offset, with and without a collection; for an empty collection, a shelf of the
+       outlines of the books to come, on the whole width of the text; the counters, each set apart from the one before it by a rule, their units as
+       captions; the latest entries as lines of a table, the publisher under the album, the date at the end of the
+       line, without the separator that joins them in the other themes. */
+    --home-wide-gap: var(--home-gap);
+    --home-column-rule: none;
+    --home-column-rule-offset: 0;
+    --home-bare-shelf-display: none;
+    --home-counter-separator: var(--home-counter-border);
+    --home-counter-unit-size: inherit;
+    --home-counter-unit-weight: inherit;
+    --home-counter-unit-transform: none;
+    --home-counter-unit-spacing: normal;
+    --home-counter-figure-weight: bolder;
+    --home-latest-line-padding: 0;
+    --home-latest-line-rule: none;
+    --home-latest-text-grow: 0;
+    --home-latest-text-columns: none;
+    --home-latest-mention-display: inline;
+    --home-latest-mention-size: inherit;
+    --home-latest-publisher-area: auto;
+    --home-latest-date-area: auto;
+    --home-latest-separator-display: inline;
     /* The color of the line of the festival, which serves its stations, and the text read on it (« N » of a terminus). */
     --color-line: var(--color-accent);
     --color-text-on-line: var(--color-text-on-accent);

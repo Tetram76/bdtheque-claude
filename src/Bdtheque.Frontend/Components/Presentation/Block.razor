@@ -9,13 +9,13 @@
         @switch (HeadingLevel)
         {
             case 1:
-                <h1 class="@TitleClass">@Title</h1>
+                <h1 class="@TitleClass">@TitleContent</h1>
                 break;
             case 3:
-                <h3 class="@TitleClass">@Title</h3>
+                <h3 class="@TitleClass">@TitleContent</h3>
                 break;
             default:
-                <h2 class="@TitleClass">@Title</h2>
+                <h2 class="@TitleClass">@TitleContent</h2>
                 break;
         }
     </header>
@@ -25,6 +25,10 @@
 @code {
     [Parameter, EditorRequired]
     public string Title { get; set; } = null!;
+
+    /// <summary>Where the title leads, for a block that announces a page (the headings of the contents of a magazine); none by default.</summary>
+    [Parameter]
+    public string? TitleHref { get; set; }
 
     /// <summary>The short mention above the title, which only some themes show (<c>--block-kicker-display</c>).</summary>
     [Parameter]
@@ -48,6 +52,8 @@
     /// <summary>A title read by assistive technologies only, for a block whose content speaks for itself (e.g. counters).</summary>
     [Parameter]
     public bool TitleHidden { get; set; }
+
+    private RenderFragment TitleContent => @<text>@if (TitleHref is null) { @Title } else { <a href="@TitleHref">@Title</a> }</text>;
 
     private string TitleClass => (TitleHidden, Leading) switch
     {

@@ -5,6 +5,7 @@ using Bdtheque.Contracts.Catalog;
 using Bdtheque.Contracts.Enums;
 using Bdtheque.Contracts.Search;
 using Bdtheque.Frontend.Components.Pages;
+using Bdtheque.Frontend.Components.Search;
 using Bdtheque.Frontend.Navigation;
 using Bdtheque.Frontend.Search;
 using Bdtheque.Frontend.Tests.Audience;
@@ -191,6 +192,19 @@ public sealed class SavedSearchReplayTests : BunitContext, IDisposable
 
         Assert.Equal("Valeurs de la recherche", Text(page.Find(".advanced-search-criteria h2")));
         Assert.Empty(page.FindAll("form.criteria"));
+    }
+
+    // The criteria, kept by the navigation from a launch to the next, read the search again when its digest changes only.
+    [Fact]
+    public void TheCriteria_AreGivenTheSameDigest_UntilTheSearchIsModified()
+    {
+        string? Digest() => Open(new SavedSearchReplayAddress(Saved)).FindComponent<AdvancedSearchCriteria>().Instance.ReplayDigest;
+        var read = Digest();
+
+        Assert.NotNull(read);
+        Assert.Equal(read, Digest());
+        Search(["/conditions/0", "/conditions/1"]);
+        Assert.NotEqual(read, Digest());
     }
 
     [Fact]

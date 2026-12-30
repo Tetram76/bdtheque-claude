@@ -2,6 +2,8 @@
 @using Bdtheque.Contracts.Enums
 @using Bdtheque.Contracts.Search
 @using Bdtheque.Frontend.Search
+@using System.Security.Cryptography
+@using System.Text.Json
 @inject IStringLocalizer<SavedSearchReplay> L
 @inject ApiClient Api
 @inject AudienceRecorder Recorder
@@ -32,8 +34,9 @@
         @if (_search.Variables.Count > 0)
         {
             @* The heading with the values asked, whose criteria alone know the values entered, which « Utiliser comme modèle »
-               takes; its name and description given, so that the heading is there before the circuit has read the search. *@
-            <AdvancedSearchCriteria @rendermode="InteractiveServer" Replay="Id" ReplayValues="_address.Values"
+               takes; its name and description given, so that the heading is there before the circuit has read the search; its digest,
+               so that they read it again once modified, a launch keeping them when this page reads it anew. *@
+            <AdvancedSearchCriteria @rendermode="InteractiveServer" Replay="Id" ReplayDigest="@Digest(_search)" ReplayValues="_address.Values"
                                     ReplayName="@_search.Name" ReplayDescription="@_search.Description" />
         }
         else
@@ -73,6 +76,11 @@
     // Launched at the opening of the screen without variable conditions; with them, once their values are given; never as a
     // template, which leads on to the screen of the advanced search.
     private bool Launched => _search is not null && !_address.Template && (_search.Variables.Count == 0 || _address.Values is not null);
+
+    // A digest, rather than the search itself: the parameters of an interactive component travel in the message that starts its
+    // circuit, whose size the hub bounds.
+    private static string Digest(SavedSearchDetail search) =>
+        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(search, JsonSerializerOptions.Web)));
 
     protected override async Task OnInitializedAsync()
     {

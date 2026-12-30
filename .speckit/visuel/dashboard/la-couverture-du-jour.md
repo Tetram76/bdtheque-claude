@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'La couverture du jour'
 description: 'Alternative « La couverture du jour » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:20:41Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T14:43:09Z }
 ---
 
 # La couverture du jour
@@ -27,12 +27,12 @@ Le dashboard présenté comme une application de lecture d'aujourd'hui, où les 
 ## Présentation
 
 - **En-tête**, sur la scène : le nom de l'application, précédé d'un petit album de la couleur d'accent ; le menu, l'entrée active en pilule blanche ; la recherche, champ arrondi translucide ; le bouton d'aide, disque de la couleur d'accent.
-- **Accueil**, sur la scène, à gauche de l'album à la une :
+- **Accueil**, sur la scène, de haut en bas :
   - la **phrase d'accueil**, tirée au hasard dans la liste commune, en très grand titre ;
   - les **compteurs** (albums, séries, éditions) en pastilles translucides ;
   - sous un filet, l'**édition à la une** : une pastille « À la une aujourd'hui » de la couleur d'accent (elle cache un easter egg, [Easter eggs](../../fonctionnel/easter-eggs.md)), le libellé de son album en titre, le libellé de l'édition, le résumé de l'album et « Voir l'album → ».
-- **L'album à la une**, à droite, en grand et en volume ; sur smartphone, il passe au-dessus du titre.
-- **Tout juste arrivés !**, sur la scène : les dernières éditions entrées en rangée d'albums en volume, six sur grand écran, trois par ligne sur smartphone, avec sous chacune le libellé de l'album, l'éditeur et la date. Un lien mène à la liste des albums.
+- **L'album à la une**, à droite des textes de l'édition à la une, en grand et en volume, la phrase d'accueil et les compteurs, au-dessus, ayant leurs propres blocs (décision de l'utilisateur, #312) ; sur smartphone, il passe sous la pastille, au-dessus du libellé de l'album.
+- **Tout juste arrivés !**, sur la scène : les dernières éditions entrées en rangée d'albums en volume, six sur grand écran, trois par ligne sur smartphone, avec sous chacune le libellé de l'album, en gras, l'éditeur et la date, plus petits. À droite du titre, un lien mène à la liste des albums ; il passe dessous sur un écran trop étroit pour les deux (décision de l'utilisateur, #862).
 - Les blocs suivants **remontent sur la scène**, de sorte que la page se lit d'un seul tenant :
   - **Ça vaut combien, tout ça ?** : la valeur totale estimée en grands chiffres sur un encadré de la couleur profonde, et la valeur totale connue sur un encadré teinté, chacune avec son montant en euros du jour ; les prix moyen, médian, minimum et maximum en petits encadrés, en euros courants puis en euros du jour ; la mention des montants non convertibles exclus et des éditions gratuites non valorisées ;
   - **Tomes, intégrales ou hors-séries ?** : trois **piles d'albums** vues de côté, posées sur une étagère, dont la hauteur suit la part de chaque catégorie : couleur profonde pour les réguliers, accent pour les intégrales, dominante pour les hors-séries ; sous chacune, le pourcentage et le nombre ;
@@ -43,6 +43,6 @@ Le dashboard présenté comme une application de lecture d'aujourd'hui, où les 
 ## Collection vide
 
 - **En-tête** : sans le champ de recherche ; sur smartphone, le bouton d'aide reste sur la ligne du menu.
-- **Sur la scène** : une pastille « Collection à démarrer », le titre, « Tout commence par un premier album. », en très grand, puis les textes. À droite, ou au-dessus sur smartphone, **la place du premier album** : un album en pointillés, tourné comme l'album à la une, marqué « + Premier album », avec son ombre au sol.
-- **On jette un œil quand même ?**, bloc blanc remonté sur la scène : les liens Albums, Séries et Auteurs, puis Recherche avancée seule sur la ligne suivante, en pilules teintées.
-- **C'est votre collection ?**, à côté, ou dessous sur smartphone : un bloc de la couleur profonde, éclairci, avec un bouton de la couleur d'accent « Ouvrir l'administration → » et la mention de la connexion.
+- **Sur la scène** : une pastille « Collection à démarrer », le titre, « Tout commence par un premier album. », en très grand, puis les textes, le premier plus grand et en gras. À droite, ou au-dessus sur smartphone, **la place du premier album** : un album en pointillés, tourné comme l'album à la une, marqué « + Premier album », avec son ombre au sol.
+- **On jette un œil quand même ?**, bloc blanc remonté sur la scène : les liens Albums, Séries et Auteurs, puis Recherche avancée seule sur la ligne suivante, en pilules teintées, le texte de chacune dans une version sombre de sa teinte (décision de l'utilisateur, #862).
+- **C'est votre collection ?**, à côté et de la même hauteur, ou dessous sur smartphone : un bloc de la couleur profonde, éclairci, avec un bouton de la couleur d'accent « Ouvrir l'administration → » et la mention de la connexion.

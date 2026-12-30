@@ -12,7 +12,12 @@ a{text-decoration:none;color:inherit}
 .entry:hover h2{color:#DE1C2B}
 .entry:hover .pageno{transform:rotate(-4deg) scale(1.06)}
 .pageno{transition:transform .2s ease}
+/* The buttons of the lists, as high as a finger needs on a phone. */
+@media (max-width: 720px){.choice{box-sizing:border-box;min-height:40px;display:inline-flex !important;align-items:center}}
 @media (max-width: 640px){.featured-tag{max-width:64% !important;bottom:-8px !important;padding:4px 7px !important}.featured-tag > :first-child{font-size:12px !important}.featured-tag > :nth-child(2){font-size:10px !important}.featured-tag > :nth-child(3){font-size:9px !important}}
+/* The tag of the edition leaves most of its cover in sight: its texts are cut, and a phone does without the summary. */
+.cut{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+@media (max-width: 640px){.edition-tag{max-width:78% !important;bottom:-8px !important}.edition-tag > :nth-child(2){display:none}}
 </style>
 <script src="../shared/mockup.js"></script>
 </head>
@@ -78,11 +83,11 @@ a{text-decoration:none;color:inherit}
           <span style="color: {{t.soft}}">La base documentaire se parcourt déjà : fiches d'albums, de séries et d'auteurs, et recherche avancée.</span>
           <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px">
             <sc-for list="{{browse}}" as="b" hint-placeholder-count="3">
-              <a href="#" style="padding: 6px 12px; background: {{t.ink}}; color: {{t.bg}}; font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .04em">{{b}}</a>
+              <a href="#" class="choice" style="padding: 6px 12px; background: {{t.ink}}; color: {{t.bg}}; font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .04em">{{b}} →</a>
             </sc-for>
           </span>
           <span style="display: flex">
-            <a href="#" style="padding: 6px 12px; background: #1D4ED8; color: #FFFFFF; font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .04em">Recherche avancée</a>
+            <a href="#" class="choice" style="padding: 6px 12px; background: #1D4ED8; color: #FFFFFF; font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .04em">Recherche avancée →</a>
           </span>
         </span>
       </section>
@@ -101,17 +106,18 @@ a{text-decoration:none;color:inherit}
 
     <sc-if value="{{full}}">
 
-    <section aria-labelledby="h-hero" style="flex: 0 1 clamp(250px, 34vw, 460px); min-width: 0; margin: 0 auto; aspect-ratio: 210 / 297; padding: clamp(14px, 2vw, 24px); box-sizing: border-box; background: #DE1C2B; color: #111111; display: flex; flex-direction: column; box-shadow: 18px 18px 0 #111111; transform: rotate(-1.5deg)">
+    <section aria-labelledby="h-hero" style="flex: 0 1 clamp(290px, 34vw, 460px); min-width: 0; margin: 0 auto; aspect-ratio: 210 / 297; padding: clamp(14px, 2vw, 24px); box-sizing: border-box; background: #DE1C2B; color: #111111; display: flex; flex-direction: column; box-shadow: 18px 18px 0 #111111; transform: rotate(-1.5deg)">
       <a href="#" style="font-family: Anton, Impact, sans-serif; font-size: clamp(48px, 7vw, 104px); line-height: .85; letter-spacing: -0.01em; text-transform: uppercase; color: #FFFFFF">BDthèque</a>
       <div style="display: flex; justify-content: space-between; margin-top: 8px; padding: 4px 0; border-top: 3px solid #111111; border-bottom: 3px solid #111111; font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .06em">
         <span>N° 2 847</span><span>Octobre</span><span>Gratuit</span>
       </div>
       <a href="#" style="position: relative; flex: 1; margin: 18px 0; background: #2E2A33; display: flex; align-items: center; justify-content: center; color: #A79FB0; font-size: 13px; border: 4px solid #111111">
         <span>[Couverture de l'édition à la une]</span>
-        <span class="featured-tag" style="position: absolute; right: -10px; bottom: 14px; max-width: 78%; padding: 6px 10px; background: #FFD60A; color: #111111; transform: rotate(3deg); display: flex; flex-direction: column; gap: 1px; line-height: 1.2; box-shadow: 4px 4px 0 #111111">
-          <span style="font-family: Anton, Impact, sans-serif; font-size: 15px; text-transform: uppercase">À la une : Le Lotus bleu (Les Aventures de Tintin - T. 5)</span>
-          <span style="font-weight: 600; font-size: 12px">Tintin en Chine, face aux trafiquants d'opium…</span>
-          <span style="font-size: 10px">Casterman (Les Aventures de Tintin) [1946]</span>
+        <span style="position: absolute; left: -4px; top: -16px; padding: 3px 10px; background: #111111; color: #FFFFFF; font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .06em">À la une aujourd'hui !</span>
+        <span class="edition-tag" style="position: absolute; right: -10px; bottom: 14px; max-width: 70%; padding: 6px 10px; background: #FFD60A; color: #111111; transform: rotate(3deg); display: flex; flex-direction: column; gap: 1px; line-height: 1.2; box-shadow: 4px 4px 0 #111111">
+          <span class="cut" style="font-family: Anton, Impact, sans-serif; font-size: 15px; line-height: 1.1; text-transform: uppercase">Le Lotus bleu (Les Aventures de Tintin - T. 5)</span>
+          <span class="cut" style="font-size: 12px; line-height: 1.5">Tintin en Chine, face aux trafiquants d'opium : un mystérieux message le mène de l'Inde à Shanghai, où il se lie d'amitié avec Tchang.</span>
+          <span class="cut" style="font-size: 11px; line-height: 1.5; -webkit-line-clamp: 1">Casterman (Les Aventures de Tintin) [1946]</span>
         </span>
       </a>
       <h1 id="h-hero" style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: clamp(24px, 3.2vw, 44px); line-height: .95; text-transform: uppercase; color: #FFFFFF">{{heroLine}}</h1>
@@ -128,12 +134,18 @@ a{text-decoration:none;color:inherit}
         <span class="pageno" style="font-family: Anton, Impact, sans-serif; font-size: clamp(44px, 5.4vw, 64px); line-height: .9; color: #DE1C2B">04</span>
         <span style="display: flex; flex-direction: column; gap: 6px">
           <h2 style="margin: 0; font-weight: 800; font-size: clamp(20px, 2.4vw, 26px); line-height: 1.1"><a href="#">Tout juste arrivés !</a></h2>
-          <span style="color: {{t.soft}}">Six nouveautés, dont le tome 7 de Blacksad et le 40ᵉ Astérix.</span>
-          <span style="display: flex; gap: 8px; margin-top: 6px">
+          <ul style="display: grid; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none">
             <sc-for list="{{recents}}" as="r" hint-placeholder-count="6">
-              <a href="#" aria-label="{{r.label}}" title="{{r.label}}" style="display: block; width: 44px; aspect-ratio: 3 / 4; background: #2E2A33; border: 3px solid {{r.c}}"></a>
+              <li style="display: flex; gap: 12px">
+                <span aria-hidden="true" style="flex: none; width: 40px; aspect-ratio: 3 / 4; background: #2E2A33"></span>
+                <span style="display: grid; align-content: start">
+                  <a href="#" style="color: #1D4ED8; text-decoration: underline">{{r.label}}</a>
+                  <span style="color: {{t.soft}}"><a href="#" style="color: #1D4ED8; text-decoration: underline">{{r.publisher}}</a> · {{r.date}}</span>
+                </span>
+              </li>
             </sc-for>
-          </span>
+          </ul>
+          <a href="#" style="margin-top: 6px; font-size: 13px; font-weight: 700; color: #1D4ED8; text-decoration: underline">Tous les albums →</a>
         </span>
       </div>
 
@@ -232,12 +244,12 @@ class View extends Mockup {
       accent: this.props.accent ?? '#DE1C2B',
       heroLine: HERO_LINES[this.state?.heroIndex ?? 0],
       recents: [
-        { label: 'Alors, tout tombe (Blacksad - T. 7)', c: '#DE1C2B' },
-        { label: "L'Iris blanc (Astérix - T. 40)", c: '#1D4ED8' },
-        { label: 'Les Indes fourbes', c: '#FFD60A' },
-        { label: 'Le Château des étoiles - INT. [1 à 2]', c: t.ink },
-        { label: 'Mister Prairie (Undertaker - T. 7)', c: '#DE1C2B' },
-        { label: 'Spirou et Fantasio - Hors-série 2', c: '#1D4ED8' }
+        { label: 'Alors, tout tombe (Blacksad - T. 7)', publisher: 'Dargaud', date: '03/10/2026' },
+        { label: "L'Iris blanc (Astérix - T. 40)", publisher: 'Albert René', date: '28/09/2026' },
+        { label: 'Les Indes fourbes', publisher: 'Delcourt', date: '21/09/2026' },
+        { label: 'Le Château des étoiles - INT. [1 à 2]', publisher: 'Rue de Sèvres', date: '14/09/2026' },
+        { label: 'Mister Prairie (Undertaker - T. 7)', publisher: 'Dargaud', date: '09/09/2026' },
+        { label: 'Spirou et Fantasio - Hors-série 2', publisher: 'Dupuis', date: '02/09/2026' }
       ],
       genres: genres.map(([name, v], i) => ({ name, fs: (13 + Math.round(v / 612 * 17)) + 'px', fi: i % 2 ? 'italic' : 'normal', c: inks[i % 3] })),
       // Podium order: second, first, third, as on a real podium.

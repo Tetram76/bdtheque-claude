@@ -62,6 +62,32 @@ public sealed partial class SavedSearchReplayTests(ApplicationHost application) 
         await Assertions.Expect(explanation).ToContainTextAsync($"« {_marker} un »");
     }
 
+    // Modified in another tab while its replay is open, the search has the values of its new conditions asked from the next launch,
+    // whose results are those of these conditions.
+    [Theory, InEachTheme]
+    public async Task ASearchModifiedMeanwhile_HasItsNewConditionsAskedFromTheNextLaunch(string theme)
+    {
+        var saved = await PostSavedSearchAsync($"Genres {_marker}", [new SearchCriterion("label", SearchComparison.Contains, [])], ["/conditions/0"]);
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.SavedSearchReplay(saved.Id));
+        await WaitUntilInteractiveAsync(page);
+        var sentence = Values(page).Locator(".criteria-replay-sentence");
+        await Assertions.Expect(sentence).ToHaveTextAsync("Libellé contient");
+        using (var api = Application.CreateApiClient())
+        {
+            using var response = await api.PutAsJsonAsync($"/admin/saved-searches/{saved.Id}", new UpdateSavedSearchRequest(
+                saved.Content with { Criteria = new SearchGroup(SearchOperator.And, [new SearchCriterion("label", SearchComparison.StartsWith, [])]) }, saved.Version));
+            response.EnsureSuccessStatusCode();
+        }
+
+        await Values(page).GetByLabel("Valeur de « Libellé »", new() { Exact = true }).FillAsync(_marker);
+        await Values(page).GetByRole(AriaRole.Button, new() { Name = "Rechercher", Exact = true }).ClickAsync();
+
+        await Assertions.Expect(page).ToHaveURLAsync(ReplayWithValues());
+        await Assertions.Expect(sentence).ToHaveTextAsync("Libellé commence par");
+        await Assertions.Expect(Values(page).GetByLabel("Valeur de « Libellé »", new() { Exact = true })).ToHaveValueAsync(_marker);
+    }
+
     // Every field left empty is in error, whatever enters its value, and the first gets the focus: a number given, the toggle of a
     // yes or no, whose first button does, then the addition of a record, a button.
     [Theory, InEachTheme]

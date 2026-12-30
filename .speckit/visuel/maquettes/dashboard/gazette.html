@@ -10,11 +10,11 @@
 body{margin:0}
 a{text-decoration:none;color:inherit}a:hover{text-decoration:underline;text-decoration-thickness:2px}
 @media (max-width: 900px){.cols > *{flex-basis:100% !important}}
-.une{display:grid;grid-template-columns:clamp(104px, 28vw, 240px) minmax(0, 1fr);grid-template-areas:"cover head" "cover also";align-items:start}
-@media (max-width: 640px){.une{grid-template-areas:"cover head" "also also"}}
+.une{display:grid;grid-template-columns:clamp(104px, 28vw, 240px) minmax(0, 1fr);align-items:start}
+.ouvert{padding-top:14px;border-top:2px solid currentColor}
 .lettrine::first-letter{float:left;font-family:Fraunces,Georgia,serif;font-weight:800;font-size:3.3em;line-height:.8;padding:6px 5px 0 0}
 /* Stacked under the front page on a phone, the side column is set apart by a rule above it instead of beside it. */
-@media (max-width: 900px){.side{padding-left:0 !important;border-left:0 !important;padding-top:20px;border-top:4px double currentColor}}
+@media (max-width: 900px){.side{padding-left:0 !important;border-left:0 !important;padding-top:20px;border-top:4px double currentColor}.side > .ouvert:first-child{padding-top:0;border-top:0}}
 </style>
 <script src="../shared/mockup.js"></script>
 </head>
@@ -24,21 +24,11 @@ a{text-decoration:none;color:inherit}a:hover{text-decoration:underline;text-deco
 <div style="min-height: 100vh; background: {{paper}}; color: {{ink}}; font-family: 'DM Sans', system-ui, sans-serif; font-size: 15px; line-height: 1.55">
   <div style="max-width: 1240px; margin: 0 auto; padding: 14px clamp(12px, 3vw, 28px) 48px; box-sizing: border-box">
 
-    <header style="display: flex; flex-direction: column; gap: 10px">
-      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase">
-        <span>Édition du jour · {{issue}}</span>
-        <div style="display: flex; align-items: center; gap: 8px; flex: {{tools}}">
-          <sc-if value="{{full}}">
-          <label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Rechercher</label>
-          <input id="q" type="search" placeholder="Rechercher…" style="flex: 1; min-width: 0; height: 38px; padding: 0 14px; border: 2px solid {{ink}}; border-radius: 999px; background: transparent; color: {{ink}}; font: 400 15px 'DM Sans', sans-serif; text-transform: none; letter-spacing: 0">
-          </sc-if>
-          <button type="button" aria-label="Aide sur cette page" style="width: 38px; height: 38px; flex: none; border: 0; border-radius: 50%; background: {{ink}}; color: {{paper}}; font: 700 18px 'DM Sans', sans-serif; cursor: pointer">?</button>
-        </div>
-      </div>
-      <a href="#" style="align-self: center; font-family: Fraunces, Georgia, serif; font-weight: 800; font-size: clamp(34px, 7vw, 88px); line-height: .9; letter-spacing: -0.03em; text-decoration: none">La Gazette de la BDthèque<span style="color: {{accent}}">.</span></a>
-    </header>
-    <nav aria-label="Navigation principale" data-scroll-hint="" style="position: sticky; top: 0; z-index: 20; margin-top: 10px; padding: 10px 0; background: {{paper}}; border-top: 2px solid {{ink}}; border-bottom: 4px double {{ink}}; --hint-bg: {{paper}}"><div data-scroll="">
-        <div style="display: flex; justify-content: center; gap: 4px 28px; white-space: nowrap; font-weight: 700; width: max-content; margin: 0 auto">
+    <!-- The header is the one every screen shares; the front page has no masthead of its own (#198). -->
+    <header class="bar" style="position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 8px 0; background: {{paper}}; border-bottom: 4px double {{ink}}">
+      <a href="#" style="flex: none; font-family: Fraunces, Georgia, serif; font-weight: 800; font-size: 26px; letter-spacing: -.02em; text-decoration: none">BDthèque<span style="color: {{accent}}">.</span></a>
+      <nav aria-label="Navigation principale" data-scroll-hint="" style="flex: 999 1 120px; min-width: 0; --hint-bg: {{paper}}"><div data-scroll="">
+        <div style="display: flex; gap: 4px 28px; white-space: nowrap; font-weight: 700; width: max-content">
           <a href="#" aria-current="page" style="padding: 6px 0; border-bottom: 3px solid {{accent}}">Accueil</a>
           <a href="#" style="padding: 6px 0">Albums</a>
           <a href="#" style="padding: 6px 0">Séries</a>
@@ -46,10 +36,21 @@ a{text-decoration:none;color:inherit}a:hover{text-decoration:underline;text-deco
           <a href="#" style="padding: 6px 0">Intentions d'acquisition</a>
         </div>
       </div></nav>
+      <div style="display: flex; align-items: center; gap: 8px; flex: {{tools}}">
+        <sc-if value="{{full}}">
+        <label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Rechercher</label>
+        <input id="q" type="search" placeholder="Rechercher…" style="flex: 1; min-width: 0; height: 38px; padding: 0 14px; border: 2px solid {{ink}}; border-radius: 999px; background: transparent; color: {{ink}}; font: 400 15px 'DM Sans', sans-serif">
+        </sc-if>
+        <button type="button" aria-label="Aide sur cette page" style="width: 38px; height: 38px; flex: none; border: 2px solid {{ink}}; border-radius: 50%; background: {{paper}}; color: {{ink}}; font: 700 18px 'DM Sans', sans-serif; cursor: pointer">?</button>
+      </div>
+    </header>
+    <sc-if value="{{full}}">
+    <p style="margin: 16px 0 0; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase">Édition du jour · n° 2 847</p>
+    </sc-if>
 
     <sc-if value="{{vide}}">
     <div class="cols" style="display: flex; flex-wrap: wrap; gap: 28px; padding-top: 20px">
-      <section aria-labelledby="h-welcome" style="flex: 2 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+      <section class="ouvert" aria-labelledby="h-welcome" style="flex: 2 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
         <h1 id="h-welcome" style="margin: 0; padding-bottom: 14px; border-bottom: 2px solid {{ink}}; font-family: Fraunces, Georgia, serif; font-style: italic; font-weight: 600; font-size: clamp(26px, 4vw, 52px); line-height: 1.02">« Exclusif : le premier album fera bientôt la une ! »</h1>
         <div style="display: grid; grid-template-columns: clamp(104px, 28vw, 240px) minmax(0, 1fr); column-gap: clamp(14px, 3vw, 24px); align-items: start">
           <!-- A picture box crossed out, as a page is laid out before its photo arrives: the first album's place on the front page. -->
@@ -74,7 +75,7 @@ a{text-decoration:none;color:inherit}a:hover{text-decoration:underline;text-deco
       </section>
 
       <aside class="side" aria-label="Pour commencer" style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 28px; padding-left: 28px; border-left: 2px solid {{ink}}">
-        <section aria-labelledby="h-browse" style="display: flex; flex-direction: column; gap: 10px">
+        <section class="ouvert" aria-labelledby="h-browse" style="display: flex; flex-direction: column; gap: 10px">
           <h2 id="h-browse" style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: 26px; font-weight: 800">On jette un œil quand même ?</h2>
           <p style="margin: 0">La base documentaire se parcourt déjà : fiches d'albums, de séries et d'auteurs, et recherche avancée.</p>
           <div style="display: flex; flex-wrap: wrap; gap: 4px 22px; padding-top: 8px; border-top: 1px solid {{rule}}; font-weight: 700">
@@ -85,11 +86,11 @@ a{text-decoration:none;color:inherit}a:hover{text-decoration:underline;text-deco
           <a href="#" style="align-self: flex-start; padding-bottom: 8px; font-weight: 700; color: {{link}}">Recherche avancée →</a>
         </section>
 
-        <section aria-labelledby="h-admin" style="display: flex; flex-direction: column; gap: 10px">
+        <section class="ouvert" aria-labelledby="h-admin" style="display: flex; flex-direction: column; gap: 10px">
           <h2 id="h-admin" style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: 26px; font-weight: 800">C'est votre collection ?</h2>
           <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px; background: {{ink}}; color: {{paper}}">
             <p style="margin: 0">Ajoutez une première édition, ou reprenez les données de l'application existante, depuis l'administration.</p>
-            <a href="#" style="padding: 8px 16px; background: {{accent}}; color: {{ink}}; font-weight: 700">Ouvrir l'administration →</a>
+            <a href="#" style="padding: 8px 16px; border-radius: 999px; background: {{accent}}; color: {{ink}}; font-weight: 700">Ouvrir l'administration →</a>
             <p style="margin: 0; font-size: 12px; color: {{rule}}">La connexion est demandée à l'ouverture.</p>
           </div>
         </section>
@@ -117,31 +118,34 @@ a{text-decoration:none;color:inherit}a:hover{text-decoration:underline;text-deco
           </a>
         </div>
 
-        <div class="une" style="column-gap: clamp(14px, 3vw, 24px); row-gap: 14px">
-          <a href="#" style="grid-area: cover; display: flex; flex-direction: column; gap: 10px; text-decoration: none">
+        <div class="une" style="column-gap: clamp(14px, 3vw, 24px)">
+          <a href="#" style="display: flex; flex-direction: column; gap: 10px; text-decoration: none">
             <div style="padding: 8px; background: #FF7A6B; transform: rotate(-1.5deg)">
               <div style="aspect-ratio: 3 / 4; background: #2E2A33; display: flex; align-items: center; justify-content: center; color: #A79FB0; font-size: 13px">[Visuel de couverture]</div>
             </div>
           </a>
-          <div style="grid-area: head; min-width: 0; display: flex; flex-direction: column; gap: 8px">
-            <span style="align-self: flex-start; padding: 3px 10px; background: {{accent}}; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em">À la une aujourd'hui</span>
+          <div style="min-width: 0; display: flex; flex-direction: column; gap: 8px">
+            <span style="align-self: flex-start; padding: 3px 10px; background: {{accent}}; text-transform: uppercase; letter-spacing: .08em">À la une aujourd'hui !</span>
             <h2 style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: clamp(22px, 3.2vw, 34px); font-weight: 800; line-height: 1.05"><a href="#">Le Lotus bleu</a></h2>
             <p style="margin: 0; font-size: 15px; color: {{ink2}}">Les Aventures de Tintin - T. 5 · Casterman (Les Aventures de Tintin) [1946]</p>
             <p style="margin: 0; color: {{ink2}}; border-top: 1px solid {{rule}}; padding-top: 10px">Invité en Chine, Tintin s'attaque à un réseau de trafiquants d'opium, déjoue les manœuvres de l'occupant et se lie d'amitié avec le jeune Tchang.</p>
           </div>
-          <div style="grid-area: also; min-width: 0; display: flex; flex-direction: column; gap: 8px">
-            <h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .08em">Tout juste arrivés !</h3>
-            <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
-              <sc-for list="{{recents}}" as="r" hint-placeholder-count="6">
-                <li style="display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 14px; border-bottom: 1px solid {{rule}}">
-                  <a href="#" style="font-weight: 700">{{r.label}}</a>
-                  <span style="flex: none; color: {{ink2}}; font-size: 13px">{{r.date}}</span>
-                </li>
-              </sc-for>
-            </ul>
-            <a href="#" style="font-weight: 700; color: {{link}}">Tous les albums →</a>
-          </div>
         </div>
+
+        <!-- The latest entries under the edition of the day, each on its own line: the album, its publisher under it, its date at the end. -->
+        <section aria-labelledby="h-latest" style="min-width: 0; display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 2px solid {{ink}}">
+          <h2 id="h-latest" style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: 26px; font-weight: 800">Tout juste arrivés !</h2>
+          <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
+            <sc-for list="{{recents}}" as="r" hint-placeholder-count="6">
+              <li style="display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 6px 0; border-bottom: 1px solid {{rule}}">
+                <a href="#" style="color: {{link}}">{{r.label}}</a>
+                <span style="color: {{ink2}}; font-size: 14px">{{r.date}}</span>
+                <a href="#" style="grid-column: 1; justify-self: start; color: {{link}}; font-size: 14px">{{r.publisher}}</a>
+              </li>
+            </sc-for>
+          </ul>
+          <a href="#" style="align-self: flex-start; font-weight: 700; color: {{link}}">Tous les albums →</a>
+        </section>
       </section>
 
       <aside aria-label="Cours et palmarès" style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 28px; padding-left: 28px; border-left: 2px solid {{ink}}">
@@ -225,7 +229,14 @@ const HERO_LINES = [
 ];
 class View extends Mockup {
   componentDidMount() {
-    this.setState({ heroIndex: Math.floor(Math.random() * HERO_LINES.length) });
+    // The heights of the books to come, drawn at each display: never close to that of the book beside.
+    let height = Math.floor(Math.random() * 24);
+    const slots = Array.from({ length: 28 }, () => {
+      const drawn = (40 + height) + 'px';
+      height = (height + 4 + Math.floor(Math.random() * 17)) % 24;
+      return drawn;
+    });
+    this.setState({ heroIndex: Math.floor(Math.random() * HERO_LINES.length), slots });
   }
   renderVals() {
     const fmt = (v) => v.toLocaleString('fr-FR');
@@ -252,11 +263,9 @@ class View extends Mockup {
     return {
       vide,
       full: !vide,
-      // An empty collection has no issue number to print: it is the dry-run issue of the paper.
-      issue: vide ? 'Numéro zéro' : 'n° 2 847',
-      tools: vide ? 'none' : '0 1 340px',
+      tools: vide ? 'none' : '1 1 200px',
       footerJustify: vide ? 'flex-end' : 'space-between',
-      slots: Array.from({ length: 28 }, (_, i) => (36 + ((i * 37) % 25)) + 'px'),
+      slots: this.state?.slots ?? [],
       paper: this.props.paper ?? '#FBF3EA',
       ink: '#2B1030',
       ink2: '#5E3F63',
@@ -268,12 +277,12 @@ class View extends Mockup {
       typesAria,
       heroLine: HERO_LINES[this.state?.heroIndex ?? 0],
       recents: [
-        { label: 'Alors, tout tombe (Blacksad - T. 7)', date: '3 oct.' },
-        { label: "L'Iris blanc (Astérix - T. 40)", date: '28 sept.' },
-        { label: 'Les Indes fourbes', date: '21 sept.' },
-        { label: 'Le Château des étoiles - INT. [1 à 2]', date: '14 sept.' },
-        { label: 'Mister Prairie (Undertaker - T. 7)', date: '9 sept.' },
-        { label: 'Spirou et Fantasio - Hors-série 2', date: '2 sept.' }
+        { label: 'Alors, tout tombe (Blacksad - T. 7)', date: '3 oct.', publisher: 'Dargaud' },
+        { label: "L'Iris blanc (Astérix - T. 40)", date: '28 sept.', publisher: 'Albert René' },
+        { label: 'Les Indes fourbes', date: '21 sept.', publisher: 'Delcourt' },
+        { label: 'Le Château des étoiles - INT. [1 à 2]', date: '14 sept.', publisher: 'Rue de Sèvres' },
+        { label: 'Mister Prairie (Undertaker - T. 7)', date: '9 sept.', publisher: 'Dargaud' },
+        { label: 'Spirou et Fantasio - Hors-série 2', date: '2 sept.', publisher: 'Dupuis' }
       ],
       prices: [
         { label: 'Valeur connue', cur: '31 482 €', today: '44 910 €' },

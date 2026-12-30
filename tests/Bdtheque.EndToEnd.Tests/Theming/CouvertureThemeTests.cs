@@ -158,6 +158,57 @@ public sealed class CouvertureThemeTests(CollectionApplication application) : Br
             "No face of Inter Tight was loaded from the application.");
     }
 
+    [Fact]
+    public async Task LinkToTheAlbums_IsUnderTheTitleOfTheLatestArrivals_WhenTheScreenIsTooNarrowForBoth()
+    {
+        var page = await NewPageInThemeAsync(ThemeCatalog.Couverture.Key, new ViewportSize { Width = 320, Height = 900 });
+        await PageReadiness.GotoAsync(page, AppPaths.Home);
+
+        var title = (await page.Locator("[data-area='latest'] .block-title").BoundingBoxAsync())!;
+        var link = (await page.Locator(".dashboard-caption a").BoundingBoxAsync())!;
+        var covers = (await page.Locator(".dashboard-latest").BoundingBoxAsync())!;
+
+        Assert.True(title.Y + title.Height <= link.Y, "The link runs into the title.");
+        Assert.True(link.Y + link.Height <= covers.Y, "The link runs into the covers.");
+    }
+
+    [Theory, InlineData(1440), InlineData(768), InlineData(414)]
+    public async Task LinkToTheAlbums_IsOnTheLineOfTheTitleOfTheLatestArrivals(int width)
+    {
+        var page = await NewPageInThemeAsync(ThemeCatalog.Couverture.Key, new ViewportSize { Width = width, Height = 900 });
+        await PageReadiness.GotoAsync(page, AppPaths.Home);
+
+        // The text of the title, not its box, which is as wide as its block.
+        var title = await page.Locator("[data-area='latest'] .block-title").EvaluateAsync<double[]>("""
+            title => {
+                const range = document.createRange();
+                range.selectNodeContents(title);
+                const text = range.getBoundingClientRect();
+                return [text.right, text.top, text.bottom];
+            }
+            """);
+        var link = (await page.Locator(".dashboard-caption a").BoundingBoxAsync())!;
+        var block = (await page.Locator("[data-area='latest']").BoundingBoxAsync())!;
+
+        Assert.True(title[0] < link.X, "The link runs into the title.");
+        Assert.InRange(link.Y + link.Height / 2, title[1], title[2]);
+        Assert.Equal(block.X + block.Width, link.X + link.Width, 1.0);
+    }
+
+    [Theory, InlineData(1440, "32px"), InlineData(414, "22px")]
+    public async Task Albums_AreNamedInBold_TheOneInTheSpotlightTheLargest(int width, string spotlightSize)
+    {
+        var page = await NewPageInThemeAsync(ThemeCatalog.Couverture.Key, new ViewportSize { Width = width, Height = 900 });
+        await PageReadiness.GotoAsync(page, AppPaths.Home);
+
+        Assert.Equal([spotlightSize, "800"], await FontAsync(page.Locator(".dashboard-spotlight-album a")));
+        Assert.Equal(["14px", "700"], await FontAsync(page.Locator(".dashboard-latest li > div > a").First));
+        Assert.Equal(["13px", "400"], await FontAsync(page.Locator(".dashboard-latest-date").First));
+    }
+
+    internal static async Task<string[]> FontAsync(ILocator text) =>
+        await text.EvaluateAsync<string[]>("text => [getComputedStyle(text).fontSize, getComputedStyle(text).fontWeight]");
+
     private async Task<CoverPalette> ColorsOfTheDayAsync()
     {
         using var api = Application.CreateApiClient();
@@ -223,6 +274,38 @@ public sealed class EmptyCollectionCouvertureThemeTests(EmptyCollectionApplicati
         await Assertions.Expect(page.Locator(".empty-collection-first-album")).ToBeVisibleAsync();
         await Assertions.Expect(page.Locator(".empty-collection-badge")).ToHaveTextAsync("Collection à démarrer");
         await Assertions.Expect(page.Locator(".empty-collection-shelf")).ToBeHiddenAsync();
+    }
+
+    [Theory, InlineData(1440, "20px"), InlineData(414, "17px")]
+    public async Task Lead_IsLargerThanTheTextsThatFollow(int width, string size)
+    {
+        var page = await NewPageInThemeAsync(ThemeCatalog.Couverture.Key, new ViewportSize { Width = width, Height = 900 });
+        await PageReadiness.GotoAsync(page, AppPaths.Home);
+
+        Assert.Equal([size, "700"], await CouvertureThemeTests.FontAsync(page.Locator(".empty-collection-lead")));
+    }
+
+    [Fact]
+    public async Task LinksToTheLists_AreEachWrittenInAColorOfItsOwn()
+    {
+        var page = await NewPageInThemeAsync(ThemeCatalog.Couverture.Key, CouvertureThemeTests.Desktop);
+        await PageReadiness.GotoAsync(page, AppPaths.Home);
+
+        Assert.Equal(["rgb(151, 36, 30)", "rgb(32, 97, 52)", "rgb(95, 58, 122)"], await page.Locator("ul.empty-collection-links a")
+            .EvaluateAllAsync<string[]>("links => links.map(link => getComputedStyle(link).color)"));
+    }
+
+    [Theory, InlineData(1440), InlineData(768)]
+    public async Task BlocksUnderTheStage_AreOfTheSameHeight(int width)
+    {
+        var page = await NewPageInThemeAsync(ThemeCatalog.Couverture.Key, new ViewportSize { Width = width, Height = 900 });
+        await PageReadiness.GotoAsync(page, AppPaths.Home);
+
+        var browse = (await page.Locator("[data-area='browse']").BoundingBoxAsync())!;
+        var start = (await page.Locator("[data-area='start']").BoundingBoxAsync())!;
+
+        Assert.Equal(browse.Y, start.Y, 0.5);
+        Assert.Equal(browse.Height, start.Height, 0.5);
     }
 
     [Fact]

@@ -12,9 +12,12 @@ a{text-decoration:none;color:inherit}
 a:hover{color:#F044A6}
 .cut{transition:transform .2s ease}
 a:hover .cut{transform:rotate(0deg) scale(1.03) !important}
+/* The buttons of the lists, as high as a finger needs on a phone. */
+@media (max-width: 720px){.choice{box-sizing:border-box;min-height:40px;display:inline-flex !important;align-items:center}}
 @media (max-width: 420px){.disks{zoom:.8}}
 </style>
 <script src="../shared/mockup.js"></script>
+<script src="../shared/fake-covers.js"></script>
 </head>
 <body>
 <div id="mockup"></div>
@@ -75,11 +78,11 @@ a:hover .cut{transform:rotate(0deg) scale(1.03) !important}
         <p style="margin: 0">La base documentaire se parcourt déjà : fiches d'albums, de séries et d'auteurs, et recherche avancée.</p>
         <div style="display: flex; flex-wrap: wrap; gap: 10px">
           <sc-for list="{{browse}}" as="b" hint-placeholder-count="3">
-            <a href="#" class="cut" style="padding: 6px 14px; background: {{b.bg}}; color: {{b.tc}}; font-weight: 700; font-size: 18px; transform: rotate({{b.rot}}); mix-blend-mode: multiply">{{b.label}}</a>
+            <a href="#" class="cut choice" style="padding: 6px 14px; background: {{b.bg}}; color: {{b.tc}}; font-weight: 700; font-size: 18px; transform: rotate({{b.rot}}); mix-blend-mode: multiply">{{b.label}} →</a>
           </sc-for>
         </div>
         <div style="display: flex">
-          <a href="#" class="cut" style="padding: 6px 14px; background: #006BAA; color: #F4EFE4; font-weight: 700; font-size: 18px; transform: rotate(1.5deg); mix-blend-mode: multiply">Recherche avancée</a>
+          <a href="#" class="cut choice" style="padding: 6px 14px; background: #006BAA; color: #F4EFE4; font-weight: 700; font-size: 18px; transform: rotate(1.5deg); mix-blend-mode: multiply">Recherche avancée →</a>
         </div>
       </section>
 
@@ -113,7 +116,7 @@ a:hover .cut{transform:rotate(0deg) scale(1.03) !important}
       <a href="#" style="display: grid; grid-template-columns: clamp(110px, 26vw, 220px) minmax(0, 1fr); gap: clamp(18px, 3vw, 36px); align-items: start">
         <span class="cut" style="position: relative; display: block; transform: rotate(-2.5deg)">
           <span aria-hidden="true" style="position: absolute; inset: 0; transform: translate(8px, 7px); background: #FFE800; mix-blend-mode: multiply"></span>
-          <span style="position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 4; background-color: #F044A6; background-image: radial-gradient(rgba(244,239,228,.5) 1.2px, transparent 1.6px); background-size: 6px 6px; color: #F4EFE4; font-size: 12px; mix-blend-mode: multiply">[Couverture]</span>
+          <span class="cv" style="border-radius: 0; background: {{featured.bg}}"><span class="cv-art" style="background: {{featured.art}}"></span><span class="cv-series" style="color: {{featured.ink}}">{{featured.series}}</span><span class="cv-title" style="color: {{featured.titleInk}}">{{featured.title}}</span></span>
           <span aria-hidden="true" style="position: absolute; top: -12px; left: 50%; width: 80px; height: 22px; margin-left: -40px; background: rgba(0,107,170,.55); transform: rotate(3deg)"></span>
         </span>
         <span style="min-width: 0; display: flex; flex-direction: column; gap: 10px">
@@ -134,7 +137,7 @@ a:hover .cut{transform:rotate(0deg) scale(1.03) !important}
           <a href="#" style="display: flex; flex-direction: column; gap: 8px">
             <span class="cut" style="position: relative; display: block; transform: rotate({{r.rot}})">
               <span aria-hidden="true" style="position: absolute; inset: 0; transform: translate(6px, 5px); background: #F044A6; mix-blend-mode: multiply"></span>
-              <span style="position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 4; background-color: #006BAA; background-image: radial-gradient(rgba(244,239,228,.5) 1.2px, transparent 1.6px); background-size: 6px 6px; color: #F4EFE4; font-size: 12px; mix-blend-mode: multiply">[Couverture]</span>
+              <span class="cv" style="border-radius: 0; background: {{r.cover.bg}}"><span class="cv-art" style="background: {{r.cover.art}}"></span><span class="cv-series" style="color: {{r.cover.ink}}">{{r.cover.series}}</span><span class="cv-title" style="color: {{r.cover.titleInk}}">{{r.cover.title}}</span></span>
               <span aria-hidden="true" style="position: absolute; top: -10px; left: 50%; width: 64px; height: 20px; margin-left: -32px; background: rgba(255,232,0,.75); transform: rotate(-4deg)"></span>
             </span>
             <span style="font-size: 14px; font-weight: 700; line-height: 1.25">{{r.label}}</span>
@@ -237,13 +240,14 @@ class View extends Mockup {
       footerNote: 'Imprimé en deux couleurs et demie' + (vide ? '' : ' · Montants convertis en euro (taux Frankfurter, inflation INSEE)'),
       browse: [['Albums', 0, '-2deg'], ['Séries', 1, '1.5deg'], ['Auteurs', 2, '-1deg']].map(([label, ink, rot]) => ({ label, bg: inks[ink][0], tc: inks[ink][1], rot })),
       heroLine: HERO_LINES[this.state?.heroIndex ?? 0],
+      featured: FakeCovers.all.lotus,
       recents: [
-        { label: 'Alors, tout tombe (Blacksad - T. 7)', meta: 'Dargaud · 3 oct.', rot: '-2deg' },
-        { label: "L'Iris blanc (Astérix - T. 40)", meta: 'Albert René · 28 sept.', rot: '1.5deg' },
-        { label: 'Les Indes fourbes', meta: 'Delcourt · 21 sept.', rot: '-1deg' },
-        { label: 'Le Château des étoiles - INT. [1 à 2]', meta: 'Rue de Sèvres · 14 sept.', rot: '2deg' },
-        { label: 'Mister Prairie (Undertaker - T. 7)', meta: 'Dargaud · 9 sept.', rot: '-2.5deg' },
-        { label: 'Spirou et Fantasio - Hors-série 2', meta: 'Dupuis · 2 sept.', rot: '1deg' }
+        { label: 'Alors, tout tombe (Blacksad - T. 7)', meta: 'Dargaud · 3 oct.', rot: '-2deg', cover: FakeCovers.all.blacksad },
+        { label: "L'Iris blanc (Astérix - T. 40)", meta: 'Albert René · 28 sept.', rot: '1.5deg', cover: FakeCovers.all.iris },
+        { label: 'Les Indes fourbes', meta: 'Delcourt · 21 sept.', rot: '-1deg', cover: FakeCovers.all.indes },
+        { label: 'Le Château des étoiles - INT. [1 à 2]', meta: 'Rue de Sèvres · 14 sept.', rot: '2deg', cover: FakeCovers.all.chateau },
+        { label: 'Mister Prairie (Undertaker - T. 7)', meta: 'Dargaud · 9 sept.', rot: '-2.5deg', cover: FakeCovers.all.undertaker },
+        { label: 'Spirou et Fantasio - Hors-série 2', meta: 'Dupuis · 2 sept.', rot: '1deg', cover: FakeCovers.all.spirou }
       ],
       prices: [
         { label: 'Prix moyen', cur: '13,10 €', today: '18,70 €' },

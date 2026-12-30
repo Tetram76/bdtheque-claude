@@ -42,8 +42,7 @@ public sealed class EmptyCollectionHomeTests(EmptyCollectionApplication applicat
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 2, Name = Titles[theme] })).ToHaveCountAsync(1);
         await Assertions.Expect(page.Locator("header form[role='search']")).ToHaveCountAsync(0);
 
-        // Its name without its arrow, in every theme: a decoration that a theme may leave out (--home-browse-arrow-display),
-        // hidden from assistive technologies; the exact name, the menu of the header having its own link « Albums ».
+        // Its name without its arrow, a decoration hidden from assistive technologies; the exact name, the menu of the header having its own link « Albums ».
         await page.GetByRole(AriaRole.Main).GetByRole(AriaRole.Link, new() { Name = "Albums", Exact = true }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(PageAddress.OfPath(AppPaths.Albums));
     }
@@ -167,9 +166,15 @@ public sealed partial class DashboardHomeTests(CollectionApplication application
         await Assertions.Expect(entry.Locator(".cover")).ToHaveCSSAsync("transform", "none");
     }
 
-    // The title of the spotlight: the favourite of the bookseller in a bookshop (visuel/dashboard/la-vitrine-de-librairie.md),
-    // the common one otherwise.
-    private static string SpotlightTitle(string theme) => theme == "librairie" ? "Le coup de cœur du jour" : "À la une aujourd'hui !";
+    // The title of the spotlight, in the words of the theme (visuel/dashboard/), or in the common ones.
+    private static string SpotlightTitle(string theme) => theme switch
+    {
+        "librairie" => "Le coup de cœur du jour",
+        "couverture" => "À la une aujourd'hui",
+        "festival" => "À l'affiche aujourd'hui !",
+        "fanzine" => "À la une !",
+        _ => "À la une aujourd'hui !",
+    };
 
     // The accessible name of a publisher leading to its site: its name, then the announcement of a site out of the application.
     [GeneratedRegex("^Casterman.*site externe$")]

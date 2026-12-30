@@ -10,6 +10,17 @@
         grid-template-columns: var(--home-empty-columns);
         grid-template-areas: var(--home-empty-areas);
         align-items: var(--home-align);
+        gap: var(--home-wide-gap);
+    }
+
+    /* The rule between the first column and the next one, as on the dashboard (DashboardBoard, --home-column-rule). */
+    .empty-collection::after {
+        content: "";
+        grid-column: 1;
+        grid-row: 1 / -1;
+        place-self: stretch end;
+        margin-inline-end: var(--home-column-rule-offset);
+        border-inline-end: var(--home-column-rule);
     }
 
     .empty-collection > ::deep [data-area="main"] { grid-area: main; }
@@ -51,10 +62,6 @@
 
 .empty-collection-poster-tag {
     display: var(--home-poster-tag-display);
-}
-
-.empty-collection-arrow {
-    display: var(--home-browse-arrow-display);
 }
 
 /* The plan of a line under construction (visuel/dashboard/le-festival-en-metro.md, Collection vide), shown only by the
@@ -152,7 +159,8 @@
 
 .construction-track {
     flex: 1 1 0;
-    min-inline-size: 0.75rem;
+    /* Short enough for the plan to hold on the narrowest smartphone. */
+    min-inline-size: 0.25rem;
     block-size: 0.5rem;
     background: var(--color-line);
 }
@@ -277,7 +285,8 @@
     text-transform: uppercase;
 }
 
-.empty-collection p {
+/* As light as the rule of a paragraph of the base theme, for a class of the page or a theme to give one its own margins. */
+:where(.empty-collection) p {
     margin: 0 0 var(--space-m);
 }
 
@@ -316,6 +325,8 @@
    in a color of its own (--home-search-link-…). */
 .empty-collection-links a {
     padding: var(--home-browse-link-padding);
+    border: var(--home-browse-link-border);
+    border-radius: var(--home-browse-link-radius);
     background: var(--home-browse-link-fill);
     color: var(--home-browse-link-text);
     font-weight: var(--home-browse-link-weight);
@@ -383,28 +394,60 @@ p.empty-collection-links a {
 
 .empty-collection-shelf {
     display: var(--home-shelf-display);
-    inline-size: min(100%, 16rem);
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 11.625rem;
     margin-block-start: var(--space-m);
+    border-block-end: 6px solid var(--color-text);
+}
+
+/* The outlines of the books to come, stretched on the whole width of the text without thickening their dashes. */
+.empty-collection-bare-shelf {
+    display: var(--home-bare-shelf-display);
+    inline-size: 100%;
+    block-size: 4rem;
+    margin-block-start: var(--space-m);
+}
+
+.bare-shelf-slot {
+    fill: none;
+    stroke: var(--color-text-muted);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+    opacity: 0.55;
+    vector-effect: non-scaling-stroke;
+}
+
+.bare-shelf-board {
+    fill: var(--color-text);
 }
 
 .shelf-slot {
     fill: none;
-    stroke: var(--color-text-muted);
-    stroke-width: 1.5;
-    stroke-dasharray: 4 3;
+    stroke: var(--color-text);
+    stroke-width: 2;
+    stroke-dasharray: 6 4;
 }
 
 .shelf-book {
     fill: var(--color-accent);
     stroke: var(--color-text);
-    stroke-width: 1.5;
+    stroke-width: 3;
 }
 
-.shelf-end,
-.shelf-board {
+.shelf-title {
     fill: var(--color-text);
-    stroke: var(--color-text);
-    stroke-width: 2;
+    font-family: var(--font-heading);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-anchor: middle;
+    text-transform: uppercase;
+    dominant-baseline: central;
+}
+
+.shelf-end {
+    fill: var(--color-text);
 }
 
 /* On the surface of the call, whatever it is, the mention keeps the color of its text. */
