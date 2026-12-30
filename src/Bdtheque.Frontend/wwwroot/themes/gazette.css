@@ -76,6 +76,7 @@
     --border-block: 2px solid #2B1030;
     --border-width-control: 2px;
     --border-header: 4px double #2B1030;
+    --border-footer: 2px solid #2B1030;
     --shadow-raised: none;
     --shadow-floating: 0 18px 40px rgb(0 0 0 / 0.28);
     --nav-entry-current-fill: transparent;

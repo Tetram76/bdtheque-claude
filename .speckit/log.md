@@ -2,6 +2,7 @@
 
 ## 2026-12-30
 
+* **Décision de l'utilisateur** (#862) : le pied de page de toutes les pages est séparé par le trait de la maquette du thème dans [Le festival en métro](visuel/dashboard/le-festival-en-metro.md), [La gazette](visuel/dashboard/la-gazette.md) et [Le fanzine en risographie](visuel/dashboard/le-fanzine-en-risographie.md).
 * **Décision de l'utilisateur** (#862) : sur l'accueil du fanzine, les couvertures gardent leurs couleurs, sans trame ([Le fanzine en risographie](visuel/dashboard/le-fanzine-en-risographie.md)).
 * **Décision de l'utilisateur** (#862) : la rubrique « Tout juste arrivés ! » du sommaire de magazine est la liste des dernières éditions entrées, sans accroche ([Le sommaire de magazine](visuel/dashboard/le-sommaire-de-magazine.md)).
 * **Décisions de l'utilisateur** déjà prises à la validation de deux accueils, reportées dans leur concept et leur maquette (#862) : la une de « La gazette » n'a ni grand titre de journal ni « Numéro zéro » ([La gazette](visuel/dashboard/la-gazette.md)) ; dans « La couverture du jour », l'album à la une se tient à côté des textes de son édition, la phrase d'accueil et les compteurs ayant leurs propres blocs ([La couverture du jour](visuel/dashboard/la-couverture-du-jour.md)).

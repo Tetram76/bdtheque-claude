@@ -147,6 +147,7 @@
     --border-width-help: 0;
     --radius-help: 50%;
     --border-header: 2px dashed #006BAA;
+    --border-footer: 2px dashed #006BAA;
     --shadow-block: none;
     --shadow-raised: 7px 6px 0 rgb(240 68 166 / 0.85);
     --border-floating: 2px solid #006BAA;

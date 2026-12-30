@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Le festival en métro'
 description: 'Alternative « Le festival en métro » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:15:45Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T10:43:50Z }
 ---
 
 # Le festival en métro
@@ -17,7 +17,7 @@ Le dashboard présenté comme un festival de bande dessinée, desservi par une l
   - Un texte corail posé sur le fond crème ou sur le blanc (lien, survol) prend un corail plus sombre, `#BF4F3F`, lisible sur l'un comme sur l'autre ; le corail garde sa teinte partout ailleurs, ligne de la Navette et disques de l'affiche compris (décision de l'utilisateur, #806).
   - Dans une bibliographie, les lignes d'album sont sur le blanc, et celles des séries sur un bleu pâle tiré du bleu de la ligne, `#E6ECF8` (décision de l'utilisateur, #806).
 - **Typographie** : *Bricolage Grotesque*, en gras pour les titres et les grands chiffres.
-- **Mise en page** : aucune inclinaison. Des formes rondes : pastilles, coins arrondis, pilules.
+- **Mise en page** : aucune inclinaison. Des formes rondes : pastilles, coins arrondis, pilules. Sur toutes les pages, un trait bleu nuit épais sépare le pied de page.
 
 ## Présentation
 

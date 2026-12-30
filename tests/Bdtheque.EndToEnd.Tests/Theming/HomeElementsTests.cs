@@ -21,6 +21,36 @@ public sealed class CollectionHomeElementsTests(CollectionApplication applicatio
     }
 
     [Theory, InEachTheme]
+    public async Task Footer_HasTheRuleOfTheMockupOfItsTheme(string theme)
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(theme, HomeElements.Desktop));
+
+        var rule = await page.Locator(".app-footer").EvaluateAsync<string>("""
+            footer => {
+                const style = getComputedStyle(footer);
+                return `${style.borderTopWidth} ${style.borderTopStyle} ${style.borderTopColor}`;
+            }
+            """);
+
+        // The other themes keep the common thin rule, or, for the bookshop, the band of LibrairieThemeTests.
+        var expected = theme switch
+        {
+            "gazette" => "2px solid rgb(43, 16, 48)",
+            "festival" => "2px solid rgb(27, 35, 80)",
+            "fanzine" => "2px dashed rgb(0, 107, 170)",
+            _ => null
+        };
+        if (expected is null)
+        {
+            Assert.DoesNotContain("2px", rule, StringComparison.Ordinal);
+        }
+        else
+        {
+            Assert.Equal(expected, rule);
+        }
+    }
+
+    [Theory, InEachTheme]
     public async Task Smartphone_NeverScrollsSideways(string theme)
     {
         var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(theme, HomeElements.Smartphone));

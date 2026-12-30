@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'La gazette'
 description: 'Alternative « La gazette » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T08:48:05Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T10:43:50Z }
 ---
 
 # La gazette
@@ -12,7 +12,7 @@ Le dashboard mis en page comme la une d'un journal. Source : `gazette.html`.
 ## Apparence
 
 - **Couleurs** : papier crème `#FBF3EA`, encre violine `#2B1030`, texte secondaire `#5E3F63`, filets `#D9C6CF` ; accent ambre `#FFB547` ; les montants en euros du jour sont en rouille `#9A3D12`.
-- **Mise en page** : colonnes séparées de filets, comme dans un journal. Les titres de rubrique sont en serif gras (*Fraunces*). La seule touche de désordre est l'inclinaison de la couverture mise à la une.
+- **Mise en page** : colonnes séparées de filets, comme dans un journal. Les titres de rubrique sont en serif gras (*Fraunces*). La seule touche de désordre est l'inclinaison de la couverture mise à la une. Sur toutes les pages, un trait épais, de la couleur de l'encre, sépare le pied de page.
 
 ## Présentation
 
