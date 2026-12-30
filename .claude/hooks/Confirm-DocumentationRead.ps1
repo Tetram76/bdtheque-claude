@@ -39,17 +39,6 @@ function Get-Unread([string] $root, [string[]] $files) {
     Get-UnreadDocument $payload $root @(Get-GoverningDocument $root $files | ForEach-Object Path)
 }
 
-# The folder a git commit of the command line runs in, $null without any commit.
-function Get-CommitDirectory([string] $command) {
-    $directory = [string] (Get-Field $payload 'cwd')
-    foreach ($part in Get-CommandPart $command) {
-        if ($part -match '^(cd|Set-Location)\s+["'']?(?<path>[^"'']+?)["'']?$') { $directory = [IO.Path]::Combine($directory, $Matches['path']); continue }
-        if ($part -notmatch '^git(?<options>(\s+(-C\s+("[^"]+"|''[^'']+''|\S+)|-c\s+\S+|--\S+))*)\s+commit(\s|$)') { continue }
-        if ($Matches['options'] -cmatch '\s-C\s+["'']?(?<path>[^"'']+?)["'']?(\s+-|$)') { return [IO.Path]::Combine($directory, $Matches['path']) }
-        return $directory
-    }
-}
-
 # Every change of the working copy, in the index or not: what a commit takes also depends on the paths it names and on
 # what the command stages before it, which no reading of the command line tells for sure.
 function Get-ChangedFile([string] $root) {
@@ -77,7 +66,7 @@ function Confirm-GitHubWrite {
 }
 
 function Confirm-Commit {
-    $directory = Get-CommitDirectory (Get-Field $toolInput 'command')
+    $directory = Get-CommitDirectory (Get-Field $payload 'cwd') (Get-Field $toolInput 'command')
     $root = if ($directory) { Get-WorkingCopy $directory }
     if (-not $root -or -not (Test-Path (Join-Path $root '.speckit'))) { return }
     $files = @(Get-ChangedFile $root | Where-Object { -not (Test-Controlled $payload $root $_) })
