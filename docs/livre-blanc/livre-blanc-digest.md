@@ -49,7 +49,7 @@ L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écri
 | **L'agent répète la même erreur** | Il déclare ses erreurs après chaque tâche, et ses bilans sont relus ensemble chaque semaine |
 | **Un contrôle ne détecte plus rien** | Des défauts sont introduits exprès, pour voir si les tests les trouvent |
 
-La liste des 63 contrôles, trop technique pour ce document, est dans la [version complète](livre-blanc.md#les-contrôles-en-détail).
+La liste des 63 contrôles, trop technique pour ce document, est dans l'[annexe de la version complète](livre-blanc.md#annexe-des-contrôles).
 
 Un contrôle est **automatique** quand un programme fait la vérification ; sinon, il repose sur le **jugement** d'une IA ou d'une personne. Certains combinent les deux.
 

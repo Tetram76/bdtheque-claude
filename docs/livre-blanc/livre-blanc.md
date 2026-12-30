@@ -87,7 +87,7 @@ Un retour, à l'une ou l'autre étape, ramène au code.
 - **Seconde IA** : Codex, d'un autre éditeur, relit les modifications : 508 des 515 Pull Requests fusionnées portent la trace de son passage, toutes sauf les sept premières. L'agent vérifie chaque remarque, puis l'applique, la reporte ou la rejette en le justifiant ([Revue Codex](../../.speckit/gestion-projet/revue-tickets/revue-codex-bloquante.md)).
 - **Validation humaine** : le propriétaire essaie ce qui change dans l'application avant la fusion ([Validation fonctionnelle](../../.speckit/gestion-projet/revue-tickets/validation-fonctionnelle.md)).
 
-Des contrôles réguliers complètent ceux des Pull Requests : dépendances, test d'intrusion, qualité, ergonomie, taille de la spécification et consommation de l'agent. La partie [Les contrôles en détail](#les-contrôles-en-détail) les présente tous.
+Des contrôles réguliers complètent ceux des Pull Requests : dépendances, test d'intrusion, qualité, ergonomie, taille de la spécification et consommation de l'agent. L'[annexe des contrôles](#annexe-des-contrôles) les présente tous.
 
 ### Une méthode ajustée en cours de route
 
@@ -121,7 +121,7 @@ L'agent écrit tout le code. Personne d'autre ne peut donc dire, de mémoire, si
 | **L'agent répète la même erreur**<br/>Ou consomme plus que nécessaire | • À la fin de chaque tâche, il déclare ses erreurs et ce qu'il a consommé<br/>• Chaque semaine, ces bilans sont relus ensemble, pour corriger ce qui l'a induit en erreur |
 | **Un contrôle ne détecte plus rien**<br/>Sans que personne s'en aperçoive | • La plupart des outils de contrôle ont leurs propres tests<br/>• Chaque semaine, des défauts sont introduits exprès dans les règles métier, pour voir si les tests les détectent |
 
-Ce tableau résume le principe. Les 63 contrôles sont présentés un par un à la fin du document, dans [Les contrôles en détail](#les-contrôles-en-détail).
+Ce tableau résume le principe. Les 63 contrôles sont présentés un par un dans l'[annexe des contrôles](#annexe-des-contrôles).
 
 ### Vue d'ensemble
 
@@ -422,7 +422,7 @@ Les chiffres ont été relevés le 29 décembre 2026, sauf la liste des contrôl
 | Quantité lue | • Taille des fichiers Markdown de la spécification, journal des changements compris, avant et après la Pull Request 281, puis le 29 décembre<br/>• La lecture de départ comprend les consignes de l'agent (`AGENTS.md`)<br/>• Avant le 4 novembre, elle excluait déjà les documents visuels et ceux de la reprise des données |
 | Outils et modèles | • Attributions inscrites dans les commits<br/>• Le modèle employé dans Cursor est indiqué par le propriétaire du projet |
 
-## Les contrôles en détail
+## Annexe des contrôles
 
 Les 63 contrôles sont présentés un par un, regroupés en cinq sujets. Trois notions servent à lire les tableaux, en plus du caractère [déterministe](#vue-densemble) d'un contrôle.
 
