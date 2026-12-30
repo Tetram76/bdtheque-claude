@@ -60,8 +60,8 @@ else
                             var choice = Choices!.Pairs[index];
                             <section class="merge-pair merge-group" aria-label="@PairPath(pair)">
                                 <h3 class="merge-pair-title">@PairPath(pair)</h3>
-                                <MergeData Framed="false" First="new MergeRecordHead(pair.First.Name, null, pair.First.ModifiedAt)"
-                                           Second="new MergeRecordHead(pair.Second.Name, null, pair.Second.ModifiedAt)">
+                                <MergeData Framed="false" First="new MergeRecordHead(EntityKind.Universe, pair.First.Name, null, pair.First.ModifiedAt)"
+                                           Second="new MergeRecordHead(EntityKind.Universe, pair.Second.Name, null, pair.Second.ModifiedAt)">
                                     <MergeChoice Id="@($"merge-pair-{index}-name")" Label="@L["Name"]" FirstRecord="@pair.First.Name" SecondRecord="@pair.Second.Name"
                                                  First="@pair.First.Name" Second="@pair.Second.Name" @bind-Selected="choice.Name" />
                                     <MergeChoice Id="@($"merge-pair-{index}-description")" Label="@L["Description"]" FirstRecord="@pair.First.Name"
@@ -211,7 +211,8 @@ else
         @<span>@L["Result.Classed"] : <strong>@($"{Path(parent)}{L["Separator"]}{KeptName}")</strong></span>;
 
     // What is attached to the universe, as the list of the universes says it (« 4 séries · 31 albums · 3 sous-univers »).
-    private MergeRecordHead Head(UniverseMergeRecord record, MergeSide side) => Merge.Head(record.Name, MergeTexts.Of(Preview!.Links, side), record.ModifiedAt);
+    private MergeRecordHead Head(UniverseMergeRecord record, MergeSide side) =>
+        Merge.Head(EntityKind.Universe, record.Name, MergeTexts.Of(Preview!.Links, side), record.ModifiedAt);
 
     // The homonymous sub-universes the merge makes one each, which the confirmation says after what passes to the universe.
     private IReadOnlyList<string> ConfirmedPairs =>

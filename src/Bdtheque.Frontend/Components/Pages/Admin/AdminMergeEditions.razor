@@ -330,7 +330,8 @@ else
         @<span>@L["Result.Label"] : <strong><LabelText Text="@KeptLabel" /></strong></span>;
 
     // An edition targeted by an intent says it is the intent.
-    private MergeRecordHead Head(EditionMergeRecord record) => new(LabelOf(record), record.IsTargeted ? L["Head.Targeted"].Value : null, record.ModifiedAt);
+    private MergeRecordHead Head(EditionMergeRecord record) =>
+        new(EntityKind.Edition, LabelOf(record), record.IsTargeted ? L["Head.Targeted"].Value : null, record.ModifiedAt);
 
     // What the merge will delete, set apart in the confirmation (fonctionnel/regles-metier/fusion-des-fiches.md): the intents it
     // withdraws, the edition being owned, then each visual discarded, by the edition that held it.

@@ -209,7 +209,7 @@ else
 
     // What the author is credited on (« crédité sur 2 séries · 24 albums »).
     private MergeRecordHead Head(AuthorMergeRecord record, string name, MergeSide side) =>
-        Merge.Head(name, MergeTexts.Of(Preview!.Links, side), record.ModifiedAt, L["Head.Credited"].Value);
+        Merge.Head(EntityKind.Author, name, MergeTexts.Of(Preview!.Links, side), record.ModifiedAt, L["Head.Credited"].Value);
 
     private string Count(MergeLinkCount link) => L[$"Links.{link.Kind}.{(link.Total == 1 ? "One" : "Other")}", link.Total].Value;
 

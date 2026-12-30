@@ -51,13 +51,13 @@
     @* For the administrator, the link to the entry form of the edition follows its dates, on the right
        (visuel/fiche-album/contenu.md, decision of the user, #658). *@
     <div class="edition-foot">
-        <p class="edition-dates" data-local>@Dates</p>
+        <p class="edition-dates">@Dates</p>
         <RecordEditLink Href="@EditHref" Label="@L["Edit"]" Part="edit-edition" />
     </div>
 }
 else
 {
-    <p class="edition-dates" data-local>@Dates</p>
+    <p class="edition-dates">@Dates</p>
 }
 
 @code {
@@ -91,5 +91,7 @@ else
 
     // The date of entry into the collection, which the application sets alone, is left out: beside the date of acquisition,
     // it would read as another date of acquisition (visuel/fiche-album/contenu.md).
-    private string Dates => L["Dates", Format.LocalDate(Edition.CreatedAt), Format.LocalDate(Edition.ModifiedAt)];
+    private RenderFragment Dates =>
+        @<RecordDates Created="@L["Dates.Created"]" CreatedAt="Edition.CreatedAt" Modified="@L["Dates.Modified"]" ModifiedAt="Edition.ModifiedAt"
+                      DateOnly="true" />;
 }

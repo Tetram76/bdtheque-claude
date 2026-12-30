@@ -2,19 +2,22 @@
 
 @* The bar of a record being entered, fixed at the bottom of the screen while its form is in view: the state of the record,
    cancel and save (visuel/saisie-album/contenu.md). Placed at the end of the form it submits. On a smartphone, it holds on
-   one line, the state reduced to a few words. *@
+   one line, the state reduced to a few words; with options (a merge), the state goes on its own line when it has no room beside
+   them and the buttons. *@
 <div class="save-bar">
     <div class="save-bar-content">
         <p class="save-bar-state" role="status" data-state="@StateName">
             <span class="save-bar-state-long">@(StateText ?? L[$"{State}.Long"])</span><span class="save-bar-state-short">@(StateShortText ?? L[$"{State}.Short"])</span>
         </p>
-        @if (Options is not null)
-        {
-            <div class="save-bar-options">@Options</div>
-        }
-        <div class="save-bar-actions">
-            <Button Label="@L["Cancel"]" Href="@CancelHref" />
-            <Button Label="@SaveLabel" Type="submit" Variant="ButtonVariant.Primary" Disabled="@(Saving || SaveDisabled || State == SaveBarState.Sending)" />
+        <div class="save-bar-controls">
+            @if (Options is not null)
+            {
+                <div class="save-bar-options">@Options</div>
+            }
+            <div class="save-bar-actions">
+                <Button Label="@L["Cancel"]" Href="@CancelHref" />
+                <Button Label="@SaveLabel" Type="submit" Variant="ButtonVariant.Primary" Disabled="@(Saving || SaveDisabled || State == SaveBarState.Sending)" />
+            </div>
         </div>
     </div>
 </div>

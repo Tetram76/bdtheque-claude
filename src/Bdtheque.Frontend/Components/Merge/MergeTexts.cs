@@ -18,15 +18,17 @@ public sealed class MergeTexts(IStringLocalizer<MergeTexts> localizer, Citation 
     /// (« 12 séries · 48 albums »), and its last modification; the saved searches designating it are no records attached to it,
     /// said with what passes to the record only.
     /// </summary>
+    /// <param name="kind">The type of the merged records.</param>
     /// <param name="attached">Each type of records linked to it, with their number, in the order of the entity types.</param>
     /// <param name="format">What the page says of them, when more than their numbers (« crédité sur {0} » for an author).</param>
-    public MergeRecordHead Head(string name, IEnumerable<(EntityKind Kind, int Count)> attached, DateTimeOffset modifiedAt, string? format = null)
+    public MergeRecordHead Head(
+        EntityKind kind, string name, IEnumerable<(EntityKind Kind, int Count)> attached, DateTimeOffset modifiedAt, string? format = null)
     {
         var counts = attached.Where(a => a.Count > 0 && a.Kind != EntityKind.SavedSearch).Select(a => Count(a.Kind, a.Count)).ToList();
         if (counts.Count == 0)
-            return new MergeRecordHead(name, null, modifiedAt);
+            return new MergeRecordHead(kind, name, null, modifiedAt);
         var joined = string.Join(" · ", counts);
-        return new MergeRecordHead(name, format is null ? joined : string.Format(CultureInfo.CurrentCulture, format, joined), modifiedAt);
+        return new MergeRecordHead(kind, name, format is null ? joined : string.Format(CultureInfo.CurrentCulture, format, joined), modifiedAt);
     }
 
     /// <summary>What a type of linked records counts for one of the two merged records (<see cref="Head"/>).</summary>

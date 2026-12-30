@@ -1,10 +1,10 @@
 {
-  "fingerprint": "c04891e5c67cd972d27ad458357756bba87452cb0b58bc608b7b6b7f8403be8e",
-  "contractCount": 274,
+  "fingerprint": "158d198a58017c40c388bd84153174a7dd1b73b44e22d3d3cbd0432e0495686b",
+  "contractCount": 269,
   "steps": [
     {
       "state": "dashboard",
-      "new": 130,
+      "new": 127,
       "alsoCovers": [
         "not-yet-implemented"
       ],
@@ -321,7 +321,7 @@
     },
     {
       "state": "empty-dashboard",
-      "new": 45,
+      "new": 43,
       "alsoCovers": [],
       "files": [
         "src/Bdtheque.Frontend/Components/Dashboard/EmptyCollectionWelcome.razor",

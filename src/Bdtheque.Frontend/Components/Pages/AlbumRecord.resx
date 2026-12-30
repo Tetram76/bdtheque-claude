@@ -45,8 +45,11 @@
   <data name="Cover" xml:space="preserve">
     <value>Couverture de {0}</value>
   </data>
-  <data name="Dates" xml:space="preserve">
-    <value>Album créé le {0}, modifié le {1}.</value>
+  <data name="Dates.Created" xml:space="preserve">
+    <value>Album créé</value>
+  </data>
+  <data name="Dates.Modified" xml:space="preserve">
+    <value>modifié</value>
   </data>
   <data name="Edit" xml:space="preserve">
     <value>Modifier l'album</value>

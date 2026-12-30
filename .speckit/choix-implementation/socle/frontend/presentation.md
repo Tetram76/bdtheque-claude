@@ -1,13 +1,13 @@
 ---
 type: Choix d'implémentation
 title: 'Frontend : présentation'
-description: 'Énumérations nommées une fois, marque des liens qui sortent de l''application, éditeur, libellés, donnée absente, nombre d''une colonne, nom cité, ISBN, nom d''un visuel, tirages, composant unique des erreurs ; à lire pour tout ce qu''un écran présente.'
+description: 'Énumérations nommées une fois, marque des liens qui sortent de l''application, éditeur, libellés, donnée absente, dates d''une fiche, nombre d''une colonne, nom cité, ISBN, nom d''un visuel, tirages, composant unique des erreurs ; à lire pour tout ce qu''un écran présente.'
 applies_to:
   - 'src/Bdtheque.Frontend/Components/Presentation/**'
   - 'src/Bdtheque.Frontend/Components/Errors/**'
   - 'src/Bdtheque.Frontend/Components/Formatting/**'
   - 'src/Bdtheque.Frontend/Formatting/**'
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T09:28:36Z }
 ---
 
 # Frontend : présentation
@@ -22,6 +22,9 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
   - **Alternative écartée (lien posé par chaque page sur l'éditeur)** : c'est ainsi que l'éditeur de « À la une » n'était pas un lien quand celui de « Tout juste arrivés ! » l'était (contrôle ergonomique, #467).
 - **Un composant unique présente toute donnée absente** ([Convivialité et efficacité](../../../visuel/charte-graphique/convivialite-et-efficacite.md)) : la mention « Non renseigné(e) », ou, dans une colonne d'une liste, un tiret en texte atténué, masqué aux lecteurs d'écran, qui reçoivent la mention ; la précision sous l'entrée d'une ligne, colonne de carte, est omise ([Listes de l'administration](listes-de-l-administration.md)). Une donnée dont l'absence se dit mieux autrement (un auteur crédité sur aucun album : « Aucun album », « Aucun rôle ») lui donne sa propre mention, sans écrire son tiret elle-même. Dans une liste, la cellule d'une donnée absente est marquée, comme celle d'un nombre nul, et chaque page la retire de sa disposition en cartes, sur deux lignes, qu'elle écrit seule ([Principes communs](../../../visuel/listes/principes-communs.md), ligne, #783).
   - **Alternative écartée (tiret écrit dans la cellule)** : c'est ainsi que la liste des auteurs faisait lire « tiret » aux lecteurs d'écran pour les rôles d'un auteur crédité sur rien, et présentait ses tirets autrement que sa colonne voisine (#399).
+- **Phrase des dates d'une fiche écrite une fois**, par un composant commun aux fiches de la consultation et aux fiches de saisie (#863) : la page ne lui donne que ses textes, accordés avec la fiche, et ses dates ; il dit une seule fois des dates identiques, et tait une modification à la date de la création ([Langue et culture d'affichage](../../../fonctionnel/presentation/langue-et-culture-d-affichage.md)). Les dates sont comparées telles qu'elles sont lues, dans le fuseau du navigateur : à la minute dans l'administration, au jour dans la consultation.
+  - **Alternative écartée (comparaison des instants enregistrés)** : deux instants séparés de quelques secondes se lisent comme la même date et heure, que la phrase répéterait.
+  - **Alternative écartée (phrase écrite par chaque page)** : la règle serait écrite treize fois, et divergerait au premier changement.
 - **Un composant unique présente un nombre d'une colonne de liste** ([Convivialité et efficacité](../../../visuel/charte-graphique/convivialite-et-efficacite.md), nombre nul) : un nombre nul y passe par la présentation des données absentes, son tiret et sa mention aux lecteurs d'écran, toute autre valeur étant écrite par la page ; la cellule d'un nombre nul est marquée, et chaque page la retire de sa disposition sur deux lignes, qu'elle écrit seule ([Listes de l'administration](listes-de-l-administration.md)). Une colonne qui porte plusieurs nombres omet de son texte ceux qui sont nuls.
   - **Alternative écartée (nombre nul écrit par chaque page)** : c'est ainsi que les listes avaient divergé, « Aucun album », « Aucune édition », « — » ou « 0 » selon la page (contrôle ergonomique, #416).
 - **Libellés des albums et des éditions construits à la présentation**, d'après leurs composantes et le format du paramétrage ([Libellé d'un album](../../../fonctionnel/presentation/libelle-d-un-album.md), [Libellé d'une édition](../../../fonctionnel/presentation/libelle-d-une-edition.md)).

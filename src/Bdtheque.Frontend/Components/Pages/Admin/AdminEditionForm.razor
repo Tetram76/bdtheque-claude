@@ -842,10 +842,11 @@ else
     };
 
     private RenderFragment IntentDatesOf(DateTimeOffset set, DateTimeOffset modified) =>
-        @<text>@L["Dates.IntentSet"] <LocalDateTime Value="set" />@L["Dates.Modified"] <LocalDateTime Value="modified" />.</text>;
+        @<RecordDates Created="@L["Dates.IntentSet"]" CreatedAt="set" Modified="@L["Dates.Modified"]" ModifiedAt="modified" />;
 
     private RenderFragment EditionDatesOf(DateTimeOffset created, DateTimeOffset entered, DateTimeOffset modified) =>
-        @<text>@L["Dates.Created"] <LocalDateTime Value="created" />@L["Dates.Entered"] <LocalDateTime Value="entered" />@L["Dates.Modified"] <LocalDateTime Value="modified" />.</text>;
+        @<RecordDates Created="@L["Dates.Created"]" CreatedAt="created" Entered="@L["Dates.Entered"]" EnteredAt="entered"
+                      Modified="@L["Dates.Modified"]" ModifiedAt="modified" />;
 
     // The data of the edition, in the order of the form, compared on what is entered against what was read
     // (visuel/saisie-album/contenu.md, données modifiées): for their mark, « Voir mes changements » and the entry left behind at
