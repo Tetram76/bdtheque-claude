@@ -4,13 +4,13 @@
 
 *Pour ceux qui veulent savoir ce que donne l'expérience, sans entrer dans la technique. Les équipes techniques liront plutôt la [version complète](livre-blanc.md), qui donne aussi l'origine de chaque chiffre.*
 
-> Ce document a été rédigé par l'agent dont il décrit le travail. Cet agent a toujours été Claude, l'IA d'Anthropic, et elle seule : d'abord dans l'éditeur de code Cursor, puis, depuis le 25 septembre 2026, dans Claude Code, l'outil d'Anthropic. Les chiffres ont été relevés le 29 décembre 2026, sauf la liste des contrôles, établie le 30.
+> Ce document a été rédigé par l'agent dont il décrit le travail. Cet agent a toujours été Claude, l'IA d'Anthropic, et elle seule : d'abord dans l'éditeur de code Cursor, puis, depuis le 25 septembre 2026, dans Claude Code, l'outil d'Anthropic. Les chiffres ont été relevés le 29 décembre 2026, sauf ceux des contrôles, établis le 30.
 
 ## Historique des versions
 
 | Version | Date | Modifications |
 | --- | --- | --- |
-| 2 | 30 décembre 2026 | Ajout de la liste des contrôles en place. Nom de l'agent et date des chiffres dans la présentation. |
+| 2 | 30 décembre 2026 | Présentation des contrôles en place. Nom de l'agent et date des chiffres dans la présentation. |
 | 1 | 29 décembre 2026 | Première édition. |
 
 ## En bref
@@ -37,18 +37,29 @@ L'agent n'est pas pour autant laissé à lui-même. Les exigences et les règles
 
 ## Comment son travail est-il contrôlé ?
 
-L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écrit. Il faut donc d'autres moyens de savoir ce qu'il vaut. 63 contrôles étaient en place le 30 décembre 2026, tous énumérés dans l'[annexe](#tous-les-contrôles-en-place). Ils sont de deux natures, que certains combinent :
+L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écrit. Il faut donc d'autres moyens de savoir ce qu'il vaut. 63 contrôles étaient en place le 30 décembre 2026. En voici le principe :
 
-- ⚙️ **automatique** : un programme fait la vérification ;
-- 🧠 **jugement** : une IA ou une personne apprécie.
+| Ce qui peut mal tourner | Ce que fait le projet |
+| --- | --- |
+| **L'agent ne suit pas une règle** | Un outil l'empêche de modifier un fichier dont il n'a pas lu les règles |
+| **L'application ne fait pas ce que le propriétaire voulait** | Il décide avant le code, puis essaie ce qui change pour lui avant l'intégration |
+| **Le code contient un défaut** | Des tests, un service d'analyse et une seconde IA le vérifient |
+| **Un défaut est passé quand même** | Chaque semaine, tout le code est analysé, et un outil attaque l'application pour trouver ses failles |
+| **Une faille est découverte dans un composant** | Elle est cherchée chaque jour, et corrigée dès qu'une correction existe |
+| **L'agent répète la même erreur** | Il déclare ses erreurs après chaque tâche, et ses bilans sont relus ensemble chaque semaine |
+| **Un contrôle ne détecte plus rien** | Des défauts sont introduits exprès, pour voir si les tests les trouvent |
 
-**Le projet privilégie les contrôles automatiques**, pour qu'ils soient plus efficaces et mieux respectés : un programme fait la même vérification à chaque fois, sans compter sur l'attention de l'agent. Ce programme n'utilise pas d'IA : son exécution n'entame pas le budget qui lui est consacré. Le jugement reste nécessaire là où aucun programme ne peut trancher.
+La liste des 63 contrôles, trop technique pour ce document, est dans la [version complète](livre-blanc.md#les-contrôles-en-détail).
+
+Un contrôle est **automatique** quand un programme fait la vérification ; sinon, il repose sur le **jugement** d'une IA ou d'une personne. Certains combinent les deux.
+
+**Le projet privilégie les contrôles automatiques**, pour qu'ils soient plus efficaces et mieux respectés : un programme fait la même vérification à chaque fois, sans compter sur l'attention de l'agent. Ce programme n'utilise pas d'IA : son exécution n'entame pas le budget qui lui est consacré. Le jugement sert là où aucun programme ne peut trancher.
 
 ![Contrôles automatiques, en partie, non automatiques : travail de l'agent 6, 5 et 3 ; conformité de l'application 3, 1 et 8 ; qualité du code 8, 3 et 4 ; sécurité et mises à jour 4, 3 et 0 ; fiabilité des documents et des contrôles 11, 3 et 1](visuels-digest/controles-par-sujet.svg)
 
-**Ils ne garantissent pas tout.** Un contrôle automatique peut vérifier qu'une règle a été lue, pas qu'elle a été bien appliquée. Le test d'intrusion n'atteint pas les échanges des pages interactives une fois affichées. L'accord de la seconde IA et celui du propriétaire sont exigés par une règle que l'agent applique lui-même : aucun verrou technique ne les impose.
+**Ils ne garantissent pas tout.** Un contrôle automatique peut vérifier qu'une règle a été lue, pas qu'elle a été bien appliquée. Le test d'intrusion n'atteint pas les échanges des pages interactives une fois affichées. L'accord de la seconde IA et celui du propriétaire sont exigés par une règle que l'agent applique lui-même : aucun verrou ne les impose.
 
-Les automatismes qui ne vérifient rien, comme le classement des demandes, ne sont pas dans la liste, ni les règles de conduite de l'agent, dont rien ne vérifie le respect. La [version complète](livre-blanc.md#les-contrôles-en-détail) donne pour chacun son déclencheur, sa fréquence et son effet.
+Les automatismes qui ne vérifient rien, comme le classement des demandes, ne sont pas comptés, ni les règles de conduite de l'agent, dont rien ne vérifie le respect.
 
 ## Qu'a-t-il produit ?
 
@@ -117,93 +128,3 @@ C'est une estimation, pas une facture : le forfait a couvert tout ce travail. Pa
 - **Un temps humain inconnu.** Celui que le propriétaire consacre au projet n'est pas mesuré.
 
 Pour aller plus loin : la [version complète du livre blanc](livre-blanc.md) détaille la méthode, les résultats et l'origine des chiffres.
-
-## Tous les contrôles en place
-
-**Le travail de l'agent**
-
-| Contrôle | En bref | Nature |
-| --- | --- | --- |
-| Lecture imposée | L'agent ne peut pas modifier un fichier sans avoir lu les règles qui le concernent | ⚙️ Automatique |
-| Lecture vérifiée | La même vérification, quand l'agent enregistre son travail | ⚙️ Automatique |
-| Rappel des règles | Aux principales étapes, l'agent est averti des règles qu'il n'a pas lues | ⚙️ Automatique |
-| Règles des fichiers modifiés | Une dernière liste des règles à lire, avant d'envoyer le travail | ⚙️🧠 Les deux |
-| Modification en conflit | Une modification incompatible avec le code principal est repérée et corrigée | ⚙️🧠 Les deux |
-| Accord avant une demande | Avant d'en créer une, on vérifie qu'aucune tâche en cours ne traite déjà le problème | 🧠 Jugement |
-| Protection du code principal | Rien n'y entre sans passer par les contrôles exigés | ⚙️ Automatique |
-| Authenticité | Une clé électronique prouve l'origine de chaque modification | ⚙️ Automatique |
-| Lancement d'une tâche | Les tâches menées ensemble ne se gênent pas | 🧠 Jugement |
-| Surveillance des sessions | Une session de travail inactive est repérée et relancée | ⚙️🧠 Les deux |
-| Suivi de la relecture | Une relecture qui ne démarre pas ou n'aboutit pas est repérée | ⚙️🧠 Les deux |
-| Forme du bilan | Un bilan auquel il manque une rubrique ou une précision exigée est refusé | ⚙️ Automatique |
-| Bilans de l'agent, chaque semaine | Les bilans sont lus ensemble, pour corriger ce qui se répète | ⚙️🧠 Les deux |
-| Fin de session | Le travail est bien intégré, et rien ne traîne | 🧠 Jugement |
-
-**La conformité de l'application**
-
-| Contrôle | En bref | Nature |
-| --- | --- | --- |
-| Accord sur les exigences | Rien ne change dans ce que fait l'application sans l'accord du propriétaire | 🧠 Jugement |
-| Choix sur maquette | Le propriétaire choisit l'apparence sur des images, avant le code | 🧠 Jugement |
-| Cas attendus | Pour une décision difficile, il tranche sur des exemples concrets | 🧠 Jugement |
-| Vérification des écrans | L'agent regarde le résultat, sur ordinateur et sur smartphone | 🧠 Jugement |
-| Comparaison des écrans | Chaque écran est comparé à une image de référence | ⚙️ Automatique |
-| Contraste des couleurs | Les textes restent lisibles sur leur fond, dans chaque habillage | ⚙️ Automatique |
-| Typographie | Les espaces de la ponctuation suivent les usages français | ⚙️ Automatique |
-| Essai par le propriétaire | Il essaie ce qui change pour lui, et donne son accord | 🧠 Jugement |
-| Essai d'un habillage | Il juge chaque nouvel habillage graphique sur un parcours guidé | 🧠 Jugement |
-| Ergonomie, chaque semaine | L'agent examine la cohérence et la clarté des écrans | 🧠 Jugement |
-| Clôture d'une demande | Le résultat est comparé, point par point, à ce qui était demandé | 🧠 Jugement |
-| Publication d'une version | Le travail prévu est terminé, et le propriétaire donne son accord | ⚙️🧠 Les deux |
-
-**La qualité du code**
-
-| Contrôle | En bref | Nature |
-| --- | --- | --- |
-| Compilation stricte | Le moindre avertissement technique est traité comme une erreur | ⚙️ Automatique |
-| Contrôles locaux | L'agent teste ce qu'il a modifié avant de l'envoyer | ⚙️🧠 Les deux |
-| Relecture par l'agent | L'agent relit tout ce qu'il a modifié | 🧠 Jugement |
-| Tests automatiques | Les règles de l'application fonctionnent toujours | ⚙️ Automatique |
-| Structure des données | La base de données correspond à ce qui est décrit | ⚙️ Automatique |
-| Tests dans un navigateur | L'application est parcourue comme le ferait un utilisateur | ⚙️ Automatique |
-| Construction | L'application peut être préparée pour l'installation | ⚙️ Automatique |
-| Analyse de qualité | Un service extérieur note le nouveau code | ⚙️ Automatique |
-| Suite donnée à l'analyse | Chaque problème signalé est traité, même mineur | 🧠 Jugement |
-| Relecture par une seconde IA | Elle signale les défauts qu'elle voit | 🧠 Jugement |
-| Suite donnée aux remarques | L'agent vérifie chaque remarque, puis la corrige, la reporte ou la rejette | 🧠 Jugement |
-| Dette de qualité | Le sort des défauts déjà connus d'un fichier modifié est déclaré | ⚙️ Automatique |
-| Analyse de tout le code, chaque semaine | Le code est analysé dans son ensemble, pas seulement le nouveau | ⚙️🧠 Les deux |
-| Style du code, chaque semaine | Recherche des écarts aux règles d'écriture | ⚙️🧠 Les deux |
-| Contrôles rejoués | Les tests, la construction et les analyses sont refaits après l'intégration | ⚙️ Automatique |
-
-**La sécurité et les mises à jour**
-
-| Contrôle | En bref | Nature |
-| --- | --- | --- |
-| Détection de secrets | Aucune clé d'accès d'un format connu n'est publiée | ⚙️ Automatique |
-| Failles connues | Les bibliothèques .NET livrées avec l'application n'ont pas de faille connue et corrigeable | ⚙️ Automatique |
-| Failles avant publication | La même recherche juste avant la publication, chaque nuit si le code a changé | ⚙️ Automatique |
-| Failles des composants, chaque jour | Recherche des failles connues, y compris dans les outils du projet | ⚙️🧠 Les deux |
-| Nouvelles versions, chaque jour | Recherche des mises à jour des composants dont le projet fixe la version, outils compris | ⚙️🧠 Les deux |
-| Test d'intrusion, chaque semaine | Un outil attaque l'application pour trouver ses failles | ⚙️🧠 Les deux |
-| Réglages et versions | Les outils sont à la version prévue, et les réglages restent sûrs | ⚙️ Automatique |
-
-**La fiabilité des documents et des contrôles**
-
-| Contrôle | En bref | Nature |
-| --- | --- | --- |
-| Structure des documents | Les règles et la documentation sont bien rangées, sans lien mort | ⚙️ Automatique |
-| Documentation à jour | Elle suit les changements, ou leur absence est justifiée | ⚙️ Automatique |
-| Pages générées | Les pages tirées du code correspondent au code | ⚙️ Automatique |
-| Site de documentation | Il se construit, et ses schémas s'affichent | ⚙️ Automatique |
-| Documentation publiée | Elle n'est mise en ligne que si elle se construit | ⚙️ Automatique |
-| PDF à jour | Le PDF de ce document correspond à son texte | ⚙️ Automatique |
-| Taille des règles, chaque semaine | Ce que l'agent doit lire reste limité | ⚙️🧠 Les deux |
-| Contrôle des contrôles | La plupart des outils de contrôle sont eux-mêmes testés | ⚙️ Automatique |
-| Tests fiables | Les façons d'écrire un test qui le rendraient instable sont refusées | ⚙️ Automatique |
-| Tests répétés | Un test sensible au temps est rejoué plusieurs fois | Non automatique : l'agent le lance |
-| Conditions des tests | Rien n'a perturbé les tests pendant leur exécution | ⚙️ Automatique |
-| Solidité des tests, chaque semaine | Des défauts sont simulés pour voir si les tests les détectent | ⚙️🧠 Les deux |
-| Environnement d'essai | Ce que le propriétaire essaie correspond à l'application actuelle | ⚙️ Automatique |
-| Suivi protégé | La liste des problèmes à traiter ne peut pas être fermée par erreur | ⚙️ Automatique |
-| Contrôles en attente | À chaque reprise, l'agent vérifie qu'aucun contrôle régulier n'est en retard | ⚙️🧠 Les deux |
