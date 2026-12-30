@@ -4,7 +4,7 @@ title: 'Livres blancs du projet'
 description: 'Ce qu''est un livre blanc, quel que soit son sujet (principe, forme, analyse factuelle, dossier hors du /.speckit/, Markdown et PDF, mise à jour à la demande de l''utilisateur uniquement), puis ce qui est propre aux deux du projet, version complète et digest (sujet, cible, contrôles présentés) ; à lire pour rédiger ou modifier l''un d''eux.'
 applies_to:
   - 'docs/livre-blanc/**'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T18:49:49Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T18:51:27Z }
 ---
 
 # Livres blancs du projet
@@ -15,8 +15,9 @@ Ce concept dit d'abord ce qu'est un livre blanc, quel que soit son sujet, puis c
 
 ### Principe et forme
 
-- **Un vrai livre blanc**, ni un simple constat ni une fiction : son principe est de présenter la solution au problème abordé, et non une partie de la solution.
-  - **Élément laissé de côté, signalé avec sa raison** : ce que le livre blanc ne présente pas de la solution est signalé, avec sa raison, au moins dans le livre blanc lui-même.
+Un livre blanc présente la solution au problème qu'il aborde, et non une partie de la solution. Ce n'est ni un simple constat, ni une fiction.
+
+- **Élément laissé de côté, signalé avec sa raison** : ce que le livre blanc ne présente pas de la solution est signalé, avec sa raison, au moins dans le livre blanc lui-même.
 - **Écrit pour son lecteur** : il s'adresse à lui, et reste compréhensible par quelqu'un d'extérieur au projet.
 - **Des visuels plutôt qu'un long discours.**
 - **Rien d'étranger à son objet** : pas de sujets sans rapport réunis.
