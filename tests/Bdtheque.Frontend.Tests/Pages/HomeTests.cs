@@ -279,6 +279,17 @@ public sealed class HomeTests : BunitContext, IDisposable
         Assert.Equal("Casterman", unknown.QuerySelector("span.publisher")!.TextContent);
     }
 
+    // A line never breaks between « T. » and the number of a volume (visuel/listes/principes-communs.md, tome insécable).
+    [Fact]
+    public void Labels_KeepTheNumberOfAVolumeWithItsMention()
+    {
+        _catalog.Dashboard = Collection();
+
+        var page = Render<Home>();
+
+        Assert.Equal(["T. 5", "T. 5", "T. 1"], page.FindAll(".dashboard .label-volume").Select(volume => volume.TextContent));
+    }
+
     [Fact]
     public void Labels_FollowTheFormatOfTheSettings()
     {

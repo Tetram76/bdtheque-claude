@@ -181,6 +181,10 @@
     --color-palette-6: #BFE4DF;
     --color-palette-7: #F0C6DA;
     --color-text-on-palette: #1D1D21;
+    /* The links of an empty collection to its lists, in a theme that draws each as a pill of its own tint of the palette. */
+    --color-text-albums-link: var(--color-text-on-palette);
+    --color-text-series-link: var(--color-text-on-palette);
+    --color-text-authors-link: var(--color-text-on-palette);
     /* The tones of the monogram of an author, who has no cover (visuel/listes/liste-par-liste.md), each drawn from the author
        itself: the secondary palette by default, its seven colors making two neighbours rarely alike. */
     --color-monogram-1: var(--color-palette-1);

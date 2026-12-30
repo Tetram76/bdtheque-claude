@@ -66,6 +66,9 @@
     --color-palette-6: #D9EBF2;
     --color-palette-7: #F9E7D9;
     --color-text-on-palette: #15151A;
+    --color-text-albums-link: #97241E;
+    --color-text-series-link: #206134;
+    --color-text-authors-link: #5F3A7A;
     /* The monograms: the deep colour, the accent and a tint of the day, then four colours of their own, as in the mockups. */
     --color-monogram-1: var(--day-deep);
     --color-monogram-2: var(--day-accent);
@@ -131,6 +134,9 @@
     --home-latest-columns: repeat(3, minmax(0, 1fr));
     --home-latest-direction: column;
     --home-latest-cover-width: 100%;
+    --home-latest-mention-size: 0.8125rem;
+    --home-spotlight-album-size: clamp(1.375rem, 2.6vw, 2rem);
+    --home-empty-lead-size: clamp(1.0625rem, 1.6vw, 1.25rem);
     --home-counter-background: rgb(255 255 255 / 0.1);
     --home-counter-radius: 1rem;
     --home-counters-display: flex;
@@ -319,6 +325,22 @@
     text-transform: uppercase;
 }
 
+[data-theme="couverture"] .home-board .dashboard-spotlight-album {
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+}
+
+/* The latest arrivals named in bold under their cover, in a smaller text, their publisher and date lighter. */
+[data-theme="couverture"] .home-board .dashboard-latest li > div {
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-strong);
+    line-height: 1.3;
+}
+
+[data-theme="couverture"] .home-board .dashboard-latest .dashboard-muted {
+    font-weight: 400;
+}
+
 /* The counters, translucent tags slightly in relief, the figure before its unit; three columns on a smartphone, the figure
    above it. */
 [data-theme="couverture"] .home-board .dashboard-counters {
@@ -425,6 +447,11 @@
     [data-theme="couverture"] .home-board-empty [data-area="main"] p:not(.empty-collection-badge) {
         max-inline-size: 60ch;
     }
+
+    /* The two blocks under the stage, of the same height. */
+    [data-theme="couverture"] .home-board-empty > .block[data-area="start"] {
+        align-self: stretch;
+    }
 }
 
 /* Its links, pills slightly in relief, each list in a tint of its own, the advanced search in the tint of the day. */
@@ -437,13 +464,24 @@
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 3px 8px -3px color-mix(in srgb, var(--day-deep) 40%, transparent);
 }
 
-[data-theme="couverture"] .home-board-empty ul.empty-collection-links a {
-    color: var(--color-text-on-palette);
+[data-theme="couverture"] .home-board-empty .empty-collection-links a[data-link="albums"] {
+    background: var(--color-palette-2);
+    color: var(--color-text-albums-link);
 }
 
-[data-theme="couverture"] .home-board-empty .empty-collection-links a[data-link="albums"] { background: var(--color-palette-2); }
-[data-theme="couverture"] .home-board-empty .empty-collection-links a[data-link="series"] { background: var(--color-palette-4); }
-[data-theme="couverture"] .home-board-empty .empty-collection-links a[data-link="authors"] { background: var(--color-palette-5); }
+[data-theme="couverture"] .home-board-empty .empty-collection-links a[data-link="series"] {
+    background: var(--color-palette-4);
+    color: var(--color-text-series-link);
+}
+
+[data-theme="couverture"] .home-board-empty .empty-collection-links a[data-link="authors"] {
+    background: var(--color-palette-5);
+    color: var(--color-text-authors-link);
+}
+
+[data-theme="couverture"] .home-board-empty .empty-collection-start a.button {
+    padding: 0.625rem 1.125rem;
+}
 
 /* The call to the administration of an empty collection, a block of the deep colour, lightened as the field of the header. */
 [data-theme="couverture"] [data-area="start"] {
@@ -553,15 +591,23 @@
     }
 }
 
-/* The link to the albums on the line of the title of the latest arrivals, at its end, on a wide screen. */
-@media (min-width: 48rem) {
-    [data-theme="couverture"] .home-board .block[data-area="latest"] {
-        position: relative;
-    }
+/* The link to the albums on the line of the title of the latest arrivals, at its end; under it on a screen too narrow for
+   both. */
+[data-theme="couverture"] .home-board .block[data-area="latest"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    column-gap: var(--space-s);
+}
 
-    [data-theme="couverture"] .home-board .dashboard-caption {
-        position: absolute;
-        inset: 0.25rem 0 auto auto;
-        font-size: var(--font-size-text);
-    }
+[data-theme="couverture"] .home-board .dashboard-latest {
+    order: 1;
+    inline-size: 100%;
+}
+
+[data-theme="couverture"] .home-board .dashboard-caption {
+    margin-block: 0.25rem var(--space-s);
+    font-size: var(--font-size-text);
+    font-weight: var(--font-weight-heading);
 }
