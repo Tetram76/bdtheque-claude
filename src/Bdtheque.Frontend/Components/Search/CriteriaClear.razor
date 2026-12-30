@@ -13,8 +13,10 @@
     [Parameter, EditorRequired]
     public ClearExplanation Explanation { get; set; } = null!;
 
-    private RenderFragment? Lines(IReadOnlyList<ClearLine> lines) => lines.Count == 0 ? null
-        : @<ul class="criteria-clear-lines">
+    private RenderFragment? Lines(IReadOnlyList<ClearLine> lines) => lines.Count == 0 ? null : ListOf(lines);
+
+    private RenderFragment ListOf(IReadOnlyList<ClearLine> lines) =>
+        @<ul class="criteria-clear-lines">
             @foreach (var line in lines)
             {
                 <li>
@@ -30,8 +32,17 @@
     // A part of a sentence: a value asked at the replay, marked as such; a data, in bold; the rest as it reads.
     private static RenderFragment Part(ClearPart part) => part switch
     {
-        { IsAsked: true } => @<em class="criteria-clear-asked">@part.Text</em>,
-        { IsData: true } => @<strong class="criteria-clear-data">@part.Text</strong>,
-        _ => @<text>@part.Text</text>,
+        { IsAsked: true } => AskedPart(part),
+        { IsData: true } => DataPart(part),
+        _ => WordsPart(part),
     };
+
+    private static RenderFragment AskedPart(ClearPart part) =>
+        @<em class="criteria-clear-asked">@part.Text</em>;
+
+    private static RenderFragment DataPart(ClearPart part) =>
+        @<strong class="criteria-clear-data">@part.Text</strong>;
+
+    private static RenderFragment WordsPart(ClearPart part) =>
+        @<text>@part.Text</text>;
 }

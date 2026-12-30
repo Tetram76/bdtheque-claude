@@ -165,9 +165,8 @@ else if (_universe is { } universe)
     // The universes under a parent, or at the top, each followed by its sub-universes; the API gives them in the order of the
     // hierarchy, siblings by name, each saying its parent. The universe of the record is put forward, without a link to the
     // page shown.
-    private RenderFragment Tree(Guid? parentId, string? listClass = null) => __builder =>
-    {
-        <ul class="@listClass">
+    private RenderFragment Tree(Guid? parentId, string? listClass = null) =>
+        @<ul class="@listClass">
             @foreach (var universe in _universe!.Tree.Where(u => u.ParentId == parentId))
             {
                 <li>
@@ -191,8 +190,7 @@ else if (_universe is { } universe)
                     }
                 </li>
             }
-        </ul>
-    };
+        </ul>;
 
     // The parents of the universe, from the top down, each leading to its record, then the universe itself: a universe has no
     // list to lead back to.

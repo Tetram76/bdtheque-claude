@@ -192,16 +192,31 @@
     // values; an element carried added or withdrawn, any other value missing being a data absent.
     private RenderFragment ChangeText(ChangeLogChange change) => (change.Before, change.After) switch
     {
-        (null, null) => @<span class="log-secret">@Texts.Secret</span>,
-        (null, { } added) when ChangeLogTexts.IsElement(change.Attribute) => @<strong>+ @Value(added)</strong>,
-        ({ } removed, null) when ChangeLogTexts.IsElement(change.Attribute) => @<span class="log-before"><s>@Value(removed)</s> @Texts.Removed</span>,
-        _ => @<span><span class="log-before">@Value(change.Before)</span> <span class="log-arrow" aria-label="@L["Becomes"]">→</span> <strong>@Value(change.After)</strong></span>,
+        (null, null) => SecretText,
+        (null, { } added) when ChangeLogTexts.IsElement(change.Attribute) => AddedText(added),
+        ({ } removed, null) when ChangeLogTexts.IsElement(change.Attribute) => RemovedText(removed),
+        _ => ReplacedText(change),
     };
+
+    private RenderFragment SecretText =>
+        @<span class="log-secret">@Texts.Secret</span>;
+
+    private RenderFragment AddedText(ChangeLogValue added) =>
+        @<strong>+ @Value(added)</strong>;
+
+    private RenderFragment RemovedText(ChangeLogValue removed) =>
+        @<span class="log-before"><s>@Value(removed)</s> @Texts.Removed</span>;
+
+    private RenderFragment ReplacedText(ChangeLogChange change) =>
+        @<span><span class="log-before">@Value(change.Before)</span> <span class="log-arrow" aria-label="@L["Becomes"]">→</span> <strong>@Value(change.After)</strong></span>;
 
     // A value missing, or a text left empty, reads as a data absent.
     private RenderFragment Value(ChangeLogValue? value) => value is not null && Texts.Value(value, _settings!.AlbumLabelFormat) is { Length: > 0 } text
         ? Label(text)
-        : @<NotSet Brief="true" Mention="@L["Empty.Value"]" />;
+        : NoValue;
+
+    private RenderFragment NoValue =>
+        @<NotSet Brief="true" Mention="@L["Empty.Value"]" />;
 
     // The template closed by its semicolon: written on its line alone, it would take the line break after it, a space under the
     // strikethrough of a value withdrawn.

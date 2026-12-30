@@ -224,10 +224,11 @@ else
     // The thumbnail of a visual opens the viewer of the consultation on it (visuel/fusion/fusion-de-deux-fiches.md), to judge it
     // whole before keeping or discarding it.
     private RenderFragment? Picture(Row row, MergeSide side) =>
-        row.Visual is { } visual && row.Holder == side
-            ? @<button type="button" class="merge-visual" aria-label="@L["ViewVisual", side == MergeSide.First ? row.First! : row.Second!]"
-                       @onclick="() => ShowVisualAsync(side, PositionOf(side, visual))"><Cover VisualId="visual" /></button>
-            : null;
+        row.Visual is { } visual && row.Holder == side ? VisualButton(row, side, visual) : null;
+
+    private RenderFragment VisualButton(Row row, MergeSide side, Guid visual) =>
+        @<button type="button" class="merge-visual" aria-label="@L["ViewVisual", side == MergeSide.First ? row.First! : row.Second!]"
+                 @onclick="() => ShowVisualAsync(side, PositionOf(side, visual))"><Cover VisualId="visual" /></button>;
 
     /// <summary>The visual shown in the viewer: its edition and its position, from 1, among the visuals of the edition; none while closed.</summary>
     private (MergeSide Side, int Position)? _viewed;
@@ -323,7 +324,10 @@ else
     private IReadOnlyList<MergeSide> Withdrawn => Choices![AcquisitionKey] is null ? [] : Outcome.WithdrawnPurchaseIntents;
 
     // What the data chosen make of the edition, as its entry form says it: its label; nothing of a part left to choose.
-    private RenderFragment? Result => !KeptLabelChosen ? null : @<span>@L["Result.Label"] : <strong><LabelText Text="@KeptLabel" /></strong></span>;
+    private RenderFragment? Result => KeptLabelChosen ? KeptLabelLine : null;
+
+    private RenderFragment KeptLabelLine =>
+        @<span>@L["Result.Label"] : <strong><LabelText Text="@KeptLabel" /></strong></span>;
 
     // An edition targeted by an intent says it is the intent.
     private MergeRecordHead Head(EditionMergeRecord record) => new(LabelOf(record), record.IsTargeted ? L["Head.Targeted"].Value : null, record.ModifiedAt);
@@ -399,7 +403,9 @@ else
     // The editions as they are now, the choices left behind: a navigation that loads the page anew.
     private void Reload() => Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
 
-    private RenderFragment? MergeProblem => _mergeProblem is not { } problem ? null
-        : @<SaveError Problem="problem" Conflict="@L["Problem.Conflict"]" NotFound="@L["Problem.NotFound"]" Technical="@L["Problem.Technical"]"
-                      CanReload="true" OnReload="Reload" OnRetry="MergeAsync" />;
+    private RenderFragment? MergeProblem => _mergeProblem is { } problem ? MergeErrorOf(problem) : null;
+
+    private RenderFragment MergeErrorOf(ApiProblem problem) =>
+        @<SaveError Problem="problem" Conflict="@L["Problem.Conflict"]" NotFound="@L["Problem.NotFound"]" Technical="@L["Problem.Technical"]"
+                    CanReload="true" OnReload="Reload" OnRetry="MergeAsync" />;
 }

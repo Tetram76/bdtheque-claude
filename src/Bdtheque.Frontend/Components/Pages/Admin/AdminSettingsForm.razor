@@ -195,17 +195,22 @@ else
     private FieldErrors Errors => new(_saveProblem, FieldTexts, RuleTexts, Subject, Citation);
 
     // The three categories told apart at first glance, each with what the user can do about it. The setting is never deleted.
-    private RenderFragment? SaveProblem => _saveProblem is not { } problem ? null
-        : @<SaveError Problem="problem" OffersEntryAgain="true" Conflict="@L["Problem.Functional.Conflict"]" NotFound="@L["Problem.Functional.Conflict"]"
-                      Technical="@L["Problem.Technical.Text"]" CanReload="true" OnReload="ReloadAsync" OnShowChanges="ShowChangesAsync"
-                      OnRetry="SaveAsync" />;
+    // Its markup is a fragment of its own: within a condition, the compiler would place its lines beyond the end of the file, and
+    // the coverage with them.
+    private RenderFragment? SaveProblem => _saveProblem is { } problem ? SaveErrorOf(problem) : null;
+
+    private RenderFragment SaveErrorOf(ApiProblem problem) =>
+        @<SaveError Problem="problem" OffersEntryAgain="true" Conflict="@L["Problem.Functional.Conflict"]" NotFound="@L["Problem.Functional.Conflict"]"
+                    Technical="@L["Problem.Technical.Text"]" CanReload="true" OnReload="ReloadAsync" OnShowChanges="ShowChangesAsync"
+                    OnRetry="SaveAsync" />;
 
     // Its modification only: the setting is provisioned with the deployment, never created by anyone, so that a date of creation
     // would say nothing (decision of the user). Never modified yet, it has no date to present: that of the provisioning is no
     // modification either.
-    private RenderFragment? Dates => Entry!.ModifiedAt > Entry.CreatedAt
-        ? @<text>@L["Dates.Modified"] <LocalDateTime Value="Entry.ModifiedAt" />.</text>
-        : null;
+    private RenderFragment? Dates => Entry!.ModifiedAt > Entry.CreatedAt ? DateOfModification : null;
+
+    private RenderFragment DateOfModification =>
+        @<text>@L["Dates.Modified"] <LocalDateTime Value="Entry!.ModifiedAt" />.</text>;
 
     // The data of the setting, in the order of the form, compared on what is entered against what was read
     // (visuel/saisie-album/contenu.md, données modifiées): for their mark, « Voir mes changements » and the entry left behind

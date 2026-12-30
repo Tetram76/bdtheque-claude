@@ -133,28 +133,33 @@
     // the series itself only, the albums it has none of the author's.
     private bool HasSeriesMeta(SeriesBibliographyItem series) => WithRoles || !series.OnSeries || series.Overview.AlbumCount > 0;
 
-    private RenderFragment SeriesMeta(SeriesBibliographyItem series) => __builder =>
+    private RenderFragment SeriesMeta(SeriesBibliographyItem series) =>
+        @<text>@if (!WithRoles && series.OnSeries)
+        {
+            <SeriesInCollection OwnedCount="OwnedCount(series)" AlbumCount="series.Overview.AlbumCount" />
+        }
+        else if (!WithRoles)
+        {
+            @AttachedMeta(series)
+        }
+        else
+        {
+            @CreditedMeta(series)
+        }</text>;
+
+    private static int OwnedCount(SeriesBibliographyItem series) => series.Albums.Count(a => a.Album.Album.IsInCollection);
+
+    private string AttachedMeta(SeriesBibliographyItem series)
+    {
+        var owned = OwnedCount(series);
+        var attached = L[series.Albums.Count == 1 ? "Attached.One" : "Attached.Other", Format.Number(series.Albums.Count), Format.Number(series.Overview.AlbumCount)];
+        return owned == 0 ? L["Owned.None", attached] : L["Owned", attached, Format.Number(owned)];
+    }
+
+    private string CreditedMeta(SeriesBibliographyItem series)
     {
         var total = series.Overview.AlbumCount;
-        var owned = series.Albums.Count(a => a.Album.Album.IsInCollection);
-        if (!WithRoles)
-        {
-            if (series.OnSeries)
-            {
-                <SeriesInCollection OwnedCount="owned" AlbumCount="total" />
-                return;
-            }
-
-            var attached = L[series.Albums.Count == 1 ? "Attached.One" : "Attached.Other", Format.Number(series.Albums.Count), Format.Number(total)];
-            @(owned == 0 ? L["Owned.None", attached] : L["Owned", attached, Format.Number(owned)])
-            return;
-        }
-
-        @CreditedMeta(series, total, owned)
-    };
-
-    private string CreditedMeta(SeriesBibliographyItem series, int total, int owned)
-    {
+        var owned = OwnedCount(series);
         if (series.Albums.Count == 0)
             return total switch
             {
@@ -173,16 +178,18 @@
 
     // What places an album: its volume in its series (InSeries), then its date of first publication when set; nothing
     // without either, « Album sans série » saying nothing useful.
-    private RenderFragment Album(AlbumBibliographyItem item, string? inSeries) => __builder =>
+    private string? AlbumMeta(AlbumBibliographyItem item, string? inSeries)
     {
-        var album = item.Album.Album;
         var published = item.FirstPublicationYear is { } year ? Format.PartialDate(year, item.FirstPublicationMonth) : null;
-        var meta = string.Join(" · ", new[] { inSeries, published }.OfType<string>()) is { Length: > 0 } joined ? joined : null;
-        <Cover VisualId="item.Album.Cover?.VisualId" />
+        return string.Join(" · ", new[] { inSeries, published }.OfType<string>()) is { Length: > 0 } joined ? joined : null;
+    }
+
+    private RenderFragment Album(AlbumBibliographyItem item, string? inSeries) =>
+        @<text><Cover VisualId="item.Album.Cover?.VisualId" />
         <span class="entry-text">
             @* Its own title; without one, its volume alone (« Tome 3 »), the series being said under it. *@
-            <a class="entry-title" href="@AppPaths.Album(album.Id)">@Labels.InItsSeries(album).Name</a>
-            @if (meta is not null)
+            <a class="entry-title" href="@AppPaths.Album(item.Album.Album.Id)">@Labels.InItsSeries(item.Album.Album).Name</a>
+            @if (AlbumMeta(item, inSeries) is { } meta)
             {
                 <span class="entry-meta">@meta</span>
             }
@@ -198,15 +205,12 @@
                 <RatingStars Rating="item.Album.Rating" />
             }
         </span>
-        <span class="entry-state"><CollectionStateTag State="item.Album.State" /></span>
-    };
+        <span class="entry-state"><CollectionStateTag State="item.Album.State" /></span></text>;
 
     // Each role in its own colour, the same all over the page, so that a role reads at a glance in a long list.
-    private RenderFragment Roles(IReadOnlyList<ContributionRole> roles) => __builder =>
-    {
-        foreach (var role in roles)
+    private RenderFragment Roles(IReadOnlyList<ContributionRole> roles) =>
+        @<text>@foreach (var role in roles)
         {
             <span class="role" data-role="@role.ToString().ToLowerInvariant()">@Values.Of(role)</span>
-        }
-    };
+        }</text>;
 }
