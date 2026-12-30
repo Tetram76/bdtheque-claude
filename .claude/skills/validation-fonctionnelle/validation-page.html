@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Validation d'une PR</title>
+<meta name="claude:search" content="Suivi de la validation fonctionnelle d'un commit de Pull Request : points à juger écran par écran, avancement, signalement de problèmes avec captures d'écran, puis validation du commit.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111827,#eef1f5);--soft:light-dark(#5a6473,#a4adba);--line:light-dark(#d5dae1,#333b47);--field:light-dark(#f3f5f8,#1a2029);--blue:light-dark(#0a4fdc,#7eabff);--ok:light-dark(#00733f,#4fd08f);--ko:light-dark(#c81e1a,#ff8a80);--fix:light-dark(#8a5300,#ffc14d);--on:light-dark(#fff,#0e1116)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+main,header>div{max-width:860px;margin:auto;padding:0 16px}
+header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0 8px}
+h1{font-size:19px;line-height:1.15;margin:0 0 6px}h2{font-size:20px;line-height:1.15;margin:16px 0 4px}h3{font-size:16px;line-height:1.3;margin:0}
+p{margin:0}button,textarea{font:inherit;color:inherit}
+button{min-height:28px;padding:0 10px;font-size:14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;font-weight:600}
+button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}[hidden]{display:none!important}
+#bar{display:flex;height:8px;border-radius:6px;overflow:hidden;background:var(--field)}#bar i{height:100%}
+.b-ok{background:var(--ok)}.b-ko{background:var(--ko)}.b-fixed{background:var(--fix)}
+#count{margin-top:4px;font-weight:600}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.soft{color:var(--soft)}
+.point{border-top:1px solid var(--line);padding:12px 0}
+.top{display:flex;gap:12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}.top h3{flex:1 1 260px}
+.st{font-weight:600}[data-s=ok] .st{color:var(--ok)}[data-s=ko] .st{color:var(--ko)}[data-s=fixed] .st{color:var(--fix)}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 14px;margin:8px 0}dt{color:var(--soft)}dd{margin:0}dd.see{font-weight:600}
+.act{display:flex;flex-wrap:wrap;gap:8px}.act .good{background:var(--ok);border-color:var(--ok);color:var(--on)}
+[data-s=ok]{padding:8px 0}[data-s=ok] dl,[data-s=ok] .act:has(.bad),[data-s=ok] .good,[data-s=ok] .bad,[data-s=ok] form{display:none}
+.point:not([data-s=ok]) .undo{display:none}
+form{margin-top:12px}textarea{width:100%;min-height:64px;padding:10px;border:1px solid var(--soft);border-radius:8px;background:var(--field);font-size:16px}
+form .send{background:var(--ko);border-color:var(--ko);color:var(--on)}
+.rem{margin:10px 0 0;padding:0;list-style:none}.rem li{background:var(--field);border-radius:8px;padding:8px 12px;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.shots{display:flex;flex-wrap:wrap;gap:10px}.shots:not(:empty){margin-top:10px}.shots figure{margin:0}.shots img{display:block;height:110px;max-width:100%;border:1px solid var(--line);border-radius:6px;object-fit:contain;background:var(--field)}.shots figure button{margin-top:4px;width:100%}.over{outline:3px dashed var(--blue);outline-offset:4px}form .act{margin-top:10px}
+.msg{margin-top:8px;font-weight:600}.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;border-top:1px solid var(--line);padding:12px 0}
+details{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:6px 12px}summary{cursor:pointer;font-weight:600}
+.cmd{display:flex;gap:10px;align-items:center;margin-top:10px}.cmd code{flex:1;overflow-x:auto;white-space:nowrap;background:var(--field);padding:6px 10px;border-radius:6px;font-size:14px}
+label.f{display:flex;gap:8px;align-items:center;min-height:32px}label.f input{width:16px;height:16px}
+#end{border-top:3px solid var(--ink);margin:10px 0 60px;padding-top:18px}#end button{margin-top:12px;background:var(--blue);border-color:var(--blue);color:var(--on)}
+a{color:var(--blue)}@media(max-width:560px){dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:8px}}
+@media(pointer:coarse){button{min-height:40px;padding:0 12px}label.f{min-height:40px}}
+select{min-height:28px;font:inherit;font-size:14px;color:inherit;background:var(--bg,Canvas);border:1px solid var(--line);border-radius:6px;padding:0 6px}@media(pointer:coarse){select{min-height:40px;font-size:16px}}
+output{display:block}fieldset{border:0;margin:0;padding:0}.list{margin-top:10px}
+</style></head><body>
+<header><div><h1 id="title">Validation</h1><div id="bar" aria-hidden="true"></div><output id="count">Chargement de votre avancement…</output></div></header>
+<main>
+<label class="f" for="run">Commit lancé <select id="run" disabled></select></label>
+<p class="soft" id="runtext"></p>
+<p class="soft" style="margin-top:10px">Valider un point n'envoie aucun message ; signaler un problème l'envoie aussitôt à Claude, avec vos captures d'écran.</p>
+<details><summary>Lancer et arrêter la version à valider</summary><div id="cmds"></div><p class="soft" style="margin-top:10px">Application : <a href="http://localhost:8180" target="_blank" rel="noopener">http://localhost:8180</a>. L'identifiant et le mot de passe de l'administration s'affichent au lancement.</p></details>
+<nav id="tabs" aria-label="Écrans"></nav>
+<label class="f"><input type="checkbox" id="hide"> Masquer les points validés</label>
+<div id="screens"></div>
+<div id="end"><p id="endtext"></p><button id="all" disabled>Je valide ce commit</button><output class="msg" id="allmsg"></output></div>
+</main>
+<script type="module">
+// Everything that belongs to one pull request is in points.json (its format: SKILL.md); this page is the same for all.
+const APPLICATION = 'http://localhost:8180';
+const THEMES = ['planche', 'gazette', 'couverture', 'magazine', 'festival', 'fanzine', 'librairie'];
+const STATE_NAMES = { todo: 'À voir', ok: 'Validé', ko: 'Problème envoyé', fixed: 'Corrigé, à revoir' };
+
+const byId = id => document.getElementById(id);
+
+async function readPoints() {
+  try {
+    const response = await fetch('points.json');
+    return await response.json();
+  } catch (error) {
+    byId('count').textContent = 'Points à juger illisibles : rechargez la page.';
+    throw error;
+  }
+}
+
+const { pullRequest, title: subject, startOptions, screens } = await readPoints();
+const pointIds = screens.flatMap(screen => screen.points.map(point => point.id));
+
+// The commits the user may have launched, oldest first. Claude keeps this list in the database, its only place: their order
+// can be deduced from nothing else, and an open page receives it as soon as it changes.
+let commits = [];
+const records = {};
+const cards = {};
+const screenViews = [];
+let currentScreen = 0;
+// The commit the user launched, which only they know: the head may have moved since, and what was pushed after the launch
+// was not seen. It is what they judge and validate, so it changes on their word alone, never when this page is updated.
+let launched = '';
+// The three parts of the saved progress arrive separately, in any order: nothing is judged before all have, since a
+// verdict replaces the whole record of its point.
+const awaited = new Set(['points', 'launched', 'commits']);
+let ready = false;
+// Controls are enabled or disabled by paint() alone, from the pending work of the page and of each card: a repaint may come
+// at any time, from a change of screen or of the saved progress, and would undo what another function has set. What is
+// being sent or saved is never changed halfway: a card waits for its own work and for the page's, the page for both.
+const page = { pending: 0 };
+let validatedCommit = '';
+let launchFailure = '';
+let database = null;
+let comments = null;
+let assets = null;
+
+const stateOf = id => records[id]?.state || 'todo';
+
+// A correction or a validation recorded for a later commit than the launched one is not about what is on the user's screen.
+// One whose commit is not listed yet cannot be placed: it counts as later.
+const isUnseen = id => {
+  if (!['fixed', 'ok'].includes(stateOf(id))) {
+    return false;
+  }
+  const recorded = commits.indexOf(records[id].commit);
+  return recorded < 0 || recorded > commits.indexOf(launched);
+};
+
+function listCommits() {
+  const newestFirst = [...commits].reverse();
+  byId('run').replaceChildren(
+    new Option('à indiquer', ''),
+    ...newestFirst.map((commit, index) => new Option(index === 0 ? `${commit} (dernier)` : commit, commit)));
+}
+
+const codeOf = error => error?.code || 'erreur';
+const plural = count => (count > 1 ? 's' : '');
+
+// Drafts only: the browser may refuse the storage, and the page works without it.
+function keepDraft(key, value) {
+  try {
+    if (value) {
+      localStorage.setItem(key, value);
+    } else {
+      localStorage.removeItem(key);
+    }
+  } catch { /* no draft */ }
+}
+
+function readDraft(key) {
+  try {
+    return localStorage.getItem(key) || '';
+  } catch {
+    return '';
+  }
+}
+
+function readDraftCaptures(key) {
+  try {
+    return JSON.parse(readDraft(key) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function element(name, className, text) {
+  const node = document.createElement(name);
+  if (className) {
+    node.className = className;
+  }
+  if (text) {
+    node.textContent = text;
+  }
+  return node;
+}
+
+function button(className, text, onClick) {
+  const node = element('button', className, text);
+  node.type = 'button';
+  node.onclick = onClick;
+  return node;
+}
+
+function link(href, text) {
+  const node = element('a', '', text);
+  node.href = href;
+  node.target = '_blank';
+  node.rel = 'noopener';
+  return node;
+}
+
+function capture(assetId) {
+  const node = link(`/_blob/${assetId}`, '');
+  const image = element('img');
+  image.src = node.href;
+  image.alt = 'Capture d\'écran, à ouvrir en grand';
+  node.append(image);
+  return node;
+}
+
+// Pending work is counted, not flagged: captures may be added while others are still uploading.
+async function whilePending(owner, work) {
+  owner.pending += 1;
+  paint();
+  try {
+    await work();
+  } finally {
+    owner.pending -= 1;
+    paint();
+  }
+}
+
+const isCardLocked = card => !ready || !launched || page.pending > 0 || card.pending > 0;
+const isPageWorking = () => page.pending > 0 || Object.values(cards).some(card => card.pending > 0);
+
+// True once sent, otherwise the reason to show.
+async function sendToClaude(node, text) {
+  if (!comments) {
+    return 'Envoi indisponible ici : votre texte est gardé, copiez-le dans la conversation.';
+  }
+  try {
+    const availability = await comments.canSendToClaude();
+    if (availability !== 'available') {
+      return `Claude n'est pas joignable pour l'instant (${availability}). Votre texte est gardé.`;
+    }
+    await comments.sendToClaude({ anchor: await comments.anchorFor(node), text });
+    return true;
+  } catch (error) {
+    return `Non envoyé (${codeOf(error)}). Votre texte est gardé.`;
+  }
+}
+
+function savePoint(id, state, remark) {
+  return whilePending(cards[id], () => writePoint(id, state, remark));
+}
+
+async function writePoint(id, state, remark) {
+  const card = cards[id];
+  const remarks = [...(records[id]?.remarks || [])];
+  if (remark) {
+    remarks.push({ ...remark, commit: launched });
+  }
+  const record = { state, commit: launched, at: new Date().toISOString(), remarks };
+  validatedCommit = '';
+  try {
+    await database.doc(`points/${id}`).set(record);
+    records[id] = record;
+    if (!remark) {
+      card.message.textContent = '';
+    }
+  } catch (error) {
+    card.message.textContent = `Avancement non enregistré (${codeOf(error)}). Réessayez.`;
+  }
+}
+
+async function saveLaunched(commit) {
+  const previous = launched;
+  launched = commit;
+  launchFailure = '';
+  try {
+    await database.doc('run/current').set({ commit: launched, at: new Date().toISOString() });
+  } catch {
+    launched = previous;
+    launchFailure = 'Commit lancé non enregistré. Réessayez. ';
+  }
+}
+
+// ---- Report of a problem, with its captures
+
+function captureFigure(assetId, onRemove) {
+  const figure = element('figure');
+  figure.append(capture(assetId), button('', 'Retirer', onRemove));
+  return figure;
+}
+
+function reportForm(point, card, reference) {
+  const form = element('form');
+  const text = element('textarea');
+  const send = element('button', 'send', 'Envoyer à Claude');
+  const file = element('input');
+  const captures = element('fieldset', 'shots');
+  const actions = element('div', 'act');
+  const capturesKey = `i-${point.id}`;
+  let captureIds = readDraftCaptures(capturesKey);
+
+  text.id = `t-${point.id}`;
+  text.setAttribute('aria-label', `Problème constaté : ${point.title}`);
+  text.placeholder = 'Ce qui ne va pas. Collez ici vos captures d\'écran (Ctrl+V).';
+  text.value = readDraft(text.id);
+  text.oninput = () => keepDraft(text.id, text.value);
+  file.type = 'file';
+  file.accept = 'image/png,image/jpeg,image/webp,image/gif';
+  file.multiple = true;
+  file.hidden = true;
+
+  function removeCapture(assetId) {
+    setCaptures(captureIds.filter(id => id !== assetId));
+    assets?.delete(assetId).catch(() => {});
+  }
+
+  function setCaptures(ids) {
+    captureIds = ids;
+    keepDraft(capturesKey, ids.length ? JSON.stringify(ids) : '');
+    if (ids.length) {
+      form.hidden = false;
+    }
+    captures.replaceChildren(...ids.map(id => captureFigure(id, () => removeCapture(id))));
+  }
+
+  async function addCaptures(files) {
+    const images = [...files].filter(item => item.type.startsWith('image/'));
+    if (!images.length) {
+      return;
+    }
+    if (!assets) {
+      card.message.textContent = 'Ajout de captures indisponible ici.';
+      return;
+    }
+    card.message.textContent = 'Ajout de la capture…';
+    let failure = '';
+    for (const image of images) {
+      try {
+        const asset = await assets.upload(image);
+        setCaptures([...captureIds, asset.id]);
+      } catch (error) {
+        failure = `Capture non ajoutée (${codeOf(error)}).`;
+      }
+    }
+    card.message.textContent = failure;
+  }
+
+  async function report() {
+    if (isCardLocked(card)) {
+      return;
+    }
+    await whilePending(card, sendReport);
+  }
+
+  async function sendReport() {
+    const remark = { text: text.value.trim(), shots: [...captureIds] };
+    if (!remark.text && !remark.shots.length) {
+      return;
+    }
+    card.message.textContent = 'Envoi…';
+    const list = remark.shots.length ? ` [captures : ${remark.shots.join(', ')}]` : '';
+    const sent = await sendToClaude(
+      card.node, `[PR ${pullRequest}, ${launched}] ${reference} : ${remark.text || 'voir la capture'}${list}`);
+    if (sent !== true) {
+      card.message.textContent = sent;
+      return;
+    }
+    // What was written or added while this was being sent belongs to the next report.
+    if (text.value.trim() === remark.text) {
+      text.value = '';
+      keepDraft(text.id, '');
+    }
+    setCaptures(captureIds.filter(id => !remark.shots.includes(id)));
+    form.hidden = !text.value && !captureIds.length;
+    card.message.textContent = 'Envoyé. Vous pouvez continuer.';
+    await savePoint(point.id, 'ko', remark);
+  }
+
+  file.onchange = () => {
+    const files = [...file.files];
+    file.value = '';
+    whilePending(card, () => addCaptures(files));
+  };
+  form.onpaste = event => {
+    const files = [...event.clipboardData.files];
+    if (files.some(item => item.type.startsWith('image/'))) {
+      event.preventDefault();
+      whilePending(card, () => addCaptures(files));
+    }
+  };
+  form.ondragover = event => {
+    event.preventDefault();
+    form.classList.add('over');
+  };
+  form.ondragleave = () => form.classList.remove('over');
+  form.ondrop = event => {
+    event.preventDefault();
+    form.classList.remove('over');
+    const files = [...event.dataTransfer.files];
+    whilePending(card, () => addCaptures(files));
+  };
+  form.onsubmit = event => {
+    event.preventDefault();
+    report();
+  };
+
+  setCaptures(captureIds);
+  form.hidden = !text.value && !captureIds.length;
+  actions.append(send, button('', 'Ajouter une capture', () => file.click()));
+  form.append(text, captures, file, actions);
+
+  function toggle() {
+    form.hidden = !form.hidden;
+    if (!form.hidden) {
+      text.focus();
+    }
+  }
+  return { form, send, captures, toggle };
+}
+
+// ---- Screens and points
+
+function themeLinks(path) {
+  const links = element('dd');
+  for (const theme of THEMES) {
+    if (links.childNodes.length) {
+      links.append(' · ');
+    }
+    // The path may already carry the parameters of the state to judge.
+    const address = new URL(path, APPLICATION);
+    address.searchParams.set('theme', theme);
+    links.append(link(address.href, theme));
+  }
+  return links;
+}
+
+function pointDetails(screen, point) {
+  const details = element('dl');
+  details.append(
+    element('dt', '', 'À faire'), element('dd', '', point.action),
+    element('dt', '', 'Vous devez voir'), element('dd', 'see', point.expected));
+  if (point.before) {
+    details.append(element('dt', '', 'Avant'), element('dd', '', point.before));
+  }
+  if (point.themes) {
+    details.append(element('dt', '', 'Thèmes'), themeLinks(screen.path));
+  }
+  return details;
+}
+
+function pointCard(screen, point) {
+  const node = element('article', 'point');
+  const top = element('div', 'top');
+  const actions = element('div', 'act');
+  const card = {
+    node,
+    pending: 0,
+    state: element('span', 'st'),
+    remarks: element('ul', 'rem'),
+    message: element('output', 'msg'),
+    good: button('good', 'C\'est bon', () => savePoint(point.id, 'ok')),
+    undo: button('undo', 'Revenir dessus', () => savePoint(point.id, 'todo')),
+  };
+  const { form, send, captures, toggle } = reportForm(point, card, `${screen.title} / ${point.title} (${point.id})`);
+  card.send = send;
+  card.captures = captures;
+  cards[point.id] = card;
+
+  node.id = `p-${point.id}`;
+  top.append(element('h3', '', point.title), card.state, card.undo);
+  actions.append(card.good, button('bad', 'Signaler un problème', toggle));
+  node.append(top, pointDetails(screen, point), actions, form, card.remarks, card.message);
+  return node;
+}
+
+function showScreen(index) {
+  currentScreen = index;
+  paint();
+}
+
+function goToScreen(index) {
+  showScreen(index);
+  scrollTo(0, 0);
+}
+
+function addScreen(screen, index) {
+  const box = element('section');
+  const where = element('p', 'soft', `${screen.where} `);
+  const list = element('div', 'list');
+  const foot = element('div', 'foot');
+  const tab = button('', '', () => showScreen(index));
+  const previous = button('', 'Écran précédent', () => goToScreen(index - 1));
+  const next = button('', 'Écran suivant', () => goToScreen(index + 1));
+
+  where.append(link(APPLICATION + screen.path, 'Ouvrir l\'écran'));
+  list.append(...screen.points.map(point => pointCard(screen, point)));
+  previous.disabled = index === 0;
+  next.disabled = index === screens.length - 1;
+  foot.append(previous, next);
+  box.append(element('h2', '', screen.title), where, list, foot);
+  byId('tabs').append(tab);
+  byId('screens').append(box);
+  screenViews.push({ screen, tab, box });
+}
+
+function addCommand(command) {
+  const line = element('div', 'cmd');
+  const code = element('code', '', command);
+  const copy = button('', 'Copier', async () => {
+    try {
+      await navigator.clipboard.writeText(command);
+      copy.textContent = 'Copié';
+    } catch {
+      getSelection().selectAllChildren(code);
+    }
+  });
+  line.append(code, copy);
+  byId('cmds').append(line);
+}
+
+// ---- What the page shows of the progress
+
+function stateText(id) {
+  if (!ready) {
+    return '';
+  }
+  const state = stateOf(id);
+  if (!launched || !isUnseen(id)) {
+    return STATE_NAMES[state];
+  }
+  return `${state === 'ok' ? 'Validé sur' : 'Corrigé dans'} ${records[id].commit}, à relancer`;
+}
+
+function remarkItem(remark) {
+  const item = element('li', '', remark.text);
+  const captures = element('div', 'shots');
+  captures.append(...(remark.shots || []).map(capture));
+  item.append(captures);
+  return item;
+}
+
+function paintPoint(id) {
+  const card = cards[id];
+  const state = stateOf(id);
+  const locked = isCardLocked(card);
+  card.node.dataset.s = state;
+  card.node.hidden = byId('hide').checked && state === 'ok';
+  card.state.textContent = stateText(id);
+  card.good.disabled = locked || isUnseen(id);
+  card.undo.disabled = locked;
+  card.send.disabled = locked;
+  card.captures.disabled = card.pending > 0;
+  card.remarks.replaceChildren(...(records[id]?.remarks || []).map(remarkItem));
+}
+
+function paintScreen({ screen, tab, box }, index) {
+  const left = screen.points.filter(point => stateOf(point.id) !== 'ok').length;
+  const progress = left ? ` (${left} à voir)` : ' ✓';
+  tab.textContent = screen.title + (ready ? progress : '');
+  tab.setAttribute('aria-current', index === currentScreen);
+  box.hidden = index !== currentScreen;
+}
+
+function paintProgress(counts) {
+  byId('bar').replaceChildren(...['ok', 'fixed', 'ko'].map(state => {
+    const part = element('i', `b-${state}`);
+    part.style.width = `${(100 * counts[state]) / pointIds.length}%`;
+    return part;
+  }));
+  if (ready) {
+    byId('count').textContent = [
+      `${counts.ok} validé${plural(counts.ok)} sur ${pointIds.length}`,
+      counts.todo && `${counts.todo} à voir`,
+      counts.fixed && `${counts.fixed} corrigé${plural(counts.fixed)} à revoir`,
+      counts.ko && `${counts.ko} en cours de correction`,
+    ].filter(Boolean).join(' · ');
+  }
+}
+
+function launchedText() {
+  const lastCommit = commits.at(-1);
+  if (!launched) {
+    return 'Indiquez le commit lancé pour commencer : la commande l\'affiche à la fin, ligne « Version validated ».';
+  }
+  if (!lastCommit || launched === lastCommit) {
+    return '';
+  }
+  return `Un commit plus récent existe (${lastCommit}). `
+    + `Vous continuez à juger ${launched} tant que vous n'avez pas relancé la commande.`;
+}
+
+function endText(done, allValidated) {
+  if (done) {
+    return 'Tous les points sont validés. Un dernier clic l\'annonce à Claude.';
+  }
+  if (allValidated) {
+    return `Des points ont été validés sur un commit plus récent que ${launched} : relancez la commande et indiquez-le.`;
+  }
+  return 'Ce bouton s\'active quand tous les points sont validés.';
+}
+
+function paint() {
+  const counts = { ok: 0, ko: 0, fixed: 0, todo: 0 };
+  for (const id of pointIds) {
+    counts[stateOf(id)] += 1;
+    paintPoint(id);
+  }
+  screenViews.forEach(paintScreen);
+  paintProgress(counts);
+
+  const allValidated = counts.ok === pointIds.length && launched !== '';
+  const done = ready && allValidated && !pointIds.some(isUnseen);
+  const working = isPageWorking();
+  byId('run').disabled = !ready || working;
+  byId('run').value = launched;
+  byId('runtext').textContent = launchFailure + launchedText();
+  byId('all').disabled = !done || working || validatedCommit === launched;
+  byId('all').textContent = launched ? `Je valide le commit ${launched}` : 'Je valide ce commit';
+  byId('endtext').textContent = endText(done, allValidated);
+}
+
+async function validateCommit() {
+  const sent = await sendToClaude(
+    byId('end'), `[PR ${pullRequest}, ${launched}] Je valide le commit ${launched} : tous les points sont validés.`);
+  if (sent === true) {
+    validatedCommit = launched;
+  }
+  byId('allmsg').textContent = sent === true ? 'Validation envoyée.' : sent;
+}
+
+// ---- Start
+
+// Null where the page is opened without this service of claude.ai.
+async function service(name) {
+  try {
+    return (await globalThis.claude?.use(name)) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+// A first snapshot may be a copy the browser kept from an earlier visit; the one the database confirms follows by itself.
+function receive(part, snapshot) {
+  if (!snapshot.metadata.fromCache) {
+    awaited.delete(part);
+  }
+  ready = awaited.size === 0;
+  paint();
+}
+
+function readLaunched(snapshot) {
+  launched = snapshot.data()?.commit || '';
+  receive('launched', snapshot);
+}
+
+function readCommits(snapshot) {
+  commits = snapshot.data()?.list || [];
+  listCommits();
+  if (commits.length) {
+    receive('commits', snapshot);
+  }
+}
+
+function readRecords(snapshot) {
+  for (const id of Object.keys(records)) {
+    delete records[id];
+  }
+  for (const document of snapshot.docs) {
+    records[document.id] = document.data();
+  }
+  receive('points', snapshot);
+}
+
+byId('title').textContent = `Validation PR ${pullRequest} : ${subject}`;
+listCommits();
+const options = startOptions ? ` ${startOptions}` : '';
+addCommand('git pull');
+addCommand(`pwsh ./scripts/Start-Validation.ps1 -PullRequest ${pullRequest}${options}`);
+addCommand('pwsh ./scripts/Stop-Validation.ps1');
+screens.forEach(addScreen);
+byId('run').onchange = () => {
+  // Read now: the repaint that locks the page puts the saved commit back in the list.
+  const commit = byId('run').value;
+  whilePending(page, () => saveLaunched(commit));
+};
+byId('hide').onchange = paint;
+byId('all').onclick = () => whilePending(page, validateCommit);
+paint();
+
+setTimeout(() => {
+  if (!ready) {
+    byId('count').textContent = 'Avancement indisponible : ouvrez la page connecté à claude.ai.';
+  }
+}, 10000);
+[assets, comments, database] = await Promise.all(['assets', 'comments', 'db'].map(service));
+if (database) {
+  database.doc('run/commits').onSnapshot(readCommits, () => {});
+  database.doc('run/current').onSnapshot(readLaunched, () => {});
+  database.collection('points').onSnapshot(readRecords, () => {
+    byId('count').textContent = 'Avancement illisible pour l\'instant.';
+  });
+}
+</script>
+</body>
+</html>
