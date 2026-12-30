@@ -88,7 +88,7 @@
                     <div>
                         <a href="@AppPaths.Album(entry.Album.Id)"><LabelText Text="@Labels.Album(entry.Album, LabelFormat)" /></a>
                         @* The date of the entry apart from its separator, for a theme that sets it first, in a color of its own. *@
-                        <span class="dashboard-muted"><span class="dashboard-latest-publisher"><span class="dashboard-stand">@L["Stand"]</span> <PublisherName Name="@entry.Edition.PublisherName" Website="@entry.PublisherWebsite" /></span> <span class="dashboard-latest-separator">·</span> <span class="dashboard-latest-date">@Format.Date(DayOf(entry))</span></span>
+                        <span class="dashboard-muted"><span class="dashboard-latest-publisher"><span class="dashboard-stand">@L["Stand"]</span> <PublisherName Name="@entry.Edition.PublisherName" Website="@entry.PublisherWebsite" /></span> <span class="dashboard-latest-separator">·</span> <span class="dashboard-latest-date"><span class="dashboard-shelved">@L["Latest.Shelved"]&nbsp;</span>@Format.Date(DayOf(entry))</span></span>
                     </div>
                 </li>
             }

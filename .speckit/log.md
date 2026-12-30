@@ -2,6 +2,7 @@
 
 ## 2026-12-30
 
+* **Décision de l'utilisateur** (#862) : sur l'accueil de la librairie, la date de chaque dernière édition entrée suit la mention « Mis en rayon le », sur une seule ligne, les couvertures restant à trois par rangée sur smartphone ([La vitrine de librairie](visuel/dashboard/la-vitrine-de-librairie.md)).
 * **Décision de l'utilisateur** (#862) : l'accueil du fanzine reçoit de sa maquette la mention « Imprimé en deux couleurs et demie » au pied de la page et, pour une collection vide, un texte moins large et des liens plus proches ([Le fanzine en risographie](visuel/dashboard/le-fanzine-en-risographie.md)).
 * **Décision de l'utilisateur** (#862) : sur l'accueil d'une collection vide, les liens vers les listes et la recherche avancée portent la même flèche que le lien vers l'administration, dans tous les thèmes, et, là où ils sont des boutons, leur hauteur minimale sur smartphone ([Collection vide](visuel/dashboard/collection-vide.md)).
 * **Décision de l'utilisateur** (#862) : l'accueil du magazine garde l'étiquette noire « À la une aujourd'hui ! », reçoit les compteurs de sa maquette, et son étiquette jaune, aux textes abrégés, ne masque plus qu'un tiers environ de la couverture à la une ; celui d'une collection vide garde la flèche de ses cinq boutons, et reçoit de sa maquette des boutons plus compacts, une croix gris clair dans le cadre vide et un édito resserré, à la note atténuée ([Le sommaire de magazine](visuel/dashboard/le-sommaire-de-magazine.md)).

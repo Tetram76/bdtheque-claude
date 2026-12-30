@@ -10,12 +10,13 @@ namespace Bdtheque.EndToEnd.Tests.Theming;
 public sealed class CollectionHomeElementsTests(CollectionApplication application) : BrowserTest<CollectionApplication>(application)
 {
     [Theory, InEachTheme]
-    public async Task PageNumber_Imprint_LinkToTheAlbum_AndStand_AreShownByTheirThemeOnly(string theme)
+    public async Task PageNumber_Imprint_Shelved_LinkToTheAlbum_AndStand_AreShownByTheirThemeOnly(string theme)
     {
         var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(theme, HomeElements.Desktop));
 
         Assert.Equal(theme == ThemeCatalog.Planche.Key, await page.Locator(".footer-page-number").IsVisibleAsync());
         Assert.Equal(theme == ThemeCatalog.Fanzine.Key, await page.Locator(".footer-imprint").IsVisibleAsync());
+        Assert.Equal(theme == ThemeCatalog.Librairie.Key, await page.Locator(".dashboard-shelved").First.IsVisibleAsync());
         Assert.Equal(theme == ThemeCatalog.Couverture.Key, await page.Locator(".dashboard-spotlight-link").IsVisibleAsync());
         Assert.Equal(theme == ThemeCatalog.Festival.Key, await page.Locator(".dashboard-spotlight-edition .dashboard-stand").IsVisibleAsync());
         Assert.Equal(theme == ThemeCatalog.Festival.Key, await page.Locator(".dashboard-latest .dashboard-stand").First.IsVisibleAsync());
@@ -192,6 +193,32 @@ public sealed class CollectionHomeElementsTests(CollectionApplication applicatio
         var counters = await HomeElements.BoxAsync(page.Locator(".dashboard-counters"));
 
         Assert.Equal(plate.Y + plate.Height, counters.Y, 0.5);
+    }
+
+    // With the date of the widest digits, which the font of the handwriting does not draw all of the same width.
+    [Theory, InlineData(1440), InlineData(1024), InlineData(768), InlineData(414), InlineData(360), InlineData(320)]
+    public async Task Librairie_DateOfAnArrival_HoldsOnOneLineOfItsCard_WithItsMention(int width)
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Librairie.Key, new ViewportSize { Width = width, Height = 900 }));
+        var date = page.Locator(".dashboard-latest-date").First;
+        Assert.Equal("Mis en rayon le\u00A012/10/2026", await date.InnerTextAsync());
+
+        var (lines, pastTheCard) = (await date.EvaluateAsync<double[]>("""
+            date => {
+                const range = document.createRange();
+                let past = -Infinity, lines = 0;
+                for (const digit of '0123456789') {
+                    date.lastChild.data = `${digit}${digit}/${digit}${digit}/${digit.repeat(4)}`;
+                    range.selectNodeContents(date);
+                    lines = Math.max(lines, new Set([...range.getClientRects()].map(line => Math.round(line.top))).size);
+                    past = Math.max(past, range.getBoundingClientRect().right - date.closest('li').getBoundingClientRect().right);
+                }
+                return [lines, past];
+            }
+            """)) switch { var measures => (measures[0], measures[1]) };
+
+        Assert.Equal(1, lines);
+        Assert.True(pastTheCard <= 0, $"The date goes {pastTheCard} px past its card.");
     }
 }
 

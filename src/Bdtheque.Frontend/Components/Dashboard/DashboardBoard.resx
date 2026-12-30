@@ -69,6 +69,9 @@
   <data name="Latest.Title" xml:space="preserve">
     <value>Tout juste arrivés !</value>
   </data>
+  <data name="Latest.Shelved" xml:space="preserve">
+    <value>Mis en rayon le</value>
+  </data>
   <data name="Latest.AllAlbums" xml:space="preserve">
     <value>Tous les albums</value>
   </data>

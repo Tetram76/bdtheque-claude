@@ -519,10 +519,12 @@
     --home-empty-title-position: static;
     --home-empty-title-clip: none;
     /* What a single theme adds: « Voir l'album → » after the summary of the edition in the spotlight (« La couverture du
-       jour »), « Stand » before the publisher of an edition (« Le festival en métro »), and, in the foot, how a zine was printed
-       (« Le fanzine en risographie ») and the number of the page of a comic (« La planche encrée »). */
+       jour »), « Stand » before the publisher of an edition (« Le festival en métro »), « Mis en rayon le » before the date of an
+       arrival (« La vitrine de librairie »), and, in the foot, how a zine was printed (« Le fanzine en risographie ») and the
+       number of the page of a comic (« La planche encrée »). */
     --home-spotlight-link-display: none;
     --home-stand-display: none;
+    --home-shelved-display: none;
     --home-imprint-display: none;
     --home-page-number-display: none;
     /* The columns of a newspaper (« La gazette »): the gap of the grid on a wide screen, and the rule drawn after its first
