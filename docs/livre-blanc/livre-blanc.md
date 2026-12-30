@@ -134,7 +134,7 @@ Quatre notions servent à lire les tableaux.
 - **Effet** : un contrôle peut bloquer de deux façons. **Bloque** signifie qu'un outil refuse l'action. **Bloque par règle** signifie que rien ne l'empêche techniquement : l'agent doit s'arrêter de lui-même, parce qu'une règle du projet le lui impose.
 - **Relevé et traitement** : la plupart des contrôles faits à intervalle régulier ont deux temps. Un relevé cherche les problèmes, puis l'agent les juge lors du traitement. Aucun de ces contrôles ne bloque une fusion.
 
-**Le projet privilégie les contrôles déterministes**, pour que les contrôles soient plus efficaces et mieux respectés : un outil applique la même règle à chaque fois, sans dépendre de l'attention de l'agent ni de sa bonne volonté. 45 contrôles sur 62 le sont, en tout ou en partie. Les autres reposent sur un jugement, par exemple l'accord du propriétaire ou la pertinence d'une remarque.
+**Le projet privilégie les contrôles déterministes**, pour que les contrôles soient plus efficaces et mieux respectés : un outil applique la même règle à chaque fois, sans dépendre de l'attention de l'agent ni de sa bonne volonté. Autre avantage : l'exécution d'un tel contrôle ne consomme aucun token, l'unité de texte que facture un modèle d'IA ; seul ce qu'il renvoie à l'agent, un refus par exemple, en consomme. 45 contrôles sur 62 le sont, en tout ou en partie. Les autres reposent sur un jugement, par exemple l'accord du propriétaire ou la pertinence d'une remarque.
 
 Les contrôles sont regroupés en cinq sujets, et chacun n'est présenté qu'une fois.
 
@@ -486,7 +486,7 @@ Les sessions n'ont pas toutes la même longueur. Leurs erreurs et leurs contrete
 
 Dans ce projet, un agent IA a produit une application utilisable, dont les mesures de qualité sont bonnes, mais pas encore de version de production. Il l'a fait dans le cadre que le projet voulait évaluer, une autonomie gouvernée : une personne décide du produit, l'agent décide de la technique dans les limites de la spécification, et plusieurs contrôles filtrent le code.
 
-Parmi ces contrôles, le projet privilégie ceux qui sont déterministes, pour que les contrôles soient plus efficaces et mieux respectés. Le jugement d'une personne ou d'une IA reste nécessaire là où aucune règle fixe ne peut trancher. L'effet de ce choix n'a été mesuré que sur la dette de qualité, dans le tableau ci-dessous.
+Parmi ces contrôles, le projet privilégie ceux qui sont déterministes, pour que les contrôles soient plus efficaces et mieux respectés, et parce que leur exécution ne consomme aucun token. Le jugement d'une personne ou d'une IA reste nécessaire là où aucune règle fixe ne peut trancher. L'effet de ce choix sur le respect des règles n'a été mesuré que sur la dette de qualité, dans le tableau ci-dessous.
 
 ### Ce que vous pouvez en retenir
 
