@@ -1,8 +1,7 @@
 ---
 type: Gouvernance
 title: 'Mise en place d''un contrôle'
-description: 'Nature d''un contrôle, quel que soit ce qu''il contrôle : déterministe, toujours privilégié, pour l''efficacité et le respect des contrôles, et parce que son exécution ne consomme aucun token ; s''applique dès qu''un contrôle est mis en place ou modifié.'
-tags: [socle]
+description: 'Contrôle déterministe toujours privilégié, quel que soit ce qui est contrôlé ; à lire pour mettre en place un contrôle.'
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T19:35:53Z }
 ---
 
