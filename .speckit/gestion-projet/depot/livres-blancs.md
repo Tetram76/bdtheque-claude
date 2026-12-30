@@ -4,7 +4,7 @@ title: 'Livres blancs du projet'
 description: 'Ce qu''est un livre blanc, quel que soit son sujet (principe, forme, analyse factuelle, dossier hors du /.speckit/, Markdown et PDF, mise à jour à la demande de l''utilisateur uniquement), puis ce qui est propre aux deux du projet, version complète et digest (sujet, cible, contrôles présentés) ; à lire pour rédiger ou modifier l''un d''eux.'
 applies_to:
   - 'docs/livre-blanc/**'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T19:49:57Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T19:52:18Z }
 ---
 
 # Livres blancs du projet
@@ -20,6 +20,7 @@ Un livre blanc présente la solution au problème qu'il aborde, et non une parti
 - **Élément laissé de côté, signalé avec sa raison** : ce que le livre blanc ne présente pas de la solution est signalé, avec sa raison, au moins dans le livre blanc lui-même.
 - **Cible** : la cible d'un livre blanc est le public auquel il est destiné (ex. des équipes techniques). Chaque livre blanc a la sienne, et il est écrit pour elle : il s'adresse à ces lecteurs, et leur reste compréhensible même s'ils ne connaissent pas le projet.
 - **Des visuels plutôt qu'un long discours**, y compris dans les tableaux : le texte de leurs cellules est rendu facile à lire par des listes à puces ou d'autres repères visuels, et non laissé en phrases denses.
+- **L'intention, pas les ratés** : un livre blanc présente ce qui est voulu, même si la pratique a des ratés (ex. un contrôle hebdomadaire manqué à cause d'une panne reste présenté comme hebdomadaire). Il ne dresse pas la liste des ratés et n'en exagère pas l'importance : seuls y ont leur place ceux qui se produisent pratiquement toujours, ou au moins à une fréquence significative.
 - **Rien d'étranger à son objet** : il ne traite que du problème qu'il aborde et de sa solution, sans réunir des sujets qui n'ont pas de rapport entre eux.
 
 ### Méthode : une analyse factuelle
@@ -58,6 +59,5 @@ Ils sont consacrés au second objectif du projet, l'évaluation de l'agent ([Obj
 
 Ils présentent tous les contrôles en place, quel que soit leur objet : le travail des agents, la qualité de ce qu'ils produisent, mais aussi tout le reste (ex. la sécurité, qui couvre aussi l'outillage du projet). Les contrôles y sont regroupés par sujet, selon un critère unique qui donne à chacun une seule place, en peu de tableaux ; la version complète donne en plus, dans une matrice, leur nombre par sujet et par moment du travail. Ils disent aussi que le projet privilégie les contrôles déterministes, et pourquoi : augmenter l'efficacité des contrôles et leur respect, et ne consommer aucun token pour leur exécution.
 
-- **Périodicité présentée, celle qui est voulue** : un contrôle qui n'a pas eu lieu à la date prévue (ex. panne d'un serveur) ne change pas la périodicité indiquée.
 - **Version complète** : la liste détaillée des contrôles, avec leur nature, leurs effets, leurs déclencheurs, leur périodicité et leur caractère déterministe ou non ; pour un contrôle déterministe, sa nature technique est indiquée (script, hook, Ruleset, etc.). La nature d'un contrôle lancé par un hook est ce hook, et non le script qu'il exécute ; le livre blanc dit s'il s'agit d'un hook de l'agent ou d'un hook Git.
 - **Digest** : au moins l'énumération des contrôles en place, chacun avec une description courte.
