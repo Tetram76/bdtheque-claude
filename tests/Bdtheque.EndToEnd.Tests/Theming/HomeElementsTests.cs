@@ -233,6 +233,21 @@ public sealed class EmptyCollectionHomeElementsTests(EmptyCollectionApplication 
         Assert.InRange(tops.Max() - tops.Min(), 0, 4);
     }
 
+    // The links drawn as buttons follow the smallest size of a button on a smartphone (visuel/charte-graphique/
+    // convivialite-et-efficacite.md); those of the gazette are links of its text. The height before any tilt.
+    [Theory, InEachTheme]
+    public async Task ButtonsToTheLists_AreHighEnoughForAFinger_OnASmartphone(string theme)
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(theme, HomeElements.Smartphone));
+
+        var heights = await page.Locator(".empty-collection-links a").EvaluateAllAsync<double[]>("""
+            links => links.filter(link => getComputedStyle(link).backgroundColor !== 'rgba(0, 0, 0, 0)').map(link => link.offsetHeight)
+            """);
+
+        Assert.Equal(theme == ThemeCatalog.Gazette.Key ? 0 : 4, heights.Length);
+        Assert.All(heights, height => Assert.True(height >= 40, $"A button is only {height} px high."));
+    }
+
     [Fact]
     public async Task Planche_ThreeLists_HoldOnOneLine_OnANarrowSmartphone()
     {

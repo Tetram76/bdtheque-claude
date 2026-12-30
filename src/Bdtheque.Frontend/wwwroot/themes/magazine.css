@@ -536,6 +536,12 @@
     [data-theme="magazine"] .home-board-empty .empty-collection-links {
         font-size: var(--font-size-small);
     }
+
+    /* As high as a finger needs. */
+    [data-theme="magazine"] .home-board-empty .empty-collection-links a {
+        display: inline-block;
+        padding-block: calc((var(--button-min-size) - 1lh) / 2);
+    }
 }
 
 /* On the narrowest screens, the page numbers leave the button of the administration the room it needs. */

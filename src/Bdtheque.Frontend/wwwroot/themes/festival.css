@@ -654,6 +654,8 @@
 
     [data-theme="festival"] .home-board-empty .empty-collection-links a {
         gap: 0.3125rem;
+        box-sizing: border-box;
+        min-block-size: var(--button-min-size);
         padding: 0.1875rem 0.5rem 0.1875rem 0.1875rem;
         font-size: 0.8125rem;
     }

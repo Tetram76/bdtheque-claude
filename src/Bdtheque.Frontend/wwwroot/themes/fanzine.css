@@ -544,6 +544,13 @@
     mix-blend-mode: multiply;
 }
 
+/* As high as a finger needs on a smartphone. */
+@media (max-width: 47.99rem) {
+    [data-theme="fanzine"] .home-board-empty .empty-collection-links a {
+        padding-block: calc((var(--button-min-size) - 1lh) / 2);
+    }
+}
+
 [data-theme="fanzine"] .empty-collection-links a[data-link="albums"] { background: #006BAA; color: #F4EFE4; rotate: -2deg; }
 [data-theme="fanzine"] .empty-collection-links a[data-link="series"] { background: #F044A6; color: #FFFFFF; rotate: 1.5deg; }
 [data-theme="fanzine"] .empty-collection-links a[data-link="authors"] { background: #FFE800; color: #006BAA; rotate: -1deg; }

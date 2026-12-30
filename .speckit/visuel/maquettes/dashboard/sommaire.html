@@ -12,6 +12,8 @@ a{text-decoration:none;color:inherit}
 .entry:hover h2{color:#DE1C2B}
 .entry:hover .pageno{transform:rotate(-4deg) scale(1.06)}
 .pageno{transition:transform .2s ease}
+/* The buttons of the lists, as high as a finger needs on a phone. */
+@media (max-width: 720px){.choice{box-sizing:border-box;min-height:40px;display:inline-flex !important;align-items:center}}
 @media (max-width: 640px){.featured-tag{max-width:64% !important;bottom:-8px !important;padding:4px 7px !important}.featured-tag > :first-child{font-size:12px !important}.featured-tag > :nth-child(2){font-size:10px !important}.featured-tag > :nth-child(3){font-size:9px !important}}
 /* The tag of the edition leaves most of its cover in sight: its texts are cut, and a phone does without the summary. */
 .cut{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}
@@ -81,11 +83,11 @@ a{text-decoration:none;color:inherit}
           <span style="color: {{t.soft}}">La base documentaire se parcourt déjà : fiches d'albums, de séries et d'auteurs, et recherche avancée.</span>
           <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px">
             <sc-for list="{{browse}}" as="b" hint-placeholder-count="3">
-              <a href="#" style="padding: 6px 12px; background: {{t.ink}}; color: {{t.bg}}; font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .04em">{{b}} →</a>
+              <a href="#" class="choice" style="padding: 6px 12px; background: {{t.ink}}; color: {{t.bg}}; font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .04em">{{b}} →</a>
             </sc-for>
           </span>
           <span style="display: flex">
-            <a href="#" style="padding: 6px 12px; background: #1D4ED8; color: #FFFFFF; font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .04em">Recherche avancée →</a>
+            <a href="#" class="choice" style="padding: 6px 12px; background: #1D4ED8; color: #FFFFFF; font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .04em">Recherche avancée →</a>
           </span>
         </span>
       </section>
