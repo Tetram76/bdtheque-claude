@@ -10,11 +10,12 @@ namespace Bdtheque.EndToEnd.Tests.Theming;
 public sealed class CollectionHomeElementsTests(CollectionApplication application) : BrowserTest<CollectionApplication>(application)
 {
     [Theory, InEachTheme]
-    public async Task PageNumber_LinkToTheAlbum_AndStand_AreShownByTheirThemeOnly(string theme)
+    public async Task PageNumber_Imprint_LinkToTheAlbum_AndStand_AreShownByTheirThemeOnly(string theme)
     {
         var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(theme, HomeElements.Desktop));
 
         Assert.Equal(theme == ThemeCatalog.Planche.Key, await page.Locator(".footer-page-number").IsVisibleAsync());
+        Assert.Equal(theme == ThemeCatalog.Fanzine.Key, await page.Locator(".footer-imprint").IsVisibleAsync());
         Assert.Equal(theme == ThemeCatalog.Couverture.Key, await page.Locator(".dashboard-spotlight-link").IsVisibleAsync());
         Assert.Equal(theme == ThemeCatalog.Festival.Key, await page.Locator(".dashboard-spotlight-edition .dashboard-stand").IsVisibleAsync());
         Assert.Equal(theme == ThemeCatalog.Festival.Key, await page.Locator(".dashboard-latest .dashboard-stand").First.IsVisibleAsync());
@@ -367,6 +368,44 @@ public sealed class EmptyCollectionHomeElementsTests(EmptyCollectionApplication 
         var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(theme, new() { Width = 320, Height = 900 }));
 
         Assert.False(await CouvertureThemeTests.ScrollsSidewaysAsync(page), "The home page scrolls sideways.");
+    }
+
+    // On one line with the rest of the foot, or, for lack of room on a smartphone, alone on the line under it.
+    [Theory, InlineData(1440, true), InlineData(768, true), InlineData(414, false), InlineData(360, false), InlineData(320, false)]
+    public async Task Fanzine_Imprint_IsInTheFoot(int width, bool onTheLineOfTheFoot)
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Fanzine.Key, new() { Width = width, Height = 900 }));
+
+        var imprint = await HomeElements.BoxAsync(page.Locator(".footer-imprint"));
+        var administration = await HomeElements.BoxAsync(page.Locator(".footer-administration"));
+
+        Assert.Equal("Imprimé en deux couleurs et demie", (await page.Locator(".footer-imprint").InnerTextAsync()).Trim());
+        Assert.Equal(onTheLineOfTheFoot, imprint.Y < administration.Y + administration.Height);
+        Assert.Equal(onTheLineOfTheFoot, imprint.X + imprint.Width < administration.X);
+    }
+
+    [Fact]
+    public async Task Fanzine_WelcomeText_IsAsNarrowAsAPageOfText_AndTheButtonsAreClose()
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Fanzine.Key, HomeElements.Desktop));
+
+        // In the characters of its font, as the rule of the mockup: the width of a « 0 ».
+        var characters = await page.Locator("[data-area='main'] .empty-collection-lead + p").EvaluateAsync<double>("""
+            text => {
+                const digit = document.createElement('span');
+                digit.style.cssText = 'position: absolute; inline-size: 1ch';
+                text.append(digit);
+                const width = digit.getBoundingClientRect().width;
+                digit.remove();
+                return text.getBoundingClientRect().width / width;
+            }
+            """);
+        Assert.InRange(characters, 40, 58.1);
+        var text = await HomeElements.BoxAsync(page.Locator("[data-area='browse'] p:visible").First);
+        var lists = await HomeElements.BoxAsync(page.Locator("ul.empty-collection-links"));
+        var search = await HomeElements.BoxAsync(page.Locator("p.empty-collection-links"));
+        Assert.Equal(14, lists.Y - (text.Y + text.Height), 1.0);
+        Assert.Equal(14, search.Y - (lists.Y + lists.Height), 1.0);
     }
 
     [Fact]

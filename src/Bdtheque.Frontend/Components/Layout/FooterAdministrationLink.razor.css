@@ -4,6 +4,20 @@
     font-weight: var(--font-weight-strong);
 }
 
+/* How a zine was printed, after the state of the audience measurement; on its own line, under the links, on a smartphone. */
+.footer-imprint {
+    display: var(--home-imprint-display);
+    margin-inline-start: 1.25rem;
+}
+
+@media (max-width: 47.99rem) {
+    .footer-imprint {
+        order: 1;
+        flex-basis: 100%;
+        margin-inline-start: 0;
+    }
+}
+
 /* The number of the page, in the middle of the foot on a wide screen, between its two ends on a smartphone. */
 .footer-page-number {
     display: var(--home-page-number-display);

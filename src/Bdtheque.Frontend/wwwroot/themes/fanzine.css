@@ -165,6 +165,7 @@
     --home-empty-columns: minmax(0, 6fr) minmax(0, 5fr);
     --home-gap: 2.75rem 2.25rem;
     --home-zine-display: flex;
+    --home-imprint-display: inline;
     --home-paste-display: flex;
     --home-shelf-display: none;
     --home-counters-display: block;
@@ -450,8 +451,12 @@
     flex: 1 1 22rem;
 }
 
-[data-theme="fanzine"] .home-board-empty [data-area="main"] .empty-collection-aside {
+/* No wider than a line reads easily, as the dashed rule under them. */
+[data-theme="fanzine"] .home-board-empty .empty-collection-text p {
     max-inline-size: 58ch;
+}
+
+[data-theme="fanzine"] .home-board-empty [data-area="main"] .empty-collection-aside {
     padding-block-start: 0.625rem;
     border-block-start: 2px dashed var(--color-text);
     color: inherit;
@@ -530,6 +535,11 @@
     inset-inline-end: -1.125rem;
     background: rgb(0 107 170 / 0.55);
     rotate: 28deg;
+}
+
+/* The text and its links, set apart by the gap of their block alone. */
+[data-theme="fanzine"] .home-board-empty [data-area="browse"] :is(p, ul) {
+    margin-block: 0;
 }
 
 /* The links to the lists, bands of paper slightly tilted, blue, pink and yellow, then the advanced search on a blue band;
