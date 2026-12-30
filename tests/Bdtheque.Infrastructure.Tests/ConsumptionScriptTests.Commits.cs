@@ -124,6 +124,23 @@ public sealed partial class ConsumptionScriptTests
     }
 
     [Fact]
+    public async Task Summary_CountsNoCommit_APreviousReportCounted()
+    {
+        await RecordAsync("SessionStart", source: "startup", model: "claude-opus-5-5", transcript: Transcript);
+        await TranscriptAsync(Transcript, Usage("m1", "claude-opus-5-5", input: 1_000_000));
+        await RecordAsync("Bash", "git commit", committed: [("c1", Path.Combine(Root, "src", "Old.cs"), 50)]);
+        await File.WriteAllLinesAsync(Path.Combine(Records, "reported.txt"), Directory.GetFiles(Records, "*.json").Select(file => Path.GetFileName(file)!));
+        // A command that follows the report closely sees the last commit again.
+        await RecordAsync("Bash", "git commit", committed:
+            [("c1", Path.Combine(Root, "src", "Old.cs"), 50), ("c2", Path.Combine(Root, "src", "New.cs"), 50)]);
+
+        var distribution = Distribution((await SummaryAsync()).Output);
+
+        Assert.Contains("`src/New.cs`", distribution);
+        Assert.DoesNotContain("Old.cs", distribution);
+    }
+
+    [Fact]
     public async Task Summary_SharesTheCost_WithTheFilesACommandChanged()
     {
         await RecordAsync("SessionStart", source: "startup", model: "claude-opus-5-5", transcript: Transcript);

@@ -455,7 +455,11 @@ $edited = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIg
 foreach ($record in $parsed.Values | Where-Object { Test-Change $_ }) {
     if ($relative = Get-RelativePath ([string] (Get-Field $record 'target'))) { $edited.Add($relative) | Out-Null }
 }
+# A commit two commands saw counts once, a command that follows a report seeing again those the report counted.
 $counted = [Collections.Generic.HashSet[string]]::new()
+foreach ($name in $reported) {
+    foreach ($file in @(Get-Field $parsed[$name] 'committed') | Where-Object { $_ }) { $counted.Add("$($file.commit) $(Get-RelativePath $file.path)") | Out-Null }
+}
 foreach ($call in $calls) {
     foreach ($file in @(Get-Field $call.Record 'committed') | Where-Object { $_ }) {
         $relative = Get-RelativePath $file.path
