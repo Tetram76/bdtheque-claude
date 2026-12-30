@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Sessions d''un lot'
 description: 'Ce que fait en propre toute session lancée par l''orchestrateur d''un lot, de chantier comme de harnais : ménage, notification de l''orchestrateur et tickets qui lui sont soumis, attente sans objet, échanges et messages, surveillances, état de GitHub, Pull Request et suites d''un harnais, exécutions lourdes ; à lire pour mener un chantier ou un harnais d''un lot, ou pour l''orchestrer.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T13:45:31Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T00:23:45Z }
 ---
 
 # Sessions d'un lot
@@ -11,7 +11,7 @@ Ce qui suit vaut pour toute session que lance l'orchestrateur d'un lot de chanti
 
 ## Ce que fait chaque session
 
-- **Ménage en fin de session** : une session fait le ménage derrière elle, quand la Pull Request de son chantier est fusionnée (ou abandonnée) : ticket fermé, commenté et verrouillé ([Clôture d'un ticket](../revue-tickets/cloture-d-un-ticket.md)) ; branche supprimée, sur le dépôt, où GitHub l'a en principe déjà fait à la fusion, comme sur le poste ([Stratégie de branches](../depot/strategie-de-branches.md)) ; worktree retiré ; et tout ce qu'elle a laissé d'autre en cours de route (ex. l'artefact temporaire d'une maquette de décision, [Maquettes](../../visuel/charte-graphique/maquettes.md#maquettes-de-décision), ou une tâche programmée). Rien ne reste d'un chantier terminé, hors de ce que conserve `main`. L'orchestrateur le vérifie, et s'assure que la session a remonté son relevé de consommation, avant de l'archiver ([Chantiers en parallèle](chantiers-en-parallele.md#le-lot), ménage en fin de session).
+- **Ménage en fin de session** : une session fait le ménage derrière elle, quand la Pull Request de son chantier est fusionnée (ou abandonnée), comme toute session ([Règles de travail de l'agent](regles-de-travail-de-l-agent.md), ménage en fin de session). L'orchestrateur le vérifie, et s'assure que la session a remonté son relevé de consommation, avant de l'archiver ([Chantiers en parallèle](chantiers-en-parallele.md#le-lot), ménage en fin de session).
 - **Notification de l'orchestrateur** (exigence de l'utilisateur) : une session prévient l'orchestrateur par un message à chaque **évènement majeur** qui appelle sa réaction (lancer le chantier suivant, dire à l'utilisateur quelle session l'attend, consentir à un ticket), et seulement alors :
   - la fin de son chantier (Pull Request fusionnée, ménage fait derrière elle, relevé de consommation publié), avec la Pull Request, le commit fusionné, l'identifiant de son relevé de consommation ([Relevé de consommation d'une session](releve-de-consommation.md)) et ce qui reste éventuellement à faire ;
   - son abandon, ou sa passation de main à une nouvelle session ([Passation de main après un cadrage](passation-de-main.md)), avec la session qui reprend le chantier ; quand l'orchestrateur ne l'a pas lancée lui-même, la session qui reprend se signale aussi à lui, ou lui est signalée (exigence de l'utilisateur) ;
