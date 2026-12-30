@@ -187,7 +187,7 @@ Ces contrôles comparent l'application à ce que le propriétaire a voulu, dans 
 | **Choix sur maquette** | Le propriétaire compare l'état actuel et les options proposées | Chaque décision qui se voit à l'écran, avant le code | ✋ **Bloque par règle**<br/>Jusqu'à sa réponse | 🧠 **Non** |
 | **Cas attendus** | Le propriétaire décide de cas concrets : « quand… alors… » | • Exceptionnel, avant le code<br/>• Décision qu'une question simple ne suffit pas à trancher | ✋ **Bloque par règle**<br/>Les cas retenus deviennent des tests | 🧠 **Non** |
 | **Rendu vérifié par l'agent** | • Écran conforme au résultat attendu<br/>• Sur grand écran et sur smartphone<br/>• Dans chaque thème | Chaque modification visible, avant de la présenter au propriétaire | ✋ **Bloque par règle** | 🧠 **Non** |
-| **Captures de référence** | • Chaque écran, dans chaque thème<br/>• Identique au pixel près à son image de référence | Chaque push qui peut changer l'affichage | ⛔ **Bloque**<br/>Fusion refusée, avec la même réserve que les tests dans un navigateur | ⚙️ **Oui**<br/>*Tests Playwright, dans GitHub Actions* |
+| **Captures de référence** | • Chaque écran, dans chaque thème<br/>• Identique au pixel près à son image de référence | Chaque push qui peut changer l'affichage | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests Playwright, dans GitHub Actions* |
 | **Typographie des textes** | Typographie française des textes affichés | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
 | **Validation fonctionnelle** | Le propriétaire essaie la version sur son poste | • Chaque Pull Request qui change ce qu'il voit ou utilise<br/>• Avant la revue de Codex | ✋ **Bloque par règle**<br/>Jusqu'à son accord explicite | 🧠 **Non** |
 | **Validation d'un thème** | • Cohérence d'ensemble du thème, jugée par le propriétaire<br/>• Sur un parcours guidé | • Chaque nouveau thème<br/>• Exceptionnellement, un changement important | ✋ **Bloque par règle**<br/>Jusqu'à son accord explicite | 🧠 **Non** |
@@ -207,7 +207,7 @@ Ces contrôles portent sur le bon fonctionnement du code et sur la façon dont i
 | **Relecture par l'agent** | Toutes les lignes modifiées | Avant chaque push | ✋ **Bloque par règle** | 🧠 **Non** |
 | **Tests automatiques** | • Règles métier<br/>• API<br/>• Base de données réelle<br/>• Composants de l'interface | Chaque push qui touche le code | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
 | **Base de données et contrat de l'API** | • La base suit le modèle de données<br/>• La base et l'API correspondent à leur description | Chaque push qui touche le code | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Commande d'Entity Framework et tests .NET, dans GitHub Actions* |
-| **Tests dans un navigateur** | • Parcours complets de l'application<br/>• Dans chaque thème | Chaque push qui peut changer l'affichage | ⛔ **Bloque**<br/>• Fusion refusée, pour chaque thème<br/>• Oubli de l'agent pour le dernier thème ajouté ([ticket 881](https://github.com/Tetram76/bdtheque-claude/issues/881)) | ⚙️ **Oui**<br/>*Tests Playwright, dans GitHub Actions*<br/>Heure, fuseau et thème sont fixés |
+| **Tests dans un navigateur** | • Parcours complets de l'application<br/>• Dans chaque thème | Chaque push qui peut changer l'affichage | ⛔ **Bloque**<br/>Fusion refusée, pour chaque thème | ⚙️ **Oui**<br/>*Tests Playwright, dans GitHub Actions*<br/>Heure, fuseau et thème sont fixés |
 | **Construction des images Docker** | Les images à installer se construisent | Chaque push qui modifie leur contenu | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Construction Docker, dans GitHub Actions* |
 | **Analyse de qualité** | • Nouveau code seulement<br/>• Note A en fiabilité, sécurité et maintenabilité<br/>• Couverture : au moins 80 %<br/>• Lignes dupliquées : au plus 3 %<br/>• Points sensibles tous examinés | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Service externe, SonarQube Cloud*<br/>L'éditeur fait évoluer ses règles |
 | **Traitement des problèmes de SonarQube Cloud** | • Chaque nouveau problème est corrigé, reporté, ou rejeté avec une justification publique<br/>• Même s'il ne fait pas échouer l'analyse | • Avant la revue de Codex<br/>• Puis après chaque push | ✋ **Bloque par règle** | 🧠 **Non** |
@@ -248,7 +248,7 @@ Ces contrôles portent sur la spécification, sur la documentation, et sur les t
 | **Tests des outils de contrôle** | • Les scripts des contrôles fonctionnent<br/>• Le verrou de lecture aussi | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
 | **Formes de test interdites** | Aucun test n'emploie une forme connue pour le rendre instable | Chaque compilation des tests | ⛔ **Bloque**<br/>La compilation échoue | ⚙️ **Oui**<br/>*Analyseur du compilateur .NET* |
 | **Répétition des tests sensibles au temps** | • Le test réussit à chaque fois<br/>• Y compris sur une machine chargée | Chaque ajout ou modification d'un tel test, ou du code qu'il exerce | ✋ **Bloque par règle**<br/>Un seul échec impose d'en traiter la cause | **Non**<br/>Le défaut recherché n'apparaît pas à chaque fois |
-| **Stabilité du réseau de test** | Le réseau n'a pas changé pendant les tests dans un navigateur, ce qui les fausserait | Chaque exécution de ces tests | ⛔ **Bloque**<br/>Fusion refusée, avec la même réserve que les tests dans un navigateur | ⚙️ **Oui**<br/>*Script shell, dans GitHub Actions* |
+| **Stabilité du réseau de test** | Le réseau n'a pas changé pendant les tests dans un navigateur, ce qui les fausserait | Chaque exécution de ces tests | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Script shell, dans GitHub Actions* |
 | **Tests de mutation** | • Des défauts sont introduits volontairement dans les règles métier<br/>• Les tests doivent les détecter | • Relevé **chaque semaine**<br/>• Traitement avec le fichier concerné, ou après un mois | 🔧 **Corrige**<br/>• Tests complétés quand une Pull Request touche leur fichier<br/>• Sinon, par une session dédiée | **En partie**<br/>⚙️ le relevé<br/>*Outil Stryker, dans GitHub Actions*<br/>🧠 le traitement |
 | **Environnement de validation** | Les données et le parcours présentés au propriétaire suivent l'application | Chaque push qui touche le code | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
 | **Tickets de suivi protégés** | Le ticket de suivi d'un contrôle régulier n'est pas fermé | Chaque fermeture de ticket | 🔧 **Corrige**<br/>Ticket rouvert aussitôt | ⚙️ **Oui**<br/>*Script shell, dans GitHub Actions* |
@@ -259,7 +259,6 @@ Ces contrôles portent sur la spécification, sur la documentation, et sur les t
 ### Ce que ces contrôles ne garantissent pas
 
 - **Un contrôle déterministe vérifie une présence, pas toujours une justesse.** La lecture imposée prouve que l'agent a reçu la règle, pas qu'il l'applique. Le contrôle de la documentation accepte une justification sans juger si elle est bonne. Celui de la dette vérifie une déclaration, pas la correction elle-même.
-- **L'agent peut mal installer un contrôle.** La spécification demande que GitHub exige tous les contrôles d'une Pull Request. En ajoutant le septième thème, le 21 décembre, l'agent n'a pas inscrit ses tests parmi ceux que GitHub exige, alors qu'une règle le demandait. L'oubli a été relevé le 29 décembre, et sa correction est prévue ([ticket 881](https://github.com/Tetram76/bdtheque-claude/issues/881)).
 - **Les revues ne bloquent que par règle.** GitHub n'exige aucune approbation : l'accord de Codex et celui du propriétaire tiennent à une règle que l'agent applique lui-même.
 - **L'agent est souvent juge de son propre travail.** Il apprécie les remarques reçues, vérifie ses écrans et rédige ses bilans.
 - **L'effet propre de chaque contrôle n'est pas connu.** Rien ne mesure ce que chacun a évité, sauf dans les quelques cas présentés avec les résultats.
@@ -360,11 +359,10 @@ Les remarques ont disparu sur la documentation. Sur les fonctionnalités, leur p
 - **Découverte** : au moins 110 erreurs (29 %) ont été relevées par le propriétaire du projet.
 - **Règle existante** : pour 201 erreurs, la session cite une règle ou une consigne qui aurait dû l'éviter. Pour 145 autres, elle répond qu'il n'y en avait aucune. Cela fait 58 % et 42 % des réponses. Les 28 erreurs restantes n'en ont pas : elles viennent des premiers bilans, qui ne posaient pas toujours la question.
 
-Trois exemples :
+Deux exemples :
 
 - **Corriger cas par cas** : un outil d'analyse de commandes a été corrigé remarque après remarque, chaque correction ouvrant un nouveau défaut. Sa conception a été abandonnée après sept tours de revue.
 - **Garder une règle pour soi** : une règle donnée par le propriétaire a été notée dans la mémoire de l'agent, au lieu de la spécification, commune à toutes les sessions. Il a dû le corriger, et des bilans le signalent à plusieurs reprises.
-- **Écraser un fichier** : deux variables dont le nom ne différait que par la casse ont été confondues. Le fichier a été restauré.
 
 **Les longues sessions se trompent-elles plus ?** Quand une conversation devient trop longue, elle est remplacée par un résumé.
 
@@ -413,7 +411,7 @@ Une session ne connaît pas le déroulement des autres. Son bilan garde ce qu'el
 | **Efficacité** | • Ce qu'elle a dû chercher faute de l'avoir reçu<br/>• Ce qui lui a fait perdre du temps | • 228 recherches évitables<br/>• 425 contretemps |
 | **Erreurs** | • Ce qui l'a trompée<br/>• La règle qui aurait dû l'éviter | 374 erreurs |
 
-Un contretemps est une commande à relancer, un essai abandonné, un travail à reprendre ou une panne d'un service. Par exemple, une session a attendu environ quatre minutes les réponses de SonarQube Cloud, avant de les obtenir en quelques secondes avec une autre commande.
+Un contretemps est une commande à relancer, un essai abandonné, un travail à reprendre ou une panne d'un service.
 
 **Un bilan se compose de deux parties, l'une mesurée, l'autre jugée.**
 
