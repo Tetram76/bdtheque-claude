@@ -196,8 +196,8 @@ public sealed class MergeTests : BunitContext
     public void Data_OfTheMergedRecords_HaveTheHeadsTheViewGives_TheirDetailForTheFirstGroupPresented()
     {
         var view = Render<MergeView>(parameters => parameters
-            .Add(p => p.First, new MergeRecordHead("Dupuis", "3 séries · 2 collections", Modified))
-            .Add(p => p.Second, new MergeRecordHead("Éditions Dupuis", null, Modified))
+            .Add(p => p.First, new MergeRecordHead(EntityKind.Publisher, "Dupuis", "3 séries · 2 collections", Modified))
+            .Add(p => p.Second, new MergeRecordHead(EntityKind.Publisher, "Éditions Dupuis", null, Modified))
             .AddChildContent<MergeData>()
             .AddChildContent<MergeData>(data => data.Add(p => p.Title, "Collections homonymes").Add(p => p.Kicker, "Collections")));
 
@@ -216,7 +216,7 @@ public sealed class MergeTests : BunitContext
     public void Data_InTheLead_PresentsTheHeadsOfTheMergedRecordsAlone()
     {
         var view = Render<MergeView>(parameters => parameters
-            .Add(p => p.First, new MergeRecordHead("Star Wars", "1 sous-univers", Modified)).Add(p => p.Second, new MergeRecordHead("Star wars", null, Modified))
+            .Add(p => p.First, new MergeRecordHead(EntityKind.Universe, "Star Wars", "1 sous-univers", Modified)).Add(p => p.Second, new MergeRecordHead(EntityKind.Universe, "Star wars", null, Modified))
             .AddChildContent<MergeData>(data => data.Add(p => p.Framed, false).Add(p => p.Lead, true).AddChildContent("<p class=\"row\">ignored</p>")));
 
         var lead = view.Find(".merge-records-lead");
@@ -231,7 +231,7 @@ public sealed class MergeTests : BunitContext
     {
         var data = Render<MergeData>(parameters => parameters
             .Add(p => p.Framed, false)
-            .Add(p => p.First, new MergeRecordHead("Clone Wars", null, Modified)).Add(p => p.Second, new MergeRecordHead("Clone wars", null, Modified)));
+            .Add(p => p.First, new MergeRecordHead(EntityKind.Universe, "Clone Wars", null, Modified)).Add(p => p.Second, new MergeRecordHead(EntityKind.Universe, "Clone wars", null, Modified)));
 
         Assert.Equal(["Clone Wars", "Clone wars"], data.FindAll(".merge-data-head strong").Select(h => h.TextContent));
         Assert.Equal(2, data.FindAll(".merge-data-head-detail").Count);
@@ -246,11 +246,30 @@ public sealed class MergeTests : BunitContext
     public void Data_OfTheMergedRecords_MarkTheirHeads_ForTheSmartphone()
     {
         var view = Render<MergeView>(parameters => parameters
-            .Add(p => p.First, new MergeRecordHead("Gotlib", "crédité sur 2 séries", Modified))
-            .Add(p => p.Second, new MergeRecordHead("Marcel Gotlib", null, Modified))
+            .Add(p => p.First, new MergeRecordHead(EntityKind.Author, "Gotlib", "crédité sur 2 séries", Modified))
+            .Add(p => p.Second, new MergeRecordHead(EntityKind.Author, "Marcel Gotlib", null, Modified))
             .AddChildContent<MergeData>());
 
         Assert.Equal(["Gotlib", "Marcel Gotlib"], view.FindAll(".merge-records-head strong").Select(h => h.TextContent));
+    }
+
+    // The mention of the last modification agrees with the type of the merged records
+    // (fonctionnel/presentation/langue-et-culture-d-affichage.md, #863).
+    [Theory]
+    [InlineData(EntityKind.Album, "modifié le")]
+    [InlineData(EntityKind.Author, "modifié le")]
+    [InlineData(EntityKind.Edition, "modifiée le")]
+    [InlineData(EntityKind.Genre, "modifié le")]
+    [InlineData(EntityKind.Publisher, "modifié le")]
+    [InlineData(EntityKind.Series, "modifiée le")]
+    [InlineData(EntityKind.Universe, "modifié le")]
+    public void Data_SaysTheLastModification_InAgreementWithTheTypeOfTheRecords(EntityKind kind, string mention)
+    {
+        var data = Render<MergeData>(parameters => parameters
+            .Add(p => p.Framed, false)
+            .Add(p => p.First, new MergeRecordHead(kind, "A", null, Modified)).Add(p => p.Second, new MergeRecordHead(kind, "B", null, Modified)));
+
+        Assert.All(data.FindAll(".merge-data-head-detail"), detail => Assert.StartsWith($"{mention} ", detail.TextContent.Trim(), StringComparison.Ordinal));
     }
 
     // What is attached to a record, in its head, as its list says it; the saved searches designate the record, said with what
@@ -259,11 +278,11 @@ public sealed class MergeTests : BunitContext
     public void Head_SaysWhatIsAttachedToTheRecord_WithoutTheSavedSearches()
     {
         Assert.Equal(
-            new MergeRecordHead("SF", "12 séries · 1 album", Modified),
-            Texts.Head("SF", [(EntityKind.Series, 12), (EntityKind.Album, 1), (EntityKind.Universe, 0), (EntityKind.SavedSearch, 2)], Modified));
-        Assert.Equal(new MergeRecordHead("SF", null, Modified), Texts.Head("SF", [(EntityKind.SavedSearch, 2)], Modified));
+            new MergeRecordHead(EntityKind.Genre, "SF", "12 séries · 1 album", Modified),
+            Texts.Head(EntityKind.Genre, "SF", [(EntityKind.Series, 12), (EntityKind.Album, 1), (EntityKind.Universe, 0), (EntityKind.SavedSearch, 2)], Modified));
+        Assert.Equal(new MergeRecordHead(EntityKind.Genre, "SF", null, Modified), Texts.Head(EntityKind.Genre, "SF", [(EntityKind.SavedSearch, 2)], Modified));
         Assert.Equal(
-            new MergeRecordHead("Gotlib", "crédité sur 2 séries", Modified), Texts.Head("Gotlib", [(EntityKind.Series, 2)], Modified, "crédité sur {0}"));
+            new MergeRecordHead(EntityKind.Author, "Gotlib", "crédité sur 2 séries", Modified), Texts.Head(EntityKind.Author, "Gotlib", [(EntityKind.Series, 2)], Modified, "crédité sur {0}"));
         Assert.Equal(
             [(EntityKind.Album, 2), (EntityKind.SavedSearch, 1)],
             MergeTexts.Of([new MergeLinkCount(EntityKind.Album, 3, 1, 2, 0), new MergeLinkCount(EntityKind.SavedSearch, 1, 0, 1, 0)], MergeSide.Second));

@@ -389,6 +389,7 @@ else
     {
         var withdrawn = Preview!.WithdrawnPurchaseIntents.Contains(side) ? 1 : 0;
         return Merge.Head(
+            EntityKind.Album,
             LabelOf(record),
             MergeTexts.Of(Preview.Links, side).Select(l => (l.Kind, l.Count + (l.Kind == EntityKind.PurchaseIntent ? withdrawn : 0))),
             record.ModifiedAt);

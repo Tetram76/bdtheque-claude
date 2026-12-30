@@ -47,10 +47,29 @@
     display: none;
 }
 
+.save-bar-controls {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+    margin-inline-start: auto;
+}
+
+/* With options, the bar may not hold on one line: its state then goes on its own, rather than shrinking under the width of its
+   text against controls that keep their size; on the narrowest screens, the options and the actions part too. */
+.save-bar-content:has(.save-bar-options) {
+    flex-wrap: wrap;
+}
+
+.save-bar-controls:has(.save-bar-options) {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
 .save-bar-options {
     display: flex;
     flex: none;
-    margin-inline-start: auto;
     font-size: var(--font-size-small);
 }
 
