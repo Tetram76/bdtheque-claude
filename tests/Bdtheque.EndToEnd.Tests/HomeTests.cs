@@ -167,9 +167,15 @@ public sealed partial class DashboardHomeTests(CollectionApplication application
         await Assertions.Expect(entry.Locator(".cover")).ToHaveCSSAsync("transform", "none");
     }
 
-    // The title of the spotlight: the favourite of the bookseller in a bookshop (visuel/dashboard/la-vitrine-de-librairie.md),
-    // the common one otherwise.
-    private static string SpotlightTitle(string theme) => theme == "librairie" ? "Le coup de cœur du jour" : "À la une aujourd'hui !";
+    // The title of the spotlight, in the words of the theme (visuel/dashboard/), or in the common ones.
+    private static string SpotlightTitle(string theme) => theme switch
+    {
+        "librairie" => "Le coup de cœur du jour",
+        "couverture" => "À la une aujourd'hui",
+        "festival" => "À l'affiche aujourd'hui !",
+        "fanzine" => "À la une !",
+        _ => "À la une aujourd'hui !",
+    };
 
     // The accessible name of a publisher leading to its site: its name, then the announcement of a site out of the application.
     [GeneratedRegex("^Casterman.*site externe$")]

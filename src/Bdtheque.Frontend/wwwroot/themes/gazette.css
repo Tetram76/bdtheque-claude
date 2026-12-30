@@ -97,6 +97,9 @@
     --home-photo-display: block;
     --home-start-background: var(--color-surface-inverse);
     --home-start-text: var(--color-text-on-inverse);
+    --home-start-button-fill: var(--color-accent);
+    --home-start-button-text: var(--color-text-on-accent);
+    --home-start-button-border: var(--color-accent);
 
     /* The records: the visual tilted, on a white background with a pale shadow; the genres in reversed colors, the
        universes in the pale rose of the rules of the paper, the amber being the possession of an album beside them
@@ -155,4 +158,34 @@
 
 [data-theme="gazette"] .block-kicker {
     letter-spacing: 0.1em;
+}
+
+/* The headline of the front page, the greeting or the title of an empty collection, in italics; its quotation marks are part
+   of its text (visuel/dashboard/la-gazette.md). */
+[data-theme="gazette"] :is([data-area="greeting"], [data-area="main"]) .block-title {
+    margin-block-end: var(--space-l);
+    font-size: clamp(1.625rem, 4vw, 3.25rem);
+    font-style: italic;
+    font-weight: 600;
+    line-height: 1.02;
+}
+
+/* The article of an empty collection: its text opened by a drop cap, which the text always wraps, then the mention of the
+   documentary base under a pale rule. */
+[data-theme="gazette"] .empty-collection-lead + p {
+    display: flow-root;
+}
+
+[data-theme="gazette"] .empty-collection-lead + p::first-letter {
+    float: left;
+    padding: 0.375rem 0.3125rem 0 0;
+    font-family: var(--font-heading);
+    font-size: 3.3em;
+    font-weight: var(--font-weight-heading);
+    line-height: 0.8;
+}
+
+[data-theme="gazette"] .empty-collection-text .empty-collection-aside {
+    padding-block-start: 0.625rem;
+    border-block-start: 1px solid var(--color-rule);
 }

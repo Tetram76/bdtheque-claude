@@ -547,6 +547,11 @@
     border-block-end: 1px solid #B8924A;
 }
 
+/* The plate « Ouvert » and its counters are a single sheet: the gap of the door does not cut it. */
+[data-theme="librairie"] .home-board .dashboard-door {
+    margin-block-end: -2px;
+}
+
 /* The two strings of the plate, under the transom. */
 [data-theme="librairie"] :is(.dashboard-door, .empty-collection-door > span)::before {
     content: "";

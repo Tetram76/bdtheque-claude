@@ -150,6 +150,20 @@
     --home-caption-padding: 0.25rem 0.625rem;
     --home-caption-border: 3px solid #111111;
     --home-caption-background: #FFFFFF;
+    --home-page-number-display: inline;
+    /* An empty collection: its links as white labels ringed with ink, its button of black ink. */
+    --home-browse-link-padding: 0.3125rem 0.875rem;
+    --home-browse-link-fill: #FFFFFF;
+    --home-browse-link-text: #111111;
+    --home-browse-link-weight: var(--font-weight-strong);
+    --home-browse-link-decoration: none;
+    --home-browse-link-border: 3px solid #111111;
+    --home-browse-link-radius: 999px;
+    --home-browse-arrow-display: none;
+    --home-start-padding: 0;
+    --home-start-button-fill: #111111;
+    --home-start-button-text: #FFFFFF;
+    --home-start-button-border: #111111;
 
     /* The records: cases apart enough for the balloons of their titles; the visual in a white frame ringed with ink,
        tilted, with its black shadow (visuel/fiche-album/declinaison-par-theme.md). */
@@ -295,4 +309,106 @@
 [data-theme="planche"] .block-title[data-shape="star"] {
     margin: calc(-1 * var(--space-l) + 0.125rem) calc(5% + 1rem) 2.625rem;
     padding: 1.875rem 2.75rem;
+}
+
+/* What is drawn past a case (the spikes of a noise, the lines past a corner) never widens the page. */
+[data-theme="planche"] .app-main {
+    overflow-x: clip;
+}
+
+/* On a smartphone, the cover in the spotlight goes past its case without reaching the edge of the screen. */
+@media (max-width: 47.99rem) {
+    [data-theme="planche"] {
+        --home-spotlight-cover-offset: -1.25rem;
+    }
+}
+
+/* The links of an empty collection, close enough for the three lists to hold on one line; its call to the administration,
+   whose mention of the login is a caption box set in the corner of its case, as the one of the latest arrivals. */
+[data-theme="planche"] .home-board-empty .empty-collection-links {
+    gap: 0.5rem;
+    line-height: 1.6;
+}
+
+[data-theme="planche"] .home-board-empty .empty-collection-links a {
+    display: inline-block;
+}
+
+[data-theme="planche"] .home-board-empty .empty-collection-start {
+    position: static;
+    padding-block-end: 2.5rem;
+}
+
+/* The content of this case, whose container no longer comes above the drawn edges, does so itself. */
+[data-theme="planche"] .home-board-empty .empty-collection-start > * {
+    position: relative;
+}
+
+[data-theme="planche"] .home-board-empty .empty-collection-start a.button {
+    padding: 0.5625rem 1.25rem;
+    border-width: 3px;
+    border-radius: 0;
+    box-shadow: 4px 4px 0 #FFFFFF;
+}
+
+[data-theme="planche"] .home-board-empty .empty-collection-lead {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+}
+
+[data-theme="planche"] .home-board-empty .empty-collection-start .empty-collection-aside {
+    position: absolute;
+    inset: auto var(--home-caption-inset) var(--home-caption-inset) auto;
+    margin: 0;
+    padding: var(--home-caption-padding);
+    border: var(--home-caption-border);
+    background: var(--home-caption-background);
+}
+
+/* The greeting, in the middle of its case; the titles of the latest arrivals and of the call to the administration, at the
+   end of theirs. */
+[data-theme="planche"] .home-board .block[data-area="greeting"] {
+    display: grid;
+    place-items: center;
+}
+
+[data-theme="planche"] .home-board .block[data-area="greeting"] .block-title {
+    margin-block: 0.25rem 1rem;
+    text-align: center;
+}
+
+[data-theme="planche"] .home-board :is([data-area="latest"], [data-area="start"]) .block-title {
+    margin-inline-start: auto;
+}
+
+/* The shelf of an empty collection, its leaning book in a hue that is not the one of its case, apart from the black bookend;
+   large, on the right of the texts, on a wide screen. */
+[data-theme="planche"] .home-board-empty .shelf-book {
+    fill: var(--color-palette-5);
+    stroke-width: 2;
+}
+
+[data-theme="planche"] .home-board-empty .block:is([data-tint="5"], [data-tint="12"]) .shelf-book {
+    fill: var(--color-palette-1);
+}
+
+@media (min-width: 48rem) {
+    [data-theme="planche"] .home-board-empty .empty-collection-text {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: 1fr repeat(3, auto);
+        column-gap: 2rem;
+        align-items: end;
+    }
+
+    [data-theme="planche"] .home-board-empty .empty-collection-text > p {
+        grid-column: 1;
+    }
+
+    [data-theme="planche"] .home-board-empty .empty-collection-shelf {
+        grid-column: 2;
+        grid-row: 1 / span 4;
+        justify-self: end;
+        inline-size: min(100%, 26rem);
+    }
 }

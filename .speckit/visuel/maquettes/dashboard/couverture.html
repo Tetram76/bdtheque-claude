@@ -50,6 +50,9 @@ a{text-decoration:none;color:inherit}
   .tools.search{flex:1 1 100% !important}
   .hero{grid-template-columns:minmax(0,1fr);gap:14px}
   .hero-book{order:-1;width:40%;justify-self:center}
+  /* Under its tag, above the name of its album: the texts join the grid of the album. */
+  .featured>a:first-child{display:contents !important}
+  .featured .tag{order:-2;justify-self:start}
   .stage{background-position:50% 0,0 0,0 0}
   .shelf{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:24px}
   .card{border-radius:20px;padding:16px;gap:10px}
@@ -114,26 +117,27 @@ a{text-decoration:none;color:inherit}
 
     <sc-if value="{{full}}">
     <section aria-labelledby="h-hero" class="wrap" style="padding-top: clamp(16px, 3.6vw, 40px); padding-bottom: clamp(20px, 3vw, 36px)">
-      <div class="hero">
-        <div style="display: flex; flex-direction: column; gap: clamp(14px, 2.4vw, 24px); min-width: 0">
+      <div style="display: flex; flex-direction: column; gap: clamp(14px, 2.4vw, 24px); min-width: 0">
           <h1 id="h-hero" style="margin: 0; font-size: clamp(30px, 4.6vw, 60px); font-weight: 900; line-height: 1; letter-spacing: -.045em; text-wrap: balance">{{heroLine}}</h1>
           <div class="counters" style="display: flex; flex-wrap: wrap; gap: 8px">
             <sc-for list="{{counters}}" as="c">
               <a href="#" class="glass" style="padding: 8px 16px; display: flex; align-items: baseline; gap: 8px"><strong style="font-size: 28px; font-weight: 900; letter-spacing: -.03em">{{c.n}}</strong><span style="font-weight: 600; color: rgba(255,255,255,.75)">{{c.label}}</span></a>
             </sc-for>
           </div>
-          <a href="#" aria-labelledby="h-featured" style="display: flex; flex-direction: column; gap: 7px; padding-top: clamp(12px, 2vw, 20px); border-top: 1px solid rgba(255,255,255,.22)">
-            <span style="align-self: flex-start; padding: 3px 11px; border-radius: 999px; background: var(--acc); color: var(--on-acc); font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase">À la une aujourd'hui</span>
+          <!-- The album stands beside the texts of its edition, under the greeting and the counters (#312). -->
+          <div class="hero featured" style="align-items: start; padding-top: clamp(12px, 2vw, 20px); border-top: 1px solid rgba(255,255,255,.22)">
+          <a href="#" aria-labelledby="h-featured" style="display: flex; flex-direction: column; gap: 7px">
+            <span class="tag" style="align-self: flex-start; padding: 3px 11px; border-radius: 999px; background: var(--acc); color: var(--on-acc); font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase">À la une aujourd'hui</span>
             <span id="h-featured" style="font-size: clamp(22px, 2.6vw, 32px); font-weight: 800; line-height: 1.08; letter-spacing: -.03em">{{une.label}}</span>
             <span style="font-size: 14px; font-weight: 600; color: rgba(255,255,255,.75)">{{une.edition}}</span>
             <span style="max-width: 62ch; color: rgba(255,255,255,.92)">{{une.summary}}</span>
             <span style="font-weight: 800">Voir l'album →</span>
           </a>
-        </div>
         <a href="#" class="lift hero-book" aria-hidden="true" tabindex="-1" style="display: block; padding: 0 7%">
           <span class="book" style="--sp: color-mix(in srgb, var(--deep) 80%, #000000); --t: 26px"><span class="cv" style="background: {{une.cv.bg}}"><span class="cv-art" style="background: {{une.cv.art}}"></span><span class="cv-series" style="color: {{une.cv.ink}}">{{une.cv.series}}</span><span class="cv-title" style="color: {{une.cv.titleInk}}">{{une.cv.title}}</span></span><span class="spine"></span><span class="pages"></span></span>
           <span class="glow" style="height: 30px"></span>
         </a>
+          </div>
       </div>
     </section>
 

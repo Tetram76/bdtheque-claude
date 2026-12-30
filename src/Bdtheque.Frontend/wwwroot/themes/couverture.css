@@ -133,6 +133,17 @@
     --home-latest-cover-width: 100%;
     --home-counter-background: rgb(255 255 255 / 0.1);
     --home-counter-radius: 1rem;
+    --home-counters-display: flex;
+    --home-counter-figure-size: 1.75rem;
+    --home-spotlight-link-display: block;
+    /* An empty collection: its links as tinted pills. */
+    --home-browse-link-padding: 0.375rem 0.875rem;
+    --home-browse-link-fill: var(--day-tint);
+    --home-browse-link-text: var(--day-deep-text);
+    --home-browse-link-weight: var(--font-weight-strong);
+    --home-browse-link-decoration: none;
+    --home-browse-link-radius: 999px;
+    --home-start-padding: 0;
     --home-shelf-display: none;
     --home-first-album-display: flex;
     --home-start-button-fill: var(--day-accent);
@@ -308,10 +319,136 @@
     text-transform: uppercase;
 }
 
-/* The call to the administration of an empty collection, a block of the deep colour. */
+/* The counters, translucent tags slightly in relief, the figure before its unit; three columns on a smartphone, the figure
+   above it. */
+[data-theme="couverture"] .home-board .dashboard-counters {
+    gap: 0.5rem;
+    text-align: start;
+}
+
+[data-theme="couverture"] .home-board .dashboard-counters li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+
+[data-theme="couverture"] .home-board .dashboard-counters strong {
+    font-weight: 900;
+    letter-spacing: -0.03em;
+}
+
+@media (max-width: 47.99rem) {
+    [data-theme="couverture"] {
+        --home-counters-display: grid;
+        --home-counter-figure-size: 1.375rem;
+    }
+
+    [data-theme="couverture"] .home-board .dashboard-counters li {
+        flex-direction: column;
+        gap: 0.125rem;
+        padding: 0.375rem 0.75rem;
+    }
+
+    /* The album in the spotlight in the middle, its halo behind it, wherever the height of the stage sets it: the halo of
+       the stage, placed on its height, would fall beside it, under the texts. It fades out before the texts below. */
+    [data-theme="couverture"] .home-board:not(.home-board-empty) {
+        --stage-halo-radius-x: 0;
+    }
+
+    [data-theme="couverture"] .home-board .dashboard-spotlight {
+        isolation: isolate;
+    }
+
+    [data-theme="couverture"] .home-board .dashboard-spotlight .cover-slot {
+        margin-inline: auto;
+    }
+
+    [data-theme="couverture"] .home-board .dashboard-spotlight::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: -1.5rem calc(-1 * var(--page-gutter)) auto;
+        block-size: 17rem;
+        background: radial-gradient(ellipse 50% 50%, var(--day-halo) 0, transparent 75%);
+        pointer-events: none;
+    }
+
+    [data-theme="couverture"] .home-board-empty {
+        --stage-halo-x: 0.5;
+        --stage-halo-y: 22%;
+        --stage-halo-radius-x: 0.55;
+        --stage-halo-radius-y: 30%;
+    }
+}
+
+/* An empty collection: its badge, its title and its texts one under the other, and the place of the first album above them
+   on a smartphone, on their right on a wide screen. */
+[data-theme="couverture"] .home-board-empty [data-area="main"] {
+    display: grid;
+    align-content: start;
+}
+
+[data-theme="couverture"] .home-board-empty [data-area="main"] :is(header, .empty-collection-main, .empty-collection-text) {
+    display: contents;
+}
+
+[data-theme="couverture"] .home-board-empty .empty-collection-first-album {
+    order: -2;
+    margin-block-end: var(--space-xl);
+}
+
+[data-theme="couverture"] .home-board-empty .empty-collection-badge {
+    order: -1;
+}
+
+@media (min-width: 48rem) {
+    [data-theme="couverture"] .home-board-empty [data-area="main"] {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: repeat(5, auto) 1fr;
+        column-gap: var(--space-xl);
+        padding-block-start: var(--space-l);
+    }
+
+    [data-theme="couverture"] .home-board-empty [data-area="main"] > *,
+    [data-theme="couverture"] .home-board-empty [data-area="main"] :is(.block-title, .empty-collection-text > *) {
+        grid-column: 1;
+    }
+
+    [data-theme="couverture"] .home-board-empty .empty-collection-first-album {
+        grid-column: 2;
+        grid-row: 1 / span 6;
+        margin-inline: 1rem;
+    }
+
+    [data-theme="couverture"] .home-board-empty [data-area="main"] p:not(.empty-collection-badge) {
+        max-inline-size: 60ch;
+    }
+}
+
+/* Its links, pills slightly in relief, each list in a tint of its own, the advanced search in the tint of the day. */
+[data-theme="couverture"] .home-board-empty .empty-collection-links {
+    gap: 0.625rem;
+}
+
+[data-theme="couverture"] .home-board-empty .empty-collection-links a {
+    display: inline-block;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 3px 8px -3px color-mix(in srgb, var(--day-deep) 40%, transparent);
+}
+
+[data-theme="couverture"] .home-board-empty ul.empty-collection-links a {
+    color: var(--color-text-on-palette);
+}
+
+[data-theme="couverture"] .home-board-empty .empty-collection-links a[data-link="albums"] { background: var(--color-palette-2); }
+[data-theme="couverture"] .home-board-empty .empty-collection-links a[data-link="series"] { background: var(--color-palette-4); }
+[data-theme="couverture"] .home-board-empty .empty-collection-links a[data-link="authors"] { background: var(--color-palette-5); }
+
+/* The call to the administration of an empty collection, a block of the deep colour, lightened as the field of the header. */
 [data-theme="couverture"] [data-area="start"] {
-    --block-fill: var(--day-deep);
-    --focus-gap: var(--day-deep);
+    --block-fill: var(--day-header-field);
+    --focus-gap: var(--day-header-field);
     --color-text: #FFFFFF;
     --color-text-secondary: var(--day-light-on-deep);
     --color-accent-text: #FFFFFF;
@@ -413,5 +550,18 @@
 
     [data-theme="couverture"] .cover-volume:hover::before {
         inline-size: calc(var(--book-thickness) * 0.28);
+    }
+}
+
+/* The link to the albums on the line of the title of the latest arrivals, at its end, on a wide screen. */
+@media (min-width: 48rem) {
+    [data-theme="couverture"] .home-board .block[data-area="latest"] {
+        position: relative;
+    }
+
+    [data-theme="couverture"] .home-board .dashboard-caption {
+        position: absolute;
+        inset: 0.25rem 0 auto auto;
+        font-size: var(--font-size-text);
     }
 }

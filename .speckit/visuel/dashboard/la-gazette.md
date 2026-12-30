@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'La gazette'
 description: 'Alternative « La gazette » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:15:45Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T08:48:05Z }
 ---
 
 # La gazette
@@ -18,7 +18,8 @@ Le dashboard mis en page comme la une d'un journal. Source : `gazette.html`.
 
 De haut en bas :
 
-- **En-tête de journal** : un bandeau « Édition du jour · n° » suivi du nombre d'albums (il cache un easter egg, [Easter eggs](../../fonctionnel/easter-eggs.md)), avec la recherche et l'aide ; puis le titre « La Gazette de la BDthèque » ; enfin le menu, sous un filet, avec l'entrée active soulignée de l'accent.
+- **En-tête**, commun à tous les écrans : le nom de l'application, son point final ambre, le menu, avec l'entrée active soulignée de l'accent, la recherche et l'aide, sur un double filet. La une n'a pas de grand titre de journal (décision de l'utilisateur, #198).
+- **Bandeau** « Édition du jour · n° » suivi du nombre d'albums, au-dessus de la une (il cache un easter egg, [Easter eggs](../../fonctionnel/easter-eggs.md)).
 - **La une**, sur deux tiers de la largeur :
   - La **phrase d'accueil** est le gros titre, en italique et entre guillemets, tirée au hasard dans la liste commune.
   - Les **compteurs** (albums, séries, éditions) forment un bandeau de trois colonnes.
@@ -33,7 +34,7 @@ De haut en bas :
 
 ## Collection vide
 
-- **En-tête de journal** : le bandeau devient « Édition du jour · Numéro zéro », sans le champ de recherche ; le titre et le menu restent.
+- **En-tête** : sans le champ de recherche. Le bandeau « Édition du jour » n'est pas affiché, sans « Numéro zéro » à sa place (décision de l'utilisateur, #198).
 - **La une**, sur deux tiers de la largeur :
   - « Exclusif : le premier album fera bientôt la une ! » est le gros titre, en italique et entre guillemets ;
   - à gauche, un emplacement de photo réservé, barré en croix et marqué « Photo à venir », dans un cadre ambre incliné comme la couverture à la une ;

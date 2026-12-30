@@ -48,6 +48,9 @@
   <data name="HelpOnThisPage" xml:space="preserve">
     <value>Aide sur cette page</value>
   </data>
+  <data name="PageNumber" xml:space="preserve">
+    <value>— 1 —</value>
+  </data>
   <data name="AudienceMeasurement" xml:space="preserve">
     <value>Mesure d&apos;audience</value>
   </data>

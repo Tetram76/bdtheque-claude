@@ -3,3 +3,20 @@
     margin-inline-start: auto;
     font-weight: var(--font-weight-strong);
 }
+
+/* The number of the page, in the middle of the foot on a wide screen, between its two ends on a smartphone. */
+.footer-page-number {
+    display: var(--home-page-number-display);
+    margin-inline-start: auto;
+    font-family: var(--font-heading);
+    font-size: var(--font-size-text);
+    font-weight: var(--font-weight-heading);
+}
+
+@media (min-width: 48rem) {
+    .footer-page-number {
+        position: absolute;
+        inset-inline-start: 50%;
+        translate: -50% 0;
+    }
+}

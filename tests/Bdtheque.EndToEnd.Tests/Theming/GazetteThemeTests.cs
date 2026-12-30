@@ -16,13 +16,13 @@ namespace Bdtheque.EndToEnd.Tests.Theming;
 [Collection(ApplicationCollection.Name)]
 public sealed class GazetteThemeTests(ApplicationHost application) : BrowserTest<ApplicationHost>(application)
 {
-    private static readonly ViewportSize Desktop = new() { Width = 1440, Height = 900 };
+    internal static readonly ViewportSize Desktop = new() { Width = 1440, Height = 900 };
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    private const string Ink = "rgb(43, 16, 48)";
+    internal const string Ink = "rgb(43, 16, 48)";
     private const string Paper = "rgb(251, 243, 234)";
-    private const string Amber = "rgb(255, 181, 71)";
+    internal const string Amber = "rgb(255, 181, 71)";
 
     [Fact]
     public async Task Blocks_AreOpenedByARuleOfInk_WithoutAFrame()
@@ -123,4 +123,95 @@ public sealed class GazetteThemeTests(ApplicationHost application) : BrowserTest
     }
 
     private sealed record Edges(string Top, string TopColor, string TopStyle, string[] Sides, string Background, string Shadow);
+}
+
+/// <summary>
+/// The front page of a collection (visuel/dashboard/la-gazette.md, Présentation): its greeting is the headline, in italics.
+/// </summary>
+[Collection(CollectionApplication.Name)]
+public sealed class CollectionGazetteThemeTests(CollectionApplication application) : BrowserTest<CollectionApplication>(application)
+{
+    // In the italic face of Fraunces served by the application, never slanted by the browser.
+    [Fact]
+    public async Task Greeting_IsAHeadlineInItalics()
+    {
+        var page = await NewPageInThemeAsync(ThemeCatalog.Gazette.Key, GazetteThemeTests.Desktop);
+        await PageReadiness.GotoAsync(page, AppPaths.Home);
+        await page.EvaluateAsync("() => document.fonts.ready");
+
+        await HeadlineAssertions.IsInItalicsAsync(page, "greeting");
+    }
+}
+
+/// <summary>
+/// The front page of an empty collection (visuel/dashboard/la-gazette.md, Collection vide): its headline in italics, the drop
+/// cap of its text, the rule above the mention of the documentary base, and the amber button of the administration.
+/// </summary>
+[Collection(EmptyCollectionApplication.Name)]
+public sealed class EmptyCollectionGazetteThemeTests(EmptyCollectionApplication application) : BrowserTest<EmptyCollectionApplication>(application)
+{
+    [Fact]
+    public async Task Title_IsAHeadlineInItalics()
+    {
+        var page = await OpenAsync();
+
+        await HeadlineAssertions.IsInItalicsAsync(page, "main");
+    }
+
+    [Fact]
+    public async Task Text_OpensWithADropCap()
+    {
+        var page = await OpenAsync();
+
+        var letter = await page.GetByText("Le tableau de bord s'affichera").EvaluateAsync<string[]>("""
+            text => {
+                const letter = getComputedStyle(text, '::first-letter');
+                return [letter.float, String(parseFloat(letter.fontSize) > 3 * parseFloat(getComputedStyle(text).fontSize))];
+            }
+            """);
+
+        Assert.Equal(["left", "true"], letter);
+    }
+
+    [Fact]
+    public async Task DocumentaryMention_IsUnderAPaleRule()
+    {
+        var page = await OpenAsync();
+
+        var rule = await page.GetByText("restent consultables").EvaluateAsync<string[]>(
+            "text => [getComputedStyle(text).borderTopWidth, getComputedStyle(text).borderTopStyle, getComputedStyle(text).borderTopColor]");
+
+        Assert.Equal(["1px", "solid", "rgb(217, 198, 207)"], rule);
+    }
+
+    [Fact]
+    public async Task AdministrationButton_IsAmber()
+    {
+        var page = await OpenAsync();
+
+        var button = await page.GetByRole(AriaRole.Link, new() { Name = "Ouvrir l'administration" }).EvaluateAsync<string[]>(
+            "button => [getComputedStyle(button).backgroundColor, getComputedStyle(button).color]");
+
+        Assert.Equal([GazetteThemeTests.Amber, GazetteThemeTests.Ink], button);
+    }
+
+    private async Task<IPage> OpenAsync()
+    {
+        var page = await NewPageInThemeAsync(ThemeCatalog.Gazette.Key, GazetteThemeTests.Desktop);
+        await PageReadiness.GotoAsync(page, AppPaths.Home);
+        await page.EvaluateAsync("() => document.fonts.ready");
+        return page;
+    }
+}
+
+file static class HeadlineAssertions
+{
+    public static async Task IsInItalicsAsync(IPage page, string area)
+    {
+        Assert.Equal("italic", await page.Locator($"[data-area='{area}'] h2").EvaluateAsync<string>("title => getComputedStyle(title).fontStyle"));
+        Assert.True(await page.EvaluateAsync<bool>("""
+            () => [...document.fonts].some(font =>
+                font.family.replaceAll('"', '') === 'Fraunces' && font.style === 'italic' && font.status === 'loaded')
+            """), "The italic face of Fraunces was not loaded from the application.");
+    }
 }

@@ -554,3 +554,37 @@
     rotate: -1.5deg;
     mix-blend-mode: multiply;
 }
+
+/* The empty place of a cover stands beside the whole greeting, its masthead and its title included, on a wide screen. */
+@media (min-width: 48rem) {
+    [data-theme="fanzine"] .home-board-empty .block[data-area="main"] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 2.5rem;
+        align-content: start;
+    }
+
+    [data-theme="fanzine"] .home-board-empty [data-area="main"] .empty-collection-main {
+        display: contents;
+    }
+
+    [data-theme="fanzine"] .home-board-empty .empty-collection-paste {
+        grid-column: 2;
+        grid-row: 1 / span 3;
+        align-self: center;
+        margin-inline: 2.5rem;
+    }
+}
+
+/* The link to the albums on the line of the title of the latest arrivals, at its end, on a wide screen. */
+@media (min-width: 48rem) {
+    [data-theme="fanzine"] .home-board .block[data-area="latest"] {
+        position: relative;
+    }
+
+    [data-theme="fanzine"] .home-board .dashboard-caption {
+        position: absolute;
+        inset: 0.25rem 0 auto auto;
+        font-size: var(--font-size-text);
+    }
+}

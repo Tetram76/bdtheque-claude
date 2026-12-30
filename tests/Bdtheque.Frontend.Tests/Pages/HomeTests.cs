@@ -91,7 +91,7 @@ public sealed class HomeTests : BunitContext, IDisposable
     // of the page, the only heading of level 1, whatever the decorations that paint them elsewhere (the window of a bookshop).
     [Theory]
     [InlineData("planche", "Page blanche\u00A0: le premier album reste à encrer\u202F!")]
-    [InlineData("gazette", "Exclusif\u00A0: le premier album fera bientôt la une\u202F!")]
+    [InlineData("gazette", "«\u00A0Exclusif\u00A0: le premier album fera bientôt la une\u202F!\u00A0»")]
     [InlineData("couverture", "Tout commence par un premier album.")]
     [InlineData("magazine", "Premier album au prochain numéro\u202F!")]
     [InlineData("festival", "Prochain arrêt\u00A0: premier album\u202F!")]
@@ -152,6 +152,22 @@ public sealed class HomeTests : BunitContext, IDisposable
         Assert.Empty(page.FindComponents<NoHeaderSearch>());
     }
 
+    // The greeting is the headline of a newspaper, between quotation marks (visuel/dashboard/la-gazette.md); any other theme
+    // shows it as it is.
+    [Fact]
+    public void Dashboard_GreetsBetweenQuotationMarks_InTheGazetteOnly()
+    {
+        _catalog.Dashboard = Collection();
+
+        foreach (var theme in ThemeCatalog.Offered)
+        {
+            _theme = theme;
+            var greeting = Greeting(Render<Home>());
+
+            Assert.Contains(greeting, theme == ThemeCatalog.Gazette ? Greetings.Select(phrase => $"«\u00A0{phrase}\u00A0»") : Greetings);
+        }
+    }
+
     [Fact]
     public void Dashboard_AsksForTheDayOfTheBrowser_AndTheLatestEntriesItPresents()
     {
@@ -196,11 +212,14 @@ public sealed class HomeTests : BunitContext, IDisposable
         Assert.Equal(3, page.FindAll("[data-counter]").Count);
     }
 
-    // The edition in the spotlight is the favourite of the bookseller in a bookshop (visuel/dashboard/la-vitrine-de-librairie.md),
-    // and in the common words in the other themes.
+    // The edition in the spotlight is the favourite of the bookseller in a bookshop, on the bill of a festival: the concept of
+    // each theme gives its title (visuel/dashboard/), in the common words for the others.
     [Theory]
     [InlineData("planche", "À la une aujourd'hui\u202F!")]
-    [InlineData("fanzine", "À la une aujourd'hui\u202F!")]
+    [InlineData("magazine", "À la une aujourd'hui\u202F!")]
+    [InlineData("couverture", "À la une aujourd'hui")]
+    [InlineData("festival", "À l'affiche aujourd'hui\u202F!")]
+    [InlineData("fanzine", "À la une\u202F!")]
     [InlineData("librairie", "Le coup de cœur du jour")]
     public void Spotlight_IsTitledInTheWordsOfTheTheme(string theme, string title)
     {
@@ -210,6 +229,20 @@ public sealed class HomeTests : BunitContext, IDisposable
         var page = Render<Home>();
 
         Assert.Equal(AppPaths.Album(AlbumId), BlockOf(page, title).QuerySelector("a")!.GetAttribute("href"));
+    }
+
+    // Each heading of the contents of a magazine leads to its list (visuel/dashboard/le-sommaire-de-magazine.md).
+    [Theory]
+    [InlineData("magazine", AppPaths.Albums)]
+    [InlineData("planche", null)]
+    public void LatestTitle_LeadsToTheAlbums_InTheMagazineOnly(string theme, string? href)
+    {
+        _theme = ThemeCatalog.Offered.Single(offered => offered.Key == theme);
+        _catalog.Dashboard = Collection();
+
+        var title = BlockOf(Render<Home>(), "Tout juste arrivés\u202F!").QuerySelector(".block-title")!;
+
+        Assert.Equal(href, title.QuerySelector("a")?.GetAttribute("href"));
     }
 
     [Fact]

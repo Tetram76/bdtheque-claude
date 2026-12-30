@@ -237,3 +237,14 @@
 .dashboard-recommendation {
     display: var(--home-recommendation-display);
 }
+
+/* « Voir l'album → » after the summary of the edition in the spotlight (« La couverture du jour »), and « Stand » before a
+   publisher (« Le festival en métro »), which only their theme shows (--home-spotlight-link-display, --home-stand-display). */
+.dashboard-spotlight-link {
+    display: var(--home-spotlight-link-display);
+    font-weight: var(--font-weight-heading);
+}
+
+.dashboard-stand {
+    display: var(--home-stand-display);
+}

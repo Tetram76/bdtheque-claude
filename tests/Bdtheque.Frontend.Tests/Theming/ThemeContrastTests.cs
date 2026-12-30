@@ -177,6 +177,9 @@ public sealed partial class ThemeContrastTests
         ("day-light-on-deep", "surface-inverse", Text),
         ("day-light-on-deep", "day-reflection", Text),
         ("day-light-on-deep", "header-field", Text),
+        // The call to the administration of an empty collection, on a field of the header, and the pill of the advanced search.
+        ("text-on-inverse", "header-field", Text),
+        ("day-deep-text", "day-tint", Text),
     ];
 
     // Covers of every kind (visuel/dashboard/la-couverture-du-jour.md, Lisibilité): none (the theme's own colours), pale

@@ -27,7 +27,7 @@
 
         @* The name of the station of each block (Kicker) and the tags of the posters of the festival, which only a theme that
            shows them presents (--home-kicker-display, --home-poster-tag-display): the tags are a decoration. *@
-        <Block Title="@L[_greeting]" Kicker="@L["Station.Greeting"]" Leading="true" data-area="greeting" data-scene>
+        <Block Title="@Greeting" Kicker="@L["Station.Greeting"]" Leading="true" data-area="greeting" data-scene>
             <p class="dashboard-poster-tag" aria-hidden="true">@L["Poster.Tag"]</p>
             @* The mention painted on the window of a bookshop, above the greeting (--home-shop-window-display): a decoration. *@
             <p class="dashboard-window" aria-hidden="true">@L["Window"]</p>
@@ -56,11 +56,13 @@
                         @* The card of the bookseller, written by hand (--home-recommendation-display): a decoration. *@
                         <p class="dashboard-recommendation" aria-hidden="true">@L["Spotlight.Recommendation"]</p>
                         <p class="dashboard-spotlight-album"><a href="@AppPaths.Album(spotlight.Album.Id)">@Labels.Album(spotlight.Album, LabelFormat)</a></p>
-                        <p class="dashboard-muted dashboard-spotlight-edition"><EditionLabelText Edition="spotlight.Edition" PublisherWebsite="@spotlight.PublisherWebsite" /></p>
+                        <p class="dashboard-muted dashboard-spotlight-edition"><span class="dashboard-stand">@L["Stand"]</span> <EditionLabelText Edition="spotlight.Edition" PublisherWebsite="@spotlight.PublisherWebsite" /></p>
                         @if (spotlight.Summary is { } summary)
                         {
                             <p class="dashboard-spotlight-summary">@summary</p>
                         }
+                        @* A second way to the album, after its summary, in a theme that shows it (--home-spotlight-link-display). *@
+                        <p class="dashboard-spotlight-link"><a href="@AppPaths.Album(spotlight.Album.Id)">@L["Spotlight.Open"] →</a></p>
                     </div>
                 </div>
             }
@@ -77,7 +79,7 @@
     @* The title of the contents of a magazine, over the blocks that follow, each a heading of its own: a decoration. *@
     <p class="dashboard-contents" data-area="contents" aria-hidden="true">@L["Contents"]</p>
 
-    <Block Title="@L["Latest.Title"]" Kicker="@L["Station.Latest"]" data-area="latest" data-scene>
+    <Block Title="@L["Latest.Title"]" TitleHref="@LatestTitleHref" Kicker="@L["Station.Latest"]" data-area="latest" data-scene>
         <ul class="dashboard-latest">
             @foreach (var entry in Content.LatestEntries)
             {
@@ -86,7 +88,7 @@
                     <div>
                         <a href="@AppPaths.Album(entry.Album.Id)">@Labels.Album(entry.Album, LabelFormat)</a>
                         @* The date of the entry apart from its separator, for a theme that sets it first, in a color of its own. *@
-                        <span class="dashboard-muted"><PublisherName Name="@entry.Edition.PublisherName" Website="@entry.PublisherWebsite" /> <span class="dashboard-latest-separator">·</span> <span class="dashboard-latest-date">@Format.Date(DayOf(entry))</span></span>
+                        <span class="dashboard-muted"><span class="dashboard-latest-publisher"><span class="dashboard-stand">@L["Stand"]</span> <PublisherName Name="@entry.Edition.PublisherName" Website="@entry.PublisherWebsite" /></span> <span class="dashboard-latest-separator">·</span> <span class="dashboard-latest-date">@Format.Date(DayOf(entry))</span></span>
                     </div>
                 </li>
             }
@@ -119,9 +121,16 @@
 
     private string Unit(int count, string name) => L[count == 1 ? $"Counter.{name}.One" : $"Counter.{name}.Other"];
 
+    // The greeting as the theme writes it (between quotation marks, the headline of a newspaper: visuel/dashboard/la-gazette.md),
+    // as it is otherwise.
+    private string Greeting => L[$"Greeting.Form.{Themes.Current.Key}", L[_greeting]] is { ResourceNotFound: false } own ? own : L[_greeting];
+
     // The title of the spotlight in the words of the theme where it has its own (« Le coup de cœur du jour » of a bookshop,
     // visuel/dashboard/la-vitrine-de-librairie.md), the common one otherwise.
     private string SpotlightTitle => L[$"Spotlight.Title.{Themes.Current.Key}"] is { ResourceNotFound: false } own ? own : L["Spotlight.Title"];
+
+    // Each heading of the contents of a magazine leads to its list (visuel/dashboard/le-sommaire-de-magazine.md).
+    private string? LatestTitleHref => Themes.Current == ThemeCatalog.Magazine ? AppPaths.Albums : null;
 
     // The acquisition date when known, otherwise the day of the entry in the collection, in the time zone of the browser.
     private DateOnly DayOf(LatestEntry entry) =>

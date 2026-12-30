@@ -277,7 +277,8 @@
     text-transform: uppercase;
 }
 
-.empty-collection p {
+/* As light as the rule of a paragraph of the base theme, for a class of the page or a theme to give one its own margins. */
+:where(.empty-collection) p {
     margin: 0 0 var(--space-m);
 }
 
@@ -316,6 +317,8 @@
    in a color of its own (--home-search-link-…). */
 .empty-collection-links a {
     padding: var(--home-browse-link-padding);
+    border: var(--home-browse-link-border);
+    border-radius: var(--home-browse-link-radius);
     background: var(--home-browse-link-fill);
     color: var(--home-browse-link-text);
     font-weight: var(--home-browse-link-weight);

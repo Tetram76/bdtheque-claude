@@ -24,21 +24,11 @@ a{text-decoration:none;color:inherit}a:hover{text-decoration:underline;text-deco
 <div style="min-height: 100vh; background: {{paper}}; color: {{ink}}; font-family: 'DM Sans', system-ui, sans-serif; font-size: 15px; line-height: 1.55">
   <div style="max-width: 1240px; margin: 0 auto; padding: 14px clamp(12px, 3vw, 28px) 48px; box-sizing: border-box">
 
-    <header style="display: flex; flex-direction: column; gap: 10px">
-      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase">
-        <span>Édition du jour · {{issue}}</span>
-        <div style="display: flex; align-items: center; gap: 8px; flex: {{tools}}">
-          <sc-if value="{{full}}">
-          <label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Rechercher</label>
-          <input id="q" type="search" placeholder="Rechercher…" style="flex: 1; min-width: 0; height: 38px; padding: 0 14px; border: 2px solid {{ink}}; border-radius: 999px; background: transparent; color: {{ink}}; font: 400 15px 'DM Sans', sans-serif; text-transform: none; letter-spacing: 0">
-          </sc-if>
-          <button type="button" aria-label="Aide sur cette page" style="width: 38px; height: 38px; flex: none; border: 0; border-radius: 50%; background: {{ink}}; color: {{paper}}; font: 700 18px 'DM Sans', sans-serif; cursor: pointer">?</button>
-        </div>
-      </div>
-      <a href="#" style="align-self: center; font-family: Fraunces, Georgia, serif; font-weight: 800; font-size: clamp(34px, 7vw, 88px); line-height: .9; letter-spacing: -0.03em; text-decoration: none">La Gazette de la BDthèque<span style="color: {{accent}}">.</span></a>
-    </header>
-    <nav aria-label="Navigation principale" data-scroll-hint="" style="position: sticky; top: 0; z-index: 20; margin-top: 10px; padding: 10px 0; background: {{paper}}; border-top: 2px solid {{ink}}; border-bottom: 4px double {{ink}}; --hint-bg: {{paper}}"><div data-scroll="">
-        <div style="display: flex; justify-content: center; gap: 4px 28px; white-space: nowrap; font-weight: 700; width: max-content; margin: 0 auto">
+    <!-- The header is the one every screen shares; the front page has no masthead of its own (#198). -->
+    <header class="bar" style="position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 8px 0; background: {{paper}}; border-bottom: 4px double {{ink}}">
+      <a href="#" style="flex: none; font-family: Fraunces, Georgia, serif; font-weight: 800; font-size: 26px; letter-spacing: -.02em; text-decoration: none">BDthèque<span style="color: {{accent}}">.</span></a>
+      <nav aria-label="Navigation principale" data-scroll-hint="" style="flex: 999 1 120px; min-width: 0; --hint-bg: {{paper}}"><div data-scroll="">
+        <div style="display: flex; gap: 4px 28px; white-space: nowrap; font-weight: 700; width: max-content">
           <a href="#" aria-current="page" style="padding: 6px 0; border-bottom: 3px solid {{accent}}">Accueil</a>
           <a href="#" style="padding: 6px 0">Albums</a>
           <a href="#" style="padding: 6px 0">Séries</a>
@@ -46,6 +36,17 @@ a{text-decoration:none;color:inherit}a:hover{text-decoration:underline;text-deco
           <a href="#" style="padding: 6px 0">Intentions d'acquisition</a>
         </div>
       </div></nav>
+      <div style="display: flex; align-items: center; gap: 8px; flex: {{tools}}">
+        <sc-if value="{{full}}">
+        <label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Rechercher</label>
+        <input id="q" type="search" placeholder="Rechercher…" style="flex: 1; min-width: 0; height: 38px; padding: 0 14px; border: 2px solid {{ink}}; border-radius: 999px; background: transparent; color: {{ink}}; font: 400 15px 'DM Sans', sans-serif">
+        </sc-if>
+        <button type="button" aria-label="Aide sur cette page" style="width: 38px; height: 38px; flex: none; border: 2px solid {{ink}}; border-radius: 50%; background: {{paper}}; color: {{ink}}; font: 700 18px 'DM Sans', sans-serif; cursor: pointer">?</button>
+      </div>
+    </header>
+    <sc-if value="{{full}}">
+    <p style="margin: 16px 0 0; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase">Édition du jour · n° 2 847</p>
+    </sc-if>
 
     <sc-if value="{{vide}}">
     <div class="cols" style="display: flex; flex-wrap: wrap; gap: 28px; padding-top: 20px">
@@ -252,9 +253,7 @@ class View extends Mockup {
     return {
       vide,
       full: !vide,
-      // An empty collection has no issue number to print: it is the dry-run issue of the paper.
-      issue: vide ? 'Numéro zéro' : 'n° 2 847',
-      tools: vide ? 'none' : '0 1 340px',
+      tools: vide ? 'none' : '1 1 200px',
       footerJustify: vide ? 'flex-end' : 'space-between',
       slots: Array.from({ length: 28 }, (_, i) => (36 + ((i * 37) % 25)) + 'px'),
       paper: this.props.paper ?? '#FBF3EA',

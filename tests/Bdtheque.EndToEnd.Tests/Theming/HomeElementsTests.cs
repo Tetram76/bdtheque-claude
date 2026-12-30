@@ -1,0 +1,141 @@
+extern alias frontend;
+
+using frontend::Bdtheque.Frontend.Navigation;
+using frontend::Bdtheque.Frontend.Theming;
+
+namespace Bdtheque.EndToEnd.Tests.Theming;
+
+/// <summary>What a single theme adds to the home page of a collection, as its mockup shows it (visuel/dashboard/).</summary>
+[Collection(CollectionApplication.Name)]
+public sealed class CollectionHomeElementsTests(CollectionApplication application) : BrowserTest<CollectionApplication>(application)
+{
+    [Theory, InEachTheme]
+    public async Task PageNumber_LinkToTheAlbum_AndStand_AreShownByTheirThemeOnly(string theme)
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(theme, HomeElements.Desktop));
+
+        Assert.Equal(theme == ThemeCatalog.Planche.Key, await page.Locator(".footer-page-number").IsVisibleAsync());
+        Assert.Equal(theme == ThemeCatalog.Couverture.Key, await page.Locator(".dashboard-spotlight-link").IsVisibleAsync());
+        Assert.Equal(theme == ThemeCatalog.Festival.Key, await page.Locator(".dashboard-spotlight-edition .dashboard-stand").IsVisibleAsync());
+        Assert.Equal(theme == ThemeCatalog.Festival.Key, await page.Locator(".dashboard-latest .dashboard-stand").First.IsVisibleAsync());
+    }
+
+    [Theory, InEachTheme]
+    public async Task Smartphone_NeverScrollsSideways(string theme)
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(theme, HomeElements.Smartphone));
+
+        Assert.False(await CouvertureThemeTests.ScrollsSidewaysAsync(page), "The home page scrolls sideways.");
+    }
+
+    [Fact]
+    public async Task Librairie_PlateAndCounters_AreASingleSheet()
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Librairie.Key, HomeElements.Desktop));
+
+        var plate = await HomeElements.BoxAsync(page.Locator(".dashboard-door"));
+        var counters = await HomeElements.BoxAsync(page.Locator(".dashboard-counters"));
+
+        Assert.Equal(plate.Y + plate.Height, counters.Y, 0.5);
+    }
+}
+
+/// <summary>The home page of an empty collection, as the mockup of each theme lays it out (visuel/dashboard/, Collection vide).</summary>
+[Collection(EmptyCollectionApplication.Name)]
+public sealed class EmptyCollectionHomeElementsTests(EmptyCollectionApplication application) : BrowserTest<EmptyCollectionApplication>(application)
+{
+    [Theory, InEachTheme]
+    public async Task Smartphone_NeverScrollsSideways(string theme)
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(theme, HomeElements.Smartphone));
+
+        Assert.False(await CouvertureThemeTests.ScrollsSidewaysAsync(page), "The home page scrolls sideways.");
+    }
+
+    [Theory, InEachTheme]
+    public async Task CallToTheAdministration_IsPaintedAboveItsBlock(string theme)
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(theme, HomeElements.Desktop));
+
+        // What the reader sees and clicks at the middle of the text and of the button: never the drawing of the block.
+        Assert.All(await page.Locator(".empty-collection-start > *").EvaluateAllAsync<bool[]>("""
+            elements => elements.map(element => {
+                element.scrollIntoView({ block: 'center' });
+                const box = element.getBoundingClientRect();
+                return element.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+            })
+            """), Assert.True);
+    }
+
+    [Theory, InEachTheme]
+    public async Task ThreeLists_HoldOnOneLine_OnASmartphone(string theme)
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(theme, HomeElements.Smartphone));
+
+        // Within a pixel or two: the paper cut-outs of the fanzine are tilted.
+        var tops = await page.Locator("ul.empty-collection-links li").EvaluateAllAsync<double[]>(
+            "items => items.map(item => item.getBoundingClientRect().top)");
+        Assert.Equal(3, tops.Length);
+        Assert.InRange(tops.Max() - tops.Min(), 0, 4);
+    }
+
+    [Fact]
+    public async Task Planche_MentionOfTheLogin_IsInTheCornerOfItsCase()
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Planche.Key, HomeElements.Desktop));
+
+        var block = await HomeElements.BoxAsync(page.Locator("[data-area='start']"));
+        var mention = await HomeElements.BoxAsync(page.Locator(".empty-collection-start .empty-collection-aside"));
+
+        Assert.InRange(Math.Abs(block.X + block.Width - (mention.X + mention.Width)), 0, 6);
+        Assert.InRange(Math.Abs(block.Y + block.Height - (mention.Y + mention.Height)), 0, 6);
+    }
+
+    [Fact]
+    public async Task Couverture_FirstAlbum_IsBesideTheTexts_AndAboveThemOnASmartphone()
+    {
+        var wide = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Couverture.Key, HomeElements.Desktop));
+        var narrow = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Couverture.Key, HomeElements.Smartphone));
+
+        var (album, badge, title) = await PlacesAsync(wide);
+        Assert.True(album.X > title.X + title.Width, "The place of the first album is not beside the title.");
+        Assert.True(badge.Y + badge.Height <= title.Y, "The badge is not above the title.");
+
+        (album, badge, title) = await PlacesAsync(narrow);
+        Assert.True(album.Y + album.Height <= badge.Y, "The place of the first album is not above the badge.");
+        Assert.True(badge.Y + badge.Height <= title.Y, "The badge is not above the title.");
+    }
+
+    [Fact]
+    public async Task Fanzine_PlaceOfTheCover_StandsBesideTheMasthead()
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Fanzine.Key, HomeElements.Desktop));
+
+        var place = await HomeElements.BoxAsync(page.Locator(".empty-collection-paste"));
+        var title = await HomeElements.BoxAsync(page.Locator("[data-area='main'] .block-title"));
+
+        Assert.True(place.X > title.X + title.Width, "The place of the cover is not beside the title.");
+        Assert.True(place.Y < title.Y, "The place of the cover starts under the masthead.");
+    }
+
+    private static async Task<(LocatorBoundingBoxResult Album, LocatorBoundingBoxResult Badge, LocatorBoundingBoxResult Title)> PlacesAsync(IPage page) => (
+        await HomeElements.BoxAsync(page.Locator(".empty-collection-first-album")),
+        await HomeElements.BoxAsync(page.Locator(".empty-collection-badge")),
+        await HomeElements.BoxAsync(page.Locator("[data-area='main'] .block-title")));
+}
+
+file static class HomeElements
+{
+    public static readonly ViewportSize Desktop = new() { Width = 1440, Height = 900 };
+    public static readonly ViewportSize Smartphone = new() { Width = 414, Height = 900 };
+
+    public static async Task<IPage> OpenAsync(IPage page)
+    {
+        await PageReadiness.GotoAsync(page, AppPaths.Home);
+        await page.EvaluateAsync("() => document.fonts.ready");
+        return page;
+    }
+
+    public static async Task<LocatorBoundingBoxResult> BoxAsync(ILocator locator) =>
+        await locator.BoundingBoxAsync() ?? throw new InvalidOperationException($"{locator} is not displayed.");
+}

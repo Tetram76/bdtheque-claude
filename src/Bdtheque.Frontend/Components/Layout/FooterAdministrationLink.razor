@@ -4,5 +4,7 @@
    (visuel/dashboard/, foot of the mockups; visuel/dashboard/collection-vide.md, « le lien vers l'administration reste »).
    A section of the foot, which the page that renders this fills. *@
 <SectionContent SectionId="AppFooter.EndSection">
+    @* The number of the page of a comic, which only « La planche encrée » prints (--home-page-number-display): a decoration. *@
+    <span class="footer-page-number" aria-hidden="true">@L["PageNumber"]</span>
     <a class="footer-administration" href="@AppPaths.AdminHome">@L["Administration"]</a>
 </SectionContent>
