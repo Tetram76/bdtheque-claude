@@ -127,12 +127,12 @@ Ce tableau résume le principe. Les 63 contrôles sont présentés un par un dan
 
 Quatre notions servent à lire les tableaux.
 
-- **Déterministe** : le contrôle applique une règle fixe, sans jugement. Sur le même code, avec les mêmes outils et les mêmes données, il est conçu pour donner le même résultat. Un contrôle **non déterministe** peut donner un résultat différent d'une fois à l'autre, le plus souvent parce qu'il repose sur l'appréciation d'une IA ou d'une personne.
+- **Déterministe** : le contrôle est exécuté par un outil, sans jugement. Sur le même code, avec les mêmes outils et les mêmes données, il est conçu pour donner le même résultat. Un contrôle **non déterministe** peut donner un résultat différent d'une fois à l'autre, le plus souvent parce qu'il repose sur l'appréciation d'une IA ou d'une personne.
 - **Nature technique** : ce qui exécute un contrôle déterministe, ou la partie déterministe d'un contrôle, est écrit en italique dans la dernière colonne. ⚙️ désigne ce que fait l'outil, 🧠 ce qui relève d'un jugement.
   - **Hook de l'agent** : contrôle que Claude Code, l'outil de l'agent, lance de lui-même avant ou après une action de l'agent. Il ne voit que ce que fait l'agent.
   - **Hook Git** : contrôle que Git lance de lui-même, par exemple à chaque commit, quel que soit son auteur. Le dépôt n'en contient aucun : les contrôles faits au moment d'un commit sont des hooks de l'agent.
   - **GitHub Actions** : service de GitHub qui exécute des scripts, des tests ou des outils, à chaque modification ou à heure fixe. Sur une Pull Request, les contrôles les plus lourds sont omis quand les fichiers modifiés ne peuvent pas les faire échouer.
-  - **Ruleset** : règles que GitHub applique lui-même à la branche principale. C'est lui qui interdit la fusion quand un contrôle exigé échoue.
+  - **Ruleset** : réglages que GitHub applique lui-même à la branche principale. C'est lui qui interdit la fusion quand un contrôle exigé échoue.
 - **Effet** : ce que provoque le contrôle.
   - ⛔ **Bloque** : un outil refuse l'action.
   - ✋ **Bloque par règle** : rien ne l'empêche techniquement ; l'agent doit s'arrêter de lui-même, parce qu'une règle du projet le lui impose.
@@ -140,7 +140,7 @@ Quatre notions servent à lire les tableaux.
   - 🔧 **Corrige** : rien n'est bloqué ; ce que le contrôle a trouvé est corrigé ensuite.
 - **Relevé et traitement** : la plupart des contrôles faits à intervalle régulier ont deux temps. Un relevé cherche les problèmes, puis l'agent les juge lors du traitement. Aucun de ces contrôles ne bloque une fusion.
 
-**Le projet privilégie les contrôles déterministes**, pour que les contrôles soient plus efficaces et mieux respectés : un outil applique la même règle à chaque fois, sans dépendre de l'attention de l'agent ni de sa bonne volonté. Autre avantage : l'exécution d'un tel contrôle ne consomme aucun token, l'unité de texte que facture un modèle d'IA ; seul ce qu'il renvoie à l'agent, un refus par exemple, en consomme. 47 contrôles sur 63 le sont, en tout ou en partie. Les autres reposent sur un jugement, par exemple l'accord du propriétaire ou la pertinence d'une remarque.
+**Le projet privilégie les contrôles déterministes**, pour que les contrôles soient plus efficaces et mieux respectés : un outil fait la même vérification à chaque fois, sans dépendre de l'attention de l'agent ni de sa bonne volonté. Autre avantage : l'exécution d'un tel contrôle ne consomme aucun token, l'unité de texte que facture un modèle d'IA ; seul ce qu'il renvoie à l'agent, un refus par exemple, en consomme. 47 contrôles sur 63 le sont, en tout ou en partie. Les autres reposent sur un jugement, par exemple l'accord du propriétaire ou la pertinence d'une remarque.
 
 Les contrôles sont regroupés en cinq sujets, et chacun n'est présenté qu'une fois.
 
@@ -485,7 +485,7 @@ Les sessions n'ont pas toutes la même longueur. Leurs erreurs et leurs contrete
 
 Dans ce projet, un agent IA a produit une application utilisable, dont les mesures de qualité sont bonnes, mais pas encore de version de production. Il l'a fait dans le cadre que le projet voulait évaluer, une autonomie gouvernée : une personne décide du produit, l'agent décide de la technique dans les limites de la spécification, et plusieurs contrôles filtrent le code.
 
-Parmi ces contrôles, le projet privilégie ceux qui sont déterministes, pour que les contrôles soient plus efficaces et mieux respectés, et parce que leur exécution ne consomme aucun token. Le jugement d'une personne ou d'une IA reste nécessaire là où aucune règle fixe ne peut trancher. L'effet de ce choix sur le respect des règles n'est pas connu.
+Parmi ces contrôles, le projet privilégie ceux qui sont déterministes, pour que les contrôles soient plus efficaces et mieux respectés, et parce que leur exécution ne consomme aucun token. Le jugement d'une personne ou d'une IA reste nécessaire là où aucun outil ne peut trancher. L'effet de ce choix sur le respect des règles n'est pas connu.
 
 ### Ce que vous pouvez en retenir
 

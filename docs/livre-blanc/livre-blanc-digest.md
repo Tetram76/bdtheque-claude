@@ -39,10 +39,10 @@ L'agent n'est pas pour autant laissé à lui-même. Les exigences et les règles
 
 L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écrit. Il faut donc d'autres moyens de savoir ce qu'il vaut. 63 contrôles étaient en place le 30 décembre 2026, tous énumérés ici. Ils sont de deux natures, que certains combinent :
 
-- ⚙️ **automatique** : un programme applique une règle fixe ;
+- ⚙️ **automatique** : un programme fait la vérification ;
 - 🧠 **jugement** : une IA ou une personne apprécie.
 
-**Le projet privilégie les contrôles automatiques**, pour qu'ils soient plus efficaces et mieux respectés : un programme applique la même règle à chaque fois, sans compter sur l'attention de l'agent. Ce programme n'utilise pas d'IA : son exécution n'entame pas le budget qui lui est consacré. Le jugement reste nécessaire là où aucune règle fixe ne peut trancher.
+**Le projet privilégie les contrôles automatiques**, pour qu'ils soient plus efficaces et mieux respectés : un programme fait la même vérification à chaque fois, sans compter sur l'attention de l'agent. Ce programme n'utilise pas d'IA : son exécution n'entame pas le budget qui lui est consacré. Le jugement reste nécessaire là où aucun programme ne peut trancher.
 
 ![Contrôles automatiques, en partie, non automatiques : travail de l'agent 6, 5 et 3 ; conformité de l'application 3, 1 et 8 ; qualité du code 8, 3 et 4 ; sécurité et mises à jour 4, 3 et 0 ; fiabilité des documents et des contrôles 11, 3 et 1](visuels-digest/controles-par-sujet.svg)
 
