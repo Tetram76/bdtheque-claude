@@ -2,6 +2,8 @@
 
 ## 2026-12-30
 
+* **Décision de l'utilisateur** (#862) : le livre penché de l'étagère vide de la planche est cerné de noir sur ses quatre côtés, bas compris ([La planche encrée](visuel/dashboard/la-planche-encree.md)).
+* **Décision de l'utilisateur** (#862) : sur l'accueil d'une collection vide de la gazette, la hauteur des livres à venir de l'étagère est tirée au hasard à chaque affichage ([La gazette](visuel/dashboard/la-gazette.md)).
 * **Décision de l'utilisateur** (#862) : sur l'accueil de la librairie, la date de chaque dernière édition entrée suit la mention « Mis en rayon le », sur une seule ligne, les couvertures restant à trois par rangée sur smartphone ([La vitrine de librairie](visuel/dashboard/la-vitrine-de-librairie.md)).
 * **Décision de l'utilisateur** (#862) : l'accueil du fanzine reçoit de sa maquette la mention « Imprimé en deux couleurs et demie » au pied de la page et, pour une collection vide, un texte moins large et des liens plus proches ([Le fanzine en risographie](visuel/dashboard/le-fanzine-en-risographie.md)).
 * **Décision de l'utilisateur** (#862) : sur l'accueil d'une collection vide, les liens vers les listes et la recherche avancée portent la même flèche que le lien vers l'administration, dans tous les thèmes, et, là où ils sont des boutons, leur hauteur minimale sur smartphone ([Collection vide](visuel/dashboard/collection-vide.md)).

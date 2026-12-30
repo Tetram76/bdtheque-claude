@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'La planche encrée'
 description: 'Alternative « La planche encrée » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T16:27:47Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T22:34:28Z }
 ---
 
 # La planche encrée
@@ -34,5 +34,5 @@ De haut en bas, en bandes, sur smartphone une case par bande, plus rapprochées 
 
 ## Collection vide
 
-- Une case pleine largeur : le titre, « Page blanche : le premier album reste à encrer ! », dans une grande bulle, les textes et l'étagère vide, à droite des textes sur grand écran, sous eux et sur toute leur largeur sur smartphone : un serre-livre noir, le premier livre, marqué « TOME 1 », penché contre lui, puis les emplacements des suivants, en pointillés.
+- Une case pleine largeur : le titre, « Page blanche : le premier album reste à encrer ! », dans une grande bulle, les textes et l'étagère vide, à droite des textes sur grand écran, sous eux et sur toute leur largeur sur smartphone : un serre-livre noir, le premier livre, marqué « TOME 1 », penché contre lui et cerné de noir sur ses quatre côtés, puis les emplacements des suivants, en pointillés.
 - **On jette un œil quand même ?** et **C'est votre collection ?** : deux cases côte à côte, de largeurs différentes ; les liens en boutons blancs arrondis, le bouton « Ouvrir l'administration → » en noir, la mention de la connexion en cartouche.

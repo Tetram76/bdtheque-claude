@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'La gazette'
 description: 'Alternative « La gazette » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T14:17:41Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T22:32:15Z }
 ---
 
 # La gazette
@@ -39,7 +39,7 @@ De haut en bas :
   - « Exclusif : le premier album fera bientôt la une ! » est le gros titre, en italique et entre guillemets, sur un trait épais de la couleur de l'encre ;
   - à gauche, un emplacement de photo réservé, barré en croix et marqué « Photo à venir », dans un cadre ambre incliné comme la couverture à la une ;
   - à droite, « La collection ne compte encore aucune édition. » en chapô, plus grand que le texte et dans la police des titres, puis le texte, ouvert par une lettrine, et sous un filet la mention de la base consultable ;
-  - une étagère vide clôt le texte, sur toute sa largeur : seuls les dos des livres à venir y sont tracés, en pointillés.
+  - une étagère vide clôt le texte, sur toute sa largeur : seuls les dos des livres à venir y sont tracés, en pointillés. Leur hauteur est tirée au hasard à chaque affichage (décision de l'utilisateur, #862), deux livres voisins n'ayant jamais la même.
 - **La colonne latérale** :
   - **On jette un œil quand même ?** : les liens « Albums → », « Séries → » et « Auteurs → » en rouille et en gras, sur une ligne et sous un filet pâle, puis « Recherche avancée → », de même apparence ;
   - **C'est votre collection ?** : un encadré en couleurs inversées, avec un bouton ambre « Ouvrir l'administration → ».

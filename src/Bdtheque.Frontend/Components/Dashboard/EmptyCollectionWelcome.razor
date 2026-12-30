@@ -1,6 +1,7 @@
 @inject IStringLocalizer<EmptyCollectionWelcome> L
 @inject IStringLocalizer<LayoutText> Layout
 @inject IThemeSelector Themes
+@inject Random Draw
 
 @* The welcome screen of an empty collection (visuel/dashboard/collection-vide.md), in place of the dashboard, which would
    have nothing to show: no counter, and no search in the header, which would have almost nothing to find. Each block
@@ -60,7 +61,7 @@
                 <svg class="empty-collection-shelf" viewBox="0 0 336 180" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
                     <path class="shelf-end" d="M21 100h9v80H0v-22.4h21z" />
                     <g transform="rotate(-8 42 180)">
-                        <path class="shelf-book" d="M43.5 180V35.5H72.5V180" />
+                        <path class="shelf-book" d="M43.5 178.5V35.5H72.5V178.5Z" />
                         <text class="shelf-title" transform="translate(58 107) rotate(90)">@L["Shelf.FirstVolume"]</text>
                     </g>
                     <path class="shelf-slot" d="M105 180V55H133V180" />
@@ -73,9 +74,9 @@
                 @* Another, on the whole width of the text, for a theme that shows it so (--home-bare-shelf-display): the outlines
                    of the books to come, standing on their board. *@
                 <svg class="empty-collection-bare-shelf" viewBox="0 0 280 64" preserveAspectRatio="none" aria-hidden="true">
-                    @for (var book = 0; book < 28; book++)
+                    @for (var book = 0; book < _heights.Length; book++)
                     {
-                        <rect class="bare-shelf-slot" x="@(book * 10 + 1)" y="@(24 - book * 37 % 25)" width="8" height="@(40 + book * 37 % 25)" />
+                        <rect class="bare-shelf-slot" x="@(book * 10 + 1)" y="@(64 - _heights[book])" width="8" height="@_heights[book]" />
                     }
                     <rect class="bare-shelf-board" x="0" y="60" width="280" height="4" />
                 </svg>
@@ -144,6 +145,24 @@
 </div>
 
 @code {
+    private const int LowestBook = 40;
+    private const int HeightRange = 24;
+    private const int LeastStep = 4;
+
+    // The books to come of the bare shelf, whose heights are drawn at each display (visuel/dashboard/la-gazette.md).
+    private readonly int[] _heights = new int[28];
+
+    protected override void OnInitialized()
+    {
+        var height = Draw.Next(HeightRange);
+        for (var book = 0; book < _heights.Length; book++)
+        {
+            _heights[book] = LowestBook + height;
+            // Around the range from the height of its neighbour: any height, but those too close to tell the two apart.
+            height = (height + LeastStep + Draw.Next(HeightRange - 2 * LeastStep + 1)) % HeightRange;
+        }
+    }
+
     // The title in the words of the theme: each has its own (visuel/dashboard/collection-vide.md).
     private string Title => L[$"Title.{Themes.Current.Key}"];
 }

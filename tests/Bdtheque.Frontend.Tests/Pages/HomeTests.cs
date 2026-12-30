@@ -138,6 +138,39 @@ public sealed class HomeTests : BunitContext, IDisposable
         Assert.Equal([("Ouvrir l'administration", AppPaths.AdminHome)], LinksOf(page, "C'est votre collection\u202F?").Select(l => (l.Text, l.Href)));
     }
 
+    // The books to come of the bare shelf (visuel/dashboard/la-gazette.md, Collection vide): no pattern repeats along it, and
+    // two books side by side never look alike.
+    [Fact]
+    public void EmptyCollection_DrawsTheHeightsOfTheBooksToCome_AtEachDisplay()
+    {
+        _catalog.Dashboard = new Dashboard(null);
+
+        var displays = Enumerable.Range(0, 20).Select(_ => BooksToCome(Render<Home>())).ToList();
+
+        Assert.All(displays, books =>
+        {
+            Assert.Equal(28, books.Count);
+            Assert.All(books, book => Assert.Equal(64, book.Top + book.Height));
+            Assert.All(books, book => Assert.InRange(book.Height, 40, 63));
+            Assert.All(books.Zip(books.Skip(1)), pair => Assert.True(Math.Abs(pair.First.Height - pair.Second.Height) >= 4));
+        });
+        Assert.Equal(displays.Count, displays.Select(books => string.Join(' ', books)).Distinct().Count());
+    }
+
+    // The leaning book shows its lower edge, which the board does not hide (visuel/dashboard/la-planche-encree.md).
+    [Fact]
+    public void EmptyCollection_OutlinesTheLeaningBookOnItsFourSides()
+    {
+        _catalog.Dashboard = new Dashboard(null);
+
+        Assert.EndsWith("Z", Render<Home>().Find(".shelf-book").GetAttribute("d"), StringComparison.Ordinal);
+    }
+
+    private static List<(int Top, int Height)> BooksToCome(IRenderedComponent<Home> page) =>
+        [.. page.FindAll(".bare-shelf-slot").Select(book => (
+            int.Parse(book.GetAttribute("y")!, CultureInfo.InvariantCulture),
+            int.Parse(book.GetAttribute("height")!, CultureInfo.InvariantCulture)))];
+
     [Fact]
     public void Dashboard_GreetsWithOneOfItsPhrases_AndCountsTheCollection()
     {
