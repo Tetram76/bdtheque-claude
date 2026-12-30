@@ -70,9 +70,12 @@ async function readPoints() {
   }
 }
 
-const { pullRequest, title: subject, commits, startOptions, screens } = await readPoints();
+const { pullRequest, title: subject, startOptions, screens } = await readPoints();
 const pointIds = screens.flatMap(screen => screen.points.map(point => point.id));
 
+// The commits the user may have launched, oldest first. Claude keeps this list in the database, its only place: their order
+// can be deduced from nothing else, and an open page receives it as soon as it changes.
+let commits = [];
 const records = {};
 const cards = {};
 const screenViews = [];
@@ -93,18 +96,15 @@ let assets = null;
 
 const stateOf = id => records[id]?.state || 'todo';
 
-// A correction pushed after the launched commit is not on the user's screen yet.
-const isUnseen = id =>
-  stateOf(id) === 'fixed' && commits.indexOf(records[id].commit) > commits.indexOf(launched);
-
-// A correction may be recorded before this page is reloaded with the list that names its commit: that commit is then the
-// most recent one, which the user can launch and has not seen yet.
-function learnCommit(commit) {
-  if (commit && !commits.includes(commit)) {
-    commits.push(commit);
-    listCommits();
+// A correction pushed after the launched commit is not on the user's screen yet. One whose commit is not listed yet cannot
+// be placed: it counts as not seen.
+const isUnseen = id => {
+  if (stateOf(id) !== 'fixed') {
+    return false;
   }
-}
+  const corrected = commits.indexOf(records[id].commit);
+  return corrected < 0 || corrected > commits.indexOf(launched);
+};
 
 function listCommits() {
   const newestFirst = [...commits].reverse();
@@ -542,7 +542,7 @@ function launchedText() {
   if (!launched) {
     return 'Indiquez le commit lancé pour commencer : la commande l\'affiche à la fin, ligne « Version validated ».';
   }
-  if (launched === lastCommit) {
+  if (!lastCommit || launched === lastCommit) {
     return '';
   }
   return `Un commit plus récent existe (${lastCommit}). `
@@ -560,7 +560,7 @@ function paint() {
 
   const done = counts.ok === pointIds.length && launched !== '';
   const working = isPageWorking();
-  byId('run').disabled = !ready || working;
+  byId('run').disabled = !ready || !commits.length || working;
   byId('run').value = launched;
   byId('runtext').textContent = launchFailure + launchedText();
   byId('all').disabled = !done || working || validatedCommit === launched;
@@ -592,7 +592,12 @@ async function service(name) {
 
 function readLaunched(snapshot) {
   launched = snapshot.data()?.commit || '';
-  learnCommit(launched);
+  paint();
+}
+
+function readCommits(snapshot) {
+  commits = snapshot.data()?.list || [];
+  listCommits();
   paint();
 }
 
@@ -602,7 +607,6 @@ function readRecords(snapshot) {
   }
   for (const document of snapshot.docs) {
     records[document.id] = document.data();
-    learnCommit(records[document.id].commit);
   }
   ready = true;
   paint();
@@ -631,6 +635,7 @@ setTimeout(() => {
 }, 10000);
 [assets, comments, database] = await Promise.all(['assets', 'comments', 'db'].map(service));
 if (database) {
+  database.doc('run/commits').onSnapshot(readCommits, () => {});
   database.doc('run/current').onSnapshot(readLaunched, () => {});
   database.collection('points').onSnapshot(readRecords, () => {
     byId('count').textContent = 'Avancement illisible pour l\'instant.';

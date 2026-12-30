@@ -71,31 +71,32 @@ browser of the agent, no reference captures shown as a validation.
 what belongs to one is in `points.json`, published beside it:
 
 ```json
-{ "pullRequest": 910, "title": "recherche avancée", "commits": ["bf2e842"], "startOptions": "",
+{ "pullRequest": 910, "title": "recherche avancée", "startOptions": "",
   "screens": [ { "title": "…", "where": "how to reach the screen", "path": "/",
     "points": [ { "id": "stable-id", "title": "…", "action": "À faire", "expected": "Vous devez voir",
                   "before": "optional", "themes": true } ] } ] }
 ```
 
-`commits` lists the commits of the pull request the user may have launched, short
-hashes, oldest first; the user picks theirs in the page. `startOptions` holds the
-options of `Start-Validation.ps1` (`-Empty`…); `themes`, optional, adds a link
-per theme. Few points per screen, each a single thing to do and to see, in plain
-French.
+`startOptions` holds the options of `Start-Validation.ps1` (`-Empty`…); `themes`,
+optional, adds a link per theme. Few points per screen, each a single thing to do
+and to see, in plain French.
 
 - **Create**, with the tools of the `claude-artifacts` server: `publish_files`
   with the page as `index.html` and `points.json` (title « Validation PR
   <number> »), then `declare_capabilities` with `db`, `comments` and `assets`.
   The artifact is private; never share it.
+- **List the commits** the user may have launched, in the document `run/commits`
+  of the database (`db_write`): `{ "list": ["bf2e842"] }`, short hashes, oldest
+  first. The user picks theirs in the page, which is locked without this list.
 - **Receive**: a problem arrives as a comment, `[PR <n>, <commit>] <screen> /
   <point> (<id>) : <text> [captures : <asset ids>]`. Read each capture with
   `read_asset`, and answer in the thread. The state of every point is in the
   collection `points` (`db_list`): `ok`, `ko`, `todo` or `fixed`; a point
   without a document has not been judged. The commit launched is in `run/current`.
-- **After a fix is pushed**: at once, publish `points.json` again with the new
-  commit added at the end of `commits`, never replacing the others, and set to
-  `fixed`, with that `commit` (`db_write`, keeping `remarks`), the point and
-  every validated one the fix may have touched.
+- **After a fix is pushed**: at once, first add the new commit at the end of
+  `run/commits`, never replacing the others; then set to `fixed`, with that
+  `commit` (`db_write`, keeping `remarks`), the point and every validated one
+  the fix may have touched. An open page follows without being reloaded.
 - **Delete** the artifact (`delete_artifact`, which the user confirms) once the
   pull request is merged or abandoned.
 
