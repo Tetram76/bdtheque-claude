@@ -37,7 +37,7 @@ L'agent n'est pas pour autant laissé à lui-même. Les exigences et les règles
 
 ## Comment son travail est-il contrôlé ?
 
-L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écrit. Il faut donc d'autres moyens de savoir ce qu'il vaut. 63 contrôles étaient en place le 30 décembre 2026, tous énumérés ici. Ils sont de deux natures, que certains combinent :
+L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écrit. Il faut donc d'autres moyens de savoir ce qu'il vaut. 63 contrôles étaient en place le 30 décembre 2026, tous énumérés dans l'[annexe](#tous-les-contrôles-en-place). Ils sont de deux natures, que certains combinent :
 
 - ⚙️ **automatique** : un programme fait la vérification ;
 - 🧠 **jugement** : une IA ou une personne apprécie.
@@ -45,6 +45,80 @@ L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écri
 **Le projet privilégie les contrôles automatiques**, pour qu'ils soient plus efficaces et mieux respectés : un programme fait la même vérification à chaque fois, sans compter sur l'attention de l'agent. Ce programme n'utilise pas d'IA : son exécution n'entame pas le budget qui lui est consacré. Le jugement reste nécessaire là où aucun programme ne peut trancher.
 
 ![Contrôles automatiques, en partie, non automatiques : travail de l'agent 6, 5 et 3 ; conformité de l'application 3, 1 et 8 ; qualité du code 8, 3 et 4 ; sécurité et mises à jour 4, 3 et 0 ; fiabilité des documents et des contrôles 11, 3 et 1](visuels-digest/controles-par-sujet.svg)
+
+**Ils ne garantissent pas tout.** Un contrôle automatique peut vérifier qu'une règle a été lue, pas qu'elle a été bien appliquée. Le test d'intrusion n'atteint pas les échanges des pages interactives une fois affichées. L'accord de la seconde IA et celui du propriétaire sont exigés par une règle que l'agent applique lui-même : aucun verrou technique ne les impose.
+
+Les automatismes qui ne vérifient rien, comme le classement des demandes, ne sont pas dans la liste, ni les règles de conduite de l'agent, dont rien ne vérifie le respect. La [version complète](livre-blanc.md#les-contrôles-en-détail) donne pour chacun son déclencheur, sa fréquence et son effet.
+
+## Qu'a-t-il produit ?
+
+515 modifications ont été intégrées depuis le 13 juin 2026, dont 498 depuis le 25 septembre. Plus d'un tiers portent sur la documentation et les règles écrites du projet, et non sur l'application elle-même.
+
+| Déjà réalisé | Reste à faire |
+| --- | --- |
+| La consultation de la collection | Les statistiques, la conversion des devises et l'estimation des prix |
+| La gestion de son contenu | L'import de données extérieures |
+| La recherche sur plusieurs critères | Le repérage des tomes manquants et l'estimation des prochaines parutions |
+| Sept des huit habillages graphiques prévus | Le huitième habillage graphique |
+| | Le mode d'emploi |
+| | L'ouverture de l'application à d'autres agents IA |
+
+Ce qui reste est d'une autre nature que ce qui est fait : les résultats obtenus ne permettent pas de prédire la suite.
+
+## Peut-on se fier à son travail ?
+
+**Les mesures automatiques sont bonnes.** Elles ne signalent aucun bug ni aucune faille de sécurité à corriger, et les tests couvrent 93,5 % du code. Elles décrivent toutefois le code une fois corrigé, pas les défauts introduits en chemin.
+
+**La relecture par une seconde IA trouve encore des défauts.** D'octobre à décembre, cette IA d'un autre éditeur a fait 321 remarques. L'agent en a jugé 290 utiles, soit 90 %.
+
+![Part des modifications qui ont reçu une remarque : 8 % sous 200 lignes, 29 % de 200 à 999, 46 % de 1 000 à 2 999, 81 % à partir de 3 000](visuels-digest/remarques-selon-la-taille.svg)
+
+Une grosse modification offre plus de lignes à critiquer. Ce graphique ne prouve donc pas que l'agent s'y trompe davantage à chaque ligne.
+
+**L'agent s'améliore-t-il ?** Les données ne permettent pas de l'affirmer.
+
+## Où se trompe-t-il ?
+
+À la fin de chaque session de travail, l'agent dresse un bilan, où il déclare notamment ses erreurs. En un mois, 200 bilans en ont déclaré 374.
+
+- **Écrire une règle ne suffit pas.** Dans 58 % des cas où la question a été posée, l'agent cite une règle qui aurait dû éviter l'erreur.
+- **Une partie des erreurs est vue par une personne.** Le propriétaire du projet en a relevé lui-même au moins 29 %.
+
+Les bilans sont ensuite lus ensemble, pour corriger ce qui se répète. Deux exemples :
+
+![Part des bilans qui signalent le problème : un outil d'attente s'arrête pour rien, de 22 % à 1 % ; un contrôle échoue à tort, de 20 % à 0 %](visuels-digest/problemes-corriges.svg)
+
+Les problèmes visés ont reculé, mais le total des erreurs n'a pas nettement changé. Il est un peu plus bas, et cet écart peut venir du hasard.
+
+## Combien cela coûte-t-il ?
+
+L'agent est utilisé avec un forfait de 100 $ par mois, hors taxes. Le même service peut aussi se payer à l'usage, selon la quantité de travail demandée. Le projet estime ce que son travail aurait coûté à ce tarif :
+
+![Un mois de forfait coûte 100 $ ; le travail de l'agent du 3 au 29 décembre est estimé à 2 611 $ au tarif à l'usage](visuels-digest/forfait-et-cout-estime.svg)
+
+C'est une estimation, pas une facture : le forfait a couvert tout ce travail. Payé à l'usage, il n'aurait pas forcément été mené de la même façon. La relecture par la seconde IA et le temps du propriétaire ne sont pas comptés.
+
+## Ce que vous pouvez en retenir
+
+| Conseil | Ce qui l'appuie | Réserve |
+| --- | --- | --- |
+| **Avancer par petites modifications** | 8 % des plus petites reçoivent une remarque, contre 81 % des plus grosses | Une grosse modification offre plus de lignes à critiquer |
+| **Faire relire par une seconde IA** | 290 remarques jugées utiles en trois mois | Utilité jugée par l'agent, gravité non mesurée |
+| **Contrôler automatiquement une règle importante qui n'est pas suivie**, au lieu d'en écrire une autre | L'agent cite une règle pour 58 % des erreurs où la question a été posée | Erreurs déclarées par l'agent lui-même |
+| **Demander un bilan à l'agent, et traiter les bilans ensemble** | Les problèmes corrigés ont disparu ou reculé | Pas de changement net du total des erreurs |
+| **Ne lui donner à lire que les règles utiles à sa tâche** | 76 % de lecture en moins au départ | Effet sur la qualité du travail non mesuré |
+| **Garder à une personne les décisions sur le produit** | C'est le choix de ce projet | Non comparé à un autre partage |
+
+## Les limites de l'expérience
+
+- **Un seul projet, avec un seul propriétaire.** Il n'a été comparé ni à un développement sans IA, ni à d'autres études.
+- **Pas d'usage réel.** La qualité est mesurée sur le code, pas sur une application en service.
+- **Des outils qui ont changé en cours de route.** L'évolution d'un chiffre ne peut donc pas être attribuée à une seule cause.
+- **Un temps humain inconnu.** Celui que le propriétaire consacre au projet n'est pas mesuré.
+
+Pour aller plus loin : la [version complète du livre blanc](livre-blanc.md) détaille la méthode, les résultats et l'origine des chiffres.
+
+## Tous les contrôles en place
 
 **Le travail de l'agent**
 
@@ -133,75 +207,3 @@ L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écri
 | Environnement d'essai | Ce que le propriétaire essaie correspond à l'application actuelle | ⚙️ Automatique |
 | Suivi protégé | La liste des problèmes à traiter ne peut pas être fermée par erreur | ⚙️ Automatique |
 | Contrôles en attente | À chaque reprise, l'agent vérifie qu'aucun contrôle régulier n'est en retard | ⚙️🧠 Les deux |
-
-**Ils ne garantissent pas tout.** Un contrôle automatique peut vérifier qu'une règle a été lue, pas qu'elle a été bien appliquée. Le test d'intrusion n'atteint pas les échanges des pages interactives une fois affichées. L'accord de la seconde IA et celui du propriétaire sont exigés par une règle que l'agent applique lui-même : aucun verrou technique ne les impose.
-
-Les automatismes qui ne vérifient rien, comme le classement des demandes, ne sont pas dans cette liste, ni les règles de conduite de l'agent, dont rien ne vérifie le respect. La [version complète](livre-blanc.md#les-contrôles-en-détail) donne pour chacun son déclencheur, sa fréquence et son effet.
-
-## Qu'a-t-il produit ?
-
-515 modifications ont été intégrées depuis le 13 juin 2026, dont 498 depuis le 25 septembre. Plus d'un tiers portent sur la documentation et les règles écrites du projet, et non sur l'application elle-même.
-
-| Déjà réalisé | Reste à faire |
-| --- | --- |
-| La consultation de la collection | Les statistiques, la conversion des devises et l'estimation des prix |
-| La gestion de son contenu | L'import de données extérieures |
-| La recherche sur plusieurs critères | Le repérage des tomes manquants et l'estimation des prochaines parutions |
-| Sept des huit habillages graphiques prévus | Le huitième habillage graphique |
-| | Le mode d'emploi |
-| | L'ouverture de l'application à d'autres agents IA |
-
-Ce qui reste est d'une autre nature que ce qui est fait : les résultats obtenus ne permettent pas de prédire la suite.
-
-## Peut-on se fier à son travail ?
-
-**Les mesures automatiques sont bonnes.** Elles ne signalent aucun bug ni aucune faille de sécurité à corriger, et les tests couvrent 93,5 % du code. Elles décrivent toutefois le code une fois corrigé, pas les défauts introduits en chemin.
-
-**La relecture par une seconde IA trouve encore des défauts.** D'octobre à décembre, cette IA d'un autre éditeur a fait 321 remarques. L'agent en a jugé 290 utiles, soit 90 %.
-
-![Part des modifications qui ont reçu une remarque : 8 % sous 200 lignes, 29 % de 200 à 999, 46 % de 1 000 à 2 999, 81 % à partir de 3 000](visuels-digest/remarques-selon-la-taille.svg)
-
-Une grosse modification offre plus de lignes à critiquer. Ce graphique ne prouve donc pas que l'agent s'y trompe davantage à chaque ligne.
-
-**L'agent s'améliore-t-il ?** Les données ne permettent pas de l'affirmer.
-
-## Où se trompe-t-il ?
-
-À la fin de chaque session de travail, l'agent dresse un bilan, où il déclare notamment ses erreurs. En un mois, 200 bilans en ont déclaré 374.
-
-- **Écrire une règle ne suffit pas.** Dans 58 % des cas où la question a été posée, l'agent cite une règle qui aurait dû éviter l'erreur.
-- **Une partie des erreurs est vue par une personne.** Le propriétaire du projet en a relevé lui-même au moins 29 %.
-
-Les bilans sont ensuite lus ensemble, pour corriger ce qui se répète. Deux exemples :
-
-![Part des bilans qui signalent le problème : un outil d'attente s'arrête pour rien, de 22 % à 1 % ; un contrôle échoue à tort, de 20 % à 0 %](visuels-digest/problemes-corriges.svg)
-
-Les problèmes visés ont reculé, mais le total des erreurs n'a pas nettement changé. Il est un peu plus bas, et cet écart peut venir du hasard.
-
-## Combien cela coûte-t-il ?
-
-L'agent est utilisé avec un forfait de 100 $ par mois, hors taxes. Le même service peut aussi se payer à l'usage, selon la quantité de travail demandée. Le projet estime ce que son travail aurait coûté à ce tarif :
-
-![Un mois de forfait coûte 100 $ ; le travail de l'agent du 3 au 29 décembre est estimé à 2 611 $ au tarif à l'usage](visuels-digest/forfait-et-cout-estime.svg)
-
-C'est une estimation, pas une facture : le forfait a couvert tout ce travail. Payé à l'usage, il n'aurait pas forcément été mené de la même façon. La relecture par la seconde IA et le temps du propriétaire ne sont pas comptés.
-
-## Ce que vous pouvez en retenir
-
-| Conseil | Ce qui l'appuie | Réserve |
-| --- | --- | --- |
-| **Avancer par petites modifications** | 8 % des plus petites reçoivent une remarque, contre 81 % des plus grosses | Une grosse modification offre plus de lignes à critiquer |
-| **Faire relire par une seconde IA** | 290 remarques jugées utiles en trois mois | Utilité jugée par l'agent, gravité non mesurée |
-| **Contrôler automatiquement une règle importante qui n'est pas suivie**, au lieu d'en écrire une autre | L'agent cite une règle pour 58 % des erreurs où la question a été posée | Erreurs déclarées par l'agent lui-même |
-| **Demander un bilan à l'agent, et traiter les bilans ensemble** | Les problèmes corrigés ont disparu ou reculé | Pas de changement net du total des erreurs |
-| **Ne lui donner à lire que les règles utiles à sa tâche** | 76 % de lecture en moins au départ | Effet sur la qualité du travail non mesuré |
-| **Garder à une personne les décisions sur le produit** | C'est le choix de ce projet | Non comparé à un autre partage |
-
-## Les limites de l'expérience
-
-- **Un seul projet, avec un seul propriétaire.** Il n'a été comparé ni à un développement sans IA, ni à d'autres études.
-- **Pas d'usage réel.** La qualité est mesurée sur le code, pas sur une application en service.
-- **Des outils qui ont changé en cours de route.** L'évolution d'un chiffre ne peut donc pas être attribuée à une seule cause.
-- **Un temps humain inconnu.** Celui que le propriétaire consacre au projet n'est pas mesuré.
-
-Pour aller plus loin : la [version complète du livre blanc](livre-blanc.md) détaille la méthode, les résultats et l'origine des chiffres.

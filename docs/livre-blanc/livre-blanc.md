@@ -99,7 +99,7 @@ Des contrôles réguliers complètent ceux des Pull Requests : dépendances, tes
 | 29 novembre | Rien ne disait ce que consommait l'agent | Bilan publié à la fin de chaque session de travail ([PR 700](https://github.com/Tetram76/bdtheque-claude/pull/700)) |
 | 29 décembre | La lecture des règles reposait sur la bonne volonté de l'agent | Modification refusée tant que les règles du fichier n'ont pas été lues ([PR 884](https://github.com/Tetram76/bdtheque-claude/pull/884)) |
 
-## Les contrôles en détail
+## Comment le travail est contrôlé
 
 63 contrôles étaient en place le 30 décembre 2026. Ils portent sur le travail de l'agent et sur l'application, mais aussi sur l'outillage du projet, qui sert à la construire, à la tester et à la contrôler : un outil compromis pourrait altérer l'application ou exposer les secrets du projet, sans que le code de l'application soit en cause.
 
@@ -121,24 +121,11 @@ L'agent écrit tout le code. Personne d'autre ne peut donc dire, de mémoire, si
 | **L'agent répète la même erreur**<br/>Ou consomme plus que nécessaire | • À la fin de chaque tâche, il déclare ses erreurs et ce qu'il a consommé<br/>• Chaque semaine, ces bilans sont relus ensemble, pour corriger ce qui l'a induit en erreur |
 | **Un contrôle ne détecte plus rien**<br/>Sans que personne s'en aperçoive | • La plupart des outils de contrôle ont leurs propres tests<br/>• Chaque semaine, des défauts sont introduits exprès dans les règles métier, pour voir si les tests les détectent |
 
-Ce tableau résume le principe. Les 63 contrôles sont présentés un par un dans les parties suivantes, regroupés en cinq sujets.
+Ce tableau résume le principe. Les 63 contrôles sont présentés un par un à la fin du document, dans [Les contrôles en détail](#les-contrôles-en-détail).
 
 ### Vue d'ensemble
 
-Quatre notions servent à lire les tableaux.
-
-- **Déterministe** : le contrôle est exécuté par un outil, sans jugement. Sur le même code, avec les mêmes outils et les mêmes données, il est conçu pour donner le même résultat. Un contrôle **non déterministe** peut donner un résultat différent d'une fois à l'autre, le plus souvent parce qu'il repose sur l'appréciation d'une IA ou d'une personne.
-- **Nature technique** : ce qui exécute un contrôle déterministe, ou la partie déterministe d'un contrôle, est écrit en italique dans la dernière colonne. ⚙️ désigne ce que fait l'outil, 🧠 ce qui relève d'un jugement.
-  - **Hook de l'agent** : contrôle que Claude Code, l'outil de l'agent, lance de lui-même avant ou après une action de l'agent. Il ne voit que ce que fait l'agent.
-  - **Hook Git** : contrôle que Git lance de lui-même, par exemple à chaque commit, quel que soit son auteur. Le dépôt n'en contient aucun : les contrôles faits au moment d'un commit sont des hooks de l'agent.
-  - **GitHub Actions** : service de GitHub qui exécute des scripts, des tests ou des outils, à chaque modification ou à heure fixe. Sur une Pull Request, les contrôles les plus lourds sont omis quand les fichiers modifiés ne peuvent pas les faire échouer.
-  - **Ruleset** : réglages que GitHub applique lui-même à la branche principale. C'est lui qui interdit la fusion quand un contrôle exigé échoue.
-- **Effet** : ce que provoque le contrôle.
-  - ⛔ **Bloque** : un outil refuse l'action.
-  - ✋ **Bloque par règle** : rien ne l'empêche techniquement ; l'agent doit s'arrêter de lui-même, parce qu'une règle du projet le lui impose.
-  - 🔔 **Signale** : rien n'est bloqué ; l'agent ou le propriétaire est informé.
-  - 🔧 **Corrige** : rien n'est bloqué ; ce que le contrôle a trouvé est corrigé ensuite.
-- **Relevé et traitement** : la plupart des contrôles faits à intervalle régulier ont deux temps. Un relevé cherche les problèmes, puis l'agent les juge lors du traitement. Aucun de ces contrôles ne bloque une fusion.
+**Déterministe** : le contrôle est exécuté par un outil, sans jugement. Sur le même code, avec les mêmes outils et les mêmes données, il est conçu pour donner le même résultat. Un contrôle **non déterministe** peut donner un résultat différent d'une fois à l'autre, le plus souvent parce qu'il repose sur l'appréciation d'une IA ou d'une personne.
 
 **Le projet privilégie les contrôles déterministes**, pour que les contrôles soient plus efficaces et mieux respectés : un outil fait la même vérification à chaque fois, sans dépendre de l'attention de l'agent ni de sa bonne volonté. Autre avantage : l'exécution d'un tel contrôle ne consomme aucun token, l'unité de texte que facture un modèle d'IA ; seul ce qu'il renvoie à l'agent, un refus par exemple, en consomme. 47 contrôles sur 63 le sont, en tout ou en partie. Les autres reposent sur un jugement, par exemple l'accord du propriétaire ou la pertinence d'une remarque.
 
@@ -158,106 +145,6 @@ Les mêmes contrôles, par sujet et selon le moment du travail où ils ont lieu 
 | **Total** | **11** | **23** | **9** | **10** | **10** | **63** |
 
 Sur les 23 contrôles faits à chaque Pull Request, 22 sont déterministes et le dernier l'est en partie ; parmi les 9 des revues et décisions, 8 ne le sont pas.
-
-### Le travail de l'agent
-
-Ces contrôles portent sur le respect des règles du projet par l'agent, et sur le déroulement de ses sessions de travail.
-
-| Contrôle | Ce qu'il vérifie | Quand | Effet | Déterministe |
-| --- | --- | --- | --- | --- |
-| **Lecture imposée** | • Règles du fichier à modifier lues en entier<br/>• Documentation de ce fichier aussi | Chaque modification de fichier | ⛔ **Bloque**<br/>Modification refusée, avec la liste de ce qui reste à lire | ⚙️ **Oui**<br/>*Hook de l'agent* |
-| **Lecture vérifiée au commit** | • Même vérification<br/>• Pour les fichiers modifiés par une commande, qui échappe au contrôle précédent | Chaque commit | ⛔ **Bloque**<br/>Commit refusé | ⚙️ **Oui**<br/>*Hook de l'agent* |
-| **Rappel des règles de l'étape** | Règles de l'étape qui commence lues | • Commit, push<br/>• Création ou fusion d'une Pull Request<br/>• Création d'un ticket<br/>• Publication | 🔔 **Signale**<br/>Rappel, sans blocage | ⚙️ **Oui**<br/>*Hook de l'agent* |
-| **Règles des fichiers modifiés** | • Un script liste les règles qui régissent les fichiers modifiés<br/>• L'agent lit celles qu'il n'a pas lues | Avant chaque push | ✋ **Bloque par règle** | **En partie**<br/>⚙️ la liste<br/>*Script PowerShell*<br/>🧠 la lecture |
-| **Pull Request en conflit** | • La Pull Request peut être fusionnée sans conflit avec la branche principale<br/>• En cas de conflit, GitHub n'exécute aucun de ses contrôles | Après chaque push | ✋ **Bloque par règle**<br/>Conflit résolu aussitôt | **En partie**<br/>⚙️ l'état de la Pull Request<br/>*Calculé par GitHub*<br/>🧠 sa lecture par l'agent |
-| **Accord avant la création d'un ticket** | Aucune tâche en cours ne traite déjà le problème | Chaque ticket qu'une session veut créer pendant un lot de tâches | ✋ **Bloque par règle**<br/>Jusqu'à l'accord de la session de coordination | 🧠 **Non** |
-| **Protection de la branche principale** | • Passage obligé par une Pull Request<br/>• Contrôles exigés réussis | • Chaque fusion<br/>• Chaque push sur cette branche | ⛔ **Bloque**<br/>Sans dérogation prévue | ⚙️ **Oui**<br/>*Ruleset de GitHub* |
-| **Authenticité des commits** | • Signature cryptographique de chaque commit, vérifiée par GitHub<br/>• Elle prouve son origine, et qu'il n'a pas été modifié depuis<br/>• La mention de l'agent, en fin de message, est un simple texte : elle ne prouve rien | Chaque fusion | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Ruleset de GitHub* |
-| **Lancement d'une session** | • Tâches parallèles indépendantes<br/>• Machine capable de les supporter | Avant chaque lancement | ✋ **Bloque par règle**<br/>Tâche retardée ou écartée | 🧠 **Non** |
-| **Surveillance des sessions parallèles** | Aucune session ne reste inactive | Pendant un lot de tâches :<br/>• en continu sur le poste<br/>• toutes les 5 minutes dans le cloud | 🔔 **Signale**<br/>Alerte la session de coordination, qui juge et relance | **En partie**<br/>⚙️ la détection, sur le poste<br/>*Script PowerShell*<br/>🧠 l'examen des sessions dans le cloud, et la suite donnée |
-| **Surveillance de la revue** | Une revue attendue a bien démarré et abouti | Chaque attente d'une revue | 🔔 **Signale**<br/>Rend la main à l'agent, qui réagit | **En partie**<br/>⚙️ la détection<br/>*Script PowerShell*<br/>🧠 la réaction |
-| **Forme du bilan de session** | • Les cinq rubriques sont présentes<br/>• Les précisions exigées pour chaque erreur et chaque lecture inutile sont données | Chaque envoi d'un bilan | ⛔ **Bloque**<br/>Envoi refusé | ⚙️ **Oui**<br/>*Script PowerShell* |
-| **Bilans de session** | • Coût<br/>• Lectures inutiles<br/>• Erreurs et contretemps déclarés | • Bilan **à la fin de chaque tâche**<br/>• Traitement **chaque semaine** | 🔧 **Corrige**<br/>• Ce qui a induit en erreur<br/>• Le reste, si le gain est significatif | **En partie**<br/>⚙️ les mesures<br/>*Hook de l'agent pour l'enregistrement, script PowerShell pour le calcul*<br/>🧠 le jugement |
-| **Fin de session** | • Pull Request fusionnée<br/>• Bilan publié<br/>• Rien laissé derrière elle | Fin de chaque session d'un lot | ✋ **Bloque par règle**<br/>Session ouverte tant qu'il manque quelque chose | 🧠 **Non** |
-
-### La conformité de l'application
-
-Ces contrôles comparent l'application à ce que le propriétaire a voulu, dans son fonctionnement comme dans son aspect.
-
-| Contrôle | Ce qu'il vérifie | Quand | Effet | Déterministe |
-| --- | --- | --- | --- | --- |
-| **Accord sur les exigences** | Le propriétaire décide :<br/>• de ce que fait l'application<br/>• de ses données<br/>• de son apparence | Chaque exigence ajoutée, modifiée ou ambiguë | ✋ **Bloque par règle**<br/>Jusqu'à son accord explicite | 🧠 **Non** |
-| **Choix sur maquette** | Le propriétaire compare l'état actuel et les options proposées | Chaque décision qui se voit à l'écran, avant le code | ✋ **Bloque par règle**<br/>Jusqu'à sa réponse | 🧠 **Non** |
-| **Cas attendus** | Le propriétaire décide de cas concrets : « quand… alors… » | • Exceptionnel, avant le code<br/>• Décision qu'une question simple ne suffit pas à trancher | ✋ **Bloque par règle**<br/>Les cas retenus deviennent des tests | 🧠 **Non** |
-| **Rendu vérifié par l'agent** | • Écran conforme au résultat attendu<br/>• Sur grand écran et sur smartphone<br/>• Dans chaque thème | Chaque modification visible, avant de la présenter au propriétaire | ✋ **Bloque par règle** | 🧠 **Non** |
-| **Captures de référence** | • Chaque écran, dans chaque thème<br/>• Identique au pixel près à son image de référence | Chaque push qui peut changer l'affichage | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests Playwright, dans GitHub Actions* |
-| **Contraste des couleurs** | • Textes assez lisibles sur leur fond, dans chaque thème<br/>• Seuils de la norme d'accessibilité WCAG, sauf exceptions décidées par le propriétaire | Chaque push qui touche le code | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
-| **Typographie des textes** | Espaces de la ponctuation, dans les textes français de l'interface | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
-| **Validation fonctionnelle** | Le propriétaire essaie la version sur son poste | • Chaque Pull Request qui change ce qu'il voit ou utilise<br/>• Avant la revue de Codex | ✋ **Bloque par règle**<br/>Jusqu'à son accord explicite | 🧠 **Non** |
-| **Validation d'un thème** | • Cohérence d'ensemble du thème, jugée par le propriétaire<br/>• Sur un parcours guidé | • Chaque nouveau thème<br/>• Exceptionnellement, un changement important | ✋ **Bloque par règle**<br/>Jusqu'à son accord explicite | 🧠 **Non** |
-| **Ergonomie** | • Cohérence des écrans entre eux<br/>• Cohérence avec la spécification<br/>• Critique de chaque écran revu | • **Chaque semaine**, à la reprise du travail<br/>• À la demande | 🔔 **Signale**<br/>Écarts présentés au propriétaire, qui se prononce avant la création des tickets | 🧠 **Non**<br/>L'agent examine lui-même |
-| **Clôture d'un ticket** | Chaque élément demandé, comparé à ce qui a été réalisé | Chaque fusion qui ferme un ticket | 🔔 **Signale**<br/>Compte rendu publié, écarts compris, sans blocage | 🧠 **Non** |
-| **Publication d'une version** | • Tous les tickets prévus sont fermés<br/>• Le propriétaire approuve la version et ses notes | Chaque version, à la demande du propriétaire | ✋ **Bloque par règle**<br/>Jusqu'à son accord explicite | **En partie**<br/>⚙️ l'état des tickets<br/>*Jalon de GitHub*<br/>🧠 la décision |
-
-### La qualité du code
-
-Ces contrôles portent sur le bon fonctionnement du code et sur la façon dont il est écrit.
-
-| Contrôle | Ce qu'il vérifie | Quand | Effet | Déterministe |
-| --- | --- | --- | --- | --- |
-| **Compilation stricte** | Aucun avertissement du compilateur | • Chaque compilation sur le poste<br/>• Chaque Pull Request | ⛔ **Bloque**<br/>• Tout avertissement est une erreur<br/>• Sauf ceux sur les vulnérabilités, suivies à part | ⚙️ **Oui**<br/>*Réglage du compilateur .NET* |
-| **Contrôles locaux** | • Compilation<br/>• Tests<br/>• Comparaisons d'écrans liées à la modification | Avant chaque push, sauf pour de la documentation seule | ✋ **Bloque par règle** | **En partie**<br/>⚙️ les tests<br/>*Compilateur et tests automatiques*<br/>🧠 leur choix |
-| **Relecture par l'agent** | Toutes les lignes modifiées | Avant chaque push | ✋ **Bloque par règle** | 🧠 **Non** |
-| **Tests automatiques** | • Règles métier<br/>• API<br/>• Base de données réelle<br/>• Composants de l'interface | Chaque push qui touche le code | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
-| **Base de données et contrat de l'API** | • La base suit le modèle de données<br/>• La base et l'API correspondent à leur description | Chaque push qui touche le code | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Commande d'Entity Framework et tests .NET, dans GitHub Actions* |
-| **Tests dans un navigateur** | • Parcours complets de l'application<br/>• Dans chaque thème | Chaque push qui peut changer l'affichage | ⛔ **Bloque**<br/>Fusion refusée, pour chaque thème | ⚙️ **Oui**<br/>*Tests Playwright, dans GitHub Actions*<br/>Heure, fuseau et thème sont fixés |
-| **Construction des images Docker** | Les images à installer se construisent | Chaque push qui modifie leur contenu | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Construction Docker, dans GitHub Actions* |
-| **Analyse de qualité** | • Nouveau code seulement<br/>• Note A en fiabilité, sécurité et maintenabilité<br/>• Couverture : au moins 80 %<br/>• Lignes dupliquées : au plus 3 %<br/>• Points sensibles tous examinés | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Service externe, SonarQube Cloud*<br/>L'éditeur fait évoluer ses règles |
-| **Traitement des problèmes de SonarQube Cloud** | • Chaque nouveau problème est corrigé, reporté, ou rejeté avec une justification publique<br/>• Même s'il ne fait pas échouer l'analyse | • Avant la revue de Codex<br/>• Puis après chaque push | ✋ **Bloque par règle** | 🧠 **Non** |
-| **Revue par une seconde IA** | Codex relit les lignes modifiées et signale les défauts | • Pull Request déclarée prête<br/>• Puis chaque push | ✋ **Bloque par règle**<br/>Jusqu'à l'approbation de la dernière version | 🧠 **Non** |
-| **Traitement des remarques de Codex** | • L'agent vérifie la remarque<br/>• Il cherche la cause du défaut<br/>• Il corrige, reporte, ou rejette avec une justification publique | Chaque remarque | ✋ **Bloque par règle**<br/>Le fonctionnel est soumis au propriétaire, sauf si la spécification tranche déjà | 🧠 **Non** |
-| **Dette de qualité** | Chaque défaut déjà connu d'un fichier modifié est déclaré corrigé, rejeté ou reporté | • Chaque push<br/>• Chaque modification de la description | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Script PowerShell, dans GitHub Actions* |
-| **Analyse du code entier** | SonarQube Cloud, sur tout le code et non le seul nouveau code | • Relevé **chaque semaine**<br/>• Traitement des points urgents | 🔧 **Corrige**<br/>Points urgents | **En partie**<br/>⚙️ le relevé<br/>*Service externe, SonarQube Cloud, lu par GitHub Actions*<br/>🧠 le traitement |
-| **Règles de style** | • Écarts aux règles d'écriture<br/>• Syntaxes plus récentes non employées | • Relevé **chaque semaine**<br/>• Traitement avec le fichier concerné, ou après un mois | 🔧 **Corrige**<br/>• Quand une Pull Request touche le fichier<br/>• Sinon, par une session dédiée | **En partie**<br/>⚙️ le relevé<br/>*Analyseurs .NET, dans GitHub Actions*<br/>🧠 le traitement |
-| **Contrôles rejoués après la fusion** | Tous les tests, images et analyses, sans en omettre | Chaque fusion | 🔔 **Signale**<br/>Un échec est signalé ; la fusion est déjà faite | ⚙️ **Oui**<br/>*Workflow GitHub Actions* |
-
-### La sécurité et les mises à jour
-
-Ces contrôles portent sur l'application, sur ses composants et sur les outils du projet : failles, secrets exposés, versions.
-
-| Contrôle | Ce qu'il vérifie | Quand | Effet | Déterministe |
-| --- | --- | --- | --- | --- |
-| **Détection de secrets** | Aucune clé ni aucun jeton d'accès d'un format reconnu dans le dépôt | Chaque push | ⛔ **Bloque**<br/>Push refusé | ⚙️ **Oui**<br/>*Service de GitHub* |
-| **Vulnérabilités des images Docker** | Aucune vulnérabilité corrigeable dans leurs bibliothèques .NET | Chaque push qui modifie leur contenu | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Docker Scout, dans GitHub Actions*<br/>La base des vulnérabilités évolue |
-| **Vulnérabilités avant publication** | Même vérification, sur les images à publier | • **Chaque nuit**, si le code a changé<br/>• Chaque publication demandée | ⛔ **Bloque**<br/>Images non publiées | ⚙️ **Oui**<br/>*Docker Scout, dans GitHub Actions*<br/>La base des vulnérabilités évolue |
-| **Failles des dépendances** | Failles connues :<br/>• des bibliothèques<br/>• des images<br/>• des actions GitHub | • Relevé **chaque jour**<br/>• Traitement dès qu'une faille est relevée | 🔧 **Corrige**<br/>Dès qu'une correction existe | **En partie**<br/>⚙️ le relevé, d'après des bases externes qui évoluent<br/>*Commande NuGet, Docker Scout et base de GitHub, dans GitHub Actions*<br/>🧠 le traitement |
-| **Nouvelles versions** | Versions plus récentes des technologies dont le dépôt fixe la version, outils du projet compris | • Relevé **chaque jour**<br/>• Mises à jour ordinaires : au plus une fois par mois | 🔧 **Corrige**<br/>Mise à jour, après examen de ce qu'elle change | **En partie**<br/>⚙️ le relevé, d'après des sources externes<br/>*Script PowerShell, dans GitHub Actions*<br/>🧠 le traitement |
-| **Test d'intrusion** | • L'outil ZAP attaque l'application en marche<br/>• Avec et sans connexion | • Relevé **chaque semaine**<br/>• Traitement s'il trouve une faille | 🔧 **Corrige**<br/>• Les failles les plus graves d'abord<br/>• Ou écartées, avec leur raison | **En partie**<br/>⚙️ les attaques programmées, de durée limitée<br/>*Outil ZAP, dans GitHub Actions*<br/>🧠 le traitement |
-| **Configuration et versions** | • Versions des outils alignées et suivies<br/>• Actions GitHub figées<br/>• Déclencheur dangereux interdit<br/>• Base de données isolée | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
-
-### La fiabilité des documents et des contrôles
-
-Ces contrôles portent sur la spécification, sur la documentation, et sur les tests et les outils qui servent à contrôler le reste.
-
-| Contrôle | Ce qu'il vérifie | Quand | Effet | Déterministe |
-| --- | --- | --- | --- | --- |
-| **Structure de la spécification et de la documentation** | Plans, liens, descriptions et éléments cités existent et concordent | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
-| **Impact sur la documentation technique** | • Chaque page qui décrit un fichier modifié est mise à jour<br/>• Ou un commit dit pourquoi elle ne l'est pas | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Script PowerShell, dans GitHub Actions* |
-| **Références générées** | Les pages produites depuis le code sont à jour | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Script PowerShell, dans GitHub Actions* |
-| **Site et diagrammes de la documentation** | • Le site se construit<br/>• Ses diagrammes s'affichent lisiblement | Chaque push qui touche la documentation technique ou son outillage | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests Playwright, dans GitHub Actions* |
-| **Publication de la documentation** | Le site de la documentation se construit | Chaque fusion | ⛔ **Bloque**<br/>Site non publié | ⚙️ **Oui**<br/>*Script PowerShell, dans GitHub Actions* |
-| **PDF des livres blancs** | Chaque PDF correspond à son texte | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
-| **Taille de la spécification** | • Quantité de texte que l'agent doit lire<br/>• Comparée à cinq limites | • Relevé **chaque semaine**<br/>• Traitement si une limite est dépassée | 🔧 **Corrige**<br/>Textes découpés, déplacés ou réécrits, sans en changer le sens | **En partie**<br/>⚙️ le relevé<br/>*Script PowerShell, dans GitHub Actions*<br/>🧠 le traitement |
-| **Tests des outils de contrôle** | • La plupart des scripts des contrôles fonctionnent<br/>• Le verrou de lecture aussi | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
-| **Formes de test interdites** | Aucun test n'emploie une forme connue pour le rendre instable | Chaque compilation des tests | ⛔ **Bloque**<br/>La compilation échoue | ⚙️ **Oui**<br/>*Analyseur du compilateur .NET* |
-| **Répétition des tests sensibles au temps** | • Le test réussit à chaque fois<br/>• Y compris sur une machine chargée | Chaque ajout ou modification d'un tel test, ou du code qu'il exerce | ✋ **Bloque par règle**<br/>Un seul échec impose d'en traiter la cause | **Non**<br/>Le défaut recherché n'apparaît pas à chaque fois |
-| **Stabilité du réseau de test** | Le réseau n'a pas changé pendant les tests dans un navigateur, ce qui les fausserait | Chaque exécution de ces tests | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Script shell, dans GitHub Actions* |
-| **Tests de mutation** | • Des défauts sont introduits volontairement dans les règles métier<br/>• Les tests doivent les détecter | • Relevé **chaque semaine**<br/>• Traitement avec le fichier concerné, ou après un mois | 🔧 **Corrige**<br/>• Tests complétés quand une Pull Request touche leur fichier<br/>• Sinon, par une session dédiée | **En partie**<br/>⚙️ le relevé<br/>*Outil Stryker, dans GitHub Actions*<br/>🧠 le traitement |
-| **Environnement de validation** | Les données et le parcours présentés au propriétaire suivent l'application | Chaque push qui touche le code | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
-| **Tickets de suivi protégés** | Le ticket de suivi d'un contrôle régulier n'est pas fermé | Chaque fermeture de ticket | 🔧 **Corrige**<br/>Ticket rouvert aussitôt | ⚙️ **Oui**<br/>*Script shell, dans GitHub Actions* |
-| **Contrôles réguliers dus** | Aucun contrôle régulier n'attend son traitement | Chaque reprise du travail | 🔧 **Corrige**<br/>Traitement confié à une session dédiée | **En partie**<br/>⚙️ l'exécution de certains de ces contrôles<br/>*Workflows GitHub Actions*<br/>🧠 la décision de les mener, par l'agent |
-
-**Ce qui n'est pas dans cette liste.** Les automatismes du projet n'y figurent pas, car ils ne vérifient rien par eux-mêmes : tri des fichiers modifiés, qui choisit les contrôles à exécuter, enregistrement de l'activité de l'agent, alerte au propriétaire quand un contrôle régulier trouve un problème, tenue des tickets et de leurs étiquettes. Les règles de conduite n'y figurent pas non plus : elles disent à l'agent comment travailler, par exemple écrire un test avant le code, sans que rien ne vérifie qu'il les a suivies.
 
 ### Ce que ces contrôles ne garantissent pas
 
@@ -534,3 +421,119 @@ Les chiffres ont été relevés le 29 décembre 2026, sauf la liste des contrôl
 | État du plan | [Suivi d'implémentation](../../.speckit/suivi-implementation/suivi-d-implementation.md), jalons et versions de GitHub. |
 | Quantité lue | • Taille des fichiers Markdown de la spécification, journal des changements compris, avant et après la Pull Request 281, puis le 29 décembre<br/>• La lecture de départ comprend les consignes de l'agent (`AGENTS.md`)<br/>• Avant le 4 novembre, elle excluait déjà les documents visuels et ceux de la reprise des données |
 | Outils et modèles | • Attributions inscrites dans les commits<br/>• Le modèle employé dans Cursor est indiqué par le propriétaire du projet |
+
+## Les contrôles en détail
+
+Les 63 contrôles sont présentés un par un, regroupés en cinq sujets. Trois notions servent à lire les tableaux, en plus du caractère [déterministe](#vue-densemble) d'un contrôle.
+
+- **Nature technique** : ce qui exécute un contrôle déterministe, ou la partie déterministe d'un contrôle, est écrit en italique dans la dernière colonne. ⚙️ désigne ce que fait l'outil, 🧠 ce qui relève d'un jugement.
+  - **Hook de l'agent** : contrôle que Claude Code, l'outil de l'agent, lance de lui-même avant ou après une action de l'agent. Il ne voit que ce que fait l'agent.
+  - **Hook Git** : contrôle que Git lance de lui-même, par exemple à chaque commit, quel que soit son auteur. Le dépôt n'en contient aucun : les contrôles faits au moment d'un commit sont des hooks de l'agent.
+  - **GitHub Actions** : service de GitHub qui exécute des scripts, des tests ou des outils, à chaque modification ou à heure fixe. Sur une Pull Request, les contrôles les plus lourds sont omis quand les fichiers modifiés ne peuvent pas les faire échouer.
+  - **Ruleset** : réglages que GitHub applique lui-même à la branche principale. C'est lui qui interdit la fusion quand un contrôle exigé échoue.
+- **Effet** : ce que provoque le contrôle.
+  - ⛔ **Bloque** : un outil refuse l'action.
+  - ✋ **Bloque par règle** : rien ne l'empêche techniquement ; l'agent doit s'arrêter de lui-même, parce qu'une règle du projet le lui impose.
+  - 🔔 **Signale** : rien n'est bloqué ; l'agent ou le propriétaire est informé.
+  - 🔧 **Corrige** : rien n'est bloqué ; ce que le contrôle a trouvé est corrigé ensuite.
+- **Relevé et traitement** : la plupart des contrôles faits à intervalle régulier ont deux temps. Un relevé cherche les problèmes, puis l'agent les juge lors du traitement. Aucun de ces contrôles ne bloque une fusion.
+
+### Le travail de l'agent
+
+Ces contrôles portent sur le respect des règles du projet par l'agent, et sur le déroulement de ses sessions de travail.
+
+| Contrôle | Ce qu'il vérifie | Quand | Effet | Déterministe |
+| --- | --- | --- | --- | --- |
+| **Lecture imposée** | • Règles du fichier à modifier lues en entier<br/>• Documentation de ce fichier aussi | Chaque modification de fichier | ⛔ **Bloque**<br/>Modification refusée, avec la liste de ce qui reste à lire | ⚙️ **Oui**<br/>*Hook de l'agent* |
+| **Lecture vérifiée au commit** | • Même vérification<br/>• Pour les fichiers modifiés par une commande, qui échappe au contrôle précédent | Chaque commit | ⛔ **Bloque**<br/>Commit refusé | ⚙️ **Oui**<br/>*Hook de l'agent* |
+| **Rappel des règles de l'étape** | Règles de l'étape qui commence lues | • Commit, push<br/>• Création ou fusion d'une Pull Request<br/>• Création d'un ticket<br/>• Publication | 🔔 **Signale**<br/>Rappel, sans blocage | ⚙️ **Oui**<br/>*Hook de l'agent* |
+| **Règles des fichiers modifiés** | • Un script liste les règles qui régissent les fichiers modifiés<br/>• L'agent lit celles qu'il n'a pas lues | Avant chaque push | ✋ **Bloque par règle** | **En partie**<br/>⚙️ la liste<br/>*Script PowerShell*<br/>🧠 la lecture |
+| **Pull Request en conflit** | • La Pull Request peut être fusionnée sans conflit avec la branche principale<br/>• En cas de conflit, GitHub n'exécute aucun de ses contrôles | Après chaque push | ✋ **Bloque par règle**<br/>Conflit résolu aussitôt | **En partie**<br/>⚙️ l'état de la Pull Request<br/>*Calculé par GitHub*<br/>🧠 sa lecture par l'agent |
+| **Accord avant la création d'un ticket** | Aucune tâche en cours ne traite déjà le problème | Chaque ticket qu'une session veut créer pendant un lot de tâches | ✋ **Bloque par règle**<br/>Jusqu'à l'accord de la session de coordination | 🧠 **Non** |
+| **Protection de la branche principale** | • Passage obligé par une Pull Request<br/>• Contrôles exigés réussis | • Chaque fusion<br/>• Chaque push sur cette branche | ⛔ **Bloque**<br/>Sans dérogation prévue | ⚙️ **Oui**<br/>*Ruleset de GitHub* |
+| **Authenticité des commits** | • Signature cryptographique de chaque commit, vérifiée par GitHub<br/>• Elle prouve son origine, et qu'il n'a pas été modifié depuis<br/>• La mention de l'agent, en fin de message, est un simple texte : elle ne prouve rien | Chaque fusion | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Ruleset de GitHub* |
+| **Lancement d'une session** | • Tâches parallèles indépendantes<br/>• Machine capable de les supporter | Avant chaque lancement | ✋ **Bloque par règle**<br/>Tâche retardée ou écartée | 🧠 **Non** |
+| **Surveillance des sessions parallèles** | Aucune session ne reste inactive | Pendant un lot de tâches :<br/>• en continu sur le poste<br/>• toutes les 5 minutes dans le cloud | 🔔 **Signale**<br/>Alerte la session de coordination, qui juge et relance | **En partie**<br/>⚙️ la détection, sur le poste<br/>*Script PowerShell*<br/>🧠 l'examen des sessions dans le cloud, et la suite donnée |
+| **Surveillance de la revue** | Une revue attendue a bien démarré et abouti | Chaque attente d'une revue | 🔔 **Signale**<br/>Rend la main à l'agent, qui réagit | **En partie**<br/>⚙️ la détection<br/>*Script PowerShell*<br/>🧠 la réaction |
+| **Forme du bilan de session** | • Les cinq rubriques sont présentes<br/>• Les précisions exigées pour chaque erreur et chaque lecture inutile sont données | Chaque envoi d'un bilan | ⛔ **Bloque**<br/>Envoi refusé | ⚙️ **Oui**<br/>*Script PowerShell* |
+| **Bilans de session** | • Coût<br/>• Lectures inutiles<br/>• Erreurs et contretemps déclarés | • Bilan **à la fin de chaque tâche**<br/>• Traitement **chaque semaine** | 🔧 **Corrige**<br/>• Ce qui a induit en erreur<br/>• Le reste, si le gain est significatif | **En partie**<br/>⚙️ les mesures<br/>*Hook de l'agent pour l'enregistrement, script PowerShell pour le calcul*<br/>🧠 le jugement |
+| **Fin de session** | • Pull Request fusionnée<br/>• Bilan publié<br/>• Rien laissé derrière elle | Fin de chaque session d'un lot | ✋ **Bloque par règle**<br/>Session ouverte tant qu'il manque quelque chose | 🧠 **Non** |
+
+### La conformité de l'application
+
+Ces contrôles comparent l'application à ce que le propriétaire a voulu, dans son fonctionnement comme dans son aspect.
+
+| Contrôle | Ce qu'il vérifie | Quand | Effet | Déterministe |
+| --- | --- | --- | --- | --- |
+| **Accord sur les exigences** | Le propriétaire décide :<br/>• de ce que fait l'application<br/>• de ses données<br/>• de son apparence | Chaque exigence ajoutée, modifiée ou ambiguë | ✋ **Bloque par règle**<br/>Jusqu'à son accord explicite | 🧠 **Non** |
+| **Choix sur maquette** | Le propriétaire compare l'état actuel et les options proposées | Chaque décision qui se voit à l'écran, avant le code | ✋ **Bloque par règle**<br/>Jusqu'à sa réponse | 🧠 **Non** |
+| **Cas attendus** | Le propriétaire décide de cas concrets : « quand… alors… » | • Exceptionnel, avant le code<br/>• Décision qu'une question simple ne suffit pas à trancher | ✋ **Bloque par règle**<br/>Les cas retenus deviennent des tests | 🧠 **Non** |
+| **Rendu vérifié par l'agent** | • Écran conforme au résultat attendu<br/>• Sur grand écran et sur smartphone<br/>• Dans chaque thème | Chaque modification visible, avant de la présenter au propriétaire | ✋ **Bloque par règle** | 🧠 **Non** |
+| **Captures de référence** | • Chaque écran, dans chaque thème<br/>• Identique au pixel près à son image de référence | Chaque push qui peut changer l'affichage | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests Playwright, dans GitHub Actions* |
+| **Contraste des couleurs** | • Textes assez lisibles sur leur fond, dans chaque thème<br/>• Seuils de la norme d'accessibilité WCAG, sauf exceptions décidées par le propriétaire | Chaque push qui touche le code | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
+| **Typographie des textes** | Espaces de la ponctuation, dans les textes français de l'interface | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
+| **Validation fonctionnelle** | Le propriétaire essaie la version sur son poste | • Chaque Pull Request qui change ce qu'il voit ou utilise<br/>• Avant la revue de Codex | ✋ **Bloque par règle**<br/>Jusqu'à son accord explicite | 🧠 **Non** |
+| **Validation d'un thème** | • Cohérence d'ensemble du thème, jugée par le propriétaire<br/>• Sur un parcours guidé | • Chaque nouveau thème<br/>• Exceptionnellement, un changement important | ✋ **Bloque par règle**<br/>Jusqu'à son accord explicite | 🧠 **Non** |
+| **Ergonomie** | • Cohérence des écrans entre eux<br/>• Cohérence avec la spécification<br/>• Critique de chaque écran revu | • **Chaque semaine**, à la reprise du travail<br/>• À la demande | 🔔 **Signale**<br/>Écarts présentés au propriétaire, qui se prononce avant la création des tickets | 🧠 **Non**<br/>L'agent examine lui-même |
+| **Clôture d'un ticket** | Chaque élément demandé, comparé à ce qui a été réalisé | Chaque fusion qui ferme un ticket | 🔔 **Signale**<br/>Compte rendu publié, écarts compris, sans blocage | 🧠 **Non** |
+| **Publication d'une version** | • Tous les tickets prévus sont fermés<br/>• Le propriétaire approuve la version et ses notes | Chaque version, à la demande du propriétaire | ✋ **Bloque par règle**<br/>Jusqu'à son accord explicite | **En partie**<br/>⚙️ l'état des tickets<br/>*Jalon de GitHub*<br/>🧠 la décision |
+
+### La qualité du code
+
+Ces contrôles portent sur le bon fonctionnement du code et sur la façon dont il est écrit.
+
+| Contrôle | Ce qu'il vérifie | Quand | Effet | Déterministe |
+| --- | --- | --- | --- | --- |
+| **Compilation stricte** | Aucun avertissement du compilateur | • Chaque compilation sur le poste<br/>• Chaque Pull Request | ⛔ **Bloque**<br/>• Tout avertissement est une erreur<br/>• Sauf ceux sur les vulnérabilités, suivies à part | ⚙️ **Oui**<br/>*Réglage du compilateur .NET* |
+| **Contrôles locaux** | • Compilation<br/>• Tests<br/>• Comparaisons d'écrans liées à la modification | Avant chaque push, sauf pour de la documentation seule | ✋ **Bloque par règle** | **En partie**<br/>⚙️ les tests<br/>*Compilateur et tests automatiques*<br/>🧠 leur choix |
+| **Relecture par l'agent** | Toutes les lignes modifiées | Avant chaque push | ✋ **Bloque par règle** | 🧠 **Non** |
+| **Tests automatiques** | • Règles métier<br/>• API<br/>• Base de données réelle<br/>• Composants de l'interface | Chaque push qui touche le code | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
+| **Base de données et contrat de l'API** | • La base suit le modèle de données<br/>• La base et l'API correspondent à leur description | Chaque push qui touche le code | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Commande d'Entity Framework et tests .NET, dans GitHub Actions* |
+| **Tests dans un navigateur** | • Parcours complets de l'application<br/>• Dans chaque thème | Chaque push qui peut changer l'affichage | ⛔ **Bloque**<br/>Fusion refusée, pour chaque thème | ⚙️ **Oui**<br/>*Tests Playwright, dans GitHub Actions*<br/>Heure, fuseau et thème sont fixés |
+| **Construction des images Docker** | Les images à installer se construisent | Chaque push qui modifie leur contenu | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Construction Docker, dans GitHub Actions* |
+| **Analyse de qualité** | • Nouveau code seulement<br/>• Note A en fiabilité, sécurité et maintenabilité<br/>• Couverture : au moins 80 %<br/>• Lignes dupliquées : au plus 3 %<br/>• Points sensibles tous examinés | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Service externe, SonarQube Cloud*<br/>L'éditeur fait évoluer ses règles |
+| **Traitement des problèmes de SonarQube Cloud** | • Chaque nouveau problème est corrigé, reporté, ou rejeté avec une justification publique<br/>• Même s'il ne fait pas échouer l'analyse | • Avant la revue de Codex<br/>• Puis après chaque push | ✋ **Bloque par règle** | 🧠 **Non** |
+| **Revue par une seconde IA** | Codex relit les lignes modifiées et signale les défauts | • Pull Request déclarée prête<br/>• Puis chaque push | ✋ **Bloque par règle**<br/>Jusqu'à l'approbation de la dernière version | 🧠 **Non** |
+| **Traitement des remarques de Codex** | • L'agent vérifie la remarque<br/>• Il cherche la cause du défaut<br/>• Il corrige, reporte, ou rejette avec une justification publique | Chaque remarque | ✋ **Bloque par règle**<br/>Le fonctionnel est soumis au propriétaire, sauf si la spécification tranche déjà | 🧠 **Non** |
+| **Dette de qualité** | Chaque défaut déjà connu d'un fichier modifié est déclaré corrigé, rejeté ou reporté | • Chaque push<br/>• Chaque modification de la description | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Script PowerShell, dans GitHub Actions* |
+| **Analyse du code entier** | SonarQube Cloud, sur tout le code et non le seul nouveau code | • Relevé **chaque semaine**<br/>• Traitement des points urgents | 🔧 **Corrige**<br/>Points urgents | **En partie**<br/>⚙️ le relevé<br/>*Service externe, SonarQube Cloud, lu par GitHub Actions*<br/>🧠 le traitement |
+| **Règles de style** | • Écarts aux règles d'écriture<br/>• Syntaxes plus récentes non employées | • Relevé **chaque semaine**<br/>• Traitement avec le fichier concerné, ou après un mois | 🔧 **Corrige**<br/>• Quand une Pull Request touche le fichier<br/>• Sinon, par une session dédiée | **En partie**<br/>⚙️ le relevé<br/>*Analyseurs .NET, dans GitHub Actions*<br/>🧠 le traitement |
+| **Contrôles rejoués après la fusion** | Tous les tests, images et analyses, sans en omettre | Chaque fusion | 🔔 **Signale**<br/>Un échec est signalé ; la fusion est déjà faite | ⚙️ **Oui**<br/>*Workflow GitHub Actions* |
+
+### La sécurité et les mises à jour
+
+Ces contrôles portent sur l'application, sur ses composants et sur les outils du projet : failles, secrets exposés, versions.
+
+| Contrôle | Ce qu'il vérifie | Quand | Effet | Déterministe |
+| --- | --- | --- | --- | --- |
+| **Détection de secrets** | Aucune clé ni aucun jeton d'accès d'un format reconnu dans le dépôt | Chaque push | ⛔ **Bloque**<br/>Push refusé | ⚙️ **Oui**<br/>*Service de GitHub* |
+| **Vulnérabilités des images Docker** | Aucune vulnérabilité corrigeable dans leurs bibliothèques .NET | Chaque push qui modifie leur contenu | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Docker Scout, dans GitHub Actions*<br/>La base des vulnérabilités évolue |
+| **Vulnérabilités avant publication** | Même vérification, sur les images à publier | • **Chaque nuit**, si le code a changé<br/>• Chaque publication demandée | ⛔ **Bloque**<br/>Images non publiées | ⚙️ **Oui**<br/>*Docker Scout, dans GitHub Actions*<br/>La base des vulnérabilités évolue |
+| **Failles des dépendances** | Failles connues :<br/>• des bibliothèques<br/>• des images<br/>• des actions GitHub | • Relevé **chaque jour**<br/>• Traitement dès qu'une faille est relevée | 🔧 **Corrige**<br/>Dès qu'une correction existe | **En partie**<br/>⚙️ le relevé, d'après des bases externes qui évoluent<br/>*Commande NuGet, Docker Scout et base de GitHub, dans GitHub Actions*<br/>🧠 le traitement |
+| **Nouvelles versions** | Versions plus récentes des technologies dont le dépôt fixe la version, outils du projet compris | • Relevé **chaque jour**<br/>• Mises à jour ordinaires : au plus une fois par mois | 🔧 **Corrige**<br/>Mise à jour, après examen de ce qu'elle change | **En partie**<br/>⚙️ le relevé, d'après des sources externes<br/>*Script PowerShell, dans GitHub Actions*<br/>🧠 le traitement |
+| **Test d'intrusion** | • L'outil ZAP attaque l'application en marche<br/>• Avec et sans connexion | • Relevé **chaque semaine**<br/>• Traitement s'il trouve une faille | 🔧 **Corrige**<br/>• Les failles les plus graves d'abord<br/>• Ou écartées, avec leur raison | **En partie**<br/>⚙️ les attaques programmées, de durée limitée<br/>*Outil ZAP, dans GitHub Actions*<br/>🧠 le traitement |
+| **Configuration et versions** | • Versions des outils alignées et suivies<br/>• Actions GitHub figées<br/>• Déclencheur dangereux interdit<br/>• Base de données isolée | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
+
+### La fiabilité des documents et des contrôles
+
+Ces contrôles portent sur la spécification, sur la documentation, et sur les tests et les outils qui servent à contrôler le reste.
+
+| Contrôle | Ce qu'il vérifie | Quand | Effet | Déterministe |
+| --- | --- | --- | --- | --- |
+| **Structure de la spécification et de la documentation** | Plans, liens, descriptions et éléments cités existent et concordent | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
+| **Impact sur la documentation technique** | • Chaque page qui décrit un fichier modifié est mise à jour<br/>• Ou un commit dit pourquoi elle ne l'est pas | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Script PowerShell, dans GitHub Actions* |
+| **Références générées** | Les pages produites depuis le code sont à jour | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Script PowerShell, dans GitHub Actions* |
+| **Site et diagrammes de la documentation** | • Le site se construit<br/>• Ses diagrammes s'affichent lisiblement | Chaque push qui touche la documentation technique ou son outillage | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests Playwright, dans GitHub Actions* |
+| **Publication de la documentation** | Le site de la documentation se construit | Chaque fusion | ⛔ **Bloque**<br/>Site non publié | ⚙️ **Oui**<br/>*Script PowerShell, dans GitHub Actions* |
+| **PDF des livres blancs** | Chaque PDF correspond à son texte | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
+| **Taille de la spécification** | • Quantité de texte que l'agent doit lire<br/>• Comparée à cinq limites | • Relevé **chaque semaine**<br/>• Traitement si une limite est dépassée | 🔧 **Corrige**<br/>Textes découpés, déplacés ou réécrits, sans en changer le sens | **En partie**<br/>⚙️ le relevé<br/>*Script PowerShell, dans GitHub Actions*<br/>🧠 le traitement |
+| **Tests des outils de contrôle** | • La plupart des scripts des contrôles fonctionnent<br/>• Le verrou de lecture aussi | Chaque push | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
+| **Formes de test interdites** | Aucun test n'emploie une forme connue pour le rendre instable | Chaque compilation des tests | ⛔ **Bloque**<br/>La compilation échoue | ⚙️ **Oui**<br/>*Analyseur du compilateur .NET* |
+| **Répétition des tests sensibles au temps** | • Le test réussit à chaque fois<br/>• Y compris sur une machine chargée | Chaque ajout ou modification d'un tel test, ou du code qu'il exerce | ✋ **Bloque par règle**<br/>Un seul échec impose d'en traiter la cause | **Non**<br/>Le défaut recherché n'apparaît pas à chaque fois |
+| **Stabilité du réseau de test** | Le réseau n'a pas changé pendant les tests dans un navigateur, ce qui les fausserait | Chaque exécution de ces tests | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Script shell, dans GitHub Actions* |
+| **Tests de mutation** | • Des défauts sont introduits volontairement dans les règles métier<br/>• Les tests doivent les détecter | • Relevé **chaque semaine**<br/>• Traitement avec le fichier concerné, ou après un mois | 🔧 **Corrige**<br/>• Tests complétés quand une Pull Request touche leur fichier<br/>• Sinon, par une session dédiée | **En partie**<br/>⚙️ le relevé<br/>*Outil Stryker, dans GitHub Actions*<br/>🧠 le traitement |
+| **Environnement de validation** | Les données et le parcours présentés au propriétaire suivent l'application | Chaque push qui touche le code | ⛔ **Bloque**<br/>Fusion refusée | ⚙️ **Oui**<br/>*Tests .NET, dans GitHub Actions* |
+| **Tickets de suivi protégés** | Le ticket de suivi d'un contrôle régulier n'est pas fermé | Chaque fermeture de ticket | 🔧 **Corrige**<br/>Ticket rouvert aussitôt | ⚙️ **Oui**<br/>*Script shell, dans GitHub Actions* |
+| **Contrôles réguliers dus** | Aucun contrôle régulier n'attend son traitement | Chaque reprise du travail | 🔧 **Corrige**<br/>Traitement confié à une session dédiée | **En partie**<br/>⚙️ l'exécution de certains de ces contrôles<br/>*Workflows GitHub Actions*<br/>🧠 la décision de les mener, par l'agent |
+
+**Ce qui n'est pas dans cette liste.** Les automatismes du projet n'y figurent pas, car ils ne vérifient rien par eux-mêmes : tri des fichiers modifiés, qui choisit les contrôles à exécuter, enregistrement de l'activité de l'agent, alerte au propriétaire quand un contrôle régulier trouve un problème, tenue des tickets et de leurs étiquettes. Les règles de conduite n'y figurent pas non plus : elles disent à l'agent comment travailler, par exemple écrire un test avant le code, sans que rien ne vérifie qu'il les a suivies.
