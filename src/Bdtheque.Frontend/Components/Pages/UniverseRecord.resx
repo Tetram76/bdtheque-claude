@@ -66,8 +66,11 @@
   <data name="Description.Kicker" xml:space="preserve">
     <value>Présentation</value>
   </data>
-  <data name="Dates" xml:space="preserve">
-    <value>Univers créé le {0}, modifié le {1}.</value>
+  <data name="Dates.Created" xml:space="preserve">
+    <value>Univers créé</value>
+  </data>
+  <data name="Dates.Modified" xml:space="preserve">
+    <value>modifié</value>
   </data>
   <data name="Edit" xml:space="preserve">
     <value>Modifier l'univers</value>

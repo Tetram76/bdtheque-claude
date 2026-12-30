@@ -2,6 +2,7 @@
 
 ## 2026-12-30
 
+* **Précision** (#865), validée par l'utilisateur : sur smartphone, ce qui reste à choisir dans la barre de fusion prend sa propre ligne quand la place manque ([Fusion de deux fiches](visuel/fusion/fusion-de-deux-fiches.md)). **Choix** (#863) : la phrase des dates d'une fiche est écrite une fois, par un composant commun ([Frontend : présentation](choix-implementation/socle/frontend/presentation.md)).
 * **Choix d'implémentation** (#906) : le balisage écrit dans le code C# d'un composant est seul dans son propre membre, ce qu'un test vérifie ([Frontend : rendu et styles](choix-implementation/socle/frontend/rendu-et-styles.md)).
 * **Exigence de l'utilisateur** (#905) : toute session, dans un lot ou non, fait le ménage derrière elle dès que son travail est terminé, sans le demander à l'utilisateur ni le lui proposer ([Règles de travail de l'agent](gestion-projet/gouvernance/regles-de-travail-de-l-agent.md)).
 * **Choix** (#903) : les images et les polices sont exclues de l'analyse SonarQube Cloud, qui les lisait comme du texte sur chaque Pull Request, avec un avertissement par fichier ([Analyse de la qualité du code](gestion-projet/depot/analyse-de-la-qualite-du-code.md)).

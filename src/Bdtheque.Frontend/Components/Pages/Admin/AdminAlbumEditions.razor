@@ -74,7 +74,9 @@ else if (_page is { } page)
                             aria-label="@L["EditAlbum.Label"]" />
                 </div>
             </div>
-            <p class="album-editions-dates">@L["Dates.Created"] <LocalDateTime Value="page.CreatedAt" />@L["Dates.Modified"] <LocalDateTime Value="album.ModifiedAt" />.</p>
+            <p class="album-editions-dates">
+                <RecordDates Created="@L["Dates.Created"]" CreatedAt="page.CreatedAt" Modified="@L["Dates.Modified"]" ModifiedAt="album.ModifiedAt" />
+            </p>
         </Block>
 
         <Block Title="@L["Block.Editions"]" Kicker="@L["Kicker.Editions"]">

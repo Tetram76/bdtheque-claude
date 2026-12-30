@@ -162,7 +162,7 @@ public sealed class AdminUniversesTests : BunitContext, IDisposable
         // No help under any field (visuel/charte-graphique/convivialite-et-efficacite.md, notes).
         Assert.Null(panel.QuerySelector(".field-help"));
         // The dates at the top of the panel, above its first field.
-        Assert.Equal("Univers créé le 12/01/2026 10:30, modifié le 12/01/2026 10:30.", Text(panel.QuerySelector(".side-panel-body > :first-child")!));
+        Assert.Equal("Univers créé le 12/01/2026 10:30.", Text(panel.QuerySelector(".side-panel-body > :first-child")!));
         Assert.Equal(
             [("Annuler", $"{AppPaths.AdminUniverses}?q=c"), ("Enregistrer", null)],
             panel.QuerySelectorAll(".side-panel-actions .button").Select(button => (Text(button), button.GetAttribute("href"))));
