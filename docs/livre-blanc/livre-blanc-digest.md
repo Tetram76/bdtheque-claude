@@ -39,6 +39,8 @@ L'agent n'est pas pour autant laissé à lui-même. Les exigences et les règles
 
 L'agent écrit tout le code : personne d'autre ne le connaît pour l'avoir écrit. Il faut donc d'autres moyens de savoir ce qu'il vaut. 62 contrôles étaient en place le 30 décembre 2026, tous énumérés ici. Un contrôle **automatique** applique une règle fixe, par un programme. Un contrôle par **jugement** repose sur l'appréciation d'une IA ou d'une personne. Certains combinent les deux.
 
+**Le projet privilégie les contrôles automatiques**, pour qu'ils soient plus efficaces et mieux respectés : un programme applique la même règle à chaque fois, sans compter sur l'attention de l'agent. Le jugement reste nécessaire là où aucune règle fixe ne peut trancher.
+
 **Le travail de l'agent**
 
 | Contrôle | En bref | Nature |
