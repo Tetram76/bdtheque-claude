@@ -116,7 +116,8 @@ else
     }
 
     // What the genre classes, as the list of the genres says it (« 12 séries · 48 albums »).
-    private MergeRecordHead Head(GenreMergeRecord record, MergeSide side) => Merge.Head(record.Label, MergeTexts.Of(Preview!.Links, side), record.ModifiedAt);
+    private MergeRecordHead Head(GenreMergeRecord record, MergeSide side) =>
+        Merge.Head(EntityKind.Genre, record.Label, MergeTexts.Of(Preview!.Links, side), record.ModifiedAt);
 
     private void OpenConfirmation()
     {

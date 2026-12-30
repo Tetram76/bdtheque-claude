@@ -211,10 +211,10 @@
     <value>Noir et blanc</value>
   </data>
   <data name="Dates.Created" xml:space="preserve">
-    <value>Série créée le</value>
+    <value>Série créée</value>
   </data>
   <data name="Dates.Modified" xml:space="preserve">
-    <value>, modifiée le</value>
+    <value>modifiée</value>
   </data>
   <data name="Problem.Functional.Conflict" xml:space="preserve">
     <value>La série a été modifiée entre-temps, depuis un autre onglet ou un autre appareil : rien n&apos;a été écrasé.</value>

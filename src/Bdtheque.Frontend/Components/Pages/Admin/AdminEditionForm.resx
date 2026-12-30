@@ -229,16 +229,16 @@
     <value>couleur</value>
   </data>
   <data name="Dates.Created" xml:space="preserve">
-    <value>Édition créée le</value>
+    <value>Édition créée</value>
   </data>
   <data name="Dates.Entered" xml:space="preserve">
-    <value>, entrée dans la collection le</value>
+    <value>entrée dans la collection</value>
   </data>
   <data name="Dates.Modified" xml:space="preserve">
-    <value>, modifiée le</value>
+    <value>modifiée</value>
   </data>
   <data name="Dates.IntentSet" xml:space="preserve">
-    <value>Intention d'acquisition posée le</value>
+    <value>Intention d'acquisition posée</value>
   </data>
   <data name="Visuals" xml:space="preserve">
     <value>Visuels</value>

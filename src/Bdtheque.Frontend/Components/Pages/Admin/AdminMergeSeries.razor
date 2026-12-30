@@ -348,7 +348,8 @@ else
         @<ErrorMessage Problem="problem" Compact="true" TechnicalText="@L["Result.Failed"]" />;
 
     // The albums of the series (« 38 albums »).
-    private MergeRecordHead Head(SeriesMergeRecord record, MergeSide side) => Merge.Head(record.Title, MergeTexts.Of(Preview!.Links, side), record.ModifiedAt);
+    private MergeRecordHead Head(SeriesMergeRecord record, MergeSide side) =>
+        Merge.Head(EntityKind.Series, record.Title, MergeTexts.Of(Preview!.Links, side), record.ModifiedAt);
 
     // What the merge will delete, set apart in the confirmation (fonctionnel/regles-metier/fusion-des-fiches.md): each element
     // of a list discarded, by type in the order of the entity types, and by the series that held it.

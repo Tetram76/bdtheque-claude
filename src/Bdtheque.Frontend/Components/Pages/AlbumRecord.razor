@@ -116,7 +116,9 @@ else if (_album is { } album)
         }
     </div>
 
-    <p class="album-dates" data-local>@L["Dates", Format.LocalDate(album.CreatedAt), Format.LocalDate(album.ModifiedAt)]</p>
+    <p class="album-dates">
+        <RecordDates Created="@L["Dates.Created"]" CreatedAt="album.CreatedAt" Modified="@L["Dates.Modified"]" ModifiedAt="album.ModifiedAt" DateOnly="true" />
+    </p>
 
     @if (_open is { } open)
     {

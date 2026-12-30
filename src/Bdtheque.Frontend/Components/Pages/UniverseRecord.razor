@@ -83,7 +83,9 @@ else if (_universe is { } universe)
         }
     </div>
 
-    <p class="universe-dates" data-local>@L["Dates", Format.LocalDate(universe.CreatedAt), Format.LocalDate(universe.ModifiedAt)]</p>
+    <p class="universe-dates">
+        <RecordDates Created="@L["Dates.Created"]" CreatedAt="universe.CreatedAt" Modified="@L["Dates.Modified"]" ModifiedAt="universe.ModifiedAt" DateOnly="true" />
+    </p>
 }
 
 @* For the administrator, the panel of the universe over its record, which stays under it, and to which it leads back, closed

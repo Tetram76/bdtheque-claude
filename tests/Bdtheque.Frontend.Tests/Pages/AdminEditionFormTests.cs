@@ -206,7 +206,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         Assert.Equal("9,95", page.Find("#edition-initial").GetAttribute("value"));
         // En couleur, D'occasion, Dédicacée, Gratuite.
         Assert.Equal([true, false, false, false], page.FindAll("input[type=checkbox]").Select(box => box.HasAttribute("checked")));
-        Assert.Equal("Édition créée le 04/03/2026 10:00, entrée dans la collection le 04/03/2026 10:00, modifiée le 08/10/2026 22:08.",
+        Assert.Equal("Édition créée et entrée dans la collection le 04/03/2026 10:00, modifiée le 08/10/2026 22:08.",
             page.Find(".entry-form-dates").TextContent.Trim());
     }
 

@@ -204,7 +204,7 @@
     private RenderFragment? Dates => Entry is { CreatedAt: { } created, ModifiedAt: { } modified } ? DatesOf(created, modified) : null;
 
     private RenderFragment DatesOf(DateTimeOffset created, DateTimeOffset modified) =>
-        @<text>@L["Dates.Created"] <LocalDateTime Value="created" />@L["Dates.Modified"] <LocalDateTime Value="modified" />.</text>;
+        @<RecordDates Created="@L["Dates.Created"]" CreatedAt="created" Modified="@L["Dates.Modified"]" ModifiedAt="modified" />;
 
     // The fields of the content the panel enters, in their order in the panel, each the datum the tracker compares.
     private const string FirstNameField = "/firstName";

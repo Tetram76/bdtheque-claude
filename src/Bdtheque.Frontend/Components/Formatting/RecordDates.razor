@@ -1,0 +1,63 @@
+@inject IStringLocalizer<RecordDates> L
+@inject DisplayFormatter Formatter
+
+@* The sentence that dates a record, on its record as on its entry form: « Édition créée et entrée dans la collection le …,
+   modifiée le … ». Events that read as the same date are said once, together, and a record not modified since its creation is
+   not said modified: being created is no modification (decision of the user, #863). Written once, so that no screen can say it
+   otherwise. *@
+@foreach (var said in Said)
+{
+    @(said.Text)<LocalDateTime Value="said.At" DateOnly="DateOnly" />
+}
+@L["End"]
+
+@code {
+    /// <summary>The record and its creation (« Édition créée »).</summary>
+    [Parameter, EditorRequired]
+    public string Created { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public DateTimeOffset CreatedAt { get; set; }
+
+    /// <summary>The entry of an edition into the collection (« entrée dans la collection »).</summary>
+    [Parameter]
+    public string Entered { get; set; } = "";
+
+    /// <summary>None where the entry into the collection is not said.</summary>
+    [Parameter]
+    public DateTimeOffset? EnteredAt { get; set; }
+
+    /// <summary>Its last modification, agreeing with the record (« modifiée »).</summary>
+    [Parameter, EditorRequired]
+    public string Modified { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public DateTimeOffset ModifiedAt { get; set; }
+
+    /// <summary>The dates without their time, on the records of the consultation.</summary>
+    [Parameter]
+    public bool DateOnly { get; set; }
+
+    private IEnumerable<(string Text, DateTimeOffset At)> Said =>
+        Events.GroupBy(e => Read(e.At)).Select((same, index) =>
+            (L[index == 0 ? "First" : "Next", string.Join(L["And"], same.Select(e => e.Text))].Value, same.First().At));
+
+    private IEnumerable<(string Text, DateTimeOffset At)> Events
+    {
+        get
+        {
+            yield return (Created, CreatedAt);
+            if (EnteredAt is { } entered)
+            {
+                yield return (Entered, entered);
+            }
+            if (Read(ModifiedAt) != Read(CreatedAt))
+            {
+                yield return (Modified, ModifiedAt);
+            }
+        }
+    }
+
+    // Compared as the user reads them: two instants a few seconds apart are the same date and time on the screen.
+    private string Read(DateTimeOffset at) => DateOnly ? Formatter.LocalDate(at) : Formatter.DateTime(at);
+}

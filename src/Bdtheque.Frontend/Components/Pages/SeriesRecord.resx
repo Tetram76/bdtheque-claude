@@ -39,8 +39,11 @@
   <data name="Collection" xml:space="preserve">
     <value>Collection</value>
   </data>
-  <data name="Dates" xml:space="preserve">
-    <value>Série créée le {0}, modifiée le {1}.</value>
+  <data name="Dates.Created" xml:space="preserve">
+    <value>Série créée</value>
+  </data>
+  <data name="Dates.Modified" xml:space="preserve">
+    <value>modifiée</value>
   </data>
   <data name="Edit" xml:space="preserve">
     <value>Modifier la série</value>

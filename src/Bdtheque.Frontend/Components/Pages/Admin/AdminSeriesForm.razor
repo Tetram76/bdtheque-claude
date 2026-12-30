@@ -456,7 +456,7 @@ else
     private RenderFragment? Dates => Entry is { CreatedAt: { } created, ModifiedAt: { } modified } ? DatesOf(created, modified) : null;
 
     private RenderFragment DatesOf(DateTimeOffset created, DateTimeOffset modified) =>
-        @<text>@L["Dates.Created"] <LocalDateTime Value="created" />@L["Dates.Modified"] <LocalDateTime Value="modified" />.</text>;
+        @<RecordDates Created="@L["Dates.Created"]" CreatedAt="created" Modified="@L["Dates.Modified"]" ModifiedAt="modified" />;
 
     // The data of the series, in the order of the form, compared on what is entered against what was read
     // (visuel/saisie-album/contenu.md, données modifiées): for their mark, « Voir mes changements » and the entry left behind

@@ -95,7 +95,9 @@ else if (_series is { } series)
         <SeriesAlbums Albums="series.Albums" />
     </div>
 
-    <p class="series-dates" data-local>@L["Dates", Format.LocalDate(series.CreatedAt), Format.LocalDate(series.ModifiedAt)]</p>
+    <p class="series-dates">
+        <RecordDates Created="@L["Dates.Created"]" CreatedAt="series.CreatedAt" Modified="@L["Dates.Modified"]" ModifiedAt="series.ModifiedAt" DateOnly="true" />
+    </p>
 }
 
 @code {

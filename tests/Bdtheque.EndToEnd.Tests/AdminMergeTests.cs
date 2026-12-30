@@ -177,6 +177,51 @@ public sealed partial class AdminMergeTests(MergeApplication application) : Brow
         await Assertions.Expect(page.Locator(".save-bar-state-long")).ToHaveTextAsync("2 données restent à choisir");
     }
 
+    // visuel/fusion/fusion-de-deux-fiches.md (#865): what is left to choose holds on one line, on its own when the bar has no room
+    // for it beside « Tout afficher » and the buttons, which it never touches; nothing goes past the screen.
+    [Theory]
+    [InEachTheme(320)]
+    [InEachTheme(390)]
+    [InEachTheme(768)]
+    [InEachTheme(1440)]
+    public async Task MergeBar_KeepsWhatIsLeftToChooseOnOneLine_ApartFromTheOptionAndTheButtons(string theme, int width)
+    {
+        var first = await CreateAuthorAsync(new($"Morris {_marker}", "Maurice", null, "Un.", null));
+        var second = await CreateAuthorAsync(new($"Moris {_marker}", "Maurice", null, "Deux.", null));
+        var page = await NewPageInThemeAsync(theme, new ViewportSize { Width = width, Height = 900 });
+        await ApplicationHost.SignInAsync(page, $"{AppPaths.AdminMergeAuthors}?author={first.Id}&other={second.Id}");
+        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+
+        await AssertBarAsync();
+        foreach (var data in new[] { "Nom", "Biographie" })
+            await page.GetByRole(AriaRole.Radiogroup, new() { Name = data, Exact = true }).GetByRole(AriaRole.Radio).First.CheckAsync();
+        await Assertions.Expect(page.Locator(".save-bar-state-long")).ToHaveTextAsync("Tout est choisi");
+        await AssertBarAsync();
+
+        async Task AssertBarAsync()
+        {
+            var defects = await page.EvaluateAsync<string[]>("""
+                () => {
+                    const bar = document.querySelector('.save-bar');
+                    const shown = [...bar.querySelectorAll('.save-bar-state span')].find(span => span.getClientRects().length > 0);
+                    const text = document.createRange();
+                    text.selectNodeContents(shown);
+                    const lines = new Set([...text.getClientRects()].map(line => Math.round(line.top))).size;
+                    const state = text.getBoundingClientRect();
+                    const defects = lines === 1 ? [] : [`the state is on ${lines} lines`];
+                    for (const other of bar.querySelectorAll('.save-bar-options, .save-bar-actions > *')) {
+                        const box = other.getBoundingClientRect();
+                        const apart = box.left >= state.right + 8 || box.top >= state.bottom;
+                        if (!apart) defects.push(`« ${other.textContent.trim()} » touches the state`);
+                        if (box.left < 0 || box.right > document.documentElement.clientWidth) defects.push(`« ${other.textContent.trim()} » goes past the screen`);
+                    }
+                    return defects;
+                }
+                """);
+            Assert.True(defects.Length == 0, $"{theme} at {width}px: {string.Join(", ", defects)}.");
+        }
+    }
+
     [Theory, InEachTheme]
     public async Task PublisherMerge_FromTheDialogOfTheList_ChoosesTheNameOfTheHomonymousCollections_AndKeepsEachDataChosen(string theme)
     {
@@ -275,7 +320,7 @@ public sealed partial class AdminMergeTests(MergeApplication application) : Brow
         await Assertions.Expect(details).ToHaveCountAsync(2);
         await Assertions.Expect(page.Locator(".merge-data", new() { Has = page.GetByRole(AriaRole.Heading, new() { Name = "Résumé et notes" }) })
             .Locator(".merge-records-detail:visible")).ToHaveCountAsync(2);
-        await Assertions.Expect(details.First).ToContainTextAsync("1 album · modifié le");
+        await Assertions.Expect(details.First).ToContainTextAsync("1 album · modifiée le");
 
         await page.GetByRole(AriaRole.Checkbox, new() { Name = "Tout afficher" }).CheckAsync();
         await Assertions.Expect(page.Locator(".merge-data", new() { Has = page.GetByRole(AriaRole.Heading, new() { Name = "La série" }) })
