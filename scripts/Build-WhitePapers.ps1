@@ -69,6 +69,16 @@ function Convert-Typography([string] $text) {
         Convert-Apostrophe
 }
 
+# Many Markdown viewers drop an HTML list, not a line break: a cell holds its bullets as text, which would lose their
+# indent on paper.
+function Convert-CellList([string] $text) {
+    $item = '• (?:(?!<br/>| \|).)+'
+    [regex]::Replace($text, "(?:<br/>)?(?<items>$item(?:<br/>$item)*)(?:<br/>)?", {
+        param($match)
+        '<ul>' + (-join ($match.Groups['items'].Value -split '<br/>' | ForEach-Object { "<li>$($_.Substring(2))</li>" })) + '</ul>'
+    })
+}
+
 filter Convert-Apostrophe { $_ -replace "(?<=\p{L})'(?=\p{L})", [string] [char] 0x2019 }
 
 $configuration = @{
@@ -187,7 +197,7 @@ try {
         foreach ($paper in $papers) {
             $name = $paper.BaseName
             # Nothing unfolds on paper.
-            $text = (Convert-Typography (Convert-Link (Read-Source $paper.Name))).Replace('<details>', '<details open>')
+            $text = (Convert-CellList (Convert-Typography (Convert-Link (Read-Source $paper.Name)))).Replace('<details>', '<details open>')
             $layouts[$name] = Convert-Layout $text ($pages[$name] ?? @())
             [IO.File]::WriteAllText((Join-Path $staging "$name/$($paper.Name)"), $layouts[$name].Text)
             [IO.File]::WriteAllText((Join-Path $staging "$name/cover.md"), $layouts[$name].Cover)
