@@ -145,16 +145,18 @@ Les contrôles sont regroupés en cinq sujets, et chacun n'est présenté qu'une
 | [La fiabilité des documents et des contrôles](#la-fiabilité-des-documents-et-des-contrôles) | 15 | 11 | 3 | 1 |
 | **Total** | **62** | **31** | **14** | **17** |
 
-Les mêmes contrôles, selon le moment du travail où ils ont lieu :
+Les mêmes contrôles, par sujet et selon le moment du travail où ils ont lieu :
 
-| Moment | Contrôles | Déterministes | En partie | Non déterministes |
-| --- | ---: | ---: | ---: | ---: |
-| Pendant le travail | 12 | 5 | 2 | 5 |
-| À chaque Pull Request | 21 | 21 | 0 | 0 |
-| Revues et décisions | 9 | 0 | 1 | 8 |
-| À intervalle régulier | 10 | 0 | 9 | 1 |
-| Sessions, fusion et publication | 10 | 5 | 2 | 3 |
-| **Total** | **62** | **31** | **14** | **17** |
+| Sujet | Pendant le travail | À chaque Pull Request | Revues et décisions | À intervalle régulier | Sessions, fusion et publication | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Le travail de l'agent | 5 | 2 | 1 | 1 | 4 | **13** |
+| La conformité de l'application | 1 | 2 | 5 | 1 | 2 | **11** |
+| La qualité du code | 4 | 6 | 3 | 2 | 1 | **16** |
+| La sécurité et les mises à jour | – | 3 | – | 3 | 1 | **7** |
+| La fiabilité des documents et des contrôles | 2 | 8 | – | 3 | 2 | **15** |
+| **Total** | **12** | **21** | **9** | **10** | **10** | **62** |
+
+Les 21 contrôles faits à chaque Pull Request sont tous déterministes ; parmi les 9 des revues et décisions, 8 ne le sont pas.
 
 ### Le travail de l'agent
 
