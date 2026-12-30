@@ -65,6 +65,15 @@
                     <rect class="shelf-end" x="138" y="40" width="6" height="38" />
                     <line class="shelf-board" x1="8" y1="80" x2="152" y2="80" />
                 </svg>
+                @* The same, on the whole width of the text, for a theme that shows it so (--home-bare-shelf-display): the outlines
+                   of the books to come, standing on their board. *@
+                <svg class="empty-collection-bare-shelf" viewBox="0 0 280 64" preserveAspectRatio="none" aria-hidden="true">
+                    @for (var book = 0; book < 28; book++)
+                    {
+                        <rect class="bare-shelf-slot" x="@(book * 10 + 1)" y="@(24 - book * 37 % 25)" width="8" height="@(40 + book * 37 % 25)" />
+                    }
+                    <rect class="bare-shelf-board" x="0" y="60" width="280" height="4" />
+                </svg>
             </div>
             @* The empty place of a cover where the first album will be pasted, which only the fanzine shows (--home-paste-display),
                beside the texts. A decoration, which says nothing the texts do not say. *@

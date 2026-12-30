@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'La gazette'
 description: 'Alternative « La gazette » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T11:17:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T14:17:41Z }
 ---
 
 # La gazette
@@ -35,12 +35,12 @@ De haut en bas :
 ## Collection vide
 
 - **En-tête** : sans le champ de recherche. Le bandeau « Édition du jour » n'est pas affiché, sans « Numéro zéro » à sa place (décision de l'utilisateur, #198).
-- **La une**, sur deux tiers de la largeur :
-  - « Exclusif : le premier album fera bientôt la une ! » est le gros titre, en italique et entre guillemets ;
+- **La une**, sur deux tiers de la largeur, qu'un trait vertical de la couleur de l'encre sépare de la colonne latérale sur toute la hauteur, sur grand écran, comme avec une collection :
+  - « Exclusif : le premier album fera bientôt la une ! » est le gros titre, en italique et entre guillemets, sur un trait épais de la couleur de l'encre ;
   - à gauche, un emplacement de photo réservé, barré en croix et marqué « Photo à venir », dans un cadre ambre incliné comme la couverture à la une ;
-  - à droite, « La collection ne compte encore aucune édition. » en chapô, puis le texte, ouvert par une lettrine, et sous un filet la mention de la base consultable ;
-  - une étagère vide clôt le texte : les dos des livres à venir y sont tracés en pointillés.
+  - à droite, « La collection ne compte encore aucune édition. » en chapô, plus grand que le texte et dans la police des titres, puis le texte, ouvert par une lettrine, et sous un filet la mention de la base consultable ;
+  - une étagère vide clôt le texte, sur toute sa largeur : seuls les dos des livres à venir y sont tracés, en pointillés.
 - **La colonne latérale** :
-  - **On jette un œil quand même ?** : les liens « Albums → », « Séries → » et « Auteurs → » en rouille sur une ligne, puis « Recherche avancée → » ;
+  - **On jette un œil quand même ?** : les liens « Albums → », « Séries → » et « Auteurs → » en rouille et en gras, sur une ligne et sous un filet pâle, puis « Recherche avancée → », de même apparence ;
   - **C'est votre collection ?** : un encadré en couleurs inversées, avec un bouton ambre « Ouvrir l'administration → ».
 - **Smartphone** : la colonne latérale passe sous la une, séparée par un double filet ; l'emplacement de photo, réduit, reste à gauche du texte.

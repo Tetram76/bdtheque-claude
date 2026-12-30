@@ -92,7 +92,8 @@
        in reversed colors (visuel/dashboard/la-gazette.md). */
     --home-columns: minmax(0, 2fr) minmax(0, 1fr);
     --home-areas: "greeting value" "counters value" "spotlight statistics" "latest statistics";
-    --home-empty-columns: minmax(0, 2fr) minmax(0, 1fr);
+    /* The side column never narrower than the button of the administration in its block. */
+    --home-empty-columns: minmax(0, 2fr) minmax(16rem, 1fr);
     --home-empty-areas: "main browse" "main start";
     --home-issue-display: block;
     --home-latest-cover-display: none;
@@ -106,6 +107,10 @@
     --home-wide-gap: var(--space-l) 3.5rem;
     --home-column-rule: 2px solid #2B1030;
     --home-column-rule-offset: calc(-1.75rem - 1px);
+    --home-empty-lead-size: clamp(1.1875rem, 2.2vw, 1.5rem);
+    --home-browse-link-weight: var(--font-weight-strong);
+    --home-shelf-display: none;
+    --home-bare-shelf-display: block;
     --home-counter-separator: 1px solid var(--color-rule);
     --home-counter-unit-size: 0.8125rem;
     --home-counter-unit-weight: var(--font-weight-strong);
@@ -204,6 +209,31 @@
     line-height: inherit;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+}
+
+/* The front page of an empty collection: its headline above a rule of ink; its lead in the face of the titles; the links to
+   the documentary base under a pale rule, their column set apart by a double rule once under the front page. */
+[data-theme="gazette"] .home-board-empty [data-area="main"] .block-title {
+    padding-block-end: 0.875rem;
+    border-block-end: 2px solid #2B1030;
+}
+
+[data-theme="gazette"] .home-board-empty .empty-collection-lead {
+    margin-block-end: 0.75rem;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+[data-theme="gazette"] .home-board-empty ul.empty-collection-links {
+    padding-block-start: 0.5rem;
+    border-block-start: 1px solid var(--color-rule);
+}
+
+@media (max-width: 47.99rem) {
+    [data-theme="gazette"] .home-board-empty .block[data-area="browse"] {
+        border-block-start: 4px double #2B1030;
+    }
 }
 
 /* The article of an empty collection: its text opened by a drop cap, which the text always wraps, then the mention of the

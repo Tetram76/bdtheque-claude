@@ -10,6 +10,17 @@
         grid-template-columns: var(--home-empty-columns);
         grid-template-areas: var(--home-empty-areas);
         align-items: var(--home-align);
+        gap: var(--home-wide-gap);
+    }
+
+    /* The rule between the first column and the next one, as on the dashboard (DashboardBoard, --home-column-rule). */
+    .empty-collection::after {
+        content: "";
+        grid-column: 1;
+        grid-row: 1 / -1;
+        place-self: stretch end;
+        margin-inline-end: var(--home-column-rule-offset);
+        border-inline-end: var(--home-column-rule);
     }
 
     .empty-collection > ::deep [data-area="main"] { grid-area: main; }
@@ -388,6 +399,27 @@ p.empty-collection-links a {
     display: var(--home-shelf-display);
     inline-size: min(100%, 16rem);
     margin-block-start: var(--space-m);
+}
+
+/* The outlines of the books to come, stretched on the whole width of the text without thickening their dashes. */
+.empty-collection-bare-shelf {
+    display: var(--home-bare-shelf-display);
+    inline-size: 100%;
+    block-size: 4rem;
+    margin-block-start: var(--space-m);
+}
+
+.bare-shelf-slot {
+    fill: none;
+    stroke: var(--color-text-muted);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+    opacity: 0.55;
+    vector-effect: non-scaling-stroke;
+}
+
+.bare-shelf-board {
+    fill: var(--color-text);
 }
 
 .shelf-slot {

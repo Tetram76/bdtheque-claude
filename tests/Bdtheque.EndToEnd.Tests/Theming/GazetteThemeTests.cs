@@ -23,6 +23,9 @@ public sealed class GazetteThemeTests(ApplicationHost application) : BrowserTest
     internal const string Ink = "rgb(43, 16, 48)";
     private const string Paper = "rgb(251, 243, 234)";
     internal const string Amber = "rgb(255, 181, 71)";
+    internal const string PaleRule = "rgb(217, 198, 207)";
+
+    internal static readonly ViewportSize Smartphone = new() { Width = 414, Height = 900 };
 
     [Fact]
     public async Task Blocks_AreOpenedByARuleOfInk_WithoutAFrame()
@@ -146,17 +149,10 @@ public sealed class CollectionGazetteThemeTests(CollectionApplication applicatio
     public async Task Columns_AreSetApartByARuleOfInk_OnAWideScreenOnly()
     {
         var wide = await OpenAsync(GazetteThemeTests.Desktop);
-        var narrow = await OpenAsync(Smartphone);
+        var narrow = await OpenAsync(GazetteThemeTests.Smartphone);
 
-        // Down the whole page, at the same distance from the front page and from the side column.
-        var board = await BoxAsync(wide.Locator(".dashboard"));
-        var front = await BoxAsync(wide.Locator("[data-area='greeting']"));
-        var side = await BoxAsync(wide.Locator("[data-area='value']"));
-        var rule = await RuleAsync(wide);
-        Assert.Equal(["2px", GazetteThemeTests.Ink], [rule[0], rule[1]]);
-        Assert.Equal(board.Height, Pixels(rule[2]), 1.0);
-        Assert.Equal((side.X - front.X - front.Width) / 2 + 1, -Pixels(rule[3]), 1.0);
-        Assert.Equal("none", (await RuleAsync(narrow))[4]);
+        await ColumnAssertions.AreSetApartByARuleAsync(wide, "greeting", "value");
+        await ColumnAssertions.HaveNoRuleAsync(narrow);
     }
 
     [Fact]
@@ -172,7 +168,7 @@ public sealed class CollectionGazetteThemeTests(CollectionApplication applicatio
             })
             """);
 
-        Assert.Equal(["no rule uppercase 60px", $"{PaleRule} uppercase 60px", $"{PaleRule} uppercase 60px"], counters);
+        Assert.Equal(["no rule uppercase 60px", $"{GazetteThemeTests.PaleRule} uppercase 60px", $"{GazetteThemeTests.PaleRule} uppercase 60px"], counters);
     }
 
     [Fact]
@@ -205,14 +201,10 @@ public sealed class CollectionGazetteThemeTests(CollectionApplication applicatio
             Assert.True(date.Y < publisher.Y, "The date is not on the line of the album.");
             Assert.True(publisher.Y >= album.Y + album.Height - 1, "The publisher is not under the album.");
             Assert.False(await line.Locator(".dashboard-latest-separator").IsVisibleAsync());
-            Assert.Equal(["1px", "solid", PaleRule], await line.EvaluateAsync<string[]>(
+            Assert.Equal(["1px", "solid", GazetteThemeTests.PaleRule], await line.EvaluateAsync<string[]>(
                 "line => (({ borderBottomWidth, borderBottomStyle, borderBottomColor }) => [borderBottomWidth, borderBottomStyle, borderBottomColor])(getComputedStyle(line))"));
         }
     }
-
-    private const string PaleRule = "rgb(217, 198, 207)";
-
-    private static readonly ViewportSize Smartphone = new() { Width = 414, Height = 900 };
 
     private async Task<IPage> OpenAsync(ViewportSize viewport)
     {
@@ -222,23 +214,15 @@ public sealed class CollectionGazetteThemeTests(CollectionApplication applicatio
         return page;
     }
 
-    // The rule between the columns, a drawing of the board set at the end of its first column, its margin leading it into the gap.
-    private static async Task<string[]> RuleAsync(IPage page) => await page.Locator(".dashboard").EvaluateAsync<string[]>("""
-        board => {
-            const rule = getComputedStyle(board, '::after');
-            return [rule.borderInlineEndWidth, rule.borderInlineEndColor, rule.height, rule.marginInlineEnd, rule.content];
-        }
-        """);
-
-    private static double Pixels(string length) => double.Parse(length.Replace("px", "", StringComparison.Ordinal), System.Globalization.CultureInfo.InvariantCulture);
-
     private static async Task<LocatorBoundingBoxResult> BoxAsync(ILocator locator) =>
         await locator.BoundingBoxAsync() ?? throw new InvalidOperationException($"{locator} is not displayed.");
 }
 
 /// <summary>
-/// The front page of an empty collection (visuel/dashboard/la-gazette.md, Collection vide): its headline in italics, the drop
-/// cap of its text, the rule above the mention of the documentary base, and the amber button of the administration.
+/// The front page of an empty collection (visuel/dashboard/la-gazette.md, Collection vide): its headline in italics above a rule
+/// of ink, its lead in the face of the titles, the drop cap of its text, the rule above the mention of the documentary base, the
+/// shelf of the books to come, the columns set apart by a rule of ink on a wide screen, by a double rule on a smartphone, and
+/// the amber button of the administration.
 /// </summary>
 [Collection(EmptyCollectionApplication.Name)]
 public sealed class EmptyCollectionGazetteThemeTests(EmptyCollectionApplication application) : BrowserTest<EmptyCollectionApplication>(application)
@@ -249,6 +233,63 @@ public sealed class EmptyCollectionGazetteThemeTests(EmptyCollectionApplication 
         var page = await OpenAsync();
 
         await HeadlineAssertions.IsInItalicsAsync(page, "main");
+    }
+
+    [Fact]
+    public async Task Title_IsAboveARuleOfInk()
+    {
+        var page = await OpenAsync();
+
+        Assert.Equal(["2px", "solid", GazetteThemeTests.Ink], await BorderAsync(page.Locator("[data-area='main'] .block-title"), "Bottom"));
+    }
+
+    [Fact]
+    public async Task Lead_IsInTheFaceOfTheTitles_LargerThanTheText()
+    {
+        var page = await OpenAsync();
+
+        var lead = await page.GetByText("La collection ne compte encore aucune édition.").EvaluateAsync<string[]>(
+            "lead => (({ fontFamily, fontSize, fontWeight }) => [fontFamily.split(',')[0].replaceAll('\"', ''), fontSize, fontWeight])(getComputedStyle(lead))");
+
+        Assert.Equal(["Fraunces", "24px", "600"], lead);
+    }
+
+    [Fact]
+    public async Task Columns_AreSetApartByARuleOfInk_OnAWideScreen_ByADoubleRuleOnASmartphone()
+    {
+        var wide = await OpenAsync();
+        var narrow = await OpenAsync(GazetteThemeTests.Smartphone);
+        var browse = "[data-area='browse']";
+
+        await ColumnAssertions.AreSetApartByARuleAsync(wide, "main", "browse");
+        Assert.Equal(["2px", "solid", GazetteThemeTests.Ink], await BorderAsync(wide.Locator(browse), "Top"));
+        await ColumnAssertions.HaveNoRuleAsync(narrow);
+        Assert.Equal(["4px", "double", GazetteThemeTests.Ink], await BorderAsync(narrow.Locator(browse), "Top"));
+    }
+
+    // Only the outlines of the books to come, never the book in color of the shelf of the other themes.
+    [Theory, InlineData(1440), InlineData(414), InlineData(320)]
+    public async Task Shelf_HoldsTheOutlinesOfTheBooksToCome_OnTheWholeWidthOfTheText(int width)
+    {
+        var page = await OpenAsync(new ViewportSize { Width = width, Height = 900 });
+
+        var shelf = await page.Locator(".empty-collection-bare-shelf").BoundingBoxAsync();
+        var text = await page.Locator(".empty-collection-text").BoundingBoxAsync();
+
+        Assert.NotNull(shelf);
+        Assert.Equal((text!.X, text.Width), (shelf.X, shelf.Width));
+        Assert.False(await page.Locator(".shelf-book").IsVisibleAsync());
+    }
+
+    [Fact]
+    public async Task LinksOfTheDocumentaryBase_AreBold_UnderAPaleRule()
+    {
+        var page = await OpenAsync();
+        var browse = page.Locator("[data-area='browse']");
+
+        Assert.Equal(["1px", "solid", GazetteThemeTests.PaleRule], await BorderAsync(browse.Locator("ul"), "Top"));
+        var weights = await browse.Locator("a").EvaluateAllAsync<string[]>("links => links.map(link => getComputedStyle(link).fontWeight)");
+        Assert.Equal(["700", "700", "700", "700"], weights);
     }
 
     [Fact]
@@ -274,7 +315,7 @@ public sealed class EmptyCollectionGazetteThemeTests(EmptyCollectionApplication 
         var rule = await page.GetByText("restent consultables").EvaluateAsync<string[]>(
             "text => [getComputedStyle(text).borderTopWidth, getComputedStyle(text).borderTopStyle, getComputedStyle(text).borderTopColor]");
 
-        Assert.Equal(["1px", "solid", "rgb(217, 198, 207)"], rule);
+        Assert.Equal(["1px", "solid", GazetteThemeTests.PaleRule], rule);
     }
 
     [Fact]
@@ -288,9 +329,24 @@ public sealed class EmptyCollectionGazetteThemeTests(EmptyCollectionApplication 
         Assert.Equal([GazetteThemeTests.Amber, GazetteThemeTests.Ink], button);
     }
 
-    private async Task<IPage> OpenAsync()
+    // At the narrowest width with a side column, where the gap between the columns leaves it the least room.
+    [Fact]
+    public async Task AdministrationButton_HoldsInItsBlock_OnTheNarrowestSideColumn()
     {
-        var page = await NewPageInThemeAsync(ThemeCatalog.Gazette.Key, GazetteThemeTests.Desktop);
+        var page = await OpenAsync(new ViewportSize { Width = 768, Height = 900 });
+
+        var button = await page.GetByRole(AriaRole.Link, new() { Name = "Ouvrir l'administration" }).BoundingBoxAsync();
+        var block = await page.Locator(".empty-collection-start").BoundingBoxAsync();
+
+        Assert.True(button!.X + button.Width <= block!.X + block.Width, "The button sticks out of its block.");
+    }
+
+    private static async Task<string[]> BorderAsync(ILocator element, string side) => await element.EvaluateAsync<string[]>(
+        "(element, side) => ['Width', 'Style', 'Color'].map(part => getComputedStyle(element)[`border${side}${part}`])", side);
+
+    private async Task<IPage> OpenAsync(ViewportSize? viewport = null)
+    {
+        var page = await NewPageInThemeAsync(ThemeCatalog.Gazette.Key, viewport ?? GazetteThemeTests.Desktop);
         await PageReadiness.GotoAsync(page, AppPaths.Home);
         await page.EvaluateAsync("() => document.fonts.ready");
         return page;
@@ -307,4 +363,35 @@ file static class HeadlineAssertions
                 font.family.replaceAll('"', '') === 'Fraunces' && font.style === 'italic' && font.status === 'loaded')
             """), "The italic face of Fraunces was not loaded from the application.");
     }
+}
+
+// The rule between the columns of the front page, a drawing of its board set at the end of its first column, which its margin
+// leads into the gap.
+file static class ColumnAssertions
+{
+    // Down the whole page, at the same distance from the front page and from the side column.
+    public static async Task AreSetApartByARuleAsync(IPage page, string frontArea, string sideArea)
+    {
+        var board = await BoxAsync(page.Locator(".home-board"));
+        var front = await BoxAsync(page.Locator($"[data-area='{frontArea}']"));
+        var side = await BoxAsync(page.Locator($"[data-area='{sideArea}']"));
+        var rule = await RuleAsync(page);
+        Assert.Equal(["2px", GazetteThemeTests.Ink], [rule[0], rule[1]]);
+        Assert.Equal(board.Height, Pixels(rule[2]), 1.0);
+        Assert.Equal((side.X - front.X - front.Width) / 2 + 1, -Pixels(rule[3]), 1.0);
+    }
+
+    public static async Task HaveNoRuleAsync(IPage page) => Assert.Equal("none", (await RuleAsync(page))[4]);
+
+    private static async Task<string[]> RuleAsync(IPage page) => await page.Locator(".home-board").EvaluateAsync<string[]>("""
+        board => {
+            const rule = getComputedStyle(board, '::after');
+            return [rule.borderInlineEndWidth, rule.borderInlineEndColor, rule.height, rule.marginInlineEnd, rule.content];
+        }
+        """);
+
+    private static double Pixels(string length) => double.Parse(length.Replace("px", "", StringComparison.Ordinal), System.Globalization.CultureInfo.InvariantCulture);
+
+    private static async Task<LocatorBoundingBoxResult> BoxAsync(ILocator locator) =>
+        await locator.BoundingBoxAsync() ?? throw new InvalidOperationException($"{locator} is not displayed.");
 }

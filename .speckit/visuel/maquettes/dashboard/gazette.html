@@ -11,9 +11,10 @@ body{margin:0}
 a{text-decoration:none;color:inherit}a:hover{text-decoration:underline;text-decoration-thickness:2px}
 @media (max-width: 900px){.cols > *{flex-basis:100% !important}}
 .une{display:grid;grid-template-columns:clamp(104px, 28vw, 240px) minmax(0, 1fr);align-items:start}
+.ouvert{padding-top:14px;border-top:2px solid currentColor}
 .lettrine::first-letter{float:left;font-family:Fraunces,Georgia,serif;font-weight:800;font-size:3.3em;line-height:.8;padding:6px 5px 0 0}
 /* Stacked under the front page on a phone, the side column is set apart by a rule above it instead of beside it. */
-@media (max-width: 900px){.side{padding-left:0 !important;border-left:0 !important;padding-top:20px;border-top:4px double currentColor}}
+@media (max-width: 900px){.side{padding-left:0 !important;border-left:0 !important;padding-top:20px;border-top:4px double currentColor}.side > .ouvert:first-child{padding-top:0;border-top:0}}
 </style>
 <script src="../shared/mockup.js"></script>
 </head>
@@ -49,7 +50,7 @@ a{text-decoration:none;color:inherit}a:hover{text-decoration:underline;text-deco
 
     <sc-if value="{{vide}}">
     <div class="cols" style="display: flex; flex-wrap: wrap; gap: 28px; padding-top: 20px">
-      <section aria-labelledby="h-welcome" style="flex: 2 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+      <section class="ouvert" aria-labelledby="h-welcome" style="flex: 2 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
         <h1 id="h-welcome" style="margin: 0; padding-bottom: 14px; border-bottom: 2px solid {{ink}}; font-family: Fraunces, Georgia, serif; font-style: italic; font-weight: 600; font-size: clamp(26px, 4vw, 52px); line-height: 1.02">« Exclusif : le premier album fera bientôt la une ! »</h1>
         <div style="display: grid; grid-template-columns: clamp(104px, 28vw, 240px) minmax(0, 1fr); column-gap: clamp(14px, 3vw, 24px); align-items: start">
           <!-- A picture box crossed out, as a page is laid out before its photo arrives: the first album's place on the front page. -->
@@ -74,7 +75,7 @@ a{text-decoration:none;color:inherit}a:hover{text-decoration:underline;text-deco
       </section>
 
       <aside class="side" aria-label="Pour commencer" style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 28px; padding-left: 28px; border-left: 2px solid {{ink}}">
-        <section aria-labelledby="h-browse" style="display: flex; flex-direction: column; gap: 10px">
+        <section class="ouvert" aria-labelledby="h-browse" style="display: flex; flex-direction: column; gap: 10px">
           <h2 id="h-browse" style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: 26px; font-weight: 800">On jette un œil quand même ?</h2>
           <p style="margin: 0">La base documentaire se parcourt déjà : fiches d'albums, de séries et d'auteurs, et recherche avancée.</p>
           <div style="display: flex; flex-wrap: wrap; gap: 4px 22px; padding-top: 8px; border-top: 1px solid {{rule}}; font-weight: 700">
@@ -85,11 +86,11 @@ a{text-decoration:none;color:inherit}a:hover{text-decoration:underline;text-deco
           <a href="#" style="align-self: flex-start; padding-bottom: 8px; font-weight: 700; color: {{link}}">Recherche avancée →</a>
         </section>
 
-        <section aria-labelledby="h-admin" style="display: flex; flex-direction: column; gap: 10px">
+        <section class="ouvert" aria-labelledby="h-admin" style="display: flex; flex-direction: column; gap: 10px">
           <h2 id="h-admin" style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: 26px; font-weight: 800">C'est votre collection ?</h2>
           <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px; background: {{ink}}; color: {{paper}}">
             <p style="margin: 0">Ajoutez une première édition, ou reprenez les données de l'application existante, depuis l'administration.</p>
-            <a href="#" style="padding: 8px 16px; background: {{accent}}; color: {{ink}}; font-weight: 700">Ouvrir l'administration →</a>
+            <a href="#" style="padding: 8px 16px; border-radius: 999px; background: {{accent}}; color: {{ink}}; font-weight: 700">Ouvrir l'administration →</a>
             <p style="margin: 0; font-size: 12px; color: {{rule}}">La connexion est demandée à l'ouverture.</p>
           </div>
         </section>
