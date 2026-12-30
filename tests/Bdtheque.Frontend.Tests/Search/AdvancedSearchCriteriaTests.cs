@@ -521,9 +521,9 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
 
         Assert.Equal(["Titre est renseigné", "et au moins une des conditions suivantes :", "Titre contient …"], Lines(criteria).Skip(1));
         await criteria.ClickAsync("button[aria-label='Retirer le groupe']");
-        Assert.Equal(["Titre est renseigné", "Groupe retiré (1 condition) — Rétablir"], Lines(criteria).Skip(1));
+        Assert.Equal(["Titre est renseigné", "Groupe retiré (1 condition)"], Lines(criteria).Skip(1));
         await criteria.ClickAsync("button[aria-label='Retirer la condition «\u00A0Titre\u00A0»']");
-        Assert.Equal(["Condition retirée — Rétablir"], Lines(criteria).Skip(1));
+        Assert.Equal(["Condition retirée"], Lines(criteria).Skip(1));
     }
 
     // A group removed leaves in its place a line that restores it there, with all it holds, without confirmation.
@@ -541,7 +541,11 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
 
         var removed = criteria.Find(".criteria-removed");
         Assert.Equal("status", removed.GetAttribute("role"));
-        Assert.Equal(["Titre contient « pirate »", "Groupe retiré (2 conditions) — Rétablir", "et Appréciation n'est pas renseignée"], Lines(criteria).Skip(1));
+        // An arrow, as that of a tag or of a collection removed, named for assistive technologies and on hover.
+        var restore = removed.QuerySelector("button")!;
+        Assert.Equal(("Rétablir", "Rétablir"), (restore.GetAttribute("aria-label"), restore.GetAttribute("title")));
+        Assert.NotNull(restore.QuerySelector("svg"));
+        Assert.Equal(["Titre contient « pirate »", "Groupe retiré (2 conditions)", "et Appréciation n'est pas renseignée"], Lines(criteria).Skip(1));
 
         await criteria.ClickAsync(".criteria-removed button");
 
@@ -561,7 +565,7 @@ public sealed class AdvancedSearchCriteriaTests : BunitContext, IDisposable
 
         await criteria.ClickAsync("button[aria-label='Retirer la condition «\u00A0Éditions\u00A0»']");
 
-        Assert.Equal("Groupe retiré (2 conditions) — Rétablir", Lines(criteria)[2]);
+        Assert.Equal("Groupe retiré (2 conditions)", Lines(criteria)[2]);
         await criteria.ClickAsync(".criteria-removed button");
         Assert.Equal("Année d'édition est renseignée", Lines(criteria)[3]);
     }

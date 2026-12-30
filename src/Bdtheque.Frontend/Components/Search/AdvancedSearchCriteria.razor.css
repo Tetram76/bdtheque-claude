@@ -211,7 +211,7 @@ button.criteria-hole {
     padding-block-start: var(--space-s);
 }
 
-/* The additions and the restoring of a removal are links. */
+/* The additions are links. */
 .criteria-add-link {
     padding: 0;
     border: 0;
@@ -228,9 +228,10 @@ button.criteria-hole {
     font-style: italic;
 }
 
-.criteria-removed .criteria-add-link {
-    font-style: normal;
-    font-weight: var(--font-weight-strong);
+/* Its arrow takes the place of the cross that removed the condition, as for a tag or a collection removed (decision of the user,
+   #860). */
+.criteria-restore {
+    color: var(--color-accent-text);
 }
 
 /* The bar of the actions, after the block of the criteria, held at the bottom of the screen while they are in view, as the bar

@@ -304,11 +304,33 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
         await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Retirer le groupe", Exact = true }).ClickAsync();
 
         var restore = Criteria(page).GetByRole(AriaRole.Status).GetByRole(AriaRole.Button, new() { Name = "Rétablir", Exact = true });
-        await Assertions.Expect(Criteria(page).GetByRole(AriaRole.Status)).ToHaveTextAsync("Groupe retiré (1 condition) — Rétablir");
+        await Assertions.Expect(Criteria(page).GetByRole(AriaRole.Status)).ToHaveTextAsync("Groupe retiré (1 condition)");
         await Assertions.Expect(restore).ToBeFocusedAsync();
         await restore.ClickAsync();
         await Assertions.Expect(Line(page, $"Titre contient « {_marker} »")).ToHaveCountAsync(1);
         await Assertions.Expect(Criteria(page).GetByRole(AriaRole.Status)).ToHaveCountAsync(0);
+    }
+
+    // The arrow that restores a condition removed takes the place of the cross that removed it, at its size, and its line that of the
+    // condition: nothing moves (decision of the user, #860).
+    [Theory, InEachTheme]
+    public async Task ARemovedCondition_ItsRestoringTakesThePlaceOfItsRemoval(string theme)
+    {
+        const string place = "e => { const b = e.getBoundingClientRect(), l = e.closest('.criteria-line').getBoundingClientRect(); return [b.x, b.y, b.width, b.height, l.y, l.height].map(Math.round).join(' '); }";
+        foreach (var width in new[] { 1280, 414 })
+        {
+            var page = await NewPageAsync(theme, new ViewportSize { Width = width, Height = 900 });
+            await PageReadiness.GotoAsync(page, AppPaths.AdvancedSearch);
+            await WaitUntilInteractiveAsync(page);
+            var cross = Criteria(page).Locator(".criteria-condition .criteria-remove");
+            var before = await cross.EvaluateAsync<string>(place);
+
+            await cross.ClickAsync();
+
+            var restore = Criteria(page).GetByRole(AriaRole.Status).GetByRole(AriaRole.Button, new() { Name = "Rétablir", Exact = true });
+            await Assertions.Expect(restore).ToBeVisibleAsync();
+            Assert.Equal(before, await restore.EvaluateAsync<string>(place));
+        }
     }
 
     // fonctionnel/recherche-avancee/recherches-enregistrees.md: the administrator makes a condition variable in its panel, its line

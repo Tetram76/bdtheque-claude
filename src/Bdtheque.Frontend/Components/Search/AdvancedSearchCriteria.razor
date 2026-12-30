@@ -910,7 +910,10 @@ else
     private RenderFragment RemovedLine(Removal removed) =>
         @<div class="criteria-line criteria-removed" role="status" @key="@($"removed-{removed.Node.Key}")">
             <span class="criteria-conjunction"></span>
-            <span>@(RemovedText(removed.Node) + " — ")<button type="button" class="criteria-add-link" @ref="_restore" @onclick="Restore">@L["Restore"]</button></span>
+            <span class="criteria-text">@RemovedText(removed.Node)</span>
+            <button type="button" class="criteria-remove criteria-restore" aria-label="@L["Restore"]" title="@L["Restore"]" @ref="_restore" @onclick="Restore">
+                <Icon Name="IconName.Restore" />
+            </button>
         </div>;
 
     // « Condition retirée », or « Groupe retiré (3 conditions) » for a group or the block of a linked list, counting what it held at
