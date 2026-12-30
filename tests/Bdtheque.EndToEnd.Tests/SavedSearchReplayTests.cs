@@ -32,6 +32,7 @@ public sealed partial class SavedSearchReplayTests(ApplicationHost application) 
 
         await page.GetByRole(AriaRole.Navigation, new() { Name = "Menu de la consultation" })
             .GetByRole(AriaRole.Button, new() { Name = "Recherches enregistrées", Exact = true }).ClickAsync();
+        await Assertions.Expect(page.Locator("#saved-searches-menu").GetByRole(AriaRole.Link).First).ToBeFocusedAsync();
         await page.Locator("#saved-searches-menu").GetByRole(AriaRole.Link, new() { NameRegex = new Regex($"^Genres {_marker}") }).ClickAsync();
 
         await Assertions.Expect(page).ToHaveURLAsync(new Regex($"{Regex.Escape(AppPaths.AdvancedSearch)}/saved/[0-9a-f-]{{36}}$"));

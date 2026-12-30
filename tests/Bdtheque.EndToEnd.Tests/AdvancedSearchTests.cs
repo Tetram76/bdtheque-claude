@@ -233,6 +233,39 @@ public sealed class AdvancedSearchTests(ApplicationHost application) : BrowserTe
             """);
     }
 
+    // What opens gives the focus to a useful element, never to its cross: the first field of the panel, the search of the menu of a
+    // data, where the name of the data is typed at once. Closed, the menu gives it back to its field; a condition added then given
+    // up, the focus is put nowhere (visuel/charte-graphique/convivialite-et-efficacite.md, decisions of the user, #860).
+    [Theory, InEachTheme]
+    public async Task ThePanelAndItsMenus_OpenOnAUsefulElement(string theme)
+    {
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.AdvancedSearch);
+        await WaitUntilInteractiveAsync(page);
+        var data = Panel(page).Locator("#criteria-panel-data");
+        var search = page.Locator("#criteria-data-menu .criteria-menu-search");
+
+        await Line(page, "Titre contient …").ClickAsync();
+        await Assertions.Expect(data).ToBeFocusedAsync();
+        await data.ClickAsync();
+        await Assertions.Expect(search).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await Assertions.Expect(data).ToBeFocusedAsync();
+        await Panel(page).GetByRole(AriaRole.Tab, new() { Name = "Une autre donnée", Exact = true }).ClickAsync();
+        await Panel(page).Locator("#criteria-panel-other").ClickAsync();
+        await Assertions.Expect(page.Locator("#criteria-other-menu .criteria-menu-search")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await page.Keyboard.PressAsync("Escape");
+        await Assertions.Expect(Panel(page)).ToHaveCountAsync(0);
+
+        await Criteria(page).GetByRole(AriaRole.Button, new() { Name = "Ajouter une condition", Exact = true }).ClickAsync();
+        await Assertions.Expect(search).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await page.Keyboard.PressAsync("Escape");
+        await Assertions.Expect(Panel(page)).ToHaveCountAsync(0);
+        await Assertions.Expect(page.Locator(":focus")).ToHaveCountAsync(0);
+    }
+
     // Escape closes the menu of the data first, a popover above the panel, then the panel, the criteria intact (visuel/recherche-avancee/
     // recherche-avancee.md).
     [Theory, InEachTheme]

@@ -25,7 +25,7 @@
         <div id="@MenuId" class="admin-menu" popover="auto">
             <div class="admin-menu-head">
                 <span class="admin-menu-title">@L["Menu"]</span>
-                <button type="button" class="admin-menu-close" popovertarget="@MenuId" popovertargetaction="hide" aria-label="@L["CloseMenu"]"><Icon Name="IconName.Close" /></button>
+                <button type="button" class="admin-menu-close" data-menu-close popovertarget="@MenuId" popovertargetaction="hide" aria-label="@L["CloseMenu"]"><Icon Name="IconName.Close" /></button>
             </div>
             <nav aria-label="@L["AdminPlan"]">
                 @foreach (var group in AdminPlan.Groups)

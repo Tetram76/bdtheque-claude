@@ -202,6 +202,8 @@ public sealed partial class HeaderTests(ApplicationHost application) : BrowserTe
         var menu = page.Locator("#admin-menu");
 
         await toggle.ClickAsync();
+        // On its first entry, never on its cross (visuel/charte-graphique/convivialite-et-efficacite.md, #860).
+        await Assertions.Expect(menu.GetByRole(AriaRole.Link).First).ToBeFocusedAsync();
         await menu.GetByRole(AriaRole.Button, new() { Name = "Fermer le menu" }).ClickAsync();
         await Assertions.Expect(menu).ToBeHiddenAsync();
 

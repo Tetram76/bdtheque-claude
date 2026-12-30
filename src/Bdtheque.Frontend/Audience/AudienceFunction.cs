@@ -120,7 +120,10 @@ public static class AudienceFunctions
     /// </summary>
     public static readonly AudienceFunction AdvancedSearch = new("advanced-search", AudienceFunctionKind.Screen);
 
-    /// <summary>A search launched, with the entity searched, never its criteria, which may hold what the user typed.</summary>
+    /// <summary>
+    /// A search launched, with the entity searched, never its criteria: hardly two searches would be grouped with them, and the
+    /// measure would lose its interest (fonctionnel/mesure-audience.md, decision of the user, #861).
+    /// </summary>
     public static readonly AudienceFunction AdvancedSearchQuery = new("advanced-search.query", AudienceFunctionKind.Action);
 
     /// <summary>Another page of the results of a search, its criteria kept.</summary>

@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Recherche avancée'
 description: 'Écran de la recherche avancée de la consultation : entité recherchée, critères en plan de phrases à trous, panneau d''une condition, menu de sa donnée, groupes, fiches et listes liées, valeurs, comparaison à une autre donnée, conditions variables, enregistrement, résultats, erreurs, smartphone ; à lire pour tout écran de recherche avancée.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T10:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T11:00:00Z }
 ---
 
 # Recherche avancée
@@ -30,6 +30,7 @@ De haut en bas :
   - des **onglets** qui coiffent ce à quoi la condition est comparée, et qui donnent sa forme à la condition plutôt qu'ils ne la règlent, si bien qu'ils ne se présentent pas comme ses réglages (décisions de l'utilisateur, #768) : **« Une valeur »** ; **« Une autre donnée »**, quand la donnée peut se comparer à une autre (ci-dessous) ; en dernier, pour l'administrateur connecté, **« Une variable »**, une valeur demandée à chaque lancement de la recherche enregistrée (ci-dessous). Sans autre onglet que « Une valeur », il n'y en a pas ;
   - la ou les **valeurs**, selon le type de la donnée (ci-dessous), sous l'onglet « Une valeur » ou « Une variable », sous leur libellé sans onglet ;
   - **Annuler** et **Valider**, ce dernier bouton principal : les critères ne changent qu'à sa validation ; Annuler, sa croix ou Échap le referment, les critères intacts.
+  - **Focus** (décisions de l'utilisateur, #860, [Convivialité et efficacité](../charte-graphique/convivialite-et-efficacite.md)) : le panneau s'ouvre sur « Donnée », son premier champ, et le menu de la donnée sur sa recherche, à l'ajout d'une condition compris ; une fois l'ajout annulé, ou un retrait rétabli, aucun élément ne reçoit le focus.
 - **Menu de la donnée** (décision de l'utilisateur, #768), accroché sous le champ « Donnée », comme le menu des recherches enregistrées sous son entrée :
   - en tête, un champ **« Chercher une donnée, à toute profondeur… »**, qui cherche une donnée dans l'entité et dans toutes ses fiches liées, et présente chaque résultat avec son chemin ; elle ne suit jamais un même lien deux fois dans le même sens, et ne revient pas aussitôt par le sens inverse d'un lien vers plusieurs fiches (décision de l'utilisateur, #768) ;
   - puis le **chemin** parcouru, depuis l'entité recherchée (« Album », puis « Album › Série »…), qui met en évidence le chemin suivi lors du choix de la donnée ([Liens entre entités](../../fonctionnel/recherche-avancee/liens-entre-entites.md)) ;
