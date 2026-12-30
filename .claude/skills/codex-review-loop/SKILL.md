@@ -110,6 +110,8 @@ for ($i = 1; $i -lt $unanswered.Count; $i++) {
 }
 if ($until -gt $now) {
   "blocked until $([TimeZoneInfo]::ConvertTime($until, $paris).ToString('yyyy-MM-dd HH:mm')) (Paris) — last notice: $($notices[-1].html_url)"
+} elseif ($unanswered) {
+  "read $($unanswered[-1].html_url): blocked until $($weekEnd.ToString('yyyy-MM-dd HH:mm')) (Paris) if it names the weekly quota, clear otherwise"
 } else {
   "clear (no notice in force since $since)"
 }
@@ -119,7 +121,9 @@ if ($until -gt $now) {
 that prevails over the computed end. Do none of those acts: open the PR as a
 draft (drafts are out of Codex's scope, so pushing to one is fine), keep
 commits local or on a draft, and tell the user when the delay ends. A failed
-query is not `clear`: retry. `clear` does not prove that quota is left, since
+query is not `clear`: retry. `read` → the 5 hours are over, but no review has
+run since a notice of the week: only its text tells whether the weekly quota
+is the exhausted one. `clear` does not prove that quota is left, since
 Codex may stay silent: a review that does not start, even requested again, is
 handled by Step 1. This check overrides every other step of this skill that
 triggers Codex.
