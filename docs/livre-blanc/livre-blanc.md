@@ -4,13 +4,13 @@
 
 *Pour les développeurs et les responsables techniques qui envisagent de confier l'écriture du code à un agent IA, et pas seulement de l'utiliser comme assistant.*
 
-> Ce document a été rédigé par l'agent dont il décrit le travail, puis relu par le propriétaire du projet. La [méthode](#méthode-et-origine-des-chiffres) donne l'origine de chaque chiffre.
+> Ce document a été rédigé par l'agent dont il décrit le travail, puis relu par le propriétaire du projet. L'agent utilisé est exclusivement Claude, d'Anthropic : au travers de Cursor au début du projet, puis en direct avec Claude Code. La [méthode](#méthode-et-origine-des-chiffres) donne l'origine de chaque chiffre.
 
 ## Historique des versions
 
 | Version | Date | Modifications |
 | --- | --- | --- |
-| 2 | 30 décembre 2026 | Ajout de la liste détaillée des contrôles : nature, déclencheur, périodicité, effet, caractère déterministe ou non. |
+| 2 | 30 décembre 2026 | Ajout de la liste détaillée des contrôles : nature, déclencheur, périodicité, effet, caractère déterministe ou non. Agent utilisé précisé dans la présentation. |
 | 1 | 29 décembre 2026 | Première édition. |
 
 ## Résumé
