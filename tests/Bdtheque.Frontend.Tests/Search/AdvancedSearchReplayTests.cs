@@ -92,28 +92,30 @@ public sealed class AdvancedSearchReplayTests : BunitContext, IDisposable
         Assert.Equal("true", criteria.FindAll(".criteria-replay-line input[type=number]")[1].GetAttribute("aria-invalid"));
     }
 
-    // Whatever the type of its data, the control that enters the value missing, by its label.
-    public static TheoryData<string, SearchCondition, string, string> MissingValues => new()
+    // Whatever the type of its data, the control that enters the value missing, by its label. The rows are
+    // the names alone, which xUnit serializes, so that each case is listed and run on its own.
+    private static readonly Dictionary<string, (SearchCondition Condition, string Variable, string Label)> Missing = new()
     {
-        { "a text", new SearchCriterion("title", Contains, []), "/conditions/0", "Valeur de « Titre »" },
-        { "a number", new SearchCriterion("volumeNumber", EqualTo, []), "/conditions/0", "Valeur de « Tome »" },
-        { "a year", new SearchCriterion("firstPublicationDate", EqualTo, []), "/conditions/0", "Valeur de « Date de première publication », année" },
-        { "a member of a list", new SearchCriterion("rating", Is, []), "/conditions/0", "Valeur de « Appréciation »" },
-        { "a member of a toggle", new SearchCriterion("possession", Is, []), "/conditions/0", "Valeur de « Possession »" },
-        { "a yes or no", new SearchCriterion("specialIssue", Is, []), "/conditions/0", "Valeur de « Hors-série »" },
-        { "members as tags", new SearchCriterion("rating", IsOneOf, []), "/conditions/0", "Ajouter une valeur à « Appréciation »" },
-        { "records", new SearchCriterion("record", IsOneOf, []), "/conditions/0", "Ajouter un album" },
-        { "linked records", new SearchLink("series", new SearchCriterion("record", IsOneOf, [])), "/conditions/0/condition", "Ajouter une série" },
-        {
-            "a number of linked records",
-            new SearchLink("editions", null, new SearchQuantifier(SearchQuantifierKind.Count, EqualTo, [])), "/conditions/0/quantifier", "Nombre de « Éditions »"
-        },
+        ["a text"] = (new SearchCriterion("title", Contains, []), "/conditions/0", "Valeur de « Titre »"),
+        ["a number"] = (new SearchCriterion("volumeNumber", EqualTo, []), "/conditions/0", "Valeur de « Tome »"),
+        ["a year"] = (new SearchCriterion("firstPublicationDate", EqualTo, []), "/conditions/0", "Valeur de « Date de première publication », année"),
+        ["a member of a list"] = (new SearchCriterion("rating", Is, []), "/conditions/0", "Valeur de « Appréciation »"),
+        ["a member of a toggle"] = (new SearchCriterion("possession", Is, []), "/conditions/0", "Valeur de « Possession »"),
+        ["a yes or no"] = (new SearchCriterion("specialIssue", Is, []), "/conditions/0", "Valeur de « Hors-série »"),
+        ["members as tags"] = (new SearchCriterion("rating", IsOneOf, []), "/conditions/0", "Ajouter une valeur à « Appréciation »"),
+        ["records"] = (new SearchCriterion("record", IsOneOf, []), "/conditions/0", "Ajouter un album"),
+        ["linked records"] = (new SearchLink("series", new SearchCriterion("record", IsOneOf, [])), "/conditions/0/condition", "Ajouter une série"),
+        ["a number of linked records"] =
+            (new SearchLink("editions", null, new SearchQuantifier(SearchQuantifierKind.Count, EqualTo, [])), "/conditions/0/quantifier", "Nombre de « Éditions »"),
     };
+
+    public static TheoryData<string> MissingValues => new(Missing.Keys);
 
     [Theory]
     [MemberData(nameof(MissingValues))]
-    public async Task TheControlOfAValueMissing_IsInError_WhateverItsType(string type, SearchCondition condition, string variable, string label)
+    public async Task TheControlOfAValueMissing_IsInError_WhateverItsType(string type)
     {
+        var (condition, variable, label) = Missing[type];
         Search(condition, variable);
         var criteria = Open();
         Assert.Empty(InError(criteria));
