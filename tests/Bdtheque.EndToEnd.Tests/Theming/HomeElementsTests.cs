@@ -293,6 +293,37 @@ public sealed class EmptyCollectionHomeElementsTests(EmptyCollectionApplication 
         Assert.True(badge.Y + badge.Height <= title.Y, "The badge is not above the title.");
     }
 
+    // The four buttons open a page, as the one of the administration does: all five say so by the same arrow.
+    [Fact]
+    public async Task Magazine_EveryButton_HasItsArrow()
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Magazine.Key, HomeElements.Desktop));
+
+        var labels = await page.Locator(".empty-collection-links a, .empty-collection-start a").EvaluateAllAsync<string[]>(
+            "links => links.map(link => link.innerText.trim())");
+
+        Assert.Equal(5, labels.Length);
+        Assert.All(labels, label => Assert.EndsWith("→", label));
+    }
+
+    [Fact]
+    public async Task Magazine_Editorial_ItsNoteIsMuted_AndTheCrossOfItsFramePale()
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Magazine.Key, HomeElements.Desktop));
+
+        await Assertions.Expect(page.Locator(".empty-collection-text .empty-collection-aside")).ToHaveCSSAsync("color", "rgb(92, 92, 92)");
+        await Assertions.Expect(page.Locator(".empty-collection-cover-frame path").First).ToHaveCSSAsync("stroke", "rgb(201, 193, 178)");
+        await Assertions.Expect(page.Locator("ul.empty-collection-links")).ToHaveCSSAsync("column-gap", "8px");
+    }
+
+    [Fact]
+    public async Task Magazine_NarrowestSmartphone_NeverScrollsSideways()
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Magazine.Key, new() { Width = 320, Height = 900 }));
+
+        Assert.False(await CouvertureThemeTests.ScrollsSidewaysAsync(page), "The home page scrolls sideways.");
+    }
+
     [Fact]
     public async Task Fanzine_PlaceOfTheCover_StandsBesideTheMasthead()
     {

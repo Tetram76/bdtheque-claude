@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Le sommaire de magazine'
 description: 'Alternative « Le sommaire de magazine » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T16:08:38Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T16:17:04Z }
 ---
 
 # Le sommaire de magazine
@@ -40,10 +40,11 @@ Le dashboard présenté comme la couverture et le sommaire d'un magazine populai
 
 - **La couverture du numéro zéro**, à gauche, rouge, inclinée, à ombre noire décalée :
   - le bandeau porte « Numéro zéro », le mois et « Gratuit » ;
-  - à la place de la couverture de l'édition, un cadre vide, barré en croix comme l'emplacement d'une image de maquette, porte l'étiquette en pointillés « Couverture à venir » ;
+  - à la place de la couverture de l'édition, un cadre vide, barré d'une croix gris clair (`#C9C1B2`) comme l'emplacement d'une image de maquette, porte l'étiquette en pointillés « Couverture à venir » ;
   - le gros titre blanc est « Numéro en préparation ! », et une étiquette jaune inclinée annonce « Bientôt en kiosque ! » : « Le premier album de la collection fera la une. » ; ni compteur ni étiquette noire.
-- **L'édito**, à droite : une étiquette « L'édito » en couleurs inversées, le titre, « Premier album au prochain numéro ! », en majuscules, puis les textes.
+- **L'édito**, à droite : une étiquette « L'édito » en couleurs inversées, le titre, « Premier album au prochain numéro ! », en majuscules, puis les textes, resserrés, dont la note finale, plus petite, en texte atténué.
 - **On jette un œil quand même ?** et **C'est votre collection ?** : deux rubriques du sommaire, sous l'édito, chacune avec son grand numéro de page (02 en bleu, 03 en rouge).
-  - Albums, Séries et Auteurs sont des étiquettes en couleurs inversées, sur une ligne, puis Recherche avancée, une étiquette bleue ;
-  - « Ouvrir l'administration → » est un bouton de la couleur d'accent, en majuscules, à ombre décalée.
+  - « Albums → », « Séries → » et « Auteurs → » sont des boutons en couleurs inversées, compacts et rapprochés, puis « Recherche avancée → », un bouton bleu ;
+  - « Ouvrir l'administration → » est un bouton de la couleur d'accent, en majuscules, à ombre décalée ;
+  - les cinq boutons ont la même flèche : tous mènent à une autre page de l'application (décision de l'utilisateur, #862).
 - **Smartphone** : la couverture, réduite et centrée, puis l'édito et les deux rubriques, s'empilent.
