@@ -39,7 +39,7 @@ label.f{display:flex;gap:8px;align-items:center;min-height:32px}label.f input{wi
 a{color:var(--blue)}@media(max-width:560px){dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:8px}}
 @media(pointer:coarse){button{min-height:40px;padding:0 12px}label.f{min-height:40px}}
 select{min-height:28px;font:inherit;font-size:14px;color:inherit;background:var(--bg,Canvas);border:1px solid var(--line);border-radius:6px;padding:0 6px}@media(pointer:coarse){select{min-height:40px;font-size:16px}}
-output{display:block}.list{margin-top:10px}
+output{display:block}fieldset{border:0;margin:0;padding:0}.list{margin-top:10px}
 </style></head><body>
 <header><div><h1 id="title">Validation</h1><div id="bar" aria-hidden="true"></div><output id="count">Chargement de votre avancement…</output></div></header>
 <main>
@@ -81,10 +81,12 @@ let currentScreen = 0;
 // was not seen. It is what they judge and validate, so it changes on their word alone, never when this page is updated.
 let launched = '';
 let ready = false;
-// The buttons are enabled or disabled by paint() alone, from this state and the pending work of each card: a repaint may
-// come at any time, from a change of screen or of the saved progress, and would undo what another function has set.
-let sendingValidation = false;
+// Controls are enabled or disabled by paint() alone, from the pending work of the page and of each card: a repaint may come
+// at any time, from a change of screen or of the saved progress, and would undo what another function has set. What is
+// being sent or saved is never changed halfway: a card waits for its own work and for the page's, the page for both.
+const page = { pending: 0 };
 let validatedCommit = '';
+let launchFailure = '';
 let database = null;
 let comments = null;
 let assets = null;
@@ -177,16 +179,19 @@ function capture(assetId) {
 }
 
 // Pending work is counted, not flagged: captures may be added while others are still uploading.
-async function whilePending(card, work) {
-  card.pending += 1;
+async function whilePending(owner, work) {
+  owner.pending += 1;
   paint();
   try {
     await work();
   } finally {
-    card.pending -= 1;
+    owner.pending -= 1;
     paint();
   }
 }
+
+const isCardLocked = card => !database || !launched || page.pending > 0 || card.pending > 0;
+const isPageWorking = () => page.pending > 0 || Object.values(cards).some(card => card.pending > 0);
 
 // True once sent, otherwise the reason to show.
 async function sendToClaude(node, text) {
@@ -228,16 +233,15 @@ async function writePoint(id, state, remark) {
   }
 }
 
-async function saveLaunched() {
+async function saveLaunched(commit) {
   const previous = launched;
-  launched = byId('run').value;
-  paint();
+  launched = commit;
+  launchFailure = '';
   try {
     await database.doc('run/current').set({ commit: launched, at: new Date().toISOString() });
   } catch {
     launched = previous;
-    paint();
-    byId('runtext').textContent = 'Commit lancé non enregistré. Réessayez.';
+    launchFailure = 'Commit lancé non enregistré. Réessayez. ';
   }
 }
 
@@ -254,7 +258,7 @@ function reportForm(point, card, reference) {
   const text = element('textarea');
   const send = element('button', 'send', 'Envoyer à Claude');
   const file = element('input');
-  const captures = element('div', 'shots');
+  const captures = element('fieldset', 'shots');
   const actions = element('div', 'act');
   const capturesKey = `i-${point.id}`;
   let captureIds = readDraftCaptures(capturesKey);
@@ -277,6 +281,9 @@ function reportForm(point, card, reference) {
   function setCaptures(ids) {
     captureIds = ids;
     keepDraft(capturesKey, ids.length ? JSON.stringify(ids) : '');
+    if (ids.length) {
+      form.hidden = false;
+    }
     captures.replaceChildren(...ids.map(id => captureFigure(id, () => removeCapture(id))));
   }
 
@@ -303,7 +310,7 @@ function reportForm(point, card, reference) {
   }
 
   async function report() {
-    if (card.pending) {
+    if (isCardLocked(card)) {
       return;
     }
     await whilePending(card, sendReport);
@@ -322,10 +329,13 @@ function reportForm(point, card, reference) {
       card.message.textContent = sent;
       return;
     }
-    text.value = '';
-    keepDraft(text.id, '');
-    setCaptures([]);
-    form.hidden = true;
+    // What was written or added while this was being sent belongs to the next report.
+    if (text.value.trim() === remark.text) {
+      text.value = '';
+      keepDraft(text.id, '');
+    }
+    setCaptures(captureIds.filter(id => !remark.shots.includes(id)));
+    form.hidden = !text.value && !captureIds.length;
     card.message.textContent = 'Envoyé. Vous pouvez continuer.';
     await savePoint(point.id, 'ko', remark);
   }
@@ -369,7 +379,7 @@ function reportForm(point, card, reference) {
       text.focus();
     }
   }
-  return { form, send, toggle };
+  return { form, send, captures, toggle };
 }
 
 // ---- Screens and points
@@ -415,8 +425,9 @@ function pointCard(screen, point) {
     good: button('good', 'C\'est bon', () => savePoint(point.id, 'ok')),
     undo: button('undo', 'Revenir dessus', () => savePoint(point.id, 'todo')),
   };
-  const { form, send, toggle } = reportForm(point, card, `${screen.title} / ${point.title} (${point.id})`);
+  const { form, send, captures, toggle } = reportForm(point, card, `${screen.title} / ${point.title} (${point.id})`);
   card.send = send;
+  card.captures = captures;
   cards[point.id] = card;
 
   node.id = `p-${point.id}`;
@@ -491,13 +502,14 @@ function remarkItem(remark) {
 function paintPoint(id) {
   const card = cards[id];
   const state = stateOf(id);
-  const locked = !database || !launched || card.pending > 0;
+  const locked = isCardLocked(card);
   card.node.dataset.s = state;
   card.node.hidden = byId('hide').checked && state === 'ok';
   card.state.textContent = stateText(id);
   card.good.disabled = locked || isUnseen(id);
   card.undo.disabled = locked;
   card.send.disabled = locked;
+  card.captures.disabled = card.pending > 0;
   card.remarks.replaceChildren(...(records[id]?.remarks || []).map(remarkItem));
 }
 
@@ -547,12 +559,11 @@ function paint() {
   paintProgress(counts);
 
   const done = counts.ok === pointIds.length && launched !== '';
-  // What is being sent and saved names one commit: it does not change halfway.
-  const working = sendingValidation || Object.values(cards).some(card => card.pending > 0);
+  const working = isPageWorking();
   byId('run').disabled = !ready || working;
   byId('run').value = launched;
-  byId('runtext').textContent = launchedText();
-  byId('all').disabled = !done || sendingValidation || validatedCommit === launched;
+  byId('runtext').textContent = launchFailure + launchedText();
+  byId('all').disabled = !done || working || validatedCommit === launched;
   byId('all').textContent = launched ? `Je valide le commit ${launched}` : 'Je valide ce commit';
   byId('endtext').textContent = done
     ? 'Tous les points sont validés. Un dernier clic l\'annonce à Claude.'
@@ -560,17 +571,12 @@ function paint() {
 }
 
 async function validateCommit() {
-  const commit = launched;
-  sendingValidation = true;
-  paint();
   const sent = await sendToClaude(
-    byId('end'), `[PR ${pullRequest}, ${commit}] Je valide le commit ${commit} : tous les points sont validés.`);
-  sendingValidation = false;
+    byId('end'), `[PR ${pullRequest}, ${launched}] Je valide le commit ${launched} : tous les points sont validés.`);
   if (sent === true) {
-    validatedCommit = commit;
+    validatedCommit = launched;
   }
   byId('allmsg').textContent = sent === true ? 'Validation envoyée.' : sent;
-  paint();
 }
 
 // ---- Start
@@ -609,9 +615,13 @@ addCommand('git pull');
 addCommand(`pwsh ./scripts/Start-Validation.ps1 -PullRequest ${pullRequest}${options}`);
 addCommand('pwsh ./scripts/Stop-Validation.ps1');
 screens.forEach(addScreen);
-byId('run').onchange = saveLaunched;
+byId('run').onchange = () => {
+  // Read now: the repaint that locks the page puts the saved commit back in the list.
+  const commit = byId('run').value;
+  whilePending(page, () => saveLaunched(commit));
+};
 byId('hide').onchange = paint;
-byId('all').onclick = validateCommit;
+byId('all').onclick = () => whilePending(page, validateCommit);
 paint();
 
 setTimeout(() => {
