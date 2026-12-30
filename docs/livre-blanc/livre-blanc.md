@@ -111,21 +111,26 @@ Ces questions se posent pour chaque modification, mais aussi pour l'ensemble au 
 
 ### La réponse au problème posé
 
-Personne d'autre que l'agent ne connaît le code pour l'avoir écrit ([Le problème](#le-problème)). Les contrôles sont la réponse du projet : aucun ne suffit seul, et chacun couvre une partie de ce qui peut mal tourner.
+L'agent écrit tout le code. Personne d'autre ne peut donc dire, de mémoire, si ce code est bon ([Le problème](#le-problème)). Le projet y répond par des contrôles : aucun ne suffit seul, et chacun couvre une partie de ce qui peut mal tourner.
 
-| Ce qui peut mal tourner | Contrôles qui y répondent |
+| Ce qui peut mal tourner | Ce que fait le projet |
 | --- | --- |
-| L'agent ignore ou oublie une règle | Lecture imposée, rappel des règles, dette de qualité, documentation technique |
-| Il construit autre chose que ce qui était demandé | Accord sur les exigences, choix sur maquette, cas attendus, validation fonctionnelle, clôture d'un ticket |
-| Il introduit un défaut | Compilation, tests, captures de référence, analyse de qualité, revue par une seconde IA |
-| Un défaut échappe à tous ces contrôles, ou apparaît avec le temps | Analyse du code entier, tests de mutation, test d'intrusion, ergonomie |
-| Un composant ou un outil devient vulnérable | Failles des dépendances, nouvelles versions, vulnérabilités des images Docker, configuration et versions |
-| L'agent répète ses erreurs ou travaille pour rien | Bilans de session, taille de la spécification, surveillance des sessions |
-| Les contrôles eux-mêmes cessent de fonctionner | Tests des outils de contrôle, formes de test interdites, tickets de suivi protégés, contrôles réguliers dus |
+| **L'agent ne suit pas une règle**, parce qu'il ne l'a pas lue ou l'a oubliée. | Un outil refuse qu'il modifie un fichier tant qu'il n'a pas lu les règles de ce fichier. À chaque étape de son travail, un rappel lui signale les règles qu'il n'a pas lues. |
+| **L'application ne fait pas ce que le propriétaire voulait.** | Le propriétaire décide de ce qu'elle doit faire avant que le code soit écrit, et choisit l'aspect des écrans sur des images. Il essaie ensuite tout ce qui change pour lui, et doit donner son accord avant l'intégration. |
+| **Le code contient un défaut.** | Des tests automatiques vérifient que l'application fonctionne et que ses écrans n'ont pas changé par erreur. Un service extérieur, SonarQube Cloud, analyse le code, puis une seconde IA le relit. |
+| **Un défaut est passé quand même.** | Chaque semaine, tout le code est analysé de nouveau, un outil attaque l'application pour trouver ses failles, et l'agent examine la clarté et la cohérence des écrans. |
+| **Une faille est découverte dans un composant** ou un outil que le projet utilise, mais n'a pas écrit. | Un relevé automatique cherche chaque jour les failles connues. L'agent installe la version corrigée dès qu'elle existe. |
+| **L'agent répète la même erreur**, ou consomme plus que nécessaire. | À la fin de chaque tâche, il déclare ses erreurs et ce qu'il a consommé. Ces bilans sont relus ensemble chaque semaine, pour corriger ce qui l'a induit en erreur. |
+| **Un contrôle ne détecte plus rien**, sans que personne s'en aperçoive. | Les outils de contrôle ont leurs propres tests. Chaque semaine, des défauts sont introduits exprès dans les règles métier, pour voir si les tests les détectent. |
 
-Ce tableau ne cite que des exemples. La liste entière suit, dans l'ordre du travail.
+Ce tableau résume le principe. Les 62 contrôles sont présentés un par un dans les parties suivantes, dans l'ordre du travail.
 
 ### Vue d'ensemble
+
+Deux notions servent à lire les tableaux.
+
+- **Déterministe** : le contrôle applique une règle fixe, sans jugement. Sur le même code, avec les mêmes outils et les mêmes données, il est conçu pour donner le même résultat. Un contrôle **non déterministe** repose sur l'appréciation d'une IA ou d'une personne, ou sur le hasard.
+- **Effet** : un contrôle peut bloquer de deux façons. **Bloque** signifie qu'un outil refuse l'action. **Bloque par règle** signifie que rien ne l'empêche techniquement : l'agent doit s'arrêter de lui-même, parce qu'une règle du projet le lui impose.
 
 | Moment | Contrôles | Déterministes | En partie | Non déterministes |
 | --- | ---: | ---: | ---: | ---: |
@@ -135,11 +140,6 @@ Ce tableau ne cite que des exemples. La liste entière suit, dans l'ordre du tra
 | [À intervalle régulier](#à-intervalle-régulier) | 10 | 0 | 9 | 1 |
 | [Sessions, fusion et publication](#sessions-fusion-et-publication) | 10 | 5 | 2 | 3 |
 | **Total** | **62** | **31** | **14** | **17** |
-
-**Comment lire les tableaux.**
-
-- **Déterministe** : le contrôle applique une règle fixe, sans jugement. Sur le même code, avec les mêmes outils et les mêmes données, il est conçu pour donner le même résultat. Un contrôle **non déterministe** repose sur l'appréciation d'une IA ou d'une personne, ou sur le hasard.
-- **Effet** : un contrôle peut bloquer de deux façons. **Bloque** signifie qu'un outil refuse l'action. **Bloque par règle** signifie que rien ne l'empêche techniquement : l'agent doit s'arrêter de lui-même, parce qu'une règle du projet le lui impose.
 
 ### Pendant le travail
 
