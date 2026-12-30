@@ -101,7 +101,10 @@ Des contrôles réguliers complètent ceux des Pull Requests : dépendances, tes
 
 ## Les contrôles en détail
 
-33 contrôles étaient en place le 30 décembre 2026. Certains portent sur le **travail de l'agent** : a-t-il suivi les règles ? Les autres portent sur le **produit** : le code est-il correct, sûr, conforme à ce qui était demandé ?
+33 contrôles étaient en place le 30 décembre 2026. Ils portent sur le **travail de l'agent**, sur le **produit**, ou sur les deux.
+
+- **Le travail de l'agent** : a-t-il suivi les règles, et travaille-t-il efficacement ?
+- **Le produit** : l'application fait-elle ce qui était demandé ? Est-elle bien construite, sûre et agréable à utiliser ? La question se pose pour chaque modification, mais aussi pour l'ensemble au fil du temps : une faille peut être découverte dans un composant qui n'a pas changé, et des écrans corrects un par un peuvent manquer de cohérence entre eux.
 
 | Moment | Contrôles | Déterministes | En partie | Non déterministes |
 | --- | ---: | ---: | ---: | ---: |
