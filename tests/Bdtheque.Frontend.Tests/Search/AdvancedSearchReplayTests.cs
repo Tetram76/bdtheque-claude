@@ -172,6 +172,27 @@ public sealed class AdvancedSearchReplayTests : BunitContext, IDisposable
         Assert.Equal(["4", ""], address.Values!["/conditions/1"]);
     }
 
+    // The search launched, the component receives the values of the new address: presented at once, without waiting for the API, whose
+    // late answer would replace the values typed meanwhile.
+    [Fact]
+    public async Task TheValuesOfANewAddress_ArePresentedAtOnce_AndNeverReplaceThoseTypedSince()
+    {
+        var criteria = Open(new Dictionary<string, IReadOnlyList<string>> { ["/conditions/1"] = ["2", "5"] });
+        var answer = new TaskCompletionSource();
+        _api.Hold = (_, _) => answer.Task;
+
+        criteria.Render(parameters => parameters
+            .Add(c => c.ReplayValues, new Dictionary<string, IReadOnlyList<string>> { ["/conditions/1"] = ["3", "5"] }));
+
+        Assert.Equal("3", criteria.FindAll(".criteria-replay-line input[type=number]")[0].GetAttribute("value"));
+        await criteria.InputAsync(() => criteria.FindAll(".criteria-replay-line input[type=number]")[0], "4", "the first tome");
+        answer.SetResult();
+        await criteria.ClickAsync(() => criteria.Find(".saved-search-replay-heading button"));
+
+        var address = SavedSearchReplayAddress.Parse(Saved, new Uri(Services.GetRequiredService<NavigationManager>().Uri).Query);
+        Assert.Equal(["4", "5"], address.Values!["/conditions/1"]);
+    }
+
     // Until the circuit has read the search, a link to the template with the values of the address, as the page renders it.
     [Fact]
     public void BeforeTheCircuit_UtiliserCommeModele_IsALinkToTheTemplateWithTheValuesOfTheAddress()

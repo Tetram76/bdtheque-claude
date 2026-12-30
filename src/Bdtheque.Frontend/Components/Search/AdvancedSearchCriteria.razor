@@ -32,7 +32,7 @@
     @* The heading of the replay, whose « Utiliser comme modèle » takes the values entered, which only these criteria know: a link
        to the template with the values of the address until the circuit has read the search, then a button. *@
     <SavedSearchReplayHeading Name="@ReplayName" Description="@ReplayDescription" OnTemplate="UseAsTemplate"
-                              TemplateHref="@(RendererInfo.IsInteractive && _replayRead ? null : new SavedSearchReplayAddress(replayed, ReplayValues, Template: true).Href())" />
+                              TemplateHref="@(RendererInfo.IsInteractive && _replayed is not null ? null : new SavedSearchReplayAddress(replayed, ReplayValues, Template: true).Href())" />
     @* What the search retains, after its description (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md). *@
     @if (ReplayExplanation is not null)
     {
@@ -47,7 +47,7 @@
         <ErrorMessage Problem="_problem" />
     </Block>
 }
-else if (_schema is null || (Replay is not null && !_replayRead))
+else if (_schema is null || (Replay is not null && _replayed is null))
 {
     @* Until the schema is read, or, in a replay, the search whose entity and criteria its values are presented on: a render that
        comes in between has nothing to present them on. *@
@@ -192,8 +192,8 @@ else
     private ElementReference? _replayForm;
     private IJSObjectReference? _module;
 
-    // Whether the saved search replayed is read, the values entered then those of its criteria.
-    private bool _replayRead;
+    // The saved search replayed; none until it is read, the values entered then those of its criteria.
+    private SavedSearchDetail? _replayed;
 
     /// <summary>
     /// What the saved search replayed retains, its variable conditions asked until it is launched with their values; read by the
@@ -285,20 +285,23 @@ else
     // The criteria of the saved search replayed, as the screen builds them, its variable conditions given the values of the address.
     private async Task ReplayedAsync(Guid replayed)
     {
-        SavedSearchDetail search;
-        try
+        // Read once: the values of a new address, those of the search just launched, are then placed at once. Read again, the search
+        // would come after the results are shown, and its criteria would replace the values typed meanwhile.
+        if (_replayed?.Id != replayed)
         {
-            search = await Api.GetAsync<SavedSearchDetail>($"/catalog/saved-searches/{replayed}");
-        }
-        catch (ApiProblemException exception)
-        {
-            _problem = exception.Problem;
-            return;
+            try
+            {
+                _replayed = await Api.GetAsync<SavedSearchDetail>($"/catalog/saved-searches/{replayed}");
+            }
+            catch (ApiProblemException exception)
+            {
+                _problem = exception.Problem;
+                return;
+            }
         }
 
-        _entity = search.Entity;
-        (_root, _replayVariables) = CriteriaVariables.Read(CriteriaVariables.Fill(search.Criteria, ReplayValues), Schema, _entity, search.Variables);
-        _replayRead = true;
+        _entity = _replayed.Entity;
+        (_root, _replayVariables) = CriteriaVariables.Read(CriteriaVariables.Fill(_replayed.Criteria, ReplayValues), Schema, _entity, _replayed.Variables);
         await LabelAsync();
         // Said once, from the values of the address, those of the search launched, never from the values typed since.
         ReplayExplanation = Explanations.Explain(_root, _entity, _labels.Of, askVariables: ReplayValues is null);
