@@ -242,6 +242,16 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
                 [new SearchLink("series", new SearchCriterion("record", SearchComparison.Is, [omega.ToString()])), new SearchCriterion("volumeNumber", SearchComparison.Between, ["1", "3"])]),
             "Les albums de la série Ωmega, entre deux tomes demandés à chaque lancement de la recherche.",
             ["/conditions/1"]);
+        // A saved search whose variable conditions keep no value, one for each way to enter it (a number, a yes or no, records): its
+        // replay launched empty shows every field in error (visuel/recherche-avancee/rejeu-d-une-recherche-enregistree.md, #859).
+        await data.SavedSearchAsync("Albums à retrouver", EntityKind.Album,
+            new SearchGroup(SearchOperator.And,
+                [
+                    new SearchCriterion("volumeNumber", SearchComparison.EqualTo, []),
+                    new SearchCriterion("specialIssue", SearchComparison.Is, []),
+                    new SearchLink("series", new SearchCriterion("record", SearchComparison.IsOneOf, [])),
+                ]),
+            variables: ["/conditions/0", "/conditions/1", "/conditions/2/condition"]);
         // A saved search of which a condition compares a data of a related record: the advanced search, opening it, says the data
         // by its path, « Série › Statut est Terminée » (visuel/recherche-avancee/recherche-avancee.md, #768).
         await data.SavedSearchAsync(
