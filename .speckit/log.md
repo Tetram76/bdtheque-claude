@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2026-12-31
+
+* **Exigence de l'utilisateur** (#823) : la mise à jour d'une maquette de référence qui applique une décision déjà prise ne lui est jamais soumise pour confirmation ([Maquettes](visuel/charte-graphique/maquettes.md)).
+
 ## 2026-12-30
 
 * **Maquettes de référence** (#823) : mises au niveau des décisions déjà prises (globe d'un lien sortant, tiret d'une donnée absente, colonnes « Possession » et « Avancement », « (obligatoire) », menu d'administration, éditions d'un album l'une sous l'autre et visionneuse, « € du jour » des tableaux de bord, badges du journal, ligne enregistrée) et débarrassées de leurs défauts propres, dont la hauteur des boutons, commune à tous les écrans ([Maquettes de la fiche d'un album](visuel/fiche-album/maquettes.md)).
