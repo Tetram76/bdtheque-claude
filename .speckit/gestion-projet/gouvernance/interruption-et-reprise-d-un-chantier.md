@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Interruption et reprise d''un chantier'
 description: 'Chantier interrompu par une limitation de l''environnement cloud et repris sur le poste : ce que fait la session avant de s''arrêter, modèle figé du rapport d''état, contrôle du rapport par le CI, reprise ; à lire pour interrompre un chantier, ou pour en reprendre un interrompu.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T17:20:45Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T19:14:58Z }
 ---
 
 # Interruption et reprise d'un chantier
@@ -69,7 +69,7 @@ Un chantier mené dans le cloud qui s'y heurte à une limitation de l'environnem
 
 ## Contrôle du rapport
 
-- **Rapport contrôlé par le CI, jamais par un agent** (exigence de l'utilisateur) : dès que le rapport est publié ou corrigé, un workflow le compare au modèle ci-dessus et à la Pull Request, puis pose son verdict sur le commit de tête, avec ce qui ne va pas ([Contrôle du rapport d'état par le CI](../../choix-implementation/outillage/rapport-d-etat.md)). Ni la session qui l'écrit, ni l'orchestrateur ne jugent eux-mêmes de sa forme. **Sans verdict positif, le chantier n'est ni mis en stand-by ni repris** : un verdict absent (rapport oublié, repère manquant, contrôle en panne) vaut un verdict négatif. Le CI ne dit rien de l'exactitude de ce que le rapport affirme : c'est à la reprise qu'elle est confrontée à l'état réel.
+- **Rapport contrôlé par le CI, jamais par un agent** (exigence de l'utilisateur) : dès que le rapport est publié, modifié ou supprimé, par qui que ce soit, un workflow le compare au modèle ci-dessus et à la Pull Request, puis pose son verdict sur le commit de tête, avec ce qui ne va pas ([Contrôle du rapport d'état par le CI](../../choix-implementation/outillage/rapport-d-etat.md)). Ni la session qui l'écrit, ni l'orchestrateur ne jugent eux-mêmes de sa forme. **Sans verdict positif, le chantier n'est ni mis en stand-by ni repris** : un verdict absent (rapport oublié, repère manquant, contrôle en panne) vaut un verdict négatif. Le CI ne dit rien de l'exactitude de ce que le rapport affirme : c'est à la reprise qu'elle est confrontée à l'état réel.
 - **Rapport accepté avant la mise en stand-by** (exigence de l'utilisateur) : le CI juge le rapport, mais c'est à l'agent d'obtenir son accord. La session qui l'a écrit en est responsable : elle seule sait ce qui manque, et ce savoir se perd avec elle. L'orchestrateur, avant de mettre le chantier en stand-by, vérifie que le verdict du commit de tête (statut `State report`) est positif. Un verdict qui n'arrive pas n'est pas attendu sans fin : la session en cherche la cause (repère en première ligne, exécution du workflow), la corrige, puis modifie son commentaire, ce qui relance le contrôle ; si c'est le contrôle lui-même qui est en panne, elle le signale à l'orchestrateur et ne s'arrête pas pour autant.
 
 ## Reprise

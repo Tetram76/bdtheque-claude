@@ -6,22 +6,20 @@
 .DESCRIPTION
     The form of the report is fixed by its template, in
     gestion-projet/gouvernance/interruption-et-reprise-d-un-chantier.md: this script reads it there, so that the template
-    and its check never differ. Run by .github/workflows/state-report.yml for each comment that begins with the marker of
-    the report.
+    and its check never differ. Run by .github/workflows/state-report.yml each time a comment that is the report, or was,
+    is published, edited or deleted: whatever changed, and whoever did it, what is judged is the report the pull request
+    now holds, the last one of the owner, so that no verdict outlives its report.
 
     The verdict is the commit status "State report" (choix-implementation/outillage/rapport-d-etat.md): success, or failure
     with the faults. A faulty report is not a failure of this script, which only fails without a verdict to give.
 
 .EXAMPLE
-    ./.github/scripts/Test-StateReport.ps1 -PullRequest 921 -Comment 8259382080 -Run https://github.com/<owner>/<repo>/actions/runs/<id>
+    ./.github/scripts/Test-StateReport.ps1 -PullRequest 921 -Run https://github.com/<owner>/<repo>/actions/runs/<id>
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
     [int] $PullRequest,
-
-    [Parameter(Mandatory)]
-    [long] $Comment,
 
     # The address of the run, whose log gives every fault.
     [Parameter(Mandatory)]
@@ -118,16 +116,21 @@ function Get-PullRequestFault([object[]] $Found, [object] $Current) {
 }
 
 $form = Read-Template $Template
-$report = @(Invoke-Gh api "repos/{owner}/{repo}/issues/comments/$Comment" --jq .body)
+$ownReports = ".[] | select(.author_association == `"OWNER`" and (.body | startswith(`"$marker`"))) | {body} | tojson"
+$reports = @(Invoke-Gh api --paginate "repos/{owner}/{repo}/issues/$PullRequest/comments?per_page=100" --jq $ownReports)
 $current = Invoke-Gh api "repos/{owner}/{repo}/pulls/$PullRequest" --jq '{ref: .head.ref, sha: .head.sha, draft}' | ConvertFrom-Json
 
-$expected = @(Get-Section $form)
-$found = @(Get-Section $report)
 $faults = @(
-    Get-TitleFault $expected $found
-    Get-ContentFault $expected $found
-    Get-PlaceholderFault $form $report
-    Get-PullRequestFault $found $current
+    if ($reports) {
+        $report = ($reports[-1] | ConvertFrom-Json).body -split '\r?\n'
+        $expected = @(Get-Section $form)
+        $found = @(Get-Section $report)
+        Get-TitleFault $expected $found
+        Get-ContentFault $expected $found
+        Get-PlaceholderFault $form $report
+        Get-PullRequestFault $found $current
+    }
+    else { 'no state report' }
 )
 $description = $faults ? $faults -join '; ' : 'complete'
 "State report of pull request #${PullRequest}: $description"

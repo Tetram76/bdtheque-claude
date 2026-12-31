@@ -6,7 +6,7 @@ namespace Bdtheque.Infrastructure.Tests;
 /// .github/scripts/Test-StateReport.ps1 as the CI runs it (choix-implementation/outillage/rapport-d-etat.md): it compares
 /// the state report of an interrupted chantier with its template, the real one
 /// (gestion-projet/gouvernance/interruption-et-reprise-d-un-chantier.md), and with the head of its pull request, then puts
-/// its verdict on that commit. GitHub is replaced by a fake gh, first on the path, that serves the comment and the head
+/// its verdict on that commit. GitHub is replaced by a fake gh, first on the path, that serves the reports and the head
 /// from files and records the verdict.
 /// </summary>
 [Trait("Category", RepositoryFiles.Category)]
@@ -130,6 +130,29 @@ public sealed class StateReportScriptTests : IAsyncLifetime
         Assert.Equal(("failure", "pull request is not a draft"), await WrittenAsync());
     }
 
+    // Deleted, or edited into another comment: the verdict of a report must not outlive it.
+    [Fact]
+    public async Task ReportGone_IsRefused()
+    {
+        await ServeAsync(null);
+
+        var result = await RunAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Equal(("failure", "no state report"), await WrittenAsync());
+    }
+
+    [Fact]
+    public async Task SeveralReports_TheLastOneIsJudged()
+    {
+        await ServeAsync(Report, earlier: "<!-- state-report -->\nPremière interruption.");
+
+        var result = await RunAsync();
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Equal(("success", "complete"), await WrittenAsync());
+    }
+
     [Fact]
     public async Task ManyFaults_AreCutInTheVerdict_AndWholeInTheLog()
     {
@@ -174,9 +197,11 @@ public sealed class StateReportScriptTests : IAsyncLifetime
         return (verdict.RootElement.GetProperty("state").GetString()!, verdict.RootElement.GetProperty("description").GetString()!);
     }
 
-    private async Task ServeAsync(string report, bool draft = true)
+    private async Task ServeAsync(string? report, bool draft = true, string? earlier = null)
     {
-        await File.WriteAllTextAsync(Path.Combine(_gitHub, "comment.md"), report);
+        await File.WriteAllLinesAsync(
+            Path.Combine(_gitHub, "reports.jsonl"),
+            new[] { earlier, report }.OfType<string>().Select(body => JsonSerializer.Serialize(new { body })));
         await File.WriteAllTextAsync(
             Path.Combine(_gitHub, "pull-request.json"), JsonSerializer.Serialize(new { @ref = "feat/fiche-serie", sha = Head, draft }));
     }
@@ -191,7 +216,7 @@ public sealed class StateReportScriptTests : IAsyncLifetime
             $state = $env:FAKE_GH_STATE
             $call = $args -join ' '
             switch -Regex ($call) {
-                '^api repos/\{owner\}/\{repo\}/issues/comments/77 --jq \.body$' { Get-Content "$state/comment.md"; break }
+                '^api --paginate repos/\{owner\}/\{repo\}/issues/900/comments\?per_page=100 --jq ' { Get-Content "$state/reports.jsonl"; break }
                 '^api repos/\{owner\}/\{repo\}/pulls/900 --jq ' { Get-Content "$state/pull-request.json"; break }
                 '^api repos/\{owner\}/\{repo\}/statuses/{{Head}} -f context=State report -f state=(\w+) -f description=(.*) -f target_url=https://example\.test/run --silent$' {
                     @{ state = $Matches[1]; description = $Matches[2] } | ConvertTo-Json | Set-Content "$state/verdict.json"
@@ -213,7 +238,7 @@ public sealed class StateReportScriptTests : IAsyncLifetime
     private Task<ProcessResult> RunAsync(params string[] more) =>
         Processes.PowerShellAsync(
             Path.Combine(RepositoryFiles.Root, ".github", "scripts", "Test-StateReport.ps1"),
-            ["-PullRequest", "900", "-Comment", "77", "-Run", "https://example.test/run", .. more],
+            ["-PullRequest", "900", "-Run", "https://example.test/run", .. more],
             _gitHub, TimeSpan.FromMinutes(1),
             new Dictionary<string, string>
             {
