@@ -18,7 +18,7 @@
 @if (_administrator && Entry is not null)
 {
     <EntryPanel @ref="_panel" Saving="_saving" Id="author-panel" Title="@(Entry.Id is null ? L["Panel.New"] : L["Panel.Edit"])" CloseHref="@CloseHref"
-                SaveLabel="@(Entry.Id is null ? L["Create"] : L["Save"])" OnSave="SaveAsync" HasRedo="Tracker.HasRedo"
+                SaveLabel="@(Entry.Id is null ? L["Create"] : L["Save"])" OnSave="SaveAsync" HasRedo="Tracker.HasRedo" NothingToSave="!Tracker.HasChanges"
                 Problem="SaveProblem" Dates="Dates">
         <div class="author-panel-names">
             <Field Id="author-first-name" Label="@L["FirstName"]" Error="@Errors.For(FirstNameField)" State="@DatumState(FirstNameField)" Context="control">
@@ -52,6 +52,8 @@
 @code {
     private bool _administrator;
     private ApiProblem? _problem;
+    // The name of the author as the last saving sent it, which its error cites, whatever is typed since.
+    private string? _sentName;
     private bool _saving;
     private bool _revealProblem;
     private EntryPanel? _panel;
@@ -88,7 +90,7 @@
     [PersistentState]
     public AuthorEntry? Entry { get; set; }
 
-    /// <summary>The author as it was read: what the user changed since.</summary>
+    /// <summary>The author as it was read, or an empty one for a new author: what the user changed since.</summary>
     [PersistentState]
     public AuthorEntry? ReadEntry { get; set; }
 
@@ -115,7 +117,8 @@
         }
         else
             Entry = AuthorEntry.New(Searched);
-        ReadEntry = Entry.Copy();
+        // A new author is compared with an empty one: the name taken from the search is an entry (visuel/saisie-album/contenu.md, #909).
+        ReadEntry = AuthorId is null ? AuthorEntry.New(null) : Entry.Copy();
     }
 
     // The only authenticated user is the administrator (contraintes-techniques/architecture-deploiement/authentification.md).
@@ -143,10 +146,11 @@
             return;
         _saving = true;
         _problem = null;
+        _sentName = RecordSearch.AuthorName(Entry!.LastName?.Trim(), Entry.FirstName?.Trim(), Entry.Pseudonym?.Trim());
         try
         {
             // The author changed, as its panel read it, even deleted meanwhile: the API then says so, never a new author.
-            var saved = Entry!.Id is { } edited
+            var saved = Entry.Id is { } edited
                 ? await Api.PutAsync<UpdateAuthorRequest, AuthorForm>($"/admin/authors/{edited}", Entry.ToUpdate())
                 : await Api.PostAsync<CreateAuthorRequest, AuthorForm>("/admin/authors", Entry.ToCreation());
             await Recorder.RecordActionAsync(
@@ -228,9 +232,8 @@
     private EntryDatumState? DatumState(string key) => Entry!.Id is null ? null : Tracker.State(key, this);
 
     // The fields a refused saving designates (choix-implementation/socle/frontend/fiches-de-saisie.md, champ d'une erreur métier): a display name
-    // already taken at the field it comes from (visuel/saisie-auteur/contenu.md), its text naming the author as typed.
-    private FieldErrors Errors => new(
-        _problem, FieldTexts, Rules, RecordSearch.AuthorName(Entry!.LastName?.Trim(), Entry.FirstName?.Trim(), Entry.Pseudonym?.Trim()), Citation);
+    // already taken at the field it comes from (visuel/saisie-auteur/contenu.md), its text naming the author refused.
+    private FieldErrors Errors => new(_problem, FieldTexts, Rules, _sentName, Citation);
 
     // An author without last name nor pseudonym, refused at the last name, which the domain designates.
     private bool WithoutName =>

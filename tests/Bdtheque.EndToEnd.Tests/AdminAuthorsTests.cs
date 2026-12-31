@@ -1,7 +1,6 @@
 extern alias frontend;
 
 using System.Net.Http.Json;
-using System.Text.RegularExpressions;
 using Bdtheque.Contracts.Admin;
 using Bdtheque.Contracts.Catalog;
 using Bdtheque.Contracts.Deletion;
@@ -77,6 +76,24 @@ public sealed class AdminAuthorsTests(ApplicationHost application) : BrowserTest
         await Assertions.Expect(Names(page)).ToHaveTextAsync([$"JVH {_marker} Enregistré"]);
         await Assertions.Expect(page.Locator(".row-entry-detail")).ToHaveTextAsync($"Jean {_marker}");
         await Assertions.Expect(page.Locator(".author-row:not(.author-row-head) .author-nationality")).ToHaveTextAsync("Belge");
+    }
+
+    // visuel/saisie-album/contenu.md, rien à enregistrer (#909).
+    [Theory, InEachTheme]
+    public async Task Edit_ItsSavingIsAccessible_OnlyWhileSomethingDiffers(string theme)
+    {
+        var author = await CreateAuthorAsync($"Hugo {_marker}", "Victor", null);
+        var page = await OpenAsync(theme, $"{AppPaths.AdminAuthors}?q={_marker}&edit={author.Id}");
+        await PageReadiness.WaitUntilEntryPanelInteractiveAsync(page);
+        var panel = page.GetByRole(AriaRole.Dialog, new() { Name = "Modifier l'auteur" });
+        var save = panel.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" });
+        await Assertions.Expect(save).ToBeDisabledAsync();
+
+        var firstName = panel.GetByRole(AriaRole.Textbox, new() { Name = "Prénom" });
+        await firstName.FillAsync("Abel");
+        await Assertions.Expect(save).ToBeEnabledAsync();
+        await firstName.FillAsync("Victor");
+        await Assertions.Expect(save).ToBeDisabledAsync();
     }
 
     [Theory, InEachTheme]

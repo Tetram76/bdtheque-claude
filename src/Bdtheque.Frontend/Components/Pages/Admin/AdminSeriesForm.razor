@@ -34,7 +34,7 @@
 }
 else
 {
-    <EntryForm @key="_reading" @ref="_form" HasRedo="Tracker.HasRedo" Breadcrumb="@([new(L["Administration"], AppPaths.AdminHome), new(L["Series"], AppPaths.AdminSeries), new(Entry.Id is null ? L["New"] : Subject)])"
+    <EntryForm @key="_reading" @ref="_form" HasRedo="Tracker.HasRedo" NothingToSave="NothingToSave" Breadcrumb="@([new(L["Administration"], AppPaths.AdminHome), new(L["Series"], AppPaths.AdminSeries), new(Entry.Id is null ? L["New"] : Subject)])"
                Title="@(Entry.Id is null ? L["New"] : L["Edit"])" Subject="@Subject" State="State" Saving="_saving"
                SaveLabel="@(Entry.Id is null ? L["Create"] : L["Save"])" CancelHref="@ReturnHref" OnSave="SaveAsync"
                Problem="@SaveProblem" Dates="@Dates">
@@ -63,7 +63,7 @@ else
                 <div class="series-fields">
                     <Field Id="series-volumes" Label="@L["Volumes"]" Help="@L["Volumes.Help"]" Characters="4" Error="@Errors.For("/theoreticalVolumeCount")" State="@DatumState("volumes")" Context="control">
                         <input id="@control.Id" type="text" inputmode="numeric" maxlength="4" aria-describedby="@control.DescribedBy"
-                               aria-invalid="@control.Invalid" @bind="Entry.TheoreticalVolumeCount" />
+                               aria-invalid="@control.Invalid" @bind="Entry.TheoreticalVolumeCount" @bind:event="oninput" />
                     </Field>
                     <div class="series-choice">
                         <Choice Id="series-complete" Label="@L["Complete"]" State="@DatumState("complete")"><input type="checkbox" aria-describedby="series-complete-help" @bind="Entry.IsComplete" /></Choice>
@@ -130,10 +130,10 @@ else
         <Block Title="@L["Block.Reading"]" Kicker="@L["Kicker.Reading"]">
             <div class="series-fields">
                 <Field Id="series-summary" Label="@L["Summary"]" State="@DatumState("summary")" Context="control">
-                    <textarea id="@control.Id" rows="4" placeholder="@L["Summary.Placeholder"]" @bind="Entry.Summary"></textarea>
+                    <textarea id="@control.Id" rows="4" placeholder="@L["Summary.Placeholder"]" @bind="Entry.Summary" @bind:event="oninput"></textarea>
                 </Field>
                 <Field Id="series-notes" Label="@L["Notes"]" State="@DatumState("notes")" Context="control">
-                    <textarea id="@control.Id" rows="3" placeholder="@L["Notes.Placeholder"]" @bind="Entry.PersonalNotes"></textarea>
+                    <textarea id="@control.Id" rows="3" placeholder="@L["Notes.Placeholder"]" @bind="Entry.PersonalNotes" @bind:event="oninput"></textarea>
                 </Field>
             </div>
         </Block>
@@ -235,7 +235,7 @@ else
     [PersistentState]
     public SeriesEntry? Entry { get; set; }
 
-    /// <summary>The series as it was read or last saved: what the user changed since.</summary>
+    /// <summary>The series as it was read, or a new one as it is proposed, the text searched aside: what the user changed since.</summary>
     [PersistentState]
     public SeriesEntry? ReadEntry { get; set; }
 
@@ -261,7 +261,10 @@ else
     private SaveBarState State => Entry!.Id is null ? SaveBarState.New : SavedState;
 
     // The state of a series already saved: whether its form still holds what was last read or saved.
-    private SaveBarState SavedState => Entry!.Fingerprint() == _savedFingerprint ? SaveBarState.Unchanged : SaveBarState.Unsaved;
+    private SaveBarState SavedState => NothingToSave ? SaveBarState.Unchanged : SaveBarState.Unsaved;
+
+    // Nothing entered since what was read, or proposed to a new series: nothing to save (visuel/saisie-album/contenu.md, #909).
+    private bool NothingToSave => Entry!.Fingerprint() == _savedFingerprint;
 
     protected override async Task OnInitializedAsync()
     {
@@ -270,10 +273,17 @@ else
         {
             try
             {
-                Entry = Id is { } id
-                    ? SeriesEntry.Of(await Api.GetAsync<SeriesForm>($"/admin/series/{id}"))
-                    : SeriesEntry.New(await Api.GetAsync<SeriesContent>("/admin/series/new"), Searched);
-                ReadEntry = Entry.Copy();
+                if (Id is { } id)
+                {
+                    Entry = SeriesEntry.Of(await Api.GetAsync<SeriesForm>($"/admin/series/{id}"));
+                    ReadEntry = Entry.Copy();
+                }
+                else
+                {
+                    var proposed = await Api.GetAsync<SeriesContent>("/admin/series/new");
+                    Entry = SeriesEntry.New(proposed, Searched);
+                    ReadEntry = SeriesEntry.New(proposed);
+                }
                 if (Entry.Publisher is { } publisher)
                     (PublisherCollections, CollectionsProblem) = await CollectionsOfAsync(publisher.Id);
             }
@@ -440,7 +450,7 @@ else
         }
     }
     // What to correct in each field the error of the saving designates (visuel/saisie-album/contenu.md).
-    private FieldErrors Errors => new(_saveProblem, FieldTexts, RuleTexts, Subject, Citation);
+    private FieldErrors Errors => new(_saveProblem, FieldTexts, RuleTexts, subject: null, Citation);
 
     // A record added on the spot that the saving refused, designated by its tag (visuel/saisie-album/contenu.md).
     private string? AddedError(Guid key) => Errors.ForAdded(_sentRecords, key);

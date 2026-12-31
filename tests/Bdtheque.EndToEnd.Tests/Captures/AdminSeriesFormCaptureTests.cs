@@ -46,6 +46,8 @@ public sealed class AdminSeriesFormCaptureTests(AdministrationApplication applic
         if (state == "new-error")
         {
             await ControlsPage.WaitUntilInteractiveAsync(page);
+            // Without anything entered, there is nothing to create (visuel/saisie-album/contenu.md, #909).
+            await page.Locator("#series-notes").FillAsync("À compléter.");
             await page.GetByRole(AriaRole.Button, new() { Name = "Créer la série" }).ClickAsync();
             await Assertions.Expect(page.GetByRole(AriaRole.Alert)).ToBeVisibleAsync();
             // The title to correct gets the focus once the error is rendered (EntryForm.RevealProblemAsync): left only once it

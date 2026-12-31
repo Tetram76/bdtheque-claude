@@ -482,6 +482,7 @@ public sealed class AdminSeriesFormTests : BunitContext, IDisposable
         var page = OpenNew();
         _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Business, HttpStatusCode.UnprocessableEntity, rule, pointer);
 
+        await page.InputAsync("#series-notes", "À relire.");
         await page.SubmitAsync("form");
 
         var error = page.Find("[role=alert]");
@@ -664,10 +665,55 @@ public sealed class AdminSeriesFormTests : BunitContext, IDisposable
         _api.Write = (_, _, _) => FakeAdminApi.Json(Blacksad);
 
         Assert.Equal(AppPaths.SeriesRecord(SeriesId), page.Find(".save-bar a").GetAttribute("href"));
+        await page.InputAsync("#series-notes", "À relire.");
         await page.SubmitAsync("form");
 
         Assert.Equal(AppPaths.SeriesRecord(SeriesId), new Uri(Services.GetRequiredService<NavigationManager>().Uri).AbsolutePath);
     }
+
+    // visuel/saisie-album/contenu.md, rien à enregistrer (decisions of the user, #909).
+    [Fact]
+    public async Task Saving_IsAccessible_OnlyWhileADatumDiffersFromWhatWasRead()
+    {
+        var page = OpenSeries();
+        Assert.False(CanSave(page));
+
+        await page.InputAsync("#series-title", "Autre");
+        Assert.True(CanSave(page));
+
+        await page.InputAsync("#series-title", "Blacksad");
+        Assert.False(CanSave(page));
+
+        // Enter in a field, which submits the form, saves nothing either.
+        await page.SubmitAsync("form");
+        Assert.DoesNotContain(_api.Written, w => w.Method == HttpMethod.Put);
+    }
+
+    [Fact]
+    public async Task Creation_IsAccessible_OnlyOnceSomethingIsEntered()
+    {
+        var page = OpenNew();
+        Assert.False(CanSave(page));
+
+        await page.InputAsync("#series-title", "Zorglub");
+        Assert.True(CanSave(page));
+
+        await page.InputAsync("#series-title", "");
+        Assert.False(CanSave(page));
+    }
+
+    [Fact]
+    public async Task Creation_OfATextSearched_IsAccessibleFromTheOpening_UntilItIsEmptied()
+    {
+        var page = OpenNew("Zorglub");
+        Assert.True(CanSave(page));
+
+        await page.InputAsync("#series-title", "");
+        Assert.False(CanSave(page));
+    }
+
+    private static bool CanSave<TPage>(IRenderedComponent<TPage> page) where TPage : IComponent =>
+        !page.Find(".save-bar-actions button[type=submit]").HasAttribute("disabled");
 
     private IRenderedComponent<AdminSeriesForm> OpenSeries()
     {

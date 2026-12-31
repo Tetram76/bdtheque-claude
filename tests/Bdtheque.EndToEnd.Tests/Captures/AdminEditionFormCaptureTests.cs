@@ -71,6 +71,8 @@ public sealed class AdminEditionFormCaptureTests(AdministrationApplication appli
         else if (state == "new-error")
         {
             await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+            // Without anything entered, there is nothing to create (visuel/saisie-album/contenu.md, #909).
+            await page.Locator("#edition-notes").FillAsync("À compléter.");
             await page.GetByRole(AriaRole.Button, new() { Name = "Créer l'édition" }).ClickAsync();
             await Assertions.Expect(page.GetByRole(AriaRole.Alert)).ToBeVisibleAsync();
             // The field to correct gets the focus once the error is rendered (EntryForm.RevealProblemAsync): left only once it

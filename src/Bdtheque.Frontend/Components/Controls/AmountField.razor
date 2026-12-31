@@ -4,8 +4,10 @@
 
 @* An amount and its currency, side by side, under one legend (visuel/saisie-edition/contenu.md): the currency of origin, chosen
    in the list of those a collection of comics meets, the old franc included, or any other entered by its code, an amount being
-   entered in any currency (fonctionnel/valorisation/gestion-des-devises.md). The amount is entered in the display culture; a
-   text that is no amount leaves the amount as it was, and the field shows it again, so that it always shows what will be saved. *@
+   entered in any currency (fonctionnel/valorisation/gestion-des-devises.md). The amount is entered in the display culture, and
+   followed as it is typed, so that the form knows at once whether it has something to save (visuel/saisie-album/contenu.md, #909);
+   the text typed stays as it is until the field is left. A text that is no amount then leaves the amount as it was, and the field
+   shows it again, so that it always shows what will be saved. *@
 <fieldset class="amount-field">
     <legend id="@($"{Id}-legend")"><MarkedLabel Text="@Label" State="State" /></legend>
     <span class="amount-field-controls">
@@ -13,7 +15,8 @@
             <label class="visually-hidden" for="@Id">@L["Amount"]</label>
             <input id="@Id" type="text" inputmode="decimal" class="amount-field-amount" disabled="@Disabled" data-decimals="@Decimals"
                    data-decimal-separator="@CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator"
-                   aria-invalid="@(Error is null ? null : "true")" aria-describedby="@DescribedBy" @bind:get="AmountText" @bind:set="EnterAmountAsync" />
+                   aria-invalid="@(Error is null ? null : "true")" aria-describedby="@DescribedBy" @bind:get="@(_typed ?? AmountText)" @bind:set="TypeAmountAsync"
+                   @bind:event="oninput" @onchange="EnterAmountAsync" />
             <label class="visually-hidden" for="@CurrencyId">@L["Currency"]</label>
             <select id="@CurrencyId" class="amount-field-currency" value="@SelectedCurrency" disabled="@Disabled" @onchange="ChooseCurrencyAsync">
                 @foreach (var named in Named)
@@ -26,8 +29,8 @@
         @if (SelectedCurrency == Other)
         {
             <label class="visually-hidden" for="@($"{Id}-code")">@L["Currency.Code"]</label>
-            <input id="@($"{Id}-code")" type="text" class="amount-field-code" maxlength="3" autocomplete="off" value="@Currency"
-                   placeholder="@L["Currency.Code.Placeholder"]" disabled="@Disabled" @onchange="EnterCodeAsync" />
+            <input id="@($"{Id}-code")" type="text" class="amount-field-code" maxlength="3" autocomplete="off" value="@(_typedCode ?? Currency)"
+                   placeholder="@L["Currency.Code.Placeholder"]" disabled="@Disabled" @oninput="TypeCodeAsync" @onchange="EnterCodeAsync" />
         }
     </span>
     @if (Error is not null)
@@ -56,6 +59,13 @@
 
     // Whether the user chose to enter the currency by its code, before entering it.
     private bool _otherChosen;
+
+    // What is being typed, kept as it is until the field is left, and the amount before it, which a text that is no amount leaves.
+    private string? _typed;
+    private decimal? _before;
+
+    // The code being typed, kept as it is until its field is left.
+    private string? _typedCode;
 
     /// <summary>The identifier of the amount, unique in the page; the currency is <c>{Id}-currency</c>.</summary>
     [Parameter, EditorRequired]
@@ -122,13 +132,38 @@
         }
     }
 
-    private async Task EnterAmountAsync(string? value)
+    // An amount or a currency the form changes itself (an edition marked free, what the user had entered taken back after a reload)
+    // replaces the text left in its field, which the browser tells nothing more of once it is back to what it was.
+    protected override void OnParametersSet()
+    {
+        if (_typed is not null && Entered(_typed, _before) != Amount)
+            _typed = null;
+        if (_typedCode is not null && Code(_typedCode) != Currency)
+            _typedCode = null;
+    }
+
+    private Task TypeAmountAsync(string? value)
+    {
+        if (_typed is null)
+            _before = Amount;
+        _typed = value ?? "";
+        return AmountChanged.InvokeAsync(Entered(_typed, _before));
+    }
+
+    private Task EnterAmountAsync(ChangeEventArgs args)
+    {
+        var before = _typed is null ? Amount : _before;
+        _typed = null;
+        return AmountChanged.InvokeAsync(Entered(args.Value as string, before));
+    }
+
+    // The amount of a text: none for an empty one, the amount before it for a text that is no amount.
+    private static decimal? Entered(string? value, decimal? before)
     {
         var text = value?.Trim();
         if (string.IsNullOrEmpty(text))
-            await AmountChanged.InvokeAsync(null);
-        else if (decimal.TryParse(text, NumberStyles.Number, CultureInfo.CurrentCulture, out var amount))
-            await AmountChanged.InvokeAsync(amount);
+            return null;
+        return decimal.TryParse(text, NumberStyles.Number, CultureInfo.CurrentCulture, out var amount) ? amount : before;
     }
 
     private async Task ChooseCurrencyAsync(ChangeEventArgs args)
@@ -139,11 +174,23 @@
             await CurrencyChanged.InvokeAsync(code);
     }
 
+    private Task TypeCodeAsync(ChangeEventArgs args)
+    {
+        // The code stays entered by its field while it is typed, even one of the list, or empty.
+        _otherChosen = true;
+        _typedCode = args.Value as string;
+        return ChangeCodeAsync(_typedCode);
+    }
+
     private Task EnterCodeAsync(ChangeEventArgs args)
     {
-        var code = (args.Value as string)?.Trim();
         // A code of the list is then shown by its name.
         _otherChosen = false;
-        return CurrencyChanged.InvokeAsync(string.IsNullOrEmpty(code) ? null : code.ToUpperInvariant());
+        _typedCode = null;
+        return ChangeCodeAsync(args.Value as string);
     }
+
+    private Task ChangeCodeAsync(string? typed) => CurrencyChanged.InvokeAsync(Code(typed));
+
+    private static string? Code(string? typed) => typed?.Trim() is { Length: > 0 } code ? code.ToUpperInvariant() : null;
 }

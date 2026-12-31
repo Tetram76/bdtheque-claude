@@ -301,8 +301,22 @@ public sealed class EditionEntry
     /// <summary>The visuals as the saving sends them: each kept or pending, with its type, in their order.</summary>
     public List<EditionVisualEntry> VisualEntries() => [.. Visuals.Select(v => new EditionVisualEntry(v.Id, v.PendingId, v.Type))];
 
-    /// <summary>What tells two states of the form apart: the content it would save, its visuals included.</summary>
-    public string Fingerprint() => JsonSerializer.Serialize(new { Content = ToContent(), Visuals = VisualEntries() });
+    /// <summary>
+    /// What tells two states of the form apart: the content it would save, its visuals included, an amount by its value, whatever
+    /// the scale it was read or typed with (16.95 is 16.9500).
+    /// </summary>
+    public string Fingerprint()
+    {
+        var content = ToContent();
+        return JsonSerializer.Serialize(new
+        {
+            Content = content with { AcquisitionAmount = Unscaled(content.AcquisitionAmount), InitialValueAmount = Unscaled(content.InitialValueAmount) },
+            Visuals = VisualEntries(),
+        });
+    }
+
+    // Divided by a one of the highest scale, a decimal keeps none of its trailing zeros.
+    private static decimal? Unscaled(decimal? amount) => amount / 1.0000000000000000000000000000m;
 
     public EditionEntry Copy() => JsonSerializer.Deserialize<EditionEntry>(JsonSerializer.Serialize(this))!;
 }

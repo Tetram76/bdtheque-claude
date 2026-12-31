@@ -149,6 +149,37 @@ public sealed class AdminGenresTests : BunitContext, IDisposable
         Assert.Equal(2, page.FindAll("div.genre-row:not(.genre-row-head)").Count);
     }
 
+    // The row has no circuit: the server says whether there is something to save as the page starts, then a script follows the field
+    // (wwwroot/nothing-to-save.js, end-to-end tests), which compares it with the label read (visuel/saisie-album/contenu.md, #909).
+    [Fact]
+    public async Task Edit_ItsSavingIsAccessible_OnlyOnceTheLabelDiffersFromTheOneRead()
+    {
+        _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Business, HttpStatusCode.UnprocessableEntity, "Genre.LabelAlreadyUsed", "/label");
+        var page = Open($"edit={Biography.Id}");
+        Assert.Equal((true, "Biographie", "Biographie"), Saving(page, "form.genre-row"));
+
+        await page.ChangeAsync("form.genre-row input[type='text']", "Aventure");
+        await page.SubmitAsync("form.genre-row");
+
+        // Sent back, still compared with the label read.
+        Assert.Equal((false, "Biographie", "Biographie"), Saving(page, "form.genre-row"));
+    }
+
+    [Theory]
+    [InlineData("new=open", true)]
+    [InlineData("q=Zorglub&new=open", false)]
+    public void New_ItsCreationIsAccessible_OnlyOnceSomethingIsEntered_TheTextSearchedIncluded(string address, bool disabled)
+    {
+        Answer([], totalCount: 0);
+
+        Assert.Equal((disabled, "", null), Saving(Open(address), "form.genre-new"));
+    }
+
+    // Whether the button is disabled, what the script compares the field with, and the label read that the form sends back.
+    private static (bool Disabled, string? Read, string? Sent) Saving(IRenderedComponent<AdminGenres> page, string form) =>
+        (page.Find($"{form} button[type='submit']").HasAttribute("disabled"), page.Find($"{form} input[type='text']").GetAttribute("data-read"),
+            page.FindAll($"{form} input[name='read']").SingleOrDefault()?.GetAttribute("value"));
+
     [Fact]
     public async Task Edit_SavesTheLabelWithTheVersion_ThenLeadsBackToTheList()
     {

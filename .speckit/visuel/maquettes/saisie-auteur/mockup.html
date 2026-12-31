@@ -178,7 +178,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
       <span style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: {{t.muted}}"><sc-if value="{{x.dirty}}"><span aria-hidden="true" style="width: 9px; height: 9px; flex: none; border-radius: 50%; background: {{t.acc}}"></span></sc-if><span class="sa-status">{{x.statusText}}</span><span class="sa-status-sm">{{x.statusShort}}</span></span>
       <span style="display: flex; gap: 8px; margin-left: auto">
         <a href="#" style="display: inline-flex; align-items: center; height: var(--control-height); padding: 0 16px; box-sizing: border-box; border: {{t.secB}}; border-radius: {{t.btnR}}; color: {{t.secText}}; font-weight: 700; font-size: 14px">Annuler</a>
-        <button type="button" style="height: var(--control-height); padding: 0 20px; border: 0; border-radius: {{t.btnR}}; background: {{t.acc}}; color: {{t.onAcc}}; font-family: {{t.fb}}; font-weight: 700; font-size: 15px; cursor: pointer">{{x.save}}</button>
+        <button type="button" aria-disabled="{{saveDisabled}}" style="opacity: {{saveOpacity}}; height: var(--control-height); padding: 0 20px; border: 0; border-radius: {{t.btnR}}; background: {{t.acc}}; color: {{t.onAcc}}; font-family: {{t.fb}}; font-weight: 700; font-size: 15px; cursor: pointer">{{x.save}}</button>
       </span>
     </div>
   </div>
@@ -442,6 +442,8 @@ class View extends Mockup {
     const sortKey = pen || [last, first].filter(Boolean).join(' ');
     return {
       ...commonVals(this, t, kick),
+      // Nothing to save, the button is not accessible (visuel/saisie-album/contenu.md); a saving refused had something to save.
+      saveDisabled: x.dirty || err ? 'false' : 'true', saveOpacity: x.dirty || err ? '1' : '.55',
       t, x, first, last, pen,
       label: shown || '<Sans nom>',
       shown: shown || '—', sortKey: sortKey || '—', initial: sortKey ? sortKey[0].toUpperCase() : '—',

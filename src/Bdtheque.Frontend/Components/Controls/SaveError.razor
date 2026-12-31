@@ -44,7 +44,7 @@
                 }
                 else
                 {
-                    <Button Label="@L["Retry"]" Icon="IconName.Reload" OnClick="OnRetry" />
+                    <Button Label="@L["Retry"]" Icon="IconName.Reload" OnClick="OnRetry" Disabled="NothingToSave" />
                 }
             </Actions>
         </ErrorMessage>
@@ -114,4 +114,14 @@
 
     [Parameter]
     public EventCallback OnRetry { get; set; }
+
+    /// <summary>The name of the value by which the frame of an entry form or of a panel gives <see cref="NothingToSave"/>.</summary>
+    public const string NothingToSaveName = "NothingToSave";
+
+    /// <summary>
+    /// Whether what is entered is back to what was read: nothing is left to save, thus nothing to try again
+    /// (visuel/saisie-album/contenu.md, rien à enregistrer, #909). In a form sent by the browser, a script follows it.
+    /// </summary>
+    [CascadingParameter(Name = NothingToSaveName)]
+    private bool NothingToSave { get; set; }
 }

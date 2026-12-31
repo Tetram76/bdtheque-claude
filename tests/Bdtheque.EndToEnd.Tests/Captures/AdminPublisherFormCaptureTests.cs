@@ -61,6 +61,8 @@ public sealed class AdminPublisherFormCaptureTests(AdministrationApplication app
         else if (state == "new-error")
         {
             await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+            // Without anything entered, there is nothing to create (visuel/saisie-album/contenu.md, #909).
+            await page.Locator("#publisher-website").FillAsync("https://editeur.example");
             await page.GetByRole(AriaRole.Button, new() { Name = "Créer l'éditeur" }).ClickAsync();
             await Assertions.Expect(page.GetByRole(AriaRole.Alert)).ToBeVisibleAsync();
             // The name to correct gets the focus once the error is rendered (EntryForm.RevealProblemAsync): left only once it
