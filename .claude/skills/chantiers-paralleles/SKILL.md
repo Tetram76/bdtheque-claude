@@ -404,6 +404,10 @@ chosen before the others; the whole selection was presented at step 2.4.
 - **Relay, never instruct**: the orchestrator relays the user's instructions
   to the sessions (`SendMessage`) and helps the sessions communicate with
   each other (e.g. a session id, a shared file, a heavy run to coordinate).
+  When a session cannot message another one but can message you (a cloud
+  session and a session of the machine), you are the relay: forward the
+  message at once, its meaning unchanged, naming the session it comes from,
+  and the reply the same way.
   It sends them no instruction of its own on how to do their work, not even
   after an incident: never a copy of a rule of the `.speckit/`, nor a list of
   concepts to read.
