@@ -71,9 +71,9 @@ summary{cursor:pointer}
                   <span style="font-weight: 700; font-size: 11px; line-height: 1.1">{{c.title}}</span>
                   <span style="align-self: flex-end; font-size: 22px; font-weight: 700">{{c.label}}</span>
                 </div>
+                <sc-if value="{{t.tape}}" hint-placeholder-val="{{false}}"><span style="position: absolute; top: -9px; left: {{c.tapeLeft}}; width: {{c.tapeWidth}}; height: 18px; background: rgba(255,232,0,.75); clip-path: polygon(4% 0, 97% 0, 100% 28%, 96% 55%, 99% 100%, 2% 100%, 5% 70%, 0 40%); transform: rotate({{c.tapeRot}})"></span></sc-if>
               </div>
             </sc-for>
-            <sc-if value="{{t.tape}}" hint-placeholder-val="{{false}}"><span style="position: absolute; top: 2px; left: 50%; width: 64px; height: 18px; margin-left: -22px; background: rgba(255,232,0,.75); transform: rotate(-4deg)"></span></sc-if>
             <sc-if value="{{t.shelf}}" hint-placeholder-val="{{false}}"><span style="position: absolute; left: -10px; right: -10px; bottom: 0; height: 14px; background: #5B3A24; box-shadow: 0 4px 0 #3F2818"></span></sc-if>
           </div>
         </div>
@@ -526,9 +526,9 @@ class View extends Mockup {
       k: { recit: kick(1, 'Le récit'), albums: kick(2, 'Les albums') },
       nav: [navItem('Accueil', false), navItem('Albums', false), navItem('Séries', true), navItem('Auteurs', false), navItem("Intentions d'acquisition", false)],
       stack: [
-        { left: '26px', top: '0', rot: '6deg', ...pileCard(2) },
-        { left: '13px', top: '8px', rot: '2deg', ...pileCard(1) },
-        { left: '0', top: '16px', rot: t.cvRot, ...pileCard(0) }
+        { left: '26px', top: '0', rot: '6deg', tapeLeft: '42px', tapeWidth: '46px', tapeRot: '-9deg', ...pileCard(2) },
+        { left: '13px', top: '8px', rot: '2deg', tapeLeft: '34px', tapeWidth: '50px', tapeRot: '-3deg', ...pileCard(1) },
+        { left: '0', top: '16px', rot: t.cvRot, tapeLeft: '40px', tapeWidth: '47px', tapeRot: '-1deg', ...pileCard(0) }
       ],
       facts: [
         ...(s.status ? [{ label: s.status, ...chip(true) }] : []),
