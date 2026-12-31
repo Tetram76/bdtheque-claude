@@ -28,7 +28,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
   .adm-search{order:3;flex-basis:100%;max-width:none;margin-left:0}
   .adm-actions{margin-left:auto}
   .adm-consult-label,.adm-menu-label,.sa-hide-sm{display:none}
-  .adm-menu{width:38px;padding:0 !important;justify-content:center}
+  .adm-menu{width:var(--control-height);padding:0 !important;justify-content:center}
   .adm-tag{padding:2px 8px !important;font-size:11px !important}
   .sa-role{grid-template-columns:minmax(0,1fr)}
   .sa-duo{grid-template-columns:minmax(0,1fr)}
@@ -58,12 +58,12 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
       <span class="adm-tag" style="padding: 4px 12px; border: {{t.tagB}}; border-radius: {{t.tagR}}; background: {{t.tagBg}}; color: {{t.tagText}}; font-weight: 700; font-size: 13px; text-transform: {{t.tagTT}}; letter-spacing: {{t.tagLS}}">Administration</span>
       <div class="adm-search" style="min-width: 0; display: flex; align-items: center; gap: 8px">
         <label for="find" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Retrouver une fiche</label>
-        <input id="find" type="search" placeholder="Retrouver une fiche à modifier…" style="flex: 1 1 auto; min-width: 0; height: 38px; padding: 0 14px; box-sizing: border-box; border: {{t.hInB}}; border-radius: {{t.inR}}; background: {{t.hInBg}}; color: {{t.hInText}}; font: inherit">
-        <button type="button" aria-label="Aide sur cette page" style="width: 38px; height: 38px; flex: none; border: {{t.helpB}}; border-radius: {{t.helpR}}; background: {{t.helpBg}}; color: {{t.helpText}}; font-family: {{t.fd}}; font-weight: 700; font-size: 18px; cursor: pointer">?</button>
+        <input id="find" type="search" placeholder="Retrouver une fiche à modifier…" style="flex: 1 1 auto; min-width: 0; height: var(--control-height); padding: 0 14px; box-sizing: border-box; border: {{t.hInB}}; border-radius: {{t.inR}}; background: {{t.hInBg}}; color: {{t.hInText}}; font: inherit">
+        <button type="button" aria-label="Aide sur cette page" style="width: var(--control-height); height: var(--control-height); flex: none; border: {{t.helpB}}; border-radius: {{t.helpR}}; background: {{t.helpBg}}; color: {{t.helpText}}; font-family: {{t.fd}}; font-weight: 700; font-size: 18px; cursor: pointer">?</button>
       </div>
       <div class="adm-actions" style="display: flex; align-items: center; gap: 8px">
-      <a href="#" aria-label="Aller à la consultation" style="display: inline-flex; align-items: center; gap: 6px; height: 38px; flex: none; padding: 0 6px; color: {{t.hText}}; font-weight: 700; font-size: 14px"><span class="adm-consult-label">Aller à la consultation</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7 M9 7h8v8"></path></svg></a>
-      <button type="button" aria-label="Menu" aria-expanded="{{menuExpanded}}" aria-controls="admin-menu" onClick="{{toggleMenu}}" class="adm-menu" style="display: inline-flex; align-items: center; gap: 8px; height: 38px; flex: none; padding: 0 12px; border: {{t.hInB}}; border-radius: {{t.btnR}}; background: {{t.hInBg}}; color: {{t.hInText}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span class="adm-menu-label">Menu</span></button>
+      <a href="#" aria-label="Aller à la consultation" style="display: inline-flex; align-items: center; gap: 6px; height: var(--control-height); flex: none; padding: 0 6px; color: {{t.hText}}; font-weight: 700; font-size: 14px"><span class="adm-consult-label">Aller à la consultation</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7 M9 7h8v8"></path></svg></a>
+      <button type="button" aria-label="Menu" aria-expanded="{{menuExpanded}}" aria-controls="admin-menu" onClick="{{toggleMenu}}" class="adm-menu" style="display: inline-flex; align-items: center; gap: 8px; height: var(--control-height); flex: none; padding: 0 12px; border: {{t.hInB}}; border-radius: {{t.btnR}}; background: {{t.hInBg}}; color: {{t.hInText}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span class="adm-menu-label">Menu</span></button>
       </div>
 
       <sc-if value="{{menuOpen}}">
@@ -71,13 +71,13 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
     <nav id="admin-menu" aria-label="Plan de l'administration" style="--focus: {{t.text}}; --focus-gap: {{panelBg}}; position: absolute; top: calc(100% + 8px); right: 24px; width: min(340px, calc(100% - 48px)); max-height: 80vh; overflow-y: auto; overscroll-behavior: contain; padding: 14px 14px 12px; border: {{panelB}}; border-radius: {{t.cR}}; background: {{panelBg}}; color: {{t.text}}; box-shadow: {{panelSh}}; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: {{t.rowB}}">
         <span style="padding-left: 10px; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-size: 16px; text-transform: {{t.fdTT}}">Menu</span>
-        <button type="button" aria-label="Fermer le menu" onClick="{{toggleMenu}}" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: {{t.secB}}; border-radius: {{t.btnR}}; background: transparent; color: {{t.secText}}; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        <button type="button" aria-label="Fermer le menu" onClick="{{toggleMenu}}" style="width: max(32px, var(--button-min-size)); height: max(32px, var(--button-min-size)); display: inline-flex; align-items: center; justify-content: center; border: {{t.secB}}; border-radius: {{t.btnR}}; background: transparent; color: {{t.secText}}; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       </div>
       <sc-for list="{{menu}}" as="g">
         <div style="display: flex; flex-direction: column; gap: 1px">
           <span style="padding: 0 10px 2px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: {{t.muted}}">{{g.label}}</span>
           <sc-for list="{{g.items}}" as="m">
-            <a href="#" aria-current="{{m.current}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; padding: 0 10px; font-size: 14px; border-radius: {{t.btnR}}; background: {{m.bg}}; color: {{m.fg}}; font-weight: {{m.fw}}">
+            <a href="#" aria-current="{{m.current}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: max(32px, var(--button-min-size)); padding: 0 10px; font-size: 14px; border-radius: {{t.btnR}}; background: {{m.bg}}; color: {{m.fg}}; font-weight: {{m.fw}}">
               <span>{{m.label}}</span>
               <span style="font-size: 13px; font-variant-numeric: tabular-nums; opacity: .85">{{m.n}}</span>
             </a>
@@ -85,7 +85,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
         </div>
       </sc-for>
       <div style="padding-top: 8px; border-top: {{t.rowB}}">
-        <button type="button" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 32px; padding: 0 10px; border: 0; border-radius: {{t.btnR}}; background: transparent; color: {{t.text}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4 M10 8l-4 4 4 4 M6 12h10"></path></svg>Se déconnecter</button>
+        <button type="button" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: max(32px, var(--button-min-size)); padding: 0 10px; border: 0; border-radius: {{t.btnR}}; background: transparent; color: {{t.text}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4 M10 8l-4 4 4 4 M6 12h10"></path></svg>Se déconnecter</button>
       </div>
     </nav>
       </sc-if>
@@ -123,7 +123,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
             <span style="font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase">{{err.kind}}</span>
             <strong style="font-size: 15px">{{err.title}}</strong>
             <span style="font-size: 14px">{{err.text}}</span>
-            <sc-if value="{{err.action}}"><span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px"><button type="button" style="height: 34px; padding: 0 14px; border: 2px solid currentColor; border-radius: {{t.btnR}}; background: transparent; color: inherit; font-family: {{t.fb}}; font-weight: 700; font-size: 13px; cursor: pointer">{{err.action}}</button><sc-if value="{{err.action2}}"><button type="button" style="height: 34px; padding: 0 14px; border: 0; border-radius: {{t.btnR}}; background: transparent; color: inherit; font-family: {{t.fb}}; font-weight: 700; font-size: 13px; text-decoration: underline; cursor: pointer">{{err.action2}}</button></sc-if></span></sc-if>
+            <sc-if value="{{err.action}}"><span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px"><button type="button" style="height: var(--control-height); padding: 0 14px; border: 2px solid currentColor; border-radius: {{t.btnR}}; background: transparent; color: inherit; font-family: {{t.fb}}; font-weight: 700; font-size: 13px; cursor: pointer">{{err.action}}</button><sc-if value="{{err.action2}}"><button type="button" style="height: var(--control-height); padding: 0 14px; border: 0; border-radius: {{t.btnR}}; background: transparent; color: inherit; font-family: {{t.fb}}; font-weight: 700; font-size: 13px; text-decoration: underline; cursor: pointer">{{err.action2}}</button></sc-if></span></sc-if>
           </div>
         </div>
       </sc-if>
@@ -145,10 +145,10 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
             <h2 id="s-pub" style="{{h2}}"><span aria-hidden="true" style="{{mark}}"></span><span aria-hidden="true" data-tail="" style="{{tail}}"></span>L'édition</h2>
             <div style="{{row}}">
               <div style="{{col}} flex: 1 1 240px">
-                <label for="f-pub" style="{{lbl}}">Éditeur <span aria-hidden="true" style="color: {{t.del}}">*</span></label>
+                <label for="f-pub" style="{{lbl}}">Éditeur <span style="font-weight: 400; color: {{t.muted}}">(obligatoire)</span></label>
                 <div style="position: relative">
                   <input id="f-pub" type="text" value="{{x.publisher}}" placeholder="Taper le nom de l'éditeur…" required style="{{inp}} padding-right: 40px">
-                  <span aria-hidden="true" style="position: absolute; right: 12px; top: 13px; color: {{t.muted}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="{{icons.search}}"></path></svg></span>
+                  <span aria-hidden="true" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: {{t.muted}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="{{icons.search}}"></path></svg></span>
                 </div>
               </div>
               <div style="{{col}} flex: 1 1 200px">
@@ -165,7 +165,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
                 <label for="f-isbn" style="{{lbl}}">ISBN</label>
                 <div style="position: relative; width: 210px">
                   <input id="f-isbn" type="text" inputmode="numeric" value="{{x.isbn}}" placeholder="978-…" aria-describedby="f-isbn-check" style="{{num}} width: 210px; text-align: left; padding: 0 34px 0 12px; border: {{isbnBorder}}">
-                  <sc-if value="{{x.isbn}}"><span aria-hidden="true" style="position: absolute; right: 10px; top: 11px; color: {{isbnColor}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{isbnIcon}}"></path></svg></span></sc-if>
+                  <sc-if value="{{x.isbn}}"><span aria-hidden="true" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: {{isbnColor}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{isbnIcon}}"></path></svg></span></sc-if>
                 </div>
                 <sc-if value="{{x.isbn}}"><span id="f-isbn-check" style="{{help}} max-width: 210px; color: {{isbnColor}}; font-weight: {{isbnWeight}}">{{isbnText}}</span></sc-if>
               </div>
@@ -202,8 +202,8 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
               <h2 id="s-copy" style="{{h2}}"><span aria-hidden="true" style="{{mark}}"></span><span aria-hidden="true" data-tail="" style="{{tail}}"></span>L'exemplaire</h2>
               <div style="{{row}}">
                 <div style="{{col}}">
-                  <label for="f-mode" style="{{lbl}}">Mode d'acquisition <span aria-hidden="true" style="color: {{t.del}}">*</span></label>
-                  <span style="position: relative; display: block"><select id="f-mode" required style="{{sel}} width: 150px"><sc-for list="{{lists.mode}}" as="o"><option selected="{{o.selected}}">{{o.label}}</option></sc-for></select><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{{chev}}"><path d="M6 9l6 6 6-6"></path></svg></span>
+                  <label for="f-mode" style="{{lbl}}">Mode d'acquisition <span style="font-weight: 400; color: {{t.muted}}">(obligatoire)</span></label>
+                  <span style="position: relative; display: block; width: 150px"><select id="f-mode" required style="{{sel}} width: 100%"><sc-for list="{{lists.mode}}" as="o"><option selected="{{o.selected}}">{{o.label}}</option></sc-for></select><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{{chev}}"><path d="M6 9l6 6 6-6"></path></svg></span>
                 </div>
                 <div style="{{col}}">
                   <label for="f-date" style="{{lbl}}">{{dateLabel}}</label>
@@ -214,7 +214,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
                   <span style="position: relative; display: block"><select id="f-state" style="{{sel}} width: 196px"><sc-for list="{{lists.state}}" as="o"><option selected="{{o.selected}}">{{o.label}}</option></sc-for></select><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{{chev}}"><path d="M6 9l6 6 6-6"></path></svg></span>
                 </div>
                 <div style="{{col}} align-self: flex-end">
-                  <div style="display: flex; align-items: center; gap: 18px; height: 38px">
+                  <div style="display: flex; align-items: center; gap: 18px; height: var(--control-height)">
                     <label style="{{check}}"><input type="checkbox" checked="{{x.used}}" style="{{box}}">D'occasion</label>
                     <label style="{{check}}"><input type="checkbox" checked="{{x.signed}}" style="{{box}}">Dédicacée</label>
                   </div>
@@ -265,7 +265,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
                 <span class="sa-hide-sm" style="font-size: 13px">Déposez des images ici, ou <button type="button" style="padding: 0; border: 0; background: transparent; color: {{t.link}}; font-family: {{t.fb}}; font-weight: 700; font-size: 13px; text-decoration: underline; cursor: pointer">choisissez des fichiers</button></span><span class="sa-status-sm"><button type="button" style="padding: 0; border: 0; background: transparent; color: {{t.link}}; font-family: {{t.fb}}; font-weight: 700; font-size: 13px; text-decoration: underline; cursor: pointer">Choisissez des images</button></span>
                 <span style="display: flex; align-items: center; gap: 8px; font-size: 13px">
                   <label for="f-newtype">Ajoutés comme</label>
-                  <span style="position: relative; display: block"><select id="f-newtype" style="{{sel}} width: 150px; height: 32px"><sc-for list="{{lists.visualType}}" as="o"><option selected="{{o.selected}}">{{o.label}}</option></sc-for></select><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{{chev}} top: 10px"><path d="M6 9l6 6 6-6"></path></svg></span>
+                  <span style="position: relative; display: block"><select id="f-newtype" style="{{sel}} width: 150px"><sc-for list="{{lists.visualType}}" as="o"><option selected="{{o.selected}}">{{o.label}}</option></sc-for></select><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{{chev}}"><path d="M6 9l6 6 6-6"></path></svg></span>
                 </span>
                 <span style="{{help}}">JPEG, PNG, WebP ou GIF, 30 Mio au plus.</span>
               </div>
@@ -276,7 +276,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
                       <span style="display: flex; align-items: center; gap: 8px">
                         <span style="flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700">{{u.name}}</span>
                         <span style="flex: none; color: {{u.fg}}; font-weight: {{u.fw}}">{{u.status}}</span>
-                        <sc-if value="{{u.failed}}"><button type="button" aria-label="Retirer {{u.name}}" style="width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: transparent; color: {{t.text}}; cursor: pointer"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if>
+                        <sc-if value="{{u.failed}}"><button type="button" aria-label="Retirer {{u.name}}" style="width: max(24px, var(--button-min-size)); height: max(24px, var(--button-min-size)); display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: transparent; color: {{t.text}}; cursor: pointer"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if>
                       </span>
                       <sc-if value="{{u.progress}}"><span aria-hidden="true" style="height: 6px; border-radius: 999px; background: {{t.nBg}}; overflow: hidden"><span style="display: block; width: {{u.progress}}; height: 100%; background: {{t.acc}}"></span></span></sc-if>
                       <sc-if value="{{u.reason}}"><span style="{{help}} color: {{t.del}}">{{u.reason}}</span></sc-if>
@@ -289,20 +289,20 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
                     <sc-for list="{{visuals}}" as="v">
                       <li style="position: relative">
                         <span role="img" aria-label="{{v.alt}}" style="display: flex; align-items: flex-end; justify-content: flex-start; aspect-ratio: 3 / 4; padding: 4px; box-sizing: border-box; border-radius: {{t.thR}}; background: {{v.bg}}; color: #FFFFFF; font-weight: 800; font-size: 11px; cursor: grab">{{v.mark}}</span>
-                        <button type="button" aria-label="Actions sur {{v.alt}}" aria-haspopup="menu" aria-expanded="{{v.expanded}}" onClick="{{v.toggle}}" style="position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: rgba(0,0,0,.55); color: #FFFFFF; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg></button>
+                        <button type="button" aria-label="Actions sur {{v.alt}}" aria-haspopup="menu" aria-expanded="{{v.expanded}}" onClick="{{v.toggle}}" style="position: absolute; top: 4px; right: 4px; width: max(24px, var(--button-min-size)); height: max(24px, var(--button-min-size)); display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: rgba(0,0,0,.55); color: #FFFFFF; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg></button>
                         <sc-if value="{{v.menuOpen}}">
                           <span aria-hidden="true" onClick="{{closeVisualMenu}}" style="position: fixed; inset: 0; z-index: 25; cursor: default"></span>
-                          <div role="menu" aria-label="Actions sur {{v.alt}}" style="--focus: {{t.text}}; --focus-gap: {{panelBg}}; position: absolute; top: 32px; right: 0; z-index: 26; width: 220px; padding: 6px; box-sizing: border-box; border: {{panelB}}; border-radius: {{t.tR}}; background: {{panelBg}}; box-shadow: {{panelSh}}; display: flex; flex-direction: column; gap: 1px">
+                          <div role="menu" data-visual-menu="" aria-label="Actions sur {{v.alt}}" style="--focus: {{t.text}}; --focus-gap: {{panelBg}}; position: absolute; top: 32px; right: 0; z-index: 26; width: 220px; padding: 6px; box-sizing: border-box; border: {{panelB}}; border-radius: {{t.tR}}; background: {{panelBg}}; box-shadow: {{panelSh}}; display: flex; flex-direction: column; gap: 1px">
                             <span style="padding: 2px 10px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: {{t.muted}}">Changer le type</span>
                             <sc-for list="{{v.types}}" as="o">
-                              <button type="button" role="menuitemradio" aria-checked="{{o.checked}}" style="{{menuBtn}} min-height: 30px; font-weight: {{o.fw}}">{{o.mark}}{{o.label}}</button>
+                              <button type="button" role="menuitemradio" aria-checked="{{o.checked}}" style="{{menuBtn}} min-height: max(30px, var(--button-min-size)); font-weight: {{o.fw}}">{{o.mark}}{{o.label}}</button>
                             </sc-for>
                             <span aria-hidden="true" style="margin: 4px 0; border-top: {{t.rowB}}"></span>
-                            <sc-if value="{{v.hasBefore}}"><button type="button" role="menuitem" style="{{menuBtn}} min-height: 30px">Déplacer avant</button></sc-if>
-                            <sc-if value="{{v.hasAfter}}"><button type="button" role="menuitem" style="{{menuBtn}} min-height: 30px">Déplacer après</button></sc-if>
+                            <sc-if value="{{v.hasBefore}}"><button type="button" role="menuitem" style="{{menuBtn}} min-height: max(30px, var(--button-min-size))">Déplacer avant</button></sc-if>
+                            <sc-if value="{{v.hasAfter}}"><button type="button" role="menuitem" style="{{menuBtn}} min-height: max(30px, var(--button-min-size))">Déplacer après</button></sc-if>
                             <sc-if value="{{v.moves}}"><span aria-hidden="true" style="margin: 4px 0; border-top: {{t.rowB}}"></span></sc-if>
-                            <a href="#" role="menuitem" style="{{menuBtn}} min-height: 30px">Ouvrir l'original</a>
-                            <button type="button" role="menuitem" style="{{menuBtn}} min-height: 30px; color: {{t.del}}">Supprimer le visuel…</button>
+                            <a href="#" role="menuitem" style="{{menuBtn}} min-height: max(30px, var(--button-min-size))">Ouvrir l'original</a>
+                            <button type="button" role="menuitem" style="{{menuBtn}} min-height: max(30px, var(--button-min-size)); color: {{t.del}}">Supprimer le visuel…</button>
                           </div>
                         </sc-if>
                       </li>
@@ -320,8 +320,8 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
     <div class="sa-bar" style="max-width: 1280px; margin: 0 auto; padding: 10px clamp(12px, 3vw, 24px); box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px">
       <span style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: {{t.muted}}"><sc-if value="{{x.dirty}}"><span aria-hidden="true" style="width: 9px; height: 9px; flex: none; border-radius: 50%; background: {{t.acc}}"></span></sc-if><span class="sa-status">{{x.status}}</span><span class="sa-status-sm">{{x.statusShort}}</span></span>
       <span style="display: flex; gap: 8px; margin-left: auto">
-        <a href="#" style="display: inline-flex; align-items: center; height: 40px; padding: 0 16px; box-sizing: border-box; border: {{t.secB}}; border-radius: {{t.btnR}}; color: {{t.secText}}; font-weight: 700; font-size: 14px">Annuler</a>
-        <button type="button" style="height: 40px; padding: 0 20px; border: 0; border-radius: {{t.btnR}}; background: {{t.acc}}; color: {{t.onAcc}}; font-family: {{t.fb}}; font-weight: 700; font-size: 15px; cursor: pointer">{{x.save}}</button>
+        <a href="#" style="display: inline-flex; align-items: center; height: var(--control-height); padding: 0 16px; box-sizing: border-box; border: {{t.secB}}; border-radius: {{t.btnR}}; color: {{t.secText}}; font-weight: 700; font-size: 14px">Annuler</a>
+        <button type="button" style="height: var(--control-height); padding: 0 20px; border: 0; border-radius: {{t.btnR}}; background: {{t.acc}}; color: {{t.onAcc}}; font-family: {{t.fb}}; font-weight: 700; font-size: 15px; cursor: pointer">{{x.save}}</button>
       </span>
     </div>
   </div>
@@ -584,6 +584,25 @@ const UPLOADS = {
 };
 
 class View extends Mockup {
+  // The menu of a visual hangs from the end of its thumbnail: under one of the first column, it is brought back into the screen.
+  placeVisualMenu() {
+    const menu = document.querySelector('[data-visual-menu]');
+    if (!menu) return;
+    menu.style.transform = '';
+    const start = menu.getBoundingClientRect().left;
+    if (start < 8) menu.style.transform = 'translateX(' + Math.ceil(8 - start) + 'px)';
+  }
+
+  setState(patch) {
+    super.setState(patch);
+    this.placeVisualMenu();
+  }
+
+  componentDidMount() {
+    this.placeVisualMenu();
+    window.addEventListener('resize', () => this.placeVisualMenu());
+  }
+
   renderVals() {
     const t = THEMES[this.props.theme] ?? THEMES.planche;
     const x = EXAMPLES[this.props.exemple] ?? EXAMPLES.modification;
@@ -678,14 +697,14 @@ class View extends Mockup {
       col: 'display: flex; flex-direction: column; gap: 4px; min-width: 0;',
       lbl: 'font-weight: 700; font-size: 13px;',
       help: 'font-size: 12px; color: ' + t.muted + ';',
-      inp: field + ' width: 100%; height: 42px; padding: 0 14px;',
-      num: field + ' height: 38px; padding: 0 8px; text-align: center; font-variant-numeric: tabular-nums;',
-      sel: field + ' height: 38px; padding: 0 30px 0 12px; appearance: none; cursor: pointer;',
-      chev: 'position: absolute; right: 11px; top: 13px; pointer-events: none;',
+      inp: field + ' width: 100%; height: var(--control-height); padding: 0 14px;',
+      num: field + ' height: var(--control-height); padding: 0 8px; text-align: center; font-variant-numeric: tabular-nums;',
+      sel: field + ' height: var(--control-height); padding: 0 30px 0 12px; appearance: none; cursor: pointer;',
+      chev: 'position: absolute; right: 11px; top: 50%; transform: translateY(-50%); pointer-events: none;',
       area: field + ' width: 100%; padding: 10px 14px; resize: vertical; line-height: 1.5;',
-      check: 'display: inline-flex; align-items: center; gap: 8px; height: 38px; font-size: 14px; cursor: pointer;',
+      check: 'display: inline-flex; align-items: center; gap: 8px; height: var(--control-height); font-size: 14px; cursor: pointer;',
       box: 'width: 18px; height: 18px; margin: 0; accent-color: ' + t.acc + '; cursor: pointer;',
-      menuBtn: 'display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 10px; border: 0; border-radius: ' + t.btnR + '; background: transparent; color: ' + t.text + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer;',
+      menuBtn: 'display: flex; align-items: center; gap: 10px; min-height: var(--control-height); padding: 0 10px; border: 0; border-radius: ' + t.btnR + '; background: transparent; color: ' + t.text + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer;',
       err,
       isbnBorder: isbnWrong ? '2px solid ' + t.warn : t.inB,
       isbnColor: isbnWrong ? t.del : t.muted,
@@ -715,11 +734,12 @@ class View extends Mockup {
       barBg,
       barB: t.cBT !== '0' ? t.cBT : '2px solid ' + t.line,
       menu: [
-        { label: 'Accueil', items: [menuItem('Tableau de bord', '', false), menuItem('Nouvelle édition', '', false)] },
-        { label: 'Collection', items: [menuItem('Albums', '2 847', true), menuItem('Séries', '412', false), menuItem('Éditions', '2 913', false), menuItem("Intentions d'acquisition", '18', false)] },
+        { label: 'Accueil', items: [menuItem('Tableau de bord', '', false)] },
+        { label: 'Collection', items: [menuItem('Séries', '412', false), menuItem('Albums', '2 847', true), menuItem('Éditions', '2 913', false), menuItem("Intentions d'acquisition", '18', false)] },
         { label: 'Auteurs et éditeurs', items: [menuItem('Auteurs', '1 106', false), menuItem('Éditeurs', '96', false)] },
         { label: 'Référentiels', items: [menuItem('Genres', '24', false), menuItem('Univers', '37', false)] },
-        { label: 'Réglages', items: [menuItem('Paramétrage', '', false), menuItem('Statistiques privées', '', false)] }
+        { label: 'Consultation', items: [menuItem('Recherches enregistrées', '5', false)] },
+        { label: 'Réglages', items: [menuItem('Paramétrage', '', false), menuItem('Statistiques privées', '', false), menuItem('Journal des modifications', '', false)] }
       ]
     };
   }

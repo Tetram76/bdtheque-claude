@@ -37,9 +37,9 @@ a:hover .cut{transform:rotate(0deg) scale(1.03) !important}
     <div style="display: flex; gap: 6px; flex: {{toolsFlex}}">
       <sc-if value="{{full}}">
       <label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Rechercher</label>
-      <input id="q" type="search" placeholder="Rechercher…" style="flex: 1; min-width: 0; height: 38px; padding: 0 12px; border: 2px dashed #006BAA; background: transparent; color: #006BAA; font: inherit; outline: none">
+      <input id="q" type="search" placeholder="Rechercher…" style="flex: 1; min-width: 0; height: var(--control-height); padding: 0 12px; border: 2px dashed #006BAA; background: transparent; color: #006BAA; font: inherit; outline: none">
       </sc-if>
-      <button type="button" aria-label="Aide sur cette page" style="width: 38px; height: 38px; flex: none; border: 0; border-radius: 50%; background: #006BAA; color: #F4EFE4; font: 18px 'Rubik Mono One', sans-serif; cursor: pointer">?</button>
+      <button type="button" aria-label="Aide sur cette page" style="width: var(--control-height); height: var(--control-height); flex: none; border: 0; border-radius: 50%; background: #006BAA; color: #F4EFE4; font: 18px 'Rubik Mono One', sans-serif; cursor: pointer">?</button>
     </div>
   </header>
 
@@ -154,9 +154,9 @@ a:hover .cut{transform:rotate(0deg) scale(1.03) !important}
         <div style="font-family: 'Rubik Mono One', sans-serif; font-size: clamp(36px, 5vw, 64px); line-height: 1; color: #F044A6; text-shadow: 5px 4px 0 rgba(0,107,170,.6)">38 760 €</div>
         <div style="font-family: 'Rubik Mono One', sans-serif; font-size: 24px">55 230 € du jour</div>
         <p style="margin: 0">Valeur connue : <strong>31 482 €</strong> · 44 910 € du jour.</p>
-        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 22px">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 6px 22px">
           <sc-for list="{{prices}}" as="p" hint-placeholder-count="4">
-            <div style="display: flex; justify-content: space-between; gap: 8px; border-bottom: 2px dotted #F044A6"><span>{{p.label}}</span><span><strong>{{p.cur}}</strong> · {{p.today}}</span></div>
+            <div style="display: flex; justify-content: space-between; gap: 8px; border-bottom: 2px dotted #F044A6"><span>{{p.label}}</span><span style="white-space: nowrap"><strong>{{p.cur}}</strong> · {{p.today}} du jour</span></div>
           </sc-for>
         </div>
         <p style="margin: 0; font-size: 13px">€ courants · € du jour. 12 montants non convertibles exclus · 25 éditions gratuites non valorisées.</p>

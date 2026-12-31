@@ -39,9 +39,9 @@ a{text-decoration:none;color:inherit}a:hover{text-decoration:underline;text-deco
       <div style="display: flex; align-items: center; gap: 8px; flex: {{tools}}">
         <sc-if value="{{full}}">
         <label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Rechercher</label>
-        <input id="q" type="search" placeholder="Rechercher…" style="flex: 1; min-width: 0; height: 38px; padding: 0 14px; border: 2px solid {{ink}}; border-radius: 999px; background: transparent; color: {{ink}}; font: 400 15px 'DM Sans', sans-serif">
+        <input id="q" type="search" placeholder="Rechercher…" style="flex: 1; min-width: 0; height: var(--control-height); padding: 0 14px; border: 2px solid {{ink}}; border-radius: 999px; background: transparent; color: {{ink}}; font: 400 15px 'DM Sans', sans-serif">
         </sc-if>
-        <button type="button" aria-label="Aide sur cette page" style="width: 38px; height: 38px; flex: none; border: 2px solid {{ink}}; border-radius: 50%; background: {{paper}}; color: {{ink}}; font: 700 18px 'DM Sans', sans-serif; cursor: pointer">?</button>
+        <button type="button" aria-label="Aide sur cette page" style="width: var(--control-height); height: var(--control-height); flex: none; border: 2px solid {{ink}}; border-radius: 50%; background: {{paper}}; color: {{ink}}; font: 700 18px 'DM Sans', sans-serif; cursor: pointer">?</button>
       </div>
     </header>
     <sc-if value="{{full}}">
@@ -154,14 +154,12 @@ a{text-decoration:none;color:inherit}a:hover{text-decoration:underline;text-deco
           <div style="padding: 16px; background: {{ink}}; color: {{paper}}">
             <div style="font-size: 13px; text-transform: uppercase; letter-spacing: .08em">Valeur totale estimée</div>
             <div style="font-family: Fraunces, Georgia, serif; font-size: 44px; font-weight: 800; line-height: 1.05">38 760 €</div>
-            <div style="font-weight: 700; color: {{accent}}">55 230 € en euros du jour</div>
+            <div style="font-weight: 700; color: {{accent}}">55 230 € du jour</div>
           </div>
           <table style="width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px">
             <thead><tr style="text-align: right; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: {{ink2}}"><th scope="col" style="text-align: left; padding: 6px 0; font-weight: 700"></th><th scope="col" style="padding: 6px 0; font-weight: 700">€ courants</th><th scope="col" style="padding: 6px 0; font-weight: 700">€ du jour</th></tr></thead>
             <tbody>
-              <sc-for list="{{prices}}" as="p" hint-placeholder-count="5">
-                <tr style="border-top: 1px solid {{rule}}"><th scope="row" style="text-align: left; padding: 8px 0; font-weight: 500">{{p.label}}</th><td style="text-align: right; font-weight: 700">{{p.cur}}</td><td style="text-align: right; font-weight: 700; color: {{link}}">{{p.today}}</td></tr>
-              </sc-for>
+              <tr data-for="{{prices}}" data-as="p" style="border-top: 1px solid {{rule}}"><th scope="row" style="text-align: left; padding: 8px 0; font-weight: 500">{{p.label}}</th><td style="text-align: right; font-weight: 700">{{p.cur}}</td><td style="text-align: right; font-weight: 700; color: {{link}}">{{p.today}} du jour</td></tr>
             </tbody>
           </table>
           <p style="margin: 0; font-size: 12px; color: {{ink2}}">Estimation : prix connus + 497 éditions sans prix. 12 montants non convertibles exclus · 25 éditions gratuites non valorisées.</p>

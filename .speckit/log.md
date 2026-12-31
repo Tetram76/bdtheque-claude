@@ -1,7 +1,13 @@
 # Journal des changements du .speckit
 
+## 2026-12-31
+
+* **Exigence de l'utilisateur** (#823) : la conception d'un écran commence sur sa maquette, continue pendant l'implémentation et s'achève dans l'application validée, qui fait alors référence ([Maquettes](visuel/charte-graphique/maquettes.md#ce-que-vaut-une-maquette)).
+* **Exigence de l'utilisateur** (#823) : la mise à jour d'une maquette de référence qui applique une décision déjà prise ne lui est jamais soumise pour confirmation ([Maquettes](visuel/charte-graphique/maquettes.md)).
+
 ## 2026-12-30
 
+* **Maquettes de référence** (#823) : mises au niveau des décisions déjà prises (globe d'un lien sortant, tiret d'une donnée absente, colonnes « Possession » et « Avancement », « (obligatoire) », menu d'administration, éditions d'un album l'une sous l'autre et visionneuse, « € du jour » des tableaux de bord, badges du journal, ligne enregistrée) et débarrassées de leurs défauts propres, dont la hauteur des boutons, commune à tous les écrans ([Maquettes de la fiche d'un album](visuel/fiche-album/maquettes.md)).
 * **Choix** (#862) : au rejeu, l'îlot des critères ne relit la recherche enregistrée que si elle a changé depuis, d'après une empreinte que lui donne la page ([Écran de la recherche avancée : mise en œuvre](choix-implementation/recherche-avancee/ecran-de-la-recherche-avancee-mise-en-oeuvre.md)).
 * **Décision de l'utilisateur** (#862) : le livre penché de l'étagère vide de la planche est cerné de noir sur ses quatre côtés, bas compris ([La planche encrée](visuel/dashboard/la-planche-encree.md)).
 * **Décision de l'utilisateur** (#862) : sur l'accueil d'une collection vide de la gazette, la hauteur des livres à venir de l'étagère est tirée au hasard à chaque affichage ([La gazette](visuel/dashboard/la-gazette.md)).
