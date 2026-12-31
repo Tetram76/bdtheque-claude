@@ -597,7 +597,7 @@ chosen before the others; the whole selection was presented at step 2.4.
 
   Then archive the session (`archive_session`, reason « PR #<pr> merged »),
   unless the app already did. When you cannot archive it yourself
-  (`archive_session` fails, as for a cloud session started from the machine),
+  (`archive_session` fails: try it each time, what works changes),
   ask the session to archive itself (`SendMessage`), once the checks above
   are done: from you, this request has the same value as from the user, who
   is not asked to do it. Then check that it is archived: every finished session is,
