@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Sessions d''un lot'
 description: 'Ce que fait en propre toute session lancée par l''orchestrateur d''un lot, de chantier comme de harnais : ménage, notification de l''orchestrateur et tickets qui lui sont soumis, attente sans objet, échanges et messages, surveillances, état de GitHub, Pull Request et suites d''un harnais, exécutions lourdes ; à lire pour mener un chantier ou un harnais d''un lot, ou pour l''orchestrer.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T17:31:11Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T17:33:44Z }
 ---
 
 # Sessions d'un lot
@@ -13,15 +13,16 @@ Ce qui suit vaut pour toute session que lance l'orchestrateur d'un lot de chanti
 
 - **Ménage en fin de session** : une session fait le ménage derrière elle, quand la Pull Request de son chantier est fusionnée (ou abandonnée), comme toute session ([Règles de travail de l'agent](regles-de-travail-de-l-agent.md), ménage en fin de session). L'orchestrateur le vérifie, et s'assure que la session a remonté son relevé de consommation, avant de l'archiver ([Chantiers en parallèle](chantiers-en-parallele.md#le-lot), ménage en fin de session).
   - **Archivage demandé par l'orchestrateur** (exigence de l'utilisateur) : quand il ne peut pas archiver lui-même une session, l'orchestrateur lui demande de s'archiver elle-même. Cette demande a la même valeur que si elle venait de l'utilisateur : la session s'archive, sans la lui faire confirmer.
-- **Notification de l'orchestrateur** (exigence de l'utilisateur) : une session prévient l'orchestrateur par un message à chaque **évènement majeur** qui appelle sa réaction (lancer le chantier suivant, dire à l'utilisateur quelle session l'attend, consentir à un ticket), et seulement alors :
+- **Communication avec l'orchestrateur, vérifiée dès le début de la session** (exigence de l'utilisateur) : avant de commencer son chantier, toute session envoie à l'orchestrateur un message qui lui dit qu'elle démarre, et lit le résultat de l'envoi. Un refus est ainsi connu et traité tout de suite (ci-dessous, session qui ne peut pas écrire à l'orchestrateur), et non au premier évènement majeur, qui peut être la fin du chantier. Elle n'attend pas de réponse pour commencer.
+- **Notification de l'orchestrateur** (exigence de l'utilisateur) : ensuite, une session prévient l'orchestrateur par un message à chaque **évènement majeur** qui appelle sa réaction (lancer le chantier suivant, dire à l'utilisateur quelle session l'attend, consentir à un ticket), et seulement alors :
   - la fin de son chantier (Pull Request fusionnée, ménage fait derrière elle, relevé de consommation publié), avec la Pull Request, le commit fusionné, l'identifiant de son relevé de consommation ([Relevé de consommation d'une session](releve-de-consommation.md)) et ce qui reste éventuellement à faire ;
   - son abandon, ou sa passation de main à une nouvelle session ([Passation de main après un cadrage](passation-de-main.md)), avec la session qui reprend le chantier ; quand l'orchestrateur ne l'a pas lancée lui-même, la session qui reprend se signale aussi à lui, ou lui est signalée (exigence de l'utilisateur) ;
   - un problème qui la bloque ou qui dépasse son chantier, dont un problème de GitHub qu'elle constate (check ou webhook qui échoue ou ne se présente pas sans rapport avec sa Pull Request, appel de l'API en échec dont la cause est établie du côté de GitHub), que l'orchestrateur prend alors en charge (§ État de GitHub). Un appel refusé n'est pas pour autant un problème de GitHub : dans une session cloud surtout, le refus peut venir du proxy de la session (exigence de l'utilisateur) ; sa cause est établie avant de le signaler comme tel, et un refus propre à la session reste le sien, à moins qu'il n'empêche de mener le chantier dans le cloud ([Interruption et reprise d'un chantier](interruption-et-reprise-d-un-chantier.md)) ;
   - un ticket qu'elle ne peut éviter de créer, soumis à l'orchestrateur avant sa création (ci-dessous), ou un découpage de son ticket, qui deviennent des candidats du lot ([Chantiers en parallèle](chantiers-en-parallele.md#choix-des-chantiers)) ;
   - une attente de l'utilisateur (décision, validation fonctionnelle) : la session lui pose elle-même sa question, dans sa propre conversation, l'orchestrateur n'ayant pas à se substituer à elle ([Chantiers en parallèle](chantiers-en-parallele.md)).
 
-  - **Session cloud qui ne peut pas écrire à un orchestrateur du poste** (exigence de l'utilisateur) : une session cloud n'est pas forcément autorisée à envoyer des messages à une session du poste.
-    - Si elle a la possibilité de demander cette autorisation à l'utilisateur, elle la demande, dans sa propre conversation, dès qu'elle constate qu'elle lui manque.
+  - **Session qui ne peut pas écrire à l'orchestrateur** (exigence de l'utilisateur) : une session n'y est pas forcément autorisée, surtout une session cloud dont l'orchestrateur est sur le poste.
+    - Si elle a la possibilité de demander cette autorisation à l'utilisateur, elle la demande, dans sa propre conversation, dès le refus de son premier message ; une fois l'autorisation reçue, elle renvoie ce message.
     - Sinon, l'orchestrateur suit lui-même son activité pour savoir où elle en est ([Chantiers en parallèle](chantiers-en-parallele.md#sessions-du-lot), contrôle périodique). La session écrit alors dans sa conversation, à chaque évènement majeur, ce que son message aurait dit : c'est là que l'orchestrateur le lit.
 
     L'autorisation demandée n'arrête pas le chantier : la session poursuit ce qui n'en dépend pas. Elle ne contourne jamais un refus, par exemple en passant par une autre session.

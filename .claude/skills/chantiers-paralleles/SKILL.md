@@ -468,9 +468,10 @@ chosen before the others; the whole selection was presented at step 2.4.
   the watch starts, is then still reported. Then, for **every** session of
   the batch (`list_sessions` with `linked: true`; a cloud session may be
   missing from it: read it by its id with `list_events` of
-  `claude-code-remote`; it may also not be allowed to message a session of the
-  machine, « Session cloud qui ne peut pas écrire à un orchestrateur du poste »
-  of `sessions-d-un-lot.md`: never wait for its notification, find in its
+  `claude-code-remote`; every session messages you as it starts,
+  « Communication vérifiée au début de chaque session » of the concept: if
+  that message is missing at your first check, look for the reason in its
+  events, and tell the user if it waits for their authorization. For a session that cannot message you: never wait for its notification, find in its
   events and on GitHub what it would have told you — end, abandonment,
   interruption, blocking problem, wait for the user, ticket submitted to you —
   and act on it as on a message):
