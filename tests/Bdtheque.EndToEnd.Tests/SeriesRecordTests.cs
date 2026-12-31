@@ -130,7 +130,7 @@ public sealed class SeriesRecordTests(RecordsApplication application) : BrowserT
     }
 
     // The navigation of a link of the application, which keeps the document and its scripts, awaited to its end.
-    private static Task NavigateAsync(IPage page, string path) => page.EvaluateAsync("""
+    private static async Task NavigateAsync(IPage page, string path) => await page.EvaluateAsync("""
         path => new Promise(resolve => {
             const loaded = () => {
                 Blazor.removeEventListener('enhancedload', loaded);
