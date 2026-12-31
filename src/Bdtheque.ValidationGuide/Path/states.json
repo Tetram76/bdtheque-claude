@@ -124,6 +124,20 @@
       "address": "/audience"
     },
     {
+      "id": "audience-refused",
+      "screen": "Mesure d'audience refusée",
+      "discovers": "Le point du pied de page une fois la mesure d'audience refusée ; le même bouton l'accepte de nouveau.",
+      "address": "/audience",
+      "actions": [
+        {
+          "kind": "click",
+          "target": "#audience-choice button[type=\"submit\"]",
+          "instruction": "Cliquez sur « Refuser la mesure d'audience », puis regardez le pied de la page.",
+          "await": ".audience-state[data-state=\"opposed\"]"
+        }
+      ]
+    },
+    {
       "id": "not-found",
       "screen": "Page introuvable",
       "discovers": "La page d'une adresse qui ne mène à rien.",

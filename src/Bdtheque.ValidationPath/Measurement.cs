@@ -26,6 +26,10 @@ public sealed class Measurement(Uri frontend, string login, string password, Tex
     /// <summary>The widths of the windows of a step, those of the reference captures (choix-implementation/outillage/captures-de-reference.md).</summary>
     public static readonly IReadOnlyList<(int Width, int Height)> Windows = [(1440, 900), (414, 896)];
 
+    // The cookie of the frontend that keeps the refusal of the audience measurement (Audience/AudienceOpposition.cs, whose project
+    // the measurement does not reference).
+    private const string AudienceOpposition = "Bdtheque.AudienceOpposition";
+
     // The page loaded, past the welcome screen of the first request of a browser, and drawn by « La planche encrée »; its
     // interactive forms (an entry, a side panel, the criteria of the advanced search) rendered by their circuit, which draws them
     // anew once it starts, and would otherwise change the page while it is measured; then
@@ -88,6 +92,9 @@ public sealed class Measurement(Uri frontend, string login, string password, Tex
                     var (address, missing) = GuideContent.Resolve(state, landmarks);
                     if (address is null)
                         throw new InvalidOperationException($"The state '{state.Id}' needs landmarks the data did not load: {string.Join(", ", missing)}.");
+                    // The refusal of the audience measurement, kept by the browser, would show on the foot of every state measured
+                    // after the one that refuses it, which would then pass for showing it too.
+                    await context.ClearCookiesAsync(new() { Name = AudienceOpposition });
                     var usage = await MeasureAsync(page, session, GuideContent.InTheme(address, theme), state, width == Windows[0].Width);
                     usages.Add(new StateUsage(theme, width, state.Id, usage.Used, usage.Forced));
                     unmatched.UnionWith(usage.Used.Concat(usage.Forced).Where(key => !known.Contains(key)));

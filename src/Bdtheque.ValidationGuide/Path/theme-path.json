@@ -1,6 +1,6 @@
 {
-  "fingerprint": "4147db6464b7a268a02be4d384c7d863e9d1f47f8bbc9380bc7aa60e488051d6",
-  "contractCount": 300,
+  "fingerprint": "281e62bf05370549a45c4f4af2f6be945a28724f20d4503ec4e7354c6cc1e6c1",
+  "contractCount": 301,
   "steps": [
     {
       "state": "dashboard",
@@ -96,9 +96,7 @@
         "albums",
         "series-list",
         "acquisition-intents",
-        "audience",
         "not-found",
-        "admin-login",
         "admin-logout"
       ],
       "files": [
@@ -157,6 +155,20 @@
         "src/Bdtheque.Frontend/Components/Layout/AdminHeader.razor.css",
         "src/Bdtheque.Frontend/Components/Pages/Admin/AdminHome.razor",
         "src/Bdtheque.Frontend/Components/Pages/Admin/AdminHome.razor.css"
+      ],
+      "interactions": [],
+      "interactionsOrNone": []
+    },
+    {
+      "state": "audience-refused",
+      "new": 1,
+      "alsoCovers": [
+        "audience",
+        "admin-login"
+      ],
+      "files": [
+        "src/Bdtheque.Frontend/Components/Layout/AppFooter.razor",
+        "src/Bdtheque.Frontend/Components/Layout/AppFooter.razor.css"
       ],
       "interactions": [],
       "interactionsOrNone": []

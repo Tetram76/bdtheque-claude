@@ -187,6 +187,15 @@ public sealed partial class ThemeContrastTests
         ("day-deep-text", "day-tint", Text),
     ];
 
+    // A theme that lays the foot of the pages on a band of its own: the dot of the audience measurement, active or refused, whose
+    // colours are chosen for the page, not for that band. On the background of the page, the dot is not held to this
+    // threshold: the state is written beside it, which spares it the contrast of the norm.
+    private static readonly (string Foreground, string Background, double Minimum)[] FooterPairs =
+    [
+        ("state-on", "footer", NonText),
+        ("state-off", "footer", NonText),
+    ];
+
     // Covers of every kind (visuel/dashboard/la-couverture-du-jour.md, Lisibilité): none (the theme's own colours), pale
     // (yellow, white), of middle tone, dark, grey, saturated, and a deep colour the API would have left too light.
     private static readonly Dictionary<string, CoverPalette?> Covers = new()
@@ -222,6 +231,7 @@ public sealed partial class ThemeContrastTests
         var colors = ColorsOf(theme, theme.PaintedByTheDay ? DayPalette.Of(Covers[cover]) : null);
 
         var failures = Pairs.Concat(theme.PaintedByTheDay ? DayPairs : [])
+            .Concat(Same(colors["footer"], colors["background"]) ? [] : FooterPairs)
             .Select(pair => pair.Minimum == Text && IsDerogated(theme, colors, pair) ? pair with { Minimum = LargeText } : pair)
             .Select(pair => (pair, ratio: ContrastRatio(colors[pair.Foreground], colors[pair.Background])))
             .Where(result => result.ratio < result.pair.Minimum)
@@ -299,7 +309,7 @@ public sealed partial class ThemeContrastTests
     {
         var colors = ColorsOf(theme: null);
 
-        Assert.All(Pairs.SelectMany(pair => new[] { pair.Foreground, pair.Background }), name => Assert.True(colors.ContainsKey(name), name));
+        Assert.All(Pairs.Concat(FooterPairs).SelectMany(pair => new[] { pair.Foreground, pair.Background }), name => Assert.True(colors.ContainsKey(name), name));
     }
 
     [Fact]

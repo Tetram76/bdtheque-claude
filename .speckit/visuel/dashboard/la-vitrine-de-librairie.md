@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'La vitrine de librairie'
 description: 'Alternative « La vitrine de librairie » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T18:40:52Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T13:15:00Z }
 ---
 
 # La vitrine de librairie
@@ -18,6 +18,7 @@ Le dashboard présenté comme une librairie de bandes dessinées : la façade, p
   - Pour être lus comme un texte, un lien en terre cuite posé sur le crème prend une terre cuite plus sombre, `#A3472F`, et les petites mentions en laiton posées sur le vert bouteille (« Librairie · Bandes dessinées », « Rayon ») un laiton plus clair, `#BC9853` (décision de l'utilisateur, #808).
   - Pour que l'on distingue un champ de saisie de son fond, sa bordure prend un laiton plus sombre, `#A17F41` (décision de l'utilisateur, #808).
   - Pour que l'étiquette d'une fiche (« Possédé », « Complète ») se distingue des puces posées à côté d'elle, elle est un porte-étiquette crème `#E9DDBF`, cerclé de laiton `#B8924A`, au texte vert bouteille. Les genres restent vert bouteille, les univers prennent le noyer, et les rôles d'un auteur sont vert bouteille (scénariste), terre cuite (dessinateur) et noyer (coloriste) (décision de l'utilisateur, #808).
+  - Au pied des pages, sur le bandeau vert bouteille, le point qui accompagne l'état de la mesure d'audience est visible dans ses deux états : vert clair `#8FC79A` quand elle est active, terre cuite éclaircie `#E57F62` quand elle est refusée (décision de l'utilisateur, #869).
   - L'ardoise est vert-noir `#263129`, avec une craie `#EFEDE4` et une craie jaune `#E8CF8F` pour les montants en euros du jour.
 - **Typographie** :
   - *DM Serif Display*, une serif d'enseigne, pour le nom, la phrase d'accueil et les titres de rubrique, en italique ;

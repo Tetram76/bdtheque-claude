@@ -103,6 +103,11 @@
     --color-text-on-alert: #FBF7EE;
     --color-info: #1E3B2F;
     --color-text-on-info: #F5EEDF;
+    /* The foot of the pages, a band of bottle green, and the dot of the audience measurement on it: a light green while
+       active, a lighter terracotta once refused (decision of the user, #869). */
+    --color-footer: #1E3B2F;
+    --color-state-on: #8FC79A;
+    --color-state-off: #E57F62;
     --color-delete: #A3472F;
     --color-text-on-delete: #FBF7EE;
     /* What was entered before a reload, on a darker cream framed of bottle green; the row of the record just saved, a cream
@@ -279,11 +284,11 @@
    the screen, its text and its links in a pale cream. The band is painted beyond the content by an image drawn beyond its
    box (border-image-outset), which never makes the page scroll sideways; the focus is read on the band. */
 [data-theme="librairie"] .app-footer {
-    --focus-gap: #1E3B2F;
+    --focus-gap: var(--color-footer);
     --color-text-secondary: #D9D2C0;
     color: #D9D2C0;
     border-top: 0;
-    border-image: linear-gradient(#B8924A 0.25rem, #1E3B2F 0) fill 0 / 0 / 0 100vmax;
+    border-image: linear-gradient(#B8924A 0.25rem, var(--color-footer) 0) fill 0 / 0 / 0 100vmax;
 }
 
 [data-theme="librairie"] .app-footer a {

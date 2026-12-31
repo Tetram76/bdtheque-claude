@@ -107,6 +107,10 @@
     /* A state that is on (e.g. the audience measurement, active for this browser): the accent, unless the accent of the
        theme cannot tell it from the text. */
     --color-state-on: var(--color-accent);
+    /* That state once refused, and the foot of the pages, on which both are read: a theme that lays the foot on a band of
+       its own gives the two states colors that stand out from it. */
+    --color-state-off: var(--color-alert);
+    --color-footer: var(--color-background);
     --color-alert: #A35200;
     --color-text-on-alert: #FFFFFF;
     /* The ring of a pill in the color of an alert (« Conflit », a data still to choose in a merge, #819), which sets it apart

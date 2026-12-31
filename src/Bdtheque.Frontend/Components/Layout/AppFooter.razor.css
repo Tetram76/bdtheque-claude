@@ -11,8 +11,8 @@
     font-size: var(--font-size-small);
 }
 
-/* The state of the measurement for this browser: a dot, in the color of a state that is on while active, in the alert
-   color once refused, ringed with ink in a theme that rings its elements, and the word that says it. */
+/* The state of the measurement for this browser: a dot, in the color of a state that is on while active, in that of
+   a state that is off once refused, ringed with ink in a theme that rings its elements, and the word that says it. */
 .audience-state {
     display: inline-flex;
     align-items: center;
@@ -30,5 +30,5 @@
 }
 
 .audience-state[data-state="opposed"] .audience-dot {
-    background: var(--color-alert);
+    background: var(--color-state-off);
 }
