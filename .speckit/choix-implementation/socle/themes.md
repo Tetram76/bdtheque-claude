@@ -10,7 +10,7 @@ applies_to:
   - 'src/Bdtheque.Frontend/Components/Dashboard/**'
   - 'src/Bdtheque.Frontend/Components/App.razor'
   - 'tests/Bdtheque.EndToEnd.Tests/Theming/**'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T14:56:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T10:03:28Z }
 ---
 
 # Thèmes
@@ -36,6 +36,8 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T14:56:00Z }
 - **Un script de thème** dessine ce qu'une feuille ne peut pas (ex. bords tracés à la main, tirés au hasard) :
   - chaque page charge les scripts de **tous** les thèmes proposés, chacun n'agissant que sur une page de son thème, vérifié à chaque navigation : la navigation améliorée de Blazor garde les scripts de la page et n'exécute jamais ceux qu'elle insère, alors que le thème peut changer d'une page à l'autre ;
   - il n'insère **aucun nœud**, la page appartenant au rendu de Blazor (un nœud inséré dans un composant interactif fausserait ses mises à jour) : un dessin est une image SVG posée en propriété personnalisée, que la feuille peint dans un pseudo-élément ;
+  - une valeur qui ne dépend ni de la taille ni du contenu d'un élément (position, longueur, inclinaison et découpe d'un morceau de scotch du « Fanzine en risographie », #830) est posée par une feuille du script (`adoptedStyleSheets`), par sélecteur, jamais sur l'élément : la navigation améliorée, qui remet les attributs de la page reçue, ne l'efface pas, et le script n'a ni élément à suivre, ni tirage à reposer. Un script ne tire rien sur une page d'un autre thème : les tirages de celle-ci restent les siens ;
+    - **Alternative écartée (variations fixes écrites dans la feuille du thème, selon la place de l'élément)** : les mêmes à chaque visite, elles ne sont pas tirées au hasard, ce que demande l'utilisateur ;
   - ses tirages restent ceux de la page tant qu'elle est affichée, y compris à une autre adresse de la même page (la visionneuse d'une fiche, ouverte au-dessus d'elle), où une bulle tirée de nouveau changerait de taille et ferait bouger la page ; ils emploient le générateur du navigateur, que les captures remplacent par une suite fixe.
 - **Le bloc est positionné sans créer de contexte d'empilement**, pour qu'un thème dessine sur ses bords dans ses pseudo-éléments : un contexte d'empilement ferait passer sous le bloc suivant la liste d'un champ qu'il contient.
 - **Inclinaison réservée aux couvertures mises en avant** : une vignette, contenu d'une liste, reste droite.

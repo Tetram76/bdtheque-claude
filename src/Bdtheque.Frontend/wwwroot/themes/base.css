@@ -339,9 +339,16 @@
     --record-visual-shadow: none;
     --record-visual-tilt: 0deg;
     /* A piece of tape that holds the visual, across its top edge, in a theme that pastes it (« Le fanzine en risographie »):
-       none by default (--record-visual-tape-display), and its color. */
+       none by default (--record-visual-tape-display), and its color. How each piece of tape is laid by hand, which the
+       script of that theme draws at random for each (themes/fanzine.js): how far it is from its place, sideways and
+       upwards, its length as a share of the regular one, its turn from the regular tilt, and the outline its cuts leave. */
     --record-visual-tape-display: none;
     --record-visual-tape: transparent;
+    --tape-shift: 0rem;
+    --tape-lift: 0rem;
+    --tape-length: 1;
+    --tape-turn: 0deg;
+    --tape-cut: none;
     /* A shelf the cover of an album stands on, under it and wider than it on each side, in a theme that shelves it (« La
        vitrine de librairie »), never under the visual of another record: none by default (--record-visual-shelf-display);
        its color, its height, how far it reaches beyond the visual on each side, its shadow, and the room it takes under it. */

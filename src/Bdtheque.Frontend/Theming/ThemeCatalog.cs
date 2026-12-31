@@ -28,7 +28,7 @@ public static class ThemeCatalog
         "festival", "themes/festival.css", Script: null, "fonts/bricolage-grotesque/bricolage-grotesque-latin-wght-normal.woff2");
 
     /// <summary>« Le fanzine en risographie », a fanzine printed in risography (visuel/dashboard/le-fanzine-en-risographie.md).</summary>
-    public static readonly Theme Fanzine = new("fanzine", "themes/fanzine.css", Script: null, "fonts/space-grotesk/space-grotesk-latin-wght-normal.woff2");
+    public static readonly Theme Fanzine = new("fanzine", "themes/fanzine.css", "themes/fanzine.js", "fonts/space-grotesk/space-grotesk-latin-wght-normal.woff2");
 
     /// <summary>« La vitrine de librairie », a bookshop of comics, its front and its shelves (visuel/dashboard/la-vitrine-de-librairie.md).</summary>
     public static readonly Theme Librairie = new("librairie", "themes/librairie.css", Script: null, "fonts/karla/karla-latin-wght-normal.woff2");

@@ -152,13 +152,15 @@ public sealed class CollectionHomeElementsTests(CollectionApplication applicatio
     }
 
     [Theory]
-    [InlineData(1440, true)]
-    [InlineData(1440, false)]
-    [InlineData(414, true)]
-    [InlineData(414, false)]
-    public async Task Fanzine_Tape_IsAcrossTheTopEdgeOfEachCover_WhateverItsFormat(int width, bool landscape)
+    [InlineData(1440, true, 0)]
+    [InlineData(1440, false, 0.999)]
+    [InlineData(414, true, 0.999)]
+    [InlineData(414, false, 0)]
+    public async Task Fanzine_Tape_IsAcrossTheTopEdgeOfEachCover_WhateverItsFormat(int width, bool landscape, double drawn)
     {
-        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Fanzine.Key, new ViewportSize { Width = width, Height = 900 }));
+        var blank = await NewPageInThemeAsync(ThemeCatalog.Fanzine.Key, new ViewportSize { Width = width, Height = 900 });
+        await Tape.DrawAlwaysAsync(blank, drawn);
+        var page = await HomeElements.OpenAsync(blank);
         await Tape.GiveCoversTheFormatAsync(page, landscape);
 
         var edges = await Tape.EdgesUnderAsync(page.Locator(":is(.dashboard-spotlight, .dashboard-latest) .cover-slot"));
@@ -166,17 +168,18 @@ public sealed class CollectionHomeElementsTests(CollectionApplication applicatio
         Assert.True(edges.Length > 1, "The spotlight and the latest arrivals have no cover.");
         Assert.All(edges, edge => Assert.InRange(edge, 0.25, 0.75));
         var offsets = await Tape.OffsetsFromTheMiddleAsync(page.Locator(":is(.dashboard-spotlight, .dashboard-latest) .cover-slot"));
-        Assert.All(offsets, offset => Assert.InRange(offset, 0, 0.05));
+        Assert.All(offsets, offset => Assert.InRange(offset, 0, Tape.FurthestFromTheMiddle));
     }
 
-    // The bookshop stands its covers on a shelf (LibrairieThemeTests); the other themes have no grid of covers.
+    // Of the themes that lay the covers in a grid only, hence no row per offered theme: the bookshop stands its covers on a shelf
+    // (LibrairieThemeTests), and the others have no grid of covers.
     [Theory]
     [InlineData("couverture", 1440), InlineData("couverture", 414)]
     [InlineData("planche", 1440), InlineData("planche", 414)]
     [InlineData("fanzine", 1440), InlineData("fanzine", 414)]
-    public async Task LatestArrivals_OfARow_HaveTheirTitlesAligned_AndTheirCoversCentred_WhateverTheirFormat(string theme, int width)
+    public async Task LatestArrivals_OfARow_HaveTheirTitlesAligned_AndTheirCoversCentred_WhateverTheirFormat(string gridTheme, int width)
     {
-        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(theme, new ViewportSize { Width = width, Height = 900 }));
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(gridTheme, new ViewportSize { Width = width, Height = 900 }));
         await Tape.GiveCoversTheFormatAsync(page, landscape: false);
         await Tape.GiveCoversTheFormatAsync(page, landscape: true, ".dashboard-latest li:nth-child(2) .cover");
         // A title on one line beside longer ones, whose publisher follows it all the same.

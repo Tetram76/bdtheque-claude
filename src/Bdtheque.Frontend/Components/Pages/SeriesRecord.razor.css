@@ -6,14 +6,11 @@
 }
 
 /* The mention of its kind, just over the pile (Records/RecordVisual.razor); then, on a smartphone, the identity, at the
-   distance of the blocks of the head. The top edge of the pile is that of its highest card, whose format may be horizontal;
-   the middle of that edge is that of the furthest card, the highest unless it is horizontal over an upright one. */
+   distance of the blocks of the head. */
 .series-head {
     display: grid;
     gap: var(--space-s) var(--space-l);
     align-items: start;
-    --record-visual-edge: calc(min(anchor(--cover top), anchor(--cover-middle top), anchor(--cover-back top)) + 0.125rem);
-    --record-visual-middle: anchor(--cover-back center);
 }
 
 .series-identity {

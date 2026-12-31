@@ -102,6 +102,7 @@ Les scripts de l'application sont courts, écrits à la main et sans dépendance
 | `touch-drag.js` | Il permet de glisser au doigt, après un appui long, les visuels d'une édition. Il soulève une copie de la vignette sous le doigt, encadre celle dont elle prendra la place, fait défiler la page au bord de l'écran, et traduit le geste en évènements `dragstart`, `drop` et `dragend` : [`EditionVisualsEditor`](../../../src/Bdtheque.Frontend/Components/Controls/EditionVisualsEditor.razor) réordonne ainsi les visuels par le même code qu'à la souris. |
 | `entry-form.js` | Ce module met en vue le premier champ à corriger après un refus de l'API, dans une fiche de saisie comme dans un panneau latéral, et le premier champ sans valeur au rejeu d'une recherche enregistrée. Il donne aussi le focus au premier champ d'une fiche de saisie en page, à son arrivée. |
 | `themes/planche.js` | Il réalise le dessin propre au thème « La planche encrée ». |
+| `themes/fanzine.js` | Il tire au hasard, à chaque affichage d'une page du thème « Le fanzine en risographie », la position, la longueur, l'inclinaison et la découpe de chaque morceau de scotch. |
 
 ## Tests
 

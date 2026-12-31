@@ -1,7 +1,7 @@
 /* « Le fanzine en risographie »: a fanzine printed in risography (visuel/dashboard/le-fanzine-en-risographie.md), a cream
    paper and three inks, a blue for the text, a fluorescent pink for the accent and a yellow, which mix where they overlap;
    the large titles with an offset shadow of the other ink, as a print out of register; a collage, its covers tilted and
-   held by a piece of tape, its frames and separations in dashes. In the administration and the records, dashed frames and
+   held by pieces of tape laid by hand (themes/fanzine.js), its frames and separations in dashes. In the administration and the records, dashed frames and
    the pink shadow of the titles, of the entry block and of the visual of a record, held by a piece of yellow tape
    (visuel/administration/declinaison-par-theme.md, visuel/fiche-album/declinaison-par-theme.md). Every pair of colors read
    together is checked by ThemeContrastTests: white on the pink and the pink on the paper reach the contrast of a large
@@ -364,21 +364,22 @@
 [data-theme="fanzine"] .home-board :is(.dashboard-spotlight, .dashboard-latest) .cover-slot::after {
     content: "";
     position: absolute;
-    inset-block-start: calc(anchor(--cover top) - 0.5rem);
-    inset-inline-start: calc(50% - 2rem);
-    inline-size: 4rem;
+    inset-block-start: calc(anchor(--cover top) - 0.5rem - var(--tape-lift));
+    inset-inline-start: calc(50% + var(--tape-shift) - 2rem * var(--tape-length));
+    inline-size: calc(4rem * var(--tape-length));
     block-size: 1.25rem;
     background: rgb(255 232 0 / 0.75);
-    rotate: -4deg;
+    clip-path: var(--tape-cut);
+    rotate: calc(-4deg + var(--tape-turn));
     pointer-events: none;
 }
 
 [data-theme="fanzine"] .home-board .dashboard-spotlight .cover-slot::after {
-    inset-inline-start: calc(50% - 2.5rem);
-    inline-size: 5rem;
+    inset-inline-start: calc(50% + var(--tape-shift) - 2.5rem * var(--tape-length));
+    inline-size: calc(5rem * var(--tape-length));
     block-size: 1.375rem;
     background: rgb(0 107 170 / 0.55);
-    rotate: 3deg;
+    rotate: calc(3deg + var(--tape-turn));
 }
 
 [data-theme="fanzine"] .home-board .dashboard-spotlight > div {
@@ -524,21 +525,22 @@
 [data-theme="fanzine"] .home-board-empty :is(.empty-collection-paste-here, .empty-collection-paste-cover)::before {
     content: "";
     position: absolute;
-    inset-block-start: -0.75rem;
-    inline-size: 4.75rem;
+    inset-block-start: calc(-0.75rem - var(--tape-lift));
+    inline-size: calc(4.75rem * var(--tape-length));
     block-size: 1.375rem;
+    clip-path: var(--tape-cut);
 }
 
 [data-theme="fanzine"] .home-board-empty .empty-collection-paste-here::before {
-    inset-inline-start: -1.125rem;
+    inset-inline-start: calc(-1.125rem + var(--tape-shift));
     background: rgb(255 232 0 / 0.75);
-    rotate: -32deg;
+    rotate: calc(-32deg + var(--tape-turn));
 }
 
 [data-theme="fanzine"] .home-board-empty .empty-collection-paste-cover::before {
-    inset-inline-end: -1.125rem;
+    inset-inline-end: calc(-1.125rem - var(--tape-shift));
     background: rgb(0 107 170 / 0.55);
-    rotate: 28deg;
+    rotate: calc(28deg + var(--tape-turn));
 }
 
 /* The text and its links, set apart by the gap of their block alone. */

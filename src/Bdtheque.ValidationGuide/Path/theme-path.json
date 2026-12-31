@@ -1,10 +1,10 @@
 {
-  "fingerprint": "fb271fae6290a97257a59a85e7ae425a50c0a0c6cd3d2744d1491434f83221c0",
-  "contractCount": 295,
+  "fingerprint": "4147db6464b7a268a02be4d384c7d863e9d1f47f8bbc9380bc7aa60e488051d6",
+  "contractCount": 300,
   "steps": [
     {
       "state": "dashboard",
-      "new": 150,
+      "new": 151,
       "alsoCovers": [
         "not-yet-implemented"
       ],
@@ -42,7 +42,7 @@
     },
     {
       "state": "album-record",
-      "new": 26,
+      "new": 30,
       "alsoCovers": [
         "album-visual",
         "album-record-wished",

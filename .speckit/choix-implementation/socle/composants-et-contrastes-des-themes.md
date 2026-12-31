@@ -9,13 +9,13 @@ applies_to:
   - 'src/Bdtheque.Frontend/Components/Controls/*.css'
   - 'tests/Bdtheque.Frontend.Tests/Theming/ThemeContrastTests.cs'
   - 'src/Bdtheque.Frontend/Components/App.razor'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T09:25:25Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T10:03:28Z }
 ---
 
 # Composants et contrastes des thèmes
 
 - **Composants de présentation partagés, construits sur les seuls contrats** (bloc, bouton, étiquette, couverture, pile de couvertures, monogramme…). Une couverture n'est **jamais rognée** : l'image garde ses proportions dans la place d'une couverture, et le cadre que lui donne un thème est porté par l'image, qu'il épouse quel que soit son format.
-- **Ornement posé sur le bord d'une couverture, placé par une ancre CSS** (`anchor()`) : la place d'une couverture est verticale, et une couverture horizontale en laisse le haut vide ; le scotch du « Fanzine en risographie » est donc ancré à l'image elle-même, et sur une pile, à la plus haute de ses cartes ([Le fanzine en risographie](../../visuel/dashboard/le-fanzine-en-risographie.md), #830).
+- **Ornement posé sur le bord d'une couverture, placé par une ancre CSS** (`anchor()`) : la place d'une couverture est verticale, et une couverture horizontale en laisse le haut vide ; le scotch du « Fanzine en risographie » est donc ancré à l'image elle-même, celui de chaque carte d'une pile à la sienne ([Le fanzine en risographie](../../visuel/dashboard/le-fanzine-en-risographie.md), #830).
   - **Alternative écartée (ornement placé sur le bord de la place)** : c'est ainsi que le scotch flottait au-dessus d'une couverture horizontale (constaté, #830).
 - **Albums mis en avant marqués comme tels** (`.cover-volume`), avec la couleur profonde de leur couverture : un thème les présente en volume, leur dos de cette couleur ; leurs mouvements sont omis en mouvement réduit par la feuille qui les déclare.
 - **En-tête et bouton d'aide portés par des contrats propres**, valant par défaut ceux de la surface et des contrôles : un thème leur donne une couleur sans redéfinir celles de la page dans l'en-tête, qui porte aussi le menu flottant de l'administration.
