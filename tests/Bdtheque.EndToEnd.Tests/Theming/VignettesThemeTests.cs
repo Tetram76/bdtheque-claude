@@ -1,8 +1,12 @@
 extern alias frontend;
 
+using System.Net.Http.Json;
 using System.Text.RegularExpressions;
+using Bdtheque.Contracts.Catalog;
+using Bdtheque.Contracts.Search;
 using Bdtheque.EndToEnd.Tests.Controls;
 using frontend::Bdtheque.Frontend.Navigation;
+using frontend::Bdtheque.Frontend.Search;
 using frontend::Bdtheque.Frontend.Theming;
 
 namespace Bdtheque.EndToEnd.Tests.Theming;
@@ -80,6 +84,21 @@ public sealed class VignettesThemeTests(ApplicationHost application) : BrowserTe
             $"No face of {family} was loaded from the Application.");
     }
 
+    // The room above the title is that of the pill: a page without one, of an error here, has the same on its four sides.
+    [Theory, InlineData(1440), InlineData(390)]
+    public async Task PageWithoutPill_HasNoRoomForIt(int width)
+    {
+        const string Padding = "block => [getComputedStyle(block).paddingTop, getComputedStyle(block).paddingLeft]";
+        var page = await OpenAsync(CasesPage.Path, width);
+        var withPill = await page.Locator(".block:has(> header > .block-kicker)").First.EvaluateAsync<string[]>(Padding);
+        await PageReadiness.GotoAsync(page, "/no-such-page");
+        var withoutPill = await page.Locator(".app-main .block").First.EvaluateAsync<string[]>(Padding);
+
+        Assert.Equal("26px", withPill[0]);
+        Assert.Equal(withPill[1], withoutPill[1]);
+        Assert.Equal(withoutPill[1], withoutPill[0]);
+    }
+
     // The row of the record just saved (visuel/listes/declinaison-par-theme.md), read from its contracts: the rows of a list
     // only show it after a record is saved.
     [Fact]
@@ -101,9 +120,9 @@ public sealed class VignettesThemeTests(ApplicationHost application) : BrowserTe
         Assert.Equal(["rgb(255, 240, 184)", Teal], colors);
     }
 
-    private async Task<IPage> OpenAsync(string path)
+    private async Task<IPage> OpenAsync(string path, int width = 1440)
     {
-        var page = await NewPageInThemeAsync(ThemeCatalog.Vignettes.Key, Desktop);
+        var page = await NewPageInThemeAsync(ThemeCatalog.Vignettes.Key, new ViewportSize { Width = width, Height = Desktop.Height });
         await PageReadiness.GotoAsync(page, path);
         await page.EvaluateAsync("() => document.fonts.ready");
         return page;
@@ -358,6 +377,29 @@ public sealed class AdministrationVignettesThemeTests(AdministrationApplication 
         Assert.False(await CouvertureThemeTests.ScrollsSidewaysAsync(page), "The form scrolls sideways.");
     }
 
+    // In the replay of a saved search and on the screen of a saved search of the administration, the breadcrumb is in the grid of the
+    // blocks, whose gap leaves room for their pills: only the margin it has under it on every other page keeps it from the title.
+    [Theory, InlineData(1440), InlineData(390)]
+    public async Task Breadcrumb_OfTheAdvancedSearch_IsAtItsOrdinaryMarginFromTheTitle(int width)
+    {
+        using var api = Application.CreateApiClient();
+        var searches = await api.GetFromJsonAsync<Page<SavedSearchListItem>>("/catalog/saved-searches?pageSize=100");
+        var search = Assert.Single(searches!.Items, search => search.Name == "Albums par titre").Id;
+
+        var page = await OpenAsync(AppPaths.AdminSavedSearches, width);
+        var margin = await page.Locator(".breadcrumb").EvaluateAsync<double>("breadcrumb => parseFloat(getComputedStyle(breadcrumb).marginBottom)");
+
+        foreach (var path in new[] { new SavedSearchReplayAddress(search).Href(), AppPaths.AdminEditSavedSearch(search) })
+        {
+            await PageReadiness.GotoAsync(page, path);
+            var room = await page.EvaluateAsync<double>("""
+                () => (document.querySelector('.saved-search-replay-heading') ?? document.querySelector('.list-heading')).getBoundingClientRect().top
+                    - document.querySelector('.breadcrumb').getBoundingClientRect().bottom
+                """);
+            Assert.Equal(margin, room, 0.5);
+        }
+    }
+
     private static async Task<double> RoomAboveFirstPillAsync(IPage page, string above) =>
         await page.EvaluateAsync<double>("""
             above => document.querySelector('.app-main .block-kicker').getBoundingClientRect().top
@@ -371,6 +413,28 @@ public sealed class AdministrationVignettesThemeTests(AdministrationApplication 
         await PageReadiness.WaitAsync(page);
         await page.EvaluateAsync("() => document.fonts.ready");
         return page;
+    }
+}
+
+/// <summary>The merge of two records: the value retained, white on the cream of its page, apart from the one beside it.</summary>
+[Collection(MergeApplication.Name)]
+public sealed class MergeVignettesThemeTests(MergeApplication application) : BrowserTest<MergeApplication>(application)
+{
+    [Fact]
+    public async Task ValueRetained_IsOnWhite_TheOtherOnItsPage()
+    {
+        var page = await NewPageInThemeAsync(ThemeCatalog.Vignettes.Key, VignettesThemeTests.Desktop);
+        await ApplicationHost.SignInAsync(page, $"{AppPaths.AdminMergeAuthors}?author={Application.Gotlib.Id}&other={Application.MarcelGotlib.Id}");
+        await PageReadiness.WaitAsync(page);
+        await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
+
+        var biography = page.GetByRole(AriaRole.Radiogroup, new() { Name = "Biographie" });
+        await biography.Locator("input[value=First]").CheckAsync();
+
+        await Assertions.Expect(biography.Locator(".merge-choice-option[data-selected]")).ToHaveCSSAsync("background-color", "rgb(255, 255, 255)");
+        var other = biography.Locator(".merge-choice-option:not([data-selected])");
+        await Assertions.Expect(other).ToHaveCSSAsync("background-color", "rgba(0, 0, 0, 0)");
+        await Assertions.Expect(other).ToHaveCSSAsync("border-color", VignettesThemeTests.Teal);
     }
 }
 

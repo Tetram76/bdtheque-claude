@@ -121,7 +121,7 @@ public sealed class SeriesListTests : BunitContext, IDisposable
     {
         var cells = Open("").FindAll(".series-row:not(.series-row-head) .series-complete");
 
-        Assert.Equal(["dashed", "filled", "dashed"], cells.Select(cell => cell.QuerySelector(".tag")!.GetAttribute("data-variant")));
+        Assert.Equal(["dashed", "possession", "dashed"], cells.Select(cell => cell.QuerySelector(".tag")!.GetAttribute("data-variant")));
         // Marked, for the row on two lines to keep only a complete series (visuel/listes/liste-par-liste.md).
         Assert.Equal([false, true, false], cells.Select(cell => cell.HasAttribute("data-complete")));
     }

@@ -145,6 +145,13 @@
     --color-tag-border: transparent;
     /* The frame of a pale tag, what a record displays through another: the fill of a tag, or its frame when it has one. */
     --color-tag-inherited-border: var(--color-tag);
+    /* The tag of what is in the collection (« Possédé ») or complete (« Complète »), and of nothing else: an ordinary tag by
+       default. A theme that says it in green gives it here: an ordinary tag of that green would pass for a success. */
+    --color-possession: var(--color-tag);
+    --color-text-on-possession: var(--color-text-on-tag);
+    --color-possession-border: var(--color-tag-border);
+    /* The value a merge retains, set apart from the one beside it, which has no fill. */
+    --color-merge-retained: var(--color-surface-raised);
     /* What the pointer or the keyboard designates: the active entry of a list of options, the only sign of the entry that
        Enter chooses, set apart from the floating surface of the list (WCAG 2.2, 1.4.11); a quiet control hovered or open
        (« ⋯ », the filters). The accent by default; a theme whose accent does not stand out from its surfaces gives it its
@@ -611,6 +618,9 @@
        texts of a block); the shape of the colored chip of its icon, and its shadow, by which a theme may edge it as a sticker;
        the corners of the frame that says there is no statistic yet. */
     --admin-gap: var(--space-l);
+    /* The margin under a breadcrumb laid in the same grid as the blocks of its page (the advanced search), whose gap follows
+       it: a theme that widens that gap takes it back here, for the title to stay as close to it as on the other pages. */
+    --breadcrumb-gap-in-grid: var(--space-m);
     --color-tile: var(--color-surface);
     --admin-tile-border: 1px solid var(--color-rule);
     --admin-chip-radius: var(--radius-control);

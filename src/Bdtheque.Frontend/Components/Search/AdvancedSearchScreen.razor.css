@@ -4,3 +4,8 @@
     display: grid;
     gap: var(--admin-gap);
 }
+
+/* That of a saved search, in the administration. */
+.advanced-search-page ::deep > .breadcrumb {
+    margin-block-end: var(--breadcrumb-gap-in-grid);
+}

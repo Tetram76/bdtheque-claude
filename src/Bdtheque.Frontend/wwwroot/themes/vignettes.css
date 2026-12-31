@@ -75,10 +75,15 @@
     /* The row of the record just saved: a light tint of the yellow, a bar of teal (decision of the user, #809). */
     --color-saved-row: #FFF0B8;
     --color-saved-row-mark: #0F7888;
-    /* A tag is green, which sets the possession of an album apart from the teal genres, the yellow universes and the roles
-       beside it; what a page features is yellow. */
-    --color-tag: #6BBF59;
+    /* A tag is light blue, as is a notice, without a frame to see; the possession of an album alone is green, which sets it apart
+       from the teal genres, the yellow universes and the roles beside it; what a page features is yellow. */
+    --color-tag: #9DD6DD;
     --color-text-on-tag: #23323A;
+    --color-possession: #6BBF59;
+    --color-text-on-possession: #23323A;
+    --color-notice: #9DD6DD;
+    --color-notice-border: #9DD6DD;
+    --color-merge-retained: #FFFFFF;
     --color-feature: #FFD23F;
     --color-text-on-feature: #23323A;
     /* The header teal, its texts white; its search field white, without a border to see, the text typed in it slate; the help
@@ -188,6 +193,7 @@
     /* The administration: white tiles, empty places framed in dashes, their icons in round stickers with a white edge; the
        pill of the first page of a form clear of what stands above it. */
     --admin-gap: 1.875rem;
+    --breadcrumb-gap-in-grid: calc(var(--space-m) - var(--admin-gap));
     --entry-form-lead: 0.875rem;
     --color-tile: #FFFFFF;
     --admin-tile-border: 2px dashed #9DB8BD;
@@ -244,9 +250,13 @@
     line-height: 1;
 }
 
-/* A page of the album: its pill astride the top edge of its frame, which its padding leaves room for. */
+/* A page of the album: its pill, when it has one, astride the top edge of its frame, which its padding leaves room for. */
 [data-theme="vignettes"] .block {
-    padding: 1.625rem clamp(0.875rem, 2.2vw, 1.375rem) clamp(0.875rem, 2.2vw, 1.375rem);
+    padding: clamp(0.875rem, 2.2vw, 1.375rem);
+}
+
+[data-theme="vignettes"] .block:has(> header > .block-kicker) {
+    padding-block-start: 1.625rem;
 }
 
 [data-theme="vignettes"] .block-kicker {

@@ -4,3 +4,7 @@
     display: grid;
     gap: var(--admin-gap);
 }
+
+.saved-search-replay ::deep > .breadcrumb {
+    margin-block-end: var(--breadcrumb-gap-in-grid);
+}
