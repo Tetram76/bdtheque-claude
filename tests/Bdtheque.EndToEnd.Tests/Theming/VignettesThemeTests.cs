@@ -1,5 +1,7 @@
 extern alias frontend;
 
+using System.Text.RegularExpressions;
+using Bdtheque.EndToEnd.Tests.Controls;
 using frontend::Bdtheque.Frontend.Navigation;
 using frontend::Bdtheque.Frontend.Theming;
 
@@ -310,6 +312,63 @@ public sealed class RecordsVignettesThemeTests(RecordsApplication application) :
     {
         var page = await NewPageInThemeAsync(ThemeCatalog.Vignettes.Key, new ViewportSize { Width = width, Height = 900 });
         await PageReadiness.GotoAsync(page, path);
+        await page.EvaluateAsync("() => document.fonts.ready");
+        return page;
+    }
+}
+
+/// <summary>
+/// The administration as pages of the album (visuel/administration/declinaison-par-theme.md): the icons of the records on round
+/// stickers, dotted lines, and the pills clear of what is above them.
+/// </summary>
+[Collection(AdministrationApplication.Name)]
+public sealed class AdministrationVignettesThemeTests(AdministrationApplication application) : BrowserTest<AdministrationApplication>(application)
+{
+    private const string EmptyPlace = "rgb(157, 184, 189)";
+
+    // The pill covers thirteen pixels of the gap above its block; this is what must be left to tell it from the line above.
+    private const double MinimumRoom = 10;
+
+    [Fact]
+    public async Task Home_HasRoundStickersWithAWhiteEdge_AndDottedLines()
+    {
+        var page = await OpenAsync(AppPaths.AdminHome, 1440);
+
+        var chip = page.Locator(".admin-record-chip").First;
+        await Assertions.Expect(chip).ToHaveCSSAsync("border-radius", "50%");
+        await Assertions.Expect(chip).ToHaveCSSAsync("box-shadow", new Regex(@"^rgb\(255, 255, 255\) 0px 0px 0px 3px,"));
+        await Assertions.Expect(page.Locator(".admin-rows > li").First).ToHaveCSSAsync("border-bottom", $"2px dotted {EmptyPlace}");
+        await Assertions.Expect(page.Locator(".admin-record").First).ToHaveCSSAsync("border", $"2px dashed {EmptyPlace}");
+    }
+
+    // A new series has no date to set its first block apart from its title, then from the error of its saving: the pill of the
+    // block, half above it, stays clear of both.
+    [Theory, InlineData(1440), InlineData(390), InlineData(320)]
+    public async Task NewRecord_KeepsThePillOfItsFirstPage_ClearOfItsTitleAndOfTheErrorOfItsSaving(int width)
+    {
+        var page = await OpenAsync(AppPaths.AdminNewSeries, width);
+        await ControlsPage.WaitUntilInteractiveAsync(page);
+
+        Assert.True(await RoomAboveFirstPillAsync(page, ".entry-form-heading") >= MinimumRoom, "The pill touches the title.");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Créer la série" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Alert)).ToBeVisibleAsync();
+
+        Assert.True(await RoomAboveFirstPillAsync(page, ".entry-form-problem .error-message") >= MinimumRoom, "The pill touches the error.");
+        Assert.False(await CouvertureThemeTests.ScrollsSidewaysAsync(page), "The form scrolls sideways.");
+    }
+
+    private static async Task<double> RoomAboveFirstPillAsync(IPage page, string above) =>
+        await page.EvaluateAsync<double>("""
+            above => document.querySelector('.app-main .block-kicker').getBoundingClientRect().top
+                - document.querySelector(above).getBoundingClientRect().bottom
+            """, above);
+
+    private async Task<IPage> OpenAsync(string path, int width)
+    {
+        var page = await NewPageInThemeAsync(ThemeCatalog.Vignettes.Key, new ViewportSize { Width = width, Height = 900 });
+        await ApplicationHost.SignInAsync(page, path);
+        await PageReadiness.WaitAsync(page);
         await page.EvaluateAsync("() => document.fonts.ready");
         return page;
     }

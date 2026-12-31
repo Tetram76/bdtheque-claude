@@ -264,6 +264,8 @@
     --border-block: 1px solid var(--color-rule);
     /* The rule between the lines of a list, a table or a detail: dotted in « L'album de vignettes ». */
     --border-line: 1px solid var(--color-rule);
+    /* The same rule between lines that hold a field (the collections of a publisher), as wide as the border of the field. */
+    --border-field-line: var(--border-width-control) solid var(--color-rule);
     /* The frame of a list laid within a block (the rest of a series), and that of what is still missing (a list without any
        entry, the purchase intents of an album): decorations, never the border of a control. */
     --border-inner-list: 1px solid var(--color-rule);
@@ -606,14 +608,20 @@
     /* The home page of the administration, which every theme lays out alike but frames its own way
        (visuel/administration/declinaison-par-theme.md): the gap between its blocks, which a title straddling the top
        edge of its block needs wider; the tile of a type of record, its frame and its fill (--color-tile, read with the
-       texts of a block); the shape of the colored chip of its icon. */
+       texts of a block); the shape of the colored chip of its icon, and its shadow, by which a theme may edge it as a sticker;
+       the corners of the frame that says there is no statistic yet. */
     --admin-gap: var(--space-l);
     --color-tile: var(--color-surface);
     --admin-tile-border: 1px solid var(--color-rule);
     --admin-chip-radius: var(--radius-control);
+    --admin-chip-shadow: none;
+    --admin-empty-radius: 0;
 
     /* An entry form of the administration (visuel/saisie-album/contenu.md): the width of its single column, the one it
-       keeps beside a side column on the form of an edition; the width of the role of an author before its tags. */
+       keeps beside a side column on the form of an edition; the width of the role of an author before its tags; the room
+       added above its first block when no date stands between them and the title or the error of the saving, for a theme
+       whose blocks have a title astride their top edge. */
+    --entry-form-lead: 0;
     --entry-form-width: 55rem;
     --entry-form-role-width: 9.5rem;
 

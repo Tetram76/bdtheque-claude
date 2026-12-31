@@ -67,7 +67,7 @@
     gap: var(--space-s) var(--space-m);
     margin-block-start: var(--space-m);
     padding-block-start: var(--space-m);
-    border-block-start: 1px solid var(--color-rule);
+    border-block-start: var(--border-line);
 }
 
 .admin-create-label {
@@ -140,6 +140,7 @@
     inline-size: 2rem;
     block-size: 2rem;
     border-radius: var(--admin-chip-radius);
+    box-shadow: var(--admin-chip-shadow);
     background: var(--color-palette-1);
     color: var(--color-text-on-palette);
 }
@@ -251,7 +252,7 @@
     gap: var(--space-xs) var(--space-m);
     min-block-size: var(--control-height);
     padding-block: var(--space-xs);
-    border-block-end: 1px solid var(--color-rule);
+    border-block-end: var(--border-line);
 }
 
 .admin-check {
@@ -333,6 +334,7 @@
     margin: 0;
     padding: var(--space-m) var(--space-l);
     border: 2px dashed var(--color-rule);
+    border-radius: var(--admin-empty-radius);
     color: var(--color-text-muted);
     font-size: var(--font-size-small);
     text-align: center;

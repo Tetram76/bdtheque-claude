@@ -145,6 +145,7 @@
     --border-block: 3px solid #0F7888;
     /* The soft teal of the empty places of an album, too pale for the border of a control. */
     --border-line: 2px dotted #9DB8BD;
+    --border-field-line: 2px dotted #9DB8BD;
     --border-inner-list: 2px dashed #9DB8BD;
     --border-missing: 2px dashed #9DB8BD;
     --border-width-control: 2px;
@@ -184,11 +185,15 @@
     --color-text-on-role-colorist: #FFFFFF;
     --color-nest: #FFF4D6;
 
-    /* The administration: white tiles, empty places framed in dashes, their icons in round stickers. */
+    /* The administration: white tiles, empty places framed in dashes, their icons in round stickers with a white edge; the
+       pill of the first page of a form clear of what stands above it. */
     --admin-gap: 1.875rem;
+    --entry-form-lead: 0.875rem;
     --color-tile: #FFFFFF;
     --admin-tile-border: 2px dashed #9DB8BD;
     --admin-chip-radius: 50%;
+    --admin-chip-shadow: 0 0 0 3px #FFFFFF, 0 2px 6px rgb(0 0 0 / 0.18);
+    --admin-empty-radius: 0.875rem;
 
     /* The home page as an album, one page under the other: the greeting and the counters on the first, the sticker of the day
        on the second, the latest arrivals on their places on the third, then the value beside the statistics
