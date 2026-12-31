@@ -32,10 +32,11 @@ Son site (navigation, recherche, diagrammes), celui de `main`, est publié à ch
 pwsh ./scripts/Build-TechnicalDocumentation.ps1 -Serve
 ```
 
-Avant de pousser, la liste des pages que les changements de la branche peuvent rendre fausses :
+Avant de pousser, la liste des pages que les changements de la branche peuvent rendre fausses, seule ou avec tous les contrôles du push ([Cycle d'une Pull Request](docs/tech/integration-et-tests/cycle-d-une-pull-request.md)) :
 
 ```bash
 pwsh ./scripts/Get-TechnicalDocumentationImpact.ps1
+pwsh ./scripts/Test-PushReadiness.ps1
 ```
 
 ## Organisation du code
@@ -55,7 +56,7 @@ pwsh ./scripts/Get-TechnicalDocumentationImpact.ps1
 │   ├── validation-docs/Dockerfile # Site de la documentation technique, en validation
 │   └── validation-guide/Dockerfile # Guide de validation d'un thème
 ├── docs/tech/                     # Documentation technique (cf. § Documentation technique)
-├── scripts/                       # Relevé des dépendances, validation, documentation technique
+├── scripts/                       # Relevé des dépendances, validation, documentation technique, cycle d'une Pull Request
 ├── src/
 │   ├── Bdtheque.Domain/           # Entités, enums, value objects — aucune dépendance externe
 │   ├── Bdtheque.Currencies/       # Décimales de chaque devise (ISO 4217), partagées par le domaine et le frontend
