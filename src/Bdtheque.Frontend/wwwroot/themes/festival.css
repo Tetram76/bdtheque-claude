@@ -523,6 +523,7 @@
     display: grid;
     grid-template-columns: auto 2.25rem minmax(0, 1fr);
     grid-template-areas: "date cover album" "date cover publisher";
+    grid-template-rows: none;
     align-items: center;
     gap: 0 0.625rem;
     padding: 0.5rem 0.75rem;
