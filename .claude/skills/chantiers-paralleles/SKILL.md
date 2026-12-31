@@ -258,6 +258,13 @@ chantier's.
    chantier does not meet, or that the repository already works around in the
    cloud, is no reason to use the machine; neither is the functional
    validation. The maximum of 3 still holds for the sessions of the machine.
+
+   **Never propose a chantier you will not be able to start** (« Seulement ce
+   que l'orchestrateur pourra lancer » of the concept): establish the
+   environment of each candidate before presenting any ranking or selection.
+   When you run in a cloud session, a chantier that depends on the machine is
+   not a candidate: it appears only among the dropped ones, with the
+   limitation. Waiting for a free place on the machine drops nothing.
 3. **Resources, now**, for the sessions meant for the machine, every command
    bounded in time. On the user's Windows
    machine (PowerShell):
@@ -312,7 +319,8 @@ chantier's.
    - each harness session, when harnesses are due: the harnesses it handles,
      its state and the place it takes, outside the number of chantiers of
      the selection;
-   - the candidates dropped, each with its reason (independence, dependency),
+   - the candidates dropped, each with its reason (independence, dependency,
+     environment you cannot start),
      and the shortfall when the selection counts fewer chantiers than the
      batch for lack of candidates.
 
@@ -332,8 +340,8 @@ One session per chantier, in the environment chosen at step 2.2, title
   establish the cause and tell the user;
 - **from a cloud session**, where `start_session` is absent: `create_session`
   (Claude Code Remote), the brief as its `prompt`; the session gets its own
-  container. A chantier that needs the machine cannot be started from there:
-  put it on stand-by (step 4), with the limitation in a comment of its ticket.
+  container. A chantier that needs the machine cannot be started from there,
+  and was dropped at step 2.2.
 
 **Chantier resumed on the machine** after an interruption in the cloud:
 fetch its pushed branch first and start the session from it, then remove the
