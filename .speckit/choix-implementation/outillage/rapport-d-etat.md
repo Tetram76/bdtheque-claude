@@ -5,7 +5,7 @@ description: 'Workflow qui compare le rapport d''état d''un chantier interrompu
 applies_to:
   - '.github/workflows/state-report.yml'
   - '.github/scripts/Test-StateReport.ps1'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T16:39:04Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T16:54:15Z }
 ---
 
 # Contrôle du rapport d'état par le CI
@@ -13,6 +13,7 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T16:39:04Z }
 La session qui interrompt un chantier laisse un rapport d'état de forme figée, sans lequel le chantier n'est pas repris ([Interruption et reprise d'un chantier](../../gestion-projet/gouvernance/interruption-et-reprise-d-un-chantier.md)). Son contrôle est celui d'un workflow, `.github/workflows/state-report.yml` ([Mise en place d'un contrôle](../../gestion-projet/gouvernance/mise-en-place-d-un-controle.md)).
 
 - **Déclenché par le commentaire lui-même**, publié ou modifié, dès qu'il commence par le repère du rapport : le contrôle ne dépend ni de l'environnement de la session, ni de ce qu'elle pense à lancer. Seul un commentaire du propriétaire du dépôt, sous le compte duquel agissent les sessions, est contrôlé : tout le monde peut commenter dans un dépôt public.
+  - **Indépendant du CI de la Pull Request** : un workflow déclenché par un commentaire s'exécute même quand le commit de tête omet les autres, comme celui d'un chantier interrompu.
   - **Alternative écartée (commande que lance la session ou l'orchestrateur)** : un agent peut l'oublier, ou se passer de son résultat.
   - **Alternative écartée (hook de Claude Code avant la publication)** : il devrait retrouver le texte du rapport dans la commande qui le publie, dont la forme varie (fichier, texte en ligne, outil MCP), et laisserait passer celle qu'il ne reconnaît pas.
 - **Modèle lu dans le concept qui le porte**, jamais recopié dans le script : le modèle et son contrôle ne peuvent pas diverger. Un modèle introuvable fait échouer le workflow, sans verdict.

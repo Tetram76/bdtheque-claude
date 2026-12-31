@@ -605,7 +605,8 @@ chosen before the others; the whole selection was presented at step 2.4.
   gh api "repos/Tetram76/bdtheque-claude/commits/$head/status" --jq '[.statuses[] | select(.context == "State report") | "\(.state): \(.description)"] | first // "no verdict"'
   ```
 
-  Only `success` lets the chantier be resumed. On `failure` or `no verdict`,
+  Only `success` lets the session be archived, the chantier be put on
+  stand-by or be resumed. On `failure` or `no verdict`,
   ask the session **in the same turn** for a report the CI accepts, then read
   the verdict again; go no further without it.
 

@@ -12,7 +12,7 @@ Quand une session doit interrompre un chantier, elle laisse sur sa Pull Request 
 
 ## Du commentaire au verdict
 
-Le workflow s'exécute quand un commentaire est publié ou modifié sur une Pull Request ouverte. Il ignore tout commentaire qui ne commence pas par la ligne `<!-- state-report -->`, ainsi que ceux dont l'auteur n'est pas le propriétaire du dépôt. GitHub exécute toujours la version de `main` d'un workflow déclenché par un commentaire : le script et le modèle sont donc ceux de `main`, même si la Pull Request les modifie.
+Le workflow s'exécute quand un commentaire est publié ou modifié sur une Pull Request ouverte. Il ignore tout commentaire qui ne commence pas par la ligne `<!-- state-report -->`, ainsi que ceux dont l'auteur n'est pas le propriétaire du dépôt. GitHub exécute toujours la version de `main` d'un workflow déclenché par un commentaire : le script et le modèle sont donc ceux de `main`, même si la Pull Request les modifie. Le contrôle s'exécute aussi quand le message du dernier commit contient `[skip ci]`, parce que GitHub n'applique cette mention qu'aux workflows déclenchés par un push ou par une Pull Request.
 
 Le script [`Test-StateReport.ps1`](../../../.github/scripts/Test-StateReport.ps1) lit le modèle dans le `.speckit/`, puis le commentaire et le commit de tête de la Pull Request par l'API de GitHub. Il relève les défauts suivants :
 
