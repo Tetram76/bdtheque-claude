@@ -404,9 +404,9 @@ chosen before the others; the whole selection was presented at step 2.4.
 - **Relay, never instruct**: the orchestrator relays the user's instructions
   to the sessions (`SendMessage`) and helps the sessions communicate with
   each other (e.g. a session id, a shared file, a heavy run to coordinate).
-  When a session cannot message another one but can message you (a cloud
-  session and a session of the machine), you are the relay: forward the
-  message at once, its meaning unchanged, naming the session it comes from,
+  When a session cannot message another one (a cloud session and a session
+  of the machine), you are the relay, whether it messages you or only
+  writes the message in its own conversation: forward the message at once, its meaning unchanged, naming the session it comes from,
   and the reply the same way.
   It sends them no instruction of its own on how to do their work, not even
   after an incident: never a copy of a rule of the `.speckit/`, nor a list of
@@ -475,9 +475,11 @@ chosen before the others; the whole selection was presented at step 2.4.
   `claude-code-remote`; every session messages you as it starts,
   « Communication vérifiée au début de chaque session » of the concept: if
   that message is missing at your first check, look for the reason in its
-  events, and tell the user if it waits for their authorization. For a session that cannot message you: never wait for its notification, find in its
+  events. A session that cannot message you never asks the user for that
+  authorization: never wait for its notification, find in its
   events and on GitHub what it would have told you — end, abandonment,
-  interruption, blocking problem, wait for the user, ticket submitted to you —
+  interruption, blocking problem, wait for the user, ticket submitted to you,
+  message to relay —
   and act on it as on a message):
   - its state (`get_session`): working, idle, waiting for the user, archived;
   - what it last did or announced (`list_events`, its latest events): what it
@@ -598,7 +600,8 @@ chosen before the others; the whole selection was presented at step 2.4.
   (`archive_session` fails, as for a cloud session started from the machine),
   ask the session to archive itself (`SendMessage`), once the checks above
   are done: from you, this request has the same value as from the user, who
-  is not asked to do it. Then check that it is archived. Archiving does not always remove its worktree,
+  is not asked to do it. Then check that it is archived: every finished session is,
+  on the machine or in the cloud. Archiving does not always remove its worktree,
   and the app reuses worktree folders for new sessions (a folder's name says
   nothing of its chantier): after it, a worktree of `git worktree list` that
   is the `cwd` of no running session (`list_sessions`) and has nothing
