@@ -390,7 +390,8 @@
     /* The home page, whose layout each theme presents its own way (visuel/dashboard/): on a wide screen, the grid of its
        blocks (columns and named areas: greeting, counters, spotlight, latest, value, statistics; for an empty
        collection: main, browse, start); the number of the issue, which only a newspaper prints; the latest entries, as
-       rows with their thumbnail or as a grid of covers (column template, direction, width of a cover); the counters,
+       rows with their thumbnail or as a grid of covers (column template, width of a cover, and an entry laid as a grid
+       over as many rows as it has parts, which it shares with its neighbours); the counters,
        and their tilt; the illustration of an empty collection, a shelf or a photo to come; the surface of its call to the administration. */
     --home-columns: minmax(0, 7fr) minmax(0, 5fr);
     --home-areas: "greeting counters" "spotlight latest" "value statistics";
@@ -399,7 +400,8 @@
     --home-issue-display: none;
     --home-latest-columns: minmax(0, 1fr);
     --home-latest-cover-display: inline-grid;
-    --home-latest-direction: row;
+    --home-latest-entry-display: flex;
+    --home-latest-entry-rows: auto;
     --home-latest-cover-width: 2.5rem;
     --home-counter-tilt: 0deg;
     --home-shelf-display: block;

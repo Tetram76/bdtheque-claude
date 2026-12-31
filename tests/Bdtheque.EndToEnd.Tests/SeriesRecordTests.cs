@@ -93,6 +93,33 @@ public sealed class SeriesRecordTests(RecordsApplication application) : BrowserT
             var edge = Assert.Single(await Tape.EdgesUnderAsync(page.Locator(".record-visual")));
 
             Assert.True(edge is >= 0.25 and <= 0.75, $"{record}: the edge of the cover is at {edge} of the height of the tape.");
+            var offset = Assert.Single(await Tape.OffsetsFromTheMiddleAsync(page.Locator(".record-visual")));
+            Assert.True(offset <= 0.05, $"{record}: the tape is {offset} of the width of the cover away from its middle.");
+        }
+    }
+
+    // Centred in the place of an upright cover, but in the bookshop, which stands it on its shelf (visuel/fiche-album/contenu.md).
+    [Theory, InEachTheme]
+    public async Task HorizontalCover_OfAnAlbum_IsCentredInTheHeightOfAnUprightOne(string theme)
+    {
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.Album(Application.AlbumId));
+        await Tape.GiveCoversTheFormatAsync(page, landscape: false);
+        var upright = await page.Locator(".album-cover .cover").BoundingBoxAsync();
+        await Tape.GiveCoversTheFormatAsync(page, landscape: true);
+        var horizontal = await page.Locator(".album-cover .cover").BoundingBoxAsync();
+
+        Assert.NotNull(upright);
+        Assert.NotNull(horizontal);
+        Assert.True(horizontal.Height < upright.Height * 0.75, "The cover is not horizontal.");
+        var (above, below) = (horizontal.Y - upright.Y, upright.Y + upright.Height - horizontal.Y - horizontal.Height);
+        if (theme == ThemeCatalog.Librairie.Key)
+        {
+            Assert.Equal(0, below, 2.0);
+        }
+        else
+        {
+            Assert.Equal(above, below, 3.0);
         }
     }
 

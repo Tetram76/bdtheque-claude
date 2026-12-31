@@ -174,7 +174,8 @@
     /* The figures in the font of the text, open enough to be read at a glance: those of the headings fill in (#807). */
     --home-counter-figure-font: var(--font-text);
     --home-latest-columns: repeat(auto-fill, minmax(min(clamp(6rem, 24vw, 10rem), calc((100% - 2rem) / 3)), 1fr));
-    --home-latest-direction: column;
+    --home-latest-entry-display: grid;
+    --home-latest-entry-rows: span 2;
     --home-latest-cover-width: 100%;
     --home-latest-tilt: -2deg;
     --home-spotlight-cover-width: clamp(6.875rem, 26vw, 13.75rem);
@@ -421,6 +422,7 @@
 }
 
 [data-theme="fanzine"] .home-board .dashboard-latest li > div {
+    align-content: start;
     gap: 0.25rem;
 }
 

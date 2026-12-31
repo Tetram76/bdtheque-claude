@@ -165,6 +165,41 @@ public sealed class CollectionHomeElementsTests(CollectionApplication applicatio
 
         Assert.True(edges.Length > 1, "The spotlight and the latest arrivals have no cover.");
         Assert.All(edges, edge => Assert.InRange(edge, 0.25, 0.75));
+        var offsets = await Tape.OffsetsFromTheMiddleAsync(page.Locator(":is(.dashboard-spotlight, .dashboard-latest) .cover-slot"));
+        Assert.All(offsets, offset => Assert.InRange(offset, 0, 0.05));
+    }
+
+    // The bookshop stands its covers on a shelf (LibrairieThemeTests); the other themes have no grid of covers.
+    [Theory]
+    [InlineData("couverture", 1440), InlineData("couverture", 414)]
+    [InlineData("planche", 1440), InlineData("planche", 414)]
+    [InlineData("fanzine", 1440), InlineData("fanzine", 414)]
+    public async Task LatestArrivals_OfARow_HaveTheirTitlesAligned_AndTheirCoversCentred_WhateverTheirFormat(string theme, int width)
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(theme, new ViewportSize { Width = width, Height = 900 }));
+        await Tape.GiveCoversTheFormatAsync(page, landscape: false);
+        await Tape.GiveCoversTheFormatAsync(page, landscape: true, ".dashboard-latest li:nth-child(2) .cover");
+        // A title on one line beside longer ones, whose publisher follows it all the same.
+        await page.Locator(".dashboard-latest li:nth-child(1) > div > a").EvaluateAsync("link => link.textContent = 'Un titre assez long pour passer à la ligne'");
+        await page.Locator(".dashboard-latest li:nth-child(2) > div > a").EvaluateAsync("link => link.textContent = 'Court'");
+
+        // For the first two entries, side by side at any width: the top of the entry, the middle of the cover, the top and the
+        // bottom of the title, the top of the mention.
+        var entries = await page.Locator(".dashboard-latest li:nth-child(-n+2)").EvaluateAllAsync<double[][]>("""
+            entries => entries.map(entry => {
+                const cover = entry.querySelector('.cover').getBoundingClientRect();
+                const title = entry.querySelector('div > a').getBoundingClientRect();
+                return [entry.getBoundingClientRect().top, cover.top + cover.height / 2, title.top, title.bottom,
+                    entry.querySelector('.dashboard-muted').getBoundingClientRect().top];
+            })
+            """);
+
+        Assert.Equal(2, entries.Length);
+        var (upright, horizontal) = (entries[0], entries[1]);
+        Assert.Equal(upright[0], horizontal[0], 1.0);
+        Assert.Equal(upright[1], horizontal[1], 2.0);
+        Assert.Equal(upright[2], horizontal[2], 1.0);
+        Assert.Equal(upright[4] - upright[3], horizontal[4] - horizontal[3], 1.0);
     }
 
     // The generic visual of an edition à l'italienne, which the test collection does not have: as large as the slot of the cover

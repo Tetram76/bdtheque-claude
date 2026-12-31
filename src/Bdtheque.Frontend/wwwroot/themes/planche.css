@@ -137,7 +137,8 @@
     --home-columns: minmax(0, 5fr) minmax(0, 2fr) minmax(0, 5fr);
     --home-areas: "greeting greeting counters" "spotlight latest latest" "value value statistics";
     --home-latest-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
-    --home-latest-direction: column;
+    --home-latest-entry-display: grid;
+    --home-latest-entry-rows: span 2;
     --home-latest-cover-width: 100%;
     --home-counter-tilt: -2deg;
     --home-gap: 1.625rem 1rem;
@@ -417,6 +418,7 @@
 }
 
 [data-theme="planche"] .home-board .dashboard-latest li > div {
+    align-content: start;
     font-size: 0.8125rem;
     font-weight: var(--font-weight-strong);
     line-height: 1.2;
