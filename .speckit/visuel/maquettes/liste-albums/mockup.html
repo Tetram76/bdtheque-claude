@@ -393,7 +393,7 @@ const THEMES = {
   },
   vignettes: {
     ...BASE,
-    bg: '#FFF4D6', text: '#23323A', muted: '#5B6B72', line: '#9DB8BD', svBg: '#DDF0F2', svBar: '#0F7C8C',
+    bg: '#FFF4D6', text: '#23323A', muted: '#5B6B72', line: '#9DB8BD',
     acc: '#0F7C8C', onAcc: '#FFFFFF', link: '#0F7C8C', warn: '#C8366B', onWarn: '#FFFFFF', del: '#B42E5E', nBg: '#9DD6DD', nFg: '#23323A',
     fd: "'Baloo 2', sans-serif", fdw: '800', fb: 'Nunito, system-ui, sans-serif',
     cBg: '#FFFBEF', cB: '3px solid #0F7C8C', cBT: '3px solid #0F7C8C', cR: '20px', cPad: '26px clamp(14px, 2.2vw, 22px) clamp(14px, 2.2vw, 22px)',
@@ -534,8 +534,9 @@ class View extends Mockup {
       : 'repeating-linear-gradient(135deg, rgba(127,127,127,.42) 0 6px, rgba(127,127,127,.24) 6px 12px)');
     // The row of the album just saved (« enregistree » setting, on the third row): a light tint of the theme and a bar on
     // its leading edge (visuel/listes/principes-communs.md, fiche enregistrée, decision of the user, #346).
-    const savedBg = t.svBg;
-    const savedBar = 'inset 5px 0 0 ' + t.svBar;
+    // « L'album de vignettes » has no colours of its own yet (#809): the generic tint.
+    const savedBg = t.svBg ?? ('color-mix(in srgb, ' + t.acc + ' 22%, ' + cardBg + ')');
+    const savedBar = 'inset 5px 0 0 ' + (t.svBar ?? t.text);
     const rows = x.rows.map((a, i) => {
       // Owned editions and purchase intents are counted apart: an intent is never one of the editions.
       const [owned, intents] = a.eds;

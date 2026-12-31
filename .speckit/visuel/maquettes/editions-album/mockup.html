@@ -388,7 +388,7 @@ const ICONS = {
 // The row of the record saved: its tint, then the bar on its edge, those of the lists (visuel/listes/declinaison-par-theme.md).
 const SAVED_ROW = {
   planche: ['#FFFFFF', '#111111'], gazette: ['#FCE5C6', '#C06A00'], sommaire: ['#FFF3B0', '#111111'], festival: ['#E4E9F6', '#1F3A93'],
-  fanzine: ['#FFF39A', '#F044A6'], librairie: ['#F0E7D4', '#1E3B2F'], vignettes: ['#DDF0F2', '#0F7C8C'],
+  fanzine: ['#FFF39A', '#F044A6'], librairie: ['#F0E7D4', '#1E3B2F'],
   couverture: [COUVERTURE_THEME.nBg, COUVERTURE_THEME.text]
 };
 
@@ -511,7 +511,8 @@ class View extends Mockup {
     });
     // The row of the edition or of the intent just saved (« enregistree » setting), back from its entry form: as the record saved
     // in a list, a light tint of the theme and a bar on its left edge (visuel/listes/principes-communs.md, #715).
-    const [savedBg, savedBar] = SAVED_ROW[this.props.theme] ?? SAVED_ROW.planche;
+    // « L'album de vignettes » has no colours of its own yet (#809): the generic tint.
+    const [savedBg, savedBar] = SAVED_ROW[this.props.theme] ?? ['color-mix(in srgb, ' + t.acc + ' 22%, ' + (t.cBg && t.cBg !== 'transparent' ? t.cBg : t.bg) + ')', t.text];
     const saved = (on) => ({ rowBg: on ? savedBg : 'transparent', rowBar: on ? 'inset 5px 0 0 ' + savedBar : 'none', pad: on ? '12px' : '0' });
     const editions = x.editions.map((e, i) => ({ ...e, cover: 'hsl(' + ((i * 47 + 20) % 360) + ', 42%, 36%)', ...rowMenu(i), ...saved(this.props.enregistree === 'edition' && i === 1) }));
     const albumIntent = x.intents.some((i) => i.album);
