@@ -354,19 +354,19 @@ const THEMES = {
   vignettes: {
     ...BASE,
     bg: '#FFF4D6', text: '#23323A', muted: '#5B6B72', line: '#9DB8BD',
-    acc: '#0F7C8C', onAcc: '#FFFFFF', link: '#0F7C8C', warn: '#C8366B', onWarn: '#FFFFFF', del: '#B42E5E', nBg: '#9DD6DD', nFg: '#23323A',
+    acc: '#0F7888', onAcc: '#FFFFFF', link: '#0F7888', warn: '#C8366B', onWarn: '#FFFFFF', del: '#B42E5E', nBg: '#9DD6DD', nFg: '#23323A',
     fd: "'Baloo 2', sans-serif", fdw: '800', fb: 'Nunito, system-ui, sans-serif',
-    cBg: '#FFFBEF', cB: '3px solid #0F7C8C', cBT: '3px solid #0F7C8C', cR: '20px', cPad: '26px clamp(14px, 2.2vw, 22px) clamp(14px, 2.2vw, 22px)',
+    cBg: '#FFFBEF', cB: '3px solid #0F7888', cBT: '3px solid #0F7888', cR: '20px', cPad: '26px clamp(14px, 2.2vw, 22px) clamp(14px, 2.2vw, 22px)',
     tBg: '#FFFFFF', tB: '2px dashed #9DB8BD', tR: '14px', rowB: '2px dotted #9DB8BD',
-    inBg: '#FFFFFF', inB: '2px solid #0F7C8C', inR: '14px', btnR: '999px', secB: '2px solid #0F7C8C', secText: '#0F7C8C', thR: '4px',
-    hBg: '#0F7C8C', hText: '#FFFFFF', hLine: '0', hInBg: '#FFFFFF', hInB: '0', hInText: '#23323A', hMuted: '#5B6B72',
+    inBg: '#FFFFFF', inB: '2px solid #0F7888', inR: '14px', btnR: '999px', secB: '2px solid #0F7888', secText: '#0F7888', thR: '4px',
+    hBg: '#0F7888', hText: '#FFFFFF', hLine: '0', hInBg: '#FFFFFF', hInB: '0', hInText: '#23323A', hMuted: '#5B6B72',
     helpBg: '#FFD23F', helpText: '#23323A', helpR: '50%', helpB: '0',
     lgText: '#FFFFFF', lgFont: "800 22px 'Baloo 2', sans-serif", lgTT: 'none', lgDot: '#FFD23F',
     tagBg: '#FFD23F', tagText: '#23323A', tagB: '0', tagR: '999px',
     h2c: '#23323A', h2size: '21px',
-    kDisp: 'block', kPos: 'absolute', kTop: '-13px', kLeft: '20px', kBg: '#0F7C8C', kText: '#FFFFFF', kPad: '1px 12px', kR: '999px',
+    kDisp: 'block', kPos: 'absolute', kTop: '-13px', kLeft: '20px', kBg: '#0F7888', kText: '#FFFFFF', kPad: '1px 12px', kR: '999px',
     kFont: "'Baloo 2', sans-serif", kSize: '13px', kPre: (i, label) => 'Page ' + i + ' · ' + label,
-    infoBg: '#0F7C8C', infoFg: '#FFFFFF'
+    infoBg: '#0F7888', infoFg: '#FFFFFF'
   }
 };
 
@@ -388,7 +388,7 @@ const ICONS = {
 // The row of the record saved: its tint, then the bar on its edge, those of the lists (visuel/listes/declinaison-par-theme.md).
 const SAVED_ROW = {
   planche: ['#FFFFFF', '#111111'], gazette: ['#FCE5C6', '#C06A00'], sommaire: ['#FFF3B0', '#111111'], festival: ['#E4E9F6', '#1F3A93'],
-  fanzine: ['#FFF39A', '#F044A6'], librairie: ['#F0E7D4', '#1E3B2F'],
+  fanzine: ['#FFF39A', '#F044A6'], librairie: ['#F0E7D4', '#1E3B2F'], vignettes: ['#FFF0B8', '#0F7888'],
   couverture: [COUVERTURE_THEME.nBg, COUVERTURE_THEME.text]
 };
 
@@ -511,8 +511,7 @@ class View extends Mockup {
     });
     // The row of the edition or of the intent just saved (« enregistree » setting), back from its entry form: as the record saved
     // in a list, a light tint of the theme and a bar on its left edge (visuel/listes/principes-communs.md, #715).
-    // « L'album de vignettes » has no colours of its own yet (#809): the generic tint.
-    const [savedBg, savedBar] = SAVED_ROW[this.props.theme] ?? ['color-mix(in srgb, ' + t.acc + ' 22%, ' + (t.cBg && t.cBg !== 'transparent' ? t.cBg : t.bg) + ')', t.text];
+    const [savedBg, savedBar] = SAVED_ROW[this.props.theme];
     const saved = (on) => ({ rowBg: on ? savedBg : 'transparent', rowBar: on ? 'inset 5px 0 0 ' + savedBar : 'none', pad: on ? '12px' : '0' });
     const editions = x.editions.map((e, i) => ({ ...e, cover: 'hsl(' + ((i * 47 + 20) % 360) + ', 42%, 36%)', ...rowMenu(i), ...saved(this.props.enregistree === 'edition' && i === 1) }));
     const albumIntent = x.intents.some((i) => i.album);

@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'L''album de vignettes'
 description: 'Alternative « L''album de vignettes » : apparence, présentation, collection vide.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T15:57:17Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T16:29:18Z }
 ---
 
 # L'album de vignettes
@@ -12,9 +12,9 @@ Le dashboard présenté comme un album de vignettes autocollantes à collectionn
 ## Apparence
 
 - **Couleurs** :
-  - le fond de l'album est jaune pâle `#FFF4D6`, les pages crème `#FFFBEF`, encadrées et titrées de bleu canard `#0F7C8C` ;
+  - le fond de l'album est jaune pâle `#FFF4D6`, les pages crème `#FFFBEF`, encadrées et titrées de bleu canard `#0F7888`, lisible en texte sur ces deux fonds (contraste d'au moins 4,5) ;
   - le texte est ardoise `#23323A`, atténué `#5B6B72`, et les emplacements vides sont tracés en pointillés `#9DB8BD` ;
-  - les vignettes reprennent des couleurs vives, chacune avec une couleur de texte lisible : jaune `#FFD23F`, rose `#E0457B`, vert `#6BBF59`, orange `#F2994A`, bleu `#5B6CD9`, bleu clair `#9DD6DD` et beige `#C9B9A0`.
+  - les vignettes reprennent des couleurs vives, chacune avec une couleur de texte lisible : jaune `#FFD23F`, rose `#D33C72`, vert `#6BBF59`, orange `#F2994A`, bleu `#5B6CD9`, bleu clair `#9DD6DD` et beige `#C9B9A0`. Le rose est assez soutenu pour que le texte blanc y soit lisible (contraste d'au moins 4,5 ; décision de l'utilisateur, #809).
 - **Typographie** : *Baloo 2*, une police ronde et grasse, pour le nom, les titres et les grands chiffres ; *Nunito* pour le texte.
 - **Vignettes** : chaque vignette a un liseré blanc, une ombre légère et une petite inclinaison. Au survol, elle se redresse et se soulève.
 
@@ -28,9 +28,9 @@ Chaque rubrique est une page de l'album, encadrée de bleu canard, avec une past
   - la **phrase d'accueil**, tirée au hasard dans la liste commune, sur une grande vignette brillante aux reflets irisés ;
   - les **compteurs**, en trois vignettes rondes : rose pour les albums, jaune pour les séries, bleu pour les éditions.
 - **Page 2, À la une aujourd'hui !** : l'édition à la une est la **vignette du jour**, une vignette brillante aux reflets irisés qui porte sa couverture, avec une pastille « Vignette brillante », le libellé de son album, le libellé de l'édition et le résumé de l'album.
-- **Page 3, Tout juste arrivés !** : les couvertures des dernières éditions entrées, collées un peu de travers sur leur emplacement. Le numéro de l'emplacement est imprimé dessous, et sous chacune figurent ce numéro, le libellé de l'album, l'éditeur et la date. Un lien mène à la liste des albums.
+- **Page 3, Tout juste arrivés !** : les couvertures des dernières éditions entrées, collées un peu de travers sur leur emplacement. Le numéro de l'emplacement est imprimé dessous, et sous chacune figurent ce numéro, le libellé de l'album, l'éditeur et la date. Les emplacements se numérotent dans l'ordre des arrivées : la dernière édition entrée porte le nombre d'éditions de la collection, la précédente le nombre juste en dessous, et ainsi de suite. Un lien mène à la liste des albums.
 - **Page 4, Ça vaut combien, tout ça ?** :
-  - la valeur totale estimée, sur un encadré bleu canard, et la valeur totale connue, sur un encadré blanc, chacune avec son montant en euros du jour ;
+  - la valeur totale estimée, sur un encadré bleu canard, et la valeur totale connue, sur un encadré blanc, chacune avec son montant en euros du jour ; sur l'encadré bleu canard, ce montant est en jaune vif `#FFD23F`, en gras de 19 px, un grand texte, dont le contraste est d'au moins 3 (décision de l'utilisateur, #809) ;
   - les prix moyen, médian, minimum et maximum, séparés par des pointillés, en euros courants et en euros du jour ;
   - la mention des montants non convertibles exclus et des éditions gratuites non valorisées.
 - **Page 5, Tomes, intégrales ou hors-séries ?** : une planche de petites vignettes, une pour 1 % des albums : bleu canard pour les réguliers, orange pour les intégrales, rose pour les hors-séries. Les nombres et les pourcentages sont donnés en dessous. Chaque catégorie a autant de vignettes que son pourcentage arrondi, si bien que la planche peut compter une vignette de plus ou de moins que 100, mais jamais un nombre de vignettes qui contredise le pourcentage affiché.
