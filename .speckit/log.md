@@ -2,6 +2,7 @@
 
 ## 2026-12-31
 
+* **Exigence de l'utilisateur** (#919) : ce que l'agent consigne se juge à ce qu'un agent en fera, et non aux mots repris ; il comprend la règle avant de l'écrire et la revoit en entier à chaque précision. **Choix** : la lecture de cette règle est imposée avant toute modification du `.speckit/` ([Mise à jour du .speckit](gestion-projet/gouvernance/mise-a-jour-du-speckit.md)).
 * **Exigence de l'utilisateur** (#823) : la conception d'un écran commence sur sa maquette, continue pendant l'implémentation et s'achève dans l'application validée, qui fait alors référence ([Maquettes](visuel/charte-graphique/maquettes.md#ce-que-vaut-une-maquette)).
 * **Exigence de l'utilisateur** (#823) : la mise à jour d'une maquette de référence qui applique une décision déjà prise ne lui est jamais soumise pour confirmation ([Maquettes](visuel/charte-graphique/maquettes.md)).
 
