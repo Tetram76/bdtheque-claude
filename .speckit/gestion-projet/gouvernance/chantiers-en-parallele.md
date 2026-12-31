@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Chantiers en parallèle'
 description: 'Lot de chantiers menés en parallèle, chacun dans sa session, vu de l''orchestrateur : son rôle et sa copie de main, nombre et choix des chantiers, harnais, brief et contrôle des sessions, ménage, environnement des sessions (poste ou cloud, selon celui de l''orchestrateur), ressources ; à lire pour lancer ou orchestrer un lot, le chantier suivant compris, ou pour lancer une session qui mène un chantier, même hors d''un lot.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T18:14:50Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T19:08:16Z }
 ---
 
 # Chantiers en parallèle
@@ -93,7 +93,7 @@ Ce que fait en propre toute session que lance l'orchestrateur, celles des harnai
 
 ## Choix des chantiers
 
-- **Tickets existants seulement** : un chantier ne s'invente pas. Les chantiers sont choisis parmi les tickets ouverts du dépôt ; l'agent ne fouille ni l'historique du CI ni le code pour en trouver de nouveaux.
+- **Tickets existants seulement** : un chantier ne s'invente pas. Les chantiers sont choisis parmi les tickets ouverts du dépôt, et les chantiers en stand-by, que désigne leur Pull Request, qu'ils aient ou non un ticket (§ Environnement d'une session) ; l'agent ne fouille ni l'historique du CI ni le code pour en trouver de nouveaux.
 - **Choix refait à chaque lancement** : avant de lancer un chantier, l'agent relit les tickets ouverts, dont ceux que les sessions du lot ont créés entre-temps (sous-tickets, tickets ouverts sur un problème relevé, suites d'un harnais), et les Pull Requests ouvertes.
 - **Ordre de priorité** :
   1. **Chantier en stand-by** (exigence de l'utilisateur) : un chantier interrompu qui attend d'être repris (§ Environnement d'une session) passe avant tout autre, quels que soient son jalon et sa place dans le plan : un chantier commencé est terminé avant qu'un autre soit lancé.
@@ -134,7 +134,7 @@ Ce que fait en propre toute session que lance l'orchestrateur, celles des harnai
 - **Quotas de parallélisme inchangés** (exigence de l'utilisateur) : le maximum de 3 vaut toujours pour les sessions du poste, et aucun maximum ne s'applique dans le cloud (§ Le lot).
 - **Chantier interrompu dans le cloud, repris sur le poste** (exigence de l'utilisateur) : un chantier lancé dans le cloud qui s'y heurte à une limitation de l'environnement peut être interrompu, pour être repris sur le poste. Il reprend **là où la session précédente s'est arrêtée**, jamais du début : cette session pousse son travail et publie un rapport d'état du chantier ([Interruption et reprise d'un chantier](interruption-et-reprise-d-un-chantier.md)). L'orchestrateur ne l'archive, ne met le chantier en stand-by (ci-dessous) et ne lance la session qui le reprend que sur le verdict positif du CI sur ce rapport ; s'il est négatif ou absent, il demande dans le même tour à la session un rapport que le CI accepte. La session lancée sur le poste part de la branche poussée et du rapport, et complète la même Pull Request. Le chantier reste le même, et compte toujours pour un dans le lot.
 - **Stand-by, faute de pouvoir lancer une session sur le poste** (exigence de l'utilisateur) : quand l'orchestrateur n'est pas en mesure de le faire à ce moment-là (il tourne dans le cloud, aucune place n'est libre sur le poste, les ressources manquent), le chantier interrompu est mis en stand-by, sa Pull Request en brouillon, jusqu'à ce qu'un orchestrateur en mesure de le faire le reprenne : lui-même plus tard, ou celui d'un autre lot.
-  - **Visible de tout orchestrateur** : le ticket du chantier reçoit l'étiquette `needs-local` ([Issues](../revue-tickets/issues.md#étiquette-needs-local)), ou la Pull Request, si le chantier n'a pas de ticket. Un orchestrateur d'une autre conversation n'a pas d'autre moyen de le savoir. L'étiquette n'est posée qu'une fois le rapport accepté par le CI (exigence de l'utilisateur) : elle garantit à celui qui reprendra le chantier un rapport complet, quand la session qui l'a écrit ne pourra plus le corriger. L'orchestrateur le dit aussi à l'utilisateur, avec la limitation en cause.
+  - **Visible de tout orchestrateur** : la Pull Request du chantier reçoit l'étiquette `needs-local` ([Issues](../revue-tickets/issues.md#étiquette-needs-local)) (exigence de l'utilisateur) : c'est elle qui porte le travail à reprendre et le rapport d'état, et un chantier interrompu en a toujours une, alors qu'il peut ne pas avoir de ticket. Le ticket ne la reçoit pas : elle n'est ainsi posée, cherchée et retirée qu'à un seul endroit. Un orchestrateur d'une autre conversation n'a pas d'autre moyen de le savoir. L'étiquette n'est posée qu'une fois le rapport accepté par le CI (exigence de l'utilisateur) : elle garantit à celui qui reprendra le chantier un rapport complet, quand la session qui l'a écrit ne pourra plus le corriger. L'orchestrateur le dit aussi à l'utilisateur, avec la limitation en cause.
   - **Reprise** : un chantier en stand-by est le premier des candidats (§ Choix des chantiers, ordre de priorité), sa Pull Request ouverte n'en faisant pas un chantier en cours, mais seulement pour un orchestrateur en mesure de lancer une session sur le poste (§ Choix des chantiers, seulement ce que l'orchestrateur pourra lancer). Celui-ci retire l'étiquette au lancement de la session qui le reprend.
 
 ## Ressources
