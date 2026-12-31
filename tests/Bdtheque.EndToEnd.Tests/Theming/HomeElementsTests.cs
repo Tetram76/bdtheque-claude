@@ -151,6 +151,36 @@ public sealed class CollectionHomeElementsTests(CollectionApplication applicatio
         Assert.False(await CouvertureThemeTests.ScrollsSidewaysAsync(page), "The home page scrolls sideways.");
     }
 
+    // The generic visual of an edition à l'italienne, which the test collection does not have: as large as the slot of the cover
+    // of the magazine allows, in the proportions of a horizontal cover (fonctionnel/regles-metier/visuel-par-defaut.md, #830).
+    [Theory, InlineData(1440), InlineData(1024), InlineData(768), InlineData(414), InlineData(320)]
+    public async Task Magazine_HorizontalGenericVisual_FillsTheSlotOfTheCover_WithoutGoingPastIt(int width)
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Magazine.Key, new ViewportSize { Width = width, Height = 900 }));
+
+        var sizes = await page.EvaluateAsync<double[]>("""
+            () => {
+                const cover = document.querySelector("[data-area='spotlight'] .cover");
+                const visual = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                // The scope of the isolated styles of the component, which the application writes on every cover.
+                for (const { name } of cover.attributes)
+                    if (name.startsWith('b-'))
+                        visual.setAttribute(name, '');
+                visual.setAttribute('class', 'cover cover-generic cover-landscape');
+                visual.setAttribute('viewBox', '0 0 40 30');
+                cover.replaceWith(visual);
+                const slot = visual.parentElement;
+                return [visual.clientWidth, visual.clientHeight, slot.clientWidth, slot.clientHeight];
+            }
+            """);
+
+        Assert.Equal(4 / 3.0, sizes[0] / sizes[1], 0.05);
+        Assert.InRange(sizes[0], 1, sizes[2]);
+        Assert.InRange(sizes[1], 1, sizes[3]);
+        Assert.True(sizes[2] - sizes[0] <= 40 || sizes[3] - sizes[1] <= 40,
+            $"The visual, {sizes[0]} by {sizes[1]} px, does not fill its slot of {sizes[2]} by {sizes[3]} px.");
+    }
+
     [Fact]
     public async Task Magazine_LinkOfTheTag_IsWholeOnceReachedByTheKeyboard()
     {

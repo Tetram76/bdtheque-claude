@@ -98,6 +98,32 @@ public sealed class PurchaseIntentListTests(ApplicationHost application) : Brows
         Assert.False(await SpillsAsync(page), $"{theme} at {width}px: what an intent targets spills out of its column.");
     }
 
+    // The generic visual has the shape of the edition it stands for (fonctionnel/regles-metier/visuel-par-defaut.md, #830): that of
+    // an edition à l'italienne, the whole width of the slot of a cover, in the proportions of a horizontal one.
+    [Theory]
+    [InEachTheme(414)]
+    [InEachTheme(1440)]
+    public async Task GenericVisual_OfAnEditionALItalienne_IsHorizontal_ThatOfAnotherIsVertical(string theme, int width)
+    {
+        await CreateEditionIntentAsync($"Album à l'italienne {_marker}", BookOrientation.Landscape);
+        await CreateEditionIntentAsync($"Album vertical {_marker}", BookOrientation.Portrait);
+        var page = await NewPageInThemeAsync(theme, new ViewportSize { Width = width, Height = 900 });
+        await PageReadiness.GotoAsync(page, $"{AppPaths.PurchaseIntents}?q={_marker}");
+
+        var visuals = await page.Locator(".intent-row:not(.intent-row-head) .cover-generic")
+            .EvaluateAllAsync<double[][]>("""
+                visuals => visuals.map(visual => {
+                    const { width, height } = visual.getBoundingClientRect();
+                    return [width, height];
+                })
+                """);
+
+        Assert.Equal(2, visuals.Length);
+        Assert.Equal(visuals[1][0], visuals[0][0], 0.5);
+        Assert.Equal(4 / 3.0, visuals[0][0] / visuals[0][1], 0.05);
+        Assert.Equal(3 / 4.0, visuals[1][0] / visuals[1][1], 0.05);
+    }
+
     // Whether something of what an intent targets (its unbreakable ISBN first) goes beyond its column, over the next one.
     internal static Task<bool> SpillsAsync(IPage page) => page.Locator(".intent-row:not(.intent-row-head) .intent-target").EvaluateAllAsync<bool>("""
         cells => cells.some(cell => {
@@ -116,6 +142,17 @@ public sealed class PurchaseIntentListTests(ApplicationHost application) : Brows
             title, null, null, AlbumType.Regular, false, null, null, null, null, null, null, null, null, [], [], []));
         await PostAsync<PurchaseIntentsForm>($"/admin/albums/{album.Id}/purchase-intents", new CreatePurchaseIntentRequest(null, album.Version));
         return album.Id;
+    }
+
+    private async Task CreateEditionIntentAsync(string title, BookOrientation orientation)
+    {
+        var publisher = await PostAsync<PublisherForm>("/admin/publishers", new PublisherContent($"Éditeur {title}", null, []));
+        var album = await PostAsync<AlbumForm>("/admin/albums", new AlbumContent(
+            title, null, null, AlbumType.Regular, false, null, null, null, null, null, null, null, null, [], [], []));
+        await PostAsync<PurchaseIntentsForm>($"/admin/albums/{album.Id}/purchase-intents", new CreatePurchaseIntentRequest(
+            new PurchaseIntentEditionContent(publisher.Id, null, 2023, null, BindingType.Hardcover, orientation,
+                ReadingDirection.LeftToRight, EditionFormat.Standard, 48, EditionCategory.SpecialEdition, false),
+            album.Version));
     }
 
     private async Task<TForm> PostAsync<TForm>(string path, object request)
