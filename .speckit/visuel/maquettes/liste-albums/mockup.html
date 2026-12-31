@@ -32,15 +32,15 @@ input::placeholder{color:var(--placeholder);opacity:1}
   .al-row{grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"cover main act" "cover meta meta";row-gap:4px;align-items:start}
   .al-meta{grid-area:meta;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
   .al-act-label{display:none}
-  .al-edit{width:34px;padding:0 !important;justify-content:center}
+  .al-edit{width:var(--control-height);padding:0 !important;justify-content:center}
   .al-filters{grid-template-columns:repeat(2, minmax(0, 1fr)) !important}
 }
 @media (max-width: 640px){
   .adm-search{order:3;flex-basis:100%;max-width:none;margin-left:0}
   .adm-actions{margin-left:auto}
   .adm-consult-label,.adm-menu-label,.al-new-label{display:none}
-  .adm-menu{width:38px;padding:0 !important;justify-content:center}
-  .al-new{width:38px;padding:0 !important;justify-content:center}
+  .adm-menu{width:var(--control-height);padding:0 !important;justify-content:center}
+  .al-new{width:var(--control-height);padding:0 !important;justify-content:center}
   .adm-tag{padding:2px 8px !important;font-size:11px !important}
 }
 </style>
@@ -64,12 +64,12 @@ input::placeholder{color:var(--placeholder);opacity:1}
       <span class="adm-tag" style="padding: 4px 12px; border: {{t.tagB}}; border-radius: {{t.tagR}}; background: {{t.tagBg}}; color: {{t.tagText}}; font-weight: 700; font-size: 13px; text-transform: {{t.tagTT}}; letter-spacing: {{t.tagLS}}">Administration</span>
       <div class="adm-search" style="min-width: 0; display: flex; align-items: center; gap: 8px">
         <label for="find" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Retrouver une fiche</label>
-        <input id="find" type="search" placeholder="Retrouver une fiche à modifier…" style="flex: 1 1 auto; min-width: 0; height: 38px; padding: 0 14px; box-sizing: border-box; border: {{t.hInB}}; border-radius: {{t.inR}}; background: {{t.hInBg}}; color: {{t.hInText}}; font: inherit">
-        <button type="button" aria-label="Aide sur cette page" style="width: 38px; height: 38px; flex: none; border: {{t.helpB}}; border-radius: {{t.helpR}}; background: {{t.helpBg}}; color: {{t.helpText}}; font-family: {{t.fd}}; font-weight: 700; font-size: 18px; cursor: pointer">?</button>
+        <input id="find" type="search" placeholder="Retrouver une fiche à modifier…" style="flex: 1 1 auto; min-width: 0; height: var(--control-height); padding: 0 14px; box-sizing: border-box; border: {{t.hInB}}; border-radius: {{t.inR}}; background: {{t.hInBg}}; color: {{t.hInText}}; font: inherit">
+        <button type="button" aria-label="Aide sur cette page" style="width: var(--control-height); height: var(--control-height); flex: none; border: {{t.helpB}}; border-radius: {{t.helpR}}; background: {{t.helpBg}}; color: {{t.helpText}}; font-family: {{t.fd}}; font-weight: 700; font-size: 18px; cursor: pointer">?</button>
       </div>
       <div class="adm-actions" style="display: flex; align-items: center; gap: 8px">
-      <a href="#" aria-label="Aller à la consultation" style="display: inline-flex; align-items: center; gap: 6px; height: 38px; flex: none; padding: 0 6px; color: {{t.hText}}; font-weight: 700; font-size: 14px"><span class="adm-consult-label">Aller à la consultation</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7 M9 7h8v8"></path></svg></a>
-      <button type="button" aria-label="Menu" aria-expanded="{{menuExpanded}}" aria-controls="admin-menu" onClick="{{toggleMenu}}" class="adm-menu" style="display: inline-flex; align-items: center; gap: 8px; height: 38px; flex: none; padding: 0 12px; border: {{t.hInB}}; border-radius: {{t.btnR}}; background: {{t.hInBg}}; color: {{t.hInText}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span class="adm-menu-label">Menu</span></button>
+      <a href="#" aria-label="Aller à la consultation" style="display: inline-flex; align-items: center; gap: 6px; height: var(--control-height); flex: none; padding: 0 6px; color: {{t.hText}}; font-weight: 700; font-size: 14px"><span class="adm-consult-label">Aller à la consultation</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7 M9 7h8v8"></path></svg></a>
+      <button type="button" aria-label="Menu" aria-expanded="{{menuExpanded}}" aria-controls="admin-menu" onClick="{{toggleMenu}}" class="adm-menu" style="display: inline-flex; align-items: center; gap: 8px; height: var(--control-height); flex: none; padding: 0 12px; border: {{t.hInB}}; border-radius: {{t.btnR}}; background: {{t.hInBg}}; color: {{t.hInText}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span class="adm-menu-label">Menu</span></button>
       </div>
 
       <sc-if value="{{menuOpen}}">
@@ -77,13 +77,13 @@ input::placeholder{color:var(--placeholder);opacity:1}
     <nav id="admin-menu" aria-label="Plan de l'administration" style="--focus: {{t.text}}; --focus-gap: {{panelBg}}; position: absolute; top: calc(100% + 8px); right: 24px; width: min(340px, calc(100% - 48px)); max-height: 80vh; overflow-y: auto; overscroll-behavior: contain; padding: 14px 14px 12px; border: {{panelB}}; border-radius: {{t.cR}}; background: {{panelBg}}; color: {{t.text}}; box-shadow: {{panelSh}}; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: {{t.rowB}}">
         <span style="padding-left: 10px; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-size: 16px; text-transform: {{t.fdTT}}">Menu</span>
-        <button type="button" aria-label="Fermer le menu" onClick="{{toggleMenu}}" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: {{t.secB}}; border-radius: {{t.btnR}}; background: transparent; color: {{t.secText}}; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        <button type="button" aria-label="Fermer le menu" onClick="{{toggleMenu}}" style="width: max(32px, var(--button-min-size)); height: max(32px, var(--button-min-size)); display: inline-flex; align-items: center; justify-content: center; border: {{t.secB}}; border-radius: {{t.btnR}}; background: transparent; color: {{t.secText}}; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       </div>
       <sc-for list="{{menu}}" as="g">
         <div style="display: flex; flex-direction: column; gap: 1px">
           <span style="padding: 0 10px 2px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: {{t.muted}}">{{g.label}}</span>
           <sc-for list="{{g.items}}" as="m">
-            <a href="#" aria-current="{{m.current}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; padding: 0 10px; font-size: 14px; border-radius: {{t.btnR}}; background: {{m.bg}}; color: {{m.fg}}; font-weight: {{m.fw}}">
+            <a href="#" aria-current="{{m.current}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: max(32px, var(--button-min-size)); padding: 0 10px; font-size: 14px; border-radius: {{t.btnR}}; background: {{m.bg}}; color: {{m.fg}}; font-weight: {{m.fw}}">
               <span>{{m.label}}</span>
               <span style="font-size: 13px; font-variant-numeric: tabular-nums; opacity: .85">{{m.n}}</span>
             </a>
@@ -91,7 +91,7 @@ input::placeholder{color:var(--placeholder);opacity:1}
         </div>
       </sc-for>
       <div style="padding-top: 8px; border-top: {{t.rowB}}">
-        <button type="button" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 32px; padding: 0 10px; border: 0; border-radius: {{t.btnR}}; background: transparent; color: {{t.text}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4 M10 8l-4 4 4 4 M6 12h10"></path></svg>Se déconnecter</button>
+        <button type="button" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: max(32px, var(--button-min-size)); padding: 0 10px; border: 0; border-radius: {{t.btnR}}; background: transparent; color: {{t.text}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4 M10 8l-4 4 4 4 M6 12h10"></path></svg>Se déconnecter</button>
       </div>
     </nav>
       </sc-if>
@@ -112,7 +112,7 @@ input::placeholder{color:var(--placeholder);opacity:1}
             <h1 style="margin: 0; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-size: {{t.h1size}}; line-height: 1.05; text-transform: {{t.fdTT}}; color: {{t.text}}">Albums</h1>
             <span style="font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-size: 20px; font-variant-numeric: tabular-nums; color: {{t.muted}}">2 847</span>
           </div>
-          <a href="#" class="al-new" aria-label="Nouvel album" style="display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 18px; box-sizing: border-box; border-radius: {{t.btnR}}; background: {{t.acc}}; color: {{t.onAcc}}; font-weight: 700; font-size: 15px; --focus-gap: {{t.bg}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span class="al-new-label">Nouvel album</span></a>
+          <a href="#" class="al-new" aria-label="Nouvel album" style="display: inline-flex; align-items: center; gap: 6px; height: var(--control-height); padding: 0 18px; box-sizing: border-box; border-radius: {{t.btnR}}; background: {{t.acc}}; color: {{t.onAcc}}; font-weight: 700; font-size: 15px; --focus-gap: {{t.bg}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span class="al-new-label">Nouvel album</span></a>
         </div>
       </div>
 
@@ -123,10 +123,10 @@ input::placeholder{color:var(--placeholder);opacity:1}
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
           <label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Rechercher un album</label>
           <div style="flex: 1 1 280px; min-width: 0; position: relative">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 14px; top: 12px; color: {{t.muted}}"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4"></path></svg>
-            <input id="q" type="search" value="{{query}}" placeholder="Titre de l'album ou de sa série…" style="width: 100%; height: 42px; padding: 0 14px 0 40px; box-sizing: border-box; border: {{t.inB}}; border-radius: {{t.inR}}; background: {{t.inBg}}; color: {{t.text}}; font: inherit">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: {{t.muted}}"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4"></path></svg>
+            <input id="q" type="search" value="{{query}}" placeholder="Titre de l'album ou de sa série…" style="width: 100%; height: var(--control-height); padding: 0 14px 0 40px; box-sizing: border-box; border: {{t.inB}}; border-radius: {{t.inR}}; background: {{t.inBg}}; color: {{t.text}}; font: inherit">
           </div>
-          <button type="button" aria-expanded="{{filtersExpanded}}" aria-controls="al-filters" onClick="{{toggleFilters}}" style="display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border: {{t.secB}}; border-radius: {{t.btnR}}; background: {{filtersBtnBg}}; color: {{filtersBtnFg}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7v6l-4 2v-8z"></path></svg>Filtres<sc-if value="{{activeCount}}"><span style="min-width: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: {{t.acc}}; color: {{t.onAcc}}; font-size: 12px; line-height: 20px; text-align: center">{{activeCount}}</span></sc-if></button>
+          <button type="button" aria-expanded="{{filtersExpanded}}" aria-controls="al-filters" onClick="{{toggleFilters}}" style="display: inline-flex; align-items: center; gap: 8px; height: var(--control-height); padding: 0 16px; border: {{t.secB}}; border-radius: {{t.btnR}}; background: {{filtersBtnBg}}; color: {{filtersBtnFg}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7v6l-4 2v-8z"></path></svg>Filtres<sc-if value="{{activeCount}}"><span style="min-width: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: {{t.acc}}; color: {{t.onAcc}}; font-size: 12px; line-height: 20px; text-align: center">{{activeCount}}</span></sc-if></button>
         </div>
 
         <sc-if value="{{filtersOpen}}">
@@ -134,7 +134,7 @@ input::placeholder{color:var(--placeholder);opacity:1}
             <div class="al-filters" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px 12px">
               <sc-for list="{{filters}}" as="f">
                 <label style="display: flex; flex-direction: column; gap: 3px; min-width: 0; font-weight: 700; font-size: 12px; color: {{t.muted}}">{{f.label}}
-                  <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 36px; padding: 0 12px; box-sizing: border-box; border: {{t.inB}}; border-radius: {{t.inR}}; background: {{t.inBg}}; color: {{f.fg}}; font-weight: {{f.fw}}; font-size: 14px"><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{f.value}}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: {{t.muted}}"><path d="{{f.icon}}"></path></svg></span>
+                  <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; height: var(--control-height); padding: 0 12px; box-sizing: border-box; border: {{t.inB}}; border-radius: {{t.inR}}; background: {{t.inBg}}; color: {{f.fg}}; font-weight: {{f.fw}}; font-size: 14px"><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{f.value}}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: {{t.muted}}"><path d="{{f.icon}}"></path></svg></span>
                 </label>
               </sc-for>
             </div>
@@ -144,7 +144,7 @@ input::placeholder{color:var(--placeholder);opacity:1}
         <sc-if value="{{activeCount}}">
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
             <sc-for list="{{active}}" as="a">
-              <span style="display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 6px 0 12px; box-sizing: border-box; border-radius: {{t.btnR}}; background: {{t.nBg}}; color: {{t.nFg}}; font-size: 13px"><span><span style="opacity: .8">{{a.label}} :</span> <strong>{{a.value}}</strong></span><button type="button" aria-label="Retirer le filtre {{a.label}}" style="width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span>
+              <span style="display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 6px 0 12px; box-sizing: border-box; border-radius: {{t.btnR}}; background: {{t.nBg}}; color: {{t.nFg}}; font-size: 13px"><span><span style="opacity: .8">{{a.label}} :</span> <strong>{{a.value}}</strong></span><button type="button" aria-label="Retirer le filtre {{a.label}}" style="width: max(22px, var(--button-min-size)); height: max(22px, var(--button-min-size)); display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span>
             </sc-for>
             <button type="button" style="padding: 0 6px; border: 0; background: transparent; color: {{t.link}}; font-family: {{t.fb}}; font-weight: 700; font-size: 13px; cursor: pointer">Tout effacer</button>
           </div>
@@ -153,7 +153,7 @@ input::placeholder{color:var(--placeholder);opacity:1}
         <div data-scroll-hint style="--hint-bg: {{cardBg}}; color: {{t.text}}">
           <nav data-scroll aria-label="Navigation par initiale" style="display: flex; gap: 2px; padding: 2px 0">
             <sc-for list="{{entries}}" as="e">
-              <a href="#" aria-current="{{e.current}}" style="flex: none; min-width: {{e.w}}; height: 30px; padding: 0 6px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border-radius: {{t.btnR}}; background: {{e.bg}}; color: {{e.fg}}; font-weight: 700; font-size: 13px">{{e.label}}</a>
+              <a href="#" aria-current="{{e.current}}" style="flex: none; min-width: {{e.w}}; height: max(30px, var(--button-min-size)); padding: 0 6px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border-radius: {{t.btnR}}; background: {{e.bg}}; color: {{e.fg}}; font-weight: 700; font-size: 13px">{{e.label}}</a>
             </sc-for>
           </nav>
         </div>
@@ -187,16 +187,16 @@ input::placeholder{color:var(--placeholder);opacity:1}
                 </span>
                 <span role="cell" class="al-mod" style="font-size: 13px; color: {{t.muted}}; font-variant-numeric: tabular-nums">{{r.modified}}</span>
                 <span role="cell" style="grid-area: act; position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 4px">
-                  <a href="#" class="al-edit" aria-label="Modifier {{r.label}}" style="display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; box-sizing: border-box; border: {{t.secB}}; border-radius: {{t.btnR}}; color: {{t.secText}}; font-weight: 700; font-size: 13px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z M13.5 6.5l4 4"></path></svg><span class="al-act-label">Modifier</span></a>
-                  <a href="#" class="al-eds-btn" aria-label="Éditions et intentions d'acquisition de {{r.label}}" title="Éditions et intentions d'acquisition" style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; box-sizing: border-box; border: {{t.secB}}; border-radius: {{t.btnR}}; color: {{t.secText}}; font-weight: 700; font-size: 13px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12v13H4z M8 4h12v13"></path></svg></a>
-                  <button type="button" aria-label="Autres actions sur {{r.label}}" aria-haspopup="menu" aria-expanded="{{r.menuExpanded}}" onClick="{{r.toggle}}" style="width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: {{t.btnR}}; background: {{r.moreBg}}; color: {{r.moreFg}}; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg></button>
+                  <a href="#" class="al-edit" aria-label="Modifier {{r.label}}" style="display: inline-flex; align-items: center; gap: 6px; height: var(--control-height); padding: 0 12px; box-sizing: border-box; border: {{t.secB}}; border-radius: {{t.btnR}}; color: {{t.secText}}; font-weight: 700; font-size: 13px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z M13.5 6.5l4 4"></path></svg><span class="al-act-label">Modifier</span></a>
+                  <a href="#" class="al-eds-btn" aria-label="Éditions et intentions d'acquisition de {{r.label}}" title="Éditions et intentions d'acquisition" style="display: inline-flex; align-items: center; justify-content: center; width: var(--control-height); height: var(--control-height); padding: 0; box-sizing: border-box; border: {{t.secB}}; border-radius: {{t.btnR}}; color: {{t.secText}}; font-weight: 700; font-size: 13px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12v13H4z M8 4h12v13"></path></svg></a>
+                  <button type="button" aria-label="Autres actions sur {{r.label}}" aria-haspopup="menu" aria-expanded="{{r.menuExpanded}}" onClick="{{r.toggle}}" style="width: var(--control-height); height: var(--control-height); display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: {{t.btnR}}; background: {{r.moreBg}}; color: {{r.moreFg}}; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg></button>
                   <sc-if value="{{r.menuOpen}}">
                     <span aria-hidden="true" onClick="{{closeRowMenu}}" style="position: fixed; inset: 0; z-index: 25; cursor: default"></span>
                     <div role="menu" aria-label="Actions sur {{r.label}}" style="--focus: {{t.text}}; --focus-gap: {{panelBg}}; position: absolute; top: calc(100% + 4px); right: 0; z-index: 26; width: 250px; padding: 6px; box-sizing: border-box; border: {{panelB}}; border-radius: {{t.tR}}; background: {{panelBg}}; box-shadow: {{panelSh}}; display: flex; flex-direction: column; gap: 1px">
-                      <a href="#" role="menuitem" style="display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 10px; border-radius: {{t.btnR}}; color: {{t.text}}; font-weight: 700; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7 M9 7h8v8"></path></svg>Voir dans la consultation</a>
-                      <button type="button" role="menuitem" onClick="{{r.merge}}" style="display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 10px; border: 0; border-radius: {{t.btnR}}; background: transparent; color: {{t.text}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{mergeIcon}}"></path></svg>Fusionner avec un autre album…</button>
+                      <a href="#" role="menuitem" style="display: flex; align-items: center; gap: 10px; min-height: var(--control-height); padding: 0 10px; border-radius: {{t.btnR}}; color: {{t.text}}; font-weight: 700; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7 M9 7h8v8"></path></svg>Voir dans la consultation</a>
+                      <button type="button" role="menuitem" onClick="{{r.merge}}" style="display: flex; align-items: center; gap: 10px; min-height: var(--control-height); padding: 0 10px; border: 0; border-radius: {{t.btnR}}; background: transparent; color: {{t.text}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{mergeIcon}}"></path></svg>Fusionner avec un autre album…</button>
                       <span aria-hidden="true" style="margin: 4px 0; border-top: {{t.rowB}}"></span>
-                      <button type="button" role="menuitem" onClick="{{r.remove}}" style="display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 10px; border: 0; border-radius: {{t.btnR}}; background: transparent; color: {{t.del}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6"></path></svg>Supprimer…</button>
+                      <button type="button" role="menuitem" onClick="{{r.remove}}" style="display: flex; align-items: center; gap: 10px; min-height: var(--control-height); padding: 0 10px; border: 0; border-radius: {{t.btnR}}; background: transparent; color: {{t.del}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6"></path></svg>Supprimer…</button>
                     </div>
                   </sc-if>
                 </span>
@@ -207,11 +207,11 @@ input::placeholder{color:var(--placeholder);opacity:1}
           <nav aria-label="Pages de la liste" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-top: 4px; font-size: 13px">
             <span style="color: {{t.muted}}">{{pageLabel}}</span>
             <span style="display: flex; align-items: center; gap: 4px">
-              <span aria-disabled="true" style="height: 32px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: {{t.btnR}}; color: {{t.muted}}; font-weight: 700">‹ Précédente</span>
+              <span aria-disabled="true" style="height: max(32px, var(--button-min-size)); padding: 0 10px; display: inline-flex; align-items: center; border-radius: {{t.btnR}}; color: {{t.muted}}; font-weight: 700">‹ Précédente</span>
               <sc-for list="{{pages}}" as="p">
-                <a href="#" aria-current="{{p.current}}" style="min-width: 32px; height: 32px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border-radius: {{t.btnR}}; background: {{p.bg}}; color: {{p.fg}}; font-weight: 700; font-variant-numeric: tabular-nums">{{p.label}}</a>
+                <a href="#" aria-current="{{p.current}}" style="min-width: max(32px, var(--button-min-size)); height: max(32px, var(--button-min-size)); box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border-radius: {{t.btnR}}; background: {{p.bg}}; color: {{p.fg}}; font-weight: 700; font-variant-numeric: tabular-nums">{{p.label}}</a>
               </sc-for>
-              <a href="#" style="height: 32px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: {{t.btnR}}; color: {{t.link}}; font-weight: 700">Suivante ›</a>
+              <a href="#" style="height: max(32px, var(--button-min-size)); padding: 0 10px; display: inline-flex; align-items: center; border-radius: {{t.btnR}}; color: {{t.link}}; font-weight: 700">Suivante ›</a>
             </span>
           </nav>
         </sc-if>
@@ -221,8 +221,8 @@ input::placeholder{color:var(--placeholder);opacity:1}
             <strong style="font-size: 15px">Aucun album ne correspond à « {{query}} ».</strong>
             <span style="font-size: 13px; color: {{t.muted}}">La recherche porte sur le titre de l'album et sur celui de sa série, sans tenir compte des majuscules ni des accents.</span>
             <span style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px">
-              <button type="button" style="height: 36px; padding: 0 14px; border: {{t.secB}}; border-radius: {{t.btnR}}; background: transparent; color: {{t.secText}}; font-family: {{t.fb}}; font-weight: 700; font-size: 13px; cursor: pointer">Effacer la recherche</button>
-              <a href="#" style="display: inline-flex; align-items: center; height: 36px; padding: 0 14px; box-sizing: border-box; border-radius: {{t.btnR}}; background: {{t.acc}}; color: {{t.onAcc}}; font-weight: 700; font-size: 13px">Créer l'album « {{query}} »</a>
+              <button type="button" style="height: var(--control-height); padding: 0 14px; border: {{t.secB}}; border-radius: {{t.btnR}}; background: transparent; color: {{t.secText}}; font-family: {{t.fb}}; font-weight: 700; font-size: 13px; cursor: pointer">Effacer la recherche</button>
+              <a href="#" style="display: inline-flex; align-items: center; height: var(--control-height); padding: 0 14px; box-sizing: border-box; border-radius: {{t.btnR}}; background: {{t.acc}}; color: {{t.onAcc}}; font-weight: 700; font-size: 13px">Créer l'album « {{query}} »</a>
             </span>
           </div>
         </sc-if>
@@ -253,7 +253,7 @@ input::placeholder{color:var(--placeholder);opacity:1}
           </ul>
           <sc-if value="{{dialog.pick}}">
             <label for="d-pick" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Rechercher l'autre album</label>
-            <input id="d-pick" type="search" value="{{dialog.pick.query}}" placeholder="Titre de l'autre album ou de sa série…" style="height: 40px; padding: 0 14px; box-sizing: border-box; border: {{t.inB}}; border-radius: {{t.inR}}; background: {{t.inBg}}; color: {{t.text}}; font: inherit">
+            <input id="d-pick" type="search" value="{{dialog.pick.query}}" placeholder="Titre de l'autre album ou de sa série…" style="height: var(--control-height); padding: 0 14px; box-sizing: border-box; border: {{t.inB}}; border-radius: {{t.inR}}; background: {{t.inBg}}; color: {{t.text}}; font: inherit">
             <sc-if value="{{dialog.pick.title}}"><span id="d-pick-title" style="font-size: 14px; font-weight: 700">{{dialog.pick.title}}</span></sc-if>
             <div role="radiogroup" aria-label="{{dialog.pick.title}}" style="display: flex; flex-direction: column; gap: 4px">
               <sc-for list="{{dialog.pick.items}}" as="c">
@@ -268,8 +268,8 @@ input::placeholder{color:var(--placeholder);opacity:1}
           <sc-if value="{{dialog.note}}"><span style="font-size: 13px; color: {{t.muted}}">{{dialog.note}}</span></sc-if>
         </div>
         <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding-top: 4px">
-          <button type="button" onClick="{{closeDialog}}" style="height: 38px; padding: 0 16px; border: {{t.secB}}; border-radius: {{t.btnR}}; background: transparent; color: {{t.secText}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer">{{dialog.cancel}}</button>
-          <sc-if value="{{dialog.confirm}}"><button type="button" onClick="{{closeDialog}}" style="height: 38px; padding: 0 16px; border: 0; border-radius: {{t.btnR}}; background: {{dialog.confirmBg}}; color: {{dialog.confirmFg}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer">{{dialog.confirm}}</button></sc-if>
+          <button type="button" onClick="{{closeDialog}}" style="height: var(--control-height); padding: 0 16px; border: {{t.secB}}; border-radius: {{t.btnR}}; background: transparent; color: {{t.secText}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer">{{dialog.cancel}}</button>
+          <sc-if value="{{dialog.confirm}}"><button type="button" onClick="{{closeDialog}}" style="height: var(--control-height); padding: 0 16px; border: 0; border-radius: {{t.btnR}}; background: {{dialog.confirmBg}}; color: {{dialog.confirmFg}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer">{{dialog.confirm}}</button></sc-if>
         </div>
       </div>
     </div>
@@ -380,7 +380,7 @@ const THEMES = {
   },
   librairie: {
     ...BASE,
-    bg: '#F5EEDF', text: '#2A2420', muted: '#76654F', line: '#B8924A',
+    bg: '#F5EEDF', text: '#2A2420', muted: '#76654F', line: '#B8924A', svBg: '#F0E7D4', svBar: '#1E3B2F',
     acc: '#1E3B2F', onAcc: '#F5EEDF', link: '#A3472F', warn: '#B5523B', onWarn: '#FBF7EE', del: '#A3472F', nBg: '#EFE6D2', nFg: '#2A2420',
     fd: "'DM Serif Display', Georgia, serif", fdw: '400', fb: 'Karla, system-ui, sans-serif',
     cBg: '#FBF7EE', cB: '1px solid #B8924A', cBT: '1px solid #B8924A', cR: '2px', cPad: 'clamp(14px, 2.2vw, 22px)', cSh: '0 1px 4px rgba(42,36,32,.12)', hiSh: '0 1px 4px rgba(42,36,32,.12)',
@@ -393,7 +393,7 @@ const THEMES = {
   },
   vignettes: {
     ...BASE,
-    bg: '#FFF4D6', text: '#23323A', muted: '#5B6B72', line: '#9DB8BD',
+    bg: '#FFF4D6', text: '#23323A', muted: '#5B6B72', line: '#9DB8BD', svBg: '#DDF0F2', svBar: '#0F7C8C',
     acc: '#0F7C8C', onAcc: '#FFFFFF', link: '#0F7C8C', warn: '#C8366B', onWarn: '#FFFFFF', del: '#B42E5E', nBg: '#9DD6DD', nFg: '#23323A',
     fd: "'Baloo 2', sans-serif", fdw: '800', fb: 'Nunito, system-ui, sans-serif',
     cBg: '#FFFBEF', cB: '3px solid #0F7C8C', cBT: '3px solid #0F7C8C', cR: '20px', cPad: '26px clamp(14px, 2.2vw, 22px) clamp(14px, 2.2vw, 22px)',
@@ -443,7 +443,7 @@ const EXAMPLES = {
 };
 
 const FILTERS = [
-  ['Série', 'serie'], ['Auteur', 'auteur'], ['Éditeur', 'editeur'], ['Collection éditeur', 'collectionEditeur'],
+  ['Série', 'serie'], ['Auteur', 'auteur'], ['Éditeur', 'editeur'], ['Collection', 'collectionEditeur'],
   ['Genre', 'genre'], ['Univers', 'univers'], ['Possession', 'possession']
 ];
 const CHEVRON = 'M6 9l6 6 6-6';
@@ -534,8 +534,8 @@ class View extends Mockup {
       : 'repeating-linear-gradient(135deg, rgba(127,127,127,.42) 0 6px, rgba(127,127,127,.24) 6px 12px)');
     // The row of the album just saved (« enregistree » setting, on the third row): a light tint of the theme and a bar on
     // its leading edge (visuel/listes/principes-communs.md, fiche enregistrée, decision of the user, #346).
-    const savedBg = t.svBg ?? ('color-mix(in srgb, ' + t.acc + ' 22%, ' + cardBg + ')');
-    const savedBar = 'inset 5px 0 0 ' + (t.svBar ?? t.text);
+    const savedBg = t.svBg;
+    const savedBar = 'inset 5px 0 0 ' + t.svBar;
     const rows = x.rows.map((a, i) => {
       // Owned editions and purchase intents are counted apart: an intent is never one of the editions.
       const [owned, intents] = a.eds;
@@ -601,11 +601,12 @@ class View extends Mockup {
       mergeIcon: MERGE,
       closeDialog: () => this.setState({ dialog: null }),
       menu: [
-        { label: 'Accueil', items: [menuItem('Tableau de bord', '', false), menuItem('Nouvelle édition', '', false)] },
-        { label: 'Collection', items: [menuItem('Albums', '2 847', true), menuItem('Séries', '412', false), menuItem('Éditions', '2 913', false), menuItem("Intentions d'acquisition", '18', false)] },
+        { label: 'Accueil', items: [menuItem('Tableau de bord', '', false)] },
+        { label: 'Collection', items: [menuItem('Séries', '412', false), menuItem('Albums', '2 847', true), menuItem('Éditions', '2 913', false), menuItem("Intentions d'acquisition", '18', false)] },
         { label: 'Auteurs et éditeurs', items: [menuItem('Auteurs', '1 106', false), menuItem('Éditeurs', '96', false)] },
         { label: 'Référentiels', items: [menuItem('Genres', '24', false), menuItem('Univers', '37', false)] },
-        { label: 'Réglages', items: [menuItem('Paramétrage', '', false), menuItem('Statistiques privées', '', false)] }
+        { label: 'Consultation', items: [menuItem('Recherches enregistrées', '5', false)] },
+        { label: 'Réglages', items: [menuItem('Paramétrage', '', false), menuItem('Statistiques privées', '', false), menuItem('Journal des modifications', '', false)] }
       ]
     };
   }

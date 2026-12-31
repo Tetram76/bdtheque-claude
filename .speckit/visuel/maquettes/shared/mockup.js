@@ -6,6 +6,8 @@
 //     an attribute made of a single {{path}} takes the value itself: a function becomes an event
 //     listener (onClick="{{toggle}}"), true sets an empty attribute, false/null/undefined removes it;
 //   - <sc-for list="{{path}}" as="name"> to repeat its content for each item of a list;
+//   - data-for="{{path}}" data-as="name" on a table row, to repeat that row: the parser moves any other
+//     element out of a table;
 //   - <sc-if value="{{path}}"> to keep its content only when the value is truthy;
 //   - data-scroll-hint on a wrapper whose child [data-scroll] scrolls horizontally (by touch, by the mouse
 //     wheel, or by clicking an edge chevron), with --hint-bg
@@ -100,6 +102,13 @@
         }
       } else if (node.localName === 'sc-if') {
         if (resolve(expressionOf(node, 'value'), scopes)) renderChildren(node, target, scopes);
+      } else if (node.dataset.for) {
+        const row = node.cloneNode(true);
+        row.removeAttribute('data-for');
+        row.removeAttribute('data-as');
+        for (const item of resolve(expressionOf(node, 'data-for'), scopes) ?? []) {
+          target.appendChild(renderElement(row, [...scopes, { [node.dataset.as]: item }]));
+        }
       } else {
         target.appendChild(renderElement(node, scopes));
       }
@@ -169,6 +178,13 @@
 [data-scroll-hint]::before{content:'‹';left:0;justify-content:flex-start;background:linear-gradient(to left,transparent,var(--hint-bg) 55%)}
 [data-scroll-hint]::after{content:'›';right:0;justify-content:flex-end;background:linear-gradient(to right,transparent,var(--hint-bg) 55%)}
 [data-scroll-hint].more-left::before,[data-scroll-hint].more-right::after{opacity:1;pointer-events:auto;cursor:pointer}`;
+
+  // A control has the same height on every page for a given screen width, and no button is smaller than 40 px on a
+  // smartphone (visuel/charte-graphique/convivialite-et-efficacite.md): the sizes of the application (themes/base.css).
+  // A button smaller than the controls takes max(its own size, var(--button-min-size)).
+  const CONTROL_SIZE_STYLE = `
+:root{--control-height:40px;--button-min-size:40px}
+@media (min-width: 768px){:root{--control-height:36px;--button-min-size:0px}}`;
 
   // Without a touch screen nothing scrolls a bar whose scrollbar is hidden: a chevron scrolls it by most
   // of its width when clicked (a click on a pseudo-element reaches its host), and the mouse wheel
@@ -242,7 +258,7 @@
   Mockup.mount = function (View, declaredSettings) {
     settings = declaredSettings ?? {};
     const style = document.createElement('style');
-    style.textContent = SCROLL_HINT_STYLE;
+    style.textContent = CONTROL_SIZE_STYLE + SCROLL_HINT_STYLE;
     document.head.append(style);
     template = document.getElementById('view');
     root = document.getElementById('mockup');

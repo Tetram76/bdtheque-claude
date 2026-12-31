@@ -60,14 +60,14 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
       <nav aria-label="Navigation principale" data-scroll-hint="" style="flex: 999 1 220px; --hint-bg: {{hintBg}}">
         <ul data-scroll="" style="margin: 0; padding: 0; list-style: none; display: flex; gap: 4px; white-space: nowrap">
           <sc-for list="{{nav}}" as="n" hint-placeholder-count="6">
-            <li style="flex: none; display: inline-flex; align-items: center; border-radius: {{t.btnR}}; background: {{n.bg}}; color: {{n.fg}}" data-anchor="{{n.anchor}}"><a href="#" aria-current="{{n.current}}" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 {{n.padEnd}} 0 12px; color: inherit; font-weight: 700; font-size: 14px; text-transform: {{t.navTT}}; text-decoration: {{n.deco}}; text-decoration-color: {{t.navLine}}; text-decoration-thickness: 3px; text-underline-offset: 6px">{{n.label}}</a><sc-if value="{{n.popup}}" hint-placeholder-val="{{false}}"><button type="button" aria-label="Recherches enregistrées" aria-haspopup="menu" aria-expanded="{{n.expanded}}" style="display: inline-flex; align-items: center; justify-content: center; width: {{n.arrowW}}; min-height: 22px; margin-right: 4px; padding: 0 0 0 {{n.arrowPad}}; border: 0; border-left: {{n.rule}}; border-radius: 0; background: transparent; color: inherit; font-size: 10px; cursor: pointer">▼</button></sc-if></li>
+            <li style="flex: none; display: inline-flex; align-items: center; border-radius: {{t.btnR}}; background: {{n.bg}}; color: {{n.fg}}" data-anchor="{{n.anchor}}"><a href="#" aria-current="{{n.current}}" style="display: inline-flex; align-items: center; min-height: var(--control-height); padding: 0 {{n.padEnd}} 0 12px; color: inherit; font-weight: 700; font-size: 14px; text-transform: {{t.navTT}}; text-decoration: {{n.deco}}; text-decoration-color: {{t.navLine}}; text-decoration-thickness: 3px; text-underline-offset: 6px">{{n.label}}</a><sc-if value="{{n.popup}}" hint-placeholder-val="{{false}}"><button type="button" aria-label="Recherches enregistrées" aria-haspopup="menu" aria-expanded="{{n.expanded}}" style="display: inline-flex; align-items: center; justify-content: center; width: {{n.arrowW}}; min-height: max(22px, var(--button-min-size)); margin-right: 4px; padding: 0 0 0 {{n.arrowPad}}; border: 0; border-left: {{n.rule}}; border-radius: 0; background: transparent; color: inherit; font-size: 10px; cursor: pointer">▼</button></sc-if></li>
           </sc-for>
         </ul>
       </nav>
       <div style="flex: 1 1 260px; max-width: 380px; min-width: 0; margin-left: auto; display: flex; justify-content: flex-end; align-items: center; gap: 8px">
         <label for="find" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Rechercher</label>
-        <input id="find" type="search" placeholder="Rechercher…" style="flex: 1 1 220px; max-width: 320px; min-width: 0; height: 38px; padding: 0 14px; box-sizing: border-box; border: {{t.hInB}}; border-radius: {{t.inR}}; background: {{t.hInBg}}; color: {{t.hInText}}; font: inherit">
-        <button type="button" aria-label="Aide sur cette page" style="width: 38px; height: 38px; flex: none; border: {{t.helpB}}; border-radius: {{t.helpR}}; background: {{t.helpBg}}; color: {{t.helpText}}; font-family: {{t.fd}}; font-weight: 700; font-size: 18px; cursor: pointer">?</button>
+        <input id="find" type="search" placeholder="Rechercher…" style="flex: 1 1 220px; max-width: 320px; min-width: 0; height: var(--control-height); padding: 0 14px; box-sizing: border-box; border: {{t.hInB}}; border-radius: {{t.inR}}; background: {{t.hInBg}}; color: {{t.hInText}}; font: inherit">
+        <button type="button" aria-label="Aide sur cette page" style="width: var(--control-height); height: var(--control-height); flex: none; border: {{t.helpB}}; border-radius: {{t.helpR}}; background: {{t.helpBg}}; color: {{t.helpText}}; font-family: {{t.fd}}; font-weight: 700; font-size: 18px; cursor: pointer">?</button>
       </div>
     </div>
     <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
@@ -221,7 +221,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
           </div>
 
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding-top: 14px; border-top: {{t.rowB}}">
-            <button type="submit" style="display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px; border: 0; border-radius: {{t.btnR}}; background: {{t.acc}}; color: {{t.onAcc}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0M20 20l-4-4"></path></svg>Rechercher</button>
+            <button type="submit" style="display: inline-flex; align-items: center; gap: 8px; min-height: var(--control-height); padding: 0 18px; border: 0; border-radius: {{t.btnR}}; background: {{t.acc}}; color: {{t.onAcc}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0M20 20l-4-4"></path></svg>Rechercher</button>
             <button type="button" style="{{secBtn}}">Optimiser</button>
             <a href="#" style="color: {{t.link}}; font-weight: 700; text-decoration: underline">Tout effacer</a>
           </div>
@@ -233,7 +233,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,cu
           <h2 id="s-results" style="position: relative; align-self: flex-start; margin: {{t.h2lift}} 0 0; display: flex; align-items: center; gap: 12px; padding: {{t.h2pad}}; border-radius: {{t.h2r}}; border-bottom: {{t.h2line}}; background: {{t.h2bg}}; color: {{t.h2c}}; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-style: {{t.h2fs}}; font-size: {{t.h2size}}; line-height: 1.15; text-transform: {{t.h2tt}}; text-shadow: {{t.h2sh}}; transform: rotate({{t.h2rot}})"><span aria-hidden="true" style="display: {{t.mkDisp}}; flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 6px solid #1B2350; background: #FFFFFF"></span>Résultats<sc-if value="{{t.tail}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" data-tail="" style="position: absolute; left: 26px; bottom: -8px; width: 16px; height: 16px; border-radius: 0 0 14px 0; transform: skewX(-25deg); background: {{t.h2bg}}"></span></sc-if></h2>
 
           <sc-if value="{{isError}}" hint-placeholder-val="{{false}}">
-            <div role="alert" style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 2px solid {{t.warnLine}}; border-radius: {{nest.r}}; background: {{nest.bg}}">
+            <div role="alert" style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 2px solid {{t.warnFrame}}; border-radius: {{nest.r}}; background: {{nest.bg}}">
               <span aria-hidden="true" style="width: 26px; height: 26px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: {{t.warnLine}}; color: #FFFFFF; font-weight: 800">!</span>
               <span style="display: flex; flex-direction: column"><strong style="font-size: 13px; text-transform: uppercase; letter-spacing: .04em">Action refusée</strong><span>Un critère de la recherche n'a pas de valeur.</span></span>
             </div>
@@ -437,6 +437,11 @@ const THEMES = {
 // (shared/couverture-theme.js).
 THEMES.couverture = { ...THEMES.festival, ...COUVERTURE_THEME };
 
+// The alert colour of each theme (themes/*.css), for the notice of a refused action and the condition in fault; the frame of
+// « La planche encrée » stays its ink.
+const ALERT = { planche: '#C2410C', gazette: '#9A3D12', sommaire: '#DE1C2B', festival: '#C2412F', fanzine: '#C4007A', librairie: '#B5523B', vignettes: '#C8366B', couverture: '#A35200' };
+for (const [name, colour] of Object.entries(ALERT)) Object.assign(THEMES[name], { warnLine: colour, warnFrame: name === 'planche' ? THEMES[name].text : colour });
+
 // On a coloured header, the active entry takes the header's own highlight rather than the page accent.
 const NAV_ACTIVE = { vignettes: ['#FFD23F', '#23323A'], couverture: ['#FFFFFF', '#14295A'] };
 
@@ -537,9 +542,9 @@ class View extends Mockup {
     const searched = false;
     // A control of the criteria: the field of the theme, on the page or its block.
     const ctlBorder = t.inB ?? t.secB;
-    const ctl = 'min-height: 38px; padding: 0 12px; box-sizing: border-box; border: ' + ctlBorder + '; border-radius: ' + t.inR
+    const ctl = 'min-height: var(--control-height); padding: 0 12px; box-sizing: border-box; border: ' + ctlBorder + '; border-radius: ' + t.inR
       + '; background-color: ' + (t.inBg ?? 'transparent') + '; color: ' + t.text + '; font: inherit; font-weight: 400';
-    const add = 'min-height: 34px; padding: 0 14px; border: ' + t.secB + '; border-radius: ' + t.btnR + '; background: transparent; color: '
+    const add = 'min-height: var(--control-height); padding: 0 14px; border: ' + t.secB + '; border-radius: ' + t.btnR + '; background: transparent; color: '
       + t.secText + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 13px; cursor: pointer';
     const badge = (s) => ({
       badge: s === 'own' ? 'Possédé' : (s === 'intent' ? 'Intention' : 'Catalogué'),
@@ -555,7 +560,7 @@ class View extends Mockup {
       t,
       ctl, add,
       // A secondary action of the criteria, beside « Rechercher ».
-      secBtn: 'display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; box-sizing: border-box; border: ' + t.secB + '; border-radius: '
+      secBtn: 'display: inline-flex; align-items: center; min-height: var(--control-height); padding: 0 18px; box-sizing: border-box; border: ' + t.secB + '; border-radius: '
         + t.btnR + '; background: transparent; color: ' + t.secText + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 14px; cursor: pointer',
       hintBg: t.hBg === 'transparent' ? t.bg : t.hBg,
       nav: [navItem('Accueil', false), navItem('Albums', false), navItem('Séries', false), navItem('Auteurs', false),
@@ -572,7 +577,7 @@ class View extends Mockup {
       chip: 'display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 4px 0 10px; box-sizing: border-box; border: '
         + (pageTag.b) + '; border-radius: ' + t.chipR + '; background: ' + pageTag.bg + '; color: ' + pageTag.fg
         + '; font-weight: 700; font-size: 13px',
-      chipX: 'width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; font: inherit; cursor: pointer',
+      chipX: 'width: max(22px, var(--button-min-size)); height: max(22px, var(--button-min-size)); padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; font: inherit; cursor: pointer',
       entities: ENTITIES.map((label) => ({ label, selected: label === 'albums' })),
       withGroup: state !== 'vierge' && state !== 'erreur',
       searched,
@@ -587,9 +592,9 @@ class View extends Mockup {
       isReplay,
       isSearchPage: !isReplay,
       withSaved: false,
-      primary: 'display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px; border: 0; border-radius: ' + t.btnR
+      primary: 'display: inline-flex; align-items: center; gap: 8px; min-height: var(--control-height); padding: 0 18px; border: 0; border-radius: ' + t.btnR
         + '; background: ' + t.acc + '; color: ' + t.onAcc + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 14px; cursor: pointer',
-      secondary: 'display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; box-sizing: border-box; border: ' + t.secB
+      secondary: 'display: inline-flex; align-items: center; min-height: var(--control-height); padding: 0 18px; box-sizing: border-box; border: ' + t.secB
         + '; border-radius: ' + t.btnR + '; background: transparent; color: ' + t.secText + '; font-family: ' + t.fb
         + '; font-weight: 700; font-size: 14px; white-space: nowrap; text-decoration: none',
       // The value of a variable condition in the explanation in plain words, waiting to be given.

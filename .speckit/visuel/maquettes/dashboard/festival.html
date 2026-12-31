@@ -44,9 +44,9 @@ a:hover{color:#BF4F3F}
     <div style="display: flex; gap: 6px; flex: {{tools.flex}}">
       <sc-if value="{{full}}">
       <label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Rechercher</label>
-      <input id="q" type="search" placeholder="Rechercher…" style="flex: 1; min-width: 0; height: 38px; padding: 0 14px; border: 2px solid #1B2350; border-radius: 999px; background: #FFFFFF; color: #1B2350; font: inherit; outline: none">
+      <input id="q" type="search" placeholder="Rechercher…" style="flex: 1; min-width: 0; height: var(--control-height); padding: 0 14px; border: 2px solid #1B2350; border-radius: 999px; background: #FFFFFF; color: #1B2350; font: inherit; outline: none">
       </sc-if>
-      <button type="button" aria-label="Aide sur cette page" style="width: 38px; height: 38px; flex: none; border: 0; border-radius: 50%; background: #F6C343; color: #1B2350; font: 800 19px 'Bricolage Grotesque', sans-serif; cursor: pointer">?</button>
+      <button type="button" aria-label="Aide sur cette page" style="width: var(--control-height); height: var(--control-height); flex: none; border: 0; border-radius: 50%; background: #F6C343; color: #1B2350; font: 800 19px 'Bricolage Grotesque', sans-serif; cursor: pointer">?</button>
     </div>
   </header>
 
@@ -206,14 +206,14 @@ a:hover{color:#BF4F3F}
             <div style="flex: 1 1 260px; position: relative; padding: 14px 18px 30px; border-radius: 18px; background: {{k.bg}}; color: #1B2350">
               <div style="font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase">{{k.label}}</div>
               <div style="font-weight: 800; font-size: clamp(28px, 3.6vw, 38px); line-height: 1.1">{{k.cur}}</div>
-              <div style="font-weight: 700; font-size: 16px; color: #1F3A93">{{k.today}} en euros du jour</div>
+              <div style="font-weight: 700; font-size: 16px; color: #1F3A93">{{k.today}} du jour</div>
               <span aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 12px; height: 10px; background: #1B2350; opacity: .85"></span>
             </div>
           </sc-for>
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px">
           <sc-for list="{{prices}}" as="p" hint-placeholder-count="4">
-            <div style="padding: 8px 12px; border-radius: 12px; background: #FFFFFF; font-size: 15px; border-left: 6px solid {{p.c}}"><div style="font-size: 14px; color: #5B6290">{{p.label}}</div><strong>{{p.cur}}</strong> · {{p.today}}</div>
+            <div style="padding: 8px 12px; border-radius: 12px; background: #FFFFFF; font-size: 15px; border-left: 6px solid {{p.c}}"><div style="font-size: 14px; color: #5B6290">{{p.label}}</div><strong>{{p.cur}}</strong> · {{p.today}} du jour</div>
           </sc-for>
         </div>
         <p style="margin: 0; font-size: 13px; color: #5B6290">Montants en euros courants, puis en euros du jour. Estimation : prix connus + 497 éditions sans prix. 12 montants non convertibles exclus · 25 éditions gratuites non valorisées.</p>

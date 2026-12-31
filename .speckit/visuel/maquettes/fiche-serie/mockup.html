@@ -14,7 +14,7 @@ input::placeholder{color:inherit}
 summary{cursor:pointer}
 /* The mention of the kind of a record is alone on its line, over the visual: beside the visual, the identity starts under it. */
 @media (min-width: 780px){.kind-room{padding-top:28px}}
-@media (max-width: 599px){.edit-link{width:34px;padding:0 !important;justify-content:center}.edit-label{display:none}}
+@media (max-width: 599px){.edit-link{width:var(--control-height);padding:0 !important;justify-content:center}.edit-label{display:none}}
 </style>
 <script src="../shared/mockup.js"></script>
 <script src="../shared/couverture-theme.js"></script>
@@ -36,14 +36,14 @@ summary{cursor:pointer}
       <nav aria-label="Navigation principale" data-scroll-hint="" style="flex: 999 1 220px; --hint-bg: {{hintBg}}">
         <ul data-scroll="" style="margin: 0; padding: 0; list-style: none; display: flex; gap: 4px; white-space: nowrap">
           <sc-for list="{{nav}}" as="n" hint-placeholder-count="6">
-            <li style="flex: none"><a href="#" aria-current="{{n.current}}" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: {{t.btnR}}; background: {{n.bg}}; color: {{n.fg}}; font-weight: 700; font-size: 14px; text-transform: {{t.navTT}}; text-decoration: {{n.deco}}; text-decoration-color: {{t.navLine}}; text-decoration-thickness: 3px; text-underline-offset: 6px">{{n.label}}</a></li>
+            <li style="flex: none"><a href="#" aria-current="{{n.current}}" style="display: inline-flex; align-items: center; min-height: var(--control-height); padding: 0 12px; border-radius: {{t.btnR}}; background: {{n.bg}}; color: {{n.fg}}; font-weight: 700; font-size: 14px; text-transform: {{t.navTT}}; text-decoration: {{n.deco}}; text-decoration-color: {{t.navLine}}; text-decoration-thickness: 3px; text-underline-offset: 6px">{{n.label}}</a></li>
           </sc-for>
         </ul>
       </nav>
       <div style="flex: 1 1 260px; max-width: 380px; min-width: 0; margin-left: auto; display: flex; justify-content: flex-end; align-items: center; gap: 8px">
         <label for="find" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Rechercher</label>
-        <input id="find" type="search" placeholder="Rechercher…" style="flex: 1 1 220px; max-width: 320px; min-width: 0; height: 38px; padding: 0 14px; box-sizing: border-box; border: {{t.hInB}}; border-radius: {{t.inR}}; background: {{t.hInBg}}; color: {{t.hInText}}; font: inherit">
-        <button type="button" aria-label="Aide sur cette page" style="width: 38px; height: 38px; flex: none; border: {{t.helpB}}; border-radius: {{t.helpR}}; background: {{t.helpBg}}; color: {{t.helpText}}; font-family: {{t.fd}}; font-weight: 700; font-size: 18px; cursor: pointer">?</button>
+        <input id="find" type="search" placeholder="Rechercher…" style="flex: 1 1 220px; max-width: 320px; min-width: 0; height: var(--control-height); padding: 0 14px; box-sizing: border-box; border: {{t.hInB}}; border-radius: {{t.inR}}; background: {{t.hInBg}}; color: {{t.hInText}}; font: inherit">
+        <button type="button" aria-label="Aide sur cette page" style="width: var(--control-height); height: var(--control-height); flex: none; border: {{t.helpB}}; border-radius: {{t.helpR}}; background: {{t.helpBg}}; color: {{t.helpText}}; font-family: {{t.fd}}; font-weight: 700; font-size: 18px; cursor: pointer">?</button>
       </div>
     </div>
   </header>
@@ -54,7 +54,7 @@ summary{cursor:pointer}
       <a href="#" style="color: {{t.link}}; font-weight: 700">Séries</a> <span aria-hidden="true">›</span> <span>{{s.title}}</span>
     </nav>
     <sc-if value="{{admin}}" hint-placeholder-val="{{false}}">
-      <a href="#" class="edit-link" aria-label="Modifier la série" style="flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; box-sizing: border-box; border: {{t.secB}}; border-radius: {{t.btnR}}; background: {{t.bg}}; color: {{t.secText}}; font-weight: 700; font-size: 13px; text-decoration: none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z M13.5 6.5l4 4"></path></svg><span class="edit-label">Modifier la série</span></a>
+      <a href="#" class="edit-link" aria-label="Modifier la série" style="flex: none; display: inline-flex; align-items: center; gap: 6px; height: var(--control-height); padding: 0 12px; box-sizing: border-box; border: {{t.secB}}; border-radius: {{t.btnR}}; background: {{t.bg}}; color: {{t.secText}}; font-weight: 700; font-size: 13px; text-decoration: none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z M13.5 6.5l4 4"></path></svg><span class="edit-label">Modifier la série</span></a>
     </sc-if>
     </div>
 
@@ -99,7 +99,7 @@ summary{cursor:pointer}
           <dl style="margin: 0; display: flex; flex-wrap: wrap; gap: 4px 32px">
             <sc-if value="{{s.hasPublisher}}" hint-placeholder-val="{{true}}"><div style="display: flex; gap: 10px; align-items: baseline">
               <dt style="font-weight: 700">Éditeur</dt>
-              <dd style="margin: 0"><sc-if value="{{s.publisherLink}}" hint-placeholder-val="{{true}}"><a href="{{s.publisherUrl}}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 4px; color: {{t.link}}">{{s.publisher}}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="site externe" role="img"><path d="M7 17L17 7 M9 7h8v8"></path></svg></a></sc-if><sc-if value="{{s.publisherText}}" hint-placeholder-val="{{false}}">{{s.publisher}}</sc-if></dd>
+              <dd style="margin: 0"><sc-if value="{{s.publisherLink}}" hint-placeholder-val="{{true}}"><a href="{{s.publisherUrl}}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 4px; color: {{t.link}}">{{s.publisher}}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="site externe" role="img"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18"></path></svg></a></sc-if><sc-if value="{{s.publisherText}}" hint-placeholder-val="{{false}}">{{s.publisher}}</sc-if></dd>
             </div></sc-if>
             <sc-if value="{{s.hasCollection}}" hint-placeholder-val="{{true}}"><div style="display: flex; gap: 10px; align-items: baseline">
               <dt style="font-weight: 700">Collection</dt>
@@ -116,7 +116,7 @@ summary{cursor:pointer}
                   <dd style="flex: 1 1 220px; min-width: 0; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px">
                     <sc-for list="{{c.shown}}" as="p" hint-placeholder-count="6"><a href="#" style="display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; box-sizing: border-box; border: 1px solid {{t.line}}; border-radius: {{t.btnR}}; color: {{t.text}}; font-weight: 700; font-size: 13px">{{p.name}}</a></sc-for>
                     <sc-if value="{{c.none}}" hint-placeholder-val="{{false}}"><span style="color: {{t.muted}}">Non crédité</span></sc-if>
-                    <sc-if value="{{c.more}}" hint-placeholder-val="{{false}}"><button type="button" aria-expanded="{{c.expanded}}" onClick="{{c.toggle}}" style="min-height: 26px; padding: 0 8px; border: 0; background: transparent; color: {{t.link}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">{{c.moreLabel}}</button></sc-if>
+                    <sc-if value="{{c.more}}" hint-placeholder-val="{{false}}"><button type="button" aria-expanded="{{c.expanded}}" onClick="{{c.toggle}}" style="min-height: max(26px, var(--button-min-size)); padding: 0 8px; border: 0; background: transparent; color: {{t.link}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">{{c.moreLabel}}</button></sc-if>
                   </dd>
                 </div>
               </sc-for>
@@ -403,7 +403,7 @@ const EXAMPLES = {
     summary: "Après une greffe de cerveau, un jeune homme sent une autre personnalité, inquiétante, gagner peu à peu du terrain en lui : un récit de perte d'identité, adapté d'un roman japonais.",
     notes: '',
     albums: [['Tome 1', '', 'tome', 'own', 0], ['Tome 2', '', 'tome', 'own', 0], ['Tome 3', '', 'tome', 'own', 0], ['Tome 4', '', 'tome', 'own', 0]],
-    meta: 'Série créée le 2 février 2026, modifiée le 2 février 2026.'
+    meta: 'Série créée le 2 février 2026.'
   },
   // A sparse series: a single album, and no publisher, collection, planned count nor summary.
   courte: {
@@ -416,7 +416,7 @@ const EXAMPLES = {
     summary: '',
     notes: '',
     albums: [['T. 1', 'Le Départ', 'tome', 'own', 3]],
-    meta: 'Série créée le 9 octobre 2026, modifiée le 9 octobre 2026.'
+    meta: 'Série créée le 9 octobre 2026.'
   },
   // A series just created: no album, author, genre nor status yet.
   vide: {
@@ -429,7 +429,7 @@ const EXAMPLES = {
     summary: '',
     notes: '',
     albums: [],
-    meta: 'Série créée le 13 octobre 2026, modifiée le 13 octobre 2026.'
+    meta: 'Série créée le 13 octobre 2026.'
   }
 };
 const GENERIC_CARD = 'rgba(127,127,127,.35)';
