@@ -431,6 +431,11 @@
     aspect-ratio: 3 / 4;
 }
 
+[data-theme="magazine"] [data-area="spotlight"] .cover-volume svg.cover-landscape {
+    inline-size: min(100cqi, 133.33cqb);
+    aspect-ratio: 4 / 3;
+}
+
 /* The contents: each entry under a black rule, thick for the first, its large page number in an ink of the magazine
    beside its title, in bold, and its texts; the last closed by a thick rule. The page numbers are a decoration. */
 [data-theme="magazine"] .home-board > :is([data-area="latest"], [data-area="value"], [data-area="statistics"], [data-area="browse"], [data-area="start"]) {

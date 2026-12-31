@@ -25,10 +25,10 @@ public sealed class SeriesListTests : BunitContext, IDisposable
 {
     private static readonly SeriesCatalogListItem Gaston = new(
         Guid.Parse("01900000-0000-7000-8000-000000000011"), "Gaston", SeriesStatus.Completed,
-        new SeriesOverview(3, [new AlbumCover(Guid.Parse("01900000-0000-7000-8000-0000000000c1"), TestCovers.Palette), null, null]), 1, true);
+        new SeriesOverview(3, [new AlbumCover(Guid.Parse("01900000-0000-7000-8000-0000000000c1"), TestCovers.Palette), TestCovers.Generic, TestCovers.Generic]), 1, true);
 
     private static readonly SeriesCatalogListItem Blueberry = new(
-        Guid.Parse("01900000-0000-7000-8000-000000000012"), "Blueberry", null, new SeriesOverview(28, [null, null, null]), 0, false);
+        Guid.Parse("01900000-0000-7000-8000-000000000012"), "Blueberry", null, new SeriesOverview(28, [TestCovers.Generic, TestCovers.Generic, TestCovers.Generic]), 0, false);
 
     private static readonly SeriesCatalogListItem Empty = new(
         Guid.Parse("01900000-0000-7000-8000-000000000013"), "Zorro", SeriesStatus.Abandoned, new SeriesOverview(0, []), 0, false);

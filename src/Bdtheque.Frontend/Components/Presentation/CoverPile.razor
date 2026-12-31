@@ -7,12 +7,13 @@
 <span class="cover-pile">
     @for (var place = SeriesOverview.FirstVolumeCount - 1; place >= 0; place--)
     {
-        <Cover VisualId="@(place < Covers.Count ? Covers[place]?.VisualId : null)" Blank="@(place >= Covers.Count)" />
+        var cover = place < Covers.Count ? Covers[place] : null;
+        <Cover VisualId="cover?.VisualId" Landscape="cover is { IsLandscapeGeneric: true }" Blank="cover is null" />
     }
 </span>
 
 @code {
     /// <summary>The covers of the first regular volumes of the series (<see cref="SeriesOverview.FirstVolumeCovers"/>).</summary>
     [Parameter, EditorRequired]
-    public IReadOnlyList<AlbumCover?> Covers { get; set; } = [];
+    public IReadOnlyList<AlbumCover> Covers { get; set; } = [];
 }

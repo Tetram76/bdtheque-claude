@@ -28,7 +28,7 @@ public sealed class AdminSeriesTests : BunitContext, IDisposable
 
     private static readonly SeriesAdminListItem Barracuda = new(
         Guid.Parse("01900000-0000-7000-8000-000000000001"), "Barracuda", SeriesStatus.Completed,
-        new SeriesOverview(6, [FirstCover, null, null]), 6, true, new DateTimeOffset(2026, 9, 3, 8, 0, 0, TimeSpan.Zero), 41);
+        new SeriesOverview(6, [FirstCover, TestCovers.Generic, TestCovers.Generic]), 6, true, new DateTimeOffset(2026, 9, 3, 8, 0, 0, TimeSpan.Zero), 41);
 
     private static readonly SeriesAdminListItem Becassine = new(
         Guid.Parse("01900000-0000-7000-8000-000000000002"), "Bécassine", SeriesStatus.InProgress,
@@ -152,7 +152,7 @@ public sealed class AdminSeriesTests : BunitContext, IDisposable
 
         // The back of the pile first: the third and second volumes, without cover, then the first one, in front.
         Assert.Equal(
-            [null, null, VisualMediaRoutes.Display(FirstCover.VisualId)],
+            [null, null, VisualMediaRoutes.Display(FirstCover.VisualId!.Value)],
             pile.QuerySelectorAll(".cover").Select(cover => cover.GetAttribute("src")));
     }
 

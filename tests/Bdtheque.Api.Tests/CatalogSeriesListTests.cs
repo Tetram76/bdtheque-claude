@@ -40,7 +40,7 @@ public sealed class CatalogSeriesListTests(ApiWebApplicationFactory factory) : I
         // Public data its record presents, as the list of the administration does (visuel/listes/listes-de-la-consultation.md).
         Assert.Equal((SeriesStatus.Completed, true), (row.Status, row.IsComplete));
         Assert.Equal(3, row.Overview.AlbumCount);
-        Assert.Equal([cover, null, null], row.Overview.FirstVolumeCovers);
+        Assert.Equal([cover, new AlbumCover(null, null), new AlbumCover(null, null)], row.Overview.FirstVolumeCovers);
         // An album only targeted by an intent is no album of the collection.
         Assert.Equal(1, row.AlbumsInCollectionCount);
     }
@@ -77,7 +77,23 @@ public sealed class CatalogSeriesListTests(ApiWebApplicationFactory factory) : I
         var secondCover = await UploadCoverAsync(second.Id, await CreateIntendedEditionAsync(second.Id, publisher.Id, 1966));
 
         Assert.Equal([intendedCover, secondCover], Assert.Single((await ListAsync($"q={_marker}")).Series.Items).Overview.FirstVolumeCovers);
-        Assert.Equal([ownedCover, null], Assert.Single((await ListAsync($"q={_marker}&state=InCollection")).Series.Items).Overview.FirstVolumeCovers);
+        Assert.Equal([ownedCover, new AlbumCover(null, null)], Assert.Single((await ListAsync($"q={_marker}&state=InCollection")).Series.Items).Overview.FirstVolumeCovers);
+    }
+
+    [Fact]
+    public async Task GenericVisuals_HaveTheShapeOfTheOldestEditionTheListPresents()
+    {
+        var publisher = await CreatePublisherAsync("Dargaud");
+        var series = await CreateSeriesAsync($"Valérian {_marker}");
+        var first = await CreateAlbumAsync(series.Id, 1);
+        await CreateOwnedEditionAsync(first.Id, publisher.Id, 2010, BookOrientation.Landscape);
+        // Older, but only targeted by an intent: the list of all the series presents it, not that of the owned ones.
+        await CreateIntendedEditionAsync(first.Id, publisher.Id, 1970, BookOrientation.Portrait);
+
+        Assert.Equal([new AlbumCover(null, null)], Assert.Single((await ListAsync($"q={_marker}")).Series.Items).Overview.FirstVolumeCovers);
+        Assert.Equal(
+            [new AlbumCover(null, null, IsLandscapeGeneric: true)],
+            Assert.Single((await ListAsync($"q={_marker}&state=InCollection")).Series.Items).Overview.FirstVolumeCovers);
     }
 
     [Fact]
@@ -107,22 +123,24 @@ public sealed class CatalogSeriesListTests(ApiWebApplicationFactory factory) : I
         PostAsync<AlbumForm>("/admin/albums", new AlbumContent(
             null, null, seriesId, AlbumType.Regular, false, volumeNumber, null, null, null, null, null, null, null, [], [], []));
 
-    private async Task<Guid> CreateOwnedEditionAsync(Guid albumId, Guid publisherId, int? publicationYear) =>
+    private async Task<Guid> CreateOwnedEditionAsync(
+        Guid albumId, Guid publisherId, int? publicationYear, BookOrientation? orientation = null) =>
         (await PostAsync<EditionForm>(
             $"/admin/albums/{albumId}/editions",
             new CreateEditionRequest(
                 new EditionContent(
                     publisherId, null, publicationYear, null, null, null, null, null, null, null, false, true, null,
-                    AcquisitionMode.Purchase, false, null, null, null, false, null, null, null, null),
+                    AcquisitionMode.Purchase, false, null, null, null, false, null, null, null, null) with { Orientation = orientation },
                 await GetAlbumVersionAsync(albumId)))).Id;
 
     /// <returns>The edition targeted by the intent, not owned.</returns>
-    private async Task<Guid> CreateIntendedEditionAsync(Guid albumId, Guid publisherId, int? publicationYear)
+    private async Task<Guid> CreateIntendedEditionAsync(
+        Guid albumId, Guid publisherId, int? publicationYear, BookOrientation? orientation = null)
     {
         var intents = await PostAsync<PurchaseIntentsForm>(
             $"/admin/albums/{albumId}/purchase-intents",
             new CreatePurchaseIntentRequest(
-                new PurchaseIntentEditionContent(publisherId, null, publicationYear, null, null, null, null, null, null, null, true),
+                new PurchaseIntentEditionContent(publisherId, null, publicationYear, null, null, null, null, null, null, null, true) with { Orientation = orientation },
                 await GetAlbumVersionAsync(albumId)));
         return intents.Intents.Single(i => i.EditionId is not null).EditionId!.Value;
     }

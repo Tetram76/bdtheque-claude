@@ -59,8 +59,22 @@ public sealed class EditionAdminListTests(ApiWebApplicationFactory factory) : IC
 
         var row = Assert.Single((await ListAsync($"albumId={album.Id}")).Editions.Items);
 
-        Assert.Equal((null, null, AcquisitionMode.Trade, null),
+        Assert.Equal((new AlbumCover(null, null), null, AcquisitionMode.Trade, null),
             (row.Cover, row.Category, row.AcquisitionMode, row.AcquisitionYear));
+    }
+
+    [Fact]
+    public async Task Row_OfAnEditionALItalienneWithoutCover_HasTheGenericVisualOfAHorizontalCover()
+    {
+        var publisher = await CreatePublisherAsync($"Dupuis {_marker}");
+        var album = await CreateAlbumAsync($"Le Gardien et la mouette {_marker}");
+        // Older and upright: an edition is represented by its own visual, never by that of its album.
+        await CreateOwnedEditionAsync(album.Id, publisher.Id, Edition(publisher.Id) with { PublicationYear = 1990, Orientation = BookOrientation.Portrait });
+        await CreateOwnedEditionAsync(album.Id, publisher.Id, Edition(publisher.Id) with { PublicationYear = 2019, Orientation = BookOrientation.Landscape });
+
+        var rows = (await ListAsync($"albumId={album.Id}")).Editions.Items;
+
+        Assert.Equal([new AlbumCover(null, null), new AlbumCover(null, null, IsLandscapeGeneric: true)], rows.Select(row => row.Cover));
     }
 
     [Fact]

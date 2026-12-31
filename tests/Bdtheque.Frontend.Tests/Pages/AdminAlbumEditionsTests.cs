@@ -34,7 +34,7 @@ public sealed class AdminAlbumEditionsTests : BunitContext, IDisposable
 
     private static readonly AlbumEditionItem Reissue = new(
         new EditionSummary(Guid.Parse("01900000-0000-7000-8000-0000000000e2"), Guid.NewGuid(), "Casterman", null, null, 2007, "978-2-203-00120-8"),
-        null, null, BindingType.Hardcover, 62, AcquisitionMode.Gift, null, 0);
+        TestCovers.LandscapeGeneric, null, BindingType.Hardcover, 62, AcquisitionMode.Gift, null, 0);
 
     private static readonly AlbumPurchaseIntentItem OnEdition = new(
         Guid.Parse("01900000-0000-7000-8000-000000000001"),
@@ -110,13 +110,25 @@ public sealed class AdminAlbumEditionsTests : BunitContext, IDisposable
     {
         var album = Open("").Find(".album-brief");
 
-        Assert.Equal(VisualMediaRoutes.Display(Cover.VisualId), album.QuerySelector(".cover")!.GetAttribute("src"));
+        Assert.Equal(VisualMediaRoutes.Display(Cover.VisualId!.Value), album.QuerySelector(".cover")!.GetAttribute("src"));
         Assert.Equal("Les Bijoux de la Castafiore (Tintin - T. 21)", Text(album.QuerySelector(".album-brief-label")!));
         Assert.Equal("Hergé", Text(album.QuerySelector(".album-brief-authors")!));
         Assert.Equal("Première publication : avril 1963", Text(album.QuerySelector(".album-brief-date")!));
         Assert.Equal("Possédé", Text(album.QuerySelector(".tag")!));
         // No help: « Modifier » and the title of the page say enough (visuel/charte-graphique/convivialite-et-efficacite.md, notes).
         Assert.Null(Block(Open(""), "L'album").QuerySelector(".album-editions-help"));
+    }
+
+    // fonctionnel/regles-metier/visuel-par-defaut.md.
+    [Fact]
+    public void GenericVisual_OfAnEditionALItalienne_HasTheShapeOfAHorizontalCover()
+    {
+        Answer(AlbumState.InCollection, [Reissue], [], TestCovers.LandscapeGeneric);
+
+        var page = Open("");
+
+        Assert.NotNull(page.Find(".album-brief-cover svg.cover-landscape"));
+        Assert.NotNull(page.Find(".edition-cover svg.cover-landscape"));
     }
 
     [Fact]
@@ -541,7 +553,7 @@ public sealed class AdminAlbumEditionsTests : BunitContext, IDisposable
         Guid.Parse("01900000-0000-7000-8000-0000000000a5"), "Le Lotus bleu", Guid.NewGuid(), "Tintin", AlbumType.Regular, false, 5, null, null, true);
 
     private static readonly AlbumAdminListItem LotusRow = new(
-        Lotus, null, [new AuthorListItem(Guid.NewGuid(), null, null, "Hergé")], 1936, null, 1, 0, AlbumCollectionState.InCollection,
+        Lotus, TestCovers.Generic, [new AuthorListItem(Guid.NewGuid(), null, null, "Hergé")], 1936, null, 1, 0, AlbumCollectionState.InCollection,
         new DateTimeOffset(2026, 11, 8, 20, 8, 0, TimeSpan.Zero), 7);
 
     private static readonly AlbumListFilters NoAlbumFilters = new(null, null, null, null, null, null);
@@ -559,11 +571,11 @@ public sealed class AdminAlbumEditionsTests : BunitContext, IDisposable
         });
     }
 
-    private void Answer(AlbumState state, IReadOnlyList<AlbumEditionItem> editions, IReadOnlyList<AlbumPurchaseIntentItem> intents) =>
+    private void Answer(AlbumState state, IReadOnlyList<AlbumEditionItem> editions, IReadOnlyList<AlbumPurchaseIntentItem> intents, AlbumCover? cover = null) =>
         _api.Answers[ApiPath] = new AlbumEditionsPage(
             new AlbumAdminListItem(
                 Castafiore with { IsInCollection = state == AlbumState.InCollection },
-                editions.Count > 0 ? Cover : null,
+                cover ?? (editions.Count > 0 ? Cover : TestCovers.Generic),
                 [new AuthorListItem(Guid.NewGuid(), null, null, "Hergé")],
                 1963, 4, editions.Count, intents.Count,
                 state switch

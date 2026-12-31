@@ -1,5 +1,10 @@
 # Journal des changements du .speckit
 
+## 2026-12-31
+
+* **Décision de l'utilisateur** (#830) : le visuel générique d'une édition à l'italienne a la forme d'une couverture horizontale, celui de toute autre édition la forme verticale ; celui d'un album a la forme de la plus ancienne des éditions prises en compte ([Visuel par défaut](fonctionnel/regles-metier/visuel-par-defaut.md), [Couverture d'un album](fonctionnel/regles-metier/couverture-d-un-album.md)).
+* **Choix** (#830) : l'API présente toujours l'élément « couverture », qui porte sans couverture la forme du visuel générique ([Organisation de l'API](choix-implementation/api/organisation-de-l-api.md)).
+
 ## 2026-12-30
 
 * **Choix** (#862) : au rejeu, l'îlot des critères ne relit la recherche enregistrée que si elle a changé depuis, d'après une empreinte que lui donne la page ([Écran de la recherche avancée : mise en œuvre](choix-implementation/recherche-avancee/ecran-de-la-recherche-avancee-mise-en-oeuvre.md)).

@@ -371,11 +371,11 @@ public sealed class UniverseRecordTests : BunitContext, IDisposable
 
     private static AlbumBibliographyItem Album(Guid id, Guid? seriesId, string? seriesTitle, int? volume, string? title, bool owned, AlbumRating? rating = null) =>
         new(new AlbumCard(
-            new AlbumSummary(id, title, seriesId, seriesTitle, AlbumType.Regular, false, volume, null, null, owned), rating, null,
+            new AlbumSummary(id, title, seriesId, seriesTitle, AlbumType.Regular, false, volume, null, null, owned), rating, TestCovers.Generic,
             owned ? AlbumCollectionState.InCollection : AlbumCollectionState.OutsideCollection), []);
 
     private static SeriesBibliographyItem Series(Guid id, string title, int albumCount, bool onSeries, IReadOnlyList<AlbumBibliographyItem> albums) =>
-        new(new SeriesListItem(id, title), new SeriesOverview(albumCount, [null]), onSeries, [], albums);
+        new(new SeriesListItem(id, title), new SeriesOverview(albumCount, [TestCovers.Generic]), onSeries, [], albums);
 
     private static UniverseDetail Universe() => new(
         UniverseId, "Archipel des Brumes", "Un chapelet d'îles battues par les vents.",

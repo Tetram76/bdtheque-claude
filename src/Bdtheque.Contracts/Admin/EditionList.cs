@@ -13,13 +13,13 @@ public sealed record EditionAdminList(Page<EditionAdminListItem> Editions, Editi
 /// An edition of the collection as a row of the list of the administration presents it; an edition targeted by a purchase
 /// intent is one of the intents, never one of the editions (fonctionnel/regles-metier/intention-d-acquisition.md).
 /// </summary>
-/// <param name="Cover">Its first cover (fonctionnel/regles-metier/ordre-des-visuels-d-une-edition.md); <c>null</c> for the generic visual.</param>
+/// <param name="Cover">Its first cover (fonctionnel/regles-metier/ordre-des-visuels-d-une-edition.md), or the generic visual.</param>
 /// <param name="AcquisitionYear">The year of its acquisition date, if known.</param>
 /// <param name="AlbumVersion">Version of its album, sent back with its deletion: the edition belongs to the aggregate of its album.</param>
 public sealed record EditionAdminListItem(
     AlbumSummary Album,
     EditionSummary Edition,
-    AlbumCover? Cover,
+    AlbumCover Cover,
     EditionCategory? Category,
     AcquisitionMode AcquisitionMode,
     int? AcquisitionYear,

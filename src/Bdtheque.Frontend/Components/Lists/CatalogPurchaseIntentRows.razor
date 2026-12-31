@@ -18,7 +18,7 @@
     @foreach (var row in Rows)
     {
         <div class="intent-row" role="row">
-            <span class="intent-cover" role="cell"><Cover VisualId="row.Cover?.VisualId" /></span>
+            <span class="intent-cover" role="cell"><Cover VisualId="row.Cover.VisualId" Landscape="row.Cover.IsLandscapeGeneric" /></span>
             <span class="intent-main" role="cell">
                 <RowEntry><a href="@AppPaths.Album(row.Album.Id)"><LabelText Text="@Labels.Album(row.Album, LabelFormat)" /></a></RowEntry>
             </span>

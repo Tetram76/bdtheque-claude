@@ -219,7 +219,21 @@ public sealed class DashboardEndpointsTests : IAsyncLifetime
             (album.Id, publisher.Name, cover, null, new DateTimeOffset(2026, 3, 5, 9, 0, 0, TimeSpan.Zero)),
             (entries[1].Album.Id, entries[1].Edition.PublisherName, entries[1].Cover, entries[1].AcquisitionDate, entries[1].EnteredCollectionAt));
         Assert.Equal((DateOnly?)new DateOnly(2026, 1, 10), entries[2].AcquisitionDate);
-        Assert.Null(entries[0].Cover);
+        Assert.Equal(new AlbumCover(null, null), entries[0].Cover);
+    }
+
+    [Fact]
+    public async Task SpotlightAndLatestEntries_OfAnEditionALItalienneWithoutCover_HaveTheGenericVisualOfAHorizontalCover()
+    {
+        var publisher = await CreatePublisherAsync("Dupuis");
+        var album = await CreateAlbumAsync("Le Gardien et la mouette", null);
+        await CreateOwnedEditionAsync(album.Id, publisher.Id, orientation: BookOrientation.Landscape);
+
+        var content = (await GetDashboardAsync(Day)).Content!;
+
+        var generic = new AlbumCover(null, null, IsLandscapeGeneric: true);
+        Assert.Equal(generic, content.Spotlight!.Cover);
+        Assert.Equal(generic, Assert.Single(content.LatestEntries).Cover);
     }
 
     [Fact]
@@ -341,7 +355,8 @@ public sealed class DashboardEndpointsTests : IAsyncLifetime
             title, null, seriesId, AlbumType.Regular, false, volume, null, null, null, null, summary, null, null, [], [], []));
 
     private async Task<Guid> CreateOwnedEditionAsync(
-        Guid albumId, Guid publisherId, int? publicationYear = null, DateTimeOffset? enteredAt = null, DateOnly? acquisitionDate = null)
+        Guid albumId, Guid publisherId, int? publicationYear = null, DateTimeOffset? enteredAt = null, DateOnly? acquisitionDate = null,
+        BookOrientation? orientation = null)
     {
         _factory.Clock.UtcNow = enteredAt;
         try
@@ -351,7 +366,7 @@ public sealed class DashboardEndpointsTests : IAsyncLifetime
                 new CreateEditionRequest(
                     new EditionContent(
                         publisherId, null, publicationYear, null, null, null, null, null, null, null, false, true, null,
-                        AcquisitionMode.Purchase, false, acquisitionDate, null, null, false, null, null, null, null),
+                        AcquisitionMode.Purchase, false, acquisitionDate, null, null, false, null, null, null, null) with { Orientation = orientation },
                     await GetAlbumVersionAsync(albumId)))).Id;
         }
         finally

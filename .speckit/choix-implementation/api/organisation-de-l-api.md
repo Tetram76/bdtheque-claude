@@ -5,7 +5,7 @@ description: 'Minimal API, familles /admin, /catalog et /audience, DTO, modifica
 applies_to:
   - 'src/Bdtheque.Api/Endpoints/**'
   - 'src/Bdtheque.Contracts/**'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T13:40:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T08:47:00Z }
 ---
 
 # Organisation de l'API
@@ -63,6 +63,8 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-28T13:40:00Z }
 - **Couverture d'un album par une expression unique** ([Couverture d'un album](../../fonctionnel/regles-metier/couverture-d-un-album.md)), qui la choisit parmi les éditions qu'on lui donne, celles que présente le contexte : toutes pour la fiche d'un album et ses cartes, les seules éditions possédées pour la liste de la consultation filtrée sur « Possédé ». Deux éditions de même année sont départagées par leur identifiant, ordonné dans le temps : la première créée. La fiche d'un album porte sa couverture, calculée par la même expression que ses cartes : le frontend n'en calcule aucune.
   - **Alternative écartée (une expression par contexte)** : la règle de choix, ordre des éditions et des visuels compris, serait écrite autant de fois que de contextes, et divergerait au premier changement de l'une.
   - **Alternative écartée (couverture de la fiche calculée par le frontend, d'après les éditions qu'elle porte)** : une seconde écriture de la règle, qui diverge de celle des cartes dès que l'une change (éditions prises en compte, ordre des couvertures d'une édition).
+- **Visuel générique porté par l'élément « couverture »** ([Visuel par défaut](../../fonctionnel/regles-metier/visuel-par-defaut.md), #830) : là où l'API présente la couverture d'une édition ou d'un album, l'élément n'est jamais absent ; sans couverture, il dit la forme du visuel générique, verticale ou horizontale, calculée par la même expression que la couverture, parmi les mêmes éditions. Le frontend ne la déduit d'aucune autre donnée, et la pile de couvertures d'une série la reçoit de même.
+  - **Alternative écartée (couverture nulle, et orientation à côté d'elle dans chaque ligne)** : une donnée de plus à chaque liste et fiche, que la pile d'une série, simple suite de couvertures, ne pourrait porter.
 - Toute couverture est présentée avec ses couleurs ([Visuels : stockage et traitement](../domaine/visuels-stockage-et-traitement.md)).
 - **Ordre des albums dans une série** ([Ordre des albums dans une série](../../fonctionnel/regles-metier/ordre-des-albums-dans-une-serie.md)) complété par la clé de tri et l'identifiant pour un ordre total ; un tome et une date ne se comparent pas, si bien qu'un album sans tome ne s'intercale pas entre deux tomes.
 - **Dashboard sans contenu pour une collection vide**, constaté avant tout calcul ([Statistiques du dashboard](../../contraintes-techniques/architecture-deploiement/statistiques-du-dashboard.md)) ; il reçoit la date du navigateur ([Internationalisation](../socle/transverse/internationalisation.md)), sans laquelle il ne présente aucune édition à la une et n'en tire aucune ([Édition « À la une » : mise en œuvre](../domaine/edition-a-la-une-mise-en-oeuvre.md)), et le nombre de dernières entrées que présente le thème. Les blocs encore non calculables (Phase 4) sont signalés comme tels, sans donnée.

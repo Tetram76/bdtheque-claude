@@ -27,9 +27,9 @@ img.cover {
     block-size: auto;
 }
 
-/* The generic visual and the blank card have the proportions of the slot. Painted over the background a theme gives a
-   cover (the white of « La planche encrée »), with its frame: grey diagonal stripes for an edition without cover, a plain
-   grey card for a place without album (--cover-generic, --cover-blank, themes/base.css). */
+/* The generic visual and the blank card have the proportions of the slot, an upright cover. Painted over the background
+   a theme gives a cover (the white of « La planche encrée »), with its frame: grey diagonal stripes for an edition without
+   cover, a plain grey card for a place without album (--cover-generic, --cover-blank, themes/base.css). */
 svg.cover {
     inline-size: 100%;
     block-size: 100%;
@@ -37,6 +37,13 @@ svg.cover {
 
 svg.cover-generic {
     background-image: var(--cover-generic);
+}
+
+/* That of an edition à l'italienne has the proportions of a horizontal cover, the whole width of the slot, centred in it as
+   such a cover is. */
+svg.cover-landscape {
+    block-size: auto;
+    aspect-ratio: 4 / 3;
 }
 
 svg.cover-blank {

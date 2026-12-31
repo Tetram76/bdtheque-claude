@@ -14,7 +14,7 @@ public sealed record InvalidIsbnList(Page<InvalidIsbnListItem> Editions, Edition
 /// An edition whose ISBN has an inconsistent check digit, owned or targeted by a purchase intent, as a row of its list presents it
 /// (fonctionnel/regles-metier/validation-de-l-isbn.md).
 /// </summary>
-/// <param name="Cover">Its first cover; <c>null</c> for the generic visual.</param>
+/// <param name="Cover">Its first cover, or the generic visual.</param>
 /// <param name="CorrectedIsbn">The ISBN the application supposes; <c>null</c> when no check character makes the ISBN consistent.</param>
 /// <param name="IsOwned">Whether the edition is owned; otherwise a purchase intent targets it.</param>
 /// <param name="AcquisitionMode">The mode of its acquisition, for an owned edition.</param>
@@ -24,7 +24,7 @@ public sealed record InvalidIsbnList(Page<InvalidIsbnListItem> Editions, Edition
 public sealed record InvalidIsbnListItem(
     AlbumSummary Album,
     EditionSummary Edition,
-    AlbumCover? Cover,
+    AlbumCover Cover,
     string? CorrectedIsbn,
     bool IsOwned,
     AcquisitionMode? AcquisitionMode,

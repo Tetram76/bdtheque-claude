@@ -56,8 +56,8 @@ public sealed class ValidationDataLoaderTests(ValidationDataLoaderTests.LoadedAp
         var search = $"q={Uri.EscapeDataString("Brouillard sur Ombrelune")}";
         var all = Assert.Single((await _client.GetFromJsonAsync<AlbumCatalogList>($"/catalog/albums?{search}"))!.Albums.Items);
         var owned = Assert.Single((await _client.GetFromJsonAsync<AlbumCatalogList>($"/catalog/albums?{search}&state=InCollection"))!.Albums.Items);
-        Assert.NotNull(all.Cover);
-        Assert.Null(owned.Cover);
+        Assert.NotNull(all.Cover.VisualId);
+        Assert.Null(owned.Cover.VisualId);
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public sealed class ValidationDataLoaderTests(ValidationDataLoaderTests.LoadedAp
         // Nothing owned, one album wished for in an edition with a cover: « Intention », its pile showing that cover.
         var search = $"q={Uri.EscapeDataString(ValidationDataLoader.IntendedSeriesTitle)}";
         var intended = Assert.Single((await _client.GetFromJsonAsync<SeriesCatalogList>($"/catalog/series?{search}&state=PurchaseIntent"))!.Series.Items);
-        Assert.NotNull(intended.Overview.FirstVolumeCovers[0]);
+        Assert.NotNull(intended.Overview.FirstVolumeCovers[0].VisualId);
     }
 
     [Fact]
@@ -117,8 +117,8 @@ public sealed class ValidationDataLoaderTests(ValidationDataLoaderTests.LoadedAp
         Assert.Contains(series.Albums, card => card.Album is { Type: AlbumType.Regular, IsSpecialIssue: true });
         Assert.Contains(series.Albums, card => card.Album is { Type: AlbumType.Omnibus, IsSpecialIssue: true });
         Assert.Contains(series.Albums, card => card.Album.Title is null);
-        Assert.Contains(series.Albums, card => card.Cover is not null);
-        Assert.Contains(series.Albums, card => card.Album.IsInCollection && card.Cover is null);
+        Assert.Contains(series.Albums, card => card.Cover.VisualId is not null);
+        Assert.Contains(series.Albums, card => card.Album.IsInCollection && card.Cover.VisualId is null);
         Assert.Contains(series.Albums, card => !card.Album.IsInCollection);
     }
 
@@ -232,8 +232,8 @@ public sealed class ValidationDataLoaderTests(ValidationDataLoaderTests.LoadedAp
         Assert.Contains(intents, intent => intent.Edition is null);
         Assert.Contains(intents, intent => intent is { Edition: not null, Album.IsInCollection: true, IsConvertible: false });
         Assert.Contains(intents, intent => intent is { Edition: not null, Album.IsInCollection: false, IsConvertible: true });
-        Assert.Contains(intents, intent => intent.Cover is not null);
-        Assert.Contains(intents, intent => intent.Cover is null);
+        Assert.Contains(intents, intent => intent.Cover.VisualId is not null);
+        Assert.Contains(intents, intent => intent.Cover.VisualId is null);
         // Several intents on editions of one album, which its record presents under a plural mention
         // (visuel/fiche-album/contenu.md).
         Assert.Contains(intents.Where(intent => intent.Edition is not null).GroupBy(intent => intent.Album.Id), album => album.Count() > 1);
@@ -261,7 +261,7 @@ public sealed class ValidationDataLoaderTests(ValidationDataLoaderTests.LoadedAp
         Assert.False(album.Album.IsInCollection);
         var edition = Assert.Single(album.Editions);
         Assert.NotNull(edition.PurchaseIntent);
-        Assert.Equal(edition.Visuals.Single(visual => visual.Type == VisualType.Cover).Id, album.Cover?.VisualId);
+        Assert.Equal(edition.Visuals.Single(visual => visual.Type == VisualType.Cover).Id, album.Cover.VisualId);
     }
 
     [Fact]
@@ -380,8 +380,9 @@ public sealed class ValidationDataLoaderTests(ValidationDataLoaderTests.LoadedAp
         var dashboard = await _client.GetFromJsonAsync<Dashboard>("/catalog/dashboard");
 
         var latest = dashboard!.Content!.LatestEntries;
-        Assert.Contains(latest, entry => entry.Cover is not null);
-        Assert.Contains(latest, entry => entry.Cover is null);
+        Assert.Contains(latest, entry => entry.Cover.VisualId is not null);
+        Assert.Contains(latest, entry => entry.Cover is { VisualId: null, IsLandscapeGeneric: false });
+        Assert.Contains(latest, entry => entry.Cover.IsLandscapeGeneric);
     }
 
     // The publishers of the latest arrivals, with and without website: one leads to its site, the other is no link

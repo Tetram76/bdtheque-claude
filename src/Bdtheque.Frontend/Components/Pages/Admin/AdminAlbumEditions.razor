@@ -46,7 +46,7 @@ else if (_page is { } page)
 
         <Block Title="@L["Block.Album"]" Kicker="@L["Kicker.Album"]">
             <div class="album-brief">
-                <span class="album-brief-cover"><Cover VisualId="album.Cover?.VisualId" /></span>
+                <span class="album-brief-cover"><Cover VisualId="album.Cover.VisualId" Landscape="album.Cover.IsLandscapeGeneric" /></span>
                 <div class="album-brief-identity">
                     <span class="album-brief-label">@AlbumLabel</span>
                     @if (Authors is { Length: > 0 } authors)
@@ -95,7 +95,7 @@ else if (_page is { } page)
                     {
                         var label = Labels.Edition(row.Edition);
                         <div class="edition-row" role="row">
-                            <span class="edition-cover" role="cell"><Cover VisualId="row.Cover?.VisualId" /></span>
+                            <span class="edition-cover" role="cell"><Cover VisualId="row.Cover.VisualId" Landscape="row.Cover.IsLandscapeGeneric" /></span>
                             <span class="edition-main" role="cell">
                                 <RowEntry Saved="@(row.Edition.Id == _saved)"><LabelText Text="@label" /></RowEntry>
                                 @if (Traits(row.Category, row.Binding, row.PageCount) is { Length: > 0 } traits)

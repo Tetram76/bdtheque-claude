@@ -12,13 +12,13 @@ public sealed record AlbumCatalogList(Page<AlbumCatalogListItem> Albums, AlbumLi
 /// <summary>An album as a row of the list of the consultation presents it.</summary>
 /// <param name="Cover">
 /// Its cover among the editions the list presents (fonctionnel/regles-metier/couverture-d-un-album.md): its owned editions only
-/// in the list limited to them, all its editions otherwise; <c>null</c> for the generic visual.
+/// in the list limited to them, all its editions otherwise; or the generic visual.
 /// </param>
 /// <param name="Authors">The authors credited on the album, each once, by role then by sort key.</param>
 /// <param name="FirstPublicationMonth">Set only with <paramref name="FirstPublicationYear"/>.</param>
 public sealed record AlbumCatalogListItem(
     AlbumSummary Album,
-    AlbumCover? Cover,
+    AlbumCover Cover,
     IReadOnlyList<AuthorListItem> Authors,
     int? FirstPublicationYear,
     int? FirstPublicationMonth,

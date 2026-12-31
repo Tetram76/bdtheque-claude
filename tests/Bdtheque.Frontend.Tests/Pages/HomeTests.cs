@@ -368,6 +368,18 @@ public sealed class HomeTests : BunitContext, IDisposable
         Assert.Equal("Dargaud", entries[1].QuerySelector("span.publisher")!.TextContent);
     }
 
+    // fonctionnel/regles-metier/visuel-par-defaut.md.
+    [Fact]
+    public void GenericVisual_OfAnEditionALItalienne_HasTheShapeOfAHorizontalCover()
+    {
+        _catalog.Dashboard = Collection();
+
+        var page = Render<Home>();
+
+        Assert.NotNull(page.Find(".dashboard-spotlight svg.cover-landscape"));
+        Assert.Equal([false, true], page.FindAll(".dashboard-latest svg.cover").Select(cover => cover.ClassList.Contains("cover-landscape")));
+    }
+
     [Fact]
     public void BlocksNotComputableYet_AreShownWithoutAnyFigure()
     {
@@ -411,10 +423,10 @@ public sealed class HomeTests : BunitContext, IDisposable
         var dargaud = new EditionSummary(Guid.NewGuid(), Guid.NewGuid(), "Dargaud", null, null, 1961, null);
         return new Dashboard(new DashboardContent(
             new DashboardCounters(1234, 56, 1300),
-            new SpotlightEdition(lotus, casterman, "https://www.casterman.com", null, "Tintin en Chine."),
+            new SpotlightEdition(lotus, casterman, "https://www.casterman.com", TestCovers.LandscapeGeneric, "Tintin en Chine."),
             [
-                new LatestEntry(lotus, casterman, "https://www.casterman.com", null, new DateOnly(2026, 11, 1), new DateTimeOffset(2026, 11, 2, 10, 0, 0, TimeSpan.Zero)),
-                new LatestEntry(asterix, dargaud, null, null, null, new DateTimeOffset(2026, 10, 4, 23, 30, 0, TimeSpan.Zero)),
+                new LatestEntry(lotus, casterman, "https://www.casterman.com", TestCovers.Generic, new DateOnly(2026, 11, 1), new DateTimeOffset(2026, 11, 2, 10, 0, 0, TimeSpan.Zero)),
+                new LatestEntry(asterix, dargaud, null, TestCovers.LandscapeGeneric, null, new DateTimeOffset(2026, 10, 4, 23, 30, 0, TimeSpan.Zero)),
             ],
             AreValueIndicatorsComputable: false,
             AreRandomStatisticsComputable: false));

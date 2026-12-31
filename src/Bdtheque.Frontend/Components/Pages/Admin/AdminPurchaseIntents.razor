@@ -86,7 +86,7 @@
                 {
                     var album = AlbumLabel(row.Album);
                     <div class="intent-row" role="row">
-                        <span class="intent-cover" role="cell"><Cover VisualId="row.Cover?.VisualId" /></span>
+                        <span class="intent-cover" role="cell"><Cover VisualId="row.Cover.VisualId" Landscape="row.Cover.IsLandscapeGeneric" /></span>
                         <span class="intent-main" role="cell">
                             <RowEntry Saved="@(row.Id == _query.Saved)"><LabelText Text="@album" /></RowEntry>
                         </span>

@@ -12,7 +12,7 @@ public sealed record AlbumAdminList(Page<AlbumAdminListItem> Albums, AlbumListFi
 /// <summary>An album as a row of the list of the administration presents it.</summary>
 /// <param name="Cover">
 /// Its cover among all its editions, owned or targeted by a purchase intent
-/// (fonctionnel/regles-metier/couverture-d-un-album.md); <c>null</c> for the generic visual.
+/// (fonctionnel/regles-metier/couverture-d-un-album.md), or the generic visual.
 /// </param>
 /// <param name="Authors">The authors credited on the album, each once, by role then by sort key.</param>
 /// <param name="FirstPublicationMonth">Set only with <paramref name="FirstPublicationYear"/>.</param>
@@ -21,7 +21,7 @@ public sealed record AlbumAdminList(Page<AlbumAdminListItem> Albums, AlbumListFi
 /// <param name="Version">Version of the album, sent back with its deletion.</param>
 public sealed record AlbumAdminListItem(
     AlbumSummary Album,
-    AlbumCover? Cover,
+    AlbumCover Cover,
     IReadOnlyList<AuthorListItem> Authors,
     int? FirstPublicationYear,
     int? FirstPublicationMonth,

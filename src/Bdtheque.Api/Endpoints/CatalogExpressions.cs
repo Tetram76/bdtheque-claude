@@ -69,19 +69,22 @@ internal static class CatalogExpressions
     public static AlbumCard ToCard(this Album album) => throw NotExpanded();
 
     /// <summary>
-    /// Marker of the visual of the cover of an album among all its editions, if any, for <see cref="Expand{TSource, TResult}"/>
-    /// only: the record of an album and its cards, which present all of them.
+    /// Marker of the cover of an album among all its editions, for <see cref="Expand{TSource, TResult}"/> only: the record of an
+    /// album and its cards, which present all of them.
     /// </summary>
-    public static CoverVisual? CoverVisualOf(this Album album) => throw NotExpanded();
+    public static AlbumCover CoverOf(this Album album) => throw NotExpanded();
+
+    /// <summary>Marker of the cover of an edition, its first one, for <see cref="Expand{TSource, TResult}"/> only.</summary>
+    public static AlbumCover CoverOf(this Edition edition) => throw NotExpanded();
 
     /// <summary>Marker of the visual of the first cover of an edition, if any, for <see cref="Expand{TSource, TResult}"/> only.</summary>
     public static CoverVisual? CoverVisualOf(this Edition edition) => throw NotExpanded();
 
     /// <summary>
-    /// Marker of the visual of the cover of an album among <paramref name="editions"/>, those the context presents
-    /// (fonctionnel/regles-metier/couverture-d-un-album.md), if any, for <see cref="Expand{TSource, TResult}"/> only.
+    /// Marker of the cover of an album among <paramref name="editions"/>, those the context presents
+    /// (fonctionnel/regles-metier/couverture-d-un-album.md), for <see cref="Expand{TSource, TResult}"/> only.
     /// </summary>
-    public static CoverVisual? CoverVisualAmong(this IEnumerable<Edition> editions) => throw NotExpanded();
+    public static AlbumCover CoverAmong(this IEnumerable<Edition> editions) => throw NotExpanded();
 
     /// <summary>
     /// Marker of the authors credited on an album, by role then by sort key, an author credited with several roles once per
@@ -89,11 +92,12 @@ internal static class CatalogExpressions
     /// </summary>
     public static List<AuthorListItem> CreditedAuthors(this Album album) => throw NotExpanded();
 
-    /// <summary>The cover of an album, from its visual.</summary>
+    /// <summary>The cover from its visual, or, without any, the generic visual in the shape of the edition it represents.</summary>
     /// <remarks>Built once read: the database stores the colours as numbers, which it does not write in CSS.</remarks>
-    public static AlbumCover? ToCover(CoverVisual? visual) => visual is null ? null : new AlbumCover(visual.Id, ToPalette(visual)!);
+    private static AlbumCover ToCover(CoverVisual? visual, bool isLandscape) =>
+        visual is null ? new AlbumCover(null, null, isLandscape) : new AlbumCover(visual.Id, ToPalette(visual));
 
-    /// <summary>The colours of a cover, from its visual, built once read like <see cref="ToCover"/>.</summary>
+    /// <summary>The colours of a cover, from its visual, built once read like a cover.</summary>
     public static CoverPalette? ToPalette(CoverVisual? visual) =>
         visual is null ? null : new CoverPalette(visual.Dominant.ToString(), visual.Deep.ToString(), visual.Accent.ToString());
 
@@ -134,25 +138,35 @@ internal static class CatalogExpressions
     private static readonly Expression<Func<Album, AlbumCard>> AlbumCardOf = a => new AlbumCard(
         a.ToSummary(),
         EnumMapping.Map<ContractEnums.AlbumRating>(a.Rating),
-        ToCover(a.CoverVisualOf()),
+        a.CoverOf(),
         a.CollectionState());
 
-    private static readonly Expression<Func<Album, CoverVisual?>> AlbumCoverVisualOf = a => a.Editions.CoverVisualAmong();
+    private static readonly Expression<Func<Album, AlbumCover>> AlbumCoverOf = a => a.Editions.CoverAmong();
 
     // fonctionnel/regles-metier/couverture-d-un-album.md, among the editions given: the oldest edition with a cover, by
     // year (PostgreSQL sorts nulls last), then its first cover in the order of its visuals (that of
     // Edition.GetOrderedVisuals). Editions of the same year are told apart by identifier, time-ordered:
-    // the first created.
-    private static readonly Expression<Func<IEnumerable<Edition>, CoverVisual?>> CoverVisualAmongEditions = editions => editions
-        .SelectMany(e => e.Visuals
-            .Where(v => v.Type == DomainEnums.VisualType.Cover)
-            .Select(v => new { e.PublicationYear, EditionId = e.Id, Visual = v }))
-        .OrderBy(c => c.PublicationYear)
-        .ThenBy(c => c.EditionId)
-        .ThenBy(c => c.Visual.DisplayOrder)
-        .ThenBy(c => c.Visual.Id)
-        .Select(c => new CoverVisual(c.Visual.Id, c.Visual.Palette.Dominant, c.Visual.Palette.Deep, c.Visual.Palette.Accent))
-        .FirstOrDefault();
+    // the first created. Without any cover, the generic visual has the shape of the oldest of these editions, in the same
+    // order (fonctionnel/regles-metier/visuel-par-defaut.md), an upright one without edition.
+    private static readonly Expression<Func<IEnumerable<Edition>, AlbumCover>> CoverAmongEditions = editions => ToCover(
+        editions
+            .SelectMany(e => e.Visuals
+                .Where(v => v.Type == DomainEnums.VisualType.Cover)
+                .Select(v => new { e.PublicationYear, EditionId = e.Id, Visual = v }))
+            .OrderBy(c => c.PublicationYear)
+            .ThenBy(c => c.EditionId)
+            .ThenBy(c => c.Visual.DisplayOrder)
+            .ThenBy(c => c.Visual.Id)
+            .Select(c => new CoverVisual(c.Visual.Id, c.Visual.Palette.Dominant, c.Visual.Palette.Deep, c.Visual.Palette.Accent))
+            .FirstOrDefault(),
+        editions
+            .OrderBy(e => e.PublicationYear)
+            .ThenBy(e => e.Id)
+            .Select(e => e.Orientation == DomainEnums.BookOrientation.Landscape)
+            .FirstOrDefault());
+
+    private static readonly Expression<Func<Edition, AlbumCover>> EditionCoverOf =
+        e => ToCover(e.CoverVisualOf(), e.Orientation == DomainEnums.BookOrientation.Landscape);
 
     // The first cover of an edition in the order of its visuals (that of Edition.GetOrderedVisuals): an edition
     // represented by its own cover, e.g. in the spotlight of the dashboard.
@@ -308,9 +322,10 @@ internal static class CatalogExpressions
                 nameof(ToTraits) => EditionTraitsOf,
                 nameof(ToCard) => AlbumCardOf,
                 nameof(CollectionState) => CollectionStateOf,
-                nameof(CoverVisualOf) when node.Method.GetParameters()[0].ParameterType == typeof(Album) => AlbumCoverVisualOf,
+                nameof(CoverOf) when node.Method.GetParameters()[0].ParameterType == typeof(Album) => AlbumCoverOf,
+                nameof(CoverOf) => EditionCoverOf,
                 nameof(CoverVisualOf) => EditionCoverVisualOf,
-                nameof(CoverVisualAmong) => CoverVisualAmongEditions,
+                nameof(CoverAmong) => CoverAmongEditions,
                 nameof(CreditedAuthors) => CreditedAuthorsOf,
                 _ => null,
             };

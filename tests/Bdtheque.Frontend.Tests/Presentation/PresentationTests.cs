@@ -183,6 +183,29 @@ public sealed class PresentationTests : BunitContext
         Assert.Empty(generic.Children);
     }
 
+    // The generic visual of an edition à l'italienne has the shape of a horizontal cover
+    // (fonctionnel/regles-metier/visuel-par-defaut.md); that of any other edition, of an upright one.
+    [Theory]
+    [InlineData(false, "cover cover-generic", "0 0 30 40")]
+    [InlineData(true, "cover cover-generic cover-landscape", "0 0 40 30")]
+    public void Cover_WithoutVisual_HasTheShapeOfTheEdition(bool landscape, string classes, string viewBox)
+    {
+        var generic = Render<Cover>(parameters => parameters.Add(p => p.Landscape, landscape)).Find("svg");
+
+        Assert.Equal((classes, viewBox), (generic.GetAttribute("class"), generic.GetAttribute("viewBox")));
+    }
+
+    [Fact]
+    public void CoverPile_PresentsAVolumeInLandscape()
+    {
+        var pile = Render<CoverPile>(parameters => parameters.Add(p => p.Covers, [TestCovers.LandscapeGeneric, TestCovers.Generic]));
+
+        // The first volume in front, hence the last.
+        Assert.Equal(
+            ["cover cover-blank", "cover cover-generic", "cover cover-generic cover-landscape"],
+            pile.FindAll(".cover").Select(cover => cover.GetAttribute("class")));
+    }
+
     [Fact]
     public void Cover_OfAPlaceWithoutAlbum_IsABlankCard()
     {
@@ -222,7 +245,7 @@ public sealed class PresentationTests : BunitContext
         var first = new AlbumCover(Guid.CreateVersion7(), TestCovers.Palette);
 
         // Two regular volumes, the second without cover: the third place has no album.
-        var pile = Render<CoverPile>(parameters => parameters.Add(p => p.Covers, [first, null]));
+        var pile = Render<CoverPile>(parameters => parameters.Add(p => p.Covers, [first, TestCovers.Generic]));
 
         Assert.Equal(
             ["cover cover-blank", "cover cover-generic", "cover"],

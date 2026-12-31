@@ -376,7 +376,7 @@ internal static class EditionEndpoints
             {
                 Album = e.Album.ToSummary(),
                 Edition = e.ToSummary(),
-                Cover = CatalogExpressions.ToCover(e.CoverVisualOf()),
+                Cover = e.CoverOf(),
                 e.Category,
                 e.AcquisitionMode,
                 e.AcquisitionDate,

@@ -62,7 +62,7 @@ internal static class InvalidIsbnEndpoints
             {
                 Album = e.Album.ToSummary(),
                 Edition = e.ToSummary(),
-                Cover = CatalogExpressions.ToCover(e.CoverVisualOf()),
+                Cover = e.CoverOf(),
                 IsOwned = e.IsOwned(),
                 e.AcquisitionMode,
                 e.AcquisitionDate,

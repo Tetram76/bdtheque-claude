@@ -50,7 +50,7 @@
             @if (Content.Spotlight is { } spotlight)
             {
                 <div class="dashboard-spotlight">
-                    <Cover VisualId="spotlight.Cover?.VisualId" Palette="spotlight.Cover?.Palette" Volume="true" />
+                    <Cover VisualId="spotlight.Cover.VisualId" Landscape="spotlight.Cover.IsLandscapeGeneric" Palette="spotlight.Cover.Palette" Volume="true" />
                     <div>
                         <p class="dashboard-poster-tag" aria-hidden="true">@L["Spotlight.Tag"]</p>
                         @* The card of the bookseller, written by hand (--home-recommendation-display): a decoration. *@
@@ -84,7 +84,7 @@
             @foreach (var entry in Content.LatestEntries)
             {
                 <li>
-                    <Cover VisualId="entry.Cover?.VisualId" Palette="entry.Cover?.Palette" Volume="true" />
+                    <Cover VisualId="entry.Cover.VisualId" Landscape="entry.Cover.IsLandscapeGeneric" Palette="entry.Cover.Palette" Volume="true" />
                     <div>
                         <a href="@AppPaths.Album(entry.Album.Id)"><LabelText Text="@Labels.Album(entry.Album, LabelFormat)" /></a>
                         @* The date of the entry apart from its separator, for a theme that sets it first, in a color of its own. *@

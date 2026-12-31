@@ -36,7 +36,7 @@ public sealed record AlbumDetail(
     string? Summary,
     string? PersonalNotes,
     AlbumRating? Rating,
-    AlbumCover? Cover,
+    AlbumCover Cover,
     IReadOnlyList<GenreListItem> Genres,
     IReadOnlyList<UniverseInHierarchy> Universes,
     IReadOnlyList<ContributionItem> Contributions,

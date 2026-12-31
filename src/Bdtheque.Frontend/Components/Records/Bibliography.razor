@@ -185,7 +185,7 @@
     }
 
     private RenderFragment Album(AlbumBibliographyItem item, string? inSeries) =>
-        @<text><Cover VisualId="item.Album.Cover?.VisualId" />
+        @<text><Cover VisualId="item.Album.Cover.VisualId" Landscape="item.Album.Cover.IsLandscapeGeneric" />
         <span class="entry-text">
             @* Its own title; without one, its volume alone (« Tome 3 »), the series being said under it. *@
             <a class="entry-title" href="@AppPaths.Album(item.Album.Album.Id)">@Labels.InItsSeries(item.Album.Album).Name</a>

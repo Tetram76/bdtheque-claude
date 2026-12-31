@@ -6,7 +6,7 @@
    anchor: border, background, shadow, tilt) is borne by the image itself, at its own proportions, so that it hugs the
    cover whatever its format: the slot around it only keeps the room of a cover in a list or a grid. The generic visual and
    the blank card of a pile are painted by the theme (--cover-generic, --cover-blank), as in the mockups: nothing is drawn
-   in them.
+   in them. The generic visual of an edition à l'italienne has the shape of a horizontal cover (Landscape).
    An album a page puts forward (Volume) may be shown by a theme as a book in volume (the .cover-volume anchor), whose
    spine takes the deep colour of its own cover (--cover-spine). *@
 <span class="@(Volume ? "cover-slot cover-volume" : "cover-slot")" style="@(Volume && Palette is { } palette ? $"--cover-spine: {palette.Deep};" : null)">
@@ -20,7 +20,7 @@
     }
     else
     {
-        <svg class="cover cover-generic" viewBox="0 0 30 40" role="@(Alt is null ? null : "img")"
+        <svg class="@(Landscape ? "cover cover-generic cover-landscape" : "cover cover-generic")" viewBox="@(Landscape ? "0 0 40 30" : "0 0 30 40")" role="@(Alt is null ? null : "img")"
              aria-label="@(Alt is null ? null : L["Generic"].Value)" aria-hidden="@(Alt is null ? "true" : null)"></svg>
     }
 </span>
@@ -29,6 +29,10 @@
     /// <summary>The visual of the cover; <c>null</c> without cover, the generic visual standing in for it.</summary>
     [Parameter]
     public Guid? VisualId { get; set; }
+
+    /// <summary>Whether the generic visual is that of an edition à l'italienne, in the shape of a horizontal cover.</summary>
+    [Parameter]
+    public bool Landscape { get; set; }
 
     /// <summary>
     /// The address of an image that is no visual of the catalog yet (a visual added to the entry of an edition, waiting for its

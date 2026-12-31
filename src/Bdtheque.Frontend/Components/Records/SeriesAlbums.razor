@@ -32,7 +32,7 @@
                         var name = Labels.InItsSeries(album);
                         <li class="album-card">
                             <a href="@AppPaths.Album(album.Id)">
-                                <Cover VisualId="card.Cover?.VisualId" />
+                                <Cover VisualId="card.Cover.VisualId" Landscape="card.Cover.IsLandscapeGeneric" />
                                 @if (name.Volume is { } volume)
                                 {
                                     <span class="album-card-volume">@volume</span>

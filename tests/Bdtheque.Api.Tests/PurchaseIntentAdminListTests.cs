@@ -39,7 +39,7 @@ public sealed class PurchaseIntentAdminListTests(ApiWebApplicationFactory factor
         Assert.Null(row.Edition);
         Assert.Null(row.Traits);
         // An album without an edition has no cover: the generic visual stands for it.
-        Assert.Null(row.Cover);
+        Assert.Equal(new AlbumCover(null, null), row.Cover);
         // An intent on the album always turns into one on an edition (fonctionnel/regles-metier/intention-d-acquisition.md).
         Assert.True(row.IsConvertible);
         // The version of the album, which the removal of its intent sends back.

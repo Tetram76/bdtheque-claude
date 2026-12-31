@@ -151,7 +151,7 @@ public sealed class ConsultationSearchTests : BunitContext, IDisposable
     public void MoreRecordsThanPresented_LeadToTheListOfTheConsultationSearchedOnTheSameText()
     {
         var albums = Enumerable.Range(1, ConsultationSearch.HitCount)
-            .Select(i => new AlbumCatalogListItem(Album with { Id = Guid.CreateVersion7(), Title = $"Astérix {i}" }, null, [], null, null, null, AlbumCollectionState.OutsideCollection))
+            .Select(i => new AlbumCatalogListItem(Album with { Id = Guid.CreateVersion7(), Title = $"Astérix {i}" }, TestCovers.Generic, [], null, null, null, AlbumCollectionState.OutsideCollection))
             .ToList();
         _api.Answers["/catalog/albums"] = new AlbumCatalogList(new Page<AlbumCatalogListItem>(albums, 1, ConsultationSearch.HitCount, 28), NoAlbumFilters);
 
@@ -236,7 +236,7 @@ public sealed class ConsultationSearchTests : BunitContext, IDisposable
             NoSeriesFilters);
         _api.Answers["/catalog/albums"] = new AlbumCatalogList(
             new Page<AlbumCatalogListItem>(
-                [new(Album, null, [new(Guid.CreateVersion7(), "Goscinny", "René", null)], 1965, null, null, AlbumCollectionState.InCollection)],
+                [new(Album, TestCovers.Generic, [new(Guid.CreateVersion7(), "Goscinny", "René", null)], 1965, null, null, AlbumCollectionState.InCollection)],
                 1, ConsultationSearch.HitCount, 1),
             NoAlbumFilters);
         _api.Answers["/catalog/publishers"] = new Page<PublisherListItem>(
@@ -245,7 +245,7 @@ public sealed class ConsultationSearchTests : BunitContext, IDisposable
             [new(CollectionId, "Astéroïde", Edition.PublisherId, "Dargaud")], 1, ConsultationSearch.HitCount, 1);
         _api.Answers["/catalog/editions"] = new Page<EditionListItem>([new(Album, Edition, true)], 1, ConsultationSearch.HitCount, 1);
         _api.Answers["/catalog/purchase-intents"] = new PurchaseIntentCatalogList(
-            new Page<PurchaseIntentListItem>([new(IntentId, Album, AlbumCollectionState.InCollection, null, null, null, null, DateTimeOffset.UnixEpoch)], 1, ConsultationSearch.HitCount, 1),
+            new Page<PurchaseIntentListItem>([new(IntentId, Album, AlbumCollectionState.InCollection, null, null, null, TestCovers.Generic, DateTimeOffset.UnixEpoch)], 1, ConsultationSearch.HitCount, 1),
             NoAlbumFilters);
         _api.Answers["/catalog/authors"] = new Page<AuthorCatalogListItem>(
             [new(AuthorId, "Dupont", "Anne", "Astrid", null, 3, 1, [])], 1, ConsultationSearch.HitCount, 1);
