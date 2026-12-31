@@ -181,9 +181,14 @@ chantier's.
    Each of them is only a candidate of step 2, like any other ticket (except
    the sub-ticket a split chantier is reduced to, already in the batch, step
    1): none changes the number of chantiers of the batch.
-2. **Candidates**: the chantiers on stand-by, which are the open **pull
-   requests** labelled `needs-local`, with or without a ticket, and the open
-   tickets, none invented. A chantier on stand-by comes first when you run on
+2. **Candidates**: the chantiers on stand-by, with or without a ticket, and
+   the open tickets, none invented. The label `needs-local`, on a ticket or a
+   pull request, only says that the chantier needs a local environment: in
+   the cloud, it is not a candidate; on the machine, it changes nothing to
+   its rank. A chantier is on **stand-by** when its open draft pull request
+   has the label, a `State report` verdict of `success` on its head commit
+   (command in step 4, session stopped by a limitation) and no session of
+   the machine resuming it (`list_sessions`). It comes first when you run on
    the machine, and is not a candidate when you run in the cloud. Drop the
    tickets already in progress (a pull request, a session of the batch), that
    of a chantier on stand-by included: its pull request already stands for
@@ -340,13 +345,12 @@ One session per chantier, title `#<n> <ticket title>`:
   container.
 
 **Chantier resumed on the machine** after an interruption in the cloud:
-fetch its pushed branch first and start the session from it, then remove the
-label. Its brief adds only the pull request to complete and the link of the
-state report:
+fetch its pushed branch first and start the session from it; the label stays.
+Its brief adds only the pull request to complete and the link of the state
+report:
 
 ```powershell
 git fetch origin <branch>:<branch>    # then start_session with source_branch: "<branch>"
-gh pr edit <pr> --remove-label needs-local
 ```
 
 The brief tells the session **only what is specific to the batch and that it
@@ -623,7 +627,7 @@ chosen before the others; the whole selection was presented at step 2.4.
   you or by the orchestrator of another batch:
 
   ```bash
-  # on the pull request, never on the ticket; REST, so that it also runs in a cloud session
+  # on the pull request; REST, so that it also runs in a cloud session
   gh api -X POST repos/Tetram76/bdtheque-claude/issues/<pr>/labels -f 'labels[]=needs-local'
   ```
 - A ticket a session submits before creating it, or a problem it reports:

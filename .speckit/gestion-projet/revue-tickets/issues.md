@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Issues'
 description: 'Tickets GitHub : type, effort, étiquettes et leur description, tickets de suivi des harnais, décision de créer un ticket à l''initiative d''un agent, recherche d''un ticket existant ; à lire pour créer un ticket ou en décider.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T19:08:16Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T19:12:01Z }
 ---
 
 # Issues
@@ -53,7 +53,12 @@ Tout ticket créé **à l'initiative d'un agent** reçoit l'étiquette `agent` d
 
 ## Étiquette `needs-local`
 
-Un chantier en stand-by, qui attend un orchestrateur en mesure de lancer sa session sur le poste, porte l'étiquette `needs-local` sur sa **Pull Request**, jamais sur son ticket ([Chantiers en parallèle](../gouvernance/chantiers-en-parallele.md#environnement-dune-session)). L'orchestrateur qui le met en stand-by la pose, et celui qui le reprend la retire : elle dit un état du chantier, et non un sujet ou une origine.
+L'étiquette `needs-local` dit une seule chose, sur un ticket comme sur une Pull Request (exigence de l'utilisateur) : le chantier a besoin d'un environnement local, parce qu'une limitation de l'environnement cloud empêche de l'y mener à son terme ([Chantiers en parallèle](../gouvernance/chantiers-en-parallele.md#environnement-dune-session)).
+
+- **Sur un ticket** : à sa création, ou dès que ce besoin est connu. Elle ne dit pas qu'une Pull Request est commencée.
+- **Sur une Pull Request** : dès qu'elle ne peut pas être finalisée dans le cloud, où que son chantier ait commencé, sur le poste compris : si la session qui le mène est interrompue, la Pull Request dit ainsi qui est en mesure de la reprendre.
+- **Ni un état, ni une priorité** : elle ne dit pas qu'un chantier est en stand-by, ce que dit son rapport d'état, et ne change pas son rang.
+- **Retrait** : elle reste tant que le besoin existe, reprise du chantier sur le poste comprise. Les limitations du cloud évoluant, un agent qui constate que le besoin a disparu le signale à l'utilisateur, qui a pu poser l'étiquette lui-même.
 
 ## Description des étiquettes
 
@@ -66,7 +71,7 @@ Chaque étiquette que pose le projet porte sur GitHub une description qui résum
 | `tests` | `Directly about the tests: writing, fixing, tooling, coverage, execution` |
 | `ci` | `Directly about CI: workflows and their scripts, required checks, quotas, failures` |
 | `agent` | `Ticket created on an agent's own initiative, not on a request of the user` |
-| `needs-local` | `Pull request of a chantier on stand-by until a session of the workstation resumes it` |
+| `needs-local` | `Ticket or pull request that needs a local environment: it cannot be completed in the cloud` |
 | `harness` | `Tracking issue of a harness, never any other ticket` |
 | `security-audit` | `Security and dependency-updates harness: tracking issue and tickets opened from it` |
 | `quality-audit` | `Code quality harness: tracking issue and tickets opened from it` |
