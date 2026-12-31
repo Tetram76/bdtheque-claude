@@ -183,7 +183,10 @@ chantier's.
    the sub-ticket a split chantier is reduced to, already in the batch, step
    1): none changes the number of chantiers of the batch.
 2. **Candidates**: open tickets only, none invented; drop those already in
-   progress (a pull request, a session of the batch). A sub-ticket ranks as
+   progress (a pull request, a session of the batch), except a chantier on
+   stand-by (label `needs-local`): its open pull request does not make it in
+   progress, it is a candidate at its rank when you can start a session on
+   the machine, and is not one otherwise. A sub-ticket ranks as
    its parent ticket would (a sub-ticket of a plan ticket is a plan
    chantier) and depends on the sub-tickets its parent orders before it.
    Order them:
@@ -330,7 +333,17 @@ One session per chantier, in the environment chosen at step 2.2, title
 - **from a cloud session**, where `start_session` is absent: `create_session`
   (Claude Code Remote), the brief as its `prompt`; the session gets its own
   container. A chantier that needs the machine cannot be started from there:
-  do not start it in the cloud, tell the user, with the limitation.
+  put it on stand-by (step 4), with the limitation in a comment of its ticket.
+
+**Chantier resumed on the machine** after an interruption in the cloud:
+fetch its pushed branch first and start the session from it, then remove the
+label. Its brief adds only the pull request to complete and the link of the
+state report:
+
+```powershell
+git fetch origin <branch>:<branch>    # then start_session with source_branch: "<branch>"
+gh issue edit <n> --remove-label needs-local
+```
 
 The brief tells the session **only what is specific to the batch and that it
 cannot find by itself** (« Brief d'une session » of the concept). It never
@@ -572,6 +585,32 @@ chosen before the others; the whole selection was presented at step 2.4.
   (`git rev-list --count origin/main..<branch>` is 0, or its pull request is
   squash-merged) is deleted with `git branch -D`.
   Report to the user in one line what was cleaned.
+- A session in the cloud **stopped by a limitation of its environment**
+  (« Chantier interrompu dans le cloud, repris sur le poste » of the
+  concept): check on GitHub that its work is pushed and its state report
+  published on the pull request, in the fixed form of `sessions-d-un-lot.md`
+  (« Rapport d'état, de forme figée »). The command below compares it with
+  the template of the concept; ask for what is missing in the same turn:
+
+  ```powershell
+  $form = [regex]::Match((Get-Content -Raw .speckit/gestion-projet/gouvernance/sessions-d-un-lot.md), '(?s)<!-- state-report -->.*?```').Value
+  $report = gh api 'repos/Tetram76/bdtheque-claude/issues/<pr>/comments?per_page=100' --jq '[.[] | select(.body | startswith("<!-- state-report -->"))] | last | .body // ""' | Out-String
+  $titles = { param($text) [regex]::Matches($text, '(?m)^\s*(#{2,3} .+?)\s*$') | ForEach-Object { $_.Groups[1].Value } }
+  $expected = & $titles $form; $found = & $titles $report
+  if (($expected -join '|') -ceq ($found -join '|')) { 'form: ok' } else { 'form: differs'; $expected | Where-Object { $_ -cnotin $found } }
+  ```
+
+  Archive it (consumption report checked, below; its branch and pull request
+  stay), then start the session that resumes the chantier on the machine
+  (step 3) if you can now: you run on the machine, a place is free and the
+  resources allow it. Otherwise put the chantier on **stand-by**, and tell
+  the user, with the limitation; it is resumed at a later pass of step 2, by
+  you or by the orchestrator of another batch:
+
+  ```bash
+  # REST, so that it also runs in a cloud session; <n>: the ticket, or the pull request of a chantier without a ticket
+  gh api -X POST repos/Tetram76/bdtheque-claude/issues/<n>/labels -f 'labels[]=needs-local'
+  ```
 - A ticket a session submits before creating it, or a problem it reports:
   never turn it into a ticket yourself. Check that no chantier of the batch
   in progress already handles it (if one does, tell that chantier's session,
