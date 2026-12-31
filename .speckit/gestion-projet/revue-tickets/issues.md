@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Issues'
 description: 'Tickets GitHub : type, effort, étiquettes et leur description, tickets de suivi des harnais, décision de créer un ticket à l''initiative d''un agent, recherche d''un ticket existant ; à lire pour créer un ticket ou en décider.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T18:36:32Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T19:12:01Z }
 ---
 
 # Issues
@@ -51,6 +51,15 @@ Seul le sujet propre du ticket compte : un ticket qui change l'application et, a
 
 Tout ticket créé **à l'initiative d'un agent** reçoit l'étiquette `agent` dès sa création (exigence de l'utilisateur) : problème relevé par une session, retour de revue reporté, ticket de suivi ou suite d'un harnais (§ Tickets de suivi des harnais), écart d'un contrôle ergonomique, découpage décidé par l'agent… Un ticket qui porte une **demande de l'utilisateur** ne la reçoit pas, même s'il est rédigé et créé par un agent : une demande de l'utilisateur n'a pas d'étiquette particulière. L'étiquette décrit l'origine du ticket, et se cumule avec ses étiquettes de sujet et de harnais.
 
+## Étiquette `needs-local`
+
+L'étiquette `needs-local` dit une seule chose, sur un ticket comme sur une Pull Request (exigence de l'utilisateur) : le chantier a besoin d'un environnement local, parce qu'une limitation de l'environnement cloud empêche de l'y mener à son terme ([Chantiers en parallèle](../gouvernance/chantiers-en-parallele.md#environnement-dune-session)).
+
+- **Sur un ticket** : à sa création, ou dès que ce besoin est connu. Elle ne dit pas qu'une Pull Request est commencée.
+- **Sur une Pull Request** : dès qu'elle ne peut pas être finalisée dans le cloud, où que son chantier ait commencé, sur le poste compris : si la session qui le mène est interrompue, la Pull Request dit ainsi qui est en mesure de la reprendre.
+- **Ni un état, ni une priorité** : elle ne dit pas qu'un chantier est en stand-by, ce que dit son rapport d'état, et ne change pas son rang.
+- **Retrait** : elle reste tant que le besoin existe, reprise du chantier sur le poste comprise. Les limitations du cloud évoluant, un agent qui constate que le besoin a disparu le signale à l'utilisateur, qui a pu poser l'étiquette lui-même.
+
 ## Description des étiquettes
 
 Chaque étiquette que pose le projet porte sur GitHub une description qui résume en une phrase sa règle de pose : qui parcourt la liste des étiquettes, ou en choisit une, sait sans lire ce concept à quels tickets elle va. Elle est en anglais, comme tout contenu technique ([Écriture du code](../gouvernance/ecriture-du-code.md#commentaires-et-langue)), et c'est celle-ci :
@@ -62,6 +71,7 @@ Chaque étiquette que pose le projet porte sur GitHub une description qui résum
 | `tests` | `Directly about the tests: writing, fixing, tooling, coverage, execution` |
 | `ci` | `Directly about CI: workflows and their scripts, required checks, quotas, failures` |
 | `agent` | `Ticket created on an agent's own initiative, not on a request of the user` |
+| `needs-local` | `Ticket or pull request that needs a local environment: it cannot be completed in the cloud` |
 | `harness` | `Tracking issue of a harness, never any other ticket` |
 | `security-audit` | `Security and dependency-updates harness: tracking issue and tickets opened from it` |
 | `quality-audit` | `Code quality harness: tracking issue and tickets opened from it` |

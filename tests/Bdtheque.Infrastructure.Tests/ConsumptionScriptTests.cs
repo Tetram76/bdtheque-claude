@@ -66,6 +66,9 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
 
     public Task DisposeAsync()
     {
+        // Git marks its objects read-only, which Directory.Delete refuses on Windows.
+        foreach (var file in Directory.EnumerateFiles(_work, "*", SearchOption.AllDirectories))
+            File.SetAttributes(file, FileAttributes.Normal);
         Directory.Delete(_work, recursive: true);
         return Task.CompletedTask;
     }
