@@ -97,6 +97,8 @@ La documentation change dans la même Pull Request que ce qu'elle décrit. Concr
    Documentation-technique: sans effet sur les pages listées, renommage interne de variables.
    ```
 
+   Ce contrôle fait partie de ceux que [`Test-PushReadiness.ps1`](../../../scripts/Test-PushReadiness.ps1) réunit avant un push, comme l'explique [Cycle d'une Pull Request](../integration-et-tests/cycle-d-une-pull-request.md).
+
 3. Quand la source d'une référence générée change, on lance `./scripts/Update-TechnicalReferences.ps1` et on commite son résultat. Le script régénère aussi le contrat OpenAPI, depuis l'hôte de test de l'API, et le [schéma de la base](../references/schema-de-la-base.md), depuis une base qui a reçu les migrations. Ces deux références exigent Docker ; les options `-NoOpenApiContract` et `-NoDatabaseSchema` permettent de les omettre.
 4. Lors d'un refactoring, les liens, les motifs `code` et les diagrammes suivent les fichiers déplacés ou supprimés. Une page devenue inutile est retirée, avec son entrée de carte.
 5. Avant de livrer, on s'assure que les contrôles ci-dessous passent et que ce qui est écrit décrit l'état livré.
