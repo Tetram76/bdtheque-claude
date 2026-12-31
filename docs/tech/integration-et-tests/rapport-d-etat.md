@@ -18,12 +18,12 @@ Le script [`Test-StateReport.ps1`](../../../.github/scripts/Test-StateReport.ps1
 
 - Une section du modèle manque, ou une section a été ajoutée ou déplacée.
 - Une section est vide. Une section sans objet doit porter `Aucun`.
-- Une indication que le modèle nomme, comme `Branche` ou `Refus`, est absente ou n'a pas de valeur. La valeur peut être un bloc de code placé sous l'indication.
+- Une indication que le modèle nomme, comme `Branche` ou `Refus`, est absente ou n'a pas de valeur. La valeur peut être un bloc de code placé sous l'indication, à condition qu'il ne soit pas vide.
 - Une indication entre chevrons du modèle est restée telle quelle.
 - La branche ou le dernier commit poussé ne sont pas ceux de la Pull Request.
 - La Pull Request n'est pas en brouillon. La remettre en brouillon ne relance pas le contrôle : il faut ensuite modifier le commentaire.
 
-Un titre placé dans un bloc de code ne compte pas comme une section, parce qu'un message d'erreur cité peut contenir n'importe quel texte.
+Un titre ou une indication placés dans un bloc de code ne comptent pas comme tels, parce qu'un message d'erreur cité peut contenir n'importe quel texte.
 
 Le verdict est un statut de commit, c'est-à-dire un résultat que GitHub attache à un commit précis, ici celui de tête, sous le nom `State report`. Il vaut `success` avec la mention `complete`, ou `failure` avec la liste des défauts. GitHub limitant la longueur de cette mention, le script la coupe au besoin ; le lien du statut mène à l'exécution, dont le journal donne la liste entière. Comme le statut appartient au commit, un push fait après le rapport laisse le nouveau commit sans verdict.
 

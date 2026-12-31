@@ -92,6 +92,8 @@ public sealed class StateReportScriptTests : IAsyncLifetime
     [InlineData("### Fait", "### Notes\n\nLibre\n\n### Fait", "sections added or out of order")]
     [InlineData("- Ticket : #812\n", "", "missing in Repères: Ticket")]
     [InlineData("- Conséquence : les tests de l'API ne démarrent pas", "- Conséquence :", "missing in Limitation rencontrée: Conséquence")]
+    [InlineData("  ## denied: <none>\n", "", "missing in Limitation rencontrée: Refus")]
+    [InlineData("- Modèle et migration ; vérifié par `dotnet build`, réussi", "```text\n```", "empty section: Fait")]
     [InlineData("#812", "#<numéro, ou « Aucun »>", "left as in the template: <numéro, ou « Aucun »>")]
     [InlineData("feat/fiche-serie", "feat/autre", "branch is not that of the pull request: feat/fiche-serie")]
     [InlineData("0942f7f2", "1111111", "commit is not the head of the pull request: 0942f7f2")]
@@ -104,6 +106,17 @@ public sealed class StateReportScriptTests : IAsyncLifetime
 
         Assert.Equal("failure", state);
         Assert.Equal(fault, description);
+    }
+
+    // An exact message may look like an entry of the report.
+    [Fact]
+    public async Task ListInACodeBlock_IsContent()
+    {
+        var report = Report.ReplaceLineEndings("\n");
+
+        var (state, description) = await VerdictAsync(report.Replace("## denied: <none>", "- Conséquence :"));
+
+        Assert.Equal(("success", "complete"), (state, description));
     }
 
     [Fact]

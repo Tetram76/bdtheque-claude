@@ -47,18 +47,19 @@ function Read-Template([string] $Path) {
     throw "No template of the state report in $Path."
 }
 
-# The titles of the report and the lines under each, blank ones left out. A title inside a code block is not one: an exact
-# message, or a command, may hold any text.
+# The titles of the report and the lines under each, blank ones left out. The fences of a code block are no content: an
+# empty block says nothing. What it holds is only content, since an exact message, or a command, may look like a title or an
+# entry: it keeps a leading space, which no other line has.
 function Get-Section([string[]] $Lines) {
     $section = $null
     $inCode = $false
     foreach ($line in $Lines | ForEach-Object Trim) {
-        if ($line -match '^(```|~~~)') { $inCode = -not $inCode }
+        if ($line -match '^(```[^`]*|~~~.*)$') { $inCode = -not $inCode; continue }
         if (-not $inCode -and $line -match '^#{2,3} (?<title>.+)$') {
             if ($section) { $section }
             $section = [pscustomobject]@{ Title = $Matches.title; Lines = [Collections.Generic.List[string]]::new() }
         }
-        elseif ($section -and $line) { $section.Lines.Add($line) }
+        elseif ($section -and $line) { $section.Lines.Add($inCode ? " $line" : $line) }
     }
     if ($section) { $section }
 }
