@@ -97,17 +97,34 @@ let database = null;
 let comments = null;
 let assets = null;
 
-const stateOf = id => records[id]?.state || 'todo';
+// ---- What a commit gives to judge (run as it is by ValidationPageTests: it uses nothing else of this page)
 
-// A correction or a validation recorded for a later commit than the launched one is not about what is on the user's screen.
-// One whose commit is not listed yet cannot be placed: it counts as later.
-const isUnseen = id => {
-  if (!['fixed', 'ok'].includes(stateOf(id))) {
-    return false;
+const commitsUpTo = (commit, listed) => listed.slice(0, listed.indexOf(commit) + 1);
+
+// The point as this commit makes it, or null when only a later one adds it.
+function pointOn(point, commit, listed) {
+  const contained = commitsUpTo(commit, listed);
+  if (point.since && !contained.includes(point.since)) {
+    return null;
   }
-  const recorded = commits.indexOf(records[id].commit);
-  return recorded < 0 || recorded > commits.indexOf(launched);
-};
+  return Object.assign({}, point, ...(point.changes || []).filter(change => contained.includes(change.since)));
+}
+
+// A verdict holds from its commit on, until another one: what a later commit corrects leaves it as it is.
+function stateOn(record, commit, listed) {
+  const judged = commitsUpTo(commit, listed).findLast(contained => record?.states?.[contained]);
+  return judged ? record.states[judged] : 'todo';
+}
+
+// ---- End of the rule
+
+// Until the user has told which commit they launched, the page shows the last one, and nothing can be judged.
+const viewedCommit = () => launched || commits.at(-1);
+const viewedPoint = id => pointOn(cards[id].point, viewedCommit(), commits);
+const stateOf = id => stateOn(records[id], viewedCommit(), commits);
+
+// What the last commit still leaves to validate: the validation goes on until it is done there.
+const leftOnLast = () => pointIds.filter(id => stateOn(records[id], commits.at(-1), commits) !== 'ok').length;
 
 function listCommits() {
   const newestFirst = [...commits].reverse();
@@ -223,11 +240,14 @@ async function writePoint(id, state, remark) {
   if (remark) {
     remarks.push({ ...remark, commit: launched });
   }
-  const record = { state, commit: launched, at: new Date().toISOString(), remarks };
+  const known = records[id];
+  const change = { states: { [launched]: state }, at: new Date().toISOString(), remarks };
   validatedCommit = '';
   try {
-    await database.doc(`points/${id}`).set(record);
-    records[id] = record;
+    // Merged, never replaced: Claude may have marked a correction on a later commit meanwhile.
+    const saved = database.doc(`points/${id}`);
+    await (known ? saved.update(change) : saved.set(change));
+    records[id] = { ...records[id], ...change, states: { ...records[id]?.states, ...change.states } };
     if (!remark) {
       card.message.textContent = '';
     }
@@ -240,6 +260,9 @@ async function saveLaunched(commit) {
   const previous = launched;
   launched = commit;
   launchFailure = '';
+  // What was sent or refused was about the commit left.
+  byId('allmsg').textContent = '';
+  Object.values(cards).forEach(card => { card.message.textContent = ''; });
   try {
     await database.doc('run/current').set({ commit: launched, at: new Date().toISOString() });
   } catch {
@@ -256,7 +279,7 @@ function captureFigure(assetId, onRemove) {
   return figure;
 }
 
-function reportForm(point, card, reference) {
+function reportForm(point, card, screen) {
   const form = element('form');
   const text = element('textarea');
   const send = element('button', 'send', 'Envoyer à Claude');
@@ -267,7 +290,6 @@ function reportForm(point, card, reference) {
   let captureIds = readDraftCaptures(capturesKey);
 
   text.id = `t-${point.id}`;
-  text.setAttribute('aria-label', `Problème constaté : ${point.title}`);
   text.placeholder = 'Ce qui ne va pas. Collez ici vos captures d\'écran (Ctrl+V).';
   text.value = readDraft(text.id);
   text.oninput = () => keepDraft(text.id, text.value);
@@ -326,6 +348,7 @@ function reportForm(point, card, reference) {
     }
     card.message.textContent = 'Envoi…';
     const list = remark.shots.length ? ` [captures : ${remark.shots.join(', ')}]` : '';
+    const reference = `${screen.title} / ${viewedPoint(point.id).title} (${point.id})`;
     const sent = await sendToClaude(
       card.node, `[PR ${pullRequest}, ${launched}] ${reference} : ${remark.text || 'voir la capture'}${list}`);
     if (sent !== true) {
@@ -382,7 +405,7 @@ function reportForm(point, card, reference) {
       text.focus();
     }
   }
-  return { form, send, captures, toggle };
+  return { form, text, send, captures, toggle };
 }
 
 // ---- Screens and points
@@ -420,7 +443,10 @@ function pointCard(screen, point) {
   const top = element('div', 'top');
   const actions = element('div', 'act');
   const card = {
+    point,
     node,
+    title: element('h3'),
+    details: element('div'),
     pending: 0,
     state: element('span', 'st'),
     remarks: element('ul', 'rem'),
@@ -428,25 +454,34 @@ function pointCard(screen, point) {
     good: button('good', 'C\'est bon', () => savePoint(point.id, 'ok')),
     undo: button('undo', 'Revenir dessus', () => savePoint(point.id, 'todo')),
   };
-  const { form, send, captures, toggle } = reportForm(point, card, `${screen.title} / ${point.title} (${point.id})`);
+  const { form, text, send, captures, toggle } = reportForm(point, card, screen);
   card.send = send;
   card.captures = captures;
+  card.describe = described => {
+    card.title.textContent = described.title;
+    text.setAttribute('aria-label', `Problème constaté : ${described.title}`);
+    card.details.replaceChildren(pointDetails(screen, described));
+  };
   cards[point.id] = card;
 
   node.id = `p-${point.id}`;
-  top.append(element('h3', '', point.title), card.state, card.undo);
+  top.append(card.title, card.state, card.undo);
   actions.append(card.good, button('bad', 'Signaler un problème', toggle));
-  node.append(top, pointDetails(screen, point), actions, form, card.remarks, card.message);
+  node.append(top, card.details, actions, form, card.remarks, card.message);
   return node;
 }
+
+// A screen whose points are all added by later commits has nothing to judge yet.
+const shownScreens = () => screens.flatMap((screen, index) => (screen.points.some(point => viewedPoint(point.id)) ? [index] : []));
 
 function showScreen(index) {
   currentScreen = index;
   paint();
 }
 
-function goToScreen(index) {
-  showScreen(index);
+function goToNeighbour(step) {
+  const shown = shownScreens();
+  showScreen(shown[shown.indexOf(currentScreen) + step]);
   scrollTo(0, 0);
 }
 
@@ -456,18 +491,16 @@ function addScreen(screen, index) {
   const list = element('div', 'list');
   const foot = element('div', 'foot');
   const tab = button('', '', () => showScreen(index));
-  const previous = button('', 'Écran précédent', () => goToScreen(index - 1));
-  const next = button('', 'Écran suivant', () => goToScreen(index + 1));
+  const previous = button('', 'Écran précédent', () => goToNeighbour(-1));
+  const next = button('', 'Écran suivant', () => goToNeighbour(1));
 
   where.append(link(APPLICATION + screen.path, 'Ouvrir l\'écran'));
   list.append(...screen.points.map(point => pointCard(screen, point)));
-  previous.disabled = index === 0;
-  next.disabled = index === screens.length - 1;
   foot.append(previous, next);
   box.append(element('h2', '', screen.title), where, list, foot);
   byId('tabs').append(tab);
   byId('screens').append(box);
-  screenViews.push({ screen, tab, box });
+  screenViews.push({ screen, tab, box, previous, next });
 }
 
 function addCommand(command) {
@@ -487,17 +520,6 @@ function addCommand(command) {
 
 // ---- What the page shows of the progress
 
-function stateText(id) {
-  if (!ready) {
-    return '';
-  }
-  const state = stateOf(id);
-  if (!launched || !isUnseen(id)) {
-    return STATE_NAMES[state];
-  }
-  return `${state === 'ok' ? 'Validé sur' : 'Corrigé dans'} ${records[id].commit}, à relancer`;
-}
-
 function remarkItem(remark) {
   const item = element('li', '', remark.text);
   const captures = element('div', 'shots');
@@ -508,35 +530,47 @@ function remarkItem(remark) {
 
 function paintPoint(id) {
   const card = cards[id];
+  const point = viewedPoint(id);
   const state = stateOf(id);
   const locked = isCardLocked(card);
+  const contained = commitsUpTo(viewedCommit(), commits);
   card.node.dataset.s = state;
-  card.node.hidden = byId('hide').checked && state === 'ok';
-  card.state.textContent = stateText(id);
-  card.good.disabled = locked || isUnseen(id);
+  card.node.hidden = !point || (byId('hide').checked && state === 'ok');
+  // Described again only when the commit changes the point: a repaint may come while one of its links has the focus.
+  const description = JSON.stringify(point);
+  if (point && card.description !== description) {
+    card.description = description;
+    card.describe(point);
+  }
+  card.state.textContent = ready ? STATE_NAMES[state] : '';
+  card.good.disabled = locked;
   card.undo.disabled = locked;
   card.send.disabled = locked;
   card.captures.disabled = card.pending > 0;
-  card.remarks.replaceChildren(...(records[id]?.remarks || []).map(remarkItem));
+  card.remarks.replaceChildren(
+    ...(records[id]?.remarks || []).filter(remark => contained.includes(remark.commit)).map(remarkItem));
 }
 
-function paintScreen({ screen, tab, box }, index) {
-  const left = screen.points.filter(point => stateOf(point.id) !== 'ok').length;
+function paintScreen({ screen, tab, box, previous, next }, index, shown) {
+  const left = screen.points.filter(point => viewedPoint(point.id) && stateOf(point.id) !== 'ok').length;
   const progress = left ? ` (${left} à voir)` : ' ✓';
   tab.textContent = screen.title + (ready ? progress : '');
   tab.setAttribute('aria-current', index === currentScreen);
+  tab.hidden = !shown.includes(index);
   box.hidden = index !== currentScreen;
+  previous.disabled = index === shown[0];
+  next.disabled = index === shown.at(-1);
 }
 
-function paintProgress(counts) {
+function paintProgress(counts, total) {
   byId('bar').replaceChildren(...['ok', 'fixed', 'ko'].map(state => {
     const part = element('i', `b-${state}`);
-    part.style.width = `${(100 * counts[state]) / pointIds.length}%`;
+    part.style.width = `${(100 * counts[state]) / total}%`;
     return part;
   }));
   if (ready) {
     byId('count').textContent = [
-      `${counts.ok} validé${plural(counts.ok)} sur ${pointIds.length}`,
+      `${counts.ok} validé${plural(counts.ok)} sur ${total}`,
       counts.todo && `${counts.todo} à voir`,
       counts.fixed && `${counts.fixed} corrigé${plural(counts.fixed)} à revoir`,
       counts.ko && `${counts.ko} en cours de correction`,
@@ -552,43 +586,51 @@ function launchedText() {
   if (!lastCommit || launched === lastCommit) {
     return '';
   }
+  const left = leftOnLast();
   return `Un commit plus récent existe (${lastCommit}). `
-    + `Vous continuez à juger ${launched} tant que vous n'avez pas relancé la commande.`;
+    + `Vous continuez à juger ${launched}, tel qu'il est, tant que vous n'avez pas relancé la commande.`
+    + (left ? ` Sur ${lastCommit}, ${left} point${plural(left)} à valider.` : '');
 }
 
-function endText(done, allValidated) {
+function endText(done) {
+  if (done && launched !== commits.at(-1) && leftOnLast()) {
+    return `Tous les points de ${launched} sont validés. Un dernier clic l'annonce à Claude. `
+      + `La validation continuera ensuite sur ${commits.at(-1)}.`;
+  }
   if (done) {
     return 'Tous les points sont validés. Un dernier clic l\'annonce à Claude.';
-  }
-  if (allValidated) {
-    return `Des points ont été validés sur un commit plus récent que ${launched} : relancez la commande et indiquez-le.`;
   }
   return 'Ce bouton s\'active quand tous les points sont validés.';
 }
 
 function paint() {
   const counts = { ok: 0, ko: 0, fixed: 0, todo: 0 };
-  for (const id of pointIds) {
-    counts[stateOf(id)] += 1;
-    paintPoint(id);
+  const presented = pointIds.filter(viewedPoint);
+  presented.forEach(id => { counts[stateOf(id)] += 1; });
+  pointIds.forEach(paintPoint);
+  const shown = shownScreens();
+  if (shown.length && !shown.includes(currentScreen)) {
+    currentScreen = shown[0];
   }
-  screenViews.forEach(paintScreen);
-  paintProgress(counts);
+  screenViews.forEach((view, index) => paintScreen(view, index, shown));
+  paintProgress(counts, presented.length);
 
-  const allValidated = counts.ok === pointIds.length && launched !== '';
-  const done = ready && allValidated && !pointIds.some(isUnseen);
+  const done = ready && launched !== '' && presented.length > 0 && counts.ok === presented.length;
   const working = isPageWorking();
   byId('run').disabled = !ready || working;
   byId('run').value = launched;
   byId('runtext').textContent = launchFailure + launchedText();
   byId('all').disabled = !done || working || validatedCommit === launched;
   byId('all').textContent = launched ? `Je valide le commit ${launched}` : 'Je valide ce commit';
-  byId('endtext').textContent = endText(done, allValidated);
+  byId('endtext').textContent = endText(done);
 }
 
 async function validateCommit() {
+  const last = commits.at(-1);
+  const left = launched === last ? 0 : leftOnLast();
+  const next = left ? ` Sur ${last}, ${left} point${plural(left)} à valider.` : '';
   const sent = await sendToClaude(
-    byId('end'), `[PR ${pullRequest}, ${launched}] Je valide le commit ${launched} : tous les points sont validés.`);
+    byId('end'), `[PR ${pullRequest}, ${launched}] Je valide le commit ${launched} : tous ses points sont validés.${next}`);
   if (sent === true) {
     validatedCommit = launched;
   }
