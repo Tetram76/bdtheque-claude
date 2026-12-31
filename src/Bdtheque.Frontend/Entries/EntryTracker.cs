@@ -61,6 +61,9 @@ public sealed class EntryTracker<TEntry>(Func<TEntry?> read, Func<TEntry?> entry
     public bool IsModified(string key) =>
         read() is { } r && entry() is { } e && Datum(key) is var datum && datum.Value(r) != datum.Value(e);
 
+    /// <summary>Whether a datum is modified: without any, the record has nothing to save.</summary>
+    public bool HasChanges => read() is { } r && entry() is { } e && data.Any(d => d.Value(r) != d.Value(e));
+
     /// <summary>Each datum modified, with what was entered in it, in the order of the form.</summary>
     public IReadOnlyList<EntryChange> Changes() =>
         read() is { } r && entry() is { } e
@@ -77,7 +80,7 @@ public sealed class EntryTracker<TEntry>(Func<TEntry?> read, Func<TEntry?> entry
             return;
         // Reloaded again with nothing entered since the last reading (e.g. « Recharger » clicked twice): what was entered before
         // is still to offer, rather than the record reloaded.
-        if (_abandoned is not null && data.All(d => d.Value(r) == d.Value(e)))
+        if (_abandoned is not null && !HasChanges)
             return;
         _abandoned = (r, e);
         _settled.Clear();

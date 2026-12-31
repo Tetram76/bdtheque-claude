@@ -32,7 +32,7 @@
 }
 else
 {
-    <EntryForm @key="_reading" @ref="_form" HasRedo="Tracker.HasRedo" Breadcrumb="@([new(L["Administration"], AppPaths.AdminHome), new(L["Breadcrumb"])])"
+    <EntryForm @key="_reading" @ref="_form" HasRedo="Tracker.HasRedo" NothingToSave="NothingToSave" Breadcrumb="@([new(L["Administration"], AppPaths.AdminHome), new(L["Breadcrumb"])])"
                Title="@L["Title"]" State="State" Saving="_saving" SaveLabel="@L["Save"]" CancelHref="@AppPaths.AdminHome"
                OnSave="SaveAsync" Problem="@SaveProblem" Dates="@Dates">
         <Block Title="@L["Block.Display"]" Kicker="@L["Kicker.Display"]">
@@ -105,7 +105,10 @@ else
     private string Subject => Labels.Record(new ApplicationSettingsLabel(), Entry!.AlbumLabelFormat);
 
     // Whether the form still holds what was read: the setting is never new.
-    private SaveBarState State => Entry!.Fingerprint() == _savedFingerprint ? SaveBarState.Unchanged : SaveBarState.Unsaved;
+    private SaveBarState State => NothingToSave ? SaveBarState.Unchanged : SaveBarState.Unsaved;
+
+    // Nothing entered since what was read: nothing to save (visuel/saisie-album/contenu.md, #909).
+    private bool NothingToSave => Entry!.Fingerprint() == _savedFingerprint;
 
     protected override async Task OnInitializedAsync()
     {
@@ -192,7 +195,7 @@ else
     }
 
     // What to correct in each field the error of the saving designates (visuel/saisie-album/contenu.md).
-    private FieldErrors Errors => new(_saveProblem, FieldTexts, RuleTexts, Subject, Citation);
+    private FieldErrors Errors => new(_saveProblem, FieldTexts, RuleTexts, subject: null, Citation);
 
     // The three categories told apart at first glance, each with what the user can do about it. The setting is never deleted.
     // Its markup is a fragment of its own: within a condition, the compiler would place its lines beyond the end of the file, and

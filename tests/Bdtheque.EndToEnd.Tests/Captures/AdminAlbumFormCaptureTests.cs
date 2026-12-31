@@ -46,6 +46,8 @@ public sealed class AdminAlbumFormCaptureTests(AdministrationApplication applica
 
         if (state == "new-error")
         {
+            // Without anything entered, there is nothing to create (visuel/saisie-album/contenu.md, #909).
+            await page.Locator("#album-notes").FillAsync("À compléter.");
             await page.GetByRole(AriaRole.Button, new() { Name = "Créer l'album" }).ClickAsync();
             await Assertions.Expect(page.GetByRole(AriaRole.Alert)).ToBeVisibleAsync();
             // The title to correct, captured with its focus, gets it once the error is rendered (EntryForm.RevealProblemAsync).

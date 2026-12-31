@@ -249,25 +249,45 @@ public sealed class AdminSettingsFormTests : BunitContext, IDisposable
         Assert.Empty(page.FindAll(".redo-line"));
     }
 
+    // visuel/saisie-album/contenu.md, rien à enregistrer (decisions of the user, #909).
     [Fact]
-    public async Task Saving_WhileWhatWasEnteredIsNeitherTakenNorRejected_WarnsFirst()
+    public async Task Saving_IsAccessible_OnlyWhileADatumDiffersFromWhatWasRead()
+    {
+        var page = Open();
+        Assert.False(CanSave(page));
+
+        await page.ChangeAsync("#settings-album-label-format", nameof(AlbumLabelFormat.VolumeTitleSeries));
+        Assert.True(CanSave(page));
+
+        await page.ChangeAsync("#settings-album-label-format", nameof(AlbumLabelFormat.TitleSeriesVolume));
+        Assert.False(CanSave(page));
+
+        await page.SubmitAsync("form");
+        Assert.Empty(_api.Written);
+    }
+
+    // Reloaded, only « Votre saisie » left: nothing to save until it is taken (#820). The warning about what is neither taken nor
+    // rejected cannot come here: of the two formats, entering the other one is taking it, and the culture has a single value.
+    [Fact]
+    public async Task Saving_OnceReloaded_IsAccessible_OnlyOnceWhatWasEnteredIsTaken()
     {
         var page = await ReloadedWithAFormatEnteredAsync();
         _api.Write = (_, _, _) => FakeAdminApi.Json(Settings);
         var written = _api.Written.Count;
+        Assert.NotEmpty(page.FindAll(".redo-line"));
+        Assert.False(CanSave(page));
 
+        await page.ClickAsync(() => page.Find(".redo-line").QuerySelectorAll("button")[0]);
+        Assert.True(CanSave(page));
         await page.SubmitAsync("form");
-
-        var dialog = page.Find("dialog");
-        Assert.Equal("Saisie précédente à reprendre ou rejeter", dialog.QuerySelector(".dialog-title")!.TextContent);
-        Assert.Equal(written, _api.Written.Count);
-
-        await page.ClickAsync("dialog .dialog-actions .button[data-variant=primary]");
 
         Assert.Equal(written + 1, _api.Written.Count);
         // Saved at the version reloaded.
         Assert.Equal(8u, _api.Written[^1].Body.Deserialize<UpdateApplicationSettingsRequest>(JsonSerializerOptions.Web)!.Version);
     }
+
+    private static bool CanSave<TPage>(IRenderedComponent<TPage> page) where TPage : IComponent =>
+        !page.Find(".save-bar-actions button[type=submit]").HasAttribute("disabled");
 
     // The form once reloaded after a saving refused, the setting modified meanwhile, the format entered left behind.
     private async Task<IRenderedComponent<AdminSettingsForm>> ReloadedWithAFormatEnteredAsync()

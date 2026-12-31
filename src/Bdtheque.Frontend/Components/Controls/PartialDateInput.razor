@@ -17,7 +17,7 @@
         </select>
         <label class="visually-hidden" for="@($"{Id}-year")">@L["Year"]</label>
         <input id="@($"{Id}-year")" class="partial-date-year" type="text" inputmode="numeric" maxlength="4" placeholder="@L["YearPlaceholder"]"
-               aria-invalid="@Invalid" @bind:get="Year" @bind:set="SetYearAsync" />
+               aria-invalid="@Invalid" @bind:get="Year" @bind:set="SetYearAsync" @bind:event="oninput" />
     </div>
     @if (Error is not null)
     {

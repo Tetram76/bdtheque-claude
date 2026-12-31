@@ -234,6 +234,7 @@ public sealed class AdminUniversesTests : BunitContext, IDisposable
             .SetupVoid("revealProblem", _ => true);
         var page = Open($"edit={Corto.Id}");
 
+        await page.InputAsync("#universe-description", "Un marin.");
         await page.SubmitAsync("form.side-panel-form");
 
         var panel = page.Find("dialog.side-panel");
@@ -251,12 +252,46 @@ public sealed class AdminUniversesTests : BunitContext, IDisposable
         _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Business, HttpStatusCode.UnprocessableEntity, "Universe.NameRequired", "/name");
         var page = Open("new=open");
 
+        await page.InputAsync("#universe-description", "Un marin.");
         await page.SubmitAsync("form.side-panel-form");
 
         var name = page.Find("#universe-name");
         Assert.Equal("true", name.GetAttribute("aria-invalid"));
         Assert.Equal("Obligatoire.", Text(name.ParentElement!.QuerySelector(".field-error")!));
     }
+
+    // visuel/saisie-album/contenu.md, rien à enregistrer (decisions of the user, #909).
+    [Fact]
+    public async Task Panel_ItsSavingIsAccessible_OnlyWhileADatumDiffersFromWhatWasRead()
+    {
+        var page = Open($"edit={Corto.Id}");
+        Assert.False(CanSave(page));
+
+        await page.InputAsync("#universe-name", "Autre");
+        Assert.True(CanSave(page));
+
+        await page.InputAsync("#universe-name", "Corto Maltese");
+        Assert.False(CanSave(page));
+
+        await page.SubmitAsync("form.side-panel-form");
+        Assert.Empty(_api.Written);
+    }
+
+    [Fact]
+    public async Task Panel_ItsCreationIsAccessible_OnlyOnceSomethingIsEntered_TheTextSearchedIncluded()
+    {
+        Answer([], totalCount: 0);
+        Assert.False(CanSave(Open("new=open")));
+
+        var page = Open("q=Zorglub&new=open");
+        Assert.True(CanSave(page));
+
+        await page.InputAsync("#universe-name", "");
+        Assert.False(CanSave(page));
+    }
+
+    private static bool CanSave<TPage>(IRenderedComponent<TPage> page) where TPage : IComponent =>
+        !page.Find(".side-panel-actions button[type=submit]").HasAttribute("disabled");
 
     [Fact]
     public async Task Panel_ANameAlreadyTakenUnderTheParent_IsRefusedAtTheName()
@@ -273,6 +308,10 @@ public sealed class AdminUniversesTests : BunitContext, IDisposable
             "« star wars » est déjà pris sous ce parent : deux noms qui ne diffèrent que par la casse ou les accents désignent le même univers.",
             Text(panel.QuerySelector("#universe-name")!.ParentElement!.QuerySelector(".field-error")!));
         Assert.Equal("Saisie à corriger", Text(panel.QuerySelector("[data-error-category='business'] [data-error-label]")!));
+
+        // The message cites the name refused, whatever is typed since (visuel/saisie-album/contenu.md, #909).
+        await page.InputAsync("#universe-name", "Autre");
+        Assert.StartsWith("« star wars » est déjà pris", Text(page.Find("#universe-name").ParentElement!.QuerySelector(".field-error")!));
     }
 
     // Deleted meanwhile, or its parent: nothing saved, what was typed staying in the panel, which offers to reload it.
