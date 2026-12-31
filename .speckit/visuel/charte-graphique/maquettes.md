@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Maquettes'
 description: 'Maquettes HTML autonomes, propositions fortes de design, que l''implémentation suit, l''application faisant ensuite référence ; visionneuse, publication sur claude.ai, décisions finales seulement, reportées sans confirmation ; changement d''ergonomie retenu avant les maquettes de décision sur ses détails, un seul par problème, alternatives permises, tout changement visible présenté en maquette, suites du contrôle ergonomique comprises ; maquettes de décision en artefact temporaire, leur report selon la nature de la décision, et leur forme (formes de l''application, forme unique, même cas d''usage, montrer plutôt qu''expliquer, pas à pas, exploration libre) ; à lire pour toute maquette, et avant de demander toute décision visuelle.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T09:14:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T09:15:00Z }
 ---
 
 # Maquettes
@@ -18,7 +18,7 @@ Les maquettes sont des **pages HTML autonomes**, conservées dans [`maquettes/`]
 
 Exigence de l'utilisateur (#823) :
 
-- **Une maquette est une proposition forte de design** : l'aspect visuel et l'ergonomie qu'elle montre, une fois validés par l'utilisateur, sont ce que l'implémentation réalise ; l'agent ne s'en écarte pas de lui-même ([Rendu vérifié par l'agent](../../gestion-projet/gouvernance/rendu-verifie-par-l-agent.md)). Elle ne montre toutefois qu'une partie de l'ergonomie : la valider ne vaut pas validation de l'écran réalisé.
+- **Une maquette est une proposition forte de design** : l'aspect visuel et l'ergonomie qu'elle montre, une fois validés par l'utilisateur, sont ce que l'implémentation réalise ; l'agent ne s'en écarte pas de lui-même ([Rendu vérifié par l'agent](../../gestion-projet/gouvernance/rendu-verifie-par-l-agent.md)). Elle ne montre toutefois qu'une partie de l'ergonomie, et l'implémentation peut mettre en avant des points d'ergonomie ou de design qui n'ont pas été vus au moment de la maquette : la valider ne vaut pas validation de l'écran réalisé.
 - **Après l'implémentation, l'application fait référence** : c'est l'implémentation que l'utilisateur valide ([Validation fonctionnelle](../../gestion-projet/revue-tickets/validation-fonctionnelle.md)). Un écart entre un écran réalisé et validé et sa maquette est un retard de la maquette, jamais un défaut de l'écran ni une question à poser : l'agent aligne la maquette sur l'application.
 - **Le reste du `.speckit/` garde sa valeur** : cette règle ne départage que l'application et la maquette. Un écran qui s'écarte d'une exigence écrite du `.speckit/` se traite comme toute discordance ([Gouvernance documentaire](../../gestion-projet/gouvernance/gouvernance-documentaire.md)).
 
