@@ -143,6 +143,10 @@
     --radius-help: 50%;
     --radius-classification: 999px;
     --border-block: 3px solid #0F7888;
+    /* The soft teal of the empty places of an album, too pale for the border of a control. */
+    --border-line: 2px dotted #9DB8BD;
+    --border-inner-list: 2px dashed #9DB8BD;
+    --border-missing: 2px dashed #9DB8BD;
     --border-width-control: 2px;
     --border-width-help: 0;
     --border-header: 0;
@@ -163,6 +167,7 @@
     --record-visual-radius: 0.875rem;
     --record-visual-shadow: 0 6px 16px rgb(35 50 58 / 0.25);
     --record-visual-tilt: -2deg;
+    --record-monogram-radius: 0.875rem;
     --record-pile-padding: 0.25rem;
     --record-pile-step: 1.5rem;
     --record-progress-fill: #6BBF59;
@@ -269,6 +274,23 @@
 
 [data-theme="vignettes"] .home-board .block-kicker::before {
     content: none;
+}
+
+/* The visual of a record without any cover, or a place of its pile without any album: a sticker too, its stripes or its grey
+   within its white edge, as those of the home page. */
+[data-theme="vignettes"] .record-visual .cover.cover-generic {
+    background: var(--cover-generic) content-box, #FFFFFF;
+}
+
+[data-theme="vignettes"] .record-visual .cover.cover-blank {
+    background: linear-gradient(var(--cover-blank), var(--cover-blank)) content-box, #FFFFFF;
+}
+
+/* A pile of a list: each card opaque and edged with the color of the page, three translucent cards reading otherwise as one
+   grey shape. Without weight, for the pile of a record to keep its own frame. */
+[data-theme="vignettes"] :where(.cover-pile) .cover {
+    background-color: var(--color-surface);
+    box-shadow: 0 0 0 1px var(--color-surface);
 }
 
 /* The foot of every page, a band of teal the whole width of the screen, painted beyond the content by an image drawn beyond

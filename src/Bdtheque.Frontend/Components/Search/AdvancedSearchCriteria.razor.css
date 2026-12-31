@@ -332,7 +332,7 @@ button.criteria-hole {
     flex-wrap: wrap;
     gap: var(--space-s);
     padding-block-start: var(--space-m);
-    border-block-start: 1px solid var(--color-rule);
+    border-block-start: var(--border-line);
 }
 
 /* On a smartphone, the sentence, then its values. */

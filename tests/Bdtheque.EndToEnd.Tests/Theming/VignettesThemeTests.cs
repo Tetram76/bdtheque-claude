@@ -229,6 +229,92 @@ public sealed class CollectionVignettesThemeTests(CollectionApplication applicat
         await locator.BoundingBoxAsync() ?? throw new InvalidOperationException($"{locator} is not displayed.");
 }
 
+/// <summary>
+/// The records and the lists as pages of the album (visuel/fiche-album/declinaison-par-theme.md): the visual of a record on a
+/// sticker, dotted lines, and the pill of a page clear of what is above it.
+/// </summary>
+[Collection(RecordsApplication.Name)]
+public sealed class RecordsVignettesThemeTests(RecordsApplication application) : BrowserTest<RecordsApplication>(application)
+{
+    private const string EmptyPlace = "rgb(157, 184, 189)";
+
+    // The white edge is that of the visual itself, a generic one included, whose stripes would otherwise cover it.
+    [Theory, InlineData(true), InlineData(false)]
+    public async Task RecordVisual_IsAStickerWithAWhiteEdge_LaidAskew(bool hasCover)
+    {
+        var page = await OpenAsync(AppPaths.Album(hasCover ? Application.AlbumId : Application.CataloguedAlbumId), 1440);
+        var cover = page.Locator(".record-visual .cover").First;
+
+        await Assertions.Expect(cover).ToHaveCSSAsync("rotate", "-2deg");
+        await Assertions.Expect(cover).ToHaveCSSAsync("padding", "10px");
+        await Assertions.Expect(cover).ToHaveCSSAsync("background-color", "rgb(255, 255, 255)");
+        Assert.Equal(hasCover, await cover.EvaluateAsync<bool>("cover => cover.localName === 'img'"));
+        if (!hasCover)
+        {
+            await Assertions.Expect(cover).ToHaveCSSAsync("background-clip", "content-box, border-box");
+        }
+    }
+
+    // The covers of a list stay straight (choix-implementation/socle/themes.md), its lines dotted.
+    [Fact]
+    public async Task List_HasDottedLines_AndStraightCovers()
+    {
+        var page = await OpenAsync(AppPaths.Series, 1440);
+
+        var row = page.Locator(".series-row:not(.series-row-head)").First;
+        await Assertions.Expect(row).ToHaveCSSAsync("border-bottom", $"2px dotted {EmptyPlace}");
+        await Assertions.Expect(row.Locator(".cover").First).ToHaveCSSAsync("rotate", "none");
+    }
+
+    [Fact]
+    public async Task RestOfSeries_IsFramedInDashes()
+    {
+        var page = await OpenAsync(AppPaths.Album(Application.AlbumId), 1440);
+
+        await Assertions.Expect(page.Locator(".series-albums")).ToHaveCSSAsync("border", $"2px dashed {EmptyPlace}");
+    }
+
+    [Theory, InlineData(1440), InlineData(768), InlineData(390), InlineData(320)]
+    public async Task Pills_StayWithinTheirPage_ClearOfThePreviousOne(int width)
+    {
+        string[] records =
+        [
+            AppPaths.Album(Application.AlbumId),
+            AppPaths.SeriesRecord(Application.SeriesId),
+            AppPaths.AuthorRecord(Application.AuthorId),
+            AppPaths.UniverseRecord(Application.UniverseId),
+        ];
+        foreach (var path in records)
+        {
+            var page = await OpenAsync(path, width);
+
+            var faults = await page.EvaluateAsync<string[]>("""
+                () => {
+                    const blocks = [...document.querySelectorAll('.app-main .block')].filter(block => block.querySelector('.block-kicker'));
+                    return blocks.flatMap((block, index) => {
+                        const pill = block.querySelector('.block-kicker').getBoundingClientRect();
+                        const box = block.getBoundingClientRect();
+                        const previous = blocks[index - 1]?.getBoundingClientRect().bottom ?? -Infinity;
+                        return pill.right > box.right || pill.left < box.left || pill.top < previous + 4
+                            ? [block.querySelector('.block-kicker').textContent.trim()] : [];
+                    });
+                }
+                """);
+
+            Assert.True(faults.Length == 0, $"{path}: {string.Join(", ", faults)}");
+            Assert.False(await CouvertureThemeTests.ScrollsSidewaysAsync(page), $"{path} scrolls sideways.");
+        }
+    }
+
+    private async Task<IPage> OpenAsync(string path, int width)
+    {
+        var page = await NewPageInThemeAsync(ThemeCatalog.Vignettes.Key, new ViewportSize { Width = width, Height = 900 });
+        await PageReadiness.GotoAsync(page, path);
+        await page.EvaluateAsync("() => document.fonts.ready");
+        return page;
+    }
+}
+
 /// <summary>The welcome screen of an empty collection: the empty sheet of the album.</summary>
 [Collection(EmptyCollectionApplication.Name)]
 public sealed class EmptyCollectionVignettesThemeTests(EmptyCollectionApplication application) : BrowserTest<EmptyCollectionApplication>(application)

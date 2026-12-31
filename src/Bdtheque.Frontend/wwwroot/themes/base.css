@@ -262,6 +262,12 @@
        or the frame of an error message, which the radius of a pill would turn into a stadium. */
     --radius-tile: var(--radius-control);
     --border-block: 1px solid var(--color-rule);
+    /* The rule between the lines of a list, a table or a detail: dotted in « L'album de vignettes ». */
+    --border-line: 1px solid var(--color-rule);
+    /* The frame of a list laid within a block (the rest of a series), and that of what is still missing (a list without any
+       entry, the purchase intents of an album): decorations, never the border of a control. */
+    --border-inner-list: 1px solid var(--color-rule);
+    --border-missing: 2px dashed var(--color-control-border);
     /* The border of a control, a button or a tag, and of an entry of the menu of the consultation (none by default). */
     --border-width-control: 1px;
     /* The style of the border of a field, a list or a box of text: solid by default, dashed in a theme whose frames are
