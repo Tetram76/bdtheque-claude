@@ -33,9 +33,10 @@ comment.
 
 Requires `gh` authenticated (`gh auth status`) with access to the repo, and
 PowerShell 7: every command below runs through the PowerShell tool, from the
-repository root. `Invoke-GhBounded.ps1` (next to this file) stands for Bash's
-`timeout`, which PowerShell lacks: a block that bounds its `gh` calls
-dot-sources it first.
+repository root. The checks before a push, before marking the PR ready and
+before merging are scripts of `scripts/`
+(`.speckit/choix-implementation/outillage/cycle-d-une-pull-request.md`): act
+only when they succeed, never on a check they call `unreadable`.
 
 ## In a cloud session only
 
@@ -55,7 +56,8 @@ gh api 'repos/{owner}/{repo}/pulls' -f 'title=<TITLE>' -f 'head=<BRANCH>' -f 'ba
   -F 'draft=true' -F 'body=@<BODY_FILE>' --jq '.number, .html_url'
 # edit its description
 gh api -X PATCH 'repos/{owner}/{repo}/pulls/<PR_NUMBER>' -F 'body=@<BODY_FILE>' --jq .html_url
-# mark it ready for review (after the budget check below)
+# mark it ready for review, only once this succeeds:
+#   ./scripts/Test-PullRequestReadiness.ps1 -PullRequest <PR_NUMBER> -For Review
 gh api -X POST 'repos/{owner}/{repo}/pulls/<PR_NUMBER>/ccr/ready_for_review'
 # a top-level comment on the PR (a PR is an issue for this endpoint)
 gh api 'repos/{owner}/{repo}/issues/<PR_NUMBER>/comments' -F 'body=@<BODY_FILE>' --jq '.created_at, .html_url'
@@ -63,70 +65,26 @@ gh api 'repos/{owner}/{repo}/issues/<PR_NUMBER>/comments' -F 'body=@<BODY_FILE>'
 
 ## Codex budget cooldown — check before any trigger
 
-Codex's usage has two quotas, shared by all PRs (policy:
-`.speckit/gestion-projet/revue-tickets/revue-codex-bloquante.md#budget-de-codex-épuisé`):
-one per **5-hour window**, which runs from the first overall use of Codex in
-it, not from the first review of a given PR, and a **weekly** one, reset on
-**Tuesday at 00:00**. Whether Codex reports an exhausted quota, and which one,
-is unknown: its notices so far were a top-level comment, "You have reached your
-Codex usage limits", that names no quota. So, before **every** act
-that could trigger a review — creating a non-draft PR, marking a draft ready,
-pushing to a non-draft PR, or posting any comment with an `@codex` mention
-(Step 5 included) — run the check below. It reads the notices on every PR,
-closed ones included, in one query:
-
-- the last notice blocks for 5 hours; a review triggered meanwhile is refused
-  **and restarts the 5-hour delay**, whichever PR triggers it;
-- two successive notices of the current week 5 hours apart or more, with no
-  sign of a Codex review since the first (no other Codex comment created or
-  edited): the weekly quota is the exhausted one, which blocks until the next
-  Tuesday.
+Before **every** act that could trigger a review, check that no exhausted quota
+forbids it (policy:
+`.speckit/gestion-projet/revue-tickets/revue-codex-bloquante.md#budget-de-codex-épuisé`).
+The scripts of the push (Step 3) and of the marking as ready include that
+check; before a comment with an `@codex` mention, run it alone:
 
 ```powershell
-. .claude/skills/codex-review-loop/Invoke-GhBounded.ps1
-$now = [DateTimeOffset]::UtcNow
-$window = [timespan]::FromHours(5)
-$paris = [TimeZoneInfo]::FindSystemTimeZoneById('Europe/Paris')
-$today = [TimeZoneInfo]::ConvertTime($now, $paris).Date
-$tuesday = $today.AddDays(-(([int]$today.DayOfWeek + 5) % 7))
-$weekStart, $weekEnd = $tuesday, $tuesday.AddDays(7) | ForEach-Object { [DateTimeOffset]::new($_, $paris.GetUtcOffset($_)) }
-$since = (($now - $window), $weekStart | Sort-Object | Select-Object -First 1).UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
-# bound per policy « Calcul du délai maximal »: a week of comments, measured at 0.8 s, plus half
-try {
-  $comments = @(Invoke-GhBounded 1.2 'api', '--paginate', "repos/{owner}/{repo}/issues/comments?since=$since&per_page=100",
-      '--jq', '.[]|select(.user.login=="chatgpt-codex-connector[bot]")|{created_at,updated_at,html_url,notice:(.body|test("usage limit";"i"))}' |
-    ConvertFrom-Json | ForEach-Object {
-      # explicit: ConvertFrom-Json only has -DateKind from PowerShell 7.5 on
-      $_.created_at = [DateTimeOffset]$_.created_at; $_.updated_at = [DateTimeOffset]$_.updated_at; $_
-    })
-} catch { 'query failed: retry'; exit 1 }
-$lastReview = $comments | Where-Object { -not $_.notice } | Sort-Object updated_at | Select-Object -Last 1
-$notices = @($comments | Where-Object notice | Sort-Object created_at)
-$unanswered = @($notices | Where-Object { $_.created_at -ge $weekStart -and (-not $lastReview -or $_.created_at -gt $lastReview.updated_at) })
-$until = $null
-if ($notices) { $until = $notices[-1].created_at + $window }
-for ($i = 1; $i -lt $unanswered.Count; $i++) {
-  if ($unanswered[$i].created_at - $unanswered[$i - 1].created_at -ge $window) { $until = $weekEnd }
-}
-if ($until -gt $now) {
-  "blocked until $([TimeZoneInfo]::ConvertTime($until, $paris).ToString('yyyy-MM-dd HH:mm')) (Paris) — last notice: $($notices[-1].html_url)"
-} elseif ($unanswered) {
-  "read $($unanswered[-1].html_url): blocked until $($weekEnd.ToString('yyyy-MM-dd HH:mm')) (Paris) if it names the weekly quota, clear otherwise"
-} else {
-  "clear (no notice in force since $since)"
-}
+./scripts/Get-CodexBudget.ps1
 ```
 
-`blocked` → read the notice: if it names the exhausted quota, or its reset,
-that prevails over the computed end. Do none of those acts: open the PR as a
-draft (drafts are out of Codex's scope, so pushing to one is fine), keep
-commits local or on a draft, and tell the user when the delay ends. A failed
-query is not `clear`: retry. `read` → the 5 hours are over, but no review has
-run since a notice of the week: only its text tells whether the weekly quota
-is the exhausted one. `clear` does not prove that quota is left, since
-Codex may stay silent: a review that does not start, even requested again, is
-handled by Step 1. This check overrides every other step of this skill that
-triggers Codex.
+It fails when a review must not be triggered: `blocked until …` → read the
+notice it links: if it names the exhausted quota, or its reset, that prevails
+over the computed end. Do none of those acts: open the PR as a draft (drafts
+are out of Codex's scope, so pushing to one is fine), keep commits local or on
+a draft, and tell the user when the delay ends. `read …` → the 5 hours are
+over, but no review has run since a notice of the week: only its text tells
+whether the weekly quota is the exhausted one. `unreadable` → retry. A success
+does not prove that quota is left, since Codex may stay silent: a review that
+does not start, even requested again, is handled by Step 1. This check
+overrides every other step of this skill that triggers Codex.
 
 Placeholder convention below: `{owner}` / `{repo}` are literal — `gh api`
 auto-expands them from the current repo in REST endpoint paths only. In
@@ -480,25 +438,16 @@ resolve threads yet.
 
 ### Step 3 — Push, before any reply or resolution
 
-Never push while a Codex review is running — its 👀 is on the PR:
+Push only once the script of the push succeeds. It refuses, among others, while a
+Codex review is running (👀) or the budget cooldown forbids one:
 
 ```powershell
-# same all-page counting as the watcher; the exit code is checked, so that a
-# failed query fails the command instead of printing a misleading 0
-$eyes = gh api --paginate 'repos/{owner}/{repo}/issues/<PR_NUMBER>/reactions?per_page=100' `
-  --jq '.[]|select(.content=="eyes" and .user.login=="chatgpt-codex-connector[bot]")'
-if ($LASTEXITCODE -ne 0) { throw 'query failed: retry' }
-@($eyes).Count
+./scripts/Test-PushReadiness.ps1
 ```
 
-If the command fails, whether a review is running is unknown: do not push,
-retry the check.
-
-If this is `> 0`, wait for the verdict first (watcher): a push made during a
-review gets no review of its own, and the 👍 that ends the running review
-would wrongly look like an approval of the new head.
-
-Nor while the Codex budget cooldown is running (see "Codex budget cooldown").
+While a review is running, wait for its verdict first (watcher): a push made
+during a review gets no review of its own, and the 👍 that ends the running
+review would wrongly look like an approval of the new head.
 
 If any fix commits were made in Step 2, push them now, and confirm the push
 succeeded (e.g. check the command's exit status and that the remote ref
@@ -591,8 +540,13 @@ no other comment, see "Exit".
 ### Exit
 
 The Codex gate is satisfied once Codex has approved the current head commit
-(👍, or an approving receipt naming it). Merging still requires the CI checks to also pass (see
-`.speckit/gestion-projet/revue-tickets/regle-de-merge-non-regression-porte-de-qualite-et-revue-codex-obligatoires.md`).
+(👍, or an approving receipt naming it). Merging has other conditions (see
+`.speckit/gestion-projet/revue-tickets/regle-de-merge-non-regression-porte-de-qualite-et-revue-codex-obligatoires.md`),
+all read on the head commit, right before the merge, by:
+
+```powershell
+./scripts/Test-PullRequestReadiness.ps1 -PullRequest <PR_NUMBER> -For Merge
+```
 
 Exception: after 3 requests where Codex repeated only a verified signature
 false positive (see Step 5) with no other comment, the PR is considered

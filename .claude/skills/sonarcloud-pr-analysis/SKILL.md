@@ -15,57 +15,40 @@ The `.speckit/` is the source of truth: policy in
 `.speckit/gestion-projet/depot/analyse-de-la-qualite-du-code.md`. This
 skill is only the operational procedure; on any divergence, the speckit applies.
 
-The project (`Tetram76_bdtheque-claude`) is public: every query below works
-without a token. Never ask the user for a SonarQube Cloud token. The queries
-are PowerShell (`Invoke-RestMethod`): neither Python nor `jq` is installed.
+The project (`Tetram76_bdtheque-claude`) is public: reading it needs no token.
+Never ask the user for a SonarQube Cloud token. The queries below are
+PowerShell (`Invoke-RestMethod`): neither Python nor `jq` is installed.
 
-Every block sets a timeout for its queries, which have none by default: without
+Set a timeout for each of them, which has none by default: without
 an IPv6 route, as on the workstation, .NET waits about 20 seconds on IPv6
 before each connection falls back to IPv4. When queries are that slow, run them
 in a new `pwsh` process started with `DOTNET_SYSTEM_NET_DISABLEIPV6=1` in its
 environment; the variable has no effect on a process already running.
 
-## 1. Wait for the analysis of the head commit
+## 1. Read the analysis of the head commit
+
+```powershell
+./scripts/Test-PullRequestReadiness.ps1 -PullRequest <PR> -For Review   # or Merge
+```
+
+Its `SonarQube Cloud` check gives the quality gate and each open issue and
+hotspot of the head commit (key, rule, severity, file:line, message); the other
+checks are those of the moment
+(`.speckit/choix-implementation/outillage/cycle-d-une-pull-request.md`).
 
 The `SonarQube Cloud analysis` job of the CI analyzes every push, draft PRs
 included, once the test jobs it needs have succeeded: while one of them fails,
-there is no analysis to wait for.
-
-```powershell
-$PSDefaultParameterValues['Invoke-RestMethod:TimeoutSec'] = 60
-$base = 'https://sonarcloud.io/api'; $p = 'Tetram76_bdtheque-claude'; $pr = '<PR>'
-$head = if ($env:CLAUDE_CODE_REMOTE -eq 'true') {
-    # cloud session: its proxy refuses GraphQL, hence gh pr
-    gh api "repos/Tetram76/bdtheque-claude/pulls/$pr" --jq .head.sha
-} else { gh pr view $pr --json headRefOid -q .headRefOid }
-$analysis = (Invoke-RestMethod "$base/project_pull_requests/list?project=$p").pullRequests |
-    Where-Object key -eq $pr
-[pscustomobject]@{ IsHead = $analysis.commit.sha -eq $head; Date = $analysis.analysisDate; Gate = $analysis.status.qualityGateStatus }
-```
-
-The analysis is the head's only when `IsHead` is true. Otherwise check the run
-(the `SonarQube Cloud analysis` job of `gh run list --workflow ci.yml --branch <branch> -L 1`): still
-running → wait for it in the background (never a foreground sleep); failed or
+there is no analysis to wait for. `the head commit is not analysed yet` → see
+that job in the `Checks` of the script: still running or missing while the CI
+runs → wait for it in the background (never a foreground sleep); failed or
 absent → no quality gate, so the PR cannot be merged (the Ruleset requires the
 `SonarCloud Code Analysis` check): find the cause of a failed run and fix it;
 an outage of the service or a fork PR (no `SONAR_TOKEN`) is reported to the
-user, the merge waiting. A failed query is never read as « no analysis »:
-retry it.
-
-## 2. Read the findings
-
-```powershell
-$PSDefaultParameterValues['Invoke-RestMethod:TimeoutSec'] = 60
-(Invoke-RestMethod "$base/qualitygates/project_status?projectKey=$p&pullRequest=$pr").projectStatus
-(Invoke-RestMethod "$base/issues/search?componentKeys=$p&pullRequest=$pr&resolved=false&ps=500").issues |
-    Select-Object key, rule, severity, type, component, line, message
-(Invoke-RestMethod "$base/hotspots/search?projectKey=$p&pullRequest=$pr&status=TO_REVIEW&ps=500").hotspots |
-    Select-Object key, ruleKey, vulnerabilityProbability, component, line, message
-```
+user, the merge waiting. `unreadable` is never read as « no analysis »: retry.
 
 A rule's rationale: `(Invoke-RestMethod "$base/rules/show?key=<rule>&organization=tetram76").rule.htmlDesc`.
 
-## 3. Handle each finding
+## 2. Handle each finding
 
 Each issue and hotspot is a review finding (`gestion-projet/revue-tickets/revue-codex-bloquante.md`,
 « Traiter un retour »): counter-analysis on verified facts in the global
@@ -75,18 +58,14 @@ Push fixes while the PR is a draft; on a ready PR, fold them into the next push
 of a Codex fix when one is coming.
 
 The quality gate must pass before marking the PR ready and before merging:
-deferred and rejected findings stop counting once marked (step 5); a coverage
+deferred and rejected findings stop counting once marked (step 4); a coverage
 shortfall is fixed by the missing tests, or, for a file the .NET tests cannot
 cover, by a coverage exclusion justified in `gestion-projet/depot/analyse-de-la-qualite-du-code.md`. Once findings are
-marked, check that the `SonarCloud Code Analysis` check of the head commit
-shows the gate passed (`gh pr checks <PR>`; in a cloud session, whose proxy
-refuses it,
-`gh api "repos/Tetram76/bdtheque-claude/commits/$head/check-runs?check_name=SonarCloud%20Code%20Analysis" --jq '.check_runs[]|"\(.status) \(.conclusion) \(.output.title)"'`);
-if it still shows the earlier
-verdict, re-run the analysis job (`gh run rerun <run-id>`), which publishes a
+marked, run the script again: if its `Checks` still show `SonarCloud Code
+Analysis` with the earlier verdict, re-run the analysis job (`gh run rerun <run-id>`), which publishes a
 fresh one without a new commit.
 
-## 4. Trace deferred and rejected findings
+## 3. Trace deferred and rejected findings
 
 Keep one PR comment, headed `## Analyse SonarQube Cloud`, listing each deferred
 or rejected finding (key, rule, file:line, decision, justification), and edit
@@ -94,7 +73,7 @@ it (`gh api -X PATCH repos/Tetram76/bdtheque-claude/issues/comments/<id> -F body
 at each handled analysis instead of posting a new one. Never write the Codex
 mention in it.
 
-## 5. Mark the deferred and rejected findings in SonarQube Cloud
+## 4. Mark the deferred and rejected findings in SonarQube Cloud
 
 Marking them is the agent's job, never handed to the user. Do it through the
 web API, authenticated by the user's personal token that the `SONAR_TOKEN`
@@ -127,7 +106,7 @@ or why the rule does not fit the case, or, for a deferred fix, what makes the
 finding valid and which ticket or plan note carries the fix. It ends with the
 link to the PR comment (`Justification in the PR: <comment URL>`), a plus that
 never replaces the reason: a comment that only points to the PR is not enough.
-The PR comment of step 4, on GitHub, stays in French.
+The PR comment of step 3, on GitHub, stays in French.
 
 `$share` is decided per finding: share (`'true'`) only when the comment
 teaches Sonar's teams something about the analysis itself, which they read
