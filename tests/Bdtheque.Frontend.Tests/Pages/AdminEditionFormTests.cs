@@ -1483,9 +1483,29 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         Assert.False(CanSave(page));
     }
 
-    // Confirming a purchase records the purchase itself, whatever is entered.
-    [Fact]
-    public void Confirmation_IsAccessibleFromTheOpening() => Assert.True(CanSave(OpenConfirmation(IntentId)));
+    // An acquisition exists only by its mode: without one there is nothing to confirm, whatever else is entered, on the edition
+    // targeted as on the first edition of an album.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Confirmation_IsAccessible_OnlyOnceTheAcquisitionModeIsGiven(bool editionTargeted)
+    {
+        if (!editionTargeted)
+            _api.Answers[$"/admin/albums/{AlbumId}/purchase-intents"] = new PurchaseIntentsForm(AlbumId, [new(IntentId, null)], 12);
+        var page = OpenConfirmation(IntentId);
+        Assert.False(CanSave(page));
+
+        await page.InputAsync("#edition-year", "2011");
+        Assert.False(CanSave(page));
+        await page.SubmitAsync("form");
+        Assert.Empty(_api.Written);
+
+        await page.ChangeAsync("#edition-mode", "Gift");
+        Assert.True(CanSave(page));
+
+        await page.ChangeAsync("#edition-mode", "");
+        Assert.False(CanSave(page));
+    }
 
     // The amount follows the typing, its text kept as typed until the field is left.
     [Fact]

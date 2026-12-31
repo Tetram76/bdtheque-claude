@@ -431,8 +431,11 @@ else
     };
 
     // Nothing entered since what was read, or proposed to a new edition or intent: nothing to save (visuel/saisie-album/contenu.md,
-    // #909). A confirmation is never without: it records the purchase itself (visuel/saisie-edition/contenu.md).
-    private bool NothingToSave => Purpose is not EditionPage.Confirmation && Entry!.Fingerprint() == _savedFingerprint;
+    // #909). A confirmation records the acquisition itself, which exists only by its mode: without one, nothing to confirm, whatever
+    // else is entered; with one, nothing else is needed (visuel/saisie-edition/contenu.md).
+    private bool NothingToSave => Purpose is EditionPage.Confirmation
+        ? Entry!.AcquisitionMode is null
+        : Entry!.Fingerprint() == _savedFingerprint;
 
     private string DateLabel => IsPurchase ? L["Date.Purchase"] : L["Date.Other"];
 
