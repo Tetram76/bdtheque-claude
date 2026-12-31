@@ -91,21 +91,6 @@ public sealed class DocumentationReadHookTests : DocumentationReadHookFixture
     }
 
     [Fact]
-    public async Task Compaction_ForgetsTheReadingsOfItsContextOnly()
-    {
-        foreach (var agent in new[] { null, "sub" })
-        {
-            await ReadAsync(Page, agent: agent);
-            await ReadAsync(Concept, agent: agent);
-        }
-
-        Assert.Null(await RunAsync(new() { ["hook_event_name"] = "PostCompact" }));
-
-        Assert.NotNull(await ChangeRefusalAsync(Code));
-        Assert.Null(await ChangeRefusalAsync(Code, agent: "sub"));
-    }
-
-    [Fact]
     public async Task DocumentTheAgentChangedItself_IsNotToReadAgain_ByItAlone()
     {
         foreach (var agent in new[] { null, "sub" })

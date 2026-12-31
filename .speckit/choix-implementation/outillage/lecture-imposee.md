@@ -9,7 +9,7 @@ applies_to:
   - '.claude/hooks/Show-SpeckitMoment.ps1'
   - 'scripts/DocumentationMap.psm1'
   - '.claude/settings.json'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T11:05:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T16:26:23Z }
 ---
 
 # Lecture imposée avant une modification
@@ -23,14 +23,16 @@ Une consigne écrite s'oublie, un mécanisme non : les hooks du dépôt imposent
 - **Un motif trop large coûte à chaque modification** : `applies_to` et `code` ne couvrent que les fichiers dont la modification exige la lecture du document (ex. `tests/**/*.cs`, et non `tests/**`, qui couvre les captures), et un document lourd qui traite plusieurs sujets est découpé.
 - **Lu en entier, dans sa version sur le disque, par l'agent qui modifie** : les hooks enregistrent, par agent, les lignes que l'outil de lecture a réellement données de chaque document, avec l'empreinte de son contenu. Une lecture coupée ou limitée n'est pas une lecture entière, et le refus dit les lignes qui manquent. Un document changé depuis, quelle qu'en soit la cause (`pull`, merge, autre session), n'est à relire que si l'agent modifie de nouveau un fichier qu'il régit. Un sous-agent, qui n'a pas le contexte de la session, a son propre état.
   - **Alternative écartée (date de modification du fichier)** : une bascule de branche la change sans changer le contenu.
-  - **Alternative écartée (lectures retrouvées dans la transcription)** : son format est interne à Claude Code ([Relevé de consommation : mesure et outillage](../../gestion-projet/gouvernance/releve-de-consommation-mesure-et-outillage.md)).
-- **Compactage** : il retire du contexte les textes lus, et efface donc l'état de l'agent compacté.
-- **Document que l'agent modifie lui-même** : il n'a pas à le relire s'il en connaissait la version modifiée, puisque celle-ci et la modification sont dans son contexte. Cela vaut pour lui seul, jusqu'au prochain compactage.
+  - **Alternative écartée (lectures retrouvées dans la transcription)** : son format est interne à Claude Code, et le verrou cesserait de fonctionner dès qu'il change ([Relevé de consommation : mesure et outillage](../../gestion-projet/gouvernance/releve-de-consommation-mesure-et-outillage.md)).
+- **Compactage** : il ne retire du contexte que ce que remplace son résumé. Quand Claude Code a préparé ce résumé à l'avance, les derniers messages, qu'il ne couvre pas, restent tels quels. Seules les lectures sorties du contexte de l'agent compacté sont donc oubliées ; celles que portent les messages conservés comptent toujours. **Dans le doute, une lecture est oubliée** : une relecture inutile vaut mieux qu'un texte disparu tenu pour lu.
+  - **Messages conservés, lus dans la transcription** : aucun hook ne les reçoit (`PostCompact` n'a que le déclencheur et le résumé, documentation de Claude Code, *Hooks*), et seule la transcription les nomme. Son format est interne, mais s'y fier n'expose ici à rien : s'il change, ou si elle est illisible, toutes les lectures d'avant le compactage sont oubliées, et le verrou reste sûr.
+  - **Alternative écartée (toutes les lectures oubliées à chaque compactage)** : des documents encore dans le contexte sont à relire, et la modification d'un fichier est refusée tant qu'ils ne l'ont pas été.
+- **Document que l'agent modifie lui-même** : il n'a pas à le relire s'il en connaissait la version modifiée, puisque celle-ci et la modification sont dans son contexte. Cela vaut pour lui seul, et tant qu'aucun compactage n'en a retiré l'une ou l'autre.
 
 ## Quand c'est imposé
 
 - **Verrou avant l'outil de modification** : la modification est refusée, avec le seul chemin des documents qui manquent. Lire du code n'est jamais refusé.
-- **Filet avant le commit** : une commande du shell (`sed`, un script) modifie un fichier sans passer par le verrou. Le même contrôle porte donc, à chaque `git commit`, sur tous les changements de la copie de travail, indexés ou non, et sur les fichiers qu'écrivent les outils d'un serveur MCP GitHub. Les fichiers dont le contenu est celui qu'une modification a laissé sous le verrou n'y sont pas contrôlés à nouveau : après un compactage, tout serait à relire pour un commit qui n'apporte rien de plus. Ceux qu'un merge apporte ne le sont pas non plus : ils l'ont été sur leur branche.
+- **Filet avant le commit** : une commande du shell (`sed`, un script) modifie un fichier sans passer par le verrou. Le même contrôle porte donc, à chaque `git commit`, sur tous les changements de la copie de travail, indexés ou non, et sur les fichiers qu'écrivent les outils d'un serveur MCP GitHub. Les fichiers dont le contenu est celui qu'une modification a laissé sous le verrou n'y sont pas contrôlés à nouveau : après un compactage, tout ce qu'il a retiré du contexte serait à relire pour un commit qui n'apporte rien de plus. Ceux qu'un merge apporte ne le sont pas non plus : ils l'ont été sur leur branche.
   - **Alternative écartée (analyse des commandes du shell pour y trouver leurs écritures)** : aucune règle ne le ferait sûrement ; au commit, Git dit exactement ce qui a changé.
   - **Alternative écartée (seuls les fichiers que prend le commit, déduits de la commande)** : ils dépendent de l'index, des options, des chemins cités et de ce que la commande indexe elle-même ; une forme oubliée laisserait passer un fichier sans rien dire. Tous les changements en sont un surensemble simple et sûr.
 - **Un contrôle qui échoue refuse** : un verrou qui s'ouvre sur sa propre erreur disparaîtrait sans que personne le voie. Le shell reste disponible pour le réparer.
