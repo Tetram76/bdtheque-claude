@@ -57,7 +57,6 @@ Il en va de même de tout ce que demande l'environnement de l'agent (consignes d
 | Lancer ou orchestrer un lot de chantiers en parallèle, chantier suivant compris, ou lancer une session qui mène un chantier, même hors d'un lot | — | [`chantiers-en-parallele.md`](.speckit/gestion-projet/gouvernance/chantiers-en-parallele.md), [`sessions-d-un-lot.md`](.speckit/gestion-projet/gouvernance/sessions-d-un-lot.md) |
 | Passer la main à une nouvelle session après un cadrage, ou reprendre un chantier par passation | — | [`passation-de-main.md`](.speckit/gestion-projet/gouvernance/passation-de-main.md) |
 | Mener un chantier ou un harnais d'un lot (session lancée par un orchestrateur) | — | [`sessions-d-un-lot.md`](.speckit/gestion-projet/gouvernance/sessions-d-un-lot.md) |
-| Interrompre un chantier que bloque une limitation de l'environnement cloud, ou reprendre un chantier interrompu | — | [`interruption-et-reprise-d-un-chantier.md`](.speckit/gestion-projet/gouvernance/interruption-et-reprise-d-un-chantier.md) |
 | Contrôle ergonomique dû ou demandé | — | [`controle-ergonomique-hebdomadaire.md`](.speckit/gestion-projet/revue-tickets/controle-ergonomique-hebdomadaire.md) |
 | Relevé des versions dû, montée de version | — | [`mises-a-jour-des-dependances.md`](.speckit/gestion-projet/depot/mises-a-jour-des-dependances.md) |
 | Traitement du test d'intrusion dû | — | [`test-d-intrusion-hebdomadaire.md`](.speckit/gestion-projet/depot/test-d-intrusion-hebdomadaire.md) |

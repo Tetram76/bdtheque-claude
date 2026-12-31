@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Issues'
 description: 'Tickets GitHub : type, effort, étiquettes et leur description, tickets de suivi des harnais, décision de créer un ticket à l''initiative d''un agent, recherche d''un ticket existant ; à lire pour créer un ticket ou en décider.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T16:20:22Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T18:36:32Z }
 ---
 
 # Issues
@@ -51,10 +51,6 @@ Seul le sujet propre du ticket compte : un ticket qui change l'application et, a
 
 Tout ticket créé **à l'initiative d'un agent** reçoit l'étiquette `agent` dès sa création (exigence de l'utilisateur) : problème relevé par une session, retour de revue reporté, ticket de suivi ou suite d'un harnais (§ Tickets de suivi des harnais), écart d'un contrôle ergonomique, découpage décidé par l'agent… Un ticket qui porte une **demande de l'utilisateur** ne la reçoit pas, même s'il est rédigé et créé par un agent : une demande de l'utilisateur n'a pas d'étiquette particulière. L'étiquette décrit l'origine du ticket, et se cumule avec ses étiquettes de sujet et de harnais.
 
-## Étiquette `needs-local`
-
-Un chantier en stand-by, qui attend un orchestrateur en mesure de lancer sa session sur le poste, porte l'étiquette `needs-local` ([Chantiers en parallèle](../gouvernance/chantiers-en-parallele.md#environnement-dune-session)). L'orchestrateur qui le met en stand-by la pose, et celui qui le reprend la retire : elle dit un état du chantier, et non le sujet ou l'origine du ticket.
-
 ## Description des étiquettes
 
 Chaque étiquette que pose le projet porte sur GitHub une description qui résume en une phrase sa règle de pose : qui parcourt la liste des étiquettes, ou en choisit une, sait sans lire ce concept à quels tickets elle va. Elle est en anglais, comme tout contenu technique ([Écriture du code](../gouvernance/ecriture-du-code.md#commentaires-et-langue)), et c'est celle-ci :
@@ -66,7 +62,6 @@ Chaque étiquette que pose le projet porte sur GitHub une description qui résum
 | `tests` | `Directly about the tests: writing, fixing, tooling, coverage, execution` |
 | `ci` | `Directly about CI: workflows and their scripts, required checks, quotas, failures` |
 | `agent` | `Ticket created on an agent's own initiative, not on a request of the user` |
-| `needs-local` | `Chantier on stand-by until a session can run it on the workstation, not in the cloud` |
 | `harness` | `Tracking issue of a harness, never any other ticket` |
 | `security-audit` | `Security and dependency-updates harness: tracking issue and tickets opened from it` |
 | `quality-audit` | `Code quality harness: tracking issue and tickets opened from it` |

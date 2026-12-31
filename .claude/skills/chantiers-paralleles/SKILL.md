@@ -2,8 +2,7 @@
 name: chantiers-paralleles
 description: >-
   Runs a batch of chantiers in parallel on this repository, each in its own
-  session, in the cloud first or else on the machine, to complete the current
-  milestone first: picks them
+  session and worktree, to complete the current milestone first: picks them
   among all its open tickets (within the user's scope, if any) in the order of
   priority of the .speckit, the current milestone's tickets first, linking tickets on close subjects into one chantier,
   briefs each session with what is specific to the batch only, never how to
@@ -56,19 +55,19 @@ user gave in this conversation; only the tickets within it are candidates.
 ## 1. The batch
 
 - A batch is **always run in parallel**, never one chantier after the other
-  by choice: **on the machine, 3 at once at most**, the harness sessions
+  by choice: **3 at once at most**, the harness sessions
   included (below), fewer only when the resources (step 2.3)
-  or a dependency between chantiers require it. **In the cloud, no maximum**
-  (« Aucun maximum dans le cloud » of the concept), wherever the
-  orchestrator itself runs: each session there has its own container, so none
-  waits for a place; launch every due harness session and every chantier meant for the cloud together, except those that
-  independence or a dependency holds back (step 2.2), launched as soon as the
-  merge they wait for is done. Never ask the user how many
+  or a dependency between chantiers require it. Never ask the user how many
   at once. Keeping that maximum is **your** responsibility, however a
   session starts (launched by you, or by the user from one of your
   proposals): never propose more sessions than there are free places, and
   as soon as you find the limit exceeded, bring the batch back within it
-  yourself. All that is said below of places holds on the machine only.
+  yourself.
+- **Never create a cloud session** (« Aucune session cloud créée par un
+  orchestrateur » of the concept), for a chantier or a harness: every session
+  runs on the user's machine. If you run in a cloud session yourself
+  (`CLAUDE_CODE_REMOTE=true`), launch nothing: tell the user to ask for the
+  batch on the machine.
 - The user gives the **number of chantiers** of the batch; never assume it.
   If never given, ask for it **only after** step 2.2: once every candidate is
   identified and ranked (dependencies and independence checked), present the
@@ -150,24 +149,7 @@ chantier's.
 
    ```bash
    gh issue list --state open --limit 200 --json number,title,milestone,labels
-   gh pr list --state open --json number,title,isDraft,headRefName,labels
-   ```
-
-   In a cloud session (`CLAUDE_CODE_REMOTE=true`), whose proxy refuses
-   GraphQL, hence `gh issue` and `gh pr`, the same through REST (pages read
-   one by one, `--paginate` being able to stop after the first; the issues
-   endpoint also returns the pull requests, left out here):
-
-   ```bash
-   for page in $(seq 1 20); do
-     out=$(gh api "repos/Tetram76/bdtheque-claude/issues?state=open&per_page=100&page=$page" \
-       --jq 'length, (.[]|select(.pull_request == null)|"#\(.number) \(.title) [\(.milestone.title // "no milestone")] \([.labels[].name]|join(","))")') \
-       || { echo 'query failed: retry'; break; }
-     printf '%s\n' "$out" | tail -n +2
-     [ "$(printf '%s\n' "$out" | head -n 1)" -lt 100 ] && break
-   done
-   gh api 'repos/Tetram76/bdtheque-claude/pulls?state=open&per_page=100' \
-     --jq '.[]|"#\(.number) draft=\(.draft) \(.head.ref) \(.title) \([.labels[].name]|join(","))"'
+   gh pr list --state open --json number,title,isDraft,headRefName
    ```
 
    **Tickets created by the sessions of the batch** — the orchestrator never
@@ -176,22 +158,17 @@ chantier's.
      `gh api repos/Tetram76/bdtheque-claude/issues/<n>/sub_issues --jq '.[] | "#\(.number) \(.state) \(.title)"'`;
    - the tickets opened since the batch started (a problem a session
      reported, a review point deferred to a ticket):
-     `gh issue list --state open --search "created:>=<start date of the batch>" --json number,title,milestone`
-     (cloud session: `gh api -X GET search/issues -f q='repo:Tetram76/bdtheque-claude is:issue is:open created:>=<start date of the batch>' -f per_page=100 --jq '.items[]|"#\(.number) \(.title) [\(.milestone.title // "no milestone")]"'`).
+     `gh issue list --state open --search "created:>=<start date of the batch>" --json number,title,milestone`.
 
    Each of them is only a candidate of step 2, like any other ticket (except
    the sub-ticket a split chantier is reduced to, already in the batch, step
    1): none changes the number of chantiers of the batch.
 2. **Candidates**: open tickets only, none invented; drop those already in
-   progress (a pull request, a session of the batch), except a chantier on
-   stand-by (label `needs-local`): its open pull request does not make it in
-   progress, it is the first candidate when you can start a session on
-   the machine, and is not one otherwise. A sub-ticket ranks as
+   progress (a pull request, a session of the batch). A sub-ticket ranks as
    its parent ticket would (a sub-ticket of a plan ticket is a plan
    chantier) and depends on the sub-tickets its parent orders before it.
    Order them:
-   chantiers on stand-by, any milestone (a chantier begun is finished before
-   another is started) → CI stabilization (a flaky test, an intermittent failure — not an
+   CI stabilization (a flaky test, an intermittent failure — not an
    optimization, any milestone) → plan of
    `.speckit/suivi-implementation/` **in** the milestone of the next version →
    the other tickets of that milestone → plan chantiers outside that milestone
@@ -248,26 +225,7 @@ chantier's.
      reliés; `lien-entre-pull-requests-et-issues.md`);
    - it is one chantier: one session, one place, one in the number of the
      batch, ranked as the best ranked of its tickets.
-   **Environment of each session** (« Environnement d'une session » of the
-   concept), chantier or harness: you choose it, never the user. **Cloud
-   first**; the machine only when the chantier depends on something a
-   limitation of the cloud environment prevents (security, tools, access…).
-   These limitations change over time: check them now, against what the
-   ticket requires (official documentation of the cloud environments of
-   Claude Code, configuration of the environment, recent finding of a cloud
-   session), never from memory nor from an earlier choice. A limitation the
-   chantier does not meet, or that the repository already works around in the
-   cloud, is no reason to use the machine; neither is the functional
-   validation. The maximum of 3 still holds for the sessions of the machine.
-
-   **Never propose a chantier you will not be able to start** (« Seulement ce
-   que l'orchestrateur pourra lancer » of the concept): establish the
-   environment of each candidate before presenting any ranking or selection.
-   When you run in a cloud session, a chantier that depends on the machine is
-   not a candidate: it appears only among the dropped ones, with the
-   limitation. Waiting for a free place on the machine drops nothing.
-3. **Resources, now**, for the sessions meant for the machine, every command
-   bounded in time. On the user's Windows
+3. **Resources, now**, every command bounded in time. On the user's Windows
    machine (PowerShell):
 
    ```powershell
@@ -279,23 +237,12 @@ chantier's.
    if (Wait-Job $j -Timeout 20) { Receive-Job $j } else { 'docker: no answer in 20 s'; Stop-Job $j }; Remove-Job $j -Force
    ```
 
-   When the orchestrator runs in a **cloud session** (« Orchestrateur dans
-   une session cloud » of the concept), each session of the batch has its own
-   container: measure the resources there, under Linux, and not on the
-   machine of the user:
-
-   ```bash
-   nproc; free -g | head -2; df -h . | tail -1
-   timeout 20 docker info --format '{{.NCPU}} cpu / {{.MemTotal}} mem / {{.ContainersRunning}} running' || echo 'docker: no answer in 20 s'
-   ```
-
-   The functional validation does not depend on where a session runs: the
-   user launches the version of the pull request on their machine
+   For the functional validation, the user launches the version of the pull
+   request on their machine
    (`scripts/Start-Validation.ps1 -PullRequest <n>`), one version at a time,
    which stays the shared resource of the batch.
 
-   In the cloud, these figures do not limit the number of sessions (step 1).
-   On the machine, decide from them how many chantiers more fit, within the maximum
+   Decide from these figures how many chantiers more fit, within the maximum
    of 3 at once (each harness session, while it runs, taking one), beside the
    heavy runs in progress (end-to-end tests, captures, `bdtheque-validation-*`
    containers of the functional validation), and launch that many of the
@@ -314,14 +261,11 @@ chantier's.
      or to come, with what it waits for (a free place, a dependency: name
      it). The ones to come are the current choice, which the next pass may
      change;
-   - the environment of each session launched now or to come, cloud or
-     machine, and for the machine the limitation of the cloud that requires
-     it;
    - each harness session, when harnesses are due: the harnesses it handles,
      its state and the place it takes, outside the number of chantiers of
      the selection;
    - the candidates dropped, each with its reason (independence, dependency,
-     environment you cannot start),
+     impossible to launch: never propose a chantier you cannot start),
      and the shortfall when the selection counts fewer chantiers than the
      batch for lack of candidates.
 
@@ -330,29 +274,9 @@ chantier's.
 
 ## 3. Launch
 
-One session per chantier, in the environment chosen at step 2.2, title
-`#<n> <ticket title>`:
-
-- **from the machine**: `start_session`, `initiation: "user_asked"`,
-  `context: "fresh"`, with `target: "cloud"` for the cloud (the user's
-  standing rule « Le cloud d'abord » is the request for the cloud this tool
-  asks for; the session starts from `main`), or `use_worktree: true` for the
-  machine. Keep the session id it returns. If the cloud start is refused,
-  establish the cause and tell the user;
-- **from a cloud session**, where `start_session` is absent: `create_session`
-  (Claude Code Remote), the brief as its `prompt`; the session gets its own
-  container. A chantier that needs the machine cannot be started from there,
-  and was dropped at step 2.2.
-
-**Chantier resumed on the machine** after an interruption in the cloud:
-fetch its pushed branch first and start the session from it, then remove the
-label. Its brief adds only the pull request to complete and the link of the
-state report:
-
-```powershell
-git fetch origin <branch>:<branch>    # then start_session with source_branch: "<branch>"
-gh issue edit <n> --remove-label needs-local
-```
+One session per chantier: `start_session`, `initiation: "user_asked"`,
+`context: "fresh"`, `use_worktree: true`, title `#<n> <ticket title>`. Never
+`target: "cloud"` nor `create_session` (step 1).
 
 The brief tells the session **only what is specific to the batch and that it
 cannot find by itself** (« Brief d'une session » of the concept). It never
@@ -404,9 +328,8 @@ chosen before the others; the whole selection was presented at step 2.4.
 - **Relay, never instruct**: the orchestrator relays the user's instructions
   to the sessions (`SendMessage`) and helps the sessions communicate with
   each other (e.g. a session id, a shared file, a heavy run to coordinate).
-  When a session cannot message another one (a cloud session and a session
-  of the machine), you are the relay, whether it messages you or only
-  writes the message in its own conversation: forward the message at once, its meaning unchanged, naming the session it comes from,
+  When a session cannot message another one, you are the relay: forward the
+  message at once, its meaning unchanged, naming the session it comes from,
   and the reply the same way.
   It sends them no instruction of its own on how to do their work, not even
   after an incident: never a copy of a rule of the `.speckit/`, nor a list of
@@ -436,8 +359,7 @@ chosen before the others; the whole selection was presented at step 2.4.
   is not finished, end **every** turn with a wake-up armed, a background
   command (PowerShell tool, `run_in_background: true`, which re-invokes this
   session when it exits; never a foreground wait):
-  - **on the machine**, for its sessions that run there, the watch of the
-    activity of the sessions, given the
+  - the watch of the activity of the sessions, given the
     working folder (`cwd` of `list_sessions` with `linked: true`) of every
     session of the batch not finished, this session left out, and the time
     read at the start of your last check of the sessions (below). It ends
@@ -455,37 +377,21 @@ chosen before the others; the whole selection was presented at step 2.4.
     session launched, a handover, a session archived), stop the running
     watch (`TaskStop`) and run it again on the updated list. It only knows a
     session by its own worktree: one sharing the main checkout with you is
-    checked at the end of the watch only;
-  - **for sessions in the cloud**, whose files are out of reach, whether you
-    run on the machine or in a cloud session (`CLAUDE_CODE_REMOTE=true`), a
-    wait of 5 minutes (`Start-Sleep -Seconds 300` in PowerShell):
+    checked at the end of the watch only.
 
-    ```bash
-    sleep 300
-    ```
-
-  Arm a single one of each kind at a time, both when the batch has sessions
-  in both environments: when a message or a note wakes you before it,
+  Arm a single one at a time: when a message or a note wakes you before it,
   leave it running, unless the sessions to watch changed. At each wake-up,
   first read the time (`Get-Date -AsUTC -Format o`), the `-Since` of the
   next watch: a session that stops while you check the others, or before
   the watch starts, is then still reported. Then, for **every** session of
-  the batch (`list_sessions` with `linked: true`; a cloud session may be
-  missing from it: read it by its id with `list_events` of
-  `claude-code-remote`; every session messages you as it starts,
-  « Communication vérifiée au début de chaque session » of the concept: if
-  that message is missing at your first check, look for the reason in its
-  events. A session that cannot message you never asks the user for that
-  authorization: never wait for its notification, find in its
-  events and on GitHub what it would have told you — end, abandonment,
-  interruption, blocking problem, wait for the user, ticket submitted to you,
-  message to relay —
-  and act on it as on a message):
+  the batch (`list_sessions` with `linked: true`; every session messages you
+  as it starts: if that message is missing at your first check, look for the
+  reason in its events; one that cannot message you is followed through its
+  events and its pull request):
   - its state (`get_session`): working, idle, waiting for the user, archived;
   - what it last did or announced (`list_events`, its latest events): what it
     waits for, if anything;
-  - its pull request on GitHub (`gh pr view <pr> --json isDraft,state,statusCheckRollup,updatedAt`;
-    cloud session: `gh api repos/Tetram76/bdtheque-claude/pulls/<pr>`).
+  - its pull request on GitHub (`gh pr view <pr> --json isDraft,state,statusCheckRollup,updatedAt`).
 
   A session idle while it waits neither for a decision of the user nor for an
   external signal (a run, a CI check, the Codex review, the SonarQube Cloud
@@ -535,8 +441,7 @@ chosen before the others; the whole selection was presented at step 2.4.
   quiet, check its pull request on GitHub.
 - A note from a harness session: once every harness given to it is done,
   check its trace in the body of each tracking ticket
-  (`gh issue view <n> --json body`; cloud session:
-  `gh api repos/Tetram76/bdtheque-claude/issues/<n> --jq .body`), a ticket for each follow-up, and its
+  (`gh issue view <n> --json body`), a ticket for each follow-up, and its
   pull request merged, cleaned as below; then archive the session and leave
   the tracking tickets open. Its place is then free: back to step 2, like
   after a merge. Its follow-up tickets join the candidates (step 2.1).
@@ -596,12 +501,10 @@ chosen before the others; the whole selection was presented at step 2.4.
   cause, before archiving. An archived session publishes nothing more.
 
   Then archive the session (`archive_session`, reason « PR #<pr> merged »),
-  unless the app already did. When you cannot archive it yourself
-  (`archive_session` fails: try it each time, what works changes),
-  ask the session to archive itself (`SendMessage`), once the checks above
-  are done: from you, this request has the same value as from the user, who
-  is not asked to do it. Then check that it is archived: every finished session is,
-  on the machine or in the cloud. Archiving does not always remove its worktree,
+  unless the app already did. When `archive_session` fails, ask the session to
+  archive itself (`SendMessage`), once the checks above are done: from you,
+  this request has the same value as from the user. Then check that it is
+  archived: every finished session is, without exception. Archiving does not always remove its worktree,
   and the app reuses worktree folders for new sessions (a folder's name says
   nothing of its chantier): after it, a worktree of `git worktree list` that
   is the `cwd` of no running session (`list_sessions`) and has nothing
@@ -610,33 +513,6 @@ chosen before the others; the whole selection was presented at step 2.4.
   (`git rev-list --count origin/main..<branch>` is 0, or its pull request is
   squash-merged) is deleted with `git branch -D`.
   Report to the user in one line what was cleaned.
-- A session in the cloud **stopped by a limitation of its environment**
-  (« Chantier interrompu dans le cloud, repris sur le poste » of the
-  concept): its state report is checked by the CI, never by you (« Rapport
-  contrôlé par le CI » of `interruption-et-reprise-d-un-chantier.md`). Read the verdict on the
-  head commit of the pull request:
-
-  ```powershell
-  $head = gh api 'repos/Tetram76/bdtheque-claude/pulls/<pr>' --jq .head.sha
-  gh api "repos/Tetram76/bdtheque-claude/commits/$head/status" --jq '[.statuses[] | select(.context == "State report") | "\(.state): \(.description)"] | first // "no verdict"'
-  ```
-
-  Only `success` lets the session be archived, the chantier be put on
-  stand-by or be resumed. On `failure` or `no verdict`,
-  ask the session **in the same turn** for a report the CI accepts, then read
-  the verdict again; go no further without it.
-
-  Archive it (consumption report checked, below; its branch and pull request
-  stay), then start the session that resumes the chantier on the machine
-  (step 3) if you can now: you run on the machine, a place is free and the
-  resources allow it. Otherwise put the chantier on **stand-by**, and tell
-  the user, with the limitation; it is resumed at a later pass of step 2, by
-  you or by the orchestrator of another batch:
-
-  ```bash
-  # REST, so that it also runs in a cloud session; <n>: the ticket, or the pull request of a chantier without a ticket
-  gh api -X POST repos/Tetram76/bdtheque-claude/issues/<n>/labels -f 'labels[]=needs-local'
-  ```
 - A ticket a session submits before creating it, or a problem it reports:
   never turn it into a ticket yourself. Check that no chantier of the batch
   in progress already handles it (if one does, tell that chantier's session,
