@@ -32,7 +32,7 @@
 else if (_administrator && Entry is not null)
 {
     <EntryPanel @ref="_panel" Saving="_saving" Id="saved-search-panel" Title="@(Entry.Id is null ? L["Panel.New"] : L["Panel.Edit"])" CloseHref="@CloseHref"
-                SaveLabel="@(Entry.Id is null ? L["Create"] : L["Save"])" OnSave="SaveAsync" HasRedo="Tracker.HasRedo" Problem="SaveProblem" Dates="Dates">
+                SaveLabel="@(Entry.Id is null ? L["Create"] : L["Save"])" OnSave="SaveAsync" HasRedo="Tracker.HasRedo" NothingToSave="NothingToSave" Problem="SaveProblem" Dates="Dates">
         <Field Id="saved-search-name" Label="@L["Name"]" Required Error="@Errors.For(NameField)" State="@DatumState(NameField)" Context="control">
             <input id="@control.Id" type="text" autofocus tabindex="0" aria-describedby="@control.DescribedBy" aria-invalid="@control.Invalid"
                    @bind="Entry.Name" @bind:event="oninput" />
@@ -106,6 +106,13 @@ else if (_administrator && Entry is not null)
     [PersistentState]
     public SavedSearchEntry? ReadEntry { get; set; }
 
+    /// <summary>
+    /// Whether the criteria read could not be compared with those of the screen, the schema unreadable: the search may then hold a
+    /// change, which nothing keeps from being saved.
+    /// </summary>
+    [PersistentState]
+    public bool CriteriaUnread { get; set; }
+
     [CascadingParameter]
     private Task<AuthenticationState>? Authentication { get; set; }
 
@@ -170,6 +177,7 @@ else if (_administrator && Entry is not null)
                 Entry.Version = read;
             ReadEntry = Entry.Copy();
             ReadEntry.Search = _schema is { } schema ? SavedSearchCriteria.Built(search.Content, schema) : null;
+            CriteriaUnread = _schema is null;
             return true;
         }
         catch (ApiProblemException exception)
@@ -324,6 +332,10 @@ else if (_administrator && Entry is not null)
         new(DescriptionField, L["Description"], e => e.Description, e => e.Description, (from, to) => to.Description = from.Description),
         new(CriteriaField, L["Criteria"], e => e.Search?.Key, _ => L["Criteria.Changed"], (from, to) => to.Search = from.Search),
     ]);
+
+    // Neither its name, nor its description, nor the criteria of the screen entered since what was read: nothing to save
+    // (visuel/saisie-album/contenu.md, #909). The criteria of a new search, already on the screen, are no entry of the panel.
+    private bool NothingToSave => !Tracker.HasChanges && !CriteriaUnread;
 
     // Nothing is modified on a new search, all of which is new.
     private EntryDatumState? DatumState(string key) => Entry!.Id is null ? null : Tracker.State(key, this);

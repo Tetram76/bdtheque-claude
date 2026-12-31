@@ -33,7 +33,7 @@
 }
 else
 {
-    <EntryForm @key="_reading" @ref="_form" HasRedo="Tracker.HasRedo" Breadcrumb="@([new(L["Administration"], AppPaths.AdminHome), new(L["Publishers"], AppPaths.AdminPublishers), new(Entry.Id is null ? L["New"] : Subject)])"
+    <EntryForm @key="_reading" @ref="_form" HasRedo="Tracker.HasRedo" NothingToSave="NothingToSave" Breadcrumb="@([new(L["Administration"], AppPaths.AdminHome), new(L["Publishers"], AppPaths.AdminPublishers), new(Entry.Id is null ? L["New"] : Subject)])"
                Title="@(Entry.Id is null ? L["New"] : L["Edit"])" Subject="@Subject" State="State" Saving="_saving"
                SaveLabel="@(Entry.Id is null ? L["Create"] : L["Save"])" CancelHref="@ReturnHref" OnSave="SaveAsync"
                Problem="@SaveProblem" Dates="@Dates">
@@ -184,7 +184,7 @@ else
     [PersistentState]
     public PublisherEntry? Entry { get; set; }
 
-    /// <summary>The publisher as it was read or last saved: what the user changed since.</summary>
+    /// <summary>The publisher as it was read, or a new one before anything is entered, the text searched included: what the user changed since.</summary>
     [PersistentState]
     public PublisherEntry? ReadEntry { get; set; }
 
@@ -196,7 +196,10 @@ else
     private SaveBarState State => Entry!.Id is null ? SaveBarState.New : SavedState;
 
     // The state of a publisher already saved: whether its form still holds what was last read or saved.
-    private SaveBarState SavedState => Entry!.Fingerprint() == _savedFingerprint ? SaveBarState.Unchanged : SaveBarState.Unsaved;
+    private SaveBarState SavedState => NothingToSave ? SaveBarState.Unchanged : SaveBarState.Unsaved;
+
+    // Nothing entered since what was read, or proposed to a new publisher: nothing to save (visuel/saisie-album/contenu.md, #909).
+    private bool NothingToSave => Entry!.Fingerprint() == _savedFingerprint;
 
     // Where a record saved, created or modified, or cancelled, leads (visuel/saisie-album/contenu.md, decisions of the user): the
     // list, with its criteria (#612), as the user left it in the visit.
@@ -214,7 +217,7 @@ else
             try
             {
                 Entry = Id is { } id ? PublisherEntry.Of(await Api.GetAsync<PublisherForm>($"/admin/publishers/{id}")) : new PublisherEntry { Name = Searched };
-                ReadEntry = Entry.Copy();
+                ReadEntry = Id is null ? new PublisherEntry() : Entry.Copy();
             }
             catch (ApiProblemException exception)
             {

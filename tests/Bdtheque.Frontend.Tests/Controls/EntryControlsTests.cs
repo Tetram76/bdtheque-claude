@@ -181,7 +181,7 @@ public sealed class EntryControlsTests : BunitContext, IDisposable
         Assert.Equal("Première publication", date.Find("legend").TextContent);
 
         await date.ChangeAsync("#publication-month", "");
-        await date.ChangeAsync("#publication-year", "1963");
+        await date.InputAsync("#publication-year", "1963");
 
         Assert.Equal((null, 1963), (month, year));
     }

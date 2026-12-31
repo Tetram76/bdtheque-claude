@@ -104,6 +104,57 @@ public sealed class AdminGenresTests(ApplicationHost application) : BrowserTest<
         await Assertions.Expect(Labels(page)).ToHaveTextAsync([$"Roman noir {_marker} Enregistré"]);
     }
 
+    // The row has no circuit: a script follows its field (wwwroot/nothing-to-save.js; visuel/saisie-album/contenu.md, rien à
+    // enregistrer, #909).
+    [Theory, InEachTheme]
+    public async Task Edit_InItsRow_ItsSavingIsAccessible_OnlyWhileTheLabelDiffers(string theme)
+    {
+        await CreateGenreAsync($"Polar {_marker}");
+        await CreateGenreAsync($"Western {_marker}");
+        var page = await OpenAsync(theme, $"{AppPaths.AdminGenres}?q={_marker}");
+        // Reached by an enhanced navigation, which starts no page: the script follows the row all the same.
+        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier « Polar {_marker}" }).ClickAsync();
+        var label = page.GetByRole(AriaRole.Textbox, new() { Name = $"Libellé de « Polar {_marker}" });
+        var save = page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" });
+        await Assertions.Expect(label).ToBeFocusedAsync();
+        await Assertions.Expect(save).ToBeDisabledAsync();
+
+        await label.PressSequentiallyAsync("s");
+        await Assertions.Expect(save).ToBeEnabledAsync();
+        await label.FillAsync($"Polar {_marker}");
+        await Assertions.Expect(save).ToBeDisabledAsync();
+        // Enter saves nothing either.
+        await label.PressAsync("Enter");
+        await Assertions.Expect(label).ToBeVisibleAsync();
+
+        // Refused, the label is still compared with the one read.
+        await label.FillAsync($"western {_marker}");
+        await save.ClickAsync();
+        await Assertions.Expect(page.Locator("form.genre-row .field-error")).ToBeVisibleAsync();
+        await Assertions.Expect(save).ToBeEnabledAsync();
+        await label.FillAsync($"Polar {_marker}");
+        await Assertions.Expect(save).ToBeDisabledAsync();
+
+        // Another row opened in its place starts from its own label.
+        await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier « Western {_marker}" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Textbox, new() { Name = $"Libellé de « Western {_marker}" })).ToHaveValueAsync($"Western {_marker}");
+        await Assertions.Expect(save).ToBeDisabledAsync();
+    }
+
+    [Theory, InEachTheme]
+    public async Task New_ItsCreationIsAccessible_OnlyOnceSomethingIsTyped(string theme)
+    {
+        var page = await OpenAsync(theme, AppPaths.AdminNewGenre);
+        var create = page.GetByRole(AriaRole.Button, new() { Name = "Ajouter le genre" });
+        var label = page.GetByRole(AriaRole.Dialog, new() { Name = "Nouveau genre" }).GetByRole(AriaRole.Textbox, new() { Name = "Libellé" });
+        await Assertions.Expect(create).ToBeDisabledAsync();
+
+        await label.FillAsync("Western");
+        await Assertions.Expect(create).ToBeEnabledAsync();
+        await label.FillAsync("");
+        await Assertions.Expect(create).ToBeDisabledAsync();
+    }
+
     // The numbers of a genre without any album nor series say nothing on two lines, and leave no gap under the field: its buttons
     // are level with it, as on a wider screen (visuel/listes/saisie-selon-l-entite.md, #867).
     [Theory, InEachTheme(414), InEachTheme(1440)]

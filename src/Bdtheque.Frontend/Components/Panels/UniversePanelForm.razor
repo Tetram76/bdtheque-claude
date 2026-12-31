@@ -20,7 +20,7 @@
 @if (_administrator && Entry is not null)
 {
     <EntryPanel @ref="_panel" Saving="_saving" Id="universe-panel" Title="@(Entry.Id is null ? L["Panel.New"] : L["Panel.Edit"])" CloseHref="@CloseHref"
-                SaveLabel="@(Entry.Id is null ? L["Create"] : L["Save"])" OnSave="SaveAsync" HasRedo="Tracker.HasRedo"
+                SaveLabel="@(Entry.Id is null ? L["Create"] : L["Save"])" OnSave="SaveAsync" HasRedo="Tracker.HasRedo" NothingToSave="!Tracker.HasChanges"
                 Problem="SaveProblem" Dates="Dates">
         <Field Id="universe-name" Label="@L["Name"]" Required Error="@Errors.For(NameField)" State="@DatumState(NameField)" Context="control">
             <input id="@control.Id" type="text" autofocus tabindex="0" aria-describedby="@control.DescribedBy" aria-invalid="@control.Invalid"
@@ -82,7 +82,7 @@
     [PersistentState]
     public UniverseEntry? Entry { get; set; }
 
-    /// <summary>The universe as it was read: what the user changed since.</summary>
+    /// <summary>The universe as it was read, or an empty one for a new universe: what the user changed since.</summary>
     [PersistentState]
     public UniverseEntry? ReadEntry { get; set; }
 
@@ -109,7 +109,8 @@
         }
         else
             Entry = UniverseEntry.New(Searched);
-        ReadEntry = Entry.Copy();
+        // A new universe is compared with an empty one: the name taken from the search is an entry (visuel/saisie-album/contenu.md, #909).
+        ReadEntry = UniverseId is null ? UniverseEntry.New(null) : Entry.Copy();
     }
 
     // The only authenticated user is the administrator (contraintes-techniques/architecture-deploiement/authentification.md).

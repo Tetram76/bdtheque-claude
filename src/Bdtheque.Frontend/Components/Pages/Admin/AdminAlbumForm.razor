@@ -35,7 +35,7 @@
 }
 else
 {
-    <EntryForm @key="_reading" @ref="_form" HasRedo="Tracker.HasRedo" Breadcrumb="@([new(L["Administration"], AppPaths.AdminHome), new(L["Albums"], AppPaths.AdminAlbums), new(Entry.Id is null ? L["New"] : Label)])"
+    <EntryForm @key="_reading" @ref="_form" HasRedo="Tracker.HasRedo" NothingToSave="NothingToSave" Breadcrumb="@([new(L["Administration"], AppPaths.AdminHome), new(L["Albums"], AppPaths.AdminAlbums), new(Entry.Id is null ? L["New"] : Label)])"
                Title="@(Entry.Id is null ? L["New"] : L["Edit"])" Subject="@Label" State="State" Saving="_saving"
                SaveLabel="@(Entry.Id is null ? L["Create"] : L["Save"])" CancelHref="@ReturnHref" OnSave="SaveAsync"
                Problem="@SaveProblem" Dates="@Dates" Status="@Status">
@@ -64,7 +64,7 @@ else
                 <div class="album-volume">
                     <Field Id="album-volume" Label="@(Entry.IsOmnibus ? L["Volume.Omnibus"] : L["Volume"])" Characters="4" Error="@Errors.For("/volumeNumber")" State="@DatumState("volume")" Context="control">
                         <input id="@control.Id" type="text" inputmode="numeric" maxlength="4" aria-describedby="@control.DescribedBy"
-                               aria-invalid="@control.Invalid" @bind="Entry.VolumeNumber" />
+                               aria-invalid="@control.Invalid" @bind="Entry.VolumeNumber" @bind:event="oninput" />
                     </Field>
                     @* Next to the volumes covered it shows (visuel/saisie-album/contenu.md). *@
                     <ChoicesBesideFields>
@@ -77,11 +77,11 @@ else
                             <div class="album-range-fields">
                                 <label class="visually-hidden" for="album-range-start">@L["Range.Start"]</label>
                                 <input id="album-range-start" type="text" inputmode="numeric" maxlength="4" aria-invalid="@RangeInvalid"
-                                       @bind="Entry.StartVolumeNumber" />
+                                       @bind="Entry.StartVolumeNumber" @bind:event="oninput" />
                                 <span aria-hidden="true">@L["Range.To"]</span>
                                 <label class="visually-hidden" for="album-range-end">@L["Range.End"]</label>
                                 <input id="album-range-end" type="text" inputmode="numeric" maxlength="4" aria-invalid="@RangeInvalid"
-                                       @bind="Entry.EndVolumeNumber" />
+                                       @bind="Entry.EndVolumeNumber" @bind:event="oninput" />
                             </div>
                             @if (RangeError is { } rangeError)
                             {
@@ -124,10 +124,10 @@ else
         <Block Title="@L["Block.Reading"]" Kicker="@L["Kicker.Reading"]">
             <div class="album-fields">
                 <Field Id="album-summary" Label="@L["Summary"]" State="@DatumState("summary")" Context="control">
-                    <textarea id="@control.Id" rows="4" placeholder="@L["Summary.Placeholder"]" @bind="Entry.Summary"></textarea>
+                    <textarea id="@control.Id" rows="4" placeholder="@L["Summary.Placeholder"]" @bind="Entry.Summary" @bind:event="oninput"></textarea>
                 </Field>
                 <Field Id="album-notes" Label="@L["Notes"]" State="@DatumState("notes")" Context="control">
-                    <textarea id="@control.Id" rows="3" placeholder="@L["Notes.Placeholder"]" @bind="Entry.PersonalNotes"></textarea>
+                    <textarea id="@control.Id" rows="3" placeholder="@L["Notes.Placeholder"]" @bind="Entry.PersonalNotes" @bind:event="oninput"></textarea>
                 </Field>
                 <RatingInput Id="album-rating" Legend="@L["Rating"]" @bind-Value="Entry.Rating" State="@DatumState("rating")" />
             </div>
@@ -193,7 +193,7 @@ else
     [PersistentState]
     public AlbumEntry? Entry { get; set; }
 
-    /// <summary>The album as it was read or last saved: what the user changed since.</summary>
+    /// <summary>The album as it was read, or a new one before anything is entered, the text searched included: what the user changed since.</summary>
     [PersistentState]
     public AlbumEntry? ReadEntry { get; set; }
 
@@ -210,7 +210,10 @@ else
 
     private SaveBarState State => Entry!.Id is null ? SaveBarState.New : SavedState;
 
-    private SaveBarState SavedState => Entry!.Fingerprint() == _savedFingerprint ? SaveBarState.Unchanged : SaveBarState.Unsaved;
+    private SaveBarState SavedState => NothingToSave ? SaveBarState.Unchanged : SaveBarState.Unsaved;
+
+    // Nothing entered since what was read, or proposed to a new album: nothing to save (visuel/saisie-album/contenu.md, #909).
+    private bool NothingToSave => Entry!.Fingerprint() == _savedFingerprint;
 
     // The volumes an omnibus covers, entered together.
     private string? RangeError => Errors.For("/startVolumeNumber", "/endVolumeNumber");
@@ -226,7 +229,7 @@ else
             {
                 Format = (await Api.GetAsync<ApplicationSettings>("/catalog/settings")).AlbumLabelFormat;
                 Entry = Id is { } id ? await ReadAsync(id) : AlbumEntry.New(Searched);
-                ReadEntry = Entry.Copy();
+                ReadEntry = Id is null ? AlbumEntry.New() : Entry.Copy();
             }
             catch (ApiProblemException exception)
             {

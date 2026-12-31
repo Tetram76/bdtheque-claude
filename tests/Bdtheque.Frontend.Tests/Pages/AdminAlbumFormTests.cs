@@ -194,7 +194,7 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         var page = OpenAlbum();
 
         await page.InputAsync("#album-title", "Le Lotus bleu");
-        await page.ChangeAsync("#album-volume", "5");
+        await page.InputAsync("#album-volume", "5");
 
         Assert.Equal("Le Lotus bleu (Tintin - T. 5)", page.Find(".entry-form-subject").TextContent.Trim());
         Assert.Equal("Modifications non enregistrées", page.Find(".save-bar-state-long").TextContent);
@@ -233,8 +233,8 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         await page.ChangeAsync("input[type=checkbox]", true);
 
         Assert.Equal("Numéro", page.Find("label[for=album-volume]").TextContent.Trim());
-        await page.ChangeAsync("#album-range-start", "1");
-        await page.ChangeAsync("#album-range-end", "5");
+        await page.InputAsync("#album-range-start", "1");
+        await page.InputAsync("#album-range-end", "5");
         Assert.Equal("Les Bijoux de la Castafiore (Tintin - INT. - 21 [1 à 5])", page.Find(".entry-form-subject").TextContent.Trim());
     }
 
@@ -268,7 +268,7 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         var page = OpenAlbum();
         _api.Write = (_, _, _) => FakeAdminApi.Json(Bijoux with { Version = 42, Content = Bijoux.Content with { Summary = "Autre" } });
 
-        await page.ChangeAsync("#album-summary", "Autre");
+        await page.InputAsync("#album-summary", "Autre");
         await page.SubmitAsync("form");
 
         // A modification saved leads back to the list (visuel/saisie-album/contenu.md), placed on the album.
@@ -436,6 +436,7 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         _api.Write = (_, _, _) => FakeAdminApi.Problem(
             ProblemTypes.Business, HttpStatusCode.UnprocessableEntity, "Album.TitleRequiredWithoutSeries", "/title");
 
+        await page.InputAsync("#album-notes", "À relire.");
         await page.SubmitAsync("form");
 
         var error = page.Find("[role=alert]");
@@ -455,6 +456,7 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         var page = OpenNew();
         _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Business, HttpStatusCode.UnprocessableEntity, "Album.TitleRequiredWithoutSeries");
 
+        await page.InputAsync("#album-notes", "À relire.");
         await page.SubmitAsync("form");
 
         Assert.Single(reveal.Invocations);
@@ -696,6 +698,7 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         await page.ClickAsync(() => page.FindAll(".classification-tags")[0].QuerySelectorAll(".tag-remove")[^1]);
         _api.Write = (_, _, _) => FakeAdminApi.Json(Bijoux);
 
+        await page.InputAsync("#album-notes", "À relire.");
         await page.SubmitAsync("form");
 
         Assert.Single(_api.Written);
@@ -849,7 +852,7 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         _api.Write = (_, _, _) => FakeAdminApi.Json(Bijoux);
 
         Assert.Equal($"{AppPaths.AdminAlbums}?q=tintin&page=2", page.Find(".save-bar a").GetAttribute("href"));
-        await page.ChangeAsync("#album-summary", "Autre");
+        await page.InputAsync("#album-summary", "Autre");
         await page.SubmitAsync("form");
 
         Assert.EndsWith($"{AppPaths.AdminAlbums}?q=tintin&page=2&saved={AlbumId}", Services.GetRequiredService<NavigationManager>().Uri);
@@ -878,7 +881,7 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
 
         Assert.Equal(AppPaths.Album(AlbumId), page.Find(".save-bar a").GetAttribute("href"));
         Assert.Equal([AppPaths.AdminHome, AppPaths.AdminAlbums], page.FindAll("nav.breadcrumb a").Select(a => a.GetAttribute("href")));
-        await page.ChangeAsync("#album-summary", "Autre");
+        await page.InputAsync("#album-summary", "Autre");
         await page.SubmitAsync("form");
 
         Assert.Equal(AppPaths.Album(AlbumId), new Uri(Services.GetRequiredService<NavigationManager>().Uri).AbsolutePath);
@@ -890,12 +893,74 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         // An emptied field is no value, as one never typed in: neither marked nor unsaved.
         var page = OpenAlbum();
 
-        await page.ChangeAsync("#album-notes", "x");
-        await page.ChangeAsync("#album-notes", "");
+        await page.InputAsync("#album-notes", "x");
+        await page.InputAsync("#album-notes", "");
 
         Assert.Empty(page.FindAll(".modified-mark"));
         Assert.Equal("Aucune modification", page.Find(".save-bar-state-long").TextContent.Trim());
     }
+
+    // visuel/saisie-album/contenu.md, rien à enregistrer (decisions of the user, #909).
+    [Fact]
+    public async Task Saving_IsAccessible_OnlyWhileADatumDiffersFromWhatWasRead()
+    {
+        var page = OpenAlbum();
+        Assert.False(CanSave(page));
+
+        await page.InputAsync("#album-title", "Autre");
+        Assert.True(CanSave(page));
+
+        await page.InputAsync("#album-title", "Les Bijoux de la Castafiore");
+        Assert.False(CanSave(page));
+
+        // Enter in a field, which submits the form, saves nothing either.
+        await page.SubmitAsync("form");
+        Assert.DoesNotContain(_api.Written, w => w.Method == HttpMethod.Put);
+    }
+
+    [Fact]
+    public async Task Creation_IsAccessible_OnlyOnceSomethingIsEntered()
+    {
+        var page = OpenNew();
+        Assert.False(CanSave(page));
+
+        await page.InputAsync("#album-title", "Zorglub");
+        Assert.True(CanSave(page));
+
+        await page.InputAsync("#album-title", "");
+        Assert.False(CanSave(page));
+    }
+
+    [Fact]
+    public async Task Creation_OfATextSearched_IsAccessibleFromTheOpening_UntilItIsEmptied()
+    {
+        var page = OpenNew("Zorglub");
+        Assert.True(CanSave(page));
+
+        await page.InputAsync("#album-title", "");
+        Assert.False(CanSave(page));
+    }
+
+    // Reloaded after it was modified meanwhile, only « Votre saisie » lines left: nothing to save (#820); the warning about them
+    // remains once a datum is modified.
+    [Fact]
+    public async Task Saving_OfARecordReloaded_IsAccessible_OnlyOnceSomethingIsTakenOrEntered()
+    {
+        var page = await ReloadedWithATitleEnteredAsync();
+        var written = _api.Written.Count;
+        Assert.NotEmpty(page.FindAll(".redo-line"));
+        Assert.False(CanSave(page));
+
+        await page.SubmitAsync("form");
+        Assert.Empty(page.FindAll("dialog"));
+        Assert.Equal(written, _api.Written.Count);
+
+        await page.ClickAsync(() => page.Find("#album-title-redo").QuerySelectorAll("button")[0]);
+        Assert.True(CanSave(page));
+    }
+
+    private static bool CanSave<TPage>(IRenderedComponent<TPage> page) where TPage : IComponent =>
+        !page.Find(".save-bar-actions button[type=submit]").HasAttribute("disabled");
 
     [Fact]
     public void Prerendered_Form_CannotBeSaved_UntilItsCircuitAnswers()
@@ -929,7 +994,7 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         var page = OpenNew();
 
         await page.InputAsync("#album-title", "Le Lotus bleu");
-        await page.ChangeAsync("#album-summary", "Tintin en Chine.");
+        await page.InputAsync("#album-summary", "Tintin en Chine.");
 
         Assert.Empty(page.FindAll(".modified-mark"));
     }
@@ -978,7 +1043,7 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         var page = OpenAlbum();
         _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Functional, HttpStatusCode.Conflict);
         await page.InputAsync("#album-title", "Le Lotus rouge");
-        await page.ChangeAsync("#album-summary", "Tintin en Chine.");
+        await page.InputAsync("#album-summary", "Tintin en Chine.");
         await page.SubmitAsync("form");
         // The other modification entered the same summary, and a year the user did not touch.
         _api.Answers[$"/admin/albums/{AlbumId}"] = Bijoux with
@@ -1029,6 +1094,7 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         _api.Write = (_, _, _) => FakeAdminApi.Json(Bijoux);
         var written = _api.Written.Count;
 
+        await page.InputAsync("#album-notes", "À relire.");
         await page.SubmitAsync("form");
 
         var dialog = page.Find("dialog");

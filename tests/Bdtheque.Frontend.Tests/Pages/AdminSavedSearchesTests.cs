@@ -604,12 +604,66 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         };
         var page = OpenSearch(new AdvancedSearchAddress(EntityKind.Album, Criteria, Saving: true));
 
+        await page.InputAsync("#saved-search-description", "Par tome.");
         await page.SubmitAsync("form.side-panel-form");
 
         var name = page.Find("#saved-search-name");
         Assert.Equal("true", name.GetAttribute("aria-invalid"));
         Assert.Equal("Obligatoire.", Text(name.ParentElement!.QuerySelector(".field-error")!));
     }
+
+    // visuel/saisie-album/contenu.md, rien à enregistrer (decisions of the user, #909).
+    // The criteria of the screen are no entry of the panel of a new search, which opens empty.
+    [Fact]
+    public async Task ThePanel_ItsCreationIsAccessible_OnlyOnceSomethingIsEntered()
+    {
+        var page = OpenSearch(new AdvancedSearchAddress(EntityKind.Album, Criteria, Saving: true));
+        Assert.False(CanSave(page));
+
+        await page.InputAsync("#saved-search-name", "Pirates");
+        Assert.True(CanSave(page));
+
+        await page.InputAsync("#saved-search-name", "");
+        Assert.False(CanSave(page));
+    }
+
+    [Fact]
+    public async Task ThePanel_ItsSavingIsAccessible_OnlyWhileADatumOrTheCriteriaDifferFromWhatWasRead()
+    {
+        var saved = _api.Answers[$"/admin/saved-searches/{Pirates.Id}"] as SavedSearchForm;
+        AdvancedSearchAddress Address(SearchCondition criteria, IReadOnlyList<string> variables) =>
+            new(EntityKind.Album, criteria, Variables: variables, Saved: Pirates.Id, Saving: true, Administration: true);
+        var page = OpenSearch(Address(saved!.Content.Criteria, saved.Content.Variables));
+        Assert.False(CanSave(page));
+
+        await page.InputAsync("#saved-search-name", "Pirates");
+        Assert.True(CanSave(page));
+        await page.InputAsync("#saved-search-name", saved.Content.Name);
+        Assert.False(CanSave(page));
+
+        Assert.True(CanSave(OpenSearch(Address(Built, []))));
+    }
+
+    // Without the schema, the criteria read cannot be compared with those of the screen: nothing keeps them from being saved.
+    [Fact]
+    public void ThePanel_WhoseCriteriaCannotBeCompared_ItsSavingIsAccessible()
+    {
+        var saved = _api.Answers[$"/admin/saved-searches/{Pirates.Id}"] as SavedSearchForm;
+        // The schema read by the criteria, then, failing, by the panel.
+        var read = 0;
+        _api.Hold = (path, _) =>
+        {
+            if (path == "/catalog/search/schema" && ++read == 2)
+                _api.Failures[path] = HttpStatusCode.ServiceUnavailable;
+            return Task.CompletedTask;
+        };
+
+        Assert.True(CanSave(OpenSearch(new AdvancedSearchAddress(
+            EntityKind.Album, saved!.Content.Criteria, Variables: saved.Content.Variables, Saved: Pirates.Id, Saving: true, Administration: true))));
+    }
+
+    private static bool CanSave<TPage>(IRenderedComponent<TPage> page) where TPage : IComponent =>
+        !page.Find(".side-panel-actions button[type=submit]").HasAttribute("disabled");
 
     // Modified meanwhile, the search reloaded offers again the criteria built on the screen, as any datum changed: « Reprendre » leads
     // the screen back to them, under the version read again, the panel still open with what else was typed; « Rejeter » keeps

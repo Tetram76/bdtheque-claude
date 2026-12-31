@@ -44,7 +44,7 @@
 }
 else
 {
-    <EntryForm @key="_reading" @ref="_form" HasRedo="Tracker.HasRedo" Breadcrumb="Breadcrumb" Title="@Title" Subject="@Subject" State="State" Saving="_saving"
+    <EntryForm @key="_reading" @ref="_form" HasRedo="Tracker.HasRedo" NothingToSave="NothingToSave" Breadcrumb="Breadcrumb" Title="@Title" Subject="@Subject" State="State" Saving="_saving"
                SaveLabel="@SaveLabel" CancelHref="@ReturnHref" OnSave="SaveAsync" Problem="@SaveProblem"
                Dates="@Dates">
         <Status>
@@ -84,7 +84,7 @@ else
                     <div class="edition-row">
                         <Field Id="edition-year" Label="@L["Year"]" Characters="4" State="@DatumState("year")" Error="@Errors.For("/publicationYear")" Context="control">
                             <input id="@control.Id" type="text" inputmode="numeric" maxlength="4" placeholder="@L["Year.Placeholder"]"
-                                   aria-describedby="@control.DescribedBy" aria-invalid="@control.Invalid" @bind="Entry.PublicationYear" />
+                                   aria-describedby="@control.DescribedBy" aria-invalid="@control.Invalid" @bind="Entry.PublicationYear" @bind:event="oninput" />
                         </Field>
                         <IsbnField Id="edition-isbn" @bind-Value="Entry.Isbn" ReadCheck="Entry.IsbnChecksumValid" Error="@Errors.For("/isbn")" State="@DatumState("isbn")" />
                         @EnumList("edition-category", "category", L["Category"], () => Entry.Category, value => Entry.Category = value)
@@ -101,7 +101,7 @@ else
                         @EnumList("edition-direction", "readingDirection", L["ReadingDirection"], () => Entry.ReadingDirection, value => Entry.ReadingDirection = value)
                         <Field Id="edition-pages" Label="@L["Pages"]" Characters="4" State="@DatumState("pages")" Error="@Errors.For("/pageCount")" Context="control">
                             <input id="@control.Id" type="text" inputmode="numeric" maxlength="4" aria-describedby="@control.DescribedBy"
-                                   aria-invalid="@control.Invalid" @bind="Entry.PageCount" />
+                                   aria-invalid="@control.Invalid" @bind="Entry.PageCount" @bind:event="oninput" />
                         </Field>
                         <ChoicesBesideFields>
                             <Choice Id="edition-color" Label="@L["Color"]" State="@DatumState("color")"><input type="checkbox" @bind="Entry.IsColor" /></Choice>
@@ -140,12 +140,12 @@ else
                             <Field Id="edition-reference" Label="@L["Reference"]" State="@DatumState("reference")" Error="@Errors.For("/personalReference")"
                                    Context="control">
                                 <input id="@control.Id" type="text" class="edition-reference" placeholder="@L["Reference.Placeholder"]" aria-describedby="@control.DescribedBy"
-                                       aria-invalid="@control.Invalid" @bind="Entry.PersonalReference" />
+                                       aria-invalid="@control.Invalid" @bind="Entry.PersonalReference" @bind:event="oninput" />
                             </Field>
                         </div>
                         <Field Id="edition-notes" Label="@L["Notes"]" State="@DatumState("notes")" Error="@Errors.For("/personalNotes")" Context="control">
                             <textarea id="@control.Id" rows="2" placeholder="@L["Notes.Placeholder"]" aria-describedby="@control.DescribedBy"
-                                      aria-invalid="@control.Invalid" @bind="Entry.PersonalNotes"></textarea>
+                                      aria-invalid="@control.Invalid" @bind="Entry.PersonalNotes" @bind:event="oninput"></textarea>
                         </Field>
                     </div>
                 </Block>
@@ -426,9 +426,13 @@ else
         _ when _sendingVisuals => SaveBarState.Sending,
         (EditionPage.Confirmation, _) => SaveBarState.ToConfirm,
         (_, null) => SaveBarState.New,
-        _ when Entry.Fingerprint() == _savedFingerprint => SaveBarState.Unchanged,
+        _ when NothingToSave => SaveBarState.Unchanged,
         _ => SaveBarState.Unsaved,
     };
+
+    // Nothing entered since what was read, or proposed to a new edition or intent: nothing to save (visuel/saisie-album/contenu.md,
+    // #909). A confirmation is never without: it records the purchase itself (visuel/saisie-edition/contenu.md).
+    private bool NothingToSave => Purpose is not EditionPage.Confirmation && Entry!.Fingerprint() == _savedFingerprint;
 
     private string DateLabel => IsPurchase ? L["Date.Purchase"] : L["Date.Other"];
 

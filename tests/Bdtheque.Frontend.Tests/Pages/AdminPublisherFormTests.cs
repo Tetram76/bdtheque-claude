@@ -313,6 +313,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
         _api.Write = (_, _, _) => FakeAdminApi.Problem(
             ProblemTypes.Business, HttpStatusCode.UnprocessableEntity, "PublisherCollection.NameRequired", "/collections/1/name");
 
+        await page.InputAsync("#publisher-website", "https://editeur.example");
         await page.SubmitAsync("form");
 
         page.Find("[role=alert]");
@@ -352,6 +353,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
         var page = OpenPublisher();
         _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Business, HttpStatusCode.UnprocessableEntity, "Publisher.NameAlreadyUsed");
 
+        await page.InputAsync("#publisher-website", "https://editeur.example");
         await page.SubmitAsync("form");
 
         Assert.Equal(
@@ -669,6 +671,7 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
         _api.Write = (_, _, _) => FakeAdminApi.Json(Casterman);
         var written = _api.Written.Count;
 
+        await page.InputAsync("#publisher-website", "https://editeur.example");
         await page.SubmitAsync("form");
 
         var dialog = page.Find("dialog");
@@ -679,6 +682,50 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
 
         Assert.Equal(written + 1, _api.Written.Count);
     }
+
+    // visuel/saisie-album/contenu.md, rien à enregistrer (decisions of the user, #909).
+    [Fact]
+    public async Task Saving_IsAccessible_OnlyWhileADatumDiffersFromWhatWasRead()
+    {
+        var page = OpenPublisher();
+        Assert.False(CanSave(page));
+
+        await page.InputAsync("#publisher-name", "Autre");
+        Assert.True(CanSave(page));
+
+        await page.InputAsync("#publisher-name", "Casterman");
+        Assert.False(CanSave(page));
+
+        // Enter in a field, which submits the form, saves nothing either.
+        await page.SubmitAsync("form");
+        Assert.DoesNotContain(_api.Written, w => w.Method == HttpMethod.Put);
+    }
+
+    [Fact]
+    public async Task Creation_IsAccessible_OnlyOnceSomethingIsEntered()
+    {
+        var page = OpenNew();
+        Assert.False(CanSave(page));
+
+        await page.InputAsync("#publisher-name", "Zorglub");
+        Assert.True(CanSave(page));
+
+        await page.InputAsync("#publisher-name", "");
+        Assert.False(CanSave(page));
+    }
+
+    [Fact]
+    public async Task Creation_OfATextSearched_IsAccessibleFromTheOpening_UntilItIsEmptied()
+    {
+        var page = OpenNew("Zorglub");
+        Assert.True(CanSave(page));
+
+        await page.InputAsync("#publisher-name", "");
+        Assert.False(CanSave(page));
+    }
+
+    private static bool CanSave<TPage>(IRenderedComponent<TPage> page) where TPage : IComponent =>
+        !page.Find(".save-bar-actions button[type=submit]").HasAttribute("disabled");
 
     [Fact]
     public async Task Reload_ThatCannotReadThePublisher_SaysSo_TheEntryStayingAsItIs()

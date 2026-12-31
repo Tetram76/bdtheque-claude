@@ -200,6 +200,8 @@ public sealed class AdminSeriesFormTests(ApplicationHost application) : BrowserT
         var page = await OpenAsync(theme, AppPaths.AdminNewSeries);
         await ControlsPage.WaitUntilInteractiveAsync(page);
 
+        // Without anything entered, there is nothing to create (visuel/saisie-album/contenu.md, #909).
+        await page.Locator("#series-notes").FillAsync("À compléter.");
         // From the bottom of the form, where the title is out of sight.
         await page.Mouse.WheelAsync(0, 10_000);
         await page.GetByRole(AriaRole.Button, new() { Name = "Créer la série" }).ClickAsync();

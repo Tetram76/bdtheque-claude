@@ -120,6 +120,8 @@ public sealed class AdminPublisherFormTests(ApplicationHost application) : Brows
         var page = await OpenAsync(theme, AppPaths.AdminNewPublisher);
         await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
 
+        // Without anything entered, there is nothing to create (visuel/saisie-album/contenu.md, #909).
+        await page.Locator("#publisher-website").FillAsync("https://editeur.example");
         await page.GetByRole(AriaRole.Button, new() { Name = "Créer l'éditeur" }).ClickAsync();
 
         var error = page.GetByRole(AriaRole.Alert);

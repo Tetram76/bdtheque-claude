@@ -208,13 +208,38 @@ public sealed class AdminAlbumFormTests(ApplicationHost application) : BrowserTe
         Assert.Empty((await GetAsync(album.Id)).References.Genres);
     }
 
+    // visuel/saisie-album/contenu.md, rien à enregistrer (#909): accessible while a datum differs from what was read, as soon as
+    // it is typed, so that the first click, from the field itself, saves.
+    [Theory, InEachTheme]
+    public async Task Save_IsAccessible_OnlyWhileSomethingDiffers_AndSavesByTheFirstClick(string theme)
+    {
+        var album = await CreateAlbumAsync(Content($"Album {_marker}"));
+        var page = await OpenAsync(theme, AppPaths.AdminEditAlbum(album.Id));
+        await ControlsPage.WaitUntilInteractiveAsync(page);
+        var save = page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" });
+        await Assertions.Expect(save).ToBeDisabledAsync();
+
+        await page.GetByLabel("Notes").PressSequentiallyAsync("À relire");
+        await Assertions.Expect(save).ToBeEnabledAsync();
+        await page.GetByLabel("Notes").FillAsync("");
+        await Assertions.Expect(save).ToBeDisabledAsync();
+
+        await page.GetByLabel("Notes").PressSequentiallyAsync("À relire");
+        await save.ClickAsync();
+
+        await Assertions.Expect(page).ToHaveURLAsync(PageAddress.BackFromSaving(AppPaths.AdminAlbums, album.Id));
+        Assert.Equal("À relire", (await GetAsync(album.Id)).Content.PersonalNotes);
+    }
+
     [Theory, InEachTheme]
     public async Task Save_WithoutTitleNorSeries_IsToCorrect_OnTheTitle_WhichGetsTheFocus(string theme)
     {
         var page = await OpenAsync(theme, AppPaths.AdminNewAlbum);
         await ControlsPage.WaitUntilInteractiveAsync(page);
 
-        // From the bottom of the form, where the title is out of sight.
+        // Something entered, without which there is nothing to create, then from the bottom of the form, where the title is out of
+        // sight.
+        await page.GetByLabel("Notes").FillAsync("À compléter.");
         await page.Mouse.WheelAsync(0, 10_000);
         await page.GetByRole(AriaRole.Button, new() { Name = "Créer l'album" }).ClickAsync();
 

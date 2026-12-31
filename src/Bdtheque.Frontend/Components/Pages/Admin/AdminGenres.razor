@@ -18,7 +18,9 @@
    (visuel/listes/listes-de-l-administration.md): rendered statically, its search, its navigation by initial, its page and its
    dialogs are carried by its address (Lists/GenreListQuery.cs). A genre is entered in the list itself
    (visuel/listes/saisie-selon-l-entite.md): changed in its row, added in the dialog of a genre created on the spot, each a form
-   the address opens, whose error is presented in place. Its styles read the contracts of the base theme only (visuel/listes/declinaison-par-theme.md). *@
+   the address opens, whose error is presented in place; its button is accessible only once the label differs from the one read, or
+   from none for a new genre (visuel/saisie-album/contenu.md, rien à enregistrer, #909), which a script follows as it is typed, the
+   page having no circuit (wwwroot/nothing-to-save.js). Its styles read the contracts of the base theme only (visuel/listes/declinaison-par-theme.md). *@
 <PageTitle>@L["Title"]</PageTitle>
 <AudienceScreen Function="AudienceFunctions.AdminGenres" />
 
@@ -121,7 +123,7 @@
                     <ChildContent>
                         <Field Id="genre-new-label" Label="@Creation["Label"]" Required Error="@LabelError(_newProblem, NewLabel)" Context="control">
                             <input id="@control.Id" type="text" name="@LabelName" autofocus tabindex="0" aria-describedby="@control.DescribedBy"
-                                   aria-invalid="@control.Invalid" @bind="NewLabel" />
+                                   aria-invalid="@control.Invalid" data-read="" @bind="NewLabel" />
                         </Field>
                         @if (_newProblem is { } problem)
                         {
@@ -129,7 +131,7 @@
                         }
                     </ChildContent>
                     <Actions>
-                        <Button Type="submit" Variant="ButtonVariant.Primary" Label="@Creation["Create"]" />
+                        <Button Type="submit" Variant="ButtonVariant.Primary" Label="@Creation["Create"]" Disabled="@string.IsNullOrEmpty(NewLabel)" />
                     </Actions>
                 </Dialog>
             </form>
@@ -164,6 +166,7 @@
     private const string NewFormName = "genre-new";
     private const string LabelName = "label";
     private const string VersionName = "version";
+    private const string ReadName = "read";
 
     /// <summary>How many other genres the merge dialog proposes: enough to choose, few enough to read at a glance.</summary>
     internal const int CandidateCount = 10;
@@ -186,6 +189,10 @@
     /// <summary>The version of the genre changed in its row, as its row was read.</summary>
     [SupplyParameterFromForm(FormName = EditFormName, Name = VersionName)]
     private uint? EditVersion { get; set; }
+
+    /// <summary>The label of the genre changed in its row, as its row was read: typed again, there is nothing to save.</summary>
+    [SupplyParameterFromForm(FormName = EditFormName, Name = ReadName)]
+    private string? ReadLabel { get; set; }
 
     /// <summary>The label of the new genre, as typed.</summary>
     [SupplyParameterFromForm(FormName = NewFormName, Name = LabelName)]
@@ -271,7 +278,7 @@
         // Read once, with its row; a form sent back keeps what was typed, the version always among it.
         if (_editedGenre is not null && EditVersion is null)
         {
-            EditLabel = _editedGenre.Label;
+            EditLabel = ReadLabel = _editedGenre.Label;
             EditVersion = _editedGenre.Version;
         }
         // A new genre opened on a search that finds none is the genre searched (« Créer le genre « … » »), unless a label sent
@@ -393,11 +400,12 @@
                data-invalid="@(_editProblem is not null)">
             <AntiforgeryToken />
             <input type="hidden" name="@VersionName" value="@EditVersion" />
+            <input type="hidden" name="@ReadName" value="@ReadLabel" />
             <span class="genre-main" role="cell">
                 <Field Id="genre-edit-label" Label="@L["Label.Of", Citation.Of(row?.Label ?? EditLabel ?? "")]" LabelHidden="true" Required
                        Error="@LabelError(_editProblem, EditLabel)" Context="control">
                     <input id="@control.Id" type="text" name="@LabelName" autofocus tabindex="0" aria-describedby="@control.DescribedBy"
-                           aria-invalid="@control.Invalid" @bind="EditLabel" />
+                           aria-invalid="@control.Invalid" data-read="@ReadLabel" @bind="EditLabel" />
                 </Field>
             </span>
             @if (row is not null)
@@ -411,7 +419,7 @@
             }
             <span class="genre-actions" role="cell">
                 <Button Href="@ListOnly.Href()" Label="@L["Cancel"]" />
-                <Button Type="submit" Variant="ButtonVariant.Primary" Label="@L["Save"]" />
+                <Button Type="submit" Variant="ButtonVariant.Primary" Label="@L["Save"]" Disabled="@((EditLabel ?? "") == ReadLabel)" />
             </span>
             @* Under the whole row, which is too narrow on a smartphone to hold it beside the actions. *@
             @if (_editProblem is { } problem)

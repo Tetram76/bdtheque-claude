@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Contenu'
 description: 'Contenu de la saisie d''une édition : pré-remplissage, blocs, exemplaire et valeur, visuels, intention.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T11:53:22Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T16:27:53Z }
 ---
 
 # Contenu
@@ -36,6 +36,6 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T11:53:22Z }
     - en création, les visuels s'ajoutent de même, enregistrés avec la nouvelle édition ;
     - un visuel retiré l'est après confirmation, sa suppression n'étant faite qu'à l'enregistrement de la fiche.
 - **Les dates de la fiche**, en modification, juste au-dessus de son premier bloc, comme sur les autres fiches de saisie : les dates de création, d'entrée dans la collection et de modification de l'édition ; pour une édition visée, la date où l'intention d'acquisition a été posée et celle de sa dernière modification.
-- **La barre d'enregistrement**, comme sur la fiche de saisie d'un album (« Créer l'édition » en création, « Créer l'intention d'acquisition » pour une nouvelle édition visée).
+- **La barre d'enregistrement**, comme sur la fiche de saisie d'un album (« Créer l'édition » en création, « Créer l'intention d'acquisition » pour une nouvelle édition visée), inaccessible de même tant qu'il n'y a rien à enregistrer ([Contenu](../saisie-album/contenu.md), rien à enregistrer, #909) ; la conversion d'une intention sur l'album, qui saisit une nouvelle édition visée, suit la règle d'une création. La confirmation d'une acquisition est toujours accessible : c'est l'acquisition elle-même qu'elle enregistre, quand bien même rien d'autre n'est saisi.
 - **Smartphone** : les blocs s'empilent ; les champs passent à la ligne en gardant leur taille, et les cases à cocher s'alignent sur le bas des champs voisins.
 - **Case à cocher seule sur sa ligne** (« En couleur », « D'occasion » et « Dédicacée », « Gratuite »), sur grand écran comme sur smartphone : aucun vide au-dessus d'elle, la place d'un libellé n'étant réservée qu'à côté d'un champ, pour l'aligner sur lui (décision de l'utilisateur, #857, maquette à l'appui).

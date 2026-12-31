@@ -21,7 +21,7 @@ public sealed class UniverseEntry
 
     public DateTimeOffset? ModifiedAt { get; set; }
 
-    public string? Name { get; set; }
+    public string? Name { get; set => field = EntryText.Typed(value); }
 
     public string? Description { get; set => field = EntryText.Typed(value); }
 

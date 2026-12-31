@@ -21,7 +21,7 @@ public sealed class SavedSearchEntry
     /// <summary>The version the search was read at, which its saving is written under.</summary>
     public uint Version { get; set; }
 
-    public string? Name { get; set; }
+    public string? Name { get; set => field = EntryText.Typed(value); }
 
     public string? Description { get; set => field = EntryText.Typed(value); }
 

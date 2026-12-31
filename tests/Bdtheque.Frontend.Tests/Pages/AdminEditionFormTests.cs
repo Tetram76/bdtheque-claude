@@ -326,7 +326,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
     {
         var page = OpenOwned();
 
-        await page.ChangeAsync("#edition-year", "2011");
+        await page.InputAsync("#edition-year", "2011");
 
         Assert.Equal("Casterman [2011] - ISBN 978-2-203-00120-8", page.Find(".entry-form-subject").TextContent.Trim());
         Assert.Equal("Modifications non enregistrées", page.Find(".save-bar-state-long").TextContent);
@@ -399,6 +399,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         var picker = page.FindComponents<RecordPicker>().Single(p => p.Instance.Kind == RecordKind.Publisher);
         Assert.Equal(["Delcourt"], picker.Instance.Pending.Select(p => p.Label));
         _api.Write = (_, _, _) => FakeAdminApi.Json(Owned);
+        await page.InputAsync("#edition-notes", "À relire.");
         await page.SubmitAsync("form");
         Assert.Equal(JsonValueKind.Null,
             _api.Written.Single(w => w.Method == HttpMethod.Put).Body.GetProperty("content").GetProperty("newRecords").ValueKind);
@@ -517,7 +518,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         var page = OpenOwned();
         _api.Write = (_, _, _) => FakeAdminApi.Json(Owned);
 
-        await page.ChangeAsync("#edition-pages", "64");
+        await page.InputAsync("#edition-pages", "64");
         await page.SubmitAsync("form");
 
         var navigation = Services.GetRequiredService<NavigationManager>();
@@ -589,7 +590,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         var page = OpenWished();
         _api.Write = (_, _, _) => FakeAdminApi.Json(Wished);
 
-        await page.ChangeAsync("#edition-year", "2014");
+        await page.InputAsync("#edition-year", "2014");
         await page.SubmitAsync("form");
 
         Assert.Single(_api.Written);
@@ -612,7 +613,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         _api.Write = (_, _, _) => FakeAdminApi.Json(new PurchaseIntentsForm(AlbumId, [new PurchaseIntentForm(IntentId, WishedId)], 13),
             HttpStatusCode.Created);
 
-        await page.ChangeAsync("#edition-year", "2013");
+        await page.InputAsync("#edition-year", "2013");
         await page.SubmitAsync("form");
 
         var navigation = Services.GetRequiredService<NavigationManager>();
@@ -732,7 +733,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         var converted = Guid.NewGuid();
         _api.Write = (_, _, _) => FakeAdminApi.Json(new PurchaseIntentsForm(AlbumId, [new PurchaseIntentForm(converted, WishedId)], 13));
 
-        await page.ChangeAsync("#edition-year", "2013");
+        await page.InputAsync("#edition-year", "2013");
         await page.SubmitAsync("form");
 
         var (method, path, body) = Assert.Single(_api.Written);
@@ -758,6 +759,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         var converted = Guid.NewGuid();
         _api.Write = (_, _, _) => FakeAdminApi.Json(new PurchaseIntentsForm(AlbumId, [new PurchaseIntentForm(converted, WishedId)], 13));
 
+        await page.InputAsync("#edition-year", "2011");
         await page.SubmitAsync("form");
 
         Assert.EndsWith($"{AppPaths.AdminPurchaseIntents}?saved={converted}", Services.GetRequiredService<NavigationManager>().Uri);
@@ -794,7 +796,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         Assert.Equal(AppPaths.AdminAlbumEditions(AlbumId), page.Find(".save-bar a").GetAttribute("href"));
         _api.Write = (_, _, _) => FakeAdminApi.Json(Owned);
 
-        await page.ChangeAsync("#edition-year", "2008");
+        await page.InputAsync("#edition-year", "2008");
         await page.SubmitAsync("form");
 
         Assert.EndsWith($"{AppPaths.AdminAlbumEditions(AlbumId)}?saved={EditionId}", Services.GetRequiredService<NavigationManager>().Uri);
@@ -811,7 +813,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
             page.FindAll("nav.breadcrumb a").Select(a => a.GetAttribute("href")));
         _api.Write = (_, _, _) => FakeAdminApi.Json(Owned);
 
-        await page.ChangeAsync("#edition-year", "2008");
+        await page.InputAsync("#edition-year", "2008");
         await page.SubmitAsync("form");
 
         Assert.EndsWith($"{list}?saved={EditionId}", Services.GetRequiredService<NavigationManager>().Uri);
@@ -847,6 +849,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         // The intents of the album before the creation are those of the constructor; the new one is the only one more.
         _api.Write = (_, _, _) => FakeAdminApi.Json(new PurchaseIntentsForm(AlbumId, [new(IntentId, WishedId), new(Guid.NewGuid(), targeted)], 13));
 
+        await page.InputAsync("#edition-year", "2011");
         await page.SubmitAsync("form");
 
         Assert.EndsWith($"{AppPaths.AdminAlbumEditions(AlbumId)}?saved={targeted}", Services.GetRequiredService<NavigationManager>().Uri);
@@ -884,6 +887,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         var page = OpenOwned();
         _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Business, HttpStatusCode.UnprocessableEntity, rule, pointer);
 
+        await page.InputAsync("#edition-notes", "À relire.");
         await page.SubmitAsync("form");
 
         var error = page.Find("[role=alert]");
@@ -898,7 +902,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         var page = OpenOwned();
         _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Functional, HttpStatusCode.Conflict);
 
-        await page.ChangeAsync("#edition-year", "2011");
+        await page.InputAsync("#edition-year", "2011");
         await page.ChangeAsync("#edition-mode", "Gift");
         await page.ChangeAsync("#edition-price", "12,5");
         // A box to check, named by the value of its datum (visuel/saisie-album/contenu.md, decision of the user, #714).
@@ -930,7 +934,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         var path = intent ? AppPaths.AdminNewPurchaseIntent(AlbumId) : AppPaths.AdminNewAlbumEdition(AlbumId);
         _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Functional, HttpStatusCode.Conflict);
         ChoosePublisher(page, new RecordOption(Dargaud, "Dargaud", null));
-        await page.ChangeAsync("#edition-year", "2011");
+        await page.InputAsync("#edition-year", "2011");
         if (!intent)
             await page.ChangeAsync("#edition-mode", "Gift");
         await page.SubmitAsync("form");
@@ -958,7 +962,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         var page = OpenOwned();
         _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Technical, HttpStatusCode.InternalServerError);
 
-        await page.ChangeAsync("#edition-year", "2011");
+        await page.InputAsync("#edition-year", "2011");
         await page.SubmitAsync("form");
 
         var error = page.Find("[role=alert]");
@@ -1410,12 +1414,12 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         var page = OpenOwned();
         Assert.Empty(page.FindAll(".modified-mark"));
 
-        await page.ChangeAsync("#edition-year", "2011");
+        await page.InputAsync("#edition-year", "2011");
 
         Assert.Equal("Modifié", page.Find("label[for=edition-year] .modified-mark").TextContent);
         Assert.Single(page.FindAll(".modified-mark"));
 
-        await page.ChangeAsync("#edition-year", "2007");
+        await page.InputAsync("#edition-year", "2007");
 
         Assert.Empty(page.FindAll(".modified-mark"));
     }
@@ -1436,6 +1440,106 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         Assert.Empty(page.FindAll(".modified-mark"));
     }
 
+    // visuel/saisie-album/contenu.md, rien à enregistrer (decisions of the user, #909).
+    [Theory]
+    [InlineData("#edition-year", "2011", "2007")]
+    [InlineData("#edition-pages", "64", "62")]
+    [InlineData("#edition-isbn", "978", "978-2-203-00120-8")]
+    [InlineData("#edition-notes", "À relire.", "")]
+    [InlineData("#edition-price", "12", "10,95")]
+    // The database keeps four decimals: the amount read is 9.9500, the one typed again 9.95.
+    [InlineData("#edition-initial", "9,9", "9,95")]
+    public async Task Saving_IsAccessible_OnlyWhileADatumDiffersFromWhatWasRead(string field, string typed, string read)
+    {
+        _api.Answers[$"/admin/albums/{AlbumId}/editions/{EditionId}"] = Owned with { Content = Owned.Content with { InitialValueAmount = 9.9500m } };
+        var page = OpenOwned();
+        Assert.False(CanSave(page));
+
+        await page.InputAsync(field, typed);
+        Assert.True(CanSave(page));
+
+        await page.InputAsync(field, read);
+        Assert.False(CanSave(page));
+
+        await page.SubmitAsync("form");
+        Assert.DoesNotContain(_api.Written, w => w.Method == HttpMethod.Put);
+    }
+
+    // The values proposed to a new edition or intent are no entry; an intent converted enters a new one.
+    [Theory]
+    [InlineData("edition")]
+    [InlineData("intent")]
+    [InlineData("conversion")]
+    public async Task Creation_IsAccessible_OnlyOnceAProposedValueIsChanged(string kind)
+    {
+        _api.Answers[$"/admin/albums/{AlbumId}/purchase-intents"] = new PurchaseIntentsForm(AlbumId, [new(IntentId, null)], 12);
+        var page = kind switch { "edition" => OpenNewOwned(), "intent" => OpenNewIntent(), _ => OpenConversion(IntentId) };
+        Assert.False(CanSave(page));
+
+        await page.InputAsync("#edition-year", "2011");
+        Assert.True(CanSave(page));
+
+        await page.InputAsync("#edition-year", "");
+        Assert.False(CanSave(page));
+    }
+
+    // Confirming a purchase records the purchase itself, whatever is entered.
+    [Fact]
+    public void Confirmation_IsAccessibleFromTheOpening() => Assert.True(CanSave(OpenConfirmation(IntentId)));
+
+    // The amount follows the typing, its text kept as typed until the field is left.
+    [Fact]
+    public async Task Amount_KeepsTheTextTyped_UntilTheFieldIsLeft()
+    {
+        var page = OpenOwned();
+
+        await page.InputAsync("#edition-price", "12,");
+        Assert.Equal("12,", page.Find("#edition-price").GetAttribute("value"));
+
+        await page.ChangeAsync("#edition-price", "12,");
+        Assert.Equal("12,00", page.Find("#edition-price").GetAttribute("value"));
+
+        // A text that is no amount leaves the amount it was before it, and nothing more to save than before.
+        await page.InputAsync("#edition-price", "1");
+        await page.InputAsync("#edition-price", "1x");
+        await page.ChangeAsync("#edition-price", "1x");
+        Assert.Equal("12,00", page.Find("#edition-price").GetAttribute("value"));
+    }
+
+    // An amount the form changes itself replaces the text left in its field.
+    [Fact]
+    public async Task Amount_EmptiedByTheForm_LeavesNoTextTyped()
+    {
+        var page = OpenOwned();
+        await page.ChangeAsync("#edition-mode", "Gift");
+        await page.InputAsync("#edition-price", "10,95");
+
+        await page.ChangeAsync("#edition-free", true);
+
+        Assert.True(string.IsNullOrEmpty(page.Find("#edition-price").GetAttribute("value")));
+    }
+
+    [Fact]
+    public async Task Currency_EnteredByItsCode_IsFollowedAsItIsTyped()
+    {
+        var page = OpenOwned();
+        await page.ChangeAsync("#edition-price-currency", "other");
+        Assert.False(CanSave(page));
+
+        await page.InputAsync("#edition-price-code", "us");
+        Assert.Equal("us", page.Find("#edition-price-code").GetAttribute("value"));
+        await page.InputAsync("#edition-price-code", "usd");
+        Assert.True(CanSave(page));
+        await page.ChangeAsync("#edition-price-code", "usd");
+
+        // A code of the list, then shown by its name.
+        Assert.Empty(page.FindAll("#edition-price-code"));
+        Assert.Equal("USD", page.Find("#edition-price-currency").GetAttribute("value"));
+    }
+
+    private static bool CanSave<TPage>(IRenderedComponent<TPage> page) where TPage : IComponent =>
+        !page.Find(".save-bar-actions button[type=submit]").HasAttribute("disabled");
+
     [Fact]
     public async Task Visuals_Changed_AreMarkedAfterTheirCount()
     {
@@ -1454,8 +1558,8 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
     {
         var page = intent ? OpenNewIntent() : OpenNewOwned();
 
-        await page.ChangeAsync("#edition-year", "2011");
-        await page.ChangeAsync("#edition-pages", "64");
+        await page.InputAsync("#edition-year", "2011");
+        await page.InputAsync("#edition-pages", "64");
 
         Assert.Empty(page.FindAll(".modified-mark"));
     }
@@ -1466,8 +1570,8 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         // visuel/saisie-album/contenu.md (#329): the record reloaded within the page, what the user had entered offered again.
         var page = OpenOwned();
         _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Functional, HttpStatusCode.Conflict);
-        await page.ChangeAsync("#edition-year", "2011");
-        await page.ChangeAsync("#edition-pages", "64");
+        await page.InputAsync("#edition-year", "2011");
+        await page.InputAsync("#edition-pages", "64");
         await page.SubmitAsync("form");
         // The other modification entered the same number of pages, and a reference the user did not touch.
         _api.Answers[$"/admin/albums/{AlbumId}/editions/{EditionId}"] = Owned with
@@ -1495,7 +1599,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
     {
         var page = OpenOwned();
         _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Functional, HttpStatusCode.Conflict);
-        await page.ChangeAsync("#edition-year", "2011");
+        await page.InputAsync("#edition-year", "2011");
         await page.SubmitAsync("form");
         _api.Failures[$"/admin/albums/{AlbumId}/editions/{EditionId}"] = HttpStatusCode.InternalServerError;
 
@@ -1535,6 +1639,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         _api.Write = (_, _, _) => FakeAdminApi.Json(Owned);
         var written = _api.Written.Count;
 
+        await page.InputAsync("#edition-notes", "À relire.");
         await page.SubmitAsync("form");
 
         var dialog = page.Find("dialog");
@@ -1641,7 +1746,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         // the user had entered is offered again against what the new edition is pre-filled with.
         var page = OpenNewOwned();
         _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Functional, HttpStatusCode.Conflict);
-        await page.ChangeAsync("#edition-year", "2011");
+        await page.InputAsync("#edition-year", "2011");
         await page.SubmitAsync("form");
         _api.Answers[$"/admin/albums/{AlbumId}/editions/new"] = NewOwned with { AlbumVersion = 13 };
 
@@ -1679,7 +1784,7 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
     {
         var page = OpenOwned();
         _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Functional, HttpStatusCode.Conflict);
-        await page.ChangeAsync("#edition-year", "2011");
+        await page.InputAsync("#edition-year", "2011");
         await page.SubmitAsync("form");
         _api.Answers[$"/admin/albums/{AlbumId}/editions/{EditionId}"] = Owned with { AlbumVersion = 13 };
         await page.ClickAsync(() => page.Find("[role=alert]").QuerySelectorAll("button")[0]);

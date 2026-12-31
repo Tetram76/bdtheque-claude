@@ -18,7 +18,7 @@
 @if (_administrator && Entry is not null)
 {
     <EntryPanel @ref="_panel" Saving="_saving" Id="author-panel" Title="@(Entry.Id is null ? L["Panel.New"] : L["Panel.Edit"])" CloseHref="@CloseHref"
-                SaveLabel="@(Entry.Id is null ? L["Create"] : L["Save"])" OnSave="SaveAsync" HasRedo="Tracker.HasRedo"
+                SaveLabel="@(Entry.Id is null ? L["Create"] : L["Save"])" OnSave="SaveAsync" HasRedo="Tracker.HasRedo" NothingToSave="!Tracker.HasChanges"
                 Problem="SaveProblem" Dates="Dates">
         <div class="author-panel-names">
             <Field Id="author-first-name" Label="@L["FirstName"]" Error="@Errors.For(FirstNameField)" State="@DatumState(FirstNameField)" Context="control">
@@ -88,7 +88,7 @@
     [PersistentState]
     public AuthorEntry? Entry { get; set; }
 
-    /// <summary>The author as it was read: what the user changed since.</summary>
+    /// <summary>The author as it was read, or an empty one for a new author: what the user changed since.</summary>
     [PersistentState]
     public AuthorEntry? ReadEntry { get; set; }
 
@@ -115,7 +115,8 @@
         }
         else
             Entry = AuthorEntry.New(Searched);
-        ReadEntry = Entry.Copy();
+        // A new author is compared with an empty one: the name taken from the search is an entry (visuel/saisie-album/contenu.md, #909).
+        ReadEntry = AuthorId is null ? AuthorEntry.New(null) : Entry.Copy();
     }
 
     // The only authenticated user is the administrator (contraintes-techniques/architecture-deploiement/authentification.md).

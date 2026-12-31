@@ -423,6 +423,7 @@ public sealed class AdminAuthorsTests : BunitContext, IDisposable
         _api.Write = (_, _, _) => FakeAdminApi.Json(_api.Answers[$"/admin/authors/{Gotlib.Id}"], HttpStatusCode.Created);
         var page = Open("new=open", recorded: true);
 
+        await page.InputAsync("#author-last-name", "Gotlib");
         await page.SubmitAsync("form.side-panel-form");
 
         var written = Assert.Single(_api.Written);
@@ -442,6 +443,7 @@ public sealed class AdminAuthorsTests : BunitContext, IDisposable
             .SetupVoid("revealProblem", _ => true);
         var page = Open("new=open");
 
+        await page.InputAsync("#author-nationality", "Française");
         await page.SubmitAsync("form.side-panel-form");
 
         var panel = page.Find("dialog.side-panel");
@@ -480,12 +482,46 @@ public sealed class AdminAuthorsTests : BunitContext, IDisposable
         _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Business, HttpStatusCode.UnprocessableEntity, "Text.TooLong", "/nationality");
         var page = Open($"edit={Gotlib.Id}");
 
+        await page.InputAsync("#author-nationality", "Une nationalité trop longue");
         await page.SubmitAsync("form.side-panel-form");
 
         var panel = page.Find("dialog.side-panel");
         Assert.Equal(["author-nationality"], panel.QuerySelectorAll("[aria-invalid]").Select(input => input.Id));
         Assert.Equal("Trop long : raccourcissez ce texte.", Text(panel.QuerySelector(".field-error")!));
     }
+
+    // visuel/saisie-album/contenu.md, rien à enregistrer (decisions of the user, #909).
+    [Fact]
+    public async Task Panel_ItsSavingIsAccessible_OnlyWhileADatumDiffersFromWhatWasRead()
+    {
+        var page = Open($"edit={Gotlib.Id}");
+        Assert.False(CanSave(page));
+
+        await page.InputAsync("#author-last-name", "Autre");
+        Assert.True(CanSave(page));
+
+        await page.InputAsync("#author-last-name", "Gotlieb");
+        Assert.False(CanSave(page));
+
+        await page.SubmitAsync("form.side-panel-form");
+        Assert.Empty(_api.Written);
+    }
+
+    [Fact]
+    public async Task Panel_ItsCreationIsAccessible_OnlyOnceSomethingIsEntered_TheTextSearchedIncluded()
+    {
+        Answer([], totalCount: 0);
+        Assert.False(CanSave(Open("new=open")));
+
+        var page = Open("q=Zorglub&new=open");
+        Assert.True(CanSave(page));
+
+        await page.InputAsync("#author-last-name", "");
+        Assert.False(CanSave(page));
+    }
+
+    private static bool CanSave<TPage>(IRenderedComponent<TPage> page) where TPage : IComponent =>
+        !page.Find(".side-panel-actions button[type=submit]").HasAttribute("disabled");
 
     // Changed or deleted meanwhile: nothing overwritten nor saved, what was typed staying in the panel until the author is
     // reloaded, within the panel, and offered again under each datum once reloaded, as the text says (#706).
@@ -619,6 +655,7 @@ public sealed class AdminAuthorsTests : BunitContext, IDisposable
         _api.Write = (_, _, _) => FakeAdminApi.Json(_api.Answers[$"/admin/authors/{Gotlib.Id}"]);
         var written = _api.Written.Count;
 
+        await page.InputAsync("#author-biography", "Dessinateur.");
         await page.SubmitAsync("form.side-panel-form");
 
         var dialog = page.Find("dialog.dialog");
