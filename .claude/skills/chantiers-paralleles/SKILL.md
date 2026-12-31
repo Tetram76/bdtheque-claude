@@ -254,11 +254,13 @@ chantier's.
    cloud could carry out; in a cloud session, create them all in the cloud.
    In a cloud session, therefore, drop a chantier that depends on
    something a limitation of the cloud environment prevents (security, tools,
-   access…). These limitations
-   change over time: check them now, against what the ticket requires
-   (official documentation of the cloud environments of Claude Code,
-   configuration of the environment, recent finding of a cloud session), never
-   from memory nor from an earlier choice. A limitation the chantier does not
+   access…). These limitations change over time, so never answer from
+   memory: at **each pass of step 2**, check the state of the cloud
+   environment again (official documentation of the cloud environments of
+   Claude Code, configuration of the environment, limitations met by the
+   sessions of this batch), and compare it with what each ticket requires.
+   One check serves all the candidates of that pass, never those of the next
+   one, however soon it comes. A limitation the chantier does not
    meet, or that the repository already works around in the cloud, drops
    nothing; neither does the functional validation.
    **Never propose a chantier you will not be able to start** (« Seulement ce
