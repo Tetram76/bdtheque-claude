@@ -12,7 +12,7 @@
     - PostToolUse of the editing tools: records the change as controlled, and a document changed as known to its author;
     - PreToolUse of a git commit and of the GitHub MCP tools that write files: the same control, on the files the lock
       did not see change, which a command changed;
-    - PostCompact: forgets the readings, whose text left the context.
+    - PostCompact: records the compaction, after which only the readings it kept in the context still count.
 
     It writes nothing when nothing is missing, and paths only otherwise: what it adds to the context is a cost of its own.
 #>
@@ -107,7 +107,7 @@ try {
     switch ($hookEvent) {
         'PreToolUse' { Invoke-PreToolUse }
         'PostToolUse' { Invoke-PostToolUse }
-        'PostCompact' { Clear-AgentReading $payload }
+        'PostCompact' { Add-Compaction $payload }
     }
 }
 catch {

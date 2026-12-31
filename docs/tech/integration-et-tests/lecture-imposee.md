@@ -41,13 +41,26 @@ Le même script s'exécute à cinq occasions :
 | L'agent vient de modifier un fichier par un outil d'édition. | Il note que ce contenu est passé par le contrôle. Si le fichier est un document dont l'agent connaissait la version précédente, il en tient la nouvelle version pour lue. |
 | L'agent va commiter, ou écrire dans le dépôt par un outil MCP de GitHub. | Il applique le même contrôle aux fichiers qu'une commande du shell a changés, sans passer par un outil d'édition. |
 
-Un sixième appel suit chaque compactage du contexte, l'opération par laquelle Claude Code remplace une longue conversation par son résumé : les textes lus n'y sont plus, et le hook oublie les lectures de l'agent concerné.
+Un sixième appel suit chaque compactage du contexte, l'opération par laquelle Claude Code remplace une longue conversation par son résumé : le hook le note, pour ne plus compter ensuite que les lectures dont le texte est resté dans le contexte.
 
 ## Ce que l'agent a lu
 
 [`DocumentationReads.psm1`](../../../.claude/hooks/DocumentationReads.psm1) tient l'état des lectures dans le dossier `documentation-reads` du scratchpad, le dossier temporaire de la session. Chaque agent y a son propre dossier, car un sous-agent ne voit pas ce qu'a lu la session qui l'a lancé, ni l'inverse.
 
 Une lecture est enregistrée avec la première et la dernière ligne que l'outil a réellement rendues, et non celles qui lui étaient demandées : une sortie coupée laisse donc des lignes à lire, que le refus nomme. L'enregistrement porte aussi l'empreinte SHA-256 du document. À chaque contrôle, le hook calcule l'empreinte du document présent sur le disque et ne retient que les lectures de cette version. C'est ainsi qu'il voit un document changé par un `git pull`, un merge ou une autre session, sans avoir à surveiller ces opérations. L'empreinte est calculée sur le texte tel que l'outil de lecture le donne, sans marque d'ordre des octets ni retour chariot, si bien qu'un même document a la même empreinte sous Windows et sous Linux.
+
+## Après un compactage
+
+Un compactage ne remplace pas toujours toute la conversation. Claude Code peut préparer le résumé à l'avance, et garde alors tels quels les derniers messages, que ce résumé ne couvre pas. Une lecture faite dans l'un de ces messages est encore dans le contexte, et le hook continue de la compter.
+
+Les messages conservés ne sont nommés que dans la transcription, le fichier où Claude Code enregistre la conversation, par une entrée appelée `compact_boundary`. Claude Code n'écrit cette entrée qu'une fois terminés les hooks qui suivent le compactage. Le hook procède donc en deux temps :
+
+1. Au compactage, `Add-Compaction` note l'heure et le nombre d'entrées `compact_boundary` que contient déjà la transcription.
+2. Au premier contrôle qui suit, `Get-KeptCall` lit l'entrée ajoutée depuis, puis relève les appels d'outils dont le résultat figure dans les messages conservés. Cette liste est enregistrée, et la transcription n'est plus relue pour ce compactage.
+
+Chaque lecture enregistrée porte l'identifiant de l'appel qui l'a faite. Elle compte si tous les compactages survenus depuis ont conservé cet appel. Un document que l'agent a modifié lui-même dépend de plusieurs appels, celui de la modification et ceux des lectures de la version précédente, et tous doivent avoir été conservés. Un sous-agent a sa propre transcription, dans le dossier `subagents` placé à côté de celle de la session.
+
+Le format de la transcription est interne à Claude Code et peut changer d'une version à l'autre. Si l'entrée manque, si elle ne nomme aucun message ou si le fichier est illisible, aucune lecture antérieure au compactage ne compte : l'agent relit alors des documents pour rien, mais un texte disparu n'est jamais tenu pour lu. Une erreur de lecture est enregistrée pour le relevé de consommation.
 
 ## Le contrôle d'un commit
 
