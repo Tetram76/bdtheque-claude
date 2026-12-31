@@ -122,4 +122,4 @@ $checks = @(
 )
 
 $moment = $For -eq 'Review' ? 'be marked ready for review' : 'be merged'
-if (-not (Write-CheckReport $checks "Nothing read here prevents it to $moment." "Not ready to $moment")) { exit 1 }
+if (-not (Show-CheckReport $checks "Nothing read here prevents it to $moment." "Not ready to $moment")) { exit 1 }

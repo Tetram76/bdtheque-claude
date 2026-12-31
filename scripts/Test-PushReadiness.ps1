@@ -161,4 +161,4 @@ $checks.Add((Invoke-Check 'Codex' {
             Get-CodexBudget
         }))
 
-if (-not (Write-CheckReport $checks 'Ready to push.' 'Not ready to push')) { exit 1 }
+if (-not (Show-CheckReport $checks 'Ready to push.' 'Not ready to push')) { exit 1 }

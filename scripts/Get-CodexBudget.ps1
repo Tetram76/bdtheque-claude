@@ -21,4 +21,4 @@ $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'PullRequestCycle.psm1') -Force
 
 $check = Invoke-Check 'Codex budget' { Get-CodexBudget $Now }
-if (-not (Write-CheckReport $check 'A review may be triggered.' 'Trigger no review')) { exit 1 }
+if (-not (Show-CheckReport $check 'A review may be triggered.' 'Trigger no review')) { exit 1 }

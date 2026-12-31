@@ -38,9 +38,9 @@ function Invoke-Check([string] $Name, [scriptblock] $Body) {
     $result
 }
 
-# Writes the outcome of the checks, one per line followed by its details, then the conclusion; returns whether all are
+# Shows the outcome of the checks, one per line followed by its details, then the conclusion; returns whether all are
 # favourable. Written to the information stream: the return value stays alone on the output.
-function Write-CheckReport([object[]] $Check, [string] $Ready, [string] $NotReady) {
+function Show-CheckReport([object[]] $Check, [string] $Ready, [string] $NotReady) {
     foreach ($entry in $Check) {
         Write-Host "[$($entry.State)] $($entry.Name): $($entry.Detail[0])"
         $entry.Detail | Select-Object -Skip 1 | ForEach-Object { Write-Host "    $_" }
@@ -152,5 +152,5 @@ function Get-CodexApproval([int] $Number, [string] $Sha) {
         ($review ? "$("$($review.commit_sha)".PadRight(7).Substring(0, 7)) $($review.status)" : 'none'))
 }
 
-Export-ModuleMember -Function New-CheckResult, Invoke-Check, Write-CheckReport, Get-GitHubItem, Get-PullRequest, Test-CodexMention,
+Export-ModuleMember -Function New-CheckResult, Invoke-Check, Show-CheckReport, Get-GitHubItem, Get-PullRequest, Test-CodexMention,
     Test-CodexReaction, Get-CodexBudget, Get-CodexApproval
