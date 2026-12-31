@@ -64,8 +64,8 @@
     {
       "id": "series-record-short",
       "screen": "Fiche d'une série courte",
-      "discovers": "La fiche d'une série de quelques albums, à comparer à celle d'une longue série.",
-      "address": "/series/{series.moons}"
+      "discovers": "La fiche d'une série de deux albums, à comparer à celle d'une longue série : la dernière place de sa pile de couvertures reste vide.",
+      "address": "/series/{series.sparrowhawk}"
     },
     {
       "id": "author-record-entry",
