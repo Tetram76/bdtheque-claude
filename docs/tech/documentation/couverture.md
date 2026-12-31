@@ -30,6 +30,7 @@ Le tableau suivant associe chaque sujet documenté à la page, ou aux pages, qui
 | Le workflow CI : classement des fichiers modifiés, jobs et leurs conditions, tests de bout en bout par thème, analyse SonarQube Cloud et analyse des images. | [Intégration continue](../integration-et-tests/integration-continue.md) |
 | Les projets de tests et leurs ressources, les tests du dépôt, l'horloge et le thème imposés, les API interdites et les captures de référence. | [Stratégie de tests](../integration-et-tests/strategie-de-tests.md) |
 | Le contrôle qualité hebdomadaire, le contrôle de sécurité quotidien, le relevé des versions et la dette au fil de l'eau d'une Pull Request. | [Contrôles périodiques](../integration-et-tests/controles-periodiques.md) |
+| Les scripts qui contrôlent une Pull Request avant un push, sa revue et sa fusion, et qui la closent. | [Cycle d'une Pull Request](../integration-et-tests/cycle-d-une-pull-request.md) |
 | La mesure de ce que consomme une session de l'agent, son relevé et le traitement des relevés. | [Relevé de consommation des sessions](../integration-et-tests/releve-de-consommation.md) |
 | Les hooks qui imposent à l'agent la lecture des documents d'un fichier avant sa modification, et rappellent ceux d'un moment. | [Lecture imposée avant une modification](../integration-et-tests/lecture-imposee.md) |
 | Les familles de routes de l'API, son contrat OpenAPI et la façon de le consulter. | [Contrat HTTP de l'API](../references/api-http.md), contrat [`openapi-v1.json`](../references/openapi-v1.json) (généré) |

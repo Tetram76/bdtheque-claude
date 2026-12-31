@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Revue Codex (bloquante)'
 description: 'Revue Codex, condition du merge : ouverture de la PR, quotas de Codex (tranche de 5 heures, semaine) et budget épuisé, statut et traitement des retours, retour qui touche le fonctionnel soumis à l''utilisateur avant correction, sauf discordance entre le .speckit et l''implémentation, cycle et surveillance.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T00:10:48Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T16:27:12Z }
 ---
 
 # Revue Codex (bloquante)
@@ -40,7 +40,7 @@ Pendant ce délai, l'agent ne déclenche **jamais** de revue Codex, intentionnel
 - aucun commit poussé sur une PR qui n'est pas en brouillon ;
 - aucun commentaire qui sollicite Codex (`@codex review`, ou toute autre mention `@codex`).
 
-Avant chacun de ces actes, l'agent vérifie les signalements de Codex sur toutes les PR : fermer ou fusionner la PR qui porte un signalement ne lève pas le délai. Cette règle prévaut sur toute autre qui prévoit de solliciter Codex (passage en « prête pour la revue », relance par `@codex review`). Une PR en brouillon étant hors du périmètre de Codex, le travail s'y poursuit normalement (création, push).
+Avant chacun de ces actes, l'agent vérifie les signalements de Codex sur toutes les PR (`scripts/Get-CodexBudget.ps1`, que comprennent les scripts du push et du passage en « prête pour la revue », [Règle de merge](regle-de-merge-non-regression-porte-de-qualite-et-revue-codex-obligatoires.md)) : fermer ou fusionner la PR qui porte un signalement ne lève pas le délai. Cette règle prévaut sur toute autre qui prévoit de solliciter Codex (passage en « prête pour la revue », relance par `@codex review`). Une PR en brouillon étant hors du périmètre de Codex, le travail s'y poursuit normalement (création, push).
 
 La PR sur laquelle Codex a signalé son budget épuisé est en outre **suspendue** : l'agent le signale à l'utilisateur, avec la fin du délai, n'arme plus d'observateur et ne relance pas Codex. Sa revue ne reprend que sur demande de l'utilisateur, une fois le délai écoulé.
 
