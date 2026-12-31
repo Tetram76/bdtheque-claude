@@ -14,6 +14,8 @@ public abstract class DocumentationReadHookFixture : IAsyncLifetime
     private protected const string Page = "docs/tech/app.md";
     private protected const string Maintenance = ".speckit/maintenance.md";
 
+    private readonly List<(string? Agent, string Id)> _calls = [];
+
     private protected string Scratchpad { get; } = Directory.CreateTempSubdirectory("bdtheque-read-hook-").FullName;
     private protected GitFixture Git { get; private set; } = null!;
 
@@ -56,6 +58,66 @@ public abstract class DocumentationReadHookFixture : IAsyncLifetime
             },
         }));
     }
+
+    /// <summary>
+    /// A compaction as Claude Code runs it: PostCompact first, then, in the transcript of the agent, the boundary that
+    /// names the messages kept as they are, those of the last calls here.
+    /// </summary>
+    private protected async Task CompactAsync(int keptCalls, string? agent = null)
+    {
+        await RunPostCompactAsync(agent);
+        AppendBoundary(keptCalls, agent);
+    }
+
+    private protected async Task RunPostCompactAsync(string? agent = null)
+    {
+        var payload = new JsonObject { ["hook_event_name"] = "PostCompact" };
+        if (agent is not null)
+            payload["agent_id"] = agent;
+        Assert.Null(await RunAsync(payload));
+    }
+
+    private protected void AppendBoundary(int keptCalls, string? agent = null)
+    {
+        var kept = Calls(agent).TakeLast(keptCalls).SelectMany(call => new[] { $"{call}-use", $"{call}-result" });
+        AppendToTranscript(agent, new()
+        {
+            ["type"] = "system",
+            ["subtype"] = "compact_boundary",
+            ["compactMetadata"] = new JsonObject
+            {
+                ["preservedMessages"] = new JsonObject { ["uuids"] = new JsonArray([.. kept.Select(uuid => JsonValue.Create(uuid))]) },
+            },
+        });
+    }
+
+    private protected void AppendToTranscript(string? agent, JsonObject entry) => File.AppendAllText(Transcript(agent), entry.ToJsonString() + "\n");
+
+    private protected string Transcript(string? agent = null)
+    {
+        var session = Path.Combine(Scratchpad, "transcript");
+        return agent is null
+            ? $"{session}.jsonl"
+            : Path.Combine(Directory.CreateDirectory(Path.Combine(session, "subagents")).FullName, $"agent-{agent}.jsonl");
+    }
+
+    private List<string> Calls(string? agent) => _calls.Where(call => call.Agent == agent).Select(call => call.Id).ToList();
+
+    private void AppendCall(JsonObject payload)
+    {
+        var agent = (string?)payload["agent_id"];
+        var id = (string)payload["tool_use_id"]!;
+        _calls.Add((agent, id));
+        AppendToTranscript(agent, Message("assistant", $"{id}-use", new() { ["type"] = "tool_use", ["id"] = id }));
+        AppendToTranscript(agent, Message("user", $"{id}-result", new() { ["type"] = "tool_result", ["tool_use_id"] = id }));
+    }
+
+    private static JsonObject Message(string type, string uuid, JsonObject block) => new()
+    {
+        ["type"] = type,
+        ["message"] = new JsonObject { ["role"] = type, ["content"] = new JsonArray(block) },
+        ["uuid"] = uuid,
+    };
 
     private protected async Task EditAsync(string path, string old, string text, string? agent = null)
     {
@@ -106,6 +168,9 @@ public abstract class DocumentationReadHookFixture : IAsyncLifetime
     {
         payload["session_id"] = "session";
         payload["scratchpad_dir"] = Scratchpad;
+        payload["transcript_path"] = Transcript();
+        if ((string?)payload["hook_event_name"] == "PostToolUse")
+            AppendCall(payload);
         var result = await Processes.PowerShellAsync(
             Path.Combine(RepositoryFiles.Root, ".claude", "hooks", "Confirm-DocumentationRead.ps1"), [], Git.Root,
             TimeSpan.FromMinutes(1), standardInput: payload.ToJsonString());
