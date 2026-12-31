@@ -9,7 +9,7 @@
 <form class="side-panel-form" novalidate @ref="_root" @onsubmit="SubmitAsync" data-interactive="@(RendererInfo.IsInteractive ? "true" : null)">
     <SidePanel Id="@Id" Title="@Title" CloseHref="@CloseHref">
         <ChildContent>
-            @Problem
+            <CascadingValue Name="@SaveError.NothingToSaveName" Value="NothingToSave">@Problem</CascadingValue>
             @if (Dates is not null)
             {
                 <p class="side-panel-dates">@Dates</p>
@@ -22,7 +22,7 @@
         </ChildContent>
         <Actions>
             @* Saved from the circuit only, as an entry form (EntryForm). *@
-            <Button Type="submit" Variant="ButtonVariant.Primary" Label="@SaveLabel" Disabled="@(Saving || Unsavable || !RendererInfo.IsInteractive)" />
+            <Button Type="submit" Variant="ButtonVariant.Primary" Label="@SaveLabel" Disabled="@(Saving || NothingToSave || !RendererInfo.IsInteractive)" />
         </Actions>
     </SidePanel>
 </form>
@@ -63,7 +63,7 @@
     [Parameter, EditorRequired]
     public string SaveLabel { get; set; } = null!;
 
-    /// <summary>The error of the last saving, if any (SaveError): it can be tried again whatever is entered, as in an entry form.</summary>
+    /// <summary>The error of the last saving, if any (SaveError).</summary>
     [Parameter]
     public RenderFragment? Problem { get; set; }
 
@@ -96,8 +96,6 @@
     [Parameter]
     public bool NothingToSave { get; set; }
 
-    private bool Unsavable => NothingToSave && Problem is null;
-
     protected override async Task OnParametersSetAsync()
     {
         if (RendererInfo.IsInteractive && AuthenticationState is not null)
@@ -116,7 +114,7 @@
 
     private Task SubmitAsync()
     {
-        if (Unsavable)
+        if (NothingToSave)
             return Task.CompletedTask;
         if (!HasRedo)
             return OnSave.InvokeAsync();

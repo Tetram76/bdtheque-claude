@@ -507,20 +507,22 @@ public sealed class AdminAuthorsTests : BunitContext, IDisposable
         Assert.Empty(_api.Written);
     }
 
-    // Nothing was saved: the saving stays to be made, whatever is entered (decision of the user, #909).
+    // Not saved, it stays accessible while it holds a change; back to what was read, nothing is left to save (decision of the
+    // user, #909), by either button.
     [Fact]
-    public async Task Panel_ASavingThatFailed_StaysAccessible_EvenWithWhatWasRead()
+    public async Task Panel_ASavingThatFailed_CanBeTriedAgain_WhileSomethingIsChanged()
     {
         _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Technical, HttpStatusCode.InternalServerError);
         var page = Open($"edit={Gotlib.Id}");
         await page.InputAsync("#author-last-name", "Autre");
         await page.SubmitAsync("form.side-panel-form");
+        Assert.True(CanSave(page));
+        Assert.False(page.Find(".error-actions .button").HasAttribute("disabled"));
 
         await page.InputAsync("#author-last-name", "Gotlieb");
 
-        Assert.True(CanSave(page));
-        await page.SubmitAsync("form.side-panel-form");
-        Assert.Equal(2, _api.Written.Count);
+        Assert.False(CanSave(page));
+        Assert.True(page.Find(".error-actions .button").HasAttribute("disabled"));
     }
 
     [Fact]

@@ -918,21 +918,27 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         Assert.DoesNotContain(_api.Written, w => w.Method == HttpMethod.Put);
     }
 
-    // Nothing was saved: the saving stays to be made, whatever is entered (decision of the user, #909).
+    // Not saved, it stays accessible while it holds a change; back to what was read, nothing is left to save (decision of the
+    // user, #909), by either button.
     [Fact]
-    public async Task ASavingThatFailed_StaysAccessible_EvenWithWhatWasRead()
+    public async Task ASavingThatFailed_CanBeTriedAgain_WhileSomethingIsChanged()
     {
         _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Technical, HttpStatusCode.InternalServerError);
         var page = OpenAlbum();
         await page.InputAsync("#album-title", "Autre");
         await page.SubmitAsync("form");
+        Assert.True(CanSave(page));
+        Assert.False(Retry().HasAttribute("disabled"));
 
         await page.InputAsync("#album-title", "Les Bijoux de la Castafiore");
+        Assert.False(CanSave(page));
+        Assert.True(Retry().HasAttribute("disabled"));
 
-        Assert.True(CanSave(page));
-        await page.SubmitAsync("form");
+        await page.InputAsync("#album-title", "Autre encore");
         await page.ClickAsync(".error-actions .button");
-        Assert.Equal(3, _api.Written.Count(w => w.Method == HttpMethod.Put));
+        Assert.Equal(2, _api.Written.Count(w => w.Method == HttpMethod.Put));
+
+        AngleSharp.Dom.IElement Retry() => page.Find(".error-actions .button");
     }
 
     [Fact]

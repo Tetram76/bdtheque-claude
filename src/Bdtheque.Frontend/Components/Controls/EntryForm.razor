@@ -19,7 +19,9 @@
         @Status
     </div>
 
-    <div class="entry-form-problem">@Problem</div>
+    <div class="entry-form-problem">
+        <CascadingValue Name="@SaveError.NothingToSaveName" Value="NothingToSave">@Problem</CascadingValue>
+    </div>
 
     <form class="entry-form-body" novalidate @onsubmit="SubmitAsync">
         @* Disabled while the record is saved: a field changed meanwhile would be overwritten by the record as saved. *@
@@ -34,7 +36,7 @@
         @* Saved from the circuit only: the prerendered form, sent by the browser before the circuit answers, would be sent as a plain
            GET to its own address, losing what was typed. *@
         <SaveBar State="State" SaveLabel="@SaveLabel" CancelHref="@CancelHref" Saving="Saving" StateText="@StateText"
-                 StateShortText="@StateShortText" SaveDisabled="@(Unsavable || !RendererInfo.IsInteractive)" Options="BarOptions" />
+                 StateShortText="@StateShortText" SaveDisabled="@(SaveDisabled || NothingToSave || !RendererInfo.IsInteractive)" Options="BarOptions" />
     </form>
 </div>
 
@@ -84,7 +86,7 @@
     [Parameter]
     public RenderFragment? Status { get; set; }
 
-    /// <summary>The error of the last saving, if any (ErrorMessage): nothing was saved, and it can be tried again whatever is entered.</summary>
+    /// <summary>The error of the last saving, if any (ErrorMessage).</summary>
     [Parameter]
     public RenderFragment? Problem { get; set; }
 
@@ -137,19 +139,17 @@
     [Parameter]
     public bool FocusesFirstField { get; set; } = true;
 
-    /// <summary>Whether the record cannot be saved yet, whatever became of its last saving (e.g. a merge with data left to choose).</summary>
+    /// <summary>Whether the record cannot be saved yet.</summary>
     [Parameter]
     public bool SaveDisabled { get; set; }
 
     /// <summary>
     /// Whether the record has nothing to save, neither from the bar nor by Enter in a field: what is entered is what was read,
-    /// or, for a new record, what it was proposed (visuel/saisie-album/contenu.md, rien à enregistrer, #909). A saving that
-    /// failed is still to be made: until it succeeds, or the record is read again, it stays accessible whatever this says.
+    /// or, for a new record, what it was proposed (visuel/saisie-album/contenu.md, rien à enregistrer, #909). The error of a
+    /// saving that failed is told so too, its « Réessayer » being the same saving.
     /// </summary>
     [Parameter]
     public bool NothingToSave { get; set; }
-
-    private bool Unsavable => SaveDisabled || (NothingToSave && Problem is null);
 
     /// <summary>
     /// Brings into view what is to correct, the error of the saving being rendered: the first field in error, focused, or
@@ -170,7 +170,7 @@
 
     private Task SubmitAsync()
     {
-        if (Unsavable)
+        if (NothingToSave)
             return Task.CompletedTask;
         if (!HasRedo)
             return OnSave.InvokeAsync();

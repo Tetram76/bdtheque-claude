@@ -161,24 +161,8 @@ public sealed class AdminGenresTests : BunitContext, IDisposable
         await page.ChangeAsync("form.genre-row input[type='text']", "Aventure");
         await page.SubmitAsync("form.genre-row");
 
-        // Nothing was saved: accessible whatever is typed, the field no longer compared with the label read, which is sent back.
-        Assert.Equal((false, null, "Biographie"), Saving(page, "form.genre-row"));
-    }
-
-    // A saving that failed stays to be made, whatever is typed (visuel/saisie-album/contenu.md, rien à enregistrer, #909).
-    [Fact]
-    public async Task ASavingThatFailed_StaysAccessible_EvenWithTheLabelRead()
-    {
-        _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Technical, HttpStatusCode.InternalServerError);
-        var row = Open($"edit={Biography.Id}");
-        await row.SubmitAsync("form.genre-row");
-        var added = Open("new=open");
-        await added.SubmitAsync("form.genre-new");
-
-        Assert.All(row.FindAll("form.genre-row button[type='submit']").Concat(added.FindAll("form.genre-new button[type='submit']")),
-            button => Assert.False(button.HasAttribute("disabled")));
-        Assert.Equal((false, null, "Biographie"), Saving(row, "form.genre-row"));
-        Assert.Equal((false, null, null), Saving(added, "form.genre-new"));
+        // Sent back, still compared with the label read.
+        Assert.Equal((false, "Biographie", "Biographie"), Saving(page, "form.genre-row"));
     }
 
     [Theory]
