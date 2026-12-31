@@ -2,7 +2,8 @@
 name: chantiers-paralleles
 description: >-
   Runs a batch of chantiers in parallel on this repository, each in its own
-  session and worktree, to complete the current milestone first: picks them
+  session, in the cloud first or else on the machine, to complete the current
+  milestone first: picks them
   among all its open tickets (within the user's scope, if any) in the order of
   priority of the .speckit, the current milestone's tickets first, linking tickets on close subjects into one chantier,
   briefs each session with what is specific to the batch only, never how to
@@ -58,9 +59,9 @@ user gave in this conversation; only the tickets within it are candidates.
   by choice: **on the machine, 3 at once at most**, the harness sessions
   included (below), fewer only when the resources (step 2.3)
   or a dependency between chantiers require it. **In the cloud, no maximum**
-  (« Aucun maximum dans le cloud » of the concept): each session has its own
-  container, so no session waits for a place; launch every due harness
-  session and every chantier of the batch together, except those that
+  (« Aucun maximum dans le cloud » of the concept), wherever the
+  orchestrator itself runs: each session there has its own container, so none
+  waits for a place; launch every due harness session and every chantier meant for the cloud together, except those that
   independence or a dependency holds back (step 2.2), launched as soon as the
   merge they wait for is done. Never ask the user how many
   at once. Keeping that maximum is **your** responsibility, however a
@@ -243,7 +244,19 @@ chantier's.
      reliés; `lien-entre-pull-requests-et-issues.md`);
    - it is one chantier: one session, one place, one in the number of the
      batch, ranked as the best ranked of its tickets.
-3. **Resources, now**, every command bounded in time. On the user's Windows
+   **Environment of each session** (« Environnement d'une session » of the
+   concept), chantier or harness: you choose it, never the user. **Cloud
+   first**; the machine only when the chantier depends on something a
+   limitation of the cloud environment prevents (security, tools, access…).
+   These limitations change over time: check them now, against what the
+   ticket requires (official documentation of the cloud environments of
+   Claude Code, configuration of the environment, recent finding of a cloud
+   session), never from memory nor from an earlier choice. A limitation the
+   chantier does not meet, or that the repository already works around in the
+   cloud, is no reason to use the machine; neither is the functional
+   validation. The maximum of 3 still holds for the sessions of the machine.
+3. **Resources, now**, for the sessions meant for the machine, every command
+   bounded in time. On the user's Windows
    machine (PowerShell):
 
    ```powershell
@@ -290,6 +303,9 @@ chantier's.
      or to come, with what it waits for (a free place, a dependency: name
      it). The ones to come are the current choice, which the next pass may
      change;
+   - the environment of each session launched now or to come, cloud or
+     machine, and for the machine the limitation of the cloud that requires
+     it;
    - each harness session, when harnesses are due: the harnesses it handles,
      its state and the place it takes, outside the number of chantiers of
      the selection;
@@ -302,11 +318,19 @@ chantier's.
 
 ## 3. Launch
 
-One session per chantier: `start_session`, `initiation: "user_asked"`,
-`context: "fresh"`, `use_worktree: true`, title `#<n> <ticket title>`. In a
-cloud session, where `start_session` is absent, `create_session` (Claude Code
-Remote), title `#<n> <ticket title>`, the brief as its `prompt`: the session
-gets its own container.
+One session per chantier, in the environment chosen at step 2.2, title
+`#<n> <ticket title>`:
+
+- **from the machine**: `start_session`, `initiation: "user_asked"`,
+  `context: "fresh"`, with `target: "cloud"` for the cloud (the user's
+  standing rule « Le cloud d'abord » is the request for the cloud this tool
+  asks for; the session starts from `main`), or `use_worktree: true` for the
+  machine. Keep the session id it returns. If the cloud start is refused,
+  establish the cause and tell the user;
+- **from a cloud session**, where `start_session` is absent: `create_session`
+  (Claude Code Remote), the brief as its `prompt`; the session gets its own
+  container. A chantier that needs the machine cannot be started from there:
+  do not start it in the cloud, tell the user, with the limitation.
 
 The brief tells the session **only what is specific to the batch and that it
 cannot find by itself** (« Brief d'une session » of the concept). It never
@@ -386,7 +410,8 @@ chosen before the others; the whole selection was presented at step 2.4.
   is not finished, end **every** turn with a wake-up armed, a background
   command (PowerShell tool, `run_in_background: true`, which re-invokes this
   session when it exits; never a foreground wait):
-  - **on the machine**, the watch of the activity of the sessions, given the
+  - **on the machine**, for its sessions that run there, the watch of the
+    activity of the sessions, given the
     working folder (`cwd` of `list_sessions` with `linked: true`) of every
     session of the batch not finished, this session left out, and the time
     read at the start of your last check of the sessions (below). It ends
@@ -405,19 +430,24 @@ chosen before the others; the whole selection was presented at step 2.4.
     watch (`TaskStop`) and run it again on the updated list. It only knows a
     session by its own worktree: one sharing the main checkout with you is
     checked at the end of the watch only;
-  - **in a cloud session** (`CLAUDE_CODE_REMOTE=true`), where the files of
-    the other sessions are out of reach, a wait of 5 minutes:
+  - **for sessions in the cloud**, whose files are out of reach, whether you
+    run on the machine or in a cloud session (`CLAUDE_CODE_REMOTE=true`), a
+    wait of 5 minutes (`Start-Sleep -Seconds 300` in PowerShell):
 
     ```bash
     sleep 300
     ```
 
-  Arm a single one at a time: when a message or a note wakes you before it,
+  Arm a single one of each kind at a time, both when the batch has sessions
+  in both environments: when a message or a note wakes you before it,
   leave it running, unless the sessions to watch changed. At each wake-up,
   first read the time (`Get-Date -AsUTC -Format o`), the `-Since` of the
   next watch: a session that stops while you check the others, or before
   the watch starts, is then still reported. Then, for **every** session of
-  the batch (`list_sessions` with `linked: true`):
+  the batch (`list_sessions` with `linked: true`; a cloud session may be
+  missing from it: read it by its id with `list_events` of
+  `claude-code-remote`; it may also be unable to message a session of the
+  machine, so never wait for its notification, read its state and GitHub):
   - its state (`get_session`): working, idle, waiting for the user, archived;
   - what it last did or announced (`list_events`, its latest events): what it
     waits for, if anything;

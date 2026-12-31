@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Sessions d''un lot'
 description: 'Ce que fait en propre toute session lancée par l''orchestrateur d''un lot, de chantier comme de harnais : ménage, notification de l''orchestrateur et tickets qui lui sont soumis, attente sans objet, échanges et messages, surveillances, état de GitHub, Pull Request et suites d''un harnais, exécutions lourdes ; à lire pour mener un chantier ou un harnais d''un lot, ou pour l''orchestrer.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T00:23:45Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T16:17:45Z }
 ---
 
 # Sessions d'un lot
@@ -42,4 +42,4 @@ Ce qui suit vaut pour toute session que lance l'orchestrateur d'un lot de chanti
 
 ## Exécutions lourdes
 
-Les sessions du lot se partagent le poste. Chacune vérifie, avant une commande qui démarre des conteneurs ou des navigateurs, qu'aucune autre session n'a d'exécution lourde en cours, et dimensionne la sienne d'après les ressources réelles ; l'environnement de validation fonctionnelle n'est lancé que pour une session à la fois. Les ressources du lot sont évaluées par l'orchestrateur à chaque lancement ([Chantiers en parallèle](chantiers-en-parallele.md#ressources)).
+Les sessions du lot qui tournent sur le poste se le partagent. Chacune y vérifie, avant une commande qui démarre des conteneurs ou des navigateurs, qu'aucune autre session n'a d'exécution lourde en cours, et dimensionne la sienne d'après les ressources réelles ; l'environnement de validation fonctionnelle n'est lancé que pour une session à la fois. Les ressources du lot sont évaluées par l'orchestrateur à chaque lancement ([Chantiers en parallèle](chantiers-en-parallele.md#ressources)).
