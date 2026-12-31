@@ -9,6 +9,7 @@
 * **Décision de l'utilisateur** (#830) : la couverture mise en avant sur la fiche d'un album, si elle est horizontale, est centrée dans la hauteur d'une couverture verticale, sauf dans la vitrine de librairie ([Contenu](visuel/fiche-album/contenu.md)).
 * **Choix** (#830) : un ornement posé sur le bord d'une couverture est placé par une ancre CSS ([Composants et contrastes des thèmes](choix-implementation/socle/composants-et-contrastes-des-themes.md)).
 * **Choix** (#830) : l'API présente toujours l'élément « couverture », qui porte sans couverture la forme du visuel générique ([Organisation de l'API](choix-implementation/api/organisation-de-l-api.md)).
+* **Exigence de l'utilisateur** (#919) : ce que l'agent consigne se juge à ce qu'un agent en fera, et non aux mots repris ; il comprend la règle avant de l'écrire et la revoit en entier à chaque précision. **Choix** : la lecture de cette règle est imposée avant toute modification du `.speckit/` ([Mise à jour du .speckit](gestion-projet/gouvernance/mise-a-jour-du-speckit.md)).
 * **Exigence de l'utilisateur** (#823) : la conception d'un écran commence sur sa maquette, continue pendant l'implémentation et s'achève dans l'application validée, qui fait alors référence ([Maquettes](visuel/charte-graphique/maquettes.md#ce-que-vaut-une-maquette)).
 * **Exigence de l'utilisateur** (#823) : la mise à jour d'une maquette de référence qui applique une décision déjà prise ne lui est jamais soumise pour confirmation ([Maquettes](visuel/charte-graphique/maquettes.md)).
 
