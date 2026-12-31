@@ -1,10 +1,10 @@
 {
-  "fingerprint": "281e62bf05370549a45c4f4af2f6be945a28724f20d4503ec4e7354c6cc1e6c1",
-  "contractCount": 301,
+  "fingerprint": "0aea70d1fe380cf183c412844b7c75449329d7ba9631bf32501e63c7d4f69d82",
+  "contractCount": 318,
   "steps": [
     {
       "state": "dashboard",
-      "new": 151,
+      "new": 155,
       "alsoCovers": [
         "not-yet-implemented"
       ],
@@ -42,11 +42,9 @@
     },
     {
       "state": "album-record",
-      "new": 30,
+      "new": 34,
       "alsoCovers": [
-        "album-visual",
-        "album-record-wished",
-        "album-record-in-series"
+        "album-visual"
       ],
       "files": [
         "src/Bdtheque.Frontend/Components/Pages/AlbumRecord.razor",
@@ -96,7 +94,6 @@
         "albums",
         "series-list",
         "acquisition-intents",
-        "not-found",
         "admin-logout"
       ],
       "files": [
@@ -124,10 +121,7 @@
     {
       "state": "advanced-search",
       "new": 3,
-      "alsoCovers": [
-        "saved-search-replay",
-        "empty-albums"
-      ],
+      "alsoCovers": [],
       "files": [
         "src/Bdtheque.Frontend/Components/Search/AdvancedSearchCriteria.razor",
         "src/Bdtheque.Frontend/Components/Search/AdvancedSearchCriteria.razor.css",
@@ -143,7 +137,7 @@
     },
     {
       "state": "admin-home",
-      "new": 18,
+      "new": 20,
       "alsoCovers": [
         "admin-search",
         "admin-statistics",
@@ -155,6 +149,17 @@
         "src/Bdtheque.Frontend/Components/Layout/AdminHeader.razor.css",
         "src/Bdtheque.Frontend/Components/Pages/Admin/AdminHome.razor",
         "src/Bdtheque.Frontend/Components/Pages/Admin/AdminHome.razor.css"
+      ],
+      "interactions": [],
+      "interactionsOrNone": []
+    },
+    {
+      "state": "saved-search-replay",
+      "new": 1,
+      "alsoCovers": [],
+      "files": [
+        "src/Bdtheque.Frontend/Components/Pages/SavedSearchReplay.razor",
+        "src/Bdtheque.Frontend/Components/Pages/SavedSearchReplay.razor.css"
       ],
       "interactions": [],
       "interactionsOrNone": []
@@ -174,11 +179,27 @@
       "interactionsOrNone": []
     },
     {
-      "state": "album-record-intent",
+      "state": "album-record-in-series",
       "new": 2,
       "alsoCovers": [
-        "album-record-out"
+        "album-record-wished",
+        "not-found",
+        "album-record-out",
+        "empty-albums"
       ],
+      "files": [
+        "src/Bdtheque.Frontend/Components/Records/AlbumIntents.razor",
+        "src/Bdtheque.Frontend/Components/Records/AlbumIntents.razor.css",
+        "src/Bdtheque.Frontend/Components/Records/RestOfSeries.razor",
+        "src/Bdtheque.Frontend/Components/Records/RestOfSeries.razor.css"
+      ],
+      "interactions": [],
+      "interactionsOrNone": []
+    },
+    {
+      "state": "album-record-intent",
+      "new": 2,
+      "alsoCovers": [],
       "files": [
         "src/Bdtheque.Frontend/Components/Presentation/CollectionStatus.razor",
         "src/Bdtheque.Frontend/Components/Presentation/CollectionStatus.razor.css"
@@ -245,7 +266,7 @@
     },
     {
       "state": "admin-series-new",
-      "new": 7,
+      "new": 8,
       "alsoCovers": [
         "admin-album-new",
         "admin-edition-new",
@@ -274,8 +295,6 @@
       "new": 13,
       "alsoCovers": [
         "authors",
-        "admin-edition-form",
-        "admin-purchase-confirmation",
         "admin-authors",
         "admin-author-new",
         "admin-universe-panel",
@@ -291,8 +310,21 @@
       "interactionsOrNone": []
     },
     {
-      "state": "admin-merge-albums",
+      "state": "admin-publisher-form",
       "new": 1,
+      "alsoCovers": [
+        "admin-settings"
+      ],
+      "files": [
+        "src/Bdtheque.Frontend/Components/Pages/Admin/AdminPublisherForm.razor",
+        "src/Bdtheque.Frontend/Components/Pages/Admin/AdminPublisherForm.razor.css"
+      ],
+      "interactions": [],
+      "interactionsOrNone": []
+    },
+    {
+      "state": "admin-merge-albums",
+      "new": 2,
       "alsoCovers": [
         "admin-merge-series",
         "admin-merge-editions",
@@ -313,10 +345,10 @@
       "new": 1,
       "alsoCovers": [
         "admin-album-form",
+        "admin-edition-form",
+        "admin-purchase-confirmation",
         "admin-series-form",
-        "admin-publisher-form",
-        "admin-saved-search",
-        "admin-settings"
+        "admin-saved-search"
       ],
       "files": [
         "src/Bdtheque.Frontend/Components/Presentation/Tag.razor",
@@ -337,7 +369,7 @@
     },
     {
       "state": "empty-dashboard",
-      "new": 45,
+      "new": 46,
       "alsoCovers": [],
       "files": [
         "src/Bdtheque.Frontend/Components/Dashboard/EmptyCollectionWelcome.razor",
@@ -356,7 +388,18 @@
     "festival": [],
     "fanzine": [],
     "librairie": [],
-    "vignettes": []
+    "vignettes": [
+      {
+        "state": "series-record-short",
+        "new": 1,
+        "alsoCovers": [],
+        "files": [
+          "src/Bdtheque.Frontend/wwwroot/themes/vignettes.css"
+        ],
+        "interactions": [],
+        "interactionsOrNone": []
+      }
+    ]
   },
   "themeUncovered": {
     "planche": [],
