@@ -1,7 +1,9 @@
 extern alias frontend;
 
 using System.Text.RegularExpressions;
+using Bdtheque.EndToEnd.Tests.Theming;
 using frontend::Bdtheque.Frontend.Navigation;
+using frontend::Bdtheque.Frontend.Theming;
 
 namespace Bdtheque.EndToEnd.Tests;
 
@@ -73,6 +75,26 @@ public sealed class SeriesRecordTests(RecordsApplication application) : BrowserT
     // The shelf drawn under the visual of the head of the record, or none.
     private static Task<string> ShelfDisplayAsync(IPage page) =>
         page.EvaluateAsync<string>("() => { const stand = document.querySelector('.record-visual .record-stand'); return stand ? getComputedStyle(stand, '::before').display : 'none'; }");
+
+    // The cover of an album as the pile of a series, whose highest card the tape holds.
+    [Theory]
+    [InlineData(1440, true)]
+    [InlineData(1440, false)]
+    [InlineData(414, true)]
+    [InlineData(414, false)]
+    public async Task Fanzine_Tape_IsAcrossTheTopEdgeOfTheVisual_WhateverTheFormatOfItsCovers(int width, bool landscape)
+    {
+        var page = await NewPageInThemeAsync(ThemeCatalog.Fanzine.Key, new ViewportSize { Width = width, Height = 900 });
+        foreach (var record in new[] { AppPaths.Album(Application.AlbumId), AppPaths.SeriesRecord(Application.SeriesId) })
+        {
+            await PageReadiness.GotoAsync(page, record);
+            await Tape.GiveCoversTheFormatAsync(page, landscape);
+
+            var edge = Assert.Single(await Tape.EdgesUnderAsync(page.Locator(".record-visual")));
+
+            Assert.True(edge is >= 0.25 and <= 0.75, $"{record}: the edge of the cover is at {edge} of the height of the tape.");
+        }
+    }
 
     [Theory, InEachTheme]
     public async Task RestOfTheSeries_LeadsToTheRecordOfTheSeries(string theme)

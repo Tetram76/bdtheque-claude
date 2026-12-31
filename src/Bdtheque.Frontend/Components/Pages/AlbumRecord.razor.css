@@ -12,6 +12,7 @@
     gap: var(--space-s) var(--space-l);
     align-items: start;
     --record-visual-track: var(--record-visual-width);
+    --record-visual-edge: calc(anchor(--cover top) + 0.125rem);
 }
 
 .album-identity {

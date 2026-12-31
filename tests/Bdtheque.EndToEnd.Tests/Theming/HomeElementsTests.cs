@@ -151,6 +151,22 @@ public sealed class CollectionHomeElementsTests(CollectionApplication applicatio
         Assert.False(await CouvertureThemeTests.ScrollsSidewaysAsync(page), "The home page scrolls sideways.");
     }
 
+    [Theory]
+    [InlineData(1440, true)]
+    [InlineData(1440, false)]
+    [InlineData(414, true)]
+    [InlineData(414, false)]
+    public async Task Fanzine_Tape_IsAcrossTheTopEdgeOfEachCover_WhateverItsFormat(int width, bool landscape)
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Fanzine.Key, new ViewportSize { Width = width, Height = 900 }));
+        await Tape.GiveCoversTheFormatAsync(page, landscape);
+
+        var edges = await Tape.EdgesUnderAsync(page.Locator(":is(.dashboard-spotlight, .dashboard-latest) .cover-slot"));
+
+        Assert.True(edges.Length > 1, "The spotlight and the latest arrivals have no cover.");
+        Assert.All(edges, edge => Assert.InRange(edge, 0.25, 0.75));
+    }
+
     // The generic visual of an edition à l'italienne, which the test collection does not have: as large as the slot of the cover
     // of the magazine allows, in the proportions of a horizontal cover (fonctionnel/regles-metier/visuel-par-defaut.md, #830).
     [Theory, InlineData(1440), InlineData(1024), InlineData(768), InlineData(414), InlineData(320)]

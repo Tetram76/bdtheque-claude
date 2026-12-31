@@ -358,10 +358,12 @@
     position: relative;
 }
 
+/* Across the top edge of the cover itself, which is lower than that of its slot when it is horizontal; less high over it than
+   half its height, the anchor of a tilted cover being its highest corner. */
 [data-theme="fanzine"] .home-board :is(.dashboard-spotlight, .dashboard-latest) .cover-slot::after {
     content: "";
     position: absolute;
-    inset-block-start: -0.625rem;
+    inset-block-start: calc(anchor(--cover top) - 0.5rem);
     inset-inline-start: calc(50% - 2rem);
     inline-size: 4rem;
     block-size: 1.25rem;

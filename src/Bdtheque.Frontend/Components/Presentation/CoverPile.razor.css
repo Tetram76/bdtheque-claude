@@ -11,18 +11,23 @@
     vertical-align: middle;
 }
 
-/* Every card is moved, the first one by nothing: a card moved by `translate` is painted after those that are not, so that
-   the first volume, left in place, went behind the others (CSS Transforms, stacking context). All moved, they are painted
-   in the order of the pile, the first volume last, in front. */
+/* Every card is positioned, the first one in place: a positioned card is painted after those that are not, so that the first
+   volume would go behind the others. All positioned, they are painted in the order of the pile, the first volume last, in
+   front. Moved by their position and not by `translate`, which an anchor may ignore: what a theme lays on the edge of the
+   pile (Cover.razor.css) is placed on that of its cards as they are seen. */
 .cover-pile ::deep .cover-slot {
     grid-area: 1 / 1;
-    translate: 0 0;
+    position: relative;
 }
 
 .cover-pile ::deep .cover-slot:nth-child(1) {
-    translate: calc(2 * var(--pile-step)) calc(-2 * var(--pile-step));
+    --cover-anchor: --cover-back;
+    inset-block-start: calc(-2 * var(--pile-step));
+    inset-inline-start: calc(2 * var(--pile-step));
 }
 
 .cover-pile ::deep .cover-slot:nth-child(2) {
-    translate: var(--pile-step) calc(-1 * var(--pile-step));
+    --cover-anchor: --cover-middle;
+    inset-block-start: calc(-1 * var(--pile-step));
+    inset-inline-start: var(--pile-step);
 }

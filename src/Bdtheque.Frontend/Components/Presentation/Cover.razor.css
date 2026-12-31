@@ -3,7 +3,9 @@
    to the theme (.cover anchor of themes/base.css), borne by the image itself. The whole cover is shown, never cropped:
    the image keeps its own proportions within the slot, centred in it (decision of the user), so that the frame always hugs
    it, with no gap between the frame and the cover. The slot's single track is definite, for the image to be
-   bounded by its height as well as by its width. */
+   bounded by its height as well as by its width. What a theme lays on the edge of a cover (a piece of tape) is placed on
+   that of the image by its anchor (--cover), the slot being taller than a horizontal cover; the covers of a pile have each
+   their own (--cover-anchor). */
 .cover-slot {
     display: inline-grid;
     grid-template: 100% / 100%;
@@ -15,6 +17,7 @@
 }
 
 .cover {
+    anchor-name: var(--cover-anchor, --cover);
     display: block;
     box-sizing: border-box;
     max-inline-size: 100%;

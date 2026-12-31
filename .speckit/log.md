@@ -3,6 +3,8 @@
 ## 2026-12-31
 
 * **Décision de l'utilisateur** (#830) : le visuel générique d'une édition à l'italienne a la forme d'une couverture horizontale, celui de toute autre édition la forme verticale ; celui d'un album a la forme de la plus ancienne des éditions prises en compte ([Visuel par défaut](fonctionnel/regles-metier/visuel-par-defaut.md), [Couverture d'un album](fonctionnel/regles-metier/couverture-d-un-album.md)).
+* **Décision de l'utilisateur** (#830) : dans le thème du fanzine, le scotch qui tient une couverture est posé sur le bord haut de la couverture elle-même, quel que soit son format ([Le fanzine en risographie](visuel/dashboard/le-fanzine-en-risographie.md)).
+* **Choix** (#830) : un ornement posé sur le bord d'une couverture est placé par une ancre CSS ([Composants et contrastes des thèmes](choix-implementation/socle/composants-et-contrastes-des-themes.md)).
 * **Choix** (#830) : l'API présente toujours l'élément « couverture », qui porte sans couverture la forme du visuel générique ([Organisation de l'API](choix-implementation/api/organisation-de-l-api.md)).
 
 ## 2026-12-30
