@@ -1,8 +1,8 @@
 ---
 type: Gouvernance
 title: 'Validation fonctionnelle'
-description: 'Quand un chantier est validé par l''utilisateur, avec quel environnement, à quel moment et comment la demander ; points à juger et retours suivis dans un artefact temporaire ; thème ajouté validé sur un parcours factorisé d''écrans réels, présenté par un guide de validation.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T11:18:06Z }
+description: 'Quand un chantier est validé par l''utilisateur, avec quel environnement, à quel moment et comment la demander ; points à juger, tels qu''ils sont dans le commit lancé, et retours suivis dans un artefact temporaire ; thème ajouté validé sur un parcours factorisé d''écrans réels, présenté par un guide de validation.'
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T18:00:00Z }
 ---
 
 # Validation fonctionnelle
@@ -30,7 +30,12 @@ Un chantier dont l'utilisateur est le décisionnaire, c'est-à-dire qui réalise
   - **Forme** : un écran à la fois, avec peu de points ; chaque point dit ce qu'il y a à faire, ce que l'utilisateur doit voir et, si c'est utile, ce qu'il y avait avant.
   - **Avancement** : l'utilisateur valide un point d'un clic, sans envoyer de message, et voit à tout moment ce qui est validé, à voir, en cours de correction, ou corrigé et à revoir.
   - **Retours au fur et à mesure** : chaque problème est envoyé à l'agent dès que l'utilisateur le signale, avec ses captures d'écran, sans attendre la fin de la validation. L'agent le corrige, puis marque à revoir le point et ceux que la correction a pu toucher.
-  - **Validation d'un commit** : une fois tous les points validés, l'utilisateur valide, par un bouton distinct qui vaut validation explicite, **le commit qu'il a lancé**, et non la Pull Request ni son commit de tête : il n'a probablement pas vu les commits poussés entre le lancement et sa validation. L'artefact porte donc le commit qu'il indique avoir lancé, que le script de lancement affiche, et n'en change jamais de lui-même quand l'agent pousse.
+  - **Chaque point tel qu'il est dans le commit lancé** (exigence de l'utilisateur) : l'artefact présente les validations à faire sur le commit que l'utilisateur a indiqué, et non sur l'état final de la Pull Request. Quand ce commit n'est pas le dernier :
+    - un point ajouté par un commit suivant n'est pas proposé ;
+    - un point qu'un commit suivant corrige ou change reste proposé, avec ce qu'il y a à faire et à voir dans le commit lancé, et son avancement sur ce commit : la correction ne s'y voit pas, et se juge sur le commit qui l'apporte.
+
+    Ces ajouts et ces corrections sont validés dans une phase suivante, quand l'utilisateur a lancé un commit qui les contient.
+  - **Validation d'un commit** : une fois tous les points de ce commit validés, l'utilisateur valide, par un bouton distinct qui vaut validation explicite, **le commit qu'il a lancé**, et non la Pull Request ni son commit de tête : il n'a probablement pas vu les commits poussés entre le lancement et sa validation. L'artefact porte donc le commit qu'il indique avoir lancé, que le script de lancement affiche, et n'en change jamais de lui-même quand l'agent pousse. La validation d'un commit antérieur ne termine pas la validation fonctionnelle, qui attend celle du commit le plus récent à valider.
   - **Suppression** : l'artefact est supprimé une fois la Pull Request fusionnée ou abandonnée.
 
   La validation d'un thème garde son guide.
