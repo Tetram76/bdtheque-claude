@@ -1,10 +1,10 @@
 // The form of a record entered in a page rendered statically, without a circuit (a genre, Components/Pages/Admin/AdminGenres.razor),
 // is sent only once what it holds differs from what was read (visuel/saisie-album/contenu.md, rien à enregistrer): its button is
 // disabled while its field holds the text it was read with (data-read, empty for a new record), which also keeps Enter from
-// sending it. Followed as the field is typed in, which the server cannot do; the server renders the button as the page starts.
+// sending it. After a saving that failed, nothing was saved and it can be sent again whatever it holds: the field then has no
+// data-read. Followed as the field is typed in, which the server cannot do; the server renders the button as the page starts.
 // Without this script, nothing could be saved: Blazor, which sends the form, needs one all the same.
 function follow(field) {
-    // Its own button, and « Réessayer » of a saving that failed.
     field.form?.querySelectorAll("button[type='submit']").forEach(button => button.disabled = field.value === field.dataset.read);
 }
 

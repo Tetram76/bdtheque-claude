@@ -507,6 +507,22 @@ public sealed class AdminAuthorsTests : BunitContext, IDisposable
         Assert.Empty(_api.Written);
     }
 
+    // Nothing was saved: the saving stays to be made, whatever is entered (decision of the user, #909).
+    [Fact]
+    public async Task Panel_ASavingThatFailed_StaysAccessible_EvenWithWhatWasRead()
+    {
+        _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Technical, HttpStatusCode.InternalServerError);
+        var page = Open($"edit={Gotlib.Id}");
+        await page.InputAsync("#author-last-name", "Autre");
+        await page.SubmitAsync("form.side-panel-form");
+
+        await page.InputAsync("#author-last-name", "Gotlieb");
+
+        Assert.True(CanSave(page));
+        await page.SubmitAsync("form.side-panel-form");
+        Assert.Equal(2, _api.Written.Count);
+    }
+
     [Fact]
     public async Task Panel_ItsCreationIsAccessible_OnlyOnceSomethingIsEntered_TheTextSearchedIncluded()
     {

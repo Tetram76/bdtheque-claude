@@ -918,6 +918,23 @@ public sealed class AdminAlbumFormTests : BunitContext, IDisposable
         Assert.DoesNotContain(_api.Written, w => w.Method == HttpMethod.Put);
     }
 
+    // Nothing was saved: the saving stays to be made, whatever is entered (decision of the user, #909).
+    [Fact]
+    public async Task ASavingThatFailed_StaysAccessible_EvenWithWhatWasRead()
+    {
+        _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Technical, HttpStatusCode.InternalServerError);
+        var page = OpenAlbum();
+        await page.InputAsync("#album-title", "Autre");
+        await page.SubmitAsync("form");
+
+        await page.InputAsync("#album-title", "Les Bijoux de la Castafiore");
+
+        Assert.True(CanSave(page));
+        await page.SubmitAsync("form");
+        await page.ClickAsync(".error-actions .button");
+        Assert.Equal(3, _api.Written.Count(w => w.Method == HttpMethod.Put));
+    }
+
     [Fact]
     public async Task Creation_IsAccessible_OnlyOnceSomethingIsEntered()
     {

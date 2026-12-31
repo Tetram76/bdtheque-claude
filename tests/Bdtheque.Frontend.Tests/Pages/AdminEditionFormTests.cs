@@ -1507,6 +1507,22 @@ public sealed class AdminEditionFormTests : BunitContext, IDisposable
         Assert.False(CanSave(page));
     }
 
+    // Without its mode there is no acquisition to confirm, even after a saving that failed, which can still be tried again.
+    [Fact]
+    public async Task Confirmation_ThatFailed_StillAsksForTheAcquisitionMode()
+    {
+        _api.Write = (_, _, _) => FakeAdminApi.Problem(ProblemTypes.Technical, HttpStatusCode.InternalServerError);
+        var page = OpenConfirmation(IntentId);
+        await page.ChangeAsync("#edition-mode", "Gift");
+        await page.SubmitAsync("form");
+        Assert.True(CanSave(page));
+
+        await page.ChangeAsync("#edition-mode", "");
+
+        Assert.False(CanSave(page));
+        Assert.False(page.Find(".error-actions .button").HasAttribute("disabled"));
+    }
+
     // The amount follows the typing, its text kept as typed until the field is left.
     [Fact]
     public async Task Amount_KeepsTheTextTyped_UntilTheFieldIsLeft()

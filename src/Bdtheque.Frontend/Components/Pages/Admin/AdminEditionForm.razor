@@ -44,7 +44,7 @@
 }
 else
 {
-    <EntryForm @key="_reading" @ref="_form" HasRedo="Tracker.HasRedo" NothingToSave="NothingToSave" Breadcrumb="Breadcrumb" Title="@Title" Subject="@Subject" State="State" Saving="_saving"
+    <EntryForm @key="_reading" @ref="_form" HasRedo="Tracker.HasRedo" NothingToSave="NothingToSave" SaveDisabled="NothingToConfirm" Breadcrumb="Breadcrumb" Title="@Title" Subject="@Subject" State="State" Saving="_saving"
                SaveLabel="@SaveLabel" CancelHref="@ReturnHref" OnSave="SaveAsync" Problem="@SaveProblem"
                Dates="@Dates">
         <Status>
@@ -431,11 +431,12 @@ else
     };
 
     // Nothing entered since what was read, or proposed to a new edition or intent: nothing to save (visuel/saisie-album/contenu.md,
-    // #909). A confirmation records the acquisition itself, which exists only by its mode: without one, nothing to confirm, whatever
-    // else is entered; with one, nothing else is needed (visuel/saisie-edition/contenu.md).
-    private bool NothingToSave => Purpose is EditionPage.Confirmation
-        ? Entry!.AcquisitionMode is null
-        : Entry!.Fingerprint() == _savedFingerprint;
+    // #909). A confirmation has its own rule, below.
+    private bool NothingToSave => Purpose is not EditionPage.Confirmation && Entry!.Fingerprint() == _savedFingerprint;
+
+    // A confirmation records the acquisition itself, which exists only by its mode: without one, nothing to confirm, whatever else
+    // is entered, even after a saving that failed; with one, nothing else is needed (visuel/saisie-edition/contenu.md).
+    private bool NothingToConfirm => Purpose is EditionPage.Confirmation && Entry!.AcquisitionMode is null;
 
     private string DateLabel => IsPurchase ? L["Date.Purchase"] : L["Date.Other"];
 

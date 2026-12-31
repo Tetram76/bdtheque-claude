@@ -2,7 +2,7 @@
 type: Référence visuelle
 title: 'Contenu'
 description: 'Contenu de la saisie d''un album : erreurs et aide à ressaisir après le rechargement d''une fiche modifiée entre-temps, blocs du formulaire, données modifiées marquées « Modifié », barre d''enregistrement, rien à enregistrer.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T16:27:53Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T18:04:18Z }
 ---
 
 # Contenu
@@ -38,5 +38,6 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T16:27:53Z }
 - **Rien à enregistrer** (décisions de l'utilisateur, #909) : **Enregistrer** n'est pas accessible tant qu'il n'y a rien à enregistrer. La règle vaut pour toute saisie d'une fiche, en page, en panneau ou dans sa ligne ([Saisie selon l'entité](../listes/saisie-selon-l-entite.md)), comme pour le paramétrage :
   - en modification, il devient accessible dès qu'une donnée diffère de ce qui a été lu, au fil de la frappe, et cesse de l'être si elle revient à sa valeur d'origine, comme la pastille « Modifié » ;
   - une fiche rechargée après une modification entre-temps, dont il ne reste que des lignes « Votre saisie » ni reprises ni rejetées, n'a rien à enregistrer (#820) ; la mise en garde sur ces lignes reste due dès que la fiche porte une modification ;
-  - en création, le bouton (« Créer l'album »…) n'est pas accessible tant que rien n'est saisi. Des valeurs proposées par défaut (nouvelle édition, nouvelle série) ne sont pas une saisie ; le texte repris d'une recherche (« Créer l'auteur « … » ») en est une, et le bouton est accessible dès l'ouverture.
+  - en création, le bouton (« Créer l'album »…) n'est pas accessible tant que rien n'est saisi. Des valeurs proposées par défaut (nouvelle édition, nouvelle série) ne sont pas une saisie ; le texte repris d'une recherche (« Créer l'auteur « … » ») en est une, et le bouton est accessible dès l'ouverture ;
+  - **après un enregistrement qui a échoué**, quelle que soit l'erreur, rien n'est enregistré : **Enregistrer** (ou le bouton de création) et **Réessayer** restent accessibles, même si les données sont revenues à leur valeur d'origine ou ont été vidées, jusqu'à ce que l'enregistrement réussisse ou que la fiche soit rechargée (décision de l'utilisateur).
 - **Smartphone** : les blocs s'empilent sur une colonne ; « Tomaison » et « Parution » aussi ; les champs de la tomaison passent à la ligne en gardant leur taille, les tomes couverts et la date de première publication restant chacun sur une ligne ; les rôles des auteurs passent au-dessus de leurs étiquettes.

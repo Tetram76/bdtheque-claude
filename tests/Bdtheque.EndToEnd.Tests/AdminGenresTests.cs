@@ -127,13 +127,13 @@ public sealed class AdminGenresTests(ApplicationHost application) : BrowserTest<
         await label.PressAsync("Enter");
         await Assertions.Expect(label).ToBeVisibleAsync();
 
-        // Refused, the label is still compared with the one read.
+        // Refused, nothing was saved: it can be tried again, even with the label read.
         await label.FillAsync($"western {_marker}");
         await save.ClickAsync();
         await Assertions.Expect(page.Locator("form.genre-row .field-error")).ToBeVisibleAsync();
         await Assertions.Expect(save).ToBeEnabledAsync();
         await label.FillAsync($"Polar {_marker}");
-        await Assertions.Expect(save).ToBeDisabledAsync();
+        await Assertions.Expect(save).ToBeEnabledAsync();
 
         // Another row opened in its place starts from its own label.
         await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier « Western {_marker}" }).ClickAsync();
