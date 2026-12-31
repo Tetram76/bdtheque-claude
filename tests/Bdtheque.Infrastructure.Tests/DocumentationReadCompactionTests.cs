@@ -74,6 +74,25 @@ public sealed class DocumentationReadCompactionTests : DocumentationReadHookFixt
         Assert.Equal(known ? null : $"À lire avant cette modification : {Concept}", await ChangeRefusalAsync(Code));
     }
 
+    // Each reading of the version it changed is enough: that a compaction drops one leaves the other.
+    [Fact]
+    public async Task DocumentTheAgentReadTwiceThenChanged_CountsWithTheReadingKept()
+    {
+        await ReadAsync(Page);
+        await ReadAsync(Concept);
+        await ReadAsync(Page);
+        await ReadAsync(Concept);
+        await EditAsync(Concept, "Règle.", "Règle précisée.");
+        await EditAsync(Concept, "précisée", "bien précisée");
+
+        await CompactAsync(keptCalls: 4);
+        Assert.Null(await ChangeRefusalAsync(Code));
+
+        // The changes alone, kept without any reading, do not hold the document.
+        await CompactAsync(keptCalls: 2);
+        Assert.Equal(EveryDocument, await ChangeRefusalAsync(Code));
+    }
+
     // Claude Code writes the boundary after the hook, and the transcript may lag.
     [Fact]
     public async Task BoundaryNotWrittenYet_LeavesTheReadingsAside_UntilItIs()

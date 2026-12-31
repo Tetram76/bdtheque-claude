@@ -6,7 +6,7 @@
 
 .DESCRIPTION
     Kept in the documentation-reads folder of the scratchpad of the session:
-    - agents/<agent>: the lines each agent read of each version of a document, with the tool calls that brought them, the
+    - agents/<agent>: the lines each agent read of each version of a document, with the tool call that brought them, the
       documents already announced to it, and the compactions of its context, each with the calls it kept. A subagent does
       not have the context of the session, nor the session that of a subagent;
     - controlled: the content of each file whose change the lock let through, whichever agent made it. It says that a
@@ -42,9 +42,10 @@ function Get-StateFolder($Payload) { Get-SessionFolder $Payload 'documentation-r
 
 function Get-AgentFolder($Payload) { Join-Path (Get-StateFolder $Payload) 'agents' ((Get-Field $Payload 'agent_id') ?? 'session') }
 
-# The calls are those whose texts, together, hold the lines.
-function Add-Reading($Payload, [string] $Document, [string] $Hash, [int] $First, [int] $Last, [string[]] $Calls) {
-    Write-Record (Join-Path (Get-AgentFolder $Payload) 'readings') @{ document = $Document; hash = $Hash; first = $First; last = $Last; calls = $Calls } (Get-RecordTime)
+# A change gives its document only with the version it changed: Changed, its hash and its number of lines.
+function Add-Reading($Payload, [string] $Document, [string] $Hash, [int] $First, [int] $Last, [hashtable] $Changed) {
+    $reading = @{ document = $Document; hash = $Hash; first = $First; last = $Last; call = Get-Field $Payload 'tool_use_id'; changed = $Changed }
+    Write-Record (Join-Path (Get-AgentFolder $Payload) 'readings') $reading (Get-RecordTime)
 }
 
 function Get-AgentRecord($Payload, [string] $Name) {
@@ -54,18 +55,23 @@ function Get-AgentRecord($Payload, [string] $Name) {
     }
 }
 
-# Whether a compaction kept every text a reading relies on.
 function Test-KeptReading($Reading, $Compaction) {
-    $calls = @(Get-Field $Reading 'calls')
-    $calls -and -not @($calls | Where-Object { $_ -notin $Compaction.Kept })
+    $call = Get-Field $Reading 'call'
+    $call -and $call -in $Compaction.Kept
 }
 
-# The readings whose text is still in the context: those every later compaction kept.
+# The readings whose text is still in the context: those every later compaction kept. A change also needs the version it
+# changed, whichever of the earlier readings still in the context give it.
 function Get-Reading($Payload) {
     $compactions = @(Get-Compaction $Payload)
-    foreach ($reading in Get-AgentRecord $Payload 'readings') {
-        if (-not @($compactions | Where-Object { $_.At -gt $reading.at -and -not (Test-KeptReading $reading $_) })) { $reading }
+    $held = [Collections.Generic.List[object]]::new()
+    foreach ($reading in Get-AgentRecord $Payload 'readings' | Sort-Object at) {
+        if ($compactions | Where-Object { $_.At -gt $reading.at -and -not (Test-KeptReading $reading $_) }) { continue }
+        $changed = Get-Field $reading 'changed'
+        if ($changed -and (Get-MissingRange $held $reading.document $changed.hash $changed.lines)) { continue }
+        $held.Add($reading)
     }
+    $held
 }
 
 # The lines of a version of a document the readings leave out, as 'first-last' ranges.
@@ -109,7 +115,7 @@ function Add-DocumentReading($Payload, [string] $Root, [string] $Document) {
     if ($null -eq (Get-Field $read 'content')) { return }
     $text = ConvertTo-ReadText ([IO.File]::ReadAllText((Join-Path $Root $Document)))
     if (-not (Test-ReadFrom $read $text)) { return }
-    Add-Reading $Payload $Document (Get-TextHash $text) $read.startLine ($read.startLine + $read.numLines - 1) (Get-Field $Payload 'tool_use_id')
+    Add-Reading $Payload $Document (Get-TextHash $text) $read.startLine ($read.startLine + $read.numLines - 1)
 }
 
 # The version of a file a Read gave: that of the disk, the same for every part of the file, or, when the disk no longer
@@ -126,21 +132,17 @@ function Get-ReadVersion($Response, [string] $Path) {
 function Add-DocumentChange($Payload, [string] $Root, [string] $Document) {
     $text = ConvertTo-ReadText ([IO.File]::ReadAllText((Join-Path $Root $Document)))
     $written = Get-Field (Get-Field $Payload 'tool_input') 'content'
-    $readings = @()
+    $changed = $null
     $known = if ($null -ne $written) { (ConvertTo-ReadText $written) -ceq $text }
     else {
         $original = Get-Field (Get-Field $Payload 'tool_response') 'originalFile'
         if ($null -ne $original) {
             $original = ConvertTo-ReadText $original
-            $hash = Get-TextHash $original
-            $readings = @(Get-Reading $Payload | Where-Object { $_.document -eq $Document -and $_.hash -eq $hash })
-            -not @(Get-MissingRange $readings $Document $hash $original.Split("`n").Count)
+            $changed = @{ hash = Get-TextHash $original; lines = $original.Split("`n").Count }
+            -not @(Get-MissingRange @(Get-Reading $Payload) $Document $changed.hash $changed.lines)
         }
     }
-    if ($known) {
-        $calls = @(Get-Field $Payload 'tool_use_id') + @($readings | ForEach-Object { Get-Field $_ 'calls' }) | Select-Object -Unique
-        Add-Reading $Payload $Document (Get-TextHash $text) 1 $text.Split("`n").Count $calls
-    }
+    if ($known) { Add-Reading $Payload $Document (Get-TextHash $text) 1 $text.Split("`n").Count $changed }
 }
 
 # Whether a document is announced to the agent for the first time.
