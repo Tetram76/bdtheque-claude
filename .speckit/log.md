@@ -2,6 +2,7 @@
 
 ## 2026-12-31
 
+* **Décision de l'utilisateur** (#869) : au pied des pages de la vitrine de librairie, le point de la mesure d'audience est vert clair quand elle est active, terre cuite éclaircie quand elle est refusée ([La vitrine de librairie](visuel/dashboard/la-vitrine-de-librairie.md)). **Choix** : le fond du pied de page et les couleurs de cet état sont des contrats, que vérifie le test des contrastes ([Composants et contrastes des thèmes](choix-implementation/socle/composants-et-contrastes-des-themes.md)).
 * **Décision de l'utilisateur** (#830) : le visuel générique d'une édition à l'italienne a la forme d'une couverture horizontale, celui de toute autre édition la forme verticale ; celui d'un album a la forme de la plus ancienne des éditions prises en compte ([Visuel par défaut](fonctionnel/regles-metier/visuel-par-defaut.md), [Couverture d'un album](fonctionnel/regles-metier/couverture-d-un-album.md)).
 * **Décision de l'utilisateur** (#830) : dans le thème du fanzine, le scotch qui tient une couverture est posé sur le bord haut de la couverture elle-même, quel que soit son format ([Le fanzine en risographie](visuel/dashboard/le-fanzine-en-risographie.md)).
 * **Décision de l'utilisateur** (#830) : dans les dernières éditions entrées, présentées en rangées de couvertures, les titres d'une même rangée sont alignés et les couvertures centrées en hauteur, sauf dans la vitrine de librairie ([Contenu commun](visuel/dashboard/contenu-commun.md)).
