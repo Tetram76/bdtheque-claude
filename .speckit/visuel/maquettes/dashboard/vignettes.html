@@ -35,9 +35,9 @@ a:hover .sticker{transform:rotate(0deg) translateY(-4px) !important;box-shadow:0
       <div style="display: flex; gap: 6px; flex: {{toolsFlex}}">
         <sc-if value="{{full}}">
         <label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Rechercher</label>
-        <input id="q" type="search" placeholder="Rechercher…" style="flex: 1; min-width: 0; height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: #FFFFFF; color: #23323A; font: inherit; outline: none">
+        <input id="q" type="search" placeholder="Rechercher…" style="flex: 1; min-width: 0; height: var(--control-height); padding: 0 14px; border: 0; border-radius: 999px; background: #FFFFFF; color: #23323A; font: inherit; outline: none">
         </sc-if>
-        <button type="button" aria-label="Aide sur cette page" style="width: 38px; height: 38px; flex: none; border: 0; border-radius: 50%; background: #FFD23F; color: #23323A; font: 800 20px 'Baloo 2', sans-serif; cursor: pointer">?</button>
+        <button type="button" aria-label="Aide sur cette page" style="width: var(--control-height); height: var(--control-height); flex: none; border: 0; border-radius: 50%; background: #FFD23F; color: #23323A; font: 800 20px 'Baloo 2', sans-serif; cursor: pointer">?</button>
       </div>
     </div>
   </header>
@@ -166,9 +166,9 @@ a:hover .sticker{transform:rotate(0deg) translateY(-4px) !important;box-shadow:0
           <div style="flex: 1 1 200px; padding: 16px 18px; border-radius: 14px; background: #0F7C8C; color: #FFFFFF"><div style="font-weight: 700">Valeur totale estimée</div><div style="font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 40px; line-height: 1.1">38 760 €</div><div style="font-weight: 700; color: #FFD23F">55 230 € du jour</div></div>
           <div style="flex: 1 1 200px; padding: 16px 18px; border-radius: 14px; background: #FFFFFF; border: 2px solid #0F7C8C"><div style="font-weight: 700">Valeur totale connue</div><div style="font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 40px; line-height: 1.1">31 482 €</div><div style="font-weight: 700; color: #0F7C8C">44 910 € du jour</div></div>
         </div>
-        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 20px">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 6px 20px">
           <sc-for list="{{prices}}" as="p" hint-placeholder-count="4">
-            <div style="display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 2px dotted #9DB8BD"><span>{{p.label}}</span><span><strong>{{p.cur}}</strong> · <span style="color: #0F7C8C; font-weight: 700">{{p.today}}</span></span></div>
+            <div style="display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 2px dotted #9DB8BD"><span>{{p.label}}</span><span style="white-space: nowrap"><strong>{{p.cur}}</strong> · <span style="color: #0F7C8C; font-weight: 700">{{p.today}} du jour</span></span></div>
           </sc-for>
         </div>
         <p style="margin: 0; font-size: 13px; color: #5B6B72">Estimation : prix connus + 497 éditions sans prix. 12 montants non convertibles exclus · 25 éditions gratuites non valorisées.</p>

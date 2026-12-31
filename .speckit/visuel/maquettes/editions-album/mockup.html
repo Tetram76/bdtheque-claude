@@ -24,7 +24,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
   .adm-search{order:3;flex-basis:100%;max-width:none;margin-left:0}
   .adm-actions{margin-left:auto}
   .adm-consult-label,.adm-menu-label,.sa-hide-sm{display:none}
-  .adm-menu{width:38px;padding:0 !important;justify-content:center}
+  .adm-menu{width:var(--control-height);padding:0 !important;justify-content:center}
   .adm-tag{padding:2px 8px !important;font-size:11px !important}
   /* An edition on two lines: its label and actions, then its possession and detail. */
   .ea-row{grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"cover main act" "cover meta meta";row-gap:4px;align-items:start}
@@ -52,12 +52,12 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
       <span class="adm-tag" style="padding: 4px 12px; border: {{t.tagB}}; border-radius: {{t.tagR}}; background: {{t.tagBg}}; color: {{t.tagText}}; font-weight: 700; font-size: 13px; text-transform: {{t.tagTT}}; letter-spacing: {{t.tagLS}}">Administration</span>
       <div class="adm-search" style="min-width: 0; display: flex; align-items: center; gap: 8px">
         <label for="find" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Retrouver une fiche</label>
-        <input id="find" type="search" placeholder="Retrouver une fiche à modifier…" style="flex: 1 1 auto; min-width: 0; height: 38px; padding: 0 14px; box-sizing: border-box; border: {{t.hInB}}; border-radius: {{t.inR}}; background: {{t.hInBg}}; color: {{t.hInText}}; font: inherit">
-        <button type="button" aria-label="Aide sur cette page" style="width: 38px; height: 38px; flex: none; border: {{t.helpB}}; border-radius: {{t.helpR}}; background: {{t.helpBg}}; color: {{t.helpText}}; font-family: {{t.fd}}; font-weight: 700; font-size: 18px; cursor: pointer">?</button>
+        <input id="find" type="search" placeholder="Retrouver une fiche à modifier…" style="flex: 1 1 auto; min-width: 0; height: var(--control-height); padding: 0 14px; box-sizing: border-box; border: {{t.hInB}}; border-radius: {{t.inR}}; background: {{t.hInBg}}; color: {{t.hInText}}; font: inherit">
+        <button type="button" aria-label="Aide sur cette page" style="width: var(--control-height); height: var(--control-height); flex: none; border: {{t.helpB}}; border-radius: {{t.helpR}}; background: {{t.helpBg}}; color: {{t.helpText}}; font-family: {{t.fd}}; font-weight: 700; font-size: 18px; cursor: pointer">?</button>
       </div>
       <div class="adm-actions" style="display: flex; align-items: center; gap: 8px">
-      <a href="#" aria-label="Aller à la consultation" style="display: inline-flex; align-items: center; gap: 6px; height: 38px; flex: none; padding: 0 6px; color: {{t.hText}}; font-weight: 700; font-size: 14px"><span class="adm-consult-label">Aller à la consultation</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7 M9 7h8v8"></path></svg></a>
-      <button type="button" aria-label="Menu" aria-expanded="{{menuExpanded}}" aria-controls="admin-menu" onClick="{{toggleMenu}}" class="adm-menu" style="display: inline-flex; align-items: center; gap: 8px; height: 38px; flex: none; padding: 0 12px; border: {{t.hInB}}; border-radius: {{t.btnR}}; background: {{t.hInBg}}; color: {{t.hInText}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span class="adm-menu-label">Menu</span></button>
+      <a href="#" aria-label="Aller à la consultation" style="display: inline-flex; align-items: center; gap: 6px; height: var(--control-height); flex: none; padding: 0 6px; color: {{t.hText}}; font-weight: 700; font-size: 14px"><span class="adm-consult-label">Aller à la consultation</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7 M9 7h8v8"></path></svg></a>
+      <button type="button" aria-label="Menu" aria-expanded="{{menuExpanded}}" aria-controls="admin-menu" onClick="{{toggleMenu}}" class="adm-menu" style="display: inline-flex; align-items: center; gap: 8px; height: var(--control-height); flex: none; padding: 0 12px; border: {{t.hInB}}; border-radius: {{t.btnR}}; background: {{t.hInBg}}; color: {{t.hInText}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span class="adm-menu-label">Menu</span></button>
       </div>
 
       <sc-if value="{{menuOpen}}">
@@ -65,13 +65,13 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
     <nav id="admin-menu" aria-label="Plan de l'administration" style="--focus: {{t.text}}; --focus-gap: {{panelBg}}; position: absolute; top: calc(100% + 8px); right: 24px; width: min(340px, calc(100% - 48px)); max-height: 80vh; overflow-y: auto; overscroll-behavior: contain; padding: 14px 14px 12px; border: {{panelB}}; border-radius: {{t.cR}}; background: {{panelBg}}; color: {{t.text}}; box-shadow: {{panelSh}}; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: {{t.rowB}}">
         <span style="padding-left: 10px; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-size: 16px; text-transform: {{t.fdTT}}">Menu</span>
-        <button type="button" aria-label="Fermer le menu" onClick="{{toggleMenu}}" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: {{t.secB}}; border-radius: {{t.btnR}}; background: transparent; color: {{t.secText}}; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        <button type="button" aria-label="Fermer le menu" onClick="{{toggleMenu}}" style="width: max(32px, var(--button-min-size)); height: max(32px, var(--button-min-size)); display: inline-flex; align-items: center; justify-content: center; border: {{t.secB}}; border-radius: {{t.btnR}}; background: transparent; color: {{t.secText}}; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       </div>
       <sc-for list="{{menu}}" as="g">
         <div style="display: flex; flex-direction: column; gap: 1px">
           <span style="padding: 0 10px 2px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: {{t.muted}}">{{g.label}}</span>
           <sc-for list="{{g.items}}" as="m">
-            <a href="#" aria-current="{{m.current}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; padding: 0 10px; font-size: 14px; border-radius: {{t.btnR}}; background: {{m.bg}}; color: {{m.fg}}; font-weight: {{m.fw}}">
+            <a href="#" aria-current="{{m.current}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: max(32px, var(--button-min-size)); padding: 0 10px; font-size: 14px; border-radius: {{t.btnR}}; background: {{m.bg}}; color: {{m.fg}}; font-weight: {{m.fw}}">
               <span>{{m.label}}</span>
               <span style="font-size: 13px; font-variant-numeric: tabular-nums; opacity: .85">{{m.n}}</span>
             </a>
@@ -79,7 +79,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
         </div>
       </sc-for>
       <div style="padding-top: 8px; border-top: {{t.rowB}}">
-        <button type="button" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 32px; padding: 0 10px; border: 0; border-radius: {{t.btnR}}; background: transparent; color: {{t.text}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4 M10 8l-4 4 4 4 M6 12h10"></path></svg>Se déconnecter</button>
+        <button type="button" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: max(32px, var(--button-min-size)); padding: 0 10px; border: 0; border-radius: {{t.btnR}}; background: transparent; color: {{t.text}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4 M10 8l-4 4 4 4 M6 12h10"></path></svg>Se déconnecter</button>
       </div>
     </nav>
       </sc-if>
@@ -147,7 +147,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
                 <span role="cell" style="grid-area: meta; font-size: 12px; color: {{t.muted}}">{{e.detail}}</span>
                 <span role="cell" style="grid-area: act; position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 4px">
                   <a href="#" aria-label="Modifier {{e.label}}" style="{{rowBtn}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{icons.edit}}"></path></svg><span class="ea-act-label">Modifier</span></a>
-                  <button type="button" aria-label="Autres actions sur {{e.label}}" aria-haspopup="menu" aria-expanded="{{e.menuExpanded}}" onClick="{{e.toggle}}" style="width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: {{t.btnR}}; background: {{e.moreBg}}; color: {{e.moreFg}}; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg></button>
+                  <button type="button" aria-label="Autres actions sur {{e.label}}" aria-haspopup="menu" aria-expanded="{{e.menuExpanded}}" onClick="{{e.toggle}}" style="width: var(--control-height); height: var(--control-height); display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: {{t.btnR}}; background: {{e.moreBg}}; color: {{e.moreFg}}; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg></button>
                   <sc-if value="{{e.menuOpen}}">
                     <span aria-hidden="true" onClick="{{closeRowMenu}}" style="position: fixed; inset: 0; z-index: 25; cursor: default"></span>
                     <div role="menu" aria-label="Actions sur {{e.label}}" style="--focus: {{t.text}}; --focus-gap: {{panelBg}}; position: absolute; top: calc(100% + 4px); right: 0; z-index: 26; width: 250px; padding: 6px; box-sizing: border-box; border: {{panelB}}; border-radius: {{t.tR}}; background: {{panelBg}}; box-shadow: {{panelSh}}; display: flex; flex-direction: column; gap: 1px">
@@ -202,7 +202,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
                 <span role="cell" style="grid-area: meta; font-size: 12px; color: {{t.muted}}">{{i.meta}}</span>
                 <span role="cell" style="grid-area: act; position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 4px">
                   <a href="#" aria-label="{{i.mainAria}}" style="{{rowBtn}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{i.mainIcon}}"></path></svg><span class="ea-act-label">{{i.mainLabel}}</span></a>
-                  <button type="button" aria-label="Autres actions sur l'intention" aria-haspopup="menu" aria-expanded="{{i.menuExpanded}}" onClick="{{i.toggle}}" style="width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: {{t.btnR}}; background: {{i.moreBg}}; color: {{i.moreFg}}; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg></button>
+                  <button type="button" aria-label="Autres actions sur l'intention" aria-haspopup="menu" aria-expanded="{{i.menuExpanded}}" onClick="{{i.toggle}}" style="width: var(--control-height); height: var(--control-height); display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: {{t.btnR}}; background: {{i.moreBg}}; color: {{i.moreFg}}; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg></button>
                   <sc-if value="{{i.menuOpen}}">
                     <span aria-hidden="true" onClick="{{closeRowMenu}}" style="position: fixed; inset: 0; z-index: 25; cursor: default"></span>
                     <div role="menu" aria-label="Actions sur l'intention" style="--focus: {{t.text}}; --focus-gap: {{panelBg}}; position: absolute; top: calc(100% + 4px); right: 0; z-index: 26; width: 250px; padding: 6px; box-sizing: border-box; border: {{panelB}}; border-radius: {{t.tR}}; background: {{panelBg}}; box-shadow: {{panelSh}}; display: flex; flex-direction: column; gap: 1px">
@@ -385,6 +385,13 @@ const ICONS = {
   technical: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z'
 };
 
+// The row of the record saved: its tint, then the bar on its edge, those of the lists (visuel/listes/declinaison-par-theme.md).
+const SAVED_ROW = {
+  planche: ['#FFFFFF', '#111111'], gazette: ['#FCE5C6', '#C06A00'], sommaire: ['#FFF3B0', '#111111'], festival: ['#E4E9F6', '#1F3A93'],
+  fanzine: ['#FFF39A', '#F044A6'], librairie: ['#F0E7D4', '#1E3B2F'],
+  couverture: [COUVERTURE_THEME.nBg, COUVERTURE_THEME.text]
+};
+
 // What every block, field and button of the page shares, whatever the record.
 function commonVals(view, t, kick) {
   const menuOpen = view.state?.menuOpen ?? (view.props.menuOpen ?? false);
@@ -413,11 +420,11 @@ function commonVals(view, t, kick) {
     mark: 'display: ' + t.mkDisp + '; flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 6px solid #1B2350; background: #FFFFFF;',
     lbl: 'font-weight: 700; font-size: 13px;',
     help: 'font-size: 12px; color: ' + t.muted + ';',
-    inp: field + ' height: 42px; padding: 0 14px;',
+    inp: field + ' height: var(--control-height); padding: 0 14px;',
     area: field + ' padding: 10px 14px; resize: vertical; line-height: 1.5;',
-    iconBtn: 'width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: ' + t.text + '; cursor: pointer;',
-    addBtn: 'display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 12px; box-sizing: border-box; border: 2px dashed ' + t.line + '; border-radius: ' + t.btnR + '; background: transparent; color: ' + t.text + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 13px; cursor: pointer;',
-    menuBtn: 'display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 10px; border: 0; border-radius: ' + t.btnR + '; background: transparent; color: ' + t.text + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer;',
+    iconBtn: 'width: max(28px, var(--button-min-size)); height: max(28px, var(--button-min-size)); display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: ' + t.text + '; cursor: pointer;',
+    addBtn: 'display: inline-flex; align-items: center; gap: 4px; min-height: max(30px, var(--button-min-size)); padding: 0 12px; box-sizing: border-box; border: 2px dashed ' + t.line + '; border-radius: ' + t.btnR + '; background: transparent; color: ' + t.text + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 13px; cursor: pointer;',
+    menuBtn: 'display: flex; align-items: center; gap: 10px; min-height: var(--control-height); padding: 0 10px; border: 0; border-radius: ' + t.btnR + '; background: transparent; color: ' + t.text + '; font-family: ' + t.fb + '; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer;',
     barBg: t.cBg === 'transparent' ? t.bg : t.cBg,
     barB: t.cBT !== '0' ? t.cBT : '2px solid ' + t.line
   };
@@ -429,11 +436,12 @@ const menuOf = (t, current) => {
     bg: label === current ? t.acc : 'transparent', fg: label === current ? t.onAcc : t.text, fw: label === current ? '700' : '500'
   });
   return [
-    { label: 'Accueil', items: [item('Tableau de bord', ''), item('Nouvelle édition', '')] },
-    { label: 'Collection', items: [item('Albums', '2 847'), item('Séries', '412'), item('Éditions', '2 913'), item("Intentions d'acquisition", '18')] },
+    { label: 'Accueil', items: [item('Tableau de bord', '')] },
+    { label: 'Collection', items: [item('Séries', '412'), item('Albums', '2 847'), item('Éditions', '2 913'), item("Intentions d'acquisition", '18')] },
     { label: 'Auteurs et éditeurs', items: [item('Auteurs', '1 106'), item('Éditeurs', '96')] },
     { label: 'Référentiels', items: [item('Genres', '24'), item('Univers', '37')] },
-    { label: 'Réglages', items: [item('Paramétrage', ''), item('Statistiques privées', '')] }
+    { label: 'Consultation', items: [item('Recherches enregistrées', '5')] },
+    { label: 'Réglages', items: [item('Paramétrage', ''), item('Statistiques privées', ''), item('Journal des modifications', '')] }
   ];
 };
 
@@ -463,7 +471,7 @@ const EXAMPLES = {
     label: 'Le Château des étoiles (Le Château des étoiles - T. 8)', credits: 'Alex Alice', date: '2026', inCollection: 'Catalogué', cover: false,
     count: 'Aucune édition',
     editions: [], intents: [],
-    meta: 'Album créé le 14 octobre 2026, modifié le 14 octobre 2026.'
+    meta: 'Album créé le 14 octobre 2026.'
   },
   editions: {
     label: 'Les Bijoux de la Castafiore (Tintin - T. 21)', credits: 'Hergé', date: '1963', inCollection: 'Possédé', cover: true,
@@ -479,7 +487,7 @@ const EXAMPLES = {
     label: 'Blacksad - Intégrale [1 à 5]', credits: 'Juan Díaz Canales · Juanjo Guarnido', date: 'octobre 2023', inCollection: 'Intention d\'acquisition', cover: false,
     count: 'Aucune édition',
     editions: [], intents: [{ album: true, date: '8 octobre 2026' }],
-    meta: 'Album créé le 8 octobre 2026, modifié le 8 octobre 2026.'
+    meta: 'Album créé le 8 octobre 2026.'
   }
 };
 
@@ -503,8 +511,9 @@ class View extends Mockup {
     });
     // The row of the edition or of the intent just saved (« enregistree » setting), back from its entry form: as the record saved
     // in a list, a light tint of the theme and a bar on its left edge (visuel/listes/principes-communs.md, #715).
-    const savedBg = 'color-mix(in srgb, ' + t.acc + ' 22%, ' + (t.cBg && t.cBg !== 'transparent' ? t.cBg : t.bg) + ')';
-    const saved = (on) => ({ rowBg: on ? savedBg : 'transparent', rowBar: on ? 'inset 5px 0 0 ' + t.text : 'none', pad: on ? '12px' : '0' });
+    // « L'album de vignettes » has no colours of its own yet (#809): the generic tint.
+    const [savedBg, savedBar] = SAVED_ROW[this.props.theme] ?? ['color-mix(in srgb, ' + t.acc + ' 22%, ' + (t.cBg && t.cBg !== 'transparent' ? t.cBg : t.bg) + ')', t.text];
+    const saved = (on) => ({ rowBg: on ? savedBg : 'transparent', rowBar: on ? 'inset 5px 0 0 ' + savedBar : 'none', pad: on ? '12px' : '0' });
     const editions = x.editions.map((e, i) => ({ ...e, cover: 'hsl(' + ((i * 47 + 20) % 360) + ', 42%, 36%)', ...rowMenu(i), ...saved(this.props.enregistree === 'edition' && i === 1) }));
     const albumIntent = x.intents.some((i) => i.album);
     const intents = x.intents.map((v, i) => ({
@@ -565,9 +574,9 @@ class View extends Mockup {
         { label: 'Sur une nouvelle édition…', help: 'Une édition précise, saisie sans exemplaire ni valeur.' }
       ],
       closeRowMenu: () => this.setState({ openRow: -1 }),
-      secBtn: btn + 'height: 38px; padding: 0 14px; border: ' + t.secB + '; color: ' + t.secText + '; font-size: 14px;',
-      priBtn: btn + 'height: 38px; padding: 0 16px; border: 0; background: ' + t.acc + '; color: ' + t.onAcc + '; font-size: 14px;',
-      rowBtn: btn + 'height: 34px; padding: 0 12px; border: ' + t.secB + '; color: ' + t.secText + '; font-size: 13px;',
+      secBtn: btn + 'height: var(--control-height); padding: 0 14px; border: ' + t.secB + '; color: ' + t.secText + '; font-size: 14px;',
+      priBtn: btn + 'height: var(--control-height); padding: 0 16px; border: 0; background: ' + t.acc + '; color: ' + t.onAcc + '; font-size: 14px;',
+      rowBtn: btn + 'height: var(--control-height); padding: 0 12px; border: ' + t.secB + '; color: ' + t.secText + '; font-size: 13px;',
       menu: menuOf(t, 'Albums')
     };
   }

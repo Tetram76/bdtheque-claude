@@ -38,9 +38,9 @@ a:hover .book{transform:translateY(-6px)}
         <div style="display: flex; gap: 6px; flex: {{toolsFlex}}">
           <sc-if value="{{full}}">
           <label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Rechercher</label>
-          <input id="q" type="search" placeholder="Rechercher…" style="flex: 1; min-width: 0; height: 38px; padding: 0 14px; border: 1px solid #B8924A; border-radius: 22px; background: transparent; color: #F5EEDF; font: inherit; outline: none">
+          <input id="q" type="search" placeholder="Rechercher…" style="flex: 1; min-width: 0; height: var(--control-height); padding: 0 14px; border: 1px solid #B8924A; border-radius: 22px; background: transparent; color: #F5EEDF; font: inherit; outline: none">
           </sc-if>
-          <button type="button" aria-label="Aide sur cette page" style="width: 38px; height: 38px; flex: none; border: 1px solid #B8924A; border-radius: 50%; background: transparent; color: #D8B972; font: 20px 'DM Serif Display', serif; cursor: pointer">?</button>
+          <button type="button" aria-label="Aide sur cette page" style="width: var(--control-height); height: var(--control-height); flex: none; border: 1px solid #B8924A; border-radius: 50%; background: transparent; color: #D8B972; font: 20px 'DM Serif Display', serif; cursor: pointer">?</button>
         </div>
       </div>
     </div>
@@ -181,12 +181,12 @@ a:hover .book{transform:translateY(-6px)}
         <h2 id="h-value" style="margin: 0; font-family: Caveat, cursive; font-weight: 700; font-size: 40px; line-height: 1.1">Ça vaut combien, tout ça ?</h2>
         <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; font-family: Caveat, cursive">
           <span style="font-size: 58px; line-height: 1; font-weight: 700">38 760 €</span>
-          <span style="font-size: 28px; color: #E8CF8F">soit 55 230 € d'aujourd'hui</span>
+          <span style="font-size: 28px; color: #E8CF8F">soit 55 230 € du jour</span>
         </div>
-        <div style="font-family: Caveat, cursive; font-size: 24px">dont 31 482 € connus <span style="color: #E8CF8F">(44 910 € d'aujourd'hui)</span></div>
-        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; font-family: Caveat, cursive; font-size: 23px">
+        <div style="font-family: Caveat, cursive; font-size: 24px">dont 31 482 € connus <span style="color: #E8CF8F">(44 910 € du jour)</span></div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 4px 24px; font-family: Caveat, cursive; font-size: 23px">
           <sc-for list="{{prices}}" as="p" hint-placeholder-count="4">
-            <div style="display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed rgba(239,237,228,.35)"><span>{{p.label}}</span><span>{{p.cur}} <span style="color: #E8CF8F">· {{p.today}}</span></span></div>
+            <div style="display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed rgba(239,237,228,.35)"><span>{{p.label}}</span><span style="white-space: nowrap">{{p.cur}} <span style="color: #E8CF8F">· {{p.today}} du jour</span></span></div>
           </sc-for>
         </div>
         <p style="margin: 6px 0 0; font-size: 13px; color: #BFC4BA">Estimation : prix connus + 497 éditions sans prix. 12 montants non convertibles exclus · 25 éditions gratuites non valorisées.</p>

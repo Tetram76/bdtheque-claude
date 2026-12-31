@@ -22,7 +22,7 @@ summary{cursor:pointer}
 /* « Et le reste de la série ? »: always whole in columns; on a smartphone, one column, the albums far from the one shown are
    folded behind « et N autres » until unfolded (visuel/fiche-album/contenu.md). */
 .rest-toggle{display:none !important}
-@media (max-width: 599px){.edit-link{width:34px;padding:0 !important;justify-content:center}.edit-label{display:none}}
+@media (max-width: 599px){.edit-link{width:var(--control-height);padding:0 !important;justify-content:center}.edit-label{display:none}}
 @media (max-width: 779px){.rest-toggle{display:inline-flex !important}.rest-list[data-folded=true] .rest-far{display:none !important}}
 </style>
 <script src="../shared/mockup.js"></script>
@@ -44,14 +44,14 @@ summary{cursor:pointer}
       <nav aria-label="Navigation principale" data-scroll-hint="" style="flex: 999 1 220px; --hint-bg: {{hintBg}}">
         <ul data-scroll="" style="margin: 0; padding: 0; list-style: none; display: flex; gap: 4px; white-space: nowrap">
           <sc-for list="{{nav}}" as="n" hint-placeholder-count="6">
-            <li style="flex: none"><a href="#" aria-current="{{n.current}}" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: {{t.btnR}}; background: {{n.bg}}; color: {{n.fg}}; font-weight: 700; font-size: 14px; text-transform: {{t.navTT}}; text-decoration: {{n.deco}}; text-decoration-color: {{t.navLine}}; text-decoration-thickness: 3px; text-underline-offset: 6px">{{n.label}}</a></li>
+            <li style="flex: none"><a href="#" aria-current="{{n.current}}" style="display: inline-flex; align-items: center; min-height: var(--control-height); padding: 0 12px; border-radius: {{t.btnR}}; background: {{n.bg}}; color: {{n.fg}}; font-weight: 700; font-size: 14px; text-transform: {{t.navTT}}; text-decoration: {{n.deco}}; text-decoration-color: {{t.navLine}}; text-decoration-thickness: 3px; text-underline-offset: 6px">{{n.label}}</a></li>
           </sc-for>
         </ul>
       </nav>
       <div style="flex: 1 1 260px; max-width: 380px; min-width: 0; margin-left: auto; display: flex; justify-content: flex-end; align-items: center; gap: 8px">
         <label for="find" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Rechercher</label>
-        <input id="find" type="search" placeholder="Rechercher…" style="flex: 1 1 220px; max-width: 320px; min-width: 0; height: 38px; padding: 0 14px; box-sizing: border-box; border: {{t.hInB}}; border-radius: {{t.inR}}; background: {{t.hInBg}}; color: {{t.hInText}}; font: inherit">
-        <button type="button" aria-label="Aide sur cette page" style="width: 38px; height: 38px; flex: none; border: {{t.helpB}}; border-radius: {{t.helpR}}; background: {{t.helpBg}}; color: {{t.helpText}}; font-family: {{t.fd}}; font-weight: 700; font-size: 18px; cursor: pointer">?</button>
+        <input id="find" type="search" placeholder="Rechercher…" style="flex: 1 1 220px; max-width: 320px; min-width: 0; height: var(--control-height); padding: 0 14px; box-sizing: border-box; border: {{t.hInB}}; border-radius: {{t.inR}}; background: {{t.hInBg}}; color: {{t.hInText}}; font: inherit">
+        <button type="button" aria-label="Aide sur cette page" style="width: var(--control-height); height: var(--control-height); flex: none; border: {{t.helpB}}; border-radius: {{t.helpR}}; background: {{t.helpBg}}; color: {{t.helpText}}; font-family: {{t.fd}}; font-weight: 700; font-size: 18px; cursor: pointer">?</button>
       </div>
     </div>
   </header>
@@ -62,7 +62,7 @@ summary{cursor:pointer}
       <a href="#" style="color: {{t.link}}; font-weight: 700">Albums</a> <span aria-hidden="true">›</span> <a href="#" style="color: {{t.link}}; font-weight: 700">{{crumb.series}}</a> <span aria-hidden="true">›</span> <span>{{crumb.album}}</span>
     </nav>
     <sc-if value="{{edit.fil}}" hint-placeholder-val="{{false}}">
-      <a href="#" class="edit-link" aria-label="Modifier l'album" style="flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; box-sizing: border-box; border: {{t.secB}}; border-radius: {{t.btnR}}; background: {{t.bg}}; color: {{t.secText}}; font-weight: 700; font-size: 13px; text-decoration: none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z M13.5 6.5l4 4"></path></svg><span class="edit-label">Modifier l'album</span></a>
+      <a href="#" class="edit-link" aria-label="Modifier l'album" style="flex: none; display: inline-flex; align-items: center; gap: 6px; height: var(--control-height); padding: 0 12px; box-sizing: border-box; border: {{t.secB}}; border-radius: {{t.btnR}}; background: {{t.bg}}; color: {{t.secText}}; font-weight: 700; font-size: 13px; text-decoration: none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z M13.5 6.5l4 4"></path></svg><span class="edit-label">Modifier l'album</span></a>
     </sc-if>
     </div>
 
@@ -70,109 +70,27 @@ summary{cursor:pointer}
 
       <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 32px">
 
-        <section aria-label="Visuels de l'édition" style="flex: 0 1 280px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 auto">
+        <section aria-label="Couverture de l'album" style="flex: 0 1 280px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 auto">
           <span style="width: clamp(160px, 42vw, 250px); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: {{t.muted}}">Album</span>
           <sc-if value="{{hasEdition}}" hint-placeholder-val="{{true}}">
           <div style="width: clamp(160px, 42vw, 250px); margin-bottom: {{t.shelfGap}}; box-sizing: border-box; position: relative; padding: {{t.cvPad}}; border: {{t.cvB}}; border-radius: {{t.cvR}}; background: {{t.cvBg}}; box-shadow: {{t.cvSh}}; transform: {{t.cvTf}} rotate({{t.cvRot}})">
             <sc-if value="{{t.tape}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="position: absolute; top: -12px; left: 50%; width: 96px; height: 26px; margin-left: -48px; background: rgba(255,232,0,.75); transform: rotate(-4deg)"></span></sc-if>
-            <div role="img" aria-label="{{vis.alt}}" style="display: block; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; border-radius: {{t.imgR}}; background: #FFFFFF">
-              <sc-if value="{{vis.isCover}}" hint-placeholder-val="{{true}}">
-                <svg viewBox="0 0 300 400" width="100%" height="100%" aria-hidden="true" style="display: block">
-                  <rect width="300" height="400" fill="{{art.sky}}"></rect>
-                  <circle cx="214" cy="176" r="46" fill="{{art.sun}}"></circle>
-                  <rect y="262" width="300" height="138" fill="{{art.sea}}"></rect>
-                  <path d="M0 268 C40 240 70 236 104 250 C130 226 162 222 184 246 C204 240 222 252 236 266 Z" fill="{{art.ink}}"></path>
-                  <path d="M150 330 h70 l-10 14 h-50 z M184 330 v-48 l26 40 z" fill="{{art.ink}}"></path>
-                  <path d="M20 300 q20 -8 40 0 t40 0 M120 362 q20 -8 40 0 t40 0 M210 300 q16 -6 32 0 t32 0" fill="none" stroke="{{art.sky}}" stroke-width="3" stroke-linecap="round"></path>
-                  <rect x="0" y="0" width="300" height="104" fill="{{art.band}}"></rect>
-                  <text x="150" y="50" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="30" letter-spacing="2" fill="{{art.title}}">CORTO MALTESE</text>
-                  <text x="150" y="84" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="19" fill="{{art.title}}">Lointaines îles du vent</text>
-                  <text x="150" y="388" text-anchor="middle" font-family="Georgia, serif" font-size="14" letter-spacing="3" fill="{{art.sky}}">HUGO PRATT</text>
-                </svg>
-              </sc-if>
-              <sc-if value="{{vis.isDed}}" hint-placeholder-val="{{false}}">
-                <svg viewBox="0 0 300 400" width="100%" height="100%" aria-hidden="true" style="display: block">
-                  <rect width="300" height="400" fill="#F7F1E3"></rect>
-                  <path d="M70 140 c20 -40 50 -30 40 0 s-30 50 10 40 s40 -60 60 -30 s10 40 40 10" fill="none" stroke="#1F2A30" stroke-width="3" stroke-linecap="round"></path>
-                  <path d="M96 236 c30 -60 60 40 90 -20 c10 -20 30 -10 20 10 c-10 30 30 20 40 0" fill="none" stroke="#1F2A30" stroke-width="4" stroke-linecap="round"></path>
-                  <path d="M150 290 c-30 10 -40 40 -10 50 c30 10 50 -20 30 -40" fill="none" stroke="#2F6F8F" stroke-width="3" stroke-linecap="round"></path>
-                </svg>
-              </sc-if>
-              <sc-if value="{{vis.isGarde}}" hint-placeholder-val="{{false}}">
-                <svg viewBox="0 0 300 400" width="100%" height="100%" aria-hidden="true" style="display: block">
-                  <rect width="300" height="400" fill="{{art.sea}}"></rect>
-                  <path d="M-10 60 q25 -14 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 M-10 130 q25 -14 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 M-10 200 q25 -14 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 M-10 270 q25 -14 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 M-10 340 q25 -14 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" fill="none" stroke="{{art.sky}}" stroke-width="4" stroke-linecap="round" opacity=".7"></path>
-                </svg>
-              </sc-if>
-              <sc-if value="{{vis.isBack}}" hint-placeholder-val="{{false}}">
-                <svg viewBox="0 0 300 400" width="100%" height="100%" aria-hidden="true" style="display: block">
-                  <rect width="300" height="400" fill="{{art.band}}"></rect>
-                  <text x="30" y="62" font-family="Georgia, serif" font-weight="700" font-size="20" fill="{{art.title}}">Corto Maltese</text>
-                  <rect x="30" y="92" width="240" height="7" rx="3" fill="{{art.title}}" opacity=".55"></rect>
-                  <rect x="30" y="110" width="226" height="7" rx="3" fill="{{art.title}}" opacity=".55"></rect>
-                  <rect x="30" y="128" width="236" height="7" rx="3" fill="{{art.title}}" opacity=".55"></rect>
-                  <rect x="30" y="146" width="180" height="7" rx="3" fill="{{art.title}}" opacity=".55"></rect>
-                  <rect x="30" y="180" width="232" height="7" rx="3" fill="{{art.title}}" opacity=".55"></rect>
-                  <rect x="30" y="198" width="214" height="7" rx="3" fill="{{art.title}}" opacity=".55"></rect>
-                  <rect x="30" y="216" width="140" height="7" rx="3" fill="{{art.title}}" opacity=".55"></rect>
-                  <rect x="182" y="300" width="88" height="62" fill="#FFFFFF"></rect>
-                  <path d="M190 308 v40 M194 308 v40 M199 308 v40 M202 308 v40 M208 308 v40 M211 308 v40 M216 308 v40 M221 308 v40 M224 308 v40 M230 308 v40 M235 308 v40 M238 308 v40 M244 308 v40 M249 308 v40 M253 308 v40 M258 308 v40 M262 308 v40" stroke="#111111" stroke-width="2"></path>
-                </svg>
-              </sc-if>
-              <sc-if value="{{vis.isPlA}}" hint-placeholder-val="{{false}}">
-                <svg viewBox="0 0 300 400" width="100%" height="100%" aria-hidden="true" style="display: block">
-                  <rect width="300" height="400" fill="#FFFDF8"></rect>
-                  <g fill="{{art.sky}}" stroke="{{art.ink}}" stroke-width="3"><rect x="14" y="14" width="132" height="120"></rect><rect x="154" y="14" width="132" height="120"></rect><rect x="14" y="142" width="272" height="110"></rect><rect x="14" y="260" width="86" height="126"></rect><rect x="107" y="260" width="86" height="126"></rect><rect x="200" y="260" width="86" height="126"></rect></g>
-                  <rect x="15.5" y="200" width="269" height="50.5" fill="{{art.sea}}"></rect>
-                  <ellipse cx="80" cy="50" rx="44" ry="22" fill="#FFFFFF" stroke="{{art.ink}}" stroke-width="2"></ellipse>
-                  <circle cx="230" cy="90" r="18" fill="{{art.sun}}"></circle>
-                </svg>
-              </sc-if>
-              <sc-if value="{{vis.isPlB}}" hint-placeholder-val="{{false}}">
-                <svg viewBox="0 0 300 400" width="100%" height="100%" aria-hidden="true" style="display: block">
-                  <rect width="300" height="400" fill="#FFFDF8"></rect>
-                  <g fill="{{art.sky}}" stroke="{{art.ink}}" stroke-width="3"><rect x="14" y="14" width="170" height="238"></rect><rect x="192" y="14" width="94" height="115"></rect><rect x="192" y="137" width="94" height="115"></rect><rect x="14" y="260" width="272" height="126"></rect></g>
-                  <path d="M60 252 v-90 l30 -40 l30 40 v90 z" fill="{{art.ink}}"></path>
-                  <ellipse cx="236" cy="48" rx="34" ry="18" fill="#FFFFFF" stroke="{{art.ink}}" stroke-width="2"></ellipse>
-                  <rect x="15.5" y="330" width="269" height="54.5" fill="{{art.sea}}"></rect>
-                </svg>
-              </sc-if>
-              <sc-if value="{{vis.isPlC}}" hint-placeholder-val="{{false}}">
-                <svg viewBox="0 0 300 400" width="100%" height="100%" aria-hidden="true" style="display: block">
-                  <rect width="300" height="400" fill="#FFFDF8"></rect>
-                  <g fill="{{art.sky}}" stroke="{{art.ink}}" stroke-width="3"><rect x="14" y="14" width="132" height="118"></rect><rect x="154" y="14" width="132" height="118"></rect><rect x="14" y="140" width="132" height="118"></rect><rect x="154" y="140" width="132" height="118"></rect><rect x="14" y="266" width="132" height="120"></rect><rect x="154" y="266" width="132" height="120"></rect></g>
-                  <circle cx="80" cy="200" r="26" fill="{{art.sun}}"></circle>
-                  <ellipse cx="220" cy="300" rx="40" ry="20" fill="#FFFFFF" stroke="{{art.ink}}" stroke-width="2"></ellipse>
-                </svg>
-              </sc-if>
+            <div role="img" aria-label="{{coverAlt}}" style="display: block; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; border-radius: {{t.imgR}}; background: #FFFFFF">
+              <svg viewBox="0 0 300 400" width="100%" height="100%" aria-hidden="true" style="display: block">
+                <rect width="300" height="400" fill="{{art.sky}}"></rect>
+                <circle cx="214" cy="176" r="46" fill="{{art.sun}}"></circle>
+                <rect y="262" width="300" height="138" fill="{{art.sea}}"></rect>
+                <path d="M0 268 C40 240 70 236 104 250 C130 226 162 222 184 246 C204 240 222 252 236 266 Z" fill="{{art.ink}}"></path>
+                <path d="M150 330 h70 l-10 14 h-50 z M184 330 v-48 l26 40 z" fill="{{art.ink}}"></path>
+                <path d="M20 300 q20 -8 40 0 t40 0 M120 362 q20 -8 40 0 t40 0 M210 300 q16 -6 32 0 t32 0" fill="none" stroke="{{art.sky}}" stroke-width="3" stroke-linecap="round"></path>
+                <rect x="0" y="0" width="300" height="104" fill="{{art.band}}"></rect>
+                <text x="150" y="50" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="30" letter-spacing="2" fill="{{art.title}}">CORTO MALTESE</text>
+                <text x="150" y="84" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="19" fill="{{art.title}}">Lointaines îles du vent</text>
+                <text x="150" y="388" text-anchor="middle" font-family="Georgia, serif" font-size="14" letter-spacing="3" fill="{{art.sky}}">HUGO PRATT</text>
+              </svg>
             </div>
             <sc-if value="{{t.shelf}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="position: absolute; left: -14px; right: -14px; bottom: -14px; height: 14px; background: #5B3A24; box-shadow: 0 4px 0 #3F2818"></span></sc-if>
           </div>
-          <div style="width: 100%; max-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px">
-            <button type="button" aria-label="Visuel précédent" onClick="{{prevVis}}" style="width: 34px; height: 34px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: {{t.secB}}; border-radius: {{t.btnR}}; background: transparent; color: {{t.secText}}; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
-            <span aria-live="polite" style="display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 13px; line-height: 1.3">
-              <strong>{{vis.type}}</strong>
-              <span style="color: {{t.muted}}">{{vis.pos}}</span>
-            </span>
-            <button type="button" aria-label="Visuel suivant" onClick="{{nextVis}}" style="width: 34px; height: 34px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: {{t.secB}}; border-radius: {{t.btnR}}; background: transparent; color: {{t.secText}}; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
-          </div>
-          <div style="width: 100%; max-width: 280px; overflow-x: auto; scroll-snap-type: x proximity">
-            <ul aria-label="Tous les visuels de l'édition" style="margin: 0; padding: 2px 2px 6px; list-style: none; display: flex; gap: 4px; width: max-content">
-              <sc-for list="{{visuals}}" as="v" hint-placeholder-count="13">
-                <li style="scroll-snap-align: start"><button type="button" aria-label="{{v.type}}" aria-pressed="{{v.pressed}}" onClick="{{v.pick}}" style="width: 38px; padding: 2px 2px 1px; display: flex; flex-direction: column; align-items: center; gap: 2px; border: {{v.thumbB}}; border-radius: 6px; background: transparent; color: {{v.thumbFg}}; font-family: {{t.fb}}; cursor: pointer">
-                  <span aria-hidden="true" style="display: block; width: 30px; height: 40px; overflow: hidden; border-radius: 3px; box-shadow: 0 0 0 1px {{t.line}}">
-                    <sc-if value="{{v.isCover}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 30 40" width="30" height="40" style="display: block"><rect width="30" height="40" fill="{{art.sky}}"></rect><rect y="27" width="30" height="13" fill="{{art.sea}}"></rect><rect width="30" height="10" fill="{{art.band}}"></rect><circle cx="21" cy="18" r="4.5" fill="{{art.sun}}"></circle></svg></sc-if>
-                    <sc-if value="{{v.isGarde}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 30 40" width="30" height="40" style="display: block"><rect width="30" height="40" fill="{{art.sea}}"></rect><path d="M0 12 q4 -2 8 0 t8 0 t8 0 t8 0 M0 24 q4 -2 8 0 t8 0 t8 0 t8 0" fill="none" stroke="{{art.sky}}" stroke-width="1.5"></path></svg></sc-if>
-                    <sc-if value="{{v.isPlanche}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 30 40" width="30" height="40" style="display: block"><rect width="30" height="40" fill="#FFFDF8"></rect><g fill="{{art.sky}}" stroke="{{art.ink}}" stroke-width="1"><rect x="2" y="2" width="12" height="11"></rect><rect x="16" y="2" width="12" height="11"></rect><rect x="2" y="15" width="26" height="10"></rect><rect x="2" y="27" width="12" height="11"></rect><rect x="16" y="27" width="12" height="11"></rect></g></svg></sc-if>
-                    <sc-if value="{{v.isDed}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 30 40" width="30" height="40" style="display: block"><rect width="30" height="40" fill="#F7F1E3"></rect><path d="M6 22 c4 -8 8 4 12 -3 c2 -3 5 -1 6 2" fill="none" stroke="#1F2A30" stroke-width="1.5"></path></svg></sc-if>
-                    <sc-if value="{{v.isBack}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 30 40" width="30" height="40" style="display: block"><rect width="30" height="40" fill="{{art.band}}"></rect><path d="M4 8 h22 M4 12 h20 M4 16 h21 M4 20 h14" stroke="{{art.title}}" stroke-width="1.5" opacity=".6"></path><rect x="17" y="29" width="10" height="7" fill="#FFFFFF"></rect></svg></sc-if>
-                  </span>
-                  <span style="font-size: 10px; font-weight: 700; line-height: 1.2">{{v.short}}</span>
-                </button></li>
-              </sc-for>
-            </ul>
-          </div>
-          <a href="#" style="font-weight: 700; font-size: 13px; color: {{t.link}}">Voir l'image originale</a>
           </sc-if>
           <sc-if value="{{noEdition}}" hint-placeholder-val="{{false}}">
             <div role="img" aria-label="Visuel générique : aucune édition" style="width: clamp(160px, 42vw, 250px); aspect-ratio: 3 / 4; display: flex; align-items: flex-end; justify-content: center; padding: 12px; box-sizing: border-box; border-radius: {{t.imgR}}; background: repeating-linear-gradient(135deg, rgba(127,127,127,.42) 0 6px, rgba(127,127,127,.24) 6px 12px); color: {{t.muted}}; font-size: 13px; font-weight: 700">Aucun visuel</div>
@@ -180,6 +98,9 @@ summary{cursor:pointer}
         </section>
 
         <div class="kind-room" style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+          <sc-if value="{{noEdition}}" hint-placeholder-val="{{false}}">
+            <p style="margin: 0; padding: 8px 14px; border-radius: {{t.tR}}; background: {{info.bg}}; color: {{info.fg}}; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px"><strong style="font-size: 17px">Intention</strong><span>Cet album est souhaité : aucune de ses éditions n'est encore dans la collection.</span></p>
+          </sc-if>
           <div style="display: flex; flex-direction: column; gap: 6px">
             <a href="#" style="align-self: flex-start; font-weight: 700; font-size: 15px; color: {{t.link}}">Corto Maltese</a>
             <h1 style="margin: 0; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-size: {{t.h1size}}; line-height: 1.05; text-transform: {{t.fdTT}}; color: {{t.text}}">Lointaines îles du vent</h1>
@@ -199,8 +120,7 @@ summary{cursor:pointer}
                   <dt style="flex: 0 0 96px; font-weight: 700">{{c.role}} <span style="font-weight: 400; color: {{t.muted}}">{{c.count}}</span></dt>
                   <dd style="flex: 1 1 220px; min-width: 0; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px">
                     <sc-for list="{{c.shown}}" as="p" hint-placeholder-count="6"><a href="#" style="display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; box-sizing: border-box; border: 1px solid {{t.line}}; border-radius: {{t.btnR}}; color: {{t.text}}; font-weight: 700; font-size: 13px">{{p.name}}</a></sc-for>
-                    <sc-if value="{{c.none}}" hint-placeholder-val="{{false}}"><span style="color: {{t.muted}}">Non crédité</span></sc-if>
-                    <sc-if value="{{c.more}}" hint-placeholder-val="{{false}}"><button type="button" aria-expanded="{{c.expanded}}" onClick="{{c.toggle}}" style="min-height: 26px; padding: 0 8px; border: 0; border-radius: {{t.btnR}}; background: transparent; color: {{t.link}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">{{c.moreLabel}}</button></sc-if>
+                    <sc-if value="{{c.more}}" hint-placeholder-val="{{false}}"><button type="button" aria-expanded="{{c.expanded}}" onClick="{{c.toggle}}" style="min-height: max(26px, var(--button-min-size)); padding: 0 8px; border: 0; border-radius: {{t.btnR}}; background: transparent; color: {{t.link}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">{{c.moreLabel}}</button></sc-if>
                   </dd>
                 </div>
               </sc-for>
@@ -247,36 +167,51 @@ summary{cursor:pointer}
         <h2 id="f-editions" data-bubble="{{bubble}}" style="position: relative; align-self: flex-start; margin: {{t.h2lift}} 0 0; display: flex; align-items: center; gap: 12px; padding: {{t.h2pad}}; border-radius: {{t.h2r}}; border-bottom: {{t.h2line}}; background: {{t.h2bg}}; color: {{t.h2c}}; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-style: {{t.h2fs}}; font-size: {{t.h2size}}; line-height: 1.15; text-transform: {{t.h2tt}}; text-shadow: {{t.h2sh}}; transform: rotate({{t.h2rot}})"><span aria-hidden="true" style="display: {{t.mkDisp}}; flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 6px solid #1B2350; background: #FFFFFF"></span>Dans quelles éditions ?<sc-if value="{{t.tail}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" data-tail="" style="position: absolute; left: 26px; bottom: -8px; width: 16px; height: 16px; border-radius: 0 0 14px 0; transform: skewX(-25deg); background: {{t.h2bg}}"></span></sc-if></h2>
 
         <sc-if value="{{hasEdition}}" hint-placeholder-val="{{true}}">
-        <ul aria-label="Éditions de l'album" style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 8px">
-          <sc-for list="{{editions}}" as="e" hint-placeholder-count="4">
-            <li style="display: flex">
-              <button type="button" aria-pressed="{{e.pressed}}" onClick="{{e.pick}}" style="flex: 1 1 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 7px 12px; border: {{e.bd}}; border-radius: {{t.tR}}; background: {{e.bg}}; color: {{e.fg}}; font-family: {{t.fb}}; font-size: 14px; line-height: 1.3; text-align: left; cursor: pointer">
-                <span style="font-weight: 700">{{e.label}}</span>
-              </button>
-            </li>
-          </sc-for>
-        </ul>
-
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 12px 32px">
-          <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
-            <div style="display: flex; flex-direction: column; gap: 2px">
-              <h3 style="margin: 0; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-size: 16px; text-transform: {{t.fdTT}}">{{g.title}}</h3>
-              <dl style="margin: 0">
-                <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="8">
-                  <div style="display: flex; align-items: baseline; gap: 12px; padding: 5px 0; font-size: 14px; border-bottom: {{t.rowB}}">
-                    <dt style="flex: 0 0 clamp(118px, 36%, 170px); font-weight: 700">{{r.k}}</dt>
-                    <dd style="flex: 1 1 0; min-width: 0; margin: 0; display: flex; flex-direction: column">
-                      <sc-if value="{{r.isLink}}" hint-placeholder-val="{{false}}"><a href="{{r.href}}" target="_blank" rel="noopener" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: {{t.link}}">{{r.v}}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="site externe" role="img"><path d="M7 17L17 7 M9 7h8v8"></path></svg></a></sc-if>
-                      <sc-if value="{{r.isText}}" hint-placeholder-val="{{true}}"><span style="color: {{r.color}}">{{r.v}}</span></sc-if>
-                      <sc-if value="{{r.hasSub}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: {{t.muted}}">{{r.sub}}</span></sc-if>
-                    </dd>
+        <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 18px">
+          <sc-for list="{{editions}}" as="e" hint-placeholder-count="3">
+            <li style="min-width: 0; padding-top: {{e.padTop}}; border-top: {{e.sep}}; display: flex; flex-direction: column; gap: 12px">
+              <h3 style="margin: 0; font-family: {{t.fb}}; font-weight: 700; font-size: 17px; line-height: 1.3; overflow-wrap: anywhere">{{e.label}}</h3>
+              <sc-if value="{{e.hasVis}}" hint-placeholder-val="{{true}}">
+                <div data-scroll-hint="" style="--hint-bg: {{stripBg}}">
+                  <ul data-scroll="" aria-label="{{e.visualsLabel}}" style="margin: 0; padding: 2px 0 4px; list-style: none; display: flex; gap: 6px">
+                    <sc-for list="{{e.visuals}}" as="v" hint-placeholder-count="13">
+                      <li style="flex: none"><button type="button" aria-label="{{v.type}}" aria-current="{{v.open}}" onClick="{{v.pick}}" style="width: 46px; padding: 2px 2px 1px; display: flex; flex-direction: column; align-items: center; gap: 2px; border: {{v.thumbB}}; border-radius: 6px; background: transparent; color: {{v.thumbFg}}; font-family: {{t.fb}}; cursor: pointer">
+                        <span aria-hidden="true" style="display: block; width: 36px; height: 48px; overflow: hidden; border-radius: 3px; box-shadow: 0 0 0 1px {{t.line}}">
+                          <sc-if value="{{v.isCover}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 30 40" width="36" height="48" style="display: block"><rect width="30" height="40" fill="{{v.art.sky}}"></rect><rect y="27" width="30" height="13" fill="{{v.art.sea}}"></rect><rect width="30" height="10" fill="{{v.art.band}}"></rect><circle cx="21" cy="18" r="4.5" fill="{{v.art.sun}}"></circle></svg></sc-if>
+                          <sc-if value="{{v.isGarde}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 30 40" width="36" height="48" style="display: block"><rect width="30" height="40" fill="{{v.art.sea}}"></rect><path d="M0 12 q4 -2 8 0 t8 0 t8 0 t8 0 M0 24 q4 -2 8 0 t8 0 t8 0 t8 0" fill="none" stroke="{{v.art.sky}}" stroke-width="1.5"></path></svg></sc-if>
+                          <sc-if value="{{v.isPlanche}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 30 40" width="36" height="48" style="display: block"><rect width="30" height="40" fill="#FFFDF8"></rect><g fill="{{v.art.sky}}" stroke="{{v.art.ink}}" stroke-width="1"><rect x="2" y="2" width="12" height="11"></rect><rect x="16" y="2" width="12" height="11"></rect><rect x="2" y="15" width="26" height="10"></rect><rect x="2" y="27" width="12" height="11"></rect><rect x="16" y="27" width="12" height="11"></rect></g></svg></sc-if>
+                          <sc-if value="{{v.isDed}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 30 40" width="36" height="48" style="display: block"><rect width="30" height="40" fill="#F7F1E3"></rect><path d="M6 22 c4 -8 8 4 12 -3 c2 -3 5 -1 6 2" fill="none" stroke="#1F2A30" stroke-width="1.5"></path></svg></sc-if>
+                          <sc-if value="{{v.isBack}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 30 40" width="36" height="48" style="display: block"><rect width="30" height="40" fill="{{v.art.band}}"></rect><path d="M4 8 h22 M4 12 h20 M4 16 h21 M4 20 h14" stroke="{{v.art.title}}" stroke-width="1.5" opacity=".6"></path><rect x="17" y="29" width="10" height="7" fill="#FFFFFF"></rect></svg></sc-if>
+                        </span>
+                        <span style="font-size: 11px; font-weight: 700; line-height: 1.2">{{v.short}}</span>
+                      </button></li>
+                    </sc-for>
+                  </ul>
+                </div>
+              </sc-if>
+              <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 12px 32px">
+                <sc-for list="{{e.groups}}" as="g" hint-placeholder-count="2">
+                  <div style="display: flex; flex-direction: column; gap: 2px">
+                    <h4 style="margin: 0; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-size: 16px; text-transform: {{t.fdTT}}">{{g.title}}</h4>
+                    <dl style="margin: 0">
+                      <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="8">
+                        <div style="display: flex; align-items: baseline; gap: 12px; padding: 5px 0; font-size: 14px; border-bottom: {{t.rowB}}">
+                          <dt style="flex: 0 0 clamp(118px, 36%, 170px); font-weight: 700">{{r.k}}</dt>
+                          <dd style="flex: 1 1 0; min-width: 0; margin: 0; display: flex; flex-direction: column">
+                            <sc-if value="{{r.isLink}}" hint-placeholder-val="{{false}}"><a href="{{r.href}}" target="_blank" rel="noopener" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: {{t.link}}">{{r.v}}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="site externe" role="img"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18"></path></svg></a></sc-if>
+                            <sc-if value="{{r.isText}}" hint-placeholder-val="{{true}}"><span style="color: {{r.color}}">{{r.v}}</span></sc-if>
+                            <sc-if value="{{r.hasSub}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: {{t.muted}}">{{r.sub}}</span></sc-if>
+                          </dd>
+                        </div>
+                      </sc-for>
+                    </dl>
                   </div>
                 </sc-for>
-              </dl>
-            </div>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px"><p style="margin: 0; font-size: 12px; color: {{t.muted}}">{{e.meta}}</p><sc-if value="{{edit.fil}}" hint-placeholder-val="{{false}}"><a href="#" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; color: {{t.link}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z M13.5 6.5l4 4"></path></svg>Modifier l'édition</a></sc-if></div>
+            </li>
           </sc-for>
-        </div>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px"><p style="margin: 0; font-size: 12px; color: {{t.muted}}">{{cur.meta}}</p><sc-if value="{{edit.fil}}" hint-placeholder-val="{{false}}"><a href="#" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; color: {{t.link}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z M13.5 6.5l4 4"></path></svg>Modifier l'édition</a></sc-if></div>
+        </ol>
         </sc-if>
         <sc-if value="{{hasIntents}}" hint-placeholder-val="{{false}}">
           <div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 2px dashed {{t.line}}; border-radius: {{t.tR}}; font-size: 14px">
@@ -284,21 +219,26 @@ summary{cursor:pointer}
             <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
               <sc-for list="{{intents}}" as="i" hint-placeholder-count="1">
                 <li style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 2px 16px; padding: 4px 0; border-top: {{i.sep}}">
-                  <span style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
-                    <span style="font-weight: 700; overflow-wrap: anywhere">{{i.label}}</span>
+                  <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+                    <span style="font-weight: 700; overflow-wrap: anywhere"><sc-if value="{{i.publisher}}" hint-placeholder-val="{{true}}"><a href="{{i.site}}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 4px; color: {{t.link}}">{{i.publisher}}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="site externe" role="img" style="flex: none"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18"></path></svg></a></sc-if>{{i.rest}}</span>
                     <span style="font-size: 12px; color: {{t.muted}}">{{i.sub}}</span>
                     <sc-if value="{{i.hasVis}}" hint-placeholder-val="{{false}}">
-                      <ul aria-label="Visuels de l'édition visée" style="margin: 6px 0 0; padding: 2px 2px 6px; list-style: none; display: flex; gap: 4px; width: max-content">
-                        <sc-for list="{{i.vis}}" as="v" hint-placeholder-count="2">
-                          <li><button type="button" aria-label="{{v.type}}" style="width: 38px; padding: 2px 2px 1px; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 3px solid transparent; border-radius: 6px; background: transparent; color: {{t.muted}}; font-family: {{t.fb}}; cursor: pointer">
-                            <span aria-hidden="true" style="display: block; width: 30px; height: 40px; overflow: hidden; border-radius: 3px; box-shadow: 0 0 0 1px {{t.line}}">
-                              <sc-if value="{{v.isCover}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 30 40" width="30" height="40" style="display: block"><rect width="30" height="40" fill="{{v.art.sky}}"></rect><rect y="27" width="30" height="13" fill="{{v.art.sea}}"></rect><rect width="30" height="10" fill="{{v.art.band}}"></rect><circle cx="21" cy="18" r="4.5" fill="{{v.art.sun}}"></circle></svg></sc-if>
-                              <sc-if value="{{v.isBack}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 30 40" width="30" height="40" style="display: block"><rect width="30" height="40" fill="{{v.art.band}}"></rect><path d="M4 8 h22 M4 12 h20 M4 16 h21 M4 20 h14" stroke="{{v.art.title}}" stroke-width="1.5" opacity=".6"></path><rect x="17" y="29" width="10" height="7" fill="#FFFFFF"></rect></svg></sc-if>
-                            </span>
-                            <span style="font-size: 10px; font-weight: 700; line-height: 1.2">{{v.short}}</span>
-                          </button></li>
-                        </sc-for>
-                      </ul>
+                      <div data-scroll-hint="" style="--hint-bg: {{stripBg}}">
+                        <ul data-scroll="" aria-label="{{i.visualsLabel}}" style="margin: 0; padding: 2px 0 4px; list-style: none; display: flex; gap: 6px">
+                          <sc-for list="{{i.visuals}}" as="v" hint-placeholder-count="13">
+                            <li style="flex: none"><button type="button" aria-label="{{v.type}}" aria-current="{{v.open}}" onClick="{{v.pick}}" style="width: 46px; padding: 2px 2px 1px; display: flex; flex-direction: column; align-items: center; gap: 2px; border: {{v.thumbB}}; border-radius: 6px; background: transparent; color: {{v.thumbFg}}; font-family: {{t.fb}}; cursor: pointer">
+                              <span aria-hidden="true" style="display: block; width: 36px; height: 48px; overflow: hidden; border-radius: 3px; box-shadow: 0 0 0 1px {{t.line}}">
+                                <sc-if value="{{v.isCover}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 30 40" width="36" height="48" style="display: block"><rect width="30" height="40" fill="{{v.art.sky}}"></rect><rect y="27" width="30" height="13" fill="{{v.art.sea}}"></rect><rect width="30" height="10" fill="{{v.art.band}}"></rect><circle cx="21" cy="18" r="4.5" fill="{{v.art.sun}}"></circle></svg></sc-if>
+                                <sc-if value="{{v.isGarde}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 30 40" width="36" height="48" style="display: block"><rect width="30" height="40" fill="{{v.art.sea}}"></rect><path d="M0 12 q4 -2 8 0 t8 0 t8 0 t8 0 M0 24 q4 -2 8 0 t8 0 t8 0 t8 0" fill="none" stroke="{{v.art.sky}}" stroke-width="1.5"></path></svg></sc-if>
+                                <sc-if value="{{v.isPlanche}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 30 40" width="36" height="48" style="display: block"><rect width="30" height="40" fill="#FFFDF8"></rect><g fill="{{v.art.sky}}" stroke="{{v.art.ink}}" stroke-width="1"><rect x="2" y="2" width="12" height="11"></rect><rect x="16" y="2" width="12" height="11"></rect><rect x="2" y="15" width="26" height="10"></rect><rect x="2" y="27" width="12" height="11"></rect><rect x="16" y="27" width="12" height="11"></rect></g></svg></sc-if>
+                                <sc-if value="{{v.isDed}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 30 40" width="36" height="48" style="display: block"><rect width="30" height="40" fill="#F7F1E3"></rect><path d="M6 22 c4 -8 8 4 12 -3 c2 -3 5 -1 6 2" fill="none" stroke="#1F2A30" stroke-width="1.5"></path></svg></sc-if>
+                                <sc-if value="{{v.isBack}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 30 40" width="36" height="48" style="display: block"><rect width="30" height="40" fill="{{v.art.band}}"></rect><path d="M4 8 h22 M4 12 h20 M4 16 h21 M4 20 h14" stroke="{{v.art.title}}" stroke-width="1.5" opacity=".6"></path><rect x="17" y="29" width="10" height="7" fill="#FFFFFF"></rect></svg></sc-if>
+                              </span>
+                              <span style="font-size: 11px; font-weight: 700; line-height: 1.2">{{v.short}}</span>
+                            </button></li>
+                          </sc-for>
+                        </ul>
+                      </div>
                     </sc-if>
                   </span>
                   <span style="display: inline-flex; align-items: center; gap: 12px"><span style="font-size: 12px; color: {{t.muted}}">{{i.date}}</span><sc-if value="{{i.editable}}" hint-placeholder-val="{{false}}"><a href="#" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; color: {{t.link}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z M13.5 6.5l4 4"></path></svg>Modifier l'intention</a></sc-if></span>
@@ -311,7 +251,7 @@ summary{cursor:pointer}
 
       <section aria-labelledby="f-serie" data-frame="{{frame}}" style="position: relative; margin-top: {{t.cTop}}; padding: {{t.cPad}}; border: {{t.cB}}; border-top: {{t.cBT}}; border-radius: {{t.cR}}; background: {{bg.serie}}; box-shadow: {{t.cSh}}; display: flex; flex-direction: column; gap: 12px">
         <span style="display: {{t.kDisp}}; position: {{t.kPos}}; top: {{t.kTop}}; left: {{t.kLeft}}; width: max-content; padding: {{t.kPad}}; border-radius: {{t.kR}}; background: {{t.kBg}}; color: {{t.kText}}; font-family: {{t.kFont}}; font-weight: {{t.kW}}; font-size: {{t.kSize}}; letter-spacing: {{t.kLS}}; text-transform: {{t.kTT}}">{{k.serie}}</span>
-        <h2 id="f-serie" data-bubble="{{bubble}}" style="position: relative; margin: {{t.h2lift}} 0 0; display: flex; align-items: center; gap: 12px; padding: {{t.h2pad}}; border-radius: {{t.h2r}}; border-bottom: {{t.h2line}}; background: {{t.h2bg}}; color: {{t.h2c}}; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-style: {{t.h2fs}}; font-size: {{t.h2size}}; line-height: 1.15; text-transform: {{t.h2tt}}; text-shadow: {{t.h2sh}}; transform: rotate({{t.h2rot}})"><span aria-hidden="true" style="display: {{t.mkDisp}}; flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 6px solid #1B2350; background: #FFFFFF"></span>Et le reste de la série ?<sc-if value="{{t.tail}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" data-tail="" style="position: absolute; left: 26px; bottom: -8px; width: 16px; height: 16px; border-radius: 0 0 14px 0; transform: skewX(-25deg); background: {{t.h2bg}}"></span></sc-if></h2>
+        <h2 id="f-serie" data-bubble="{{bubble}}" style="position: relative; align-self: flex-start; margin: {{t.h2lift}} 0 0; display: flex; align-items: center; gap: 12px; padding: {{t.h2pad}}; border-radius: {{t.h2r}}; border-bottom: {{t.h2line}}; background: {{t.h2bg}}; color: {{t.h2c}}; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-style: {{t.h2fs}}; font-size: {{t.h2size}}; line-height: 1.15; text-transform: {{t.h2tt}}; text-shadow: {{t.h2sh}}; transform: rotate({{t.h2rot}})"><span aria-hidden="true" style="display: {{t.mkDisp}}; flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 6px solid #1B2350; background: #FFFFFF"></span>Et le reste de la série ?<sc-if value="{{t.tail}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" data-tail="" style="position: absolute; left: 26px; bottom: -8px; width: 16px; height: 16px; border-radius: 0 0 14px 0; transform: skewX(-25deg); background: {{t.h2bg}}"></span></sc-if></h2>
         <div style="border: {{t.tB}}; border-radius: {{t.tR}}; background: {{t.tBg}}">
           <p style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 40px; margin: 0; padding: 0 14px; font-weight: 700">
             <a href="#" style="font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-size: 16px; text-transform: {{t.fdTT}}; color: {{t.text}}; text-decoration: underline; text-underline-offset: 3px">Corto Maltese</a>
@@ -327,7 +267,7 @@ summary{cursor:pointer}
               </li>
             </sc-for>
           </ol>
-          <button type="button" class="rest-toggle" aria-expanded="{{restExpanded}}" onClick="{{restToggle}}" style="min-height: 26px; margin: 0 6px 8px; padding: 0 8px; border: 0; background: transparent; color: {{t.link}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">{{restLabel}}</button>
+          <button type="button" class="rest-toggle" aria-expanded="{{restExpanded}}" onClick="{{restToggle}}" style="min-height: max(26px, var(--button-min-size)); margin: 0 6px 8px; padding: 0 8px; border: 0; background: transparent; color: {{t.link}}; font-family: {{t.fb}}; font-weight: 700; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">{{restLabel}}</button>
         </div>
       </section>
     </main>
@@ -336,6 +276,97 @@ summary{cursor:pointer}
   <footer style="max-width: 1280px; margin: 0 auto; padding: 12px clamp(12px, 3vw, 24px) 24px; box-sizing: border-box; font-size: 12px; color: {{t.muted}}">
     <span>Album créé le 2 février 2026, modifié le 9 octobre 2026.</span>
   </footer>
+  <sc-if value="{{viewerOpen}}" hint-placeholder-val="{{false}}">
+    <div style="position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 12px; box-sizing: border-box">
+      <div aria-hidden="true" onClick="{{closeViewer}}" style="position: absolute; inset: 0; background: rgba(0,0,0,.6)"></div>
+      <div role="dialog" aria-modal="true" aria-labelledby="f-viewer" style="position: relative; width: min(896px, 100%); max-height: 100%; overflow: auto; padding: 14px 18px; box-sizing: border-box; border: {{dlg.b}}; border-radius: {{dlg.r}}; background: {{dlg.bg}}; box-shadow: 0 18px 40px rgba(0,0,0,.28); display: flex; flex-direction: column; align-items: center; gap: 10px">
+        <div style="align-self: stretch; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+          <div style="min-width: 0">
+            <h2 id="f-viewer" style="margin: 0; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-size: 22px; line-height: 1.2; text-transform: {{t.fdTT}}">{{vis.type}}</h2>
+            <p style="margin: 2px 0 0; font-size: 13px; color: {{t.muted}}; overflow-wrap: anywhere"><a href="{{vis.site}}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: {{t.link}}">{{vis.publisher}}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="site externe" role="img" style="flex: none"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18"></path></svg></a>{{vis.rest}}</p>
+          </div>
+          <button type="button" aria-label="Fermer la visionneuse" onClick="{{closeViewer}}" style="{{round}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <div role="img" aria-label="{{vis.alt}}" style="width: min(100%, calc((100vh - 230px) * .75), 465px); aspect-ratio: 3 / 4; overflow: hidden; border-radius: {{t.imgR}}; background: #FFFFFF; box-shadow: 0 0 0 1px {{t.line}}">
+          <sc-if value="{{vis.isCover}}" hint-placeholder-val="{{true}}">
+            <svg viewBox="0 0 300 400" width="100%" height="100%" aria-hidden="true" style="display: block">
+              <rect width="300" height="400" fill="{{vis.art.sky}}"></rect>
+              <circle cx="214" cy="176" r="46" fill="{{vis.art.sun}}"></circle>
+              <rect y="262" width="300" height="138" fill="{{vis.art.sea}}"></rect>
+              <path d="M0 268 C40 240 70 236 104 250 C130 226 162 222 184 246 C204 240 222 252 236 266 Z" fill="{{vis.art.ink}}"></path>
+              <path d="M150 330 h70 l-10 14 h-50 z M184 330 v-48 l26 40 z" fill="{{vis.art.ink}}"></path>
+              <path d="M20 300 q20 -8 40 0 t40 0 M120 362 q20 -8 40 0 t40 0 M210 300 q16 -6 32 0 t32 0" fill="none" stroke="{{vis.art.sky}}" stroke-width="3" stroke-linecap="round"></path>
+              <rect x="0" y="0" width="300" height="104" fill="{{vis.art.band}}"></rect>
+              <text x="150" y="50" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="30" letter-spacing="2" fill="{{vis.art.title}}">CORTO MALTESE</text>
+              <text x="150" y="84" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="19" fill="{{vis.art.title}}">Lointaines îles du vent</text>
+              <text x="150" y="388" text-anchor="middle" font-family="Georgia, serif" font-size="14" letter-spacing="3" fill="{{vis.art.sky}}">HUGO PRATT</text>
+            </svg>
+          </sc-if>
+          <sc-if value="{{vis.isDed}}" hint-placeholder-val="{{false}}">
+            <svg viewBox="0 0 300 400" width="100%" height="100%" aria-hidden="true" style="display: block">
+              <rect width="300" height="400" fill="#F7F1E3"></rect>
+              <path d="M70 140 c20 -40 50 -30 40 0 s-30 50 10 40 s40 -60 60 -30 s10 40 40 10" fill="none" stroke="#1F2A30" stroke-width="3" stroke-linecap="round"></path>
+              <path d="M96 236 c30 -60 60 40 90 -20 c10 -20 30 -10 20 10 c-10 30 30 20 40 0" fill="none" stroke="#1F2A30" stroke-width="4" stroke-linecap="round"></path>
+              <path d="M150 290 c-30 10 -40 40 -10 50 c30 10 50 -20 30 -40" fill="none" stroke="#2F6F8F" stroke-width="3" stroke-linecap="round"></path>
+            </svg>
+          </sc-if>
+          <sc-if value="{{vis.isGarde}}" hint-placeholder-val="{{false}}">
+            <svg viewBox="0 0 300 400" width="100%" height="100%" aria-hidden="true" style="display: block">
+              <rect width="300" height="400" fill="{{vis.art.sea}}"></rect>
+              <path d="M-10 60 q25 -14 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 M-10 130 q25 -14 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 M-10 200 q25 -14 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 M-10 270 q25 -14 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 M-10 340 q25 -14 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" fill="none" stroke="{{vis.art.sky}}" stroke-width="4" stroke-linecap="round" opacity=".7"></path>
+            </svg>
+          </sc-if>
+          <sc-if value="{{vis.isBack}}" hint-placeholder-val="{{false}}">
+            <svg viewBox="0 0 300 400" width="100%" height="100%" aria-hidden="true" style="display: block">
+              <rect width="300" height="400" fill="{{vis.art.band}}"></rect>
+              <text x="30" y="62" font-family="Georgia, serif" font-weight="700" font-size="20" fill="{{vis.art.title}}">Corto Maltese</text>
+              <rect x="30" y="92" width="240" height="7" rx="3" fill="{{vis.art.title}}" opacity=".55"></rect>
+              <rect x="30" y="110" width="226" height="7" rx="3" fill="{{vis.art.title}}" opacity=".55"></rect>
+              <rect x="30" y="128" width="236" height="7" rx="3" fill="{{vis.art.title}}" opacity=".55"></rect>
+              <rect x="30" y="146" width="180" height="7" rx="3" fill="{{vis.art.title}}" opacity=".55"></rect>
+              <rect x="30" y="180" width="232" height="7" rx="3" fill="{{vis.art.title}}" opacity=".55"></rect>
+              <rect x="30" y="198" width="214" height="7" rx="3" fill="{{vis.art.title}}" opacity=".55"></rect>
+              <rect x="30" y="216" width="140" height="7" rx="3" fill="{{vis.art.title}}" opacity=".55"></rect>
+              <rect x="182" y="300" width="88" height="62" fill="#FFFFFF"></rect>
+              <path d="M190 308 v40 M194 308 v40 M199 308 v40 M202 308 v40 M208 308 v40 M211 308 v40 M216 308 v40 M221 308 v40 M224 308 v40 M230 308 v40 M235 308 v40 M238 308 v40 M244 308 v40 M249 308 v40 M253 308 v40 M258 308 v40 M262 308 v40" stroke="#111111" stroke-width="2"></path>
+            </svg>
+          </sc-if>
+          <sc-if value="{{vis.isPlA}}" hint-placeholder-val="{{false}}">
+            <svg viewBox="0 0 300 400" width="100%" height="100%" aria-hidden="true" style="display: block">
+              <rect width="300" height="400" fill="#FFFDF8"></rect>
+              <g fill="{{vis.art.sky}}" stroke="{{vis.art.ink}}" stroke-width="3"><rect x="14" y="14" width="132" height="120"></rect><rect x="154" y="14" width="132" height="120"></rect><rect x="14" y="142" width="272" height="110"></rect><rect x="14" y="260" width="86" height="126"></rect><rect x="107" y="260" width="86" height="126"></rect><rect x="200" y="260" width="86" height="126"></rect></g>
+              <rect x="15.5" y="200" width="269" height="50.5" fill="{{vis.art.sea}}"></rect>
+              <ellipse cx="80" cy="50" rx="44" ry="22" fill="#FFFFFF" stroke="{{vis.art.ink}}" stroke-width="2"></ellipse>
+              <circle cx="230" cy="90" r="18" fill="{{vis.art.sun}}"></circle>
+            </svg>
+          </sc-if>
+          <sc-if value="{{vis.isPlB}}" hint-placeholder-val="{{false}}">
+            <svg viewBox="0 0 300 400" width="100%" height="100%" aria-hidden="true" style="display: block">
+              <rect width="300" height="400" fill="#FFFDF8"></rect>
+              <g fill="{{vis.art.sky}}" stroke="{{vis.art.ink}}" stroke-width="3"><rect x="14" y="14" width="170" height="238"></rect><rect x="192" y="14" width="94" height="115"></rect><rect x="192" y="137" width="94" height="115"></rect><rect x="14" y="260" width="272" height="126"></rect></g>
+              <path d="M60 252 v-90 l30 -40 l30 40 v90 z" fill="{{vis.art.ink}}"></path>
+              <ellipse cx="236" cy="48" rx="34" ry="18" fill="#FFFFFF" stroke="{{vis.art.ink}}" stroke-width="2"></ellipse>
+              <rect x="15.5" y="330" width="269" height="54.5" fill="{{vis.art.sea}}"></rect>
+            </svg>
+          </sc-if>
+          <sc-if value="{{vis.isPlC}}" hint-placeholder-val="{{false}}">
+            <svg viewBox="0 0 300 400" width="100%" height="100%" aria-hidden="true" style="display: block">
+              <rect width="300" height="400" fill="#FFFDF8"></rect>
+              <g fill="{{vis.art.sky}}" stroke="{{vis.art.ink}}" stroke-width="3"><rect x="14" y="14" width="132" height="118"></rect><rect x="154" y="14" width="132" height="118"></rect><rect x="14" y="140" width="132" height="118"></rect><rect x="154" y="140" width="132" height="118"></rect><rect x="14" y="266" width="132" height="120"></rect><rect x="154" y="266" width="132" height="120"></rect></g>
+              <circle cx="80" cy="200" r="26" fill="{{vis.art.sun}}"></circle>
+              <ellipse cx="220" cy="300" rx="40" ry="20" fill="#FFFFFF" stroke="{{vis.art.ink}}" stroke-width="2"></ellipse>
+            </svg>
+          </sc-if>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px">
+          <sc-if value="{{vis.several}}" hint-placeholder-val="{{true}}"><button type="button" aria-label="Visuel précédent" onClick="{{prevVis}}" style="{{round}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button></sc-if>
+          <span aria-live="polite" style="font-size: 13px; font-weight: 700; color: {{t.muted}}">{{vis.pos}}</span>
+          <sc-if value="{{vis.several}}" hint-placeholder-val="{{true}}"><button type="button" aria-label="Visuel suivant" onClick="{{nextVis}}" style="{{round}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button></sc-if>
+        </div>
+        <a href="#" style="font-weight: 700; font-size: 13px; color: {{t.link}}">Voir l'image originale</a>
+      </div>
+    </div>
+  </sc-if>
 </div>
 </template>
 <script>
@@ -511,7 +542,7 @@ const EDITIONS = [
       ['Neuve ou occasion', 'Neuve', ''], ['État', 'Excellent (état neuf)', ''], ['Dédicacée', 'Non', ''],
       ['Numérotation perso.', '', ''], ['Notes personnelles', '', '']
     ],
-    meta: 'Édition créée le 2 février 2026, entrée dans la collection le 2 février 2026, modifiée le 2 février 2026.'
+    meta: 'Édition créée le 2 février 2026.'
   },
   {
     label: "Casterman (Univers d'auteurs) [2010] - ISBN 978-2-203-02972-9",
@@ -526,11 +557,11 @@ const EDITIONS = [
     ],
     exemplaire: [
       ["Mode d'acquisition", 'Offerte', ''], ["Date d'acquisition", '25 décembre 2011', ''],
-      ["Valeur d'acquisition", '', '', "Valeur estimée : 15,80 €, soit 18,60 € d'aujourd'hui"], ['Valeur initiale', '19,95 €', '', "prix à la parution, soit 24,10 € d'aujourd'hui"],
+      ["Valeur d'acquisition", '15,80 €', '', "valeur estimée, soit 18,60 € d'aujourd'hui"], ['Valeur initiale', '19,95 €', '', "prix à la parution, soit 24,10 € d'aujourd'hui"],
       ['Neuve ou occasion', 'Neuve', ''], ['État', 'Très bon', ''], ['Dédicacée', 'Oui', ''],
       ['Numérotation perso.', 'CM-05b', ''], ['Notes personnelles', 'Dédicace obtenue au festival de Saint-Malo.', '']
     ],
-    meta: 'Édition créée le 2 février 2026, entrée dans la collection le 2 février 2026, modifiée le 9 octobre 2026.'
+    meta: 'Édition créée le 2 février 2026, modifiée le 9 octobre 2026.'
   },
   {
     label: 'Casterman (Les Classiques de la BD) [2015] - ISBN 978-2-203-09872-1',
@@ -545,11 +576,11 @@ const EDITIONS = [
     ],
     exemplaire: [
       ["Mode d'acquisition", 'Échange', ''], ["Date d'acquisition", '14 juin 2018', ''],
-      ["Valeur d'acquisition", '', '', "Valeur estimée : 9,50 €, soit 10,90 € d'aujourd'hui"], ['Valeur initiale', '', ''],
+      ["Valeur d'acquisition", '9,50 €', '', "valeur estimée, soit 10,90 € d'aujourd'hui"], ['Valeur initiale', '', ''],
       ['Neuve ou occasion', 'Occasion', ''], ['État', 'Bon', ''], ['Dédicacée', 'Non', ''],
       ['Numérotation perso.', '', ''], ['Notes personnelles', '', '']
     ],
-    meta: 'Édition créée le 2 février 2026, entrée dans la collection le 2 février 2026, modifiée le 2 février 2026.'
+    meta: 'Édition créée le 2 février 2026.'
   },
   {
     label: 'Casterman [2023] - ISBN 978-2-203-26633-9',
@@ -566,21 +597,29 @@ const EDITIONS = [
     exemplaire: [
       ['Possession', 'Intention', '']
     ],
-    meta: 'Édition créée le 9 octobre 2026, modifiée le 9 octobre 2026.'
+    meta: 'Édition créée le 9 octobre 2026.'
   }
 ];
 const OWNED = EDITIONS.filter((e) => e.owned);
+const OLDEST = EDITIONS[0];
+// The publisher of every edition of the example, whose name leads to its site.
+const PUBLISHER = 'Casterman';
+const SITE = 'https://www.casterman.com';
+// The colour of information, which fills the banner of an album aimed at by an intent.
+const INFO = {
+  planche: ['#4FB0E6', '#111111'], gazette: ['#2B1030', '#FBF3EA'], sommaire: ['#1D4ED8', '#FFFFFF'], festival: ['#1F3A93', '#FFFFFF'],
+  fanzine: ['#FFE800', '#002284'], librairie: ['#1E3B2F', '#F5EEDF'], vignettes: ['#0F7C8C', '#FFFFFF'], couverture: [COUVERTURE_THEME.infoBg, COUVERTURE_THEME.infoFg]
+};
 const INTENT = EDITIONS.find((e) => !e.owned);
 const summary = (e) => [...['Catégorie', 'Format', 'Reliure', 'Orientation', 'Sens de lecture', 'Pages'].map((k) => e.objet.find(([key]) => key === k)?.[1]).filter(Boolean).map((v) => (/^\d+$/.test(v) ? v + ' pages' : v)), ...(e.objet.find(([key]) => key === 'Couleur')?.[1] === 'Noir et blanc' ? ['Noir et blanc'] : [])].join(' · ');
-const intentVisuals = (e) => e.visuals.map(([type, kind, short]) => ({ type, short, art: e.art, isCover: kind === 'cover', isBack: kind === 'back' }));
 // What the album's intents aim at. Each is told by what it names, without a tag: an edition by its
 // label, the album itself by "any edition", the only intent an album without any edition may have.
 const INTENT_SCENARIOS = {
-  une: { intents: [{ label: INTENT.label, sub: summary(INTENT), date: 'Posée le 9 octobre 2026', vis: intentVisuals(INTENT) }] },
+  une: { intents: [{ label: INTENT.label, sub: summary(INTENT), date: 'Posée le 9 octobre 2026', edition: INTENT }] },
   plusieurs: {
     intents: [
-      { label: INTENT.label, sub: summary(INTENT), date: 'Posée le 9 octobre 2026', vis: intentVisuals(INTENT) },
-      { label: 'Casterman (Corto Maltese en couleur) [2016] - ISBN 978-2-203-10012-2', sub: 'Grand (> A4) · Cartonnée · 64 pages', date: 'Posée le 12 octobre 2026', vis: [] }
+      { label: INTENT.label, sub: summary(INTENT), date: 'Posée le 9 octobre 2026', edition: INTENT },
+      { label: 'Casterman (Corto Maltese en couleur) [2016] - ISBN 978-2-203-10012-2', sub: 'Grand (> A4) · Cartonnée · 64 pages', date: 'Posée le 12 octobre 2026' }
     ]
   },
   album: { albumOnly: true, intents: [{ label: 'Toute édition de l\'album', sub: 'N\'importe quelle édition la réalisera.', date: 'Posée le 9 octobre 2026' }] }
@@ -620,17 +659,32 @@ class View extends Mockup {
   renderVals() {
     const key = this.props.theme ?? 'planche';
     const t = THEMES[key] ?? THEMES.planche;
-    const edIndex = this.state?.edition ?? 0;
-    const visIndex = this.state?.visual ?? 0;
-    // An intent is never one of the editions: the grid only holds owned ones, the intent is shown apart.
-    const ed = OWNED[edIndex];
+    // An intent is never one of the editions: the block only holds owned ones, the intents are shown apart.
     const scenario = INTENT_SCENARIOS[this.props.intentions] ?? INTENT_SCENARIOS.une;
     // An album aimed at by an intent on itself has no edition: no visual, no grid, only the intent.
     const hasEdition = !scenario.albumOnly;
     const intents = scenario.intents;
+    // The viewer, over the page: the edition whose visual is open, owned or aimed at by an intent, and the visual's place.
+    const viewer = this.state?.viewer !== undefined ? this.state.viewer : (this.props.visionneuse && hasEdition ? { ed: 0, vi: 7 } : null);
+    const ed = EDITIONS[viewer?.ed ?? 0];
     const visCount = ed.visuals.length;
-    const vi = Math.min(visIndex, visCount - 1);
+    const vi = viewer?.vi ?? 0;
     const [visType, visKind] = ed.visuals[vi];
+    const show = (index) => () => this.setState({ viewer: { ed: EDITIONS.indexOf(ed), vi: index } });
+    document.documentElement.style.overflow = viewer ? 'hidden' : '';
+    const thumbsOf = (e) => {
+      const n = EDITIONS.indexOf(e);
+      return e.visuals.map(([type, kind, short], i) => {
+        const open = viewer?.ed === n && vi === i;
+        return {
+          type, short, art: e.art, open: open ? 'true' : null,
+          thumbB: '3px solid ' + (open ? t.acc : 'transparent'), thumbFg: open ? t.text : t.muted,
+          isCover: kind === 'cover', isGarde: kind === 'garde', isPlanche: kind === 'planche', isDed: kind === 'ded', isBack: kind === 'back',
+          pick: () => this.setState({ viewer: { ed: n, vi: i } })
+        };
+      });
+    };
+    const panelBg = t.cBg && t.cBg !== 'transparent' ? t.cBg : t.bg;
     const people = CREDITS[this.props.contributions] ?? CREDITS.nombreuses;
     const distinct = new Set(ROLES.flatMap(([role]) => people[role])).size;
     const unfolded = this.state?.unfolded ?? {};
@@ -659,10 +713,10 @@ class View extends Mockup {
       sub: sub ?? '',
       hasSub: Boolean(sub)
     });
-    const pick = (selected) => ({
-      bg: selected ? t.acc : 'transparent',
-      fg: selected ? t.onAcc : t.text,
-      bd: selected ? '2px solid ' + t.acc : (t.tB === '0' ? '2px solid ' + t.line : t.tB)
+    const pill = (filled) => ({
+      bg: filled ? t.acc : 'transparent',
+      fg: filled ? t.onAcc : t.text,
+      bd: filled ? '2px solid ' + t.acc : (t.tB === '0' ? '2px solid ' + t.line : t.tB)
     });
     return {
       t,
@@ -673,18 +727,25 @@ class View extends Mockup {
       bg: ['recit', 'editions', 'serie'].reduce((all, name, n) => ({ ...all, [name]: t.caseBg ? t.caseBg(n) : t.cBg }), {}),
       // The scroll hint of the menu fades into what lies behind it: the header, or the page under a transparent one.
       hintBg: t.hBg === 'transparent' ? t.bg : t.hBg,
-      art: ed.art,
+      // The cover of the album: that of the oldest of its editions (fonctionnel/regles-metier/couverture-d-un-album.md).
+      art: OLDEST.art, coverAlt: 'Couverture de l’album',
+      info: { bg: INFO[key][0], fg: INFO[key][1] },
+      // What lies behind the strips of thumbnails, which their scroll hint fades into.
+      stripBg: t.caseBg ? t.caseBg(1) : panelBg,
+      dlg: { bg: panelBg, b: t.cB !== '0' ? t.cB : (t.cBT !== '0' ? t.cBT : '2px solid ' + t.line), r: t.cR },
+      round: 'width: var(--control-height); height: var(--control-height); flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: ' + t.secB + '; border-radius: 50%; background: transparent; color: ' + t.secText + '; cursor: pointer',
       k: { recit: kick(1, 'Le récit'), editions: kick(2, 'Les éditions'), serie: kick(3, 'La série') },
       nav: [navItem('Accueil', false), navItem('Albums', true), navItem('Séries', false), navItem('Auteurs', false), navItem("Intentions d'acquisition", false)],
       facts: [
-        { label: 'T. 5', ...pick(true) },
-        { label: 'Paru en novembre 1970', ...pick(false) },
+        { label: 'T. 5', ...pill(true) },
+        { label: 'Paru en novembre 1970', ...pill(false) },
         hasEdition
           ? { label: 'Possédé, en 3 éditions', bg: t.ownBg ?? t.colBg, fg: t.ownFg ?? t.colFg, bd: t.ownB ?? '2px solid ' + t.colBg }
           : { label: 'Intention', bg: 'transparent', fg: t.text, bd: '2px dashed ' + t.line }
       ],
       creditsTotal: distinct > 1 ? distinct + ' auteurs crédités' : 'Auteur',
-      credits: ROLES.map(([role, label], r) => {
+      // A role without contribution has no line.
+      credits: ROLES.filter(([role]) => people[role].length).map(([role, label], r, shown) => {
         const all = people[role];
         const open = Boolean(unfolded[role]);
         const hidden = all.length - SHOWN_PER_ROLE;
@@ -692,12 +753,11 @@ class View extends Mockup {
           role: label,
           count: all.length > 1 ? '(' + all.length + ')' : '',
           shown: (open ? all : all.slice(0, SHOWN_PER_ROLE)).map((name) => ({ name })),
-          none: all.length === 0,
           more: hidden > 0,
           expanded: open ? 'true' : 'false',
           moreLabel: open ? 'Réduire' : 'et ' + hidden + (hidden > 1 ? ' autres' : ' autre'),
           toggle: () => this.setState({ unfolded: { ...unfolded, [role]: !open } }),
-          rowB: r < ROLES.length - 1 ? t.rowB : '0'
+          rowB: r < shown.length - 1 ? t.rowB : '0'
         };
       }),
       genres: [{ label: 'Aventure', bg: t.pal[0][0], fg: t.pal[0][1] }, { label: 'Historique', bg: t.pal[0][0], fg: t.pal[0][1] }],
@@ -705,22 +765,18 @@ class View extends Mockup {
         bg: t.pal[1][0], fg: t.pal[1][1],
         path: chain.map((name, i) => ({ name, sep: i > 0, leaf: i === chain.length - 1, parent: i < chain.length - 1 }))
       })),
+      viewerOpen: Boolean(viewer),
       vis: {
-        type: visType,
+        type: visType, art: ed.art, several: visCount > 1,
         pos: (vi + 1) + ' sur ' + visCount,
         alt: visType + ' de l’édition ' + ed.label,
+        publisher: PUBLISHER, site: SITE, rest: ed.label.slice(PUBLISHER.length),
         isCover: visKind === 'cover', isDed: visKind === 'ded', isGarde: visKind === 'garde', isBack: visKind === 'back',
         isPlA: plate === 0, isPlB: plate === 1, isPlC: plate === 2
       },
-      visuals: ed.visuals.map(([type, kind, short], i) => ({
-        type, short, pressed: i === vi ? 'true' : 'false',
-        thumbB: i === vi ? '3px solid ' + t.acc : '3px solid transparent',
-        thumbFg: i === vi ? t.text : t.muted,
-        isCover: kind === 'cover', isGarde: kind === 'garde', isPlanche: kind === 'planche', isDed: kind === 'ded', isBack: kind === 'back',
-        pick: () => this.setState({ visual: i })
-      })),
-      prevVis: () => this.setState({ visual: (vi + visCount - 1) % visCount }),
-      nextVis: () => this.setState({ visual: (vi + 1) % visCount }),
+      prevVis: show((vi + visCount - 1) % visCount),
+      nextVis: show((vi + 1) % visCount),
+      closeViewer: () => this.setState({ viewer: null }),
       // A long breadcrumb wraps in its own column: the link keeps its place at the end of the line.
       crumb: this.props.filLong
         ? { series: 'Les Aventures extraordinaires d\'Adèle Blanc-Sec et de ses compagnons de route', album: 'Le Mystère des profondeurs, ou la véritable histoire du ptérodactyle du Jardin des Plantes' }
@@ -731,17 +787,17 @@ class View extends Mockup {
       hasEdition, noEdition: !hasEdition,
       hasIntents: intents.length > 0,
       intentsTitle: intents.length > 1 ? 'Intentions d\'acquisition' : 'Intention d\'acquisition',
-      intents: intents.map((v, i) => ({ ...v, sep: i > 0 ? t.rowB : '0', editable: this.props.administrateur && !scenario.albumOnly, hasVis: (v.vis?.length ?? 0) > 0 })),
+      intents: intents.map((v, i) => ({ ...v, visuals: v.edition ? thumbsOf(v.edition) : [], hasVis: Boolean(v.edition), visualsLabel: 'Visuels de l’édition ' + v.label,
+        publisher: scenario.albumOnly ? null : PUBLISHER, site: SITE, rest: scenario.albumOnly ? v.label : v.label.slice(PUBLISHER.length), sep: i > 0 ? t.rowB : '0', editable: this.props.administrateur && !scenario.albumOnly})),
+      // Every edition of the collection at once, one under the other: an album has one, rarely more.
       editions: OWNED.map((e, i) => ({
-        label: e.label, pressed: i === edIndex ? 'true' : 'false', ...pick(i === edIndex),
-        // Switching edition also shows its own visuals, from its cover.
-        pick: () => this.setState({ edition: i, visual: 0 })
+        label: e.label, meta: e.meta, sep: i > 0 ? t.rowB : '0', padTop: i > 0 ? '18px' : '0',
+        hasVis: e.visuals.length > 0, visuals: thumbsOf(e), visualsLabel: 'Visuels de l’édition ' + e.label,
+        groups: [
+          { title: "L'édition", rows: e.objet.filter(([, v]) => v).map(row) },
+          { title: "L'exemplaire", rows: e.exemplaire.filter(([, v]) => v).map(row) }
+        ]
       })),
-      groups: [
-        { title: "L'édition", rows: ed.objet.filter(([, v]) => v).map(row) },
-        { title: "L'exemplaire", rows: ed.exemplaire.filter(([, v]) => v).map(row) }
-      ],
-      cur: { meta: ed.meta },
       seriesCount: (SERIES.length - NOT_OWNED.length) + ' albums sur ' + SERIES.length + ' dans la collection',
       restFolded: restOpen ? 'false' : 'true',
       restExpanded: restOpen ? 'true' : 'false',
@@ -758,7 +814,7 @@ class View extends Mockup {
   }
 }
 
-Mockup.mount(View, {"theme": {"label": "Thème", "editor": "enum", "options": ["planche", "gazette", "sommaire", "festival", "fanzine", "librairie", "vignettes", "couverture"], "default": "planche"}, "contributions": {"label": "Contributions", "editor": "enum", "options": ["nombreuses", "courantes"], "default": "nombreuses"}, "intentions": {"label": "Intentions d'acquisition", "editor": "enum", "options": ["une", "plusieurs", "album"], "default": "une"}, "filLong": {"label": "Fil d'Ariane long", "editor": "boolean", "default": false}, "administrateur": {"label": "Administrateur authentifié", "editor": "boolean", "default": false}});
+Mockup.mount(View, {"theme": {"label": "Thème", "editor": "enum", "options": ["planche", "gazette", "sommaire", "festival", "fanzine", "librairie", "vignettes", "couverture"], "default": "planche"}, "contributions": {"label": "Contributions", "editor": "enum", "options": ["nombreuses", "courantes"], "default": "nombreuses"}, "intentions": {"label": "Intentions d'acquisition", "editor": "enum", "options": ["une", "plusieurs", "album"], "default": "une"}, "filLong": {"label": "Fil d'Ariane long", "editor": "boolean", "default": false}, "visionneuse": {"label": "Visionneuse ouverte", "editor": "boolean", "default": false}, "administrateur": {"label": "Administrateur authentifié", "editor": "boolean", "default": false}});
 </script>
 </body>
 </html>
