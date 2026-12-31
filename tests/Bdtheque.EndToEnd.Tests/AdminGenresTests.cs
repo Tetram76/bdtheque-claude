@@ -223,6 +223,38 @@ public sealed class AdminGenresTests(ApplicationHost application) : BrowserTest<
         await Assertions.Expect(label).ToBeFocusedAsync();
     }
 
+    // The browser applies autofocus once in a document, and Blazor gives the focus only on another path: every row opened after
+    // the first one relies on a script (wwwroot/row-focus.js).
+    [Theory, InEachTheme]
+    public async Task Edit_InItsRow_GivesTheFocusToTheLabel_EachTimeARowIsOpened(string theme)
+    {
+        await CreateGenreAsync($"Polar {_marker}");
+        await CreateGenreAsync($"Western {_marker}");
+        var page = await OpenAsync(theme, $"{AppPaths.AdminGenres}?q={_marker}");
+
+        var polar = await EditAsync("Polar");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Annuler" }).ClickAsync();
+        await Assertions.Expect(polar).ToBeHiddenAsync();
+        var western = await EditAsync("Western");
+        // Another row opened in place of the one being changed.
+        await EditAsync("Polar");
+
+        // Refused, the label to correct takes the focus back from the button.
+        await polar.FillAsync($"western {_marker}");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+        await Assertions.Expect(page.Locator("form.genre-row .field-error")).ToBeVisibleAsync();
+        await Assertions.Expect(western).ToBeHiddenAsync();
+        await Assertions.Expect(polar).ToBeFocusedAsync();
+
+        async Task<ILocator> EditAsync(string label)
+        {
+            await page.GetByRole(AriaRole.Link, new() { Name = $"Modifier « {label} {_marker}" }).ClickAsync();
+            var field = page.GetByRole(AriaRole.Textbox, new() { Name = $"Libellé de « {label} {_marker}" });
+            await Assertions.Expect(field).ToBeFocusedAsync();
+            return field;
+        }
+    }
+
     [Theory, InEachTheme]
     public async Task New_InTheDialogOfAGenreCreatedOnTheSpot_AddsTheGenre(string theme)
     {
