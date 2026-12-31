@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Sessions d''un lot'
 description: 'Ce que fait en propre toute session lancée par l''orchestrateur d''un lot, de chantier comme de harnais : ménage, notification de l''orchestrateur et tickets qui lui sont soumis, attente sans objet, échanges et messages, surveillances, état de GitHub, Pull Request et suites d''un harnais, exécutions lourdes ; à lire pour mener un chantier ou un harnais d''un lot, ou pour l''orchestrer.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T16:20:22Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T16:39:04Z }
 ---
 
 # Sessions d'un lot
@@ -15,7 +15,7 @@ Ce qui suit vaut pour toute session que lance l'orchestrateur d'un lot de chanti
 - **Notification de l'orchestrateur** (exigence de l'utilisateur) : une session prévient l'orchestrateur par un message à chaque **évènement majeur** qui appelle sa réaction (lancer le chantier suivant, dire à l'utilisateur quelle session l'attend, consentir à un ticket), et seulement alors :
   - la fin de son chantier (Pull Request fusionnée, ménage fait derrière elle, relevé de consommation publié), avec la Pull Request, le commit fusionné, l'identifiant de son relevé de consommation ([Relevé de consommation d'une session](releve-de-consommation.md)) et ce qui reste éventuellement à faire ;
   - son abandon, ou sa passation de main à une nouvelle session ([Passation de main après un cadrage](passation-de-main.md)), avec la session qui reprend le chantier ; quand l'orchestrateur ne l'a pas lancée lui-même, la session qui reprend se signale aussi à lui, ou lui est signalée (exigence de l'utilisateur) ;
-  - un problème qui la bloque ou qui dépasse son chantier, dont un problème de GitHub qu'elle constate (check ou webhook qui échoue ou ne se présente pas sans rapport avec sa Pull Request, appel de l'API en échec dont la cause est établie du côté de GitHub), que l'orchestrateur prend alors en charge (§ État de GitHub). Un appel refusé n'est pas pour autant un problème de GitHub : dans une session cloud surtout, le refus peut venir du proxy de la session (exigence de l'utilisateur) ; sa cause est établie avant de le signaler comme tel, et un refus propre à la session reste le sien, à moins qu'il n'empêche de mener le chantier dans le cloud (§ Interruption et reprise d'un chantier) ;
+  - un problème qui la bloque ou qui dépasse son chantier, dont un problème de GitHub qu'elle constate (check ou webhook qui échoue ou ne se présente pas sans rapport avec sa Pull Request, appel de l'API en échec dont la cause est établie du côté de GitHub), que l'orchestrateur prend alors en charge (§ État de GitHub). Un appel refusé n'est pas pour autant un problème de GitHub : dans une session cloud surtout, le refus peut venir du proxy de la session (exigence de l'utilisateur) ; sa cause est établie avant de le signaler comme tel, et un refus propre à la session reste le sien, à moins qu'il n'empêche de mener le chantier dans le cloud ([Interruption et reprise d'un chantier](interruption-et-reprise-d-un-chantier.md)) ;
   - un ticket qu'elle ne peut éviter de créer, soumis à l'orchestrateur avant sa création (ci-dessous), ou un découpage de son ticket, qui deviennent des candidats du lot ([Chantiers en parallèle](chantiers-en-parallele.md#choix-des-chantiers)) ;
   - une attente de l'utilisateur (décision, validation fonctionnelle) : la session lui pose elle-même sa question, dans sa propre conversation, l'orchestrateur n'ayant pas à se substituer à elle ([Chantiers en parallèle](chantiers-en-parallele.md)).
 
@@ -34,62 +34,7 @@ Ce qui suit vaut pour toute session que lance l'orchestrateur d'un lot de chanti
     - **Pauses pendant les tâches longues** (exigence de l'utilisateur) : prendre en compte les messages reçus implique de faire des pauses pendant les tâches longues, pour deux raisons : un tour qui enchaîne plusieurs tâches longues peut dépasser le délai de lecture imparti à un message, qui est alors perdu (ci-dessus) ; et un message en attente peut avoir un impact sur le travail en cours de réalisation, qu'il serait alors contre-productif de poursuivre jusqu'au bout pour le recommencer ensuite afin d'intégrer les informations du message. Une session n'enchaîne donc pas plusieurs tâches longues dans un même tour sans pause qui lui permette de lire les messages reçus (constaté, #750 : la session de cadrage a enchaîné un long tour sans pause ; quatre messages de l'orchestrateur, qui portaient des règles de l'utilisateur à consigner, et le rappel de l'utilisateur sont restés en attente jusqu'à la fin de ce tour).
 - **Surveillances à la charge de la session** (exigence de l'utilisateur) : les surveillances d'un chantier (CI, revue Codex, analyse SonarQube Cloud…) sont à la charge de sa session ; personne ne les fait pour elle, ni l'orchestrateur, ni l'utilisateur. Chacune est **bornée dans le temps** ([Règles de travail de l'agent](regles-de-travail-de-l-agent.md), durée d'une commande) : à l'expiration de son délai maximal, la session relit elle-même l'état réel (checks, commentaires, réactions), au lieu de se fier au silence du script qui surveille. Un script de surveillance mal écrit peut ne rien détecter sans s'apercevoir qu'il est mal écrit.
 - **État de GitHub** (exigence de l'utilisateur) : l'état de GitHub est surveillé par l'orchestrateur seul ([Chantiers en parallèle](chantiers-en-parallele.md#sessions-du-lot), état de GitHub). Une session prévenue d'une difficulté de GitHub, comme celle qui l'a signalée, ne surveille pas elle-même l'état de GitHub : elle attend le message de l'orchestrateur, sans prendre pour une cause propre à sa Pull Request un check ou un webhook qui échoue ou ne se présente pas pendant la difficulté.
-
-## Interruption et reprise d'un chantier
-
-Un chantier mené dans le cloud qui s'y heurte à une limitation de l'environnement peut être interrompu, pour être repris sur le poste par une autre session ([Chantiers en parallèle](chantiers-en-parallele.md#environnement-dune-session)). La reprise se fait là où la session précédente s'est arrêtée (exigence de l'utilisateur) : ce qui n'a pas quitté son conteneur est perdu, et la session suivante ne sait que ce qu'elle lui a laissé.
-
-- **Avant de s'arrêter**, la session qui interrompt le chantier, dans cet ordre :
-  1. termine ce que la limitation n'empêche pas et qui peut l'être sans risque d'être refait, puis commite et **pousse** tout son travail, même inachevé, sur la branche de la Pull Request du chantier, qu'elle ouvre en brouillon s'il n'y en a pas encore ;
-  2. publie son **rapport d'état** en commentaire de cette Pull Request ;
-  3. publie son relevé de consommation, puis prévient l'orchestrateur, sans attendre sa réponse pour s'arrêter.
-- **Rapport d'état, de forme figée** (exigence de l'utilisateur) : il dit où en est le chantier, pour une session qui n'en connaît que le ticket, la branche et le `.speckit/`. Pour que rien ne soit improvisé ni oublié, il reprend le modèle ci-dessous tel quel : son repère en première ligne, toutes ses sections, avec leur titre et dans leur ordre, sans en ajouter ni en retirer. Chaque indication entre chevrons est remplacée ; une section sans objet porte `Aucun`, ce qui la distingue d'une section oubliée.
-
-  ```markdown
-  <!-- state-report -->
-  ## Rapport d'état du chantier
-
-  ### Repères
-
-  - Ticket : #<numéro, ou « Aucun »>
-  - Branche : <nom>
-  - Dernier commit poussé : <identifiant>
-
-  ### Limitation rencontrée
-
-  - Tenté : <action ou commande>
-  - Refus : <message exact>
-  - Conséquence : <pourquoi le chantier ne peut pas s'en passer>
-
-  ### Fait
-
-  - <élément> ; vérifié par <contrôle et son résultat, ou « non vérifié » et pourquoi>
-
-  ### Commencé, inachevé
-
-  - <élément> : <ce qui est en place, ce qui manque>
-
-  ### Reste à faire
-
-  1. <élément, dans l'ordre de réalisation>
-
-  ### Décisions et validations de l'utilisateur
-
-  - <ce qu'il a décidé ou validé, et où c'est consigné>
-
-  ### En attente
-
-  - <réponse de l'utilisateur, check, retour de revue : ce qui est attendu et de qui>
-
-  ### Constats utiles à la suite
-
-  - <cause établie, piste écartée et sa raison, que rien d'autre ne porte>
-  ```
-
-  Une décision relève du `.speckit/` ou du ticket : elle y est consignée, et le rapport y renvoie. L'orchestrateur vérifie la présence de toutes les sections par la commande du skill `chantiers-paralleles`, puis demande à la session ce qui manque.
-
-  Ce rapport est dû même là où une passation après un cadrage n'écrit aucune note ([Passation de main après un cadrage](passation-de-main.md)) : le travail s'arrête en cours de réalisation, et ni la branche ni la Pull Request ne disent ce qui reste à faire.
-- **À la reprise**, la nouvelle session lit le rapport, le confronte à l'état réel (branche, Pull Request, checks, retours de revue), puis poursuit à partir de ce qui reste à faire, sur la même Pull Request, sans refaire ce qui est fait et vérifié.
+- **Chantier interrompu ou repris** : une session cloud arrêtée par une limitation de son environnement, comme celle qui reprend son chantier, suit [Interruption et reprise d'un chantier](interruption-et-reprise-d-un-chantier.md), qu'elle ne lit qu'à ce moment.
 
 ## Session d'un harnais
 

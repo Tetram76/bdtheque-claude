@@ -150,7 +150,7 @@ chantier's.
 
    ```bash
    gh issue list --state open --limit 200 --json number,title,milestone,labels
-   gh pr list --state open --json number,title,isDraft,headRefName
+   gh pr list --state open --json number,title,isDraft,headRefName,labels
    ```
 
    In a cloud session (`CLAUDE_CODE_REMOTE=true`), whose proxy refuses
@@ -167,7 +167,7 @@ chantier's.
      [ "$(printf '%s\n' "$out" | head -n 1)" -lt 100 ] && break
    done
    gh api 'repos/Tetram76/bdtheque-claude/pulls?state=open&per_page=100' \
-     --jq '.[]|"#\(.number) draft=\(.draft) \(.head.ref) \(.title)"'
+     --jq '.[]|"#\(.number) draft=\(.draft) \(.head.ref) \(.title) \([.labels[].name]|join(","))"'
    ```
 
    **Tickets created by the sessions of the batch** — the orchestrator never
@@ -185,12 +185,13 @@ chantier's.
 2. **Candidates**: open tickets only, none invented; drop those already in
    progress (a pull request, a session of the batch), except a chantier on
    stand-by (label `needs-local`): its open pull request does not make it in
-   progress, it is a candidate at its rank when you can start a session on
+   progress, it is the first candidate when you can start a session on
    the machine, and is not one otherwise. A sub-ticket ranks as
    its parent ticket would (a sub-ticket of a plan ticket is a plan
    chantier) and depends on the sub-tickets its parent orders before it.
    Order them:
-   CI stabilization (a flaky test, an intermittent failure — not an
+   chantiers on stand-by, any milestone (a chantier begun is finished before
+   another is started) → CI stabilization (a flaky test, an intermittent failure — not an
    optimization, any milestone) → plan of
    `.speckit/suivi-implementation/` **in** the milestone of the next version →
    the other tickets of that milestone → plan chantiers outside that milestone
@@ -595,18 +596,18 @@ chosen before the others; the whole selection was presented at step 2.4.
   Report to the user in one line what was cleaned.
 - A session in the cloud **stopped by a limitation of its environment**
   (« Chantier interrompu dans le cloud, repris sur le poste » of the
-  concept): check on GitHub that its work is pushed and its state report
-  published on the pull request, in the fixed form of `sessions-d-un-lot.md`
-  (« Rapport d'état, de forme figée »). The command below compares it with
-  the template of the concept; ask for what is missing in the same turn:
+  concept): its state report is checked by the CI, never by you (« Rapport
+  contrôlé par le CI » of `interruption-et-reprise-d-un-chantier.md`). Read the verdict on the
+  head commit of the pull request:
 
   ```powershell
-  $form = [regex]::Match((Get-Content -Raw .speckit/gestion-projet/gouvernance/sessions-d-un-lot.md), '(?s)<!-- state-report -->.*?```').Value
-  $report = gh api 'repos/Tetram76/bdtheque-claude/issues/<pr>/comments?per_page=100' --jq '[.[] | select(.body | startswith("<!-- state-report -->"))] | last | .body // ""' | Out-String
-  $titles = { param($text) [regex]::Matches($text, '(?m)^\s*(#{2,3} .+?)\s*$') | ForEach-Object { $_.Groups[1].Value } }
-  $expected = & $titles $form; $found = & $titles $report
-  if (($expected -join '|') -ceq ($found -join '|')) { 'form: ok' } else { 'form: differs'; $expected | Where-Object { $_ -cnotin $found } }
+  $head = gh api 'repos/Tetram76/bdtheque-claude/pulls/<pr>' --jq .head.sha
+  gh api "repos/Tetram76/bdtheque-claude/commits/$head/status" --jq '[.statuses[] | select(.context == "State report") | "\(.state): \(.description)"] | first // "no verdict"'
   ```
+
+  Only `success` lets the chantier be resumed. On `failure` or `no verdict`,
+  ask the session **in the same turn** for a report the CI accepts, then read
+  the verdict again; go no further without it.
 
   Archive it (consumption report checked, below; its branch and pull request
   stay), then start the session that resumes the chantier on the machine
