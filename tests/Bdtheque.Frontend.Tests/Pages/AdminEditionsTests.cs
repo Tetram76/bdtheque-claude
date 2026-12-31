@@ -40,7 +40,7 @@ public sealed class AdminEditionsTests : BunitContext, IDisposable
 
     private static readonly EditionAdminListItem Dupuis = new(
         Longway, new EditionSummary(Guid.Parse("01900000-0000-7000-8000-000000000002"), PublisherId, "Dupuis", Guid.NewGuid(), "Repérages", null, null),
-        null, EditionCategory.FirstEdition, AcquisitionMode.Trade, null, new DateTimeOffset(2026, 10, 9, 8, 0, 0, TimeSpan.Zero), 42);
+        TestCovers.LandscapeGeneric, EditionCategory.FirstEdition, AcquisitionMode.Trade, null, new DateTimeOffset(2026, 10, 9, 8, 0, 0, TimeSpan.Zero), 42);
 
     private static readonly EditionListFilters NoFilters = new(null, null, null, null);
 
@@ -123,7 +123,16 @@ public sealed class AdminEditionsTests : BunitContext, IDisposable
     {
         var covers = Open("").FindAll(".edition-row:not(.edition-row-head) .edition-cover .cover");
 
-        Assert.Equal([VisualMediaRoutes.Display(Cover.VisualId), null], covers.Select(cover => cover.GetAttribute("src")));
+        Assert.Equal([VisualMediaRoutes.Display(Cover.VisualId!.Value), null], covers.Select(cover => cover.GetAttribute("src")));
+    }
+
+    // fonctionnel/regles-metier/visuel-par-defaut.md.
+    [Fact]
+    public void GenericVisual_OfAnEditionALItalienne_HasTheShapeOfAHorizontalCover()
+    {
+        var landscapes = Open("").FindAll(".edition-row .edition-cover svg.cover").Select(cover => cover.ClassList.Contains("cover-landscape"));
+
+        Assert.Equal([true], landscapes);
     }
 
     [Fact]
@@ -382,7 +391,7 @@ public sealed class AdminEditionsTests : BunitContext, IDisposable
 
     private static readonly AlbumAdminListItem OtherLunesRow = new(
         new AlbumSummary(Guid.Parse("01900000-0000-7000-8000-0000000000a3"), "Et après ?", null, null, AlbumType.Regular, false, null, null, null, false),
-        null, [], null, null, 0, 0, AlbumCollectionState.OutsideCollection, new DateTimeOffset(2026, 1, 12, 8, 0, 0, TimeSpan.Zero), 9);
+        TestCovers.Generic, [], null, null, 0, 0, AlbumCollectionState.OutsideCollection, new DateTimeOffset(2026, 1, 12, 8, 0, 0, TimeSpan.Zero), 9);
 
     [Fact]
     public void Error_OfTheApi_IsPresentedInsteadOfTheList()

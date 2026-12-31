@@ -8,7 +8,7 @@
 * [Hiérarchie des univers](hierarchie-des-univers.md) - Un élément rattaché à un univers l'est à ses ancêtres.
 * [Ordre des albums dans une série](ordre-des-albums-dans-une-serie.md) - Hors-séries en dernier, tome puis date de première publication.
 * [Ordre des visuels d'une édition](ordre-des-visuels-d-une-edition.md) - Visuels par type dans un ordre fixe, puis par ordre d'affichage.
-* [Visuel par défaut](visuel-par-defaut.md) - Visuel générique pour toute édition sans couverture.
+* [Visuel par défaut](visuel-par-defaut.md) - Visuel générique pour toute édition sans couverture, en hauteur, ou en largeur pour une édition à l'italienne.
 * [Couverture d'un album](couverture-d-un-album.md) - Couverture d'un album : première couverture de sa plus ancienne édition illustrée, parmi ses éditions possédées dans un contexte de collection, parmi toutes ses éditions dans un contexte de base documentaire.
 * [Validation de l'ISBN](validation-de-l-isbn.md) - ISBN-10 et 13, chiffre de contrôle vérifié sans bloquer l'enregistrement, ISBN corrigé que suppose l'application, erreur acceptée pour un ISBN.
 * [Séquence théorique de tomes d'une série](sequence-theorique-de-tomes-d-une-serie.md) - Séquence des tomes attendus d'une série, référence des manquants et des rythmes de parution.

@@ -214,7 +214,7 @@ internal static class AlbumEndpoints
                             a.PersonalNotes,
                             a.Rating,
                             // That of its cards, the record being of the documentary base (fonctionnel/regles-metier/couverture-d-un-album.md).
-                            CoverVisual = a.CoverVisualOf(),
+                            Cover = a.CoverOf(),
                             Genres = context.Genres
                                 .Where(g => a.Genres.Any(o => o.Id == g.Id) || a.Series!.Genres.Any(o => o.Id == g.Id))
                                 .OrderBy(g => g.Label).ThenBy(g => g.Id)
@@ -239,7 +239,7 @@ internal static class AlbumEndpoints
 
         return new AlbumDetail(
             album.Album, album.State, album.FirstPublicationYear, album.FirstPublicationMonth, album.Summary, album.PersonalNotes,
-            EnumMapping.Map<ContractEnums.AlbumRating>(album.Rating), CatalogExpressions.ToCover(album.CoverVisual), album.Genres, universes, album.Contributions, editions,
+            EnumMapping.Map<ContractEnums.AlbumRating>(album.Rating), album.Cover, album.Genres, universes, album.Contributions, editions,
             album.PurchaseIntent, seriesAlbums, album.CreatedAt, album.ModifiedAt);
     }
 
@@ -273,12 +273,12 @@ internal static class AlbumEndpoints
     // An album as a row of the list of the consultation, with its cover among all its editions, or among its owned ones only.
     private static readonly Expression<Func<Album, AlbumCatalogListItem>> CatalogListItem =
         CatalogExpressions.Expand((Album a) => new AlbumCatalogListItem(
-            a.ToSummary(), CatalogExpressions.ToCover(a.CoverVisualOf()), a.CreditedAuthors(), a.FirstPublicationYear, a.FirstPublicationMonth,
+            a.ToSummary(), a.CoverOf(), a.CreditedAuthors(), a.FirstPublicationYear, a.FirstPublicationMonth,
             EnumMapping.Map<ContractEnums.AlbumRating>(a.Rating), a.CollectionState()));
 
     private static readonly Expression<Func<Album, AlbumCatalogListItem>> CatalogListItemOfOwnedEditions =
         CatalogExpressions.Expand((Album a) => new AlbumCatalogListItem(
-            a.ToSummary(), CatalogExpressions.ToCover(a.Editions.Where(e => e.IsOwned()).CoverVisualAmong()), a.CreditedAuthors(),
+            a.ToSummary(), a.Editions.Where(e => e.IsOwned()).CoverAmong(), a.CreditedAuthors(),
             a.FirstPublicationYear, a.FirstPublicationMonth, EnumMapping.Map<ContractEnums.AlbumRating>(a.Rating), a.CollectionState()));
 
     /// <summary>
@@ -363,7 +363,7 @@ internal static class AlbumEndpoints
             .Select(CatalogExpressions.Expand((Edition e) => new
             {
                 Edition = e.ToSummary(),
-                Cover = CatalogExpressions.ToCover(e.CoverVisualOf()),
+                Cover = e.CoverOf(),
                 e.Category,
                 e.Binding,
                 e.PageCount,
@@ -407,7 +407,7 @@ internal static class AlbumEndpoints
 
     private static readonly Expression<Func<Album, AlbumAdminListItem>> AdminListItem = CatalogExpressions.Expand((Album a) => new AlbumAdminListItem(
         a.ToSummary(),
-        CatalogExpressions.ToCover(a.CoverVisualOf()),
+        a.CoverOf(),
         a.CreditedAuthors(),
         a.FirstPublicationYear,
         a.FirstPublicationMonth,

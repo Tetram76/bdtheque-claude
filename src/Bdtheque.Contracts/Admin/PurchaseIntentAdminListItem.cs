@@ -18,7 +18,7 @@ public sealed record PurchaseIntentAdminList(Page<PurchaseIntentAdminListItem> I
 /// </param>
 /// <param name="Edition">The edition targeted; <c>null</c> for an intent on the whole album, any edition doing.</param>
 /// <param name="Traits">What the summary of the edition targeted is built from; <c>null</c> for an intent on the whole album.</param>
-/// <param name="Cover">The cover of the album (fonctionnel/regles-metier/couverture-d-un-album.md); <c>null</c> for the generic visual.</param>
+/// <param name="Cover">The cover of the album (fonctionnel/regles-metier/couverture-d-un-album.md), or the generic visual.</param>
 /// <param name="IsConvertible">
 /// Whether the intent turns into one on the other target (fonctionnel/regles-metier/intention-d-acquisition.md): always for an intent
 /// on the album; for an intent on an edition, only when that edition is the only one of its album.
@@ -31,7 +31,7 @@ public sealed record PurchaseIntentAdminListItem(
     AlbumCollectionState State,
     EditionSummary? Edition,
     EditionTraits? Traits,
-    AlbumCover? Cover,
+    AlbumCover Cover,
     bool IsConvertible,
     DateTimeOffset CreatedAt,
     uint AlbumVersion);

@@ -35,7 +35,7 @@ public sealed class PurchaseIntentCatalogListTests(ApiWebApplicationFactory fact
         Assert.Null(row.Edition);
         Assert.Null(row.PublisherWebsite);
         // An album without an edition has no cover: the generic visual stands for it.
-        Assert.Null(row.Cover);
+        Assert.Equal(new AlbumCover(null, null), row.Cover);
         Assert.NotEqual(default, row.CreatedAt);
     }
 

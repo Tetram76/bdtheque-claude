@@ -25,7 +25,7 @@ internal static class DashboardEndpoints
 
     private static readonly Expression<Func<EditionSpotlight, SpotlightEdition>> SpotlightOf = CatalogExpressions.Expand(
         (EditionSpotlight s) => new SpotlightEdition(
-            s.Edition.Album.ToSummary(), s.Edition.ToSummary(), s.Edition.Publisher.Website, CatalogExpressions.ToCover(s.Edition.CoverVisualOf()),
+            s.Edition.Album.ToSummary(), s.Edition.ToSummary(), s.Edition.Publisher.Website, s.Edition.CoverOf(),
             s.Edition.Album.Summary));
 
     // Wrapped, so that a day with an edition but without cover is told apart from a day without edition.
@@ -34,7 +34,7 @@ internal static class DashboardEndpoints
 
     private static readonly Expression<Func<Edition, LatestEntry>> LatestEntryOf = CatalogExpressions.Expand(
         (Edition e) => new LatestEntry(
-            e.Album.ToSummary(), e.ToSummary(), e.Publisher.Website, CatalogExpressions.ToCover(e.CoverVisualOf()), e.AcquisitionDate,
+            e.Album.ToSummary(), e.ToSummary(), e.Publisher.Website, e.CoverOf(), e.AcquisitionDate,
             e.EnteredCollectionAt!.Value));
 
     /// <param name="day">

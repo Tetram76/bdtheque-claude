@@ -78,7 +78,7 @@ public sealed class CatalogAlbumCardTests(ApiWebApplicationFactory factory) : IC
     }
 
     [Fact]
-    public async Task Card_WithoutAnyCover_HasNone()
+    public async Task Card_WithoutAnyCover_HasTheGenericVisual()
     {
         var publisher = await CreatePublisherAsync("Lombard");
         var series = await CreateSeriesAsync("Thorgal");
@@ -89,7 +89,7 @@ public sealed class CatalogAlbumCardTests(ApiWebApplicationFactory factory) : IC
 
         var detail = await GetAsync<SeriesDetail>($"/catalog/series/{series.Id}");
 
-        Assert.Equal([null, null], detail.Albums.Select(a => a.Cover));
+        Assert.Equal([new AlbumCover(null, null), new AlbumCover(null, null)], detail.Albums.Select(a => a.Cover));
     }
 
     [Fact]
@@ -116,6 +116,38 @@ public sealed class CatalogAlbumCardTests(ApiWebApplicationFactory factory) : IC
                 (null, false, AlbumCollectionState.OutsideCollection),
             ],
             detail.Albums.Select(a => (a.Rating, a.Album.IsInCollection, a.State)));
+    }
+
+    // The generic visual is that of the edition that represents the album (fonctionnel/regles-metier/visuel-par-defaut.md): the
+    // oldest one the context presents, here among all of them, as its cover would be chosen.
+    [Fact]
+    public async Task Card_WithoutCover_HasTheGenericVisualInTheShapeOfItsOldestEdition()
+    {
+        var publisher = await CreatePublisherAsync("Les Humanoïdes associés");
+        var series = await CreateSeriesAsync("Le Garage hermétique");
+        var landscape = await CreateAlbumAsync(null, series.Id, volume: 1);
+        await CreateOwnedEditionAsync(landscape.Id, publisher.Id, null);
+        await CreateOwnedEditionAsync(landscape.Id, publisher.Id, 2005, BookOrientation.Portrait);
+        await CreateIntendedEditionAsync(landscape.Id, publisher.Id, 1979, BookOrientation.Landscape);
+        var upright = await CreateAlbumAsync(null, series.Id, volume: 2);
+        await CreateOwnedEditionAsync(upright.Id, publisher.Id, 1980, BookOrientation.Portrait);
+        await CreateOwnedEditionAsync(upright.Id, publisher.Id, 2006, BookOrientation.Landscape);
+        var withoutEdition = await CreateAlbumAsync(null, series.Id, volume: 3);
+        // A cover keeps its own proportions, that of a more recent edition included.
+        var illustrated = await CreateAlbumAsync(null, series.Id, volume: 4);
+        await CreateOwnedEditionAsync(illustrated.Id, publisher.Id, 1981, BookOrientation.Landscape);
+        var cover = await UploadAsync(
+            illustrated.Id, await CreateOwnedEditionAsync(illustrated.Id, publisher.Id, 2007, BookOrientation.Landscape), VisualType.Cover);
+
+        var detail = await GetAsync<SeriesDetail>($"/catalog/series/{series.Id}");
+
+        var landscapeGeneric = new AlbumCover(null, null, IsLandscapeGeneric: true);
+        var uprightGeneric = new AlbumCover(null, null);
+        Assert.Equal(
+            [(landscape.Id, landscapeGeneric), (upright.Id, uprightGeneric), (withoutEdition.Id, uprightGeneric), (illustrated.Id, cover)],
+            detail.Albums.Select(a => (a.Album.Id, a.Cover)));
+        Assert.Equal([landscapeGeneric, uprightGeneric, uprightGeneric], detail.Overview.FirstVolumeCovers);
+        Assert.Equal(landscapeGeneric, (await GetAsync<AlbumDetail>($"/catalog/albums/{landscape.Id}")).Cover);
     }
 
     [Fact]
@@ -171,19 +203,19 @@ public sealed class CatalogAlbumCardTests(ApiWebApplicationFactory factory) : IC
         // "Chat du rabbin [Le]" < "Donjon" < "Klezmer".
         var chatEntry = bibliography[0].Series!;
         Assert.Equal(2, chatEntry.Overview.AlbumCount);
-        Assert.Equal([chatCover, null], chatEntry.Overview.FirstVolumeCovers);
+        Assert.Equal([chatCover, new AlbumCover(null, null)], chatEntry.Overview.FirstVolumeCovers);
         var chatCard = Assert.Single(chatEntry.Albums).Album;
-        Assert.Equal((chat1.Id, (AlbumRating?)AlbumRating.Good, (AlbumCover?)chatCover, true, AlbumCollectionState.InCollection),
+        Assert.Equal((chat1.Id, (AlbumRating?)AlbumRating.Good, chatCover, true, AlbumCollectionState.InCollection),
             (chatCard.Album.Id, chatCard.Rating, chatCard.Cover, chatCard.Album.IsInCollection, chatCard.State));
 
         var donjonEntry = bibliography[1].Series!;
         Assert.Empty(donjonEntry.Albums);
         Assert.Equal(4, donjonEntry.Overview.AlbumCount);
         // The first three, in the order of the series.
-        Assert.Equal([cover1, null, cover3], donjonEntry.Overview.FirstVolumeCovers);
+        Assert.Equal([cover1, new AlbumCover(null, null), cover3], donjonEntry.Overview.FirstVolumeCovers);
 
         var oneShotCard = bibliography[2].Album!.Album;
-        Assert.Equal((oneShot.Id, null), (oneShotCard.Album.Id, oneShotCard.Cover));
+        Assert.Equal((oneShot.Id, new AlbumCover(null, null)), (oneShotCard.Album.Id, oneShotCard.Cover));
     }
 
     [Fact]
@@ -205,9 +237,9 @@ public sealed class CatalogAlbumCardTests(ApiWebApplicationFactory factory) : IC
         var seriesEntry = works[0].Series!;
         Assert.Equal(2, seriesEntry.Overview.AlbumCount);
         Assert.Equal([firstCover, secondCover], seriesEntry.Overview.FirstVolumeCovers);
-        Assert.Equal([(second.Id, (AlbumCover?)secondCover)], seriesEntry.Albums.Select(a => (a.Album.Album.Id, a.Album.Cover)));
+        Assert.Equal([(second.Id, secondCover)], seriesEntry.Albums.Select(a => (a.Album.Album.Id, a.Album.Cover)));
         var oneShotCard = works[1].Album!.Album;
-        Assert.Equal((oneShot.Id, (AlbumRating?)AlbumRating.Average, null), (oneShotCard.Album.Id, oneShotCard.Rating, oneShotCard.Cover));
+        Assert.Equal((oneShot.Id, (AlbumRating?)AlbumRating.Average, new AlbumCover(null, null)), (oneShotCard.Album.Id, oneShotCard.Rating, oneShotCard.Cover));
     }
 
     private async Task<T> GetAsync<T>(string uri) => (await _client.GetFromJsonAsync<T>(uri))!;
@@ -222,29 +254,31 @@ public sealed class CatalogAlbumCardTests(ApiWebApplicationFactory factory) : IC
             title, null, null, null, false, false, false, null, null, NoTemplate, [], [], contributions ?? []));
 
     private Task<AlbumForm> CreateAlbumAsync(
-        string title, Guid? seriesId, int? volume = null, AlbumRating? rating = null, Guid[]? genreIds = null,
+        string? title, Guid? seriesId, int? volume = null, AlbumRating? rating = null, Guid[]? genreIds = null,
         ContributionContent[]? contributions = null, AlbumType type = AlbumType.Regular, bool specialIssue = false, int? start = null,
         int? end = null, Guid[]? universeIds = null) =>
         PostAsync<AlbumForm>("/admin/albums", new AlbumContent(
             title, null, seriesId, type, specialIssue, volume, start, end, null, null, null, null, rating, genreIds ?? [], universeIds ?? [],
             contributions ?? []));
 
-    private async Task<Guid> CreateOwnedEditionAsync(Guid albumId, Guid publisherId, int? publicationYear) =>
+    private async Task<Guid> CreateOwnedEditionAsync(
+        Guid albumId, Guid publisherId, int? publicationYear, BookOrientation? orientation = null) =>
         (await PostAsync<EditionForm>(
             $"/admin/albums/{albumId}/editions",
             new CreateEditionRequest(
                 new EditionContent(
                     publisherId, null, publicationYear, null, null, null, null, null, null, null, false, true, null,
-                    AcquisitionMode.Purchase, false, null, null, null, false, null, null, null, null),
+                    AcquisitionMode.Purchase, false, null, null, null, false, null, null, null, null) with { Orientation = orientation },
                 await GetAlbumVersionAsync(albumId)))).Id;
 
     /// <returns>The edition targeted by the intent, not owned.</returns>
-    private async Task<Guid> CreateIntendedEditionAsync(Guid albumId, Guid publisherId, int? publicationYear)
+    private async Task<Guid> CreateIntendedEditionAsync(
+        Guid albumId, Guid publisherId, int? publicationYear, BookOrientation? orientation = null)
     {
         var intents = await PostAsync<PurchaseIntentsForm>(
             $"/admin/albums/{albumId}/purchase-intents",
             new CreatePurchaseIntentRequest(
-                new PurchaseIntentEditionContent(publisherId, null, publicationYear, null, null, null, null, null, null, null, true),
+                new PurchaseIntentEditionContent(publisherId, null, publicationYear, null, null, null, null, null, null, null, true) with { Orientation = orientation },
                 await GetAlbumVersionAsync(albumId)));
         return intents.Intents.Single(i => i.EditionId is not null).EditionId!.Value;
     }

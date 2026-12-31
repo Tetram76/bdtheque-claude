@@ -183,9 +183,13 @@
     --cover-width: var(--home-latest-cover-width);
 }
 
+/* In a grid of covers, the entries of a row share its height of covers and its line of titles, whatever the format of each
+   cover (decision of the user, #830): a cover is centred in that height, unless the theme stands it on a shelf. */
 .dashboard-latest li {
-    display: flex;
-    flex-direction: var(--home-latest-direction);
+    display: var(--home-latest-entry-display);
+    grid-row: var(--home-latest-entry-rows);
+    grid-template-rows: subgrid;
+    min-inline-size: 0;
     gap: var(--space-s) var(--space-m);
     padding-block: var(--home-latest-line-padding);
     border-block-end: var(--home-latest-line-rule);

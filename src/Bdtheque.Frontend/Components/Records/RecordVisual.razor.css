@@ -53,19 +53,34 @@
     color: var(--color-text-muted);
 }
 
-/* The piece of tape that holds the visual, across the middle of its top edge, in a theme that pastes it
-   (--record-visual-tape-display): placed in the row of the visual, whose area is its containing block. A decoration. */
-.record-visual::after {
+/* The piece of tape that holds the visual, across its top edge, around the middle of it, in a theme that pastes it
+   (--record-visual-tape-display), as it was laid by hand (--tape-…): placed in the row of the visual, whose area is its
+   containing block. That edge is the top of the row, or that of the cover of the visual, which is lower when it is
+   horizontal (--record-visual-edge, set by the page, a little under its anchor: that of a tilted cover is its highest
+   corner). The column of the visual is given with its end: without it, the area of a positioned element goes on to the
+   edge of the box. In a pile, each card has its own piece, shorter, on its own edge (decision of the user, #830): a single
+   one would hold the furthest card and leave the others held by nothing. A decoration. */
+.record-visual:not(:has(.cover-pile))::after,
+.record-visual ::deep .cover-pile .cover-slot::after {
+    --length: calc(4rem * var(--tape-length));
     content: "";
     display: var(--record-visual-tape-display);
     position: absolute;
     grid-row: 2;
-    grid-column: 1;
-    inset-block-start: -0.625rem;
-    inset-inline-start: calc(50% - 2rem);
-    inline-size: 4rem;
+    grid-column: 1 / 2;
+    inset-block-start: calc(var(--record-visual-edge, 0px) - 0.625rem - var(--tape-lift));
+    inset-inline-start: calc(50% + var(--tape-shift) - var(--length) / 2);
+    inline-size: var(--length);
     block-size: 1.25rem;
     background: var(--record-visual-tape);
-    rotate: -4deg;
+    clip-path: var(--tape-cut);
+    rotate: calc(-4deg + var(--tape-turn));
     pointer-events: none;
+}
+
+.record-visual ::deep .cover-pile .cover-slot::after {
+    --length: calc(3rem * var(--tape-length));
+    grid-area: auto;
+    inset-block-start: calc(anchor(var(--cover-anchor, --cover) top) - 0.4375rem - var(--tape-lift));
+    block-size: 1.125rem;
 }

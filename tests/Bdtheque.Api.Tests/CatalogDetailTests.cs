@@ -143,7 +143,7 @@ public sealed class CatalogDetailTests(ApiWebApplicationFactory factory) : IClas
         var edition = await CreateOwnedEditionAsync(album.Id, publisher.Id, 2020);
         await UploadAsync(album.Id, edition.Id, VisualType.BackCover);
 
-        Assert.Null((await GetAsync<AlbumDetail>($"/catalog/albums/{album.Id}")).Cover);
+        Assert.Equal(new AlbumCover(null, null), (await GetAsync<AlbumDetail>($"/catalog/albums/{album.Id}")).Cover);
     }
 
     [Fact]

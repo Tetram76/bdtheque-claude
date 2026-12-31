@@ -154,7 +154,7 @@ internal static class PurchaseIntentEndpoints
             p.Edition == null ? null : p.Edition.ToSummary(),
             p.Edition == null ? null : p.Edition.ToTraits(),
             p.Edition == null ? null : p.Edition.Publisher.Website,
-            CatalogExpressions.ToCover(p.Album.CoverVisualOf()),
+            p.Album.CoverOf(),
             p.CreatedAt));
 
     /// <summary>
@@ -186,7 +186,7 @@ internal static class PurchaseIntentEndpoints
                     p.Album.CollectionState(),
                     p.Edition == null ? null : p.Edition.ToSummary(),
                     p.Edition == null ? null : p.Edition.ToTraits(),
-                    CatalogExpressions.ToCover(p.Album.CoverVisualOf()),
+                    p.Album.CoverOf(),
                     // fonctionnel/regles-metier/intention-d-acquisition.md: an intent on an edition turns into one on the album only
                     // when that edition is the only one of the album; one on the album, which has no edition, always into one on an
                     // edition.

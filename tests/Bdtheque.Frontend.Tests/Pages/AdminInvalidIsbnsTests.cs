@@ -36,15 +36,15 @@ public sealed class AdminInvalidIsbnsTests : BunitContext, IDisposable
 
     private static readonly InvalidIsbnListItem Dargaud = new(
         Barracuda, new EditionSummary(Guid.Parse("01900000-0000-7000-8000-000000000001"), PublisherId, "Dargaud", null, null, 2010, "9782505008653"),
-        null, "9782505008651", true, AcquisitionMode.Purchase, 2010, false, new DateTimeOffset(2026, 9, 3, 8, 0, 0, TimeSpan.Zero), 41);
+        TestCovers.LandscapeGeneric, "9782505008651", true, AcquisitionMode.Purchase, 2010, false, new DateTimeOffset(2026, 9, 3, 8, 0, 0, TimeSpan.Zero), 41);
 
     private static readonly InvalidIsbnListItem Dupuis = new(
         Longway, new EditionSummary(Guid.Parse("01900000-0000-7000-8000-000000000002"), PublisherId, "Dupuis", null, null, 1974, "2800101234"),
-        null, "2800101237", false, null, null, false, new DateTimeOffset(2026, 10, 9, 8, 0, 0, TimeSpan.Zero), 42);
+        TestCovers.Generic, "2800101237", false, null, null, false, new DateTimeOffset(2026, 10, 9, 8, 0, 0, TimeSpan.Zero), 42);
 
     private static readonly InvalidIsbnListItem Glenat = new(
         Passagers, new EditionSummary(Guid.Parse("01900000-0000-7000-8000-000000000003"), PublisherId, "Glénat", null, null, 2001, "2-7234-3451"),
-        null, null, true, AcquisitionMode.Purchase, null, false, new DateTimeOffset(2026, 2, 2, 8, 0, 0, TimeSpan.Zero), 43);
+        TestCovers.Generic, null, true, AcquisitionMode.Purchase, null, false, new DateTimeOffset(2026, 2, 2, 8, 0, 0, TimeSpan.Zero), 43);
 
     private static readonly EditionListFilters NoFilters = new(null, null, null, null);
 
@@ -86,6 +86,15 @@ public sealed class AdminInvalidIsbnsTests : BunitContext, IDisposable
         Assert.Equal(
             [("entry", "B"), ("form", "search")],
             form.Children.Where(child => child.LocalName == "input").Select(input => (input.GetAttribute("name"), input.GetAttribute("value"))));
+    }
+
+    // fonctionnel/regles-metier/visuel-par-defaut.md.
+    [Fact]
+    public void GenericVisual_OfAnEditionALItalienne_HasTheShapeOfAHorizontalCover()
+    {
+        var landscapes = Open("").FindAll(".isbn-cover svg.cover").Select(cover => cover.ClassList.Contains("cover-landscape"));
+
+        Assert.Equal([true, false, false], landscapes);
     }
 
     [Fact]

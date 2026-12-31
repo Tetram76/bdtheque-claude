@@ -37,14 +37,14 @@ public sealed class AdminAlbumsTests : BunitContext, IDisposable
     private static readonly AlbumAdminListItem Blacksad = new(
         new AlbumSummary(Guid.Parse("01900000-0000-7000-8000-000000000002"), null, Guid.NewGuid(), "Blacksad",
             AlbumType.Omnibus, false, null, 1, 5, false),
-        null,
+        TestCovers.LandscapeGeneric,
         [new AuthorListItem(Guid.NewGuid(), "Díaz Canales", "Juan", null), new AuthorListItem(Guid.NewGuid(), "Guarnido", "Juanjo", null)],
         2023, 10, 0, 1, AlbumCollectionState.PurchaseIntent, new DateTimeOffset(2026, 10, 8, 8, 0, 0, TimeSpan.Zero), 42);
 
     private static readonly AlbumAdminListItem Bleu = new(
         new AlbumSummary(Guid.Parse("01900000-0000-7000-8000-000000000003"), "Le Bleu est une couleur chaude", null, null,
             AlbumType.Regular, false, null, null, null, false),
-        null, [], null, null, 0, 0, AlbumCollectionState.OutsideCollection, new DateTimeOffset(2026, 5, 14, 8, 0, 0, TimeSpan.Zero), 43);
+        TestCovers.Generic, [], null, null, 0, 0, AlbumCollectionState.OutsideCollection, new DateTimeOffset(2026, 5, 14, 8, 0, 0, TimeSpan.Zero), 43);
 
     private static readonly AlbumListFilters NoFilters = new(null, null, null, null, null, null);
 
@@ -112,6 +112,15 @@ public sealed class AdminAlbumsTests : BunitContext, IDisposable
                 ("Le Bleu est une couleur chaude", null, "—Non renseignée", "—Aucune édition", "Catalogué"),
             ],
             rows);
+    }
+
+    // fonctionnel/regles-metier/visuel-par-defaut.md.
+    [Fact]
+    public void GenericVisual_OfAnEditionALItalienne_HasTheShapeOfAHorizontalCover()
+    {
+        var landscapes = Open("").FindAll(".album-row .album-cover svg.cover").Select(cover => cover.ClassList.Contains("cover-landscape"));
+
+        Assert.Equal([true, false], landscapes);
     }
 
     [Fact]

@@ -291,6 +291,18 @@ public sealed class SeriesRecordTests : BunitContext, IDisposable
         Assert.NotNull(cards[1].QuerySelector("svg.cover-generic"));
     }
 
+    // fonctionnel/regles-metier/visuel-par-defaut.md.
+    [Fact]
+    public void GenericVisual_OfAnEditionALItalienne_HasTheShapeOfAHorizontalCover()
+    {
+        _catalog.Series = Series();
+
+        var cards = Open().FindAll(".album-card");
+
+        Assert.NotNull(cards[1].QuerySelector("svg.cover-landscape"));
+        Assert.Null(cards[2].QuerySelector("svg.cover-landscape"));
+    }
+
     [Fact]
     public void Pile_KeepsThreeCards_TheCoversOfTheFirstVolumes_ThenBlankCards()
     {
@@ -417,10 +429,10 @@ public sealed class SeriesRecordTests : BunitContext, IDisposable
     private static List<AlbumCard> Albums() =>
     [
         new(Album(0, "Premier", 1), AlbumRating.Good, new AlbumCover(FirstCover, new CoverPalette("#335577", "#112233", "#DDAA44")), AlbumCollectionState.InCollection),
-        new(Album(1, "Le Premier Cycle", null) with { Type = AlbumType.Omnibus, StartVolumeNumber = 1, EndVolumeNumber = 3 }, null, null, AlbumCollectionState.InCollection),
-        new(Album(2, "Cinquième", 5, owned: false), null, null, AlbumCollectionState.PurchaseIntent),
-        new(Album(3, null, 6, owned: false), null, null, AlbumCollectionState.OutsideCollection),
-        new(Album(4, "Carnets", 1) with { IsSpecialIssue = true }, null, null, AlbumCollectionState.InCollection),
+        new(Album(1, "Le Premier Cycle", null) with { Type = AlbumType.Omnibus, StartVolumeNumber = 1, EndVolumeNumber = 3 }, null, TestCovers.LandscapeGeneric, AlbumCollectionState.InCollection),
+        new(Album(2, "Cinquième", 5, owned: false), null, TestCovers.Generic, AlbumCollectionState.PurchaseIntent),
+        new(Album(3, null, 6, owned: false), null, TestCovers.Generic, AlbumCollectionState.OutsideCollection),
+        new(Album(4, "Carnets", 1) with { IsSpecialIssue = true }, null, TestCovers.Generic, AlbumCollectionState.InCollection),
     ];
 
     private static SeriesDetail Series()
@@ -438,7 +450,7 @@ public sealed class SeriesRecordTests : BunitContext, IDisposable
                 new ContributionItem(Guid.NewGuid(), pratt, ContributionRole.Illustrator, Created, Created),
             ],
             // The first regular volumes: the first with a cover, the fifth without; no third.
-            new SeriesOverview(5, [new AlbumCover(FirstCover, new CoverPalette("#335577", "#112233", "#DDAA44")), null]),
+            new SeriesOverview(5, [new AlbumCover(FirstCover, new CoverPalette("#335577", "#112233", "#DDAA44")), TestCovers.Generic]),
             Albums(),
             Created,
             Modified);

@@ -12703,15 +12703,8 @@
             "$ref": "#/components/schemas/AlbumSummary"
           },
           "cover": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "Its cover among all its editions, owned or targeted by a purchase intent\n(fonctionnel/regles-metier/couverture-d-un-album.md); `null` for the generic visual.",
-                "$ref": "#/components/schemas/AlbumCover"
-              }
-            ]
+            "description": "Its cover among all its editions, owned or targeted by a purchase intent\n(fonctionnel/regles-metier/couverture-d-un-album.md), or the generic visual.",
+            "$ref": "#/components/schemas/AlbumCover"
           },
           "authors": {
             "type": "array",
@@ -12836,15 +12829,8 @@
             ]
           },
           "cover": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "That of the album (fonctionnel/regles-metier/couverture-d-un-album.md), among all its editions, owned or not;\n`null` without any, the generic visual standing in for it (fonctionnel/regles-metier/visuel-par-defaut.md).",
-                "$ref": "#/components/schemas/AlbumCover"
-              }
-            ]
+            "description": "That of the album (fonctionnel/regles-metier/couverture-d-un-album.md), among all its editions, owned or not.",
+            "$ref": "#/components/schemas/AlbumCover"
           },
           "state": {
             "description": "Where the album stands with regard to the collection (fonctionnel/regles-metier/appartenance-a-la-collection.md), computed\nas in every list and record: the card presents it, without computing it.",
@@ -12885,15 +12871,8 @@
             "$ref": "#/components/schemas/AlbumSummary"
           },
           "cover": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "Its cover among the editions the list presents (fonctionnel/regles-metier/couverture-d-un-album.md): its owned editions only\nin the list limited to them, all its editions otherwise; `null` for the generic visual.",
-                "$ref": "#/components/schemas/AlbumCover"
-              }
-            ]
+            "description": "Its cover among the editions the list presents (fonctionnel/regles-metier/couverture-d-un-album.md): its owned editions only\nin the list limited to them, all its editions otherwise; or the generic visual.",
+            "$ref": "#/components/schemas/AlbumCover"
           },
           "authors": {
             "type": "array",
@@ -13107,16 +13086,31 @@
         "type": "object",
         "properties": {
           "visualId": {
-            "type": "string",
-            "description": "The visual, whose media `api` serves (VisualMediaRoutes).",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The visual, whose media `api` serves (VisualMediaRoutes); `null` for the generic visual.",
             "format": "uuid"
           },
           "palette": {
-            "description": "The colours drawn from it, e.g. for the spine of the album shown as a book.",
-            "$ref": "#/components/schemas/CoverPalette"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The colours drawn from the visual, e.g. for the spine of the album shown as a book; `null` for the generic visual.",
+                "$ref": "#/components/schemas/CoverPalette"
+              }
+            ]
+          },
+          "isLandscapeGeneric": {
+            "type": "boolean",
+            "description": "Whether the generic visual has the shape of a horizontal cover, that of an edition à l'italienne, rather than that of an\nupright one; `false` with a visual, which keeps its own proportions.",
+            "default": false
           }
         },
-        "description": "The cover of an album: a visual of one of its editions."
+        "description": "What represents an edition, or an album by one of its editions: a visual of the edition, or, without cover, the generic\nvisual standing in for it (fonctionnel/regles-metier/visuel-par-defaut.md)."
       },
       "AlbumDetail": {
         "required": [
@@ -13187,15 +13181,8 @@
             ]
           },
           "cover": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "That of the album (fonctionnel/regles-metier/couverture-d-un-album.md), among all its editions, owned or not, as on its cards:\nthe record is of the documentary base. `null` without any, the generic visual standing in for it\n(fonctionnel/regles-metier/visuel-par-defaut.md).",
-                "$ref": "#/components/schemas/AlbumCover"
-              }
-            ]
+            "description": "That of the album (fonctionnel/regles-metier/couverture-d-un-album.md), among all its editions, owned or not, as on its cards:\nthe record is of the documentary base. `null` without any, the generic visual standing in for it\n(fonctionnel/regles-metier/visuel-par-defaut.md).",
+            "$ref": "#/components/schemas/AlbumCover"
           },
           "genres": {
             "type": "array",
@@ -13269,15 +13256,8 @@
             "$ref": "#/components/schemas/EditionSummary"
           },
           "cover": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "Its first cover (fonctionnel/regles-metier/ordre-des-visuels-d-une-edition.md); `null` for the generic visual.",
-                "$ref": "#/components/schemas/AlbumCover"
-              }
-            ]
+            "description": "Its first cover (fonctionnel/regles-metier/ordre-des-visuels-d-une-edition.md), or the generic visual.",
+            "$ref": "#/components/schemas/AlbumCover"
           },
           "category": {
             "oneOf": [
@@ -15865,15 +15845,8 @@
             "$ref": "#/components/schemas/EditionSummary"
           },
           "cover": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "Its first cover (fonctionnel/regles-metier/ordre-des-visuels-d-une-edition.md); `null` for the generic visual.",
-                "$ref": "#/components/schemas/AlbumCover"
-              }
-            ]
+            "description": "Its first cover (fonctionnel/regles-metier/ordre-des-visuels-d-une-edition.md), or the generic visual.",
+            "$ref": "#/components/schemas/AlbumCover"
           },
           "category": {
             "oneOf": [
@@ -17713,15 +17686,8 @@
             "$ref": "#/components/schemas/EditionSummary"
           },
           "cover": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "Its first cover; `null` for the generic visual.",
-                "$ref": "#/components/schemas/AlbumCover"
-              }
-            ]
+            "description": "Its first cover, or the generic visual.",
+            "$ref": "#/components/schemas/AlbumCover"
           },
           "correctedIsbn": {
             "type": [
@@ -17846,15 +17812,8 @@
             "description": "Where the publisher of the edition leads, having no record of its own (fonctionnel/structure-de-l-application.md);\n`null` when unknown, the publisher being then no link."
           },
           "cover": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "The first cover of the edition; `null` without any.",
-                "$ref": "#/components/schemas/AlbumCover"
-              }
-            ]
+            "description": "The first cover of the edition, or the generic visual.",
+            "$ref": "#/components/schemas/AlbumCover"
           },
           "acquisitionDate": {
             "type": [
@@ -20091,15 +20050,8 @@
             ]
           },
           "cover": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "The cover of the album (fonctionnel/regles-metier/couverture-d-un-album.md); `null` for the generic visual.",
-                "$ref": "#/components/schemas/AlbumCover"
-              }
-            ]
+            "description": "The cover of the album (fonctionnel/regles-metier/couverture-d-un-album.md), or the generic visual.",
+            "$ref": "#/components/schemas/AlbumCover"
           },
           "isConvertible": {
             "type": "boolean",
@@ -20360,15 +20312,8 @@
             "description": "Where the publisher of the edition targeted leads (fonctionnel/presentation/libelle-d-une-edition.md); `null` when unknown,\nor for an intent on the whole album."
           },
           "cover": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "The cover of the album among all its editions, the list being a context of documentary base\n(fonctionnel/regles-metier/couverture-d-un-album.md); `null` for the generic visual.",
-                "$ref": "#/components/schemas/AlbumCover"
-              }
-            ]
+            "description": "The cover of the album among all its editions, the list being a context of documentary base\n(fonctionnel/regles-metier/couverture-d-un-album.md), or the generic visual.",
+            "$ref": "#/components/schemas/AlbumCover"
           },
           "createdAt": {
             "type": "string",
@@ -22532,7 +22477,7 @@
             "items": {
               "$ref": "#/components/schemas/AlbumCover"
             },
-            "description": "Those of its first int SeriesOverview.FirstVolumeCount regular volumes at most — neither\nomnibus nor special issue —, in the order of the series\n(fonctionnel/regles-metier/ordre-des-albums-dans-une-serie.md), `null` for a volume without cover. A place\nbeyond them is a generic card (visuel/fiche-serie/)."
+            "description": "Those of its first int SeriesOverview.FirstVolumeCount regular volumes at most — neither\nomnibus nor special issue —, in the order of the series\n(fonctionnel/regles-metier/ordre-des-albums-dans-une-serie.md), the generic visual for a volume without cover. A place\nbeyond them is a generic card (visuel/fiche-serie/)."
           }
         },
         "description": "What represents a series: the number of its albums, and the covers of its first volumes, whether the\nlist presents them or not (e.g. a series an author is credited on itself only)."
@@ -22589,15 +22534,8 @@
             "description": "Where the publisher of the edition leads, from the label of the edition (fonctionnel/presentation/libelle-d-une-edition.md);\n`null` when unknown, the publisher being then no link."
           },
           "cover": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "The first cover of the edition; `null` without any, the generic visual standing in for it.",
-                "$ref": "#/components/schemas/AlbumCover"
-              }
-            ]
+            "description": "The first cover of the edition, or the generic visual.",
+            "$ref": "#/components/schemas/AlbumCover"
           },
           "summary": {
             "type": [

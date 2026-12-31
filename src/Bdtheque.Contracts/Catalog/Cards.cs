@@ -8,19 +8,29 @@ namespace Bdtheque.Contracts.Catalog;
 /// and the works of a genre or of a universe.
 /// </summary>
 /// <param name="Cover">
-/// That of the album (fonctionnel/regles-metier/couverture-d-un-album.md), among all its editions, owned or not;
-/// <c>null</c> without any, the generic visual standing in for it (fonctionnel/regles-metier/visuel-par-defaut.md).
+/// That of the album (fonctionnel/regles-metier/couverture-d-un-album.md), among all its editions, owned or not.
 /// </param>
 /// <param name="State">
 /// Where the album stands with regard to the collection (fonctionnel/regles-metier/appartenance-a-la-collection.md), computed
 /// as in every list and record: the card presents it, without computing it.
 /// </param>
-public sealed record AlbumCard(AlbumSummary Album, AlbumRating? Rating, AlbumCover? Cover, AlbumCollectionState State);
+public sealed record AlbumCard(AlbumSummary Album, AlbumRating? Rating, AlbumCover Cover, AlbumCollectionState State);
 
-/// <summary>The cover of an album: a visual of one of its editions.</summary>
-/// <param name="VisualId">The visual, whose media <c>api</c> serves (<see cref="VisualMediaRoutes"/>).</param>
-/// <param name="Palette">The colours drawn from it, e.g. for the spine of the album shown as a book.</param>
-public sealed record AlbumCover(Guid VisualId, CoverPalette Palette);
+/// <summary>
+/// What represents an edition, or an album by one of its editions: a visual of the edition, or, without cover, the generic
+/// visual standing in for it (fonctionnel/regles-metier/visuel-par-defaut.md).
+/// </summary>
+/// <param name="VisualId">
+/// The visual, whose media <c>api</c> serves (<see cref="VisualMediaRoutes"/>); <c>null</c> for the generic visual.
+/// </param>
+/// <param name="Palette">
+/// The colours drawn from the visual, e.g. for the spine of the album shown as a book; <c>null</c> for the generic visual.
+/// </param>
+/// <param name="IsLandscapeGeneric">
+/// Whether the generic visual has the shape of a horizontal cover, that of an edition à l'italienne, rather than that of an
+/// upright one; <c>false</c> with a visual, which keeps its own proportions.
+/// </param>
+public sealed record AlbumCover(Guid? VisualId, CoverPalette? Palette, bool IsLandscapeGeneric = false);
 
 /// <summary>
 /// The three colours drawn from a cover (visuel/dashboard/la-couverture-du-jour.md), each in the hexadecimal notation
@@ -39,10 +49,10 @@ public sealed record CoverPalette(string Dominant, string Deep, string Accent);
 /// <param name="FirstVolumeCovers">
 /// Those of its first <see cref="SeriesOverview.FirstVolumeCount"/> regular volumes at most — neither
 /// omnibus nor special issue —, in the order of the series
-/// (fonctionnel/regles-metier/ordre-des-albums-dans-une-serie.md), <c>null</c> for a volume without cover. A place
+/// (fonctionnel/regles-metier/ordre-des-albums-dans-une-serie.md), the generic visual for a volume without cover. A place
 /// beyond them is a generic card (visuel/fiche-serie/).
 /// </param>
-public sealed record SeriesOverview(int AlbumCount, IReadOnlyList<AlbumCover?> FirstVolumeCovers)
+public sealed record SeriesOverview(int AlbumCount, IReadOnlyList<AlbumCover> FirstVolumeCovers)
 {
     /// <summary>How many first volumes represent a series: the pile of three covers of the mockups (visuel/fiche-serie/).</summary>
     public const int FirstVolumeCount = 3;

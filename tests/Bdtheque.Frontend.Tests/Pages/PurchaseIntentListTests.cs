@@ -41,7 +41,7 @@ public sealed class PurchaseIntentListTests : BunitContext, IDisposable
         null,
         null,
         null,
-        null,
+        TestCovers.LandscapeGeneric,
         new DateTimeOffset(2026, 5, 2, 10, 0, 0, TimeSpan.Zero));
 
     private static readonly PurchaseIntentListItem WithoutSite = OnEdition with
@@ -115,6 +115,15 @@ public sealed class PurchaseIntentListTests : BunitContext, IDisposable
         Assert.Equal("Possédé", Text(rows[0].QuerySelector(".intent-state")!));
         Assert.Equal("Intention", Text(rows[1].QuerySelector(".intent-state")!));
         Assert.Contains("14/03/2026", Text(rows[0].QuerySelector(".intent-created")!));
+    }
+
+    // fonctionnel/regles-metier/visuel-par-defaut.md.
+    [Fact]
+    public void GenericVisual_OfAnEditionALItalienne_HasTheShapeOfAHorizontalCover()
+    {
+        Answer([OnAlbum], totalCount: 1);
+
+        Assert.NotNull(Open("").Find(".intent-cover svg.cover-landscape"));
     }
 
     [Fact]

@@ -42,7 +42,7 @@ public sealed class SeriesAdminListTests(ApiWebApplicationFactory factory) : ICl
         Assert.True(row.IsComplete);
         // The pile of covers and the number of albums are those of the consultation (SeriesOverview).
         Assert.Equal(2, row.Overview.AlbumCount);
-        Assert.Equal([cover, null], row.Overview.FirstVolumeCovers);
+        Assert.Equal([cover, new AlbumCover(null, null)], row.Overview.FirstVolumeCovers);
         Assert.Equal(form.Version, row.Version);
         Assert.NotEqual(default, row.ModifiedAt);
     }

@@ -19,7 +19,7 @@
     @foreach (var row in Rows)
     {
         <div class="album-row" role="row">
-            <span class="album-cover" role="cell"><Cover VisualId="row.Cover?.VisualId" /></span>
+            <span class="album-cover" role="cell"><Cover VisualId="row.Cover.VisualId" Landscape="row.Cover.IsLandscapeGeneric" /></span>
             <span class="album-main" role="cell">
                 <RowEntry Detail="@RecordSearch.AuthorNames(row.Authors)">
                     <a href="@AppPaths.Album(row.Album.Id)"><LabelText Text="@Labels.Album(row.Album, LabelFormat)" /></a>

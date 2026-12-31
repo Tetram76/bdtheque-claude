@@ -1,7 +1,9 @@
 extern alias frontend;
 
 using System.Text.RegularExpressions;
+using Bdtheque.EndToEnd.Tests.Theming;
 using frontend::Bdtheque.Frontend.Navigation;
+using frontend::Bdtheque.Frontend.Theming;
 
 namespace Bdtheque.EndToEnd.Tests;
 
@@ -73,6 +75,96 @@ public sealed class SeriesRecordTests(RecordsApplication application) : BrowserT
     // The shelf drawn under the visual of the head of the record, or none.
     private static Task<string> ShelfDisplayAsync(IPage page) =>
         page.EvaluateAsync<string>("() => { const stand = document.querySelector('.record-visual .record-stand'); return stand ? getComputedStyle(stand, '::before').display : 'none'; }");
+
+    // The cover of an album, and each card of the pile of a series, which a single tape would leave held by nothing (decision of
+    // the user, #830); at both ends of what is drawn at random.
+    [Theory]
+    [InlineData(1440, true, 0)]
+    [InlineData(1440, false, 0.999)]
+    [InlineData(414, true, 0.999)]
+    [InlineData(414, false, 0)]
+    public async Task Fanzine_Tape_IsAcrossTheTopEdgeOfEachCover_WhateverItsFormat(int width, bool landscape, double drawn)
+    {
+        var page = await NewPageInThemeAsync(ThemeCatalog.Fanzine.Key, new ViewportSize { Width = width, Height = 900 });
+        await Tape.DrawAlwaysAsync(page, drawn);
+        foreach (var (record, holders, count) in new[]
+        {
+            (AppPaths.Album(Application.AlbumId), ".record-visual", 1),
+            (AppPaths.SeriesRecord(Application.SeriesId), ".record-visual .cover-slot", 3),
+        })
+        {
+            await PageReadiness.GotoAsync(page, record);
+            await Tape.GiveCoversTheFormatAsync(page, landscape);
+
+            var edges = await Tape.EdgesUnderAsync(page.Locator(holders));
+
+            Assert.Equal(count, edges.Length);
+            Assert.All(edges, edge => Assert.InRange(edge, 0.25, 0.75));
+            Assert.All(await Tape.OffsetsFromTheMiddleAsync(page.Locator(holders)), offset => Assert.InRange(offset, 0, Tape.FurthestFromTheMiddle));
+        }
+
+        // No tape left over the whole pile.
+        Assert.Equal("none", await page.Locator(".record-visual").EvaluateAsync<string>("visual => getComputedStyle(visual, '::after').content"));
+    }
+
+    // Each piece its own, drawn at each display of a page and kept as long as it is displayed, at another address of its own too.
+    [Fact]
+    public async Task Fanzine_PiecesOfTape_AreEachLaidTheirOwnWay_DrawnAgainAtEachDisplay()
+    {
+        const string Cards = ".record-visual .cover-slot";
+        var record = AppPaths.SeriesRecord(Application.SeriesId);
+        var page = await NewPageAsync(ThemeCatalog.Fanzine.Key);
+        await PageReadiness.GotoAsync(page, record);
+        var laid = await Tape.LaidAsync(page.Locator(Cards));
+
+        Assert.Equal(3, laid.Distinct().Count());
+        Assert.All(laid, tape => Assert.Contains("polygon(", tape));
+
+        // An enhanced navigation to the same page, which sets its attributes again, then to another and back.
+        await NavigateAsync(page, $"{record}?again=1");
+        Assert.Equal(laid, await Tape.LaidAsync(page.Locator(Cards)));
+
+        await NavigateAsync(page, AppPaths.Album(Application.AlbumId));
+        await NavigateAsync(page, record);
+        Assert.Empty(laid.Intersect(await Tape.LaidAsync(page.Locator(Cards))));
+    }
+
+    // The navigation of a link of the application, which keeps the document and its scripts, awaited to its end.
+    private static async Task NavigateAsync(IPage page, string path) => await page.EvaluateAsync("""
+        path => new Promise(resolve => {
+            const loaded = () => {
+                Blazor.removeEventListener('enhancedload', loaded);
+                resolve();
+            };
+            Blazor.addEventListener('enhancedload', loaded);
+            Blazor.navigateTo(path);
+        })
+        """, path);
+
+    // Centred in the place of an upright cover, but in the bookshop, which stands it on its shelf (visuel/fiche-album/contenu.md).
+    [Theory, InEachTheme]
+    public async Task HorizontalCover_OfAnAlbum_IsCentredInTheHeightOfAnUprightOne(string theme)
+    {
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, AppPaths.Album(Application.AlbumId));
+        await Tape.GiveCoversTheFormatAsync(page, landscape: false);
+        var upright = await page.Locator(".album-cover .cover").BoundingBoxAsync();
+        await Tape.GiveCoversTheFormatAsync(page, landscape: true);
+        var horizontal = await page.Locator(".album-cover .cover").BoundingBoxAsync();
+
+        Assert.NotNull(upright);
+        Assert.NotNull(horizontal);
+        Assert.True(horizontal.Height < upright.Height * 0.75, "The cover is not horizontal.");
+        var (above, below) = (horizontal.Y - upright.Y, upright.Y + upright.Height - horizontal.Y - horizontal.Height);
+        if (theme == ThemeCatalog.Librairie.Key)
+        {
+            Assert.Equal(0, below, 2.0);
+        }
+        else
+        {
+            Assert.Equal(above, below, 3.0);
+        }
+    }
 
     [Theory, InEachTheme]
     public async Task RestOfTheSeries_LeadsToTheRecordOfTheSeries(string theme)

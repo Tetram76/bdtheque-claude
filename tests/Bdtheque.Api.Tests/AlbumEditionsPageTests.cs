@@ -71,7 +71,7 @@ public sealed class AlbumEditionsPageTests(ApiWebApplicationFactory factory) : I
             (first.Cover, first.Category, first.Binding, first.PageCount, first.AcquisitionMode, first.AcquisitionYear, first.VisualCount));
         var second = page.Editions[1];
         Assert.Equal(
-            (null, null, null, AcquisitionMode.Gift, 0),
+            (new AlbumCover(null, null), null, null, AcquisitionMode.Gift, 0),
             (second.Cover, second.Category, second.AcquisitionYear, second.AcquisitionMode, second.VisualCount));
 
         var intent = Assert.Single(page.PurchaseIntents);

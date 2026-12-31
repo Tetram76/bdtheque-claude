@@ -98,17 +98,17 @@ internal static class CatalogWorks
                 [.. albums[id]
                     .Where(a => a.IsRegularVolume)
                     .Take(SeriesOverview.FirstVolumeCount)
-                    .Select(a => CatalogExpressions.ToCover(a.CoverVisual))]));
+                    .Select(a => a.Cover)]));
     }
 
     // An album of a series, with its cover among all its editions, or among its owned ones only.
     private static readonly Expression<Func<Album, SeriesAlbumCover>> SeriesAlbum =
         CatalogExpressions.Expand((Album a) => new SeriesAlbumCover(
-            a.SeriesId!.Value, a.Type == AlbumType.Regular && !a.IsSpecialIssue, a.CoverVisualOf()));
+            a.SeriesId!.Value, a.Type == AlbumType.Regular && !a.IsSpecialIssue, a.CoverOf()));
 
     private static readonly Expression<Func<Album, SeriesAlbumCover>> SeriesAlbumOfOwnedEditions =
         CatalogExpressions.Expand((Album a) => new SeriesAlbumCover(
-            a.SeriesId!.Value, a.Type == AlbumType.Regular && !a.IsSpecialIssue, a.Editions.Where(e => e.IsOwned()).CoverVisualAmong()));
+            a.SeriesId!.Value, a.Type == AlbumType.Regular && !a.IsSpecialIssue, a.Editions.Where(e => e.IsOwned()).CoverAmong()));
 
-    private sealed record SeriesAlbumCover(Guid SeriesId, bool IsRegularVolume, CatalogExpressions.CoverVisual? CoverVisual);
+    private sealed record SeriesAlbumCover(Guid SeriesId, bool IsRegularVolume, AlbumCover Cover);
 }

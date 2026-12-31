@@ -89,7 +89,7 @@
                 {
                     var label = Labels.Album(row.Album, _settings!.AlbumLabelFormat);
                     <div class="album-row" role="row">
-                        <span class="album-cover" role="cell"><Cover VisualId="row.Cover?.VisualId" /></span>
+                        <span class="album-cover" role="cell"><Cover VisualId="row.Cover.VisualId" Landscape="row.Cover.IsLandscapeGeneric" /></span>
                         <span class="album-main" role="cell">
                             <RowEntry Saved="@(row.Album.Id == _query.Saved)" Detail="@AuthorsText(row)"><LabelText Text="@label" /></RowEntry>
                         </span>

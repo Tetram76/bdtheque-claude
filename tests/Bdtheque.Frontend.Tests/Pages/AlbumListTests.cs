@@ -32,14 +32,14 @@ public sealed class AlbumListTests : BunitContext, IDisposable
     private static readonly AlbumCatalogListItem Blacksad = new(
         new AlbumSummary(Guid.Parse("01900000-0000-7000-8000-000000000002"), "Quelque part entre les ombres", Guid.NewGuid(), "Blacksad",
             AlbumType.Regular, false, 1, null, null, false),
-        null,
+        TestCovers.LandscapeGeneric,
         [new AuthorListItem(Guid.NewGuid(), "Díaz Canales", "Juan", null), new AuthorListItem(Guid.NewGuid(), "Guarnido", "Juanjo", null)],
         2000, 11, null, AlbumCollectionState.PurchaseIntent);
 
     private static readonly AlbumCatalogListItem Bleu = new(
         new AlbumSummary(Guid.Parse("01900000-0000-7000-8000-000000000003"), "Le Bleu est une couleur chaude", null, null,
             AlbumType.Regular, false, null, null, null, false),
-        null, [], null, null, null, AlbumCollectionState.OutsideCollection);
+        TestCovers.Generic, [], null, null, null, AlbumCollectionState.OutsideCollection);
 
     private static readonly AlbumListFilters NoFilters = new(null, null, null, null, null, null);
 
@@ -117,6 +117,15 @@ public sealed class AlbumListTests : BunitContext, IDisposable
             Assert.True(bleu.QuerySelector(cell)!.HasAttribute("data-none"));
             Assert.False(bijoux.QuerySelector(cell)!.HasAttribute("data-none"));
         });
+    }
+
+    // fonctionnel/regles-metier/visuel-par-defaut.md.
+    [Fact]
+    public void GenericVisual_OfAnEditionALItalienne_HasTheShapeOfAHorizontalCover()
+    {
+        var landscapes = Open("").FindAll(".album-row .album-cover svg.cover").Select(cover => cover.ClassList.Contains("cover-landscape"));
+
+        Assert.Equal([true, false], landscapes);
     }
 
     [Fact]

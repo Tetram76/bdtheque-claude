@@ -16,7 +16,7 @@ namespace Bdtheque.Contracts.Catalog;
 /// </param>
 /// <param name="Cover">
 /// The cover of the album among all its editions, the list being a context of documentary base
-/// (fonctionnel/regles-metier/couverture-d-un-album.md); <c>null</c> for the generic visual.
+/// (fonctionnel/regles-metier/couverture-d-un-album.md), or the generic visual.
 /// </param>
 /// <param name="CreatedAt">When the intent was set.</param>
 public sealed record PurchaseIntentListItem(
@@ -26,7 +26,7 @@ public sealed record PurchaseIntentListItem(
     EditionSummary? Edition,
     EditionTraits? Traits,
     string? PublisherWebsite,
-    AlbumCover? Cover,
+    AlbumCover Cover,
     DateTimeOffset CreatedAt);
 
 /// <summary>

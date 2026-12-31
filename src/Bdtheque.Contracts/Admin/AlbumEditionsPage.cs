@@ -19,11 +19,11 @@ public sealed record AlbumEditionsPage(
     IReadOnlyList<AlbumPurchaseIntentItem> PurchaseIntents);
 
 /// <summary>An owned edition of the album, as its row presents it: its label, what it is, and its copy.</summary>
-/// <param name="Cover">Its first cover (fonctionnel/regles-metier/ordre-des-visuels-d-une-edition.md); <c>null</c> for the generic visual.</param>
+/// <param name="Cover">Its first cover (fonctionnel/regles-metier/ordre-des-visuels-d-une-edition.md), or the generic visual.</param>
 /// <param name="AcquisitionYear">The year of its acquisition date, if known.</param>
 public sealed record AlbumEditionItem(
     EditionSummary Edition,
-    AlbumCover? Cover,
+    AlbumCover Cover,
     EditionCategory? Category,
     BindingType? Binding,
     int? PageCount,

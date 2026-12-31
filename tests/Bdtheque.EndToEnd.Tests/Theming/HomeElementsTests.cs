@@ -151,6 +151,90 @@ public sealed class CollectionHomeElementsTests(CollectionApplication applicatio
         Assert.False(await CouvertureThemeTests.ScrollsSidewaysAsync(page), "The home page scrolls sideways.");
     }
 
+    [Theory]
+    [InlineData(1440, true, 0)]
+    [InlineData(1440, false, 0.999)]
+    [InlineData(414, true, 0.999)]
+    [InlineData(414, false, 0)]
+    public async Task Fanzine_Tape_IsAcrossTheTopEdgeOfEachCover_WhateverItsFormat(int width, bool landscape, double drawn)
+    {
+        var blank = await NewPageInThemeAsync(ThemeCatalog.Fanzine.Key, new ViewportSize { Width = width, Height = 900 });
+        await Tape.DrawAlwaysAsync(blank, drawn);
+        var page = await HomeElements.OpenAsync(blank);
+        await Tape.GiveCoversTheFormatAsync(page, landscape);
+
+        var edges = await Tape.EdgesUnderAsync(page.Locator(":is(.dashboard-spotlight, .dashboard-latest) .cover-slot"));
+
+        Assert.True(edges.Length > 1, "The spotlight and the latest arrivals have no cover.");
+        Assert.All(edges, edge => Assert.InRange(edge, 0.25, 0.75));
+        var offsets = await Tape.OffsetsFromTheMiddleAsync(page.Locator(":is(.dashboard-spotlight, .dashboard-latest) .cover-slot"));
+        Assert.All(offsets, offset => Assert.InRange(offset, 0, Tape.FurthestFromTheMiddle));
+    }
+
+    // Of the themes that lay the covers in a grid only, hence no row per offered theme: the bookshop stands its covers on a shelf
+    // (LibrairieThemeTests), and the others have no grid of covers.
+    [Theory]
+    [InlineData("couverture", 1440), InlineData("couverture", 414)]
+    [InlineData("planche", 1440), InlineData("planche", 414)]
+    [InlineData("fanzine", 1440), InlineData("fanzine", 414)]
+    public async Task LatestArrivals_OfARow_HaveTheirTitlesAligned_AndTheirCoversCentred_WhateverTheirFormat(string gridTheme, int width)
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(gridTheme, new ViewportSize { Width = width, Height = 900 }));
+        await Tape.GiveCoversTheFormatAsync(page, landscape: false);
+        await Tape.GiveCoversTheFormatAsync(page, landscape: true, ".dashboard-latest li:nth-child(2) .cover");
+        // A title on one line beside longer ones, whose publisher follows it all the same.
+        await page.Locator(".dashboard-latest li:nth-child(1) > div > a").EvaluateAsync("link => link.textContent = 'Un titre assez long pour passer à la ligne'");
+        await page.Locator(".dashboard-latest li:nth-child(2) > div > a").EvaluateAsync("link => link.textContent = 'Court'");
+
+        // For the first two entries, side by side at any width: the top of the entry, the middle of the cover, the top and the
+        // bottom of the title, the top of the mention.
+        var entries = await page.Locator(".dashboard-latest li:nth-child(-n+2)").EvaluateAllAsync<double[][]>("""
+            entries => entries.map(entry => {
+                const cover = entry.querySelector('.cover').getBoundingClientRect();
+                const title = entry.querySelector('div > a').getBoundingClientRect();
+                return [entry.getBoundingClientRect().top, cover.top + cover.height / 2, title.top, title.bottom,
+                    entry.querySelector('.dashboard-muted').getBoundingClientRect().top];
+            })
+            """);
+
+        Assert.Equal(2, entries.Length);
+        var (upright, horizontal) = (entries[0], entries[1]);
+        Assert.Equal(upright[0], horizontal[0], 1.0);
+        Assert.Equal(upright[1], horizontal[1], 2.0);
+        Assert.Equal(upright[2], horizontal[2], 1.0);
+        Assert.Equal(upright[4] - upright[3], horizontal[4] - horizontal[3], 1.0);
+    }
+
+    // The generic visual of an edition à l'italienne, which the test collection does not have: as large as the slot of the cover
+    // of the magazine allows, in the proportions of a horizontal cover (fonctionnel/regles-metier/visuel-par-defaut.md, #830).
+    [Theory, InlineData(1440), InlineData(1024), InlineData(768), InlineData(414), InlineData(320)]
+    public async Task Magazine_HorizontalGenericVisual_FillsTheSlotOfTheCover_WithoutGoingPastIt(int width)
+    {
+        var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(ThemeCatalog.Magazine.Key, new ViewportSize { Width = width, Height = 900 }));
+
+        var sizes = await page.EvaluateAsync<double[]>("""
+            () => {
+                const cover = document.querySelector("[data-area='spotlight'] .cover");
+                const visual = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                // The scope of the isolated styles of the component, which the application writes on every cover.
+                for (const { name } of cover.attributes)
+                    if (name.startsWith('b-'))
+                        visual.setAttribute(name, '');
+                visual.setAttribute('class', 'cover cover-generic cover-landscape');
+                visual.setAttribute('viewBox', '0 0 40 30');
+                cover.replaceWith(visual);
+                const slot = visual.parentElement;
+                return [visual.clientWidth, visual.clientHeight, slot.clientWidth, slot.clientHeight];
+            }
+            """);
+
+        Assert.Equal(4 / 3.0, sizes[0] / sizes[1], 0.05);
+        Assert.InRange(sizes[0], 1, sizes[2]);
+        Assert.InRange(sizes[1], 1, sizes[3]);
+        Assert.True(sizes[2] - sizes[0] <= 40 || sizes[3] - sizes[1] <= 40,
+            $"The visual, {sizes[0]} by {sizes[1]} px, does not fill its slot of {sizes[2]} by {sizes[3]} px.");
+    }
+
     [Fact]
     public async Task Magazine_LinkOfTheTag_IsWholeOnceReachedByTheKeyboard()
     {

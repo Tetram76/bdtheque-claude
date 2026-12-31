@@ -563,7 +563,10 @@
   "excludedRules": [
     {
       "file": "src/Bdtheque.Frontend/wwwroot/themes/magazine.css",
-      "rules": ["[data-theme=\"magazine\"] [data-area=\"spotlight\"] .cover-volume svg.cover"],
+      "rules": [
+        "[data-theme=\"magazine\"] [data-area=\"spotlight\"] .cover-volume svg.cover",
+        "[data-theme=\"magazine\"] [data-area=\"spotlight\"] .cover-volume svg.cover-landscape"
+      ],
       "reason": "La couverture dessinée d'un tome à la une ne paraît que pour une édition sans visuel tirée au hasard chaque jour : le parcours ne peut pas compter sur elle."
     },
     {

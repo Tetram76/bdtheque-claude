@@ -37,7 +37,7 @@ public sealed class AdminPurchaseIntentsTests : BunitContext, IDisposable
 
     // On the whole album, which has no edition.
     private static readonly PurchaseIntentAdminListItem OnAlbum = new(
-        Guid.Parse("01900000-0000-7000-8000-000000000001"), Blacksad, AlbumCollectionState.PurchaseIntent, null, null, null, true,
+        Guid.Parse("01900000-0000-7000-8000-000000000001"), Blacksad, AlbumCollectionState.PurchaseIntent, null, null, TestCovers.Generic, true,
         new DateTimeOffset(2026, 10, 8, 8, 0, 0, TimeSpan.Zero), 41);
 
     // On an edition of an album of the collection, which has another one.
@@ -50,7 +50,7 @@ public sealed class AdminPurchaseIntentsTests : BunitContext, IDisposable
     private static readonly PurchaseIntentAdminListItem OnOnlyEdition = new(
         Guid.Parse("01900000-0000-7000-8000-000000000003"), Longway, AlbumCollectionState.PurchaseIntent,
         new EditionSummary(Guid.Parse("01900000-0000-7000-8000-0000000000e3"), Guid.NewGuid(), "Dupuis", null, null, 1974, null),
-        new EditionTraits(null, null, null, null, null, null, true), null, true, new DateTimeOffset(2026, 10, 9, 8, 0, 0, TimeSpan.Zero), 43);
+        new EditionTraits(null, null, null, null, null, null, true), TestCovers.LandscapeGeneric, true, new DateTimeOffset(2026, 10, 9, 8, 0, 0, TimeSpan.Zero), 43);
 
     private static readonly Guid Genre = Guid.Parse("01900000-0000-7000-8000-0000000000f1");
 
@@ -229,7 +229,16 @@ public sealed class AdminPurchaseIntentsTests : BunitContext, IDisposable
     {
         var covers = Open("").FindAll(".intent-row:not(.intent-row-head) .intent-cover .cover");
 
-        Assert.Equal([null, VisualMediaRoutes.Display(Cover.VisualId), null], covers.Select(cover => cover.GetAttribute("src")));
+        Assert.Equal([null, VisualMediaRoutes.Display(Cover.VisualId!.Value), null], covers.Select(cover => cover.GetAttribute("src")));
+    }
+
+    // fonctionnel/regles-metier/visuel-par-defaut.md.
+    [Fact]
+    public void GenericVisual_OfAnEditionALItalienne_HasTheShapeOfAHorizontalCover()
+    {
+        var landscapes = Open("").FindAll(".intent-row .intent-cover svg.cover").Select(cover => cover.ClassList.Contains("cover-landscape"));
+
+        Assert.Equal([false, true], landscapes);
     }
 
     [Fact]

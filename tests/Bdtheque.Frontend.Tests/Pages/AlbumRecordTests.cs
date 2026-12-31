@@ -251,7 +251,7 @@ public sealed class AlbumRecordTests : BunitContext, IDisposable
         {
             Album = Summary() with { IsInCollection = false },
             State = AlbumCollectionState.PurchaseIntent,
-            Cover = null,
+            Cover = TestCovers.Generic,
             Editions = [],
             PurchaseIntent = new PurchaseIntentItem(Guid.NewGuid(), Modified, Modified),
         };
@@ -367,9 +367,18 @@ public sealed class AlbumRecordTests : BunitContext, IDisposable
     [Fact]
     public void Cover_IsTheGenericVisual_WhenTheAlbumHasNone()
     {
-        _catalog.Album = Album() with { Cover = null };
+        _catalog.Album = Album() with { Cover = TestCovers.Generic };
 
         Assert.NotNull(Open().Find(".album-cover svg.cover-generic"));
+    }
+
+    // fonctionnel/regles-metier/visuel-par-defaut.md.
+    [Fact]
+    public void GenericVisual_OfAnEditionALItalienne_HasTheShapeOfAHorizontalCover()
+    {
+        _catalog.Album = Album() with { Cover = TestCovers.LandscapeGeneric };
+
+        Assert.NotNull(Open().Find(".album-cover svg.cover-landscape"));
     }
 
     [Fact]
@@ -724,7 +733,7 @@ public sealed class AlbumRecordTests : BunitContext, IDisposable
     public void RestOfTheSeries_MarksTheAlbumsFarFromTheOneShown_FoldedBehindTheirCount(int count, int shown, int[] far, string more)
     {
         var cards = Enumerable.Range(0, count)
-            .Select(i => new AlbumCard(Summary() with { Id = i == shown ? AlbumId : Guid.NewGuid(), Title = $"Album {i + 1}", VolumeNumber = i + 1 }, null, null,
+            .Select(i => new AlbumCard(Summary() with { Id = i == shown ? AlbumId : Guid.NewGuid(), Title = $"Album {i + 1}", VolumeNumber = i + 1 }, null, TestCovers.Generic,
                 AlbumCollectionState.InCollection))
             .ToList();
         _catalog.Album = Album() with { Album = cards[shown].Album, SeriesAlbums = cards };
@@ -745,7 +754,7 @@ public sealed class AlbumRecordTests : BunitContext, IDisposable
     public void RestOfTheSeries_ShowsTheRangeOfAnOmnibus_InTheColumnOfTheVolume_NotInItsName()
     {
         var omnibus = Summary() with { Id = Guid.NewGuid(), Title = null, Type = AlbumType.Omnibus, VolumeNumber = 1, StartVolumeNumber = 1, EndVolumeNumber = 4 };
-        _catalog.Album = Album() with { SeriesAlbums = [new(omnibus, null, null, AlbumCollectionState.InCollection), new(Summary(), null, null, AlbumCollectionState.InCollection)] };
+        _catalog.Album = Album() with { SeriesAlbums = [new(omnibus, null, TestCovers.Generic, AlbumCollectionState.InCollection), new(Summary(), null, TestCovers.Generic, AlbumCollectionState.InCollection)] };
 
         var page = Open();
 
@@ -870,10 +879,10 @@ public sealed class AlbumRecordTests : BunitContext, IDisposable
 
     private static List<AlbumCard> SeriesAlbums() =>
     [
-        new(Summary() with { Id = SeriesAlbumIds[0], Title = "La Jeunesse", VolumeNumber = 1 }, null, null, AlbumCollectionState.InCollection),
-        new(Summary(), null, null, AlbumCollectionState.InCollection),
-        new(Summary() with { Id = SeriesAlbumIds[2], Title = "Les Celtiques", VolumeNumber = 6, IsInCollection = false }, null, null, AlbumCollectionState.PurchaseIntent),
-        new(Summary() with { Id = SeriesAlbumIds[3], Title = null, IsSpecialIssue = true, VolumeNumber = 1, IsInCollection = false }, null, null, AlbumCollectionState.OutsideCollection),
+        new(Summary() with { Id = SeriesAlbumIds[0], Title = "La Jeunesse", VolumeNumber = 1 }, null, TestCovers.Generic, AlbumCollectionState.InCollection),
+        new(Summary(), null, TestCovers.Generic, AlbumCollectionState.InCollection),
+        new(Summary() with { Id = SeriesAlbumIds[2], Title = "Les Celtiques", VolumeNumber = 6, IsInCollection = false }, null, TestCovers.Generic, AlbumCollectionState.PurchaseIntent),
+        new(Summary() with { Id = SeriesAlbumIds[3], Title = null, IsSpecialIssue = true, VolumeNumber = 1, IsInCollection = false }, null, TestCovers.Generic, AlbumCollectionState.OutsideCollection),
     ];
 
     private static EditionDetail Intended() => Owned(IntendedEditionId, 2023) with

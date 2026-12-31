@@ -96,7 +96,7 @@
                     var label = Labels.Edition(row.Edition);
                     var edit = L[row.IsOwned ? "Edit.Edition" : "Edit.Intent"].Value;
                     <div class="isbn-row" role="row" data-accepted="@(row.IsAccepted ? "true" : null)">
-                        <span class="isbn-cover" role="cell"><Cover VisualId="row.Cover?.VisualId" /></span>
+                        <span class="isbn-cover" role="cell"><Cover VisualId="row.Cover.VisualId" Landscape="row.Cover.IsLandscapeGeneric" /></span>
                         <span class="isbn-main" role="cell">
                             <RowEntry Saved="@(row.Edition.Id == _query.Saved)" Detail="@AlbumLabel(row.Album)"><LabelText Text="@label" /></RowEntry>
                         </span>

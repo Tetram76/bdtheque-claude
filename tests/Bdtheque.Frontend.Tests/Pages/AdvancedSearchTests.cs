@@ -103,7 +103,7 @@ public sealed class AdvancedSearchTests : BunitContext, IDisposable
     public void TheAlbums_ArePresentedAsTheirListPresentsThem_WithTheirPages_WhichAloneCountThem()
     {
         _results = new Page<AlbumCatalogListItem>(
-            [new(Album, null, [new(Guid.CreateVersion7(), "Goscinny", "René", null)], 1965, null, null, AlbumCollectionState.InCollection)],
+            [new(Album, TestCovers.Generic, [new(Guid.CreateVersion7(), "Goscinny", "René", null)], 1965, null, null, AlbumCollectionState.InCollection)],
             1, AdvancedSearchAddress.PageSize, 51);
 
         var page = Open(new AdvancedSearchAddress(EntityKind.Album, Criteria));

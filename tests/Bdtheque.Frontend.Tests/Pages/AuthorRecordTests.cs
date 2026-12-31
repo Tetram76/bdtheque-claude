@@ -136,6 +136,15 @@ public sealed class AuthorRecordTests : BunitContext, IDisposable
         Assert.Empty(page.FindAll(".author-real-name"));
     }
 
+    // fonctionnel/regles-metier/visuel-par-defaut.md.
+    [Fact]
+    public void GenericVisual_OfAnEditionALItalienne_HasTheShapeOfAHorizontalCover()
+    {
+        _catalog.Author = Author() with { Bibliography = [new BibliographyEntry(null, Sketchbook())] };
+
+        Assert.NotNull(Open().Find("svg.cover-landscape"));
+    }
+
     [Fact]
     public void Facts_TellTheAlbumsCredited_ThenTheirNumberByRole()
     {
@@ -496,11 +505,11 @@ public sealed class AuthorRecordTests : BunitContext, IDisposable
 
     private static AlbumBibliographyItem Sketchbook() => new(
         new AlbumCard(new AlbumSummary(SketchbookId, "Carnet de croquis", null, null, AlbumType.Regular, false, null, null, null, false),
-            AlbumRating.Good, null, AlbumCollectionState.OutsideCollection),
+            AlbumRating.Good, TestCovers.LandscapeGeneric, AlbumCollectionState.OutsideCollection),
         [ContributionRole.Scenarist, ContributionRole.Illustrator]);
 
     private static SeriesBibliographyItem Series(Guid id, string title, int albumCount, IReadOnlyList<ContributionRole> roles, IReadOnlyList<AlbumBibliographyItem> albums) =>
-        new(new SeriesListItem(id, title), new SeriesOverview(albumCount, [null]), roles.Count > 0, roles, albums);
+        new(new SeriesListItem(id, title), new SeriesOverview(albumCount, [TestCovers.Generic]), roles.Count > 0, roles, albums);
 
     private static AuthorDetail Author() => new(
         AuthorId, "Floch", "Adrien", null, null, null,

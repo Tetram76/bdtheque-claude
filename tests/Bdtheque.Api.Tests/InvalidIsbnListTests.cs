@@ -50,7 +50,7 @@ public sealed class InvalidIsbnListTests(ApiWebApplicationFactory factory) : ICl
         Assert.Equal((album.Id, edition.Id, "978-2-203-00120-7"), (row.Album.Id, row.Edition.Id, row.Edition.Isbn));
         Assert.Equal("978-2-203-00120-6", row.CorrectedIsbn);
         Assert.Equal((true, (AcquisitionMode?)AcquisitionMode.Gift, 2008, false), (row.IsOwned, row.AcquisitionMode, row.AcquisitionYear, row.IsAccepted));
-        Assert.Null(row.Cover);
+        Assert.Equal(new AlbumCover(null, null), row.Cover);
         Assert.Equal(version, row.AlbumVersion);
         Assert.NotEqual(default, row.ModifiedAt);
     }

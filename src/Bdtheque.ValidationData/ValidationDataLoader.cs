@@ -227,6 +227,33 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
             Template(bubbles.Id, null, null), [adventure], [], [Credit(kador, ContributionRole.Scenarist)]));
         await data.AlbumAsync(Album("Le Mystère des profondeurs, ou la véritable histoire du serpent de mer de la baie d'Ombrelune", companions, 1, 2021));
 
+        // Comic strips in landscape editions, whose generic visual is a landscape cover (fonctionnel/regles-metier/visuel-par-defaut.md):
+        // the first volume without cover, in a landscape edition with a wrong ISBN, then in a portrait reissue; the second one with
+        // its landscape cover, next to the generic visuals of the others; the last one, without cover, the latest arrival.
+        var strips = await data.SeriesAsync(Series("Le Gardien et la mouette", SeriesStatus.InProgress,
+            Template(bubbles.Id, null, EditionFormat.Standard) with { Orientation = BookOrientation.Landscape }, [humour], [greyPort],
+            [Credit(keita, ContributionRole.Scenarist), Credit(rambert, ContributionRole.Illustrator)]));
+        var lowTide = await data.AlbumAsync(Album("Marée basse", strips, 1, 2019));
+        await data.EditionAsync(lowTide, Owned(bubbles.Id, null, 2019, AcquisitionMode.Purchase, new DateOnly(2020, 2, 8)) with
+        {
+            Orientation = BookOrientation.Landscape, Isbn = WrongIsbn("979109123481"), Category = EditionCategory.FirstEdition,
+        });
+        await data.EditionAsync(lowTide, Owned(lagoon.Id, null, 2024, AcquisitionMode.Gift, new DateOnly(2024, 12, 24)) with
+        {
+            Category = EditionCategory.SpecialEdition, IsFree = true,
+        });
+        var seaBreeze = await data.AlbumAsync(Album("Coup de vent", strips, 2, 2021));
+        var seaBreezeEdition = await data.EditionAsync(seaBreeze, Owned(bubbles.Id, null, 2021, AcquisitionMode.Purchase, new DateOnly(2021, 10, 16)) with
+        {
+            Orientation = BookOrientation.Landscape, Category = EditionCategory.FirstEdition,
+        });
+        await data.VisualAsync(seaBreeze, seaBreezeEdition, VisualType.Cover, Images.Landscape(0.52));
+        var calmSea = await data.AlbumAsync(Album("Mer d'huile", strips, 3, 2026));
+        await data.EditionAsync(calmSea, Owned(bubbles.Id, null, 2026, AcquisitionMode.Purchase, new DateOnly(2026, 11, 14)) with
+        {
+            Orientation = BookOrientation.Landscape, Category = EditionCategory.FirstEdition,
+        });
+
         // A series whose title begins with a letter of another alphabet, under `@`, catalogued only.
         var omega = await data.SeriesAsync(Series("Ωmega", null, Template(null, null, null), [scienceFiction], [],
             [Credit(lund, ContributionRole.Scenarist), Credit(tanabe, ContributionRole.Illustrator)]));
