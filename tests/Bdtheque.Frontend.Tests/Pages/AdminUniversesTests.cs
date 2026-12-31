@@ -308,6 +308,10 @@ public sealed class AdminUniversesTests : BunitContext, IDisposable
             "« star wars » est déjà pris sous ce parent : deux noms qui ne diffèrent que par la casse ou les accents désignent le même univers.",
             Text(panel.QuerySelector("#universe-name")!.ParentElement!.QuerySelector(".field-error")!));
         Assert.Equal("Saisie à corriger", Text(panel.QuerySelector("[data-error-category='business'] [data-error-label]")!));
+
+        // The message cites the name refused, whatever is typed since (visuel/saisie-album/contenu.md, #909).
+        await page.InputAsync("#universe-name", "Autre");
+        Assert.StartsWith("« star wars » est déjà pris", Text(page.Find("#universe-name").ParentElement!.QuerySelector(".field-error")!));
     }
 
     // Deleted meanwhile, or its parent: nothing saved, what was typed staying in the panel, which offers to reload it.

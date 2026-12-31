@@ -824,7 +824,7 @@ else
 
     // What to correct in each field the error of the saving designates (visuel/saisie-album/contenu.md); an amount and its
     // currency, entered side by side, are a single field of the form.
-    private FieldErrors Errors => new(_saveProblem, FieldTexts, RuleTexts, Subject, Citation);
+    private FieldErrors Errors => new(_saveProblem, FieldTexts, RuleTexts, subject: null, Citation);
 
     // A publisher added on the spot that the saving refused, designated by its field (visuel/saisie-album/contenu.md).
     private string? AddedError(Guid key) => Errors.ForAdded(_sentRecords, key);

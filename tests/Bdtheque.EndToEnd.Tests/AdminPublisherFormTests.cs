@@ -150,8 +150,15 @@ public sealed class AdminPublisherFormTests(ApplicationHost application) : Brows
         await Assertions.Expect(names.First).ToHaveAttributeAsync("aria-invalid", "true");
         await Assertions.Expect(names.Last).ToHaveAttributeAsync("aria-invalid", "true");
         await Assertions.Expect(names.Last).ToBeFocusedAsync();
-        await Assertions.Expect(names.Last).ToHaveAccessibleDescriptionAsync(
-            "« carnets » est déjà pris : deux noms qui ne diffèrent que par la casse ou les accents désignent la même collection de cet éditeur.");
+        const string refused =
+            "« carnets » est déjà pris : deux noms qui ne diffèrent que par la casse ou les accents désignent la même collection de cet éditeur.";
+        await Assertions.Expect(names.Last).ToHaveAccessibleDescriptionAsync(refused);
+
+        // The name read put back, which nobody else has: the message still cites the name refused (#909), and there is nothing to
+        // save, the button telling that the circuit handled what was typed before the message is read.
+        await names.Last.FillAsync("Escales");
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" })).ToBeDisabledAsync();
+        await Assertions.Expect(names.Last).ToHaveAccessibleDescriptionAsync(refused);
     }
 
     [Theory, InEachTheme]

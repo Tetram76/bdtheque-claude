@@ -530,6 +530,10 @@ public sealed class AdminSavedSearchesTests : BunitContext, IDisposable
         var name = page.Find("#saved-search-name");
         Assert.Equal("true", name.GetAttribute("aria-invalid"));
         Assert.Contains("« albums de pirates »", Text(name.ParentElement!.QuerySelector(".field-error")!));
+
+        // The message cites the name refused, whatever is typed since (visuel/saisie-album/contenu.md, #909).
+        await page.InputAsync("#saved-search-name", "Autre");
+        Assert.Contains("« albums de pirates »", Text(page.Find("#saved-search-name").ParentElement!.QuerySelector(".field-error")!));
     }
 
     [Fact]

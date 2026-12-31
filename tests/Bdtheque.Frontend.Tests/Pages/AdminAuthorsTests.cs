@@ -473,6 +473,11 @@ public sealed class AdminAuthorsTests : BunitContext, IDisposable
         Assert.Equal([field == "pseudonym" ? "author-pseudonym" : "author-last-name"], panel.QuerySelectorAll("[aria-invalid]").Select(input => input.Id));
         Assert.StartsWith(message, Text(panel.QuerySelector(".field-error")!));
         Assert.Equal(("business", "Saisie à corriger"), ErrorOf(panel));
+
+        // The message cites the name refused, whatever is typed since (visuel/saisie-album/contenu.md, #909).
+        await page.InputAsync("#author-last-name", "Autre");
+        await page.InputAsync("#author-pseudonym", "");
+        Assert.StartsWith(message, Text(page.Find("dialog.side-panel .field-error")));
     }
 
     // A text too long is refused at its own field, whichever it is.

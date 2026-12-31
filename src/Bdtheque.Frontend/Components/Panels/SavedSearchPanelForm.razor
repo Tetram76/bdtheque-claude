@@ -64,6 +64,8 @@ else if (_administrator && Entry is not null)
     private ApiProblem? _loadProblem;
     private SearchSchema? _schema;
     private ApiProblem? _problem;
+    // The name of the search as the last saving sent it, which its error cites, whatever is typed since.
+    private string? _sentName;
     private ClearExplanation? _explanation;
     private bool _saving;
     private bool _revealProblem;
@@ -216,9 +218,10 @@ else if (_administrator && Entry is not null)
             return;
         _saving = true;
         _problem = null;
+        _sentName = Entry!.Name?.Trim();
         try
         {
-            var content = Entry!.ToContent(Entity, Criteria, Variables ?? []);
+            var content = Entry.ToContent(Entity, Criteria, Variables ?? []);
             var saved = Entry.Id is { } edited
                 ? await Api.PutAsync<UpdateSavedSearchRequest, SavedSearchForm>($"/admin/saved-searches/{edited}", new UpdateSavedSearchRequest(content, Entry.Version))
                 : await Api.PostAsync<SavedSearchContent, SavedSearchForm>("/admin/saved-searches", content);
@@ -341,8 +344,8 @@ else if (_administrator && Entry is not null)
     private EntryDatumState? DatumState(string key) => Entry!.Id is null ? null : Tracker.State(key, this);
 
     // A name already taken has the text shared by every name unique regardless of case and accents
-    // (modele-metier/recherche-enregistree.md), naming the search as typed.
-    private SavedSearchFieldErrors Errors => new(new FieldErrors(_problem, FieldTexts, Rules, Entry!.Name?.Trim() ?? "", Citation), ErrorPath);
+    // (modele-metier/recherche-enregistree.md), naming the search refused.
+    private SavedSearchFieldErrors Errors => new(new FieldErrors(_problem, FieldTexts, Rules, _sentName, Citation), ErrorPath);
 
     private sealed record SavedSearchFieldErrors(FieldErrors Errors, Func<string, string> Path)
     {

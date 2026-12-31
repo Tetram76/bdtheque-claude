@@ -84,7 +84,7 @@ else
                                         @* Its label hidden, the mark of a collection renamed is read with it, inside it (Field); the
                                            pill seen right after the name is hidden from screen readers, so as not to be read twice. *@
                                         <Field Id="@CollectionId(collection)" Label="@L["Collection.Name"]" LabelHidden Required State="state"
-                                               Error="@Errors.ForNamed(Label(collection), CollectionField(collection))" ErrorRelated="@Errors.IsRelated(CollectionField(collection))"
+                                               Error="@Errors.ForNamed(SentLabel(collection), CollectionField(collection))" ErrorRelated="@Errors.IsRelated(CollectionField(collection))"
                                                Context="control">
                                             <span class="publisher-collection-input">
                                                 <input id="@control.Id" type="text" placeholder="@L["Collection.Name"]"
@@ -154,9 +154,11 @@ else
 @code {
     private ApiProblem? _loadProblem;
     private ApiProblem? _saveProblem;
-    // The collections the last saving sent, in the order of its content, where its error designates them: the collections
-    // added or removed since leave the error on the collection it designates.
-    private List<Guid> _sentCollections = [];
+    // The name of the publisher as the last saving sent it, which its error cites, whatever is typed since.
+    private string? _sentName;
+    // The collections the last saving sent, in the order of its content, where its error designates them, each with the name it
+    // had: the collections added, removed or renamed since leave the error on the collection it designates, citing the name refused.
+    private List<(Guid Key, string Label)> _sentCollections = [];
     private EntryForm? _form;
     private bool _revealProblem;
     private bool _saving;
@@ -272,7 +274,8 @@ else
         _saving = true;
         _saveProblem = null;
         var content = Entry!.ToContent();
-        _sentCollections = [.. Entry.Kept.Select(c => c.Key)];
+        _sentName = Subject;
+        _sentCollections = [.. Entry.Kept.Select(c => (c.Key, Label(c)))];
         try
         {
             Guid saved;
@@ -343,11 +346,14 @@ else
     }
 
     // What to correct in each field the error of the saving designates (visuel/saisie-album/contenu.md).
-    private FieldErrors Errors => new(_saveProblem, FieldTexts, RuleTexts, Subject, Citation);
+    private FieldErrors Errors => new(_saveProblem, FieldTexts, RuleTexts, _sentName, Citation);
 
     // The name of a collection, where the content of the last saving listed it; none for a collection added since.
     private string CollectionField(CollectionEntry collection) =>
-        _sentCollections.IndexOf(collection.Key) is var index and >= 0 ? $"/collections/{index}/name" : "";
+        _sentCollections.FindIndex(sent => sent.Key == collection.Key) is var index and >= 0 ? $"/collections/{index}/name" : "";
+
+    // The name of a collection, as the last saving sent it; none for a collection added since, which no error designates.
+    private string SentLabel(CollectionEntry collection) => _sentCollections.Find(sent => sent.Key == collection.Key).Label ?? "";
 
     // The three categories told apart at first glance, each with what the user can do about it (visuel/saisie-editeur/contenu.md).
     private RenderFragment? SaveProblem => _saveProblem is { } problem ? SaveErrorOf(problem) : null;

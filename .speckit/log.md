@@ -2,6 +2,7 @@
 
 ## 2026-12-31
 
+* **Décision de l'utilisateur** (#909) : le message sous un champ dont le nom est déjà pris cite le nom refusé jusqu'à l'enregistrement suivant, quoi que l'utilisateur tape ensuite ([Contenu](visuel/saisie-album/contenu.md)). **Choix** : la fiche retient le nom que son enregistrement a envoyé ([Fiches de saisie](choix-implementation/socle/frontend/fiches-de-saisie.md)).
 * **Décision de l'utilisateur** (#909) : après un enregistrement qui a échoué, « Enregistrer » et « Réessayer » restent accessibles tant que la fiche porte une modification, et cessent de l'être si les données reviennent à leur valeur d'origine ([Contenu](visuel/saisie-album/contenu.md)). **Choix** : le cadre d'une fiche le dit à l'erreur qu'il présente ([Fiches de saisie](choix-implementation/socle/frontend/fiches-de-saisie.md)).
 * **Décision de l'utilisateur** (#909) : une acquisition ne se confirme pas tant que son mode d'acquisition n'est pas indiqué ([Contenu](visuel/saisie-edition/contenu.md)).
 * **Choix** (#909) : le champ de la ligne d'un genre reçoit le focus par un script à chaque ouverture, `autofocus` et `FocusOnNavigate` ne servant que la première ([Structure](choix-implementation/socle/frontend/structure.md)).

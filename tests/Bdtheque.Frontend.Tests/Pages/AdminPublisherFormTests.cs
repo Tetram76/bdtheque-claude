@@ -304,6 +304,10 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
         Assert.Equal("business", error.GetAttribute("data-error-category"));
         Assert.Equal("true", page.Find($"#{field}").GetAttribute("aria-invalid"));
         Assert.Contains(message, page.Find($"#{field}-error").TextContent);
+
+        // The message cites the name refused, whatever is typed since (visuel/saisie-album/contenu.md, #909).
+        await page.InputAsync("#publisher-name", "Dargau");
+        Assert.Contains(message, page.Find($"#{field}-error").TextContent);
     }
 
     [Fact]
@@ -345,6 +349,10 @@ public sealed class AdminPublisherFormTests : BunitContext, IDisposable
         // The focus goes to the field to correct, not to the one it clashes with (wwwroot/entry-form.js).
         Assert.NotNull(clashing.Closest("[data-error-related]"));
         Assert.Null(renamed.Closest("[data-error-related]"));
+
+        // The message cites the name refused, whatever is typed since (visuel/saisie-album/contenu.md, #909).
+        await page.InputAsync($"#publisher-collection-{FacSimile}", "Autre");
+        Assert.StartsWith("«\u00A0écritures\u00A0» est déjà pris", page.Find($"#{renamed.Id}-error").TextContent, StringComparison.Ordinal);
     }
 
     [Fact]

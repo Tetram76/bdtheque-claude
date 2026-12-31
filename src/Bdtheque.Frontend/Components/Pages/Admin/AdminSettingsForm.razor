@@ -195,7 +195,7 @@ else
     }
 
     // What to correct in each field the error of the saving designates (visuel/saisie-album/contenu.md).
-    private FieldErrors Errors => new(_saveProblem, FieldTexts, RuleTexts, Subject, Citation);
+    private FieldErrors Errors => new(_saveProblem, FieldTexts, RuleTexts, subject: null, Citation);
 
     // The three categories told apart at first glance, each with what the user can do about it. The setting is never deleted.
     // Its markup is a fragment of its own: within a condition, the compiler would place its lines beyond the end of the file, and

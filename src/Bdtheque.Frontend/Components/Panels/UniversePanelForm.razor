@@ -41,6 +41,8 @@
 @code {
     private bool _administrator;
     private ApiProblem? _problem;
+    // The name of the universe as the last saving sent it, which its error cites, whatever is typed since.
+    private string? _sentName;
     // The parent created on the spot that the last saving sent, under the key standing for its identifier: what lets its error
     // designate it (choix-implementation/socle/frontend/fiches-de-saisie.md, erreur d'une fiche créée sur place).
     private NewRecords? _sentNewRecords;
@@ -140,6 +142,7 @@
         _problem = null;
         // A parent created on the spot is created with the universe, in the same transaction, or not at all.
         _sentNewRecords = Entry!.NewRecordsSent();
+        _sentName = Entry.Name?.Trim();
         try
         {
             // The universe changed, as its panel read it, even deleted meanwhile: the API then says so, never a new universe.
@@ -234,8 +237,8 @@
 
     // The fields a refused saving designates (choix-implementation/socle/frontend/fiches-de-saisie.md, champ d'une erreur métier): a name already
     // taken under the parent has the text shared by every name unique regardless of case and accents (modele-metier/univers.md),
-    // naming the universe as typed.
-    private FieldErrors Errors => new(_problem, FieldTexts, Rules, Entry!.Name?.Trim() ?? "", Citation);
+    // naming the universe refused.
+    private FieldErrors Errors => new(_problem, FieldTexts, Rules, _sentName, Citation);
 
     // The parent refused (a cycle), or the parent created on the spot that the saving refused (its name already taken at the top
     // of the hierarchy), designated on the field of the parent, which cites it by its name.

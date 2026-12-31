@@ -421,7 +421,7 @@ else
         }
     }
     // What to correct in each field the error of the saving designates (visuel/saisie-album/contenu.md).
-    private FieldErrors Errors => new(_saveProblem, FieldTexts, RuleTexts, Label, Citation);
+    private FieldErrors Errors => new(_saveProblem, FieldTexts, RuleTexts, subject: null, Citation);
 
     // A record added on the spot that the saving refused, designated by its tag (visuel/saisie-album/contenu.md).
     private string? AddedError(Guid key) => Errors.ForAdded(_sentRecords, key);
