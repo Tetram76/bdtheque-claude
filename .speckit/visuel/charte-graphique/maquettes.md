@@ -1,7 +1,7 @@
 ---
 type: Référence visuelle
 title: 'Maquettes'
-description: 'Maquettes HTML autonomes, visionneuse, publication sur claude.ai, décisions finales seulement, reportées sans confirmation ; changement d''ergonomie retenu avant les maquettes de décision sur ses détails, un seul par problème, alternatives permises, tout changement visible présenté en maquette, suites du contrôle ergonomique comprises ; maquettes de décision en artefact temporaire, leur report selon la nature de la décision, et leur forme (formes de l''application, forme unique, même cas d''usage, montrer plutôt qu''expliquer, pas à pas, exploration libre) ; à lire pour toute maquette, et avant de demander toute décision visuelle.'
+description: 'Maquettes HTML autonomes, propositions de design jusqu''à l''implémentation, l''application faisant ensuite référence ; visionneuse, publication sur claude.ai, décisions finales seulement, reportées sans confirmation ; changement d''ergonomie retenu avant les maquettes de décision sur ses détails, un seul par problème, alternatives permises, tout changement visible présenté en maquette, suites du contrôle ergonomique comprises ; maquettes de décision en artefact temporaire, leur report selon la nature de la décision, et leur forme (formes de l''application, forme unique, même cas d''usage, montrer plutôt qu''expliquer, pas à pas, exploration libre) ; à lire pour toute maquette, et avant de demander toute décision visuelle.'
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T09:12:00Z }
 ---
 
@@ -14,9 +14,17 @@ Les maquettes sont des **pages HTML autonomes**, conservées dans [`maquettes/`]
 - Chaque maquette est ainsi **déclinée dans le visuel de chaque thème** en lice. Le fichier de chaque écran indique ses sources.
 - Le moteur d'affichage des maquettes et la visionneuse sont communs à tous les écrans ([`maquettes/shared/`](../maquettes/shared)).
 
+## Ce que vaut une maquette
+
+Exigence de l'utilisateur (#823) :
+
+- **Une maquette est une proposition de design** : en la validant, l'utilisateur ne valide qu'un aspect visuel et une ergonomie partielle, jamais l'écran tel qu'il sera réalisé.
+- **Après l'implémentation, l'application fait référence** : c'est l'implémentation que l'utilisateur valide ([Validation fonctionnelle](../../gestion-projet/revue-tickets/validation-fonctionnelle.md)). Un écart entre un écran réalisé et validé et sa maquette est un retard de la maquette, jamais un défaut de l'écran ni une question à poser : l'agent aligne la maquette sur l'application.
+- **Le reste du `.speckit/` garde sa valeur** : cette règle ne départage que l'application et la maquette. Un écran qui s'écarte d'une exigence écrite du `.speckit/` se traite comme toute discordance ([Gouvernance documentaire](../../gestion-projet/gouvernance/gouvernance-documentaire.md)).
+
 ## Gestion des maquettes
 
-- **Source de vérité : le dépôt.** Les maquettes sont conçues et modifiées dans [`maquettes/`](../maquettes), et nulle part ailleurs.
+- **Source des maquettes : le dépôt.** Les maquettes sont conçues et modifiées dans [`maquettes/`](../maquettes), et nulle part ailleurs.
 - **Publication systématique sur claude.ai**, pour en faciliter la visualisation et permettre à l'utilisateur de **contrôler chaque modification** : le dossier `maquettes/` est publié tel quel comme artifact claude.ai, <https://claude.ai/artifact/ADvU1T6KZEjKQdPFCRfSAD>, toujours à cette même adresse. Chaque modification des maquettes y est republiée **dès qu'elle est faite**, avant tout commit, Pull Request ou fusion, et jamais seulement une fois fusionnée. Cette publication n'est qu'une copie de consultation : elle n'est jamais modifiée directement, et ne fait jamais foi face au dépôt.
 - **Décisions finales seulement** (exigence de l'utilisateur) : les maquettes de référence, dans le dépôt comme dans leur publication, ne portent que la décision finale. Elles ne servent jamais à présenter différentes propositions, ni par un réglage qui les met côte à côte.
 - **Décision déjà prise, reportée sans confirmation** (exigence de l'utilisateur, #823) : la mise à jour d'une maquette de référence qui applique une décision déjà prise n'est jamais soumise à la confirmation de l'utilisateur, même si un ticket le demande. L'agent la fait, et la publication ci-dessus lui permet de la contrôler. Seul ce qui n'est pas encore décidé lui est soumis ([Prise de décision](../../gestion-projet/gouvernance/prise-de-decision.md)).
