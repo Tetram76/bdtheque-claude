@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Sessions d''un lot'
 description: 'Ce que fait en propre toute session lancée par l''orchestrateur d''un lot, de chantier comme de harnais : ménage, notification de l''orchestrateur et tickets qui lui sont soumis, attente sans objet, échanges et messages, surveillances, état de GitHub, Pull Request et suites d''un harnais, exécutions lourdes ; à lire pour mener un chantier ou un harnais d''un lot, ou pour l''orchestrer.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T17:20:45Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T17:26:49Z }
 ---
 
 # Sessions d'un lot
@@ -19,11 +19,6 @@ Ce qui suit vaut pour toute session que lance l'orchestrateur d'un lot de chanti
   - un ticket qu'elle ne peut éviter de créer, soumis à l'orchestrateur avant sa création (ci-dessous), ou un découpage de son ticket, qui deviennent des candidats du lot ([Chantiers en parallèle](chantiers-en-parallele.md#choix-des-chantiers)) ;
   - une attente de l'utilisateur (décision, validation fonctionnelle) : la session lui pose elle-même sa question, dans sa propre conversation, l'orchestrateur n'ayant pas à se substituer à elle ([Chantiers en parallèle](chantiers-en-parallele.md)).
 
-  - **Session cloud qui ne peut pas écrire à un orchestrateur du poste** (exigence de l'utilisateur) : une session cloud n'est pas forcément autorisée à envoyer des messages à une session du poste.
-    - Si elle a la possibilité de demander cette autorisation à l'utilisateur, elle la demande, dans sa propre conversation, dès qu'elle constate qu'elle lui manque.
-    - Sinon, l'orchestrateur suit lui-même son activité pour savoir où elle en est ([Chantiers en parallèle](chantiers-en-parallele.md#sessions-du-lot), contrôle périodique). La session écrit alors dans sa conversation, à chaque évènement majeur, ce que son message aurait dit : c'est là que l'orchestrateur le lit.
-
-    L'autorisation demandée n'arrête pas le chantier : la session poursuit ce qui n'en dépend pas. Elle ne contourne jamais un refus, par exemple en passant par une autre session.
   - **Ticket à l'initiative d'une session** : un problème qu'une session relève est soumis à la règle de création des tickets ([Issues](../revue-tickets/issues.md#décision-de-créer-un-ticket)) : la session le corrige dans sa Pull Request dès que c'est à sa portée et raisonnable. Quand elle ne le peut vraiment pas, elle soumet le ticket à l'orchestrateur avant de le créer : il vérifie qu'aucun chantier du lot en cours ne le traite déjà (la session de ce chantier en est alors informée, sans ticket), puis donne son accord, et la session crée elle-même le ticket, qui porte son analyse. L'orchestrateur ne transforme jamais d'office en ticket un problème qu'une session lui signale ; un problème que l'utilisateur signale reste un ticket.
 
   Ces messages ne rendent pas compte de l'avancement à intervalle régulier. Ils ne dispensent pas non plus l'orchestrateur de vérifier sur le dépôt ce qu'ils annoncent (ménage, tickets créés) : un message est le rapport d'une session, pas une preuve.
@@ -48,4 +43,4 @@ Ce qui suit vaut pour toute session que lance l'orchestrateur d'un lot de chanti
 
 ## Exécutions lourdes
 
-Les sessions du lot qui tournent sur le poste se le partagent. Chacune y vérifie, avant une commande qui démarre des conteneurs ou des navigateurs, qu'aucune autre session n'a d'exécution lourde en cours, et dimensionne la sienne d'après les ressources réelles ; l'environnement de validation fonctionnelle n'est lancé que pour une session à la fois. Les ressources du lot sont évaluées par l'orchestrateur à chaque lancement ([Chantiers en parallèle](chantiers-en-parallele.md#ressources)).
+Les sessions du lot se partagent le poste. Chacune vérifie, avant une commande qui démarre des conteneurs ou des navigateurs, qu'aucune autre session n'a d'exécution lourde en cours, et dimensionne la sienne d'après les ressources réelles ; l'environnement de validation fonctionnelle n'est lancé que pour une session à la fois. Les ressources du lot sont évaluées par l'orchestrateur à chaque lancement ([Chantiers en parallèle](chantiers-en-parallele.md#ressources)).
