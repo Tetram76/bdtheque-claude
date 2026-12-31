@@ -589,9 +589,11 @@ chosen before the others; the whole selection was presented at step 2.4.
   cause, before archiving. An archived session publishes nothing more.
 
   Then archive the session (`archive_session`, reason « PR #<pr> merged »),
-  unless the app already did. A cloud session started from the machine
-  archives itself: do not archive it, nor ask the user to, but make the
-  checks above as soon as its chantier ends. Archiving does not always remove its worktree,
+  unless the app already did. When you cannot archive it yourself
+  (`archive_session` fails, as for a cloud session started from the machine),
+  ask the session to archive itself (`SendMessage`), once the checks above
+  are done: from you, this request has the same value as from the user, who
+  is not asked to do it. Then check that it is archived. Archiving does not always remove its worktree,
   and the app reuses worktree folders for new sessions (a folder's name says
   nothing of its chantier): after it, a worktree of `git worktree list` that
   is the `cwd` of no running session (`list_sessions`) and has nothing
