@@ -86,7 +86,7 @@ public sealed partial class ThemeContrastTests
         ("text-authors-link", "palette-5", Text),
         // The header: its texts, its search field, the tag of the administration and the help button.
         ("text-on-header", "header", Text),
-        ("text-on-header", "header-field", Text),
+        ("text-on-header-field", "header-field", Text),
         ("header-placeholder", "header-field", Text),
         // The cross that clears its search, a control drawn in the color of its magnifier (visuel/liste-albums/controles.md);
         // that of the fields of the page, in the muted text, is read as a text on the control above.
@@ -155,7 +155,7 @@ public sealed partial class ThemeContrastTests
     private static readonly (string Placeholder, string Text)[] PlaceholderPairs =
     [
         ("placeholder", "text"),
-        ("header-placeholder", "text-on-header"),
+        ("header-placeholder", "text-on-header-field"),
     ];
 
     // No standard measures how far a placeholder stands apart from the text: the smallest gap the themes already validated

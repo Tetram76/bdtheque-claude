@@ -53,7 +53,8 @@
     display: var(--home-browse-mention-display);
 }
 
-/* The name of the station of a block, and the tag of the poster, which only the festival shows: the mention of the blocks of
+/* The mention above the title of a block, a station of the festival or a page of the album of stickers, and the tag of the
+   poster of the festival: the mention of the blocks of
    the other pages (.block-kicker, --block-kicker-display) stays hidden on the home page of a theme that shows it there only
    (visuel/dashboard/le-festival-en-metro.md). */
 .empty-collection ::deep .block-kicker {
@@ -513,4 +514,14 @@ p.empty-collection-links a {
 
 .empty-collection-paste {
     display: var(--home-paste-display);
+}
+
+/* The mention of an album of stickers above the title, and its empty sheet beside the texts, which only that album shows and
+   draws (--home-album-mention-display, --home-sheet-display). */
+.empty-collection-album-mention {
+    display: var(--home-album-mention-display);
+}
+
+.empty-collection-sheet {
+    display: var(--home-sheet-display);
 }

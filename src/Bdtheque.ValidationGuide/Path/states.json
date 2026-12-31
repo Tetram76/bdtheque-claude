@@ -606,6 +606,11 @@
       "reason": "L'écart au-dessus du résumé du coup de cœur ne paraît que pour une édition qui en a un, tirée au hasard chaque jour : le parcours ne peut pas compter sur elle."
     },
     {
+      "file": "src/Bdtheque.Frontend/wwwroot/themes/vignettes.css",
+      "rules": ["[data-theme=\"vignettes\"] .home-board .dashboard-spotlight .cover-generic"],
+      "reason": "Le visuel générique de la vignette du jour ne paraît que pour une édition sans visuel, tirée au hasard chaque jour : le parcours ne peut pas compter sur elle."
+    },
+    {
       "file": "src/Bdtheque.Frontend/wwwroot/themes/magazine.css",
       "rules": [
         "[data-theme=\"magazine\"] [data-area=\"spotlight\"] :is(.dashboard-spotlight-album,.dashboard-spotlight-edition):has(a:focus-visible)"

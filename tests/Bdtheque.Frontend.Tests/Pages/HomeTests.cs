@@ -97,6 +97,7 @@ public sealed class HomeTests : BunitContext, IDisposable
     [InlineData("festival", "Prochain arrêt\u00A0: premier album\u202F!")]
     [InlineData("fanzine", "Encre fraîche, pages blanches\u202F!")]
     [InlineData("librairie", "Rupture de stock\u00A0: premier arrivage bientôt\u202F!")]
+    [InlineData("vignettes", "La première vignette reste à coller\u202F!")]
     public void EmptyCollection_IsTitledInTheWordsOfTheTheme(string theme, string title)
     {
         _theme = ThemeCatalog.Offered.Single(offered => offered.Key == theme);
@@ -136,6 +137,19 @@ public sealed class HomeTests : BunitContext, IDisposable
             [AppPaths.Albums, AppPaths.Series, AppPaths.Authors, AppPaths.AdvancedSearch],
             LinksOf(page, "On jette un œil quand même\u202F?").Select(link => link.Href));
         Assert.Equal([("Ouvrir l'administration", AppPaths.AdminHome)], LinksOf(page, "C'est votre collection\u202F?").Select(l => (l.Text, l.Href)));
+    }
+
+    // The sheet of an album still empty (visuel/dashboard/l-album-de-vignettes.md, Collection vide): eight numbered places and a
+    // pack still sealed, which say nothing the texts do not say.
+    [Fact]
+    public void EmptyCollection_NumbersThePlacesOfTheSheet_HiddenFromAssistiveTechnologies()
+    {
+        _catalog.Dashboard = new Dashboard(null);
+
+        var sheet = Render<Home>().Find(".empty-collection-sheet");
+
+        Assert.Equal("true", sheet.GetAttribute("aria-hidden"));
+        Assert.Equal(["1", "2", "3", "4", "5", "6", "7", "8"], sheet.QuerySelectorAll(".sheet-slot").Select(slot => slot.TextContent));
     }
 
     // The books to come of the bare shelf (visuel/dashboard/la-gazette.md, Collection vide): no pattern repeats along it, and
@@ -254,6 +268,7 @@ public sealed class HomeTests : BunitContext, IDisposable
     [InlineData("festival", "À l'affiche aujourd'hui\u202F!")]
     [InlineData("fanzine", "À la une\u202F!")]
     [InlineData("librairie", "Le coup de cœur du jour")]
+    [InlineData("vignettes", "À la une aujourd'hui\u202F!")]
     public void Spotlight_IsTitledInTheWordsOfTheTheme(string theme, string title)
     {
         _theme = ThemeCatalog.Offered.Single(offered => offered.Key == theme);
@@ -349,6 +364,45 @@ public sealed class HomeTests : BunitContext, IDisposable
         // Entered at 23:30 universal time, the 4th: already the 5th in Paris.
         Assert.Contains("05/10/2026", entries[1].TextContent);
         Assert.Equal(AppPaths.Albums, BlockOf(page, "Tout juste arrivés\u202F!").QuerySelectorAll("a")[^1].GetAttribute("href"));
+    }
+
+    // The places of the album are numbered in the order of the arrivals (visuel/dashboard/l-album-de-vignettes.md, page 3): the
+    // latest edition has the number of editions of the collection. Printed on the place, then written under the cover, it is
+    // read once.
+    [Fact]
+    public void LatestEntries_HaveTheNumberOfTheirPlace_FromTheNumberOfEditions()
+    {
+        _catalog.Dashboard = Collection();
+
+        var page = Render<Home>();
+
+        Assert.Equal([("1300", "true"), ("1299", "true")],
+            page.FindAll(".dashboard-latest .dashboard-slot").Select(slot => (slot.TextContent, slot.GetAttribute("aria-hidden")!)));
+        Assert.Equal(["N°\u00A01300", "N°\u00A01299"], page.FindAll(".dashboard-latest .dashboard-slot-number").Select(number => number.TextContent));
+    }
+
+    // The mention above the title of each block: the pages of the album of stickers, the stations of the festival otherwise,
+    // which no other theme shows on its home page.
+    [Theory]
+    [InlineData("vignettes", new[] { "Page 1 · Bienvenue", "Page 2 · La vignette du jour", "Page 3 · Les nouvelles vignettes", "Page 4 · La cote", "Page 5 · La planche" })]
+    [InlineData("festival", new[] { "Navette du festival · Terminus Entrée", "Station Grande scène", "Station Scène des nouveautés", "Station Billetterie", "Terminus Expositions" })]
+    public void Dashboard_NamesItsBlocksInTheWordsOfTheTheme(string theme, string[] kickers)
+    {
+        _theme = ThemeCatalog.Offered.Single(offered => offered.Key == theme);
+        _catalog.Dashboard = Collection();
+
+        Assert.Equal(kickers, Render<Home>().FindAll(".block-kicker").Select(kicker => kicker.TextContent));
+    }
+
+    [Theory]
+    [InlineData("vignettes", new[] { "Page 1 · Bienvenue", "Page 2 · La base documentaire", "Page 3 · L'administration" })]
+    [InlineData("festival", new[] { "Navette du festival · Terminus Entrée", "Correspondance Centre de documentation", "Terminus Espace exposants" })]
+    public void EmptyCollection_NamesItsBlocksInTheWordsOfTheTheme(string theme, string[] kickers)
+    {
+        _theme = ThemeCatalog.Offered.Single(offered => offered.Key == theme);
+        _catalog.Dashboard = new Dashboard(null);
+
+        Assert.Equal(kickers, Render<Home>().FindAll(".block-kicker").Select(kicker => kicker.TextContent));
     }
 
     [Fact]

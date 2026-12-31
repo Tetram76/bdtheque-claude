@@ -355,7 +355,8 @@
     "magazine": [],
     "festival": [],
     "fanzine": [],
-    "librairie": []
+    "librairie": [],
+    "vignettes": []
   },
   "themeUncovered": {
     "planche": [],
@@ -364,6 +365,7 @@
     "magazine": [],
     "festival": [],
     "fanzine": [],
-    "librairie": []
+    "librairie": [],
+    "vignettes": []
   }
 }

@@ -33,6 +33,9 @@ public static class ThemeCatalog
     /// <summary>« La vitrine de librairie », a bookshop of comics, its front and its shelves (visuel/dashboard/la-vitrine-de-librairie.md).</summary>
     public static readonly Theme Librairie = new("librairie", "themes/librairie.css", Script: null, "fonts/karla/karla-latin-wght-normal.woff2");
 
+    /// <summary>« L'album de vignettes », an album of stickers to collect, page by page (visuel/dashboard/l-album-de-vignettes.md).</summary>
+    public static readonly Theme Vignettes = new("vignettes", "themes/vignettes.css", Script: null, "fonts/nunito/nunito-latin-wght-normal.woff2");
+
     /// <summary>The themes offered. The reference captures of the screens are taken in each of them.</summary>
-    public static readonly IReadOnlyList<Theme> Offered = [Planche, Gazette, Couverture, Magazine, Festival, Fanzine, Librairie];
+    public static readonly IReadOnlyList<Theme> Offered = [Planche, Gazette, Couverture, Magazine, Festival, Fanzine, Librairie, Vignettes];
 }

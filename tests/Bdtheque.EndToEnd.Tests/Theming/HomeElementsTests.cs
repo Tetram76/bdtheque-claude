@@ -34,7 +34,7 @@ public sealed class CollectionHomeElementsTests(CollectionApplication applicatio
             }
             """);
 
-        // The other themes keep the common thin rule, or, for the bookshop, the band of LibrairieThemeTests.
+        // The other themes keep the common thin rule, or, for the bookshop and the album of stickers, the band of their own tests.
         var expected = theme switch
         {
             "gazette" => "2px solid rgb(43, 16, 48)",
@@ -177,6 +177,7 @@ public sealed class CollectionHomeElementsTests(CollectionApplication applicatio
     [InlineData("couverture", 1440), InlineData("couverture", 414)]
     [InlineData("planche", 1440), InlineData("planche", 414)]
     [InlineData("fanzine", 1440), InlineData("fanzine", 414)]
+    [InlineData("vignettes", 1440), InlineData("vignettes", 414)]
     public async Task LatestArrivals_OfARow_HaveTheirTitlesAligned_AndTheirCoversCentred_WhateverTheirFormat(string gridTheme, int width)
     {
         var page = await HomeElements.OpenAsync(await NewPageInThemeAsync(gridTheme, new ViewportSize { Width = width, Height = 900 }));

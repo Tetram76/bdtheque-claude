@@ -20,7 +20,7 @@
 .header-search input {
     border-color: var(--color-header-field-border);
     background-color: var(--color-header-field);
-    color: var(--color-text-on-header);
+    color: var(--color-text-on-header-field);
     padding-inline-start: calc(var(--control-padding-inline) + 1.625rem);
 }
 

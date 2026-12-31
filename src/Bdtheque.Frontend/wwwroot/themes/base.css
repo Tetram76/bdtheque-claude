@@ -157,6 +157,9 @@
     --color-text-on-header: var(--color-text);
     --color-header-field: var(--color-control-background);
     --color-header-field-border: var(--color-control-border);
+    /* The text typed in that field: that of the header, unless the field is not of its color (a white field on the teal header
+       of « L'album de vignettes »). */
+    --color-text-on-header-field: var(--color-text-on-header);
     --color-header-placeholder: var(--color-placeholder);
     --color-header-icon: var(--color-text-muted);
     --color-header-tag: var(--color-tag);
@@ -531,6 +534,13 @@
     --home-browse-mention-display: none;
     --home-empty-title-position: static;
     --home-empty-title-clip: none;
+    /* The album of stickers (visuel/dashboard/l-album-de-vignettes.md): its mention above the greeting; the tag of the shiny
+       sticker of the day; the number of the place of an arrival, printed on the place and written under the cover; for an empty
+       collection, the empty sheet beside the texts, a pack still sealed laid on it. Only that theme shows them. */
+    --home-album-mention-display: none;
+    --home-shiny-tag-display: none;
+    --home-slot-number-display: none;
+    --home-sheet-display: none;
     /* What a single theme adds: « Voir l'album → » after the summary of the edition in the spotlight (« La couverture du
        jour »), « Stand » before the publisher of an edition (« Le festival en métro »), « Mis en rayon le » before the date of an
        arrival (« La vitrine de librairie »), and, in the foot, how a zine was printed (« Le fanzine en risographie ») and the
