@@ -2,7 +2,7 @@
 
 ## 2026-12-31
 
-* **Exigence de l'utilisateur** (#823) : une maquette est une proposition forte de design, que l'implémentation suit ; après l'implémentation, l'application fait référence, et c'est elle que l'utilisateur valide ([Maquettes](visuel/charte-graphique/maquettes.md#ce-que-vaut-une-maquette)).
+* **Exigence de l'utilisateur** (#823) : la conception d'un écran commence sur sa maquette, continue pendant l'implémentation et s'achève dans l'application validée, qui fait alors référence ([Maquettes](visuel/charte-graphique/maquettes.md#ce-que-vaut-une-maquette)).
 * **Exigence de l'utilisateur** (#823) : la mise à jour d'une maquette de référence qui applique une décision déjà prise ne lui est jamais soumise pour confirmation ([Maquettes](visuel/charte-graphique/maquettes.md)).
 
 ## 2026-12-30

@@ -1,7 +1,7 @@
 ---
 type: Référence visuelle
 title: 'Maquettes'
-description: 'Maquettes HTML autonomes, propositions fortes de design, que l''implémentation suit, l''application faisant ensuite référence ; visionneuse, publication sur claude.ai, décisions finales seulement, reportées sans confirmation ; changement d''ergonomie retenu avant les maquettes de décision sur ses détails, un seul par problème, alternatives permises, tout changement visible présenté en maquette, suites du contrôle ergonomique comprises ; maquettes de décision en artefact temporaire, leur report selon la nature de la décision, et leur forme (formes de l''application, forme unique, même cas d''usage, montrer plutôt qu''expliquer, pas à pas, exploration libre) ; à lire pour toute maquette, et avant de demander toute décision visuelle.'
+description: 'Maquettes HTML autonomes, direction du design que l''implémentation réalise et complète, l''application validée faisant ensuite référence ; visionneuse, publication sur claude.ai, décisions finales seulement, reportées sans confirmation ; changement d''ergonomie retenu avant les maquettes de décision sur ses détails, un seul par problème, alternatives permises, tout changement visible présenté en maquette, suites du contrôle ergonomique comprises ; maquettes de décision en artefact temporaire, leur report selon la nature de la décision, et leur forme (formes de l''application, forme unique, même cas d''usage, montrer plutôt qu''expliquer, pas à pas, exploration libre) ; à lire pour toute maquette, et avant de demander toute décision visuelle.'
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T09:15:00Z }
 ---
 
@@ -16,11 +16,11 @@ Les maquettes sont des **pages HTML autonomes**, conservées dans [`maquettes/`]
 
 ## Ce que vaut une maquette
 
-Exigence de l'utilisateur (#823) :
+La conception d'un écran commence sur sa maquette et s'achève dans l'application (exigence de l'utilisateur, #823) :
 
-- **Une maquette est une proposition forte de design** : l'aspect visuel et l'ergonomie qu'elle montre, une fois validés par l'utilisateur, sont ce que l'implémentation réalise ; l'agent ne s'en écarte pas de lui-même ([Rendu vérifié par l'agent](../../gestion-projet/gouvernance/rendu-verifie-par-l-agent.md)). Elle ne montre toutefois qu'une partie de l'ergonomie, et l'implémentation peut mettre en avant des points d'ergonomie ou de design qui n'ont pas été vus au moment de la maquette : la valider ne vaut pas validation de l'écran réalisé.
-- **Après l'implémentation, l'application fait référence** : c'est l'implémentation que l'utilisateur valide ([Validation fonctionnelle](../../gestion-projet/revue-tickets/validation-fonctionnelle.md)). Un écart entre un écran réalisé et validé et sa maquette est un retard de la maquette, jamais un défaut de l'écran ni une question à poser : l'agent aligne la maquette sur l'application.
-- **Le reste du `.speckit/` garde sa valeur** : cette règle ne départage que l'application et la maquette. Un écran qui s'écarte d'une exigence écrite du `.speckit/` se traite comme toute discordance ([Gouvernance documentaire](../../gestion-projet/gouvernance/gouvernance-documentaire.md)).
+- **Avant l'implémentation, la maquette donne la direction** : elle engage le design de l'écran, et l'agent la réalise, sans la remplacer par ses propres choix.
+- **Pendant l'implémentation, la conception continue** : l'écran réel, avec ses données, ses états et ses gestes, fait apparaître ce qu'une maquette ne peut pas montrer. L'agent cherche ces points et les traite comme une part normale du chantier : ce qui reste à décider est soumis à l'utilisateur, avec une proposition. « Conforme à la maquette » ne justifie jamais de laisser un écran peu commode, ni de taire un défaut.
+- **Une fois l'écran validé, l'application fait référence** ([Validation fonctionnelle](../../gestion-projet/revue-tickets/validation-fonctionnelle.md)) : la maquette a rempli son rôle. Si elle diffère de l'écran, c'est elle que l'agent met à jour, sans rien demander ; elle ne sert jamais à remettre en cause l'écran. Un écart entre l'écran et une exigence écrite du `.speckit/` reste, lui, à traiter ([Gouvernance documentaire](../../gestion-projet/gouvernance/gouvernance-documentaire.md)).
 
 ## Gestion des maquettes
 
