@@ -468,8 +468,12 @@ chosen before the others; the whole selection was presented at step 2.4.
   the watch starts, is then still reported. Then, for **every** session of
   the batch (`list_sessions` with `linked: true`; a cloud session may be
   missing from it: read it by its id with `list_events` of
-  `claude-code-remote`; it may also be unable to message a session of the
-  machine, so never wait for its notification, read its state and GitHub):
+  `claude-code-remote`; it may also not be allowed to message a session of the
+  machine, « Session cloud qui ne peut pas écrire à un orchestrateur du poste »
+  of `sessions-d-un-lot.md`: never wait for its notification, find in its
+  events and on GitHub what it would have told you — end, abandonment,
+  interruption, blocking problem, wait for the user, ticket submitted to you —
+  and act on it as on a message):
   - its state (`get_session`): working, idle, waiting for the user, archived;
   - what it last did or announced (`list_events`, its latest events): what it
     waits for, if anything;

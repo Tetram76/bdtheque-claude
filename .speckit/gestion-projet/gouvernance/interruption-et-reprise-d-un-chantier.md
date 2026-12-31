@@ -2,7 +2,7 @@
 type: Gouvernance
 title: 'Interruption et reprise d''un chantier'
 description: 'Chantier interrompu par une limitation de l''environnement cloud et repris sur le poste : ce que fait la session avant de s''arrêter, modèle figé du rapport d''état, contrôle du rapport par le CI, reprise ; à lire pour interrompre un chantier, ou pour en reprendre un interrompu.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T16:54:15Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T17:20:45Z }
 ---
 
 # Interruption et reprise d'un chantier
@@ -15,7 +15,7 @@ Un chantier mené dans le cloud qui s'y heurte à une limitation de l'environnem
 - **Avant de s'arrêter**, la session qui interrompt le chantier, dans cet ordre :
   1. termine ce que la limitation n'empêche pas et qui peut l'être sans risque d'être refait, puis commite et **pousse** tout son travail, même inachevé, sur la branche de la Pull Request du chantier, qu'elle ouvre en brouillon s'il n'y en a pas encore, ou remet en brouillon avant ce push, fait sans déclencher le CI (ci-dessous) ;
   2. publie son **rapport d'état** en commentaire de cette Pull Request, et **s'assure que le CI l'accepte** (§ Contrôle du rapport) : elle attend son verdict, corrige le rapport dans ce même commentaire tant qu'il est refusé, et ne passe à la suite qu'une fois le rapport accepté ;
-  3. publie son relevé de consommation, puis prévient l'orchestrateur que le CI a accepté son rapport, sans attendre sa réponse pour s'arrêter.
+  3. publie son relevé de consommation, puis prévient l'orchestrateur que le CI a accepté son rapport, sans attendre sa réponse pour s'arrêter ; si elle ne peut pas lui écrire, elle le dit dans sa conversation, où il le lit ([Sessions d'un lot](sessions-d-un-lot.md#ce-que-fait-chaque-session)).
 - **CI non exécuté sur un chantier interrompu** (exigence de l'utilisateur) : le travail poussé est inachevé, et le CI l'exécutera de toute façon à la reprise. Seul le contrôle du rapport est utile :
   - le dernier commit poussé avant l'arrêt porte `[skip ci]` à la fin de son message : GitHub ne lance alors aucun workflow de push ni de Pull Request pour lui, mais lance toujours ceux que déclenche un commentaire, dont le contrôle du rapport (documentation GitHub, *Skip workflow runs*) ;
   - les exécutions du CI encore en cours sur la Pull Request sont annulées, qu'elles viennent d'un commit précédent ou du dernier, quand tout était déjà poussé ; aucun commit vide n'est fait pour porter la mention ;
