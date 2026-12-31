@@ -370,6 +370,8 @@ public sealed class AdministrationVignettesThemeTests(AdministrationApplication 
 
         Assert.True(await RoomAboveFirstPillAsync(page, ".entry-form-heading") >= MinimumRoom, "The pill touches the title.");
 
+        // Without anything entered, there is nothing to create (visuel/saisie-album/contenu.md, #909).
+        await page.Locator("#series-notes").FillAsync("À compléter.");
         await page.GetByRole(AriaRole.Button, new() { Name = "Créer la série" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Alert)).ToBeVisibleAsync();
 

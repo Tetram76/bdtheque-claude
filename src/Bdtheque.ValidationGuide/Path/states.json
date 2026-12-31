@@ -472,8 +472,14 @@
       "actions": [
         {
           "kind": "click",
-          "target": ".entry-form[data-interactive] .save-bar button[type=\"submit\"]",
-          "instruction": "Cliquez sur « Enregistrer » sans rien saisir.",
+          "target": ".entry-form[data-interactive] .album-volume > .choices-beside-fields:last-child input[type=\"checkbox\"]",
+          "instruction": "Cochez « Hors-série », sans rien saisir d'autre.",
+          "await": ".save-bar button[type=\"submit\"]:not([disabled])"
+        },
+        {
+          "kind": "click",
+          "target": ".save-bar button[type=\"submit\"]",
+          "instruction": "Cliquez sur « Créer l'album ».",
           "await": ".error-message[data-error-category=\"business\"]"
         }
       ]
