@@ -75,18 +75,17 @@ function Get-Value([object] $Section, [string] $Label) {
     $null
 }
 
-function Get-Fault([string[]] $Form, [string[]] $Report, [object] $Current) {
-    $expected = @(Get-Section $Form)
-    $found = @(Get-Section $Report)
-
-    $titles = @($expected | ForEach-Object Title)
-    $foundTitles = @($found | ForEach-Object Title)
+function Get-TitleFault([object[]] $Expected, [object[]] $Found) {
+    $titles = @($Expected | ForEach-Object Title)
+    $foundTitles = @($Found | ForEach-Object Title)
     $missing = @($titles | Where-Object { $_ -cnotin $foundTitles })
     $missing | ForEach-Object { "missing section: $_" }
     if (-not $missing -and ($titles -join "`n") -cne ($foundTitles -join "`n")) { 'sections added or out of order' }
+}
 
-    foreach ($model in $expected | Where-Object { $_.Lines.Count }) {
-        $section = $found | Where-Object Title -CEQ $model.Title | Select-Object -First 1
+function Get-ContentFault([object[]] $Expected, [object[]] $Found) {
+    foreach ($model in $Expected | Where-Object { $_.Lines.Count }) {
+        $section = $Found | Where-Object Title -CEQ $model.Title | Select-Object -First 1
         if (-not $section) { continue }
         if (-not $section.Lines.Count) { "empty section: $($model.Title)"; continue }
         foreach ($line in $model.Lines) {
@@ -95,15 +94,19 @@ function Get-Fault([string[]] $Form, [string[]] $Report, [object] $Current) {
             }
         }
     }
+}
 
+function Get-PlaceholderFault([string[]] $Form, [string[]] $Report) {
     $text = $Report -join "`n"
     [regex]::Matches($Form -join "`n", '<[^!>][^>]*>').Value | Select-Object -Unique | Where-Object { $text.Contains($_) } |
         ForEach-Object { "left as in the template: $_" }
+}
 
+# What only the session had is lost with its container: the report is worth what was pushed.
+function Get-PullRequestFault([object[]] $Found, [object] $Current) {
     if (-not $Current.draft) { 'pull request is not a draft' }
 
-    # What only the session had is lost with its container: the report is worth what was pushed.
-    $marks = $found | Where-Object Title -CEQ 'Repères' | Select-Object -First 1
+    $marks = $Found | Where-Object Title -CEQ 'Repères' | Select-Object -First 1
     if (-not $marks) { return }
     $branch = Get-Value $marks 'Branche'
     if ($branch -and $branch -cne $Current.ref) { "branch is not that of the pull request: $($Current.ref)" }
@@ -117,7 +120,14 @@ $form = Read-Template $Template
 $report = @(Invoke-Gh api "repos/{owner}/{repo}/issues/comments/$Comment" --jq .body)
 $current = Invoke-Gh api "repos/{owner}/{repo}/pulls/$PullRequest" --jq '{ref: .head.ref, sha: .head.sha, draft}' | ConvertFrom-Json
 
-$faults = @(Get-Fault $form $report $current)
+$expected = @(Get-Section $form)
+$found = @(Get-Section $report)
+$faults = @(
+    Get-TitleFault $expected $found
+    Get-ContentFault $expected $found
+    Get-PlaceholderFault $form $report
+    Get-PullRequestFault $found $current
+)
 $description = $faults ? $faults -join '; ' : 'complete'
 "State report of pull request #${PullRequest}: $description"
 
