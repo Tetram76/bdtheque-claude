@@ -1,6 +1,10 @@
 extern alias frontend;
 
+using System.Net.Http.Json;
 using System.Text.RegularExpressions;
+using Bdtheque.Contracts.Admin;
+using Bdtheque.Contracts.Enums;
+using Bdtheque.Contracts.Search;
 using Bdtheque.EndToEnd.Tests.Controls;
 using frontend::Bdtheque.Frontend.Navigation;
 
@@ -259,13 +263,16 @@ public sealed partial class HeaderTests(ApplicationHost application) : BrowserTe
     [Theory, InEachTheme]
     public async Task ConsultationMenu_ShowsTheWholeFocusRingOfEachEntry(string theme)
     {
+        await PostSavedSearchAsync($"Genres {Guid.NewGuid():N}"[..15]);
         var page = await OpenAsync(theme, ConsultationPage, Smartphone);
+        // Its arrow included, which opens the saved searches; not the links of their menu, closed, which are not entries of the row.
         var items = page.Locator("app-scroll-row.consultation-menu .scroll-row-items");
-        await items.Locator("a").First.FocusAsync();
+        var entries = items.Locator("nav > ul > li > :is(a, button)");
+        await entries.First.FocusAsync();
         await page.Keyboard.PressAsync("Shift+Tab");
         await page.Keyboard.PressAsync("Tab");
 
-        foreach (var entry in await items.Locator("a").AllAsync())
+        foreach (var entry in await entries.AllAsync())
         {
             await Assertions.Expect(entry).ToBeFocusedAsync();
             // Measured once the browser has scrolled the entry into view, a frame after its focus.
@@ -338,6 +345,15 @@ public sealed partial class HeaderTests(ApplicationHost application) : BrowserTe
 
     [GeneratedRegex(@"\?page=2$")]
     private static partial Regex SecondPageUrl();
+
+    // A saved search, which the arrow of the entry « Recherche avancée » needs to be shown.
+    private async Task PostSavedSearchAsync(string name)
+    {
+        using var api = Application.CreateApiClient();
+        using var response = await api.PostAsJsonAsync("/admin/saved-searches", new SavedSearchContent(
+            name, null, EntityKind.Genre, new SearchGroup(SearchOperator.And, [new SearchCriterion("label", SearchComparison.Contains, ["x"])]), []));
+        response.EnsureSuccessStatusCode();
+    }
 
     private async Task<IPage> OpenAsync(string theme, string path, ViewportSize? viewport = null)
     {
