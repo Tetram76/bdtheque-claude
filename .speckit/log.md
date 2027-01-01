@@ -3,6 +3,7 @@
 ## 2027-01-01
 
 * **Décision de l'utilisateur** (#932) : le formulaire d'une fiche de saisie prend toute la largeur de la page, sans marge gardée à sa droite pour une colonne latérale ([Contenu](visuel/saisie-album/contenu.md), [Contenu](visuel/saisie-serie/contenu.md), [Contenu](visuel/saisie-editeur/contenu.md)).
+* **Décision de l'utilisateur** (#932) : cocher **Intégrale** n'agrandit plus le bloc « Tomaison » sur grand écran ; à la pleine largeur du formulaire, l'aide des tomes couverts est à leur droite et la pastille « Modifié » des deux cases à côté de leur libellé ([Contenu](visuel/saisie-album/contenu.md), [Convivialité et efficacité](visuel/charte-graphique/convivialite-et-efficacite.md), [Frontend : contrôles](choix-implementation/socle/frontend/controles.md)).
 * **Décision de l'utilisateur** (#930) : la plus petite largeur d'écran prise en charge est de 320 px, d'après les WCAG ([Compatibilité multi-supports](contraintes-techniques/architecture-deploiement/compatibilite-multi-supports.md)).
 * **Décision de l'utilisateur** (#930) : sur un écran trop étroit pour une seule ligne, les quatre boutons de création de l'accueil de l'administration passent sur deux lignes de deux et gardent leur icône « + » ([Contenu](visuel/administration/contenu.md)).
 * **Décision de l'utilisateur** (#930) : quand l'ISBN d'une ligne ne tient pas à côté de ses actions, l'entrée occupe seule la largeur de la carte et les actions passent dessous ([Principes communs](visuel/listes/principes-communs.md)).

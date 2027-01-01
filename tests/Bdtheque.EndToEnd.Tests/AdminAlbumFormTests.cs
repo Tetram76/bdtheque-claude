@@ -298,6 +298,9 @@ public sealed class AdminAlbumFormTests(ApplicationHost application) : BrowserTe
         const string Place = "box => { const place = box.getBoundingClientRect(); return [place.left, place.top + scrollY]; }";
         var omnibus = page.GetByRole(AriaRole.Checkbox, new() { Name = "Intégrale" });
         var before = await omnibus.EvaluateAsync<double[]>(Place);
+        const string Height = "block => block.getBoundingClientRect().height";
+        var volume = page.Locator(".album-volume");
+        var height = await volume.EvaluateAsync<double>(Height);
 
         await omnibus.CheckAsync();
         await page.GetByLabel("Du tome").FillAsync("1");
@@ -312,10 +315,16 @@ public sealed class AdminAlbumFormTests(ApplicationHost application) : BrowserTe
         var after = await omnibus.EvaluateAsync<double[]>(Place);
         Assert.Equal(before[0], after[0], 0.5);
         Assert.Equal(before[1], after[1], 0.5);
+        // The help of the volumes covered and every mark beside them: nothing below moves (#932).
+        Assert.Equal(height, await volume.EvaluateAsync<double>(Height), 0.5);
         var tops = await page.Locator(".album-volume").EvaluateAsync<double[]>(
             "line => [...line.children].map(field => field.getBoundingClientRect().top)");
         Assert.Equal(4, tops.Length);
         Assert.All(tops, top => Assert.Equal(tops[0], top, 0.5));
+        // As on the narrowest screen where the form has its full width in every theme.
+        await page.SetViewportSizeAsync(1200, 900);
+        await PageReadiness.WaitAsync(page);
+        Assert.Equal(height, await volume.EvaluateAsync<double>(Height), 0.5);
 
         // Where the line wraps, the box stays level with the number beside it, its mark under it taking no height of it.
         await page.SetViewportSizeAsync(768, 900);

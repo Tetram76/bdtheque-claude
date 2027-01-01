@@ -157,6 +157,7 @@
     /* The home page of the administration: square tiles, framed by a pale rule of the paper, and square chips. */
     --radius-tile: 0;
     --admin-chip-radius: 0;
+    --album-volume-characters: 3;
 }
 
 /* The logo, set as the title of the paper, its last point in amber. */

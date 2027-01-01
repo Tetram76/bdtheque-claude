@@ -222,6 +222,7 @@
     --color-tile: #E3E6E0;
     --admin-tile-border: 0 solid transparent;
     --admin-chip-radius: 50%;
+    --album-volume-characters: 3;
 }
 
 /* The logo in the wide capitals of the theme, with its offset pink shadow. */
