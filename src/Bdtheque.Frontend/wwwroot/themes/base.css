@@ -625,12 +625,10 @@
     --admin-chip-shadow: none;
     --admin-empty-radius: 0;
 
-    /* An entry form of the administration (visuel/saisie-album/contenu.md): the width of its single column, the one it
-       keeps beside a side column on the form of an edition; the width of the role of an author before its tags; the room
-       added above its first block when no date stands between them and the title or the error of the saving, for a theme
-       whose blocks have a title astride their top edge. */
+    /* An entry form of the administration (visuel/saisie-album/contenu.md): the room added above its first block when
+       no date stands between them and the title or the error of the saving, for a theme whose blocks have a title astride
+       their top edge; the width of the role of an author before its tags. */
     --entry-form-lead: 0;
-    --entry-form-width: 55rem;
     --entry-form-role-width: 9.5rem;
     /* The figures that the fields of the numbers of volumes show on a wide screen, where a theme whose font is wide shows
        fewer for the fields of an omnibus to hold on a line: more than three are rare (visuel/saisie-album/contenu.md, #929). */

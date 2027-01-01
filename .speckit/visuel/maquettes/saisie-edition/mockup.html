@@ -16,14 +16,11 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 2px var(--focus-gap)}
 .adm-search{flex:1 1 260px;max-width:400px;margin-left:auto}
 /* The form in a single column, the visuals its last block (decision of the user). */
-.sa-layout{display:grid;grid-template-columns:minmax(0,880px);gap:22px;align-items:start}
+.sa-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
 .sa-role{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 14px;align-items:start}
 .sa-status-sm{display:none}
 /* Volume numbering and publication date: two unrelated settings, in two blocks side by side. */
 .sa-duo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:stretch}
-@media (max-width: 1080px){
-  .sa-layout{grid-template-columns:minmax(0,1fr)}
-}
 @media (max-width: 640px){
   .adm-search{order:3;flex-basis:100%;max-width:none;margin-left:0}
   .adm-actions{margin-left:auto}
