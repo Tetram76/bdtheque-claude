@@ -534,23 +534,6 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Summary_StopsCountingTheRequestsOfACallAtACompaction()
-    {
-        // A compaction replaces the context by its summary: what was read before stays in it no longer.
-        await RecordAsync("Read", Path.Combine(Root, "src", "App.cs"), 100);
-        await EventAsync("PostToolBatch");
-        await RecordAsync("SessionStart", source: "compact");
-        await EventAsync("PostToolBatch");
-        await EventAsync("UserPromptSubmit");
-
-        var result = await SummaryAsync();
-
-        Assert.True(result.Succeeded, result.Output);
-        Assert.Contains("| Découvert | Code et tests | 1 | 40 | 40 |", result.Output);
-        Assert.Contains("1 appels d'outils, 1 tour(s), 3 requête(s) au modèle, 1 compactage(s)", result.Output);
-    }
-
-    [Fact]
     public async Task Summary_CountsTheFailedCalls_AndListsThem()
     {
         await RecordAsync("PowerShell", "dotnet test", 100, eventName: "PostToolUseFailure");
@@ -994,7 +977,7 @@ public sealed partial class ConsumptionScriptTests : IAsyncLifetime
         var at = new DateTime(2026, 11, 29, 10, 0, 0, DateTimeKind.Utc).AddSeconds(++_records).ToString("yyyyMMddTHHmmssfffffff");
         var shapes = images?.Select(image => new { width = image.Width, height = image.Height });
         var record = tool == "SessionStart"
-            ? JsonSerializer.Serialize(new { at, @event = "SessionStart", source, model, transcript })
+            ? JsonSerializer.Serialize(new { at, @event = "SessionStart", source, model, transcript, agentId })
             : JsonSerializer.Serialize(new
             {
                 at, @event = eventName, tool, target, bytes, offset, limit, toolUseId, subagentTokens, subagentToolUses, agentId,

@@ -5,11 +5,12 @@ description: 'Verrou qui refuse à un agent de modifier un fichier, ou de le com
 applies_to:
   - '.claude/hooks/Confirm-DocumentationRead.ps1'
   - '.claude/hooks/DocumentationReads.psm1'
+  - '.claude/hooks/TranscriptCompactions.psm1'
   - '.claude/hooks/HookRecords.psm1'
   - '.claude/hooks/Show-SpeckitMoment.ps1'
   - 'scripts/DocumentationMap.psm1'
   - '.claude/settings.json'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T16:26:23Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2027-01-01T22:13:26Z }
 ---
 
 # Lecture imposée avant une modification

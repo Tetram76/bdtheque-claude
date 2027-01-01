@@ -26,14 +26,13 @@ public sealed class SpeckitMomentHookTests : IDisposable
 
     public SpeckitMomentHookTests()
     {
-        foreach (var file in new[]
-                 {
-                     ".claude/hooks/Show-SpeckitMoment.ps1", ".claude/hooks/Confirm-DocumentationRead.ps1", ".claude/hooks/HookRecords.psm1",
-                     ".claude/hooks/DocumentationReads.psm1", "scripts/DocumentationMap.psm1",
-                 })
+        // The whole folder of the hooks: whichever modules they come to share, they load them from it.
+        var hooks = Directory.GetFiles(Path.Combine(RepositoryFiles.Root, ".claude", "hooks"));
+        foreach (var file in hooks.Append(Path.Combine(RepositoryFiles.Root, "scripts", "DocumentationMap.psm1")))
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(_root, file))!);
-            File.Copy(Path.Combine(RepositoryFiles.Root, file), Path.Combine(_root, file));
+            var copy = Path.Combine(_root, Path.GetRelativePath(RepositoryFiles.Root, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+            File.Copy(file, copy);
         }
         Directory.CreateDirectory(Path.Combine(_root, ".git"));
         Directory.CreateDirectory(Path.Combine(_root, ".speckit"));

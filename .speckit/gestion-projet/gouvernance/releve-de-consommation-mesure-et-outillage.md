@@ -5,13 +5,14 @@ description: 'Ce que mesure la partie chiffrée du relevé de consommation d''un
 applies_to:
   - '.claude/hooks/Write-ConsumptionRecord.ps1'
   - '.claude/hooks/HookRecords.psm1'
+  - '.claude/hooks/TranscriptCompactions.psm1'
   - 'scripts/Get-SessionConsumption.ps1'
   - 'scripts/Submit-SessionConsumption.ps1'
   - 'scripts/ConsumptionJudgement.psm1'
   - 'scripts/ConsumptionCost.psm1'
   - 'scripts/consumption-prices.json'
   - '.github/workflows/consumption-report.yml'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T22:20:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2027-01-01T22:13:26Z }
 ---
 
 # Relevé de consommation : mesure et outillage
@@ -27,6 +28,8 @@ Un fichier est rangé d'après ce qu'il est dans le dépôt, pour que la part im
 - une image, que le modèle lit par carrés de 28 pixels, quelle que soit la taille de son fichier, après l'avoir réduite à la limite du palier de son modèle (documentation de Claude, *Vision* et *Vision coordinates*), est comptée d'après ses dimensions, dans une catégorie à part, et non d'après les octets de ses données, qui la surestiment de plusieurs dizaines de fois.
 
 Pour chaque catégorie, la partie chiffrée donne les tokens estimés et ces tokens multipliés par les requêtes au modèle qui ont suivi le résultat tant qu'il est resté dans le contexte, chaque requête relisant tout le contexte ; le tour encore en cours au moment du relevé compte jusqu'où il est allé. Elle donne le modèle de la session, celui de sa dernière requête quand Claude Code ne le donne pas au démarrage, et la durée que couvrent ses enregistrements, et relève aussi les résultats les plus lourds, avec l'outil de chacun (l'outil tient lieu de cible à un appel qui n'en a pas), les appels les plus longs, les appels en échec, les relectures d'un fichier qui n'a pas changé entre-temps, par un outil d'édition, une commande ou toute autre cause (chaque lecture enregistre l'empreinte du fichier), comptées sur les seules lignes déjà lues (lire la suite d'une sortie coupée n'est pas une relecture), pour chaque sous-agent, les tokens de sa dernière requête et ses appels d'outils (aucun hook ne reçoit le total de ses tokens, que la documentation de Claude Code réserve à sa télémétrie), puis, dans son propre contexte, le même détail que pour la session : catégories avec leurs tokens multipliés par ses propres requêtes, résultats les plus lourds, commandes à vérifier, appels les plus longs, relectures et appels en échec et, au premier relevé de la session, les fichiers d'instructions chargés à son démarrage. Ce que Claude Code ne donne à aucun script n'y est pas mesuré : l'invite système, les définitions des outils, la liste des skills, le contexte ajouté par les hooks étrangers au dépôt. La session le signale dans son jugement quand elle l'a vu peser (ex. le contexte d'un plugin interdit, injecté par le hook de démarrage de ce plugin).
+
+Un **compactage** ne retire du contexte que ce que remplace son résumé : un résultat que portent les messages qu'il conserve tels quels compte aussi les requêtes qui le relisent ensuite, jusqu'au compactage qui le retire, dans le contexte de la session comme dans celui d'un sous-agent. Quand rien ne dit ce qu'un compactage a conservé, tout résultat antérieur y est compté comme sorti du contexte, et le relevé dit combien de compactages sont dans ce cas, leurs tokens multipliés par les requêtes pouvant être sous-estimés. Ce qu'ajoute un hook, qu'aucun appel d'outil n'y rattache, est toujours compté comme sorti.
 
 Le **contexte ajouté par les hooks du dépôt** (rappels, annonces et refus) y est, lui, une catégorie à part de la consommation imposée : chaque hook enregistre la taille de ce qu'il écrit et, pour un refus, celle de la modification refusée, que l'agent écrit une seconde fois. Le coût propre de l'outillage se lit ainsi séparément de celui des lectures qu'il impose ([Lecture imposée avant une modification](../../choix-implementation/outillage/lecture-imposee.md#coût-en-tokens)).
 
@@ -62,6 +65,8 @@ Pour une Pull Request, le relevé donne ce qu'elle a coûté, d'après GitHub : 
   - **Alternative écartée (ligne d'état de Claude Code, qui reçoit le coût de la session)** : l'application de bureau ne l'exécute pas.
   - **Alternative écartée (télémétrie OpenTelemetry de Claude Code)** : seule source documentée de la taille de chaque résultat, mais elle exige un collecteur, sur le poste comme dans le cloud.
   - **Alternative écartée (commande `/context`)** : elle répartit le contexte par catégorie, mais elle est interactive, sans interface pour un script.
+- **Résultats conservés par un compactage**, `.claude/hooks/TranscriptCompactions.psm1`, partagé avec la [lecture imposée](../../choix-implementation/outillage/lecture-imposee.md) : seule la transcription nomme les messages conservés (`compactMetadata.preservedMessages`), dans un format interne à Claude Code ; s'il change, le relevé part quand même, comme ci-dessus. Un compactage enregistré par le hook est rapproché de celui de la transcription par l'heure, les deux n'étant écrits qu'à quelques secondes l'un de l'autre.
+  - **Alternative écartée (rapprochement par le rang du compactage)** : une transcription contient parfois des compactages qu'aucun hook de la session n'a enregistrés (constaté), et tous les suivants seraient rapprochés du mauvais.
 - **Conservation en artefact** : `Submit-SessionConsumption.ps1` déclenche, par l'API REST de GitHub, le workflow `.github/workflows/consumption-report.yml`, qui garde le relevé en artefact pendant 30 jours. Le relevé voyage compressé, dans la limite des 65 535 caractères des paramètres d'un workflow (documentation de GitHub, *Workflow syntax*). Un déclenchement accepté deux fois garde deux fois le même relevé, que le traitement compte une fois, par son identifiant.
   - **Alternative écartée (commentaires d'un ticket de suivi)** : ils s'accumuleraient sans fin sur un même ticket (exigence de l'utilisateur).
   - **Alternative écartée (ticket de collecte par semaine)** : un ticket de plus chaque semaine, pour des données que rien n'oblige à garder une fois traitées.
