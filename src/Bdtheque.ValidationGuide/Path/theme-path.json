@@ -1,6 +1,6 @@
 {
-  "fingerprint": "beaab6ca8480d1922eee58d2f3dc0e035ebf424e34344687f5f3c6b1a74d9973",
-  "contractCount": 317,
+  "fingerprint": "3268c998d445684234a5d38b18be8c5e3d637990bcdbd8b614080846a552d513",
+  "contractCount": 318,
   "steps": [
     {
       "state": "dashboard",
@@ -340,7 +340,7 @@
     },
     {
       "state": "admin-album-modified",
-      "new": 1,
+      "new": 2,
       "alsoCovers": [
         "admin-album-form",
         "admin-edition-form",
@@ -349,6 +349,8 @@
         "admin-saved-search"
       ],
       "files": [
+        "src/Bdtheque.Frontend/Components/Pages/Admin/AdminAlbumForm.razor",
+        "src/Bdtheque.Frontend/Components/Pages/Admin/AdminAlbumForm.razor.css",
         "src/Bdtheque.Frontend/Components/Presentation/Tag.razor",
         "src/Bdtheque.Frontend/Components/Presentation/Tag.razor.css"
       ],
