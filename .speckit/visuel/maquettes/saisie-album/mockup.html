@@ -21,7 +21,17 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
 .sa-status-sm{display:none}
 /* Volume numbering and publication date: two unrelated settings, in two blocks side by side. */
 .sa-duo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:stretch}
+/* A box beside the fields of its line, level with their control under their label; alone on its line, without that room. */
+.sa-flag{display:flex;flex-direction:column;align-self:stretch}
+.sa-flag::before{content:"";flex:1 1 0;max-height:24px}
+/* The mark of the volume lies over the blank above the box beside it; that of a box of an omnibus is right under its label, for the
+   fields to hold on a line (visuel/saisie-album/contenu.md). */
+.sa-volume-label{width:0;white-space:nowrap}
+@media (min-width: 641px){
+  .sa-flag-below{position:absolute;top:100%;left:26px;margin-left:0 !important}
+}
 @media (max-width: 640px){
+  .sa-volume-label{width:auto}
   .adm-search{order:3;flex-basis:100%;max-width:none;margin-left:0}
   .adm-actions{margin-left:auto}
   .adm-consult-label,.adm-menu-label,.sa-hide-sm{display:none}
@@ -165,33 +175,33 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
             <h2 id="s-volume" style="{{h2}}"><span aria-hidden="true" style="{{mark}}"></span><span aria-hidden="true" data-tail="" style="{{tail}}"></span>Tomaison</h2>
 
             <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 28px">
-              <fieldset style="margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 4px">
-                <legend style="{{lbl}} padding: 0 0 4px">Type</legend>
-                <div style="display: flex; align-items: center; gap: 18px; height: var(--control-height)">
-                  <sc-for list="{{flags}}" as="f">
-                    <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer">
-                      <input type="checkbox" checked="{{f.checked}}" onChange="{{f.toggle}}" style="width: 18px; height: 18px; margin: 0; accent-color: {{t.acc}}; cursor: pointer">{{f.label}}
-                    </label>
-                  </sc-for>
-                </div>
-              </fieldset>
               <div style="display: flex; flex-direction: column; gap: 4px">
-                <label for="f-tome" style="{{lbl}}">{{tomeLabel}}</label>
-                <input id="f-tome" type="text" inputmode="numeric" maxlength="4" value="{{x.tome}}" style="{{num}} width: 64px">
+                <label for="f-tome" class="sa-volume-label" style="{{lbl}}">{{tomeLabel}}<sc-if value="{{mk.volume}}"><span style="{{modified}}">Modifié</span></sc-if></label>
+                <input id="f-tome" type="text" inputmode="numeric" maxlength="9" value="{{x.tome}}" style="{{num}} width: 64px">
+              </div>
+              <div class="sa-flag">
+                <label style="position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: var(--control-height); font-size: 14px; cursor: pointer">
+                  <input type="checkbox" checked="{{f.omnibus.checked}}" onChange="{{f.omnibus.toggle}}" style="width: 18px; height: 18px; margin: 0; accent-color: {{t.acc}}; cursor: pointer">{{f.omnibus.label}}<sc-if value="{{mk.omnibus}}"><span class="{{flagMark}}" style="{{modified}}">Modifié</span></sc-if>
+                </label>
               </div>
               <sc-if value="{{omnibus}}">
                 <fieldset aria-describedby="f-range-help" style="margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 4px">
-                  <legend style="{{lbl}} padding: 0 0 4px">Tomes couverts</legend>
+                  <legend style="{{lbl}} padding: 0 0 4px">Tomes couverts<sc-if value="{{mk.range}}"><span style="{{modified}}">Modifié</span></sc-if></legend>
                   <div style="display: flex; align-items: center; gap: 8px">
                     <label for="f-from" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Du tome</label>
-                    <input id="f-from" type="text" inputmode="numeric" maxlength="4" value="{{x.from}}" style="{{num}} width: 64px">
+                    <input id="f-from" type="text" inputmode="numeric" maxlength="9" value="{{x.from}}" style="{{num}} width: 64px">
                     <span aria-hidden="true" style="font-size: 14px; color: {{t.muted}}">à</span>
                     <label for="f-to" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Au tome</label>
-                    <input id="f-to" type="text" inputmode="numeric" maxlength="4" value="{{x.to}}" style="{{num}} width: 64px">
+                    <input id="f-to" type="text" inputmode="numeric" maxlength="9" value="{{x.to}}" style="{{num}} width: 64px">
                   </div>
                   <span id="f-range-help" style="{{help}}">Les deux, ou aucun.</span>
                 </fieldset>
               </sc-if>
+              <div class="sa-flag">
+                <label style="position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: var(--control-height); font-size: 14px; cursor: pointer">
+                  <input type="checkbox" checked="{{f.hs.checked}}" onChange="{{f.hs.toggle}}" style="width: 18px; height: 18px; margin: 0; accent-color: {{t.acc}}; cursor: pointer">{{f.hs.label}}<sc-if value="{{mk.hs}}"><span class="{{flagMark}}" style="{{modified}}">Modifié</span></sc-if>
+                </label>
+              </div>
             </div>
           </section>
 
@@ -522,16 +532,17 @@ const EXAMPLES = {
     meta: '', dirty: false, status: 'Nouvelle fiche', statusShort: 'Nouvelle fiche', save: 'Créer l\'album'
   },
   integrale: {
-    existing: true, heading: "Modifier l'album", crumb: 'Blacksad - Intégrale [1 à 5]', labelNote: '',
+    existing: true, heading: "Modifier l'album", crumb: 'Blacksad - Intégrale hors-série - 1 [1 à 5]', labelNote: '',
     series: 'Blacksad', seriesHelp: 'Rattaché à une série, l\'album peut se passer de titre : la série et le tome l\'identifient.',
     title: '', titleNote: '', titlePh: 'Sans titre, l\'album prend celui de la série',
     // Without a title of its own, the key retained is that of its series (#465).
     key: 'Blacksad', manualKey: '',
-    type: 'omnibus', hs: false, tome: '', from: '1', to: '5', month: 10, year: '2023',
+    type: 'omnibus', hs: true, tome: '1', from: '1', to: '5', month: 10, year: '2023',
     credits: { 'Scénario': ['+Juan Díaz Canales'], 'Dessin': ['+Juanjo Guarnido'], 'Couleurs': ['+Juanjo Guarnido'] }, copied: true,
     genres: [], genresSeries: ['Polar', 'Animalier'], universes: [], universesSeries: [],
     summary: '', notes: '', rating: 0,
     meta: 'Album créé le 8 octobre 2026.',
+    modified: ['volume', 'omnibus', 'range', 'hs'],
     dirty: true, status: 'Modifications non enregistrées', statusShort: 'Non enregistré', save: 'Enregistrer'
   }
 };
@@ -604,7 +615,7 @@ class View extends Mockup {
     const field = 'width: 100%; box-sizing: border-box; border: ' + t.inB + '; border-radius: ' + t.inR + '; background: ' + t.inBg + '; color: ' + t.text + '; font: inherit; font-size: 15px;';
     const barBg = t.cBg === 'transparent' ? t.bg : (t.cBg === '#FFFFFF' || t.cBg === '#FFFBEF' || t.cBg === '#FBF7EE' ? t.cBg : t.cBg);
     return {
-      mk: { year: isModified('year'), summary: isModified('summary'), rating: isModified('rating') },
+      mk: { volume: isModified('volume'), omnibus: isModified('omnibus'), range: isModified('range'), hs: isModified('hs'), year: isModified('year'), summary: isModified('summary'), rating: isModified('rating') },
       modified: 'display: inline-block; margin-left: 8px; padding: 0 7px; border: 1.5px solid ' + (t === THEMES.planche ? '#111111' : MODIFIED) + '; border-radius: 999px; background: ' + MODIFIED + '; color: #FFFFFF; font-weight: 700; font-size: 11px; letter-spacing: .04em; line-height: 1.6; text-transform: uppercase; vertical-align: .1em;',
       redo: { year: redoOf('year'), summary: redoOf('summary'), rating: redoOf('rating') },
       redoLine: 'display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 4px 8px; border-left: 3px solid ' + t.infoBg + '; background: ' + t.cBg + '; color: ' + t.text + '; font-size: 13px;',
@@ -654,10 +665,11 @@ class View extends Mockup {
         ? 'Saisie à la main : elle ne suit plus le titre. « Réinitialiser » la recalcule à partir du titre.'
         : (x.title || !x.series ? 'Calculée à partir du titre, article reporté à la fin ; la modifier la fige.' : 'Sans titre propre, l\'album est rangé à la clé de sa série.'),
       // Both are yes-or-no: an album is regular unless it is an omnibus, and either may be a special issue.
-      flags: [
-        { label: 'Intégrale', checked: omnibus, toggle: () => this.setState({ type: omnibus ? 'regular' : 'omnibus' }) },
-        { label: 'Hors-série', checked: hs, toggle: () => this.setState({ hs: !hs }) }
-      ],
+      f: {
+        omnibus: { label: 'Intégrale', checked: omnibus, toggle: () => this.setState({ type: omnibus ? 'regular' : 'omnibus' }) },
+        hs: { label: 'Hors-série', checked: hs, toggle: () => this.setState({ hs: !hs }) }
+      },
+      flagMark: omnibus ? 'sa-flag-below' : '',
       omnibus,
       tomeLabel: omnibus ? 'Numéro' : 'Tome',
       months: MONTHS.map((m, i) => ({ label: m, selected: i === x.month })),

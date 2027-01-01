@@ -63,11 +63,12 @@ else
             <Block Title="@L["Block.Volume"]" Kicker="@L["Kicker.Volume"]">
                 <div class="album-volume">
                     <Field Id="album-volume" Label="@(Entry.IsOmnibus ? L["Volume.Omnibus"] : L["Volume"])" Characters="4" Error="@Errors.For("/volumeNumber")" State="@DatumState("volume")" Context="control">
-                        <input id="@control.Id" type="text" inputmode="numeric" maxlength="4" aria-describedby="@control.DescribedBy"
+                        <input id="@control.Id" type="text" inputmode="numeric" maxlength="@VolumeMaxLength" aria-describedby="@control.DescribedBy"
                                aria-invalid="@control.Invalid" @bind="Entry.VolumeNumber" @bind:event="oninput" />
                     </Field>
-                    @* Next to the volumes covered it shows (visuel/saisie-album/contenu.md). *@
-                    <ChoicesBesideFields>
+                    @* Next to the volumes covered it shows (visuel/saisie-album/contenu.md); the line of an omnibus has no room for the
+                       marks of its boxes beside them (#929). *@
+                    <ChoicesBesideFields MarkBelow="@Entry.IsOmnibus">
                         <Choice Id="album-omnibus" Label="@L["Type.Omnibus"]" State="@DatumState("omnibus")"><input type="checkbox" @bind="Entry.IsOmnibus" /></Choice>
                     </ChoicesBesideFields>
                     @if (Entry.IsOmnibus)
@@ -76,11 +77,11 @@ else
                             <legend><MarkedLabel Text="@L["Range"]" State="@DatumState("range")" /></legend>
                             <div class="album-range-fields">
                                 <label class="visually-hidden" for="album-range-start">@L["Range.Start"]</label>
-                                <input id="album-range-start" type="text" inputmode="numeric" maxlength="4" aria-invalid="@RangeInvalid"
+                                <input id="album-range-start" type="text" inputmode="numeric" maxlength="@VolumeMaxLength" aria-invalid="@RangeInvalid"
                                        @bind="Entry.StartVolumeNumber" @bind:event="oninput" />
                                 <span aria-hidden="true">@L["Range.To"]</span>
                                 <label class="visually-hidden" for="album-range-end">@L["Range.End"]</label>
-                                <input id="album-range-end" type="text" inputmode="numeric" maxlength="4" aria-invalid="@RangeInvalid"
+                                <input id="album-range-end" type="text" inputmode="numeric" maxlength="@VolumeMaxLength" aria-invalid="@RangeInvalid"
                                        @bind="Entry.EndVolumeNumber" @bind:event="oninput" />
                             </div>
                             @if (RangeError is { } rangeError)
@@ -91,7 +92,7 @@ else
                             <RedoLine Id="album-range-redo" State="RangeState" />
                         </fieldset>
                     }
-                    <ChoicesBesideFields>
+                    <ChoicesBesideFields MarkBelow="@Entry.IsOmnibus">
                         <Choice Id="album-special-issue" Label="@L["Type.SpecialIssue"]" State="@DatumState("specialIssue")"><input type="checkbox" @bind="Entry.IsSpecialIssue" /></Choice>
                     </ChoicesBesideFields>
                 </div>
@@ -214,6 +215,10 @@ else
 
     // Nothing entered since what was read, or proposed to a new album: nothing to save (visuel/saisie-album/contenu.md, #909).
     private bool NothingToSave => Entry!.Fingerprint() == _savedFingerprint;
+
+    // As many figures as always hold in the integer of the number of a volume, whatever its field shows of them
+    // (visuel/saisie-album/contenu.md, #929).
+    private const int VolumeMaxLength = 9;
 
     // The volumes an omnibus covers, entered together.
     private string? RangeError => Errors.For("/startVolumeNumber", "/endVolumeNumber");

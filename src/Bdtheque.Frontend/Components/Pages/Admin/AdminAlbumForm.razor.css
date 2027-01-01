@@ -27,6 +27,27 @@
     gap: var(--space-m) var(--space-xl);
 }
 
+/* The four fields of an omnibus hold on a single line on a wide screen (visuel/saisie-album/contenu.md, #929): the room of the
+   mark of the volume lies over the blank above the box that follows it, without widening its field, and the numbers of the
+   volumes show as many figures as the font of the theme leaves room for, a longer one being entered all the same. */
+@media (min-width: 48rem) {
+    .album-volume ::deep .field-label {
+        inline-size: 0;
+        min-inline-size: 100%;
+        white-space: nowrap;
+    }
+
+    .album-volume ::deep input[type="text"] {
+        inline-size: calc((var(--album-volume-characters) + 0.5) * 1ch + 2 * var(--control-padding-inline) + 2 * var(--border-width-control));
+    }
+
+    /* As high as the volumes covered with their help: the box beside it, its mark under it, is level with it even when they
+       wrap. */
+    .album-volume:has(.album-range) ::deep > .field {
+        min-block-size: calc(var(--control-height) + 2 * (var(--font-size-small) * var(--line-height-text) + var(--space-xs)));
+    }
+}
+
 .album-range {
     display: flex;
     flex-direction: column;

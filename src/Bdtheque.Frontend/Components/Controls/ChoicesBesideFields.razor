@@ -1,8 +1,15 @@
 @* Boxes to check on a line of fields that wraps: beside a field, level with its control, under its label; alone on their line,
    without the room of a label that no field has there (visuel/saisie-edition/contenu.md, visuel/saisie-album/contenu.md). *@
-<div class="choices-beside-fields">@ChildContent</div>
+<div class="@(MarkBelow ? "choices-beside-fields choices-mark-below" : "choices-beside-fields")">@ChildContent</div>
 
 @code {
     [Parameter, EditorRequired]
     public RenderFragment ChildContent { get; set; } = null!;
+
+    /// <summary>
+    /// Whether, on a wide screen, the mark of each box comes right under its label instead of beside it, its line having no room
+    /// for it there (visuel/saisie-album/contenu.md, données modifiées, #929).
+    /// </summary>
+    [Parameter]
+    public bool MarkBelow { get; set; }
 }
