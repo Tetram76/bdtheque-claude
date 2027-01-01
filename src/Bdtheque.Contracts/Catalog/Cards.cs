@@ -49,11 +49,11 @@ public sealed record CoverPalette(string Dominant, string Deep, string Accent);
 /// <param name="FirstVolumeCovers">
 /// Those of its first <see cref="SeriesOverview.FirstVolumeCount"/> regular volumes at most — neither
 /// omnibus nor special issue —, in the order of the series
-/// (fonctionnel/regles-metier/ordre-des-albums-dans-une-serie.md), the generic visual for a volume without cover. A place
-/// beyond them is a generic card (visuel/fiche-serie/).
+/// (fonctionnel/regles-metier/ordre-des-albums-dans-une-serie.md), the generic visual for a volume without cover:
+/// fewer for a series of fewer volumes, which nothing completes (visuel/fiche-serie/).
 /// </param>
 public sealed record SeriesOverview(int AlbumCount, IReadOnlyList<AlbumCover> FirstVolumeCovers)
 {
-    /// <summary>How many first volumes represent a series: the pile of three covers of the mockups (visuel/fiche-serie/).</summary>
+    /// <summary>How many first volumes represent a series at most, in its pile of covers (visuel/fiche-serie/).</summary>
     public const int FirstVolumeCount = 3;
 }

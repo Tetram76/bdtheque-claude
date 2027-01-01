@@ -1,5 +1,9 @@
 # Journal des changements du .speckit
 
+## 2027-01-01
+
+* **Décision de l'utilisateur** (#928) : une série de moins de trois tomes ne complète plus la pile de ses couvertures par des cartes génériques ; elle n'y présente que celles de ses tomes, dans tous les thèmes et partout où la pile représente la série ([Contenu](visuel/fiche-serie/contenu.md), [Contenu](visuel/fiche-auteur/contenu.md), [Contenu](visuel/fiche-univers/contenu.md), [Liste par liste](visuel/listes/liste-par-liste.md)).
+
 ## 2026-12-31
 
 * **Exigence de l'utilisateur** (#921) : toute session d'un lot vérifie dès son démarrage qu'elle peut écrire à l'orchestrateur, qui relaie les messages de deux sessions qui ne peuvent pas s'écrire ([Sessions d'un lot](gestion-projet/gouvernance/sessions-d-un-lot.md), [Chantiers en parallèle](gestion-projet/gouvernance/chantiers-en-parallele.md)).
