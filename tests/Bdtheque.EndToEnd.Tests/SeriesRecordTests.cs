@@ -26,10 +26,11 @@ public sealed class SeriesRecordTests(RecordsApplication application) : BrowserT
             .GetByRole(AriaRole.Link, new() { Name = "Séries" })).ToHaveAttributeAsync("aria-current", "page");
     }
 
-    // Within the frame a theme gives the pile of a record, a volume without cover keeps the stripes of the generic visual, and a
-    // place beyond the volumes its grey card (fonctionnel/regles-metier/visuel-par-defaut.md, visuel/fiche-serie/, #326).
+    // Within the frame a theme gives the pile of a record, a volume without cover keeps the stripes of the generic visual
+    // (fonctionnel/regles-metier/visuel-par-defaut.md, #326); nothing stands for the volumes a series does not have
+    // (visuel/fiche-serie/contenu.md, #928).
     [Theory, InEachTheme]
-    public async Task Pile_ShowsTheGenericVisualOfAVolumeWithoutCover_AndTheBlankCardOfAPlaceWithoutVolume(string theme)
+    public async Task Pile_ShowsTheGenericVisualOfAVolumeWithoutCover_AndNothingForASeriesWithoutVolume(string theme)
     {
         var page = await NewPageAsync(theme);
         await page.GotoAsync(AppPaths.SeriesRecord(Application.SeriesId));
@@ -37,8 +38,8 @@ public sealed class SeriesRecordTests(RecordsApplication application) : BrowserT
             .ToHaveCSSAsync("background-image", CoverBackgrounds.GenericVisual());
 
         await page.GotoAsync(AppPaths.SeriesRecord(Application.EmptySeriesId));
-        await Assertions.Expect(page.Locator(".series-pile .cover-blank").First)
-            .ToHaveCSSAsync("background-image", CoverBackgrounds.BlankCard());
+        await Assertions.Expect(page.Locator(".series-pile")).ToHaveCountAsync(1);
+        await Assertions.Expect(page.Locator(".series-pile .cover")).ToHaveCountAsync(0);
     }
 
     [Theory, InEachTheme]

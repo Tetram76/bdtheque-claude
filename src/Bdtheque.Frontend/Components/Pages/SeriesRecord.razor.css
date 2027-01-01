@@ -46,8 +46,8 @@
     --cover-pile-step: var(--record-pile-step);
 }
 
-/* Framed as the visual of an album: a background colour only, the generic visual of a volume without cover and the blank
-   card of a place without volume being background images, which the shorthand would wipe out. */
+/* Framed as the visual of an album: a background colour only, the generic visual of a volume without cover being a
+   background image, which the shorthand would wipe out. */
 .series-pile ::deep .cover {
     padding: var(--record-pile-padding);
     border: var(--record-visual-border);

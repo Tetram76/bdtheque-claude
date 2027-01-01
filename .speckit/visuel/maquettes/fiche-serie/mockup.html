@@ -432,7 +432,6 @@ const EXAMPLES = {
     meta: 'Série créée le 13 octobre 2026.'
   }
 };
-const GENERIC_CARD = 'rgba(127,127,127,.35)';
 const ROLES = [['scenario', 'Scénario'], ['dessin', 'Dessin'], ['couleurs', 'Couleurs']];
 // Beyond this many names a role is folded, so that a series drawn by many hands does not push the rest of the page down.
 const SHOWN_PER_ROLE = 6;
@@ -482,13 +481,11 @@ class View extends Mockup {
       badgeFg: state === 'own' ? t.colFg : t.text,
       badgeB: state === 'own' ? '0' : '2px dashed ' + t.line
     });
-    // The pile shows the first regular volumes of the series, each with the cover it has in the grid below. It
-    // always keeps three cards, so that a series never passes for a single album: a missing volume is a generic card.
+    // The pile shows the first regular volumes of the series, each with the cover it has in the grid below. A
+    // series of fewer than three volumes has their covers only, and none without volume (#928).
     const firstVolumes = s.albums.map((a, i) => [a, i]).filter(([a]) => a[2] === 'tome' && !a[0].startsWith('INT')).slice(0, 3);
     const pileCard = (k) => {
-      const entry = firstVolumes[k];
-      if (!entry) return { bg: GENERIC_CARD, title: '', label: '' };
-      const [a, i] = entry;
+      const [a, i] = firstVolumes[k];
       return { bg: cover(i), title: s.title, label: a[0].replace(/^Tome /, '').replace(/^T\. /, '') };
     };
     const tomes = s.albums.filter((a) => a[2] === 'tome');
@@ -526,10 +523,10 @@ class View extends Mockup {
       k: { recit: kick(1, 'Le récit'), albums: kick(2, 'Les albums') },
       nav: [navItem('Accueil', false), navItem('Albums', false), navItem('Séries', true), navItem('Auteurs', false), navItem("Intentions d'acquisition", false)],
       stack: [
-        { left: '26px', top: '0', rot: '6deg', tapeLeft: '42px', tapeWidth: '46px', tapeRot: '-9deg', ...pileCard(2) },
-        { left: '13px', top: '8px', rot: '2deg', tapeLeft: '34px', tapeWidth: '50px', tapeRot: '-3deg', ...pileCard(1) },
-        { left: '0', top: '16px', rot: t.cvRot, tapeLeft: '40px', tapeWidth: '47px', tapeRot: '-1deg', ...pileCard(0) }
-      ],
+        { left: '26px', rot: '6deg', tapeLeft: '42px', tapeWidth: '46px', tapeRot: '-9deg' },
+        { left: '13px', rot: '2deg', tapeLeft: '34px', tapeWidth: '50px', tapeRot: '-3deg' },
+        { left: '0', rot: t.cvRot, tapeLeft: '40px', tapeWidth: '47px', tapeRot: '-1deg' }
+      ].slice(3 - firstVolumes.length).map((card, place, pile) => ({ ...card, top: place * 8 + 'px', ...pileCard(pile.length - 1 - place) })),
       facts: [
         ...(s.status ? [{ label: s.status, ...chip(true) }] : []),
         ...(s.planned ? [{ label: s.planned + ' tomes prévus', ...chip(false) }] : []),

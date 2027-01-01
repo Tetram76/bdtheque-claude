@@ -375,7 +375,7 @@ public sealed class UniverseRecordTests : BunitContext, IDisposable
             owned ? AlbumCollectionState.InCollection : AlbumCollectionState.OutsideCollection), []);
 
     private static SeriesBibliographyItem Series(Guid id, string title, int albumCount, bool onSeries, IReadOnlyList<AlbumBibliographyItem> albums) =>
-        new(new SeriesListItem(id, title), new SeriesOverview(albumCount, [TestCovers.Generic]), onSeries, [], albums);
+        new(new SeriesListItem(id, title), new SeriesOverview(albumCount, [.. Enumerable.Repeat(TestCovers.Generic, Math.Min(albumCount, SeriesOverview.FirstVolumeCount))]), onSeries, [], albums);
 
     private static UniverseDetail Universe() => new(
         UniverseId, "Archipel des Brumes", "Un chapelet d'îles battues par les vents.",
