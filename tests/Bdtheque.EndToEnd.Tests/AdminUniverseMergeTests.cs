@@ -104,6 +104,16 @@ public sealed class AdminUniverseMergeTests(MergeApplication application) : Brow
 
         await Assertions.Expect(upper.Locator("input[value=First]")).ToBeCheckedAsync();
         await Assertions.Expect(lower.Locator("input[value=Second]")).ToBeCheckedAsync();
+
+        // The rule above each pair is as far from what precedes it as from the path of the pair under it.
+        var gaps = await page.EvaluateAsync<double[][]>("""
+            () => [...document.querySelectorAll('.merge-pair')].map(pair => [
+                pair.getBoundingClientRect().top - pair.previousElementSibling.getBoundingClientRect().bottom,
+                parseFloat(getComputedStyle(pair).paddingBlockStart),
+            ])
+            """);
+        Assert.Equal(2, gaps.Length);
+        Assert.All(gaps, gap => Assert.Equal(gap[1], gap[0], 1));
     }
 
     [Theory, InEachTheme]

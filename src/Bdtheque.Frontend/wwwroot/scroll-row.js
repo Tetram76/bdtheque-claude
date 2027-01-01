@@ -27,14 +27,17 @@ function observe(row) {
         row.sizes.observe(entry);
 }
 
+function centerOn(items, entry) {
+    const offset = entry.getBoundingClientRect().left - items.getBoundingClientRect().left + items.scrollLeft;
+    items.scrollLeft = offset - (items.clientWidth - entry.offsetWidth) / 2;
+}
+
 function center(row) {
     observe(row);
     const items = itemsOf(row);
     const current = items?.querySelector('[aria-current="page"], [aria-current="true"]');
-    if (current) {
-        const offset = current.getBoundingClientRect().left - items.getBoundingClientRect().left + items.scrollLeft;
-        items.scrollLeft = offset - (items.clientWidth - current.offsetWidth) / 2;
-    }
+    if (current)
+        centerOn(items, current);
     update(row);
 }
 
@@ -66,6 +69,13 @@ customElements.define("app-scroll-row", class extends HTMLElement {
                 const items = itemsOf(this);
                 const direction = chevron.dataset.direction === "start" ? -1 : 1;
                 items.scrollBy({ left: direction * items.clientWidth, behavior: reducedMotion.matches ? "instant" : "smooth" });
+            });
+            // The browser scrolls to an entry out of view that takes the focus, never to one already partly in view, which
+            // stays cut, its focus ring with it: every entry is centered, clear of the chevrons. By the keyboard only: under
+            // the mouse, the entry would move before its click. The menu an entry opens is laid out out of the row.
+            this.addEventListener("focusin", event => {
+                if (event.target.matches(".scroll-row-items :focus-visible") && !event.target.closest("[popover]"))
+                    centerOn(itemsOf(this), event.target);
             });
             this.sizes = new ResizeObserver(() => update(this));
         }

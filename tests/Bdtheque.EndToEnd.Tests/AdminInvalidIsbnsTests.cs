@@ -142,6 +142,9 @@ public sealed class AdminInvalidIsbnsTests(ApplicationHost application) : Browse
     }
 
     [Theory]
+    [InEachTheme(320)]
+    [InEachTheme(360)]
+    [InEachTheme(390)]
     [InEachTheme(414)]
     [InEachTheme(1024)]
     [InEachTheme(1440)]
@@ -159,11 +162,7 @@ public sealed class AdminInvalidIsbnsTests(ApplicationHost application) : Browse
 
         Assert.True(label >= 120, $"{theme} at {width}px: the label is {label}px wide.");
         Assert.False(overflow, $"{theme} at {width}px: the page overflows sideways.");
-        // The ISBN, which a line never breaks, ends before the actions: none of it is hidden under them.
-        var isbnEnd = await page.Locator(".row-entry .label-isbn").EvaluateAsync<double>("isbn => isbn.getBoundingClientRect().right");
-        var actionsStart = await Rows(page).Locator(".isbn-actions").EvaluateAsync<double>(
-            "actions => Math.min(...[...actions.querySelectorAll('.button, .actions-menu-toggle')].filter(child => child.getClientRects().length > 0).map(child => child.getBoundingClientRect().left))");
-        Assert.True(isbnEnd <= actionsStart, $"{theme} at {width}px: the ISBN ends at {isbnEnd}px, under the actions from {actionsStart}px.");
+        await RowIsbns.AssertClearOfTheActionsAsync(page, $"{theme} at {width}px");
         if (width == 1440)
         {
             await Assertions.Expect(page.GetByRole(AriaRole.Columnheader, new() { Name = "État" })).ToBeVisibleAsync();

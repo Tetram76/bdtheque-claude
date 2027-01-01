@@ -191,6 +191,9 @@ public sealed class AdminAlbumEditionsTests(ApplicationHost application) : Brows
     }
 
     [Theory]
+    [InEachTheme(320)]
+    [InEachTheme(360)]
+    [InEachTheme(390)]
     [InEachTheme(414)]
     [InEachTheme(768)]
     [InEachTheme(1024)]
@@ -218,6 +221,7 @@ public sealed class AdminAlbumEditionsTests(ApplicationHost application) : Brows
 
         Assert.True(label >= 120, $"{theme} at {width}px: the label is {label}px wide.");
         Assert.False(overflow, $"{theme} at {width}px: the page overflows sideways.");
+        await RowIsbns.AssertClearOfTheActionsAsync(page, $"{theme} at {width}px");
     }
 
     private async Task<IPage> OpenAsync(string theme, string path)

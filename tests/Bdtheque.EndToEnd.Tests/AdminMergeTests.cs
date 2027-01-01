@@ -305,6 +305,15 @@ public sealed partial class AdminMergeTests(MergeApplication application) : Brow
         Assert.Equal(System.Net.HttpStatusCode.NotFound, (await api.GetAsync($"/admin/series/{second.Id}")).StatusCode);
     }
 
+    // The mark is as high as the capitals of the text it announces at least: what is drawn, not the frame of the icon around it.
+    private static async Task AssertAlertMarkIsReadableAsync(ILocator line)
+    {
+        var sizes = await line.EvaluateAsync<double[]>("""
+            line => [line.querySelector('.icon path').getBoundingClientRect().height, parseFloat(getComputedStyle(line).fontSize)]
+            """);
+        Assert.True(sizes[0] >= 0.7 * sizes[1], $"The alert mark is {sizes[0]} px high beside a text of {sizes[1]} px.");
+    }
+
     // The detail of the two series (what is attached to them, their last modification) in the heads of the first block presented
     // only (visuel/fusion/fusion-de-deux-fiches.md): « Résumé et notes », the title being the same, in the reduced display;
     // « La série », the first block, once every data is presented.
@@ -352,6 +361,7 @@ public sealed partial class AdminMergeTests(MergeApplication application) : Brow
         // The intent on the whole second album does not pass: the album will have the edition of the first one.
         await Assertions.Expect(page.Locator(".merge-links-withdrawn")).ToHaveTextAsync(
             $"L'intention d'acquisition de l'album «\u00A0Le lotus bleu {_marker}\u00A0» sera retirée : l'album aura des éditions.");
+        await AssertAlertMarkIsReadableAsync(page.Locator(".merge-links-withdrawn"));
         // Two titles, neither favoured; every other data the same in both albums.
         await Assertions.Expect(page.Locator(".save-bar-state-long")).ToHaveTextAsync("1 donnée reste à choisir");
         await page.GetByRole(AriaRole.Radiogroup, new() { Name = "Titre" })
@@ -364,6 +374,7 @@ public sealed partial class AdminMergeTests(MergeApplication application) : Brow
         var confirmation = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Fusionner les deux albums ?" });
         await Assertions.Expect(confirmation).ToContainTextAsync($"Les deux fiches n'en feront plus qu'une : «\u00A0Le lotus bleu {_marker}\u00A0».");
         await Assertions.Expect(confirmation.Locator(".merge-removals")).ToContainTextAsync("Sera supprimé :");
+        await AssertAlertMarkIsReadableAsync(confirmation.Locator(".merge-removals-title"));
         await Assertions.Expect(confirmation.Locator(".merge-removals li")).ToHaveTextAsync(
             [$"l'intention d'acquisition de l'album «\u00A0Le lotus bleu {_marker}\u00A0» : l'album aura des éditions"]);
         await confirmation.GetByRole(AriaRole.Button, new() { Name = "Fusionner définitivement" }).ClickAsync();

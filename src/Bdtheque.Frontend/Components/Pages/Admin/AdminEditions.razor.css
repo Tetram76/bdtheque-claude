@@ -146,15 +146,11 @@
     }
 }
 
-/* On two lines, a list too narrow for what goes under the entry beside the actions: the actions go up on the line of the
-   entry, and what goes under it spans the card under them (visuel/listes/principes-communs.md, ligne, #783). The width is
-   that of the widest cell under the entry, measured on the rendering of the three themes, plus 1rem for a longer value. */
-@container edition-rows (width < 13rem) {
+/* On two lines, a list too narrow for an ISBN, which a line never breaks, beside the actions: the entry alone on its line, the
+   actions on that of what goes under it. The width is that a row demands in the theme of the widest ISBN, measured on the
+   rendering of every theme: an ISBN has always as many characters, and no margin is taken for a longer one. */
+@container edition-rows (width < 20.75rem) {
     .edition-row {
-        grid-template-areas: "cover main actions" "cover meta meta";
-    }
-
-    .edition-main {
-        align-self: center;
+        grid-template-areas: "cover main main" "cover meta actions";
     }
 }

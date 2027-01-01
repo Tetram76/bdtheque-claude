@@ -160,6 +160,12 @@
     cursor: pointer;
 }
 
+/* Its own size, not that of its button, which grows on a smartphone. */
+.edition-visuals-upload-remove ::deep .icon {
+    inline-size: 1rem;
+    block-size: 1rem;
+}
+
 .edition-visuals-upload-bar {
     display: block;
     block-size: 0.375rem;

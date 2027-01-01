@@ -188,6 +188,9 @@ public sealed class AdminPurchaseIntentsTests(ApplicationHost application) : Bro
     }
 
     [Theory]
+    [InEachTheme(320)]
+    [InEachTheme(360)]
+    [InEachTheme(390)]
     [InEachTheme(414)]
     [InEachTheme(768)]
     [InEachTheme(1024)]
@@ -209,10 +212,12 @@ public sealed class AdminPurchaseIntentsTests(ApplicationHost application) : Bro
         var label = await page.Locator(".row-entry").EvaluateAsync<double>("label => label.getBoundingClientRect().width");
         var overflow = await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth > document.documentElement.clientWidth");
 
-        Assert.True(label >= 120, $"{theme} at {width}px: the label is {label}px wide.");
+        // The label of an album, which wraps, leaves the actions their place on its line on the narrowest screen.
+        Assert.True(label >= (width == 320 ? 100 : 120), $"{theme} at {width}px: the label is {label}px wide.");
         Assert.False(overflow, $"{theme} at {width}px: the page overflows sideways.");
         // Its unbreakable ISBN and its summary stay in their column (#632).
         Assert.False(await PurchaseIntentListTests.SpillsAsync(page), $"{theme} at {width}px: what an intent targets spills out of its column.");
+        await RowIsbns.AssertClearOfTheActionsAsync(page, $"{theme} at {width}px");
         // At the width of the mockups' desktop, the table has all its columns, the membership of the collection included.
         if (width == 1440)
             await Assertions.Expect(page.GetByRole(AriaRole.Columnheader, new() { Name = "Possession" })).ToBeVisibleAsync();

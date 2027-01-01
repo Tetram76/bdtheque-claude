@@ -1,6 +1,10 @@
 extern alias frontend;
 
+using System.Net.Http.Json;
 using System.Text.RegularExpressions;
+using Bdtheque.Contracts.Admin;
+using Bdtheque.Contracts.Enums;
+using Bdtheque.Contracts.Search;
 using Bdtheque.EndToEnd.Tests.Controls;
 using frontend::Bdtheque.Frontend.Navigation;
 
@@ -254,6 +258,44 @@ public sealed partial class HeaderTests(ApplicationHost application) : BrowserTe
         Assert.True(overflow <= 0, $"The menu of the consultation overflows its room by {overflow} px.");
     }
 
+    // The ring of the focus is drawn outside the entry (themes/base.css), which a box that scrolls clips: the row leaves it its
+    // room on every side, whatever the height of its entries and wherever the row is scrolled.
+    [Theory, InEachTheme]
+    public async Task ConsultationMenu_ShowsTheWholeFocusRingOfEachEntry(string theme)
+    {
+        await PostSavedSearchAsync($"Genres {Guid.NewGuid():N}"[..15]);
+        var page = await OpenAsync(theme, ConsultationPage, Smartphone);
+        // Its arrow included, which opens the saved searches; not the links of their menu, closed, which are not entries of the row.
+        var items = page.Locator("app-scroll-row.consultation-menu .scroll-row-items");
+        var entries = items.Locator("nav > ul > li > :is(a, button)");
+        await entries.First.FocusAsync();
+        await page.Keyboard.PressAsync("Shift+Tab");
+        await page.Keyboard.PressAsync("Tab");
+
+        foreach (var entry in await entries.AllAsync())
+        {
+            await Assertions.Expect(entry).ToBeFocusedAsync();
+            // Measured once the browser has scrolled the entry into view, a frame after its focus.
+            var clipped = await entry.EvaluateAsync<double>("""
+                async entry => {
+                    const style = getComputedStyle(entry);
+                    if (style.outlineStyle === 'none') throw new Error('The entry has no focus ring.');
+                    const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+                    const items = entry.closest('.scroll-row-items');
+                    for (let still = 0, last = items.scrollLeft; still < 3; last = items.scrollLeft) {
+                        await new Promise(requestAnimationFrame);
+                        still = items.scrollLeft === last ? still + 1 : 0;
+                    }
+                    const box = entry.getBoundingClientRect();
+                    const room = items.getBoundingClientRect();
+                    return Math.max(room.top - box.top, box.bottom - room.bottom, room.left - box.left, box.right - room.right) + ring;
+                }
+                """);
+            Assert.True(clipped <= 0.5, $"{theme}: the ring of « {await entry.TextContentAsync()} » is clipped by {clipped} px.");
+            await page.Keyboard.PressAsync("Tab");
+        }
+    }
+
     [Theory, InEachTheme]
     public async Task ConsultationHeader_OnASmartphone_PutsTheSearchUnderTheMenu(string theme)
     {
@@ -303,6 +345,15 @@ public sealed partial class HeaderTests(ApplicationHost application) : BrowserTe
 
     [GeneratedRegex(@"\?page=2$")]
     private static partial Regex SecondPageUrl();
+
+    // A saved search, which the arrow of the entry « Recherche avancée » needs to be shown.
+    private async Task PostSavedSearchAsync(string name)
+    {
+        using var api = Application.CreateApiClient();
+        using var response = await api.PostAsJsonAsync("/admin/saved-searches", new SavedSearchContent(
+            name, null, EntityKind.Genre, new SearchGroup(SearchOperator.And, [new SearchCriterion("label", SearchComparison.Contains, ["x"])]), []));
+        response.EnsureSuccessStatusCode();
+    }
 
     private async Task<IPage> OpenAsync(string theme, string path, ViewportSize? viewport = null)
     {

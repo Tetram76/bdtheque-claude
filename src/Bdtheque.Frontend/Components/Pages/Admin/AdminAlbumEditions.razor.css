@@ -2,6 +2,8 @@
    one under the other, at the gap of the blocks of the administration (--admin-gap), and the dates of the album. */
 .album-editions {
     display: grid;
+    /* Never widened by a content that does not wrap, which would make the page scroll sideways. */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--admin-gap);
 }
 
@@ -81,6 +83,16 @@
     justify-content: space-between;
     gap: var(--space-s) var(--space-m);
     margin-block-end: var(--space-s);
+}
+
+/* On the narrowest screens, the label of the button, as wide as the block, wraps in it. */
+.album-editions-toolbar ::deep .button {
+    max-inline-size: 100%;
+    block-size: auto;
+    min-block-size: var(--control-height);
+    padding-block: var(--space-xs);
+    line-height: 1.25;
+    white-space: normal;
 }
 
 .album-editions-count {
@@ -175,6 +187,18 @@
     align-items: center;
     justify-content: flex-end;
     gap: var(--space-xs);
+}
+
+/* Too narrow for an ISBN, which a line never breaks, beside the actions: the label alone on its line, the actions on that of the
+   detail. The width is that an edition demands in the theme of the widest ISBN, as in the list of the editions. */
+@container album-rows (width < 20.75rem) {
+    .edition-row {
+        grid-template-areas: "cover main main" "cover detail actions";
+    }
+
+    .intent-row {
+        grid-template-areas: "main main" "created actions";
+    }
 }
 
 @container album-rows (min-width: 42rem) {
