@@ -4,6 +4,7 @@
 
 * **Décision de l'utilisateur** (#930) : la plus petite largeur d'écran prise en charge est de 320 px, d'après les WCAG ([Compatibilité multi-supports](contraintes-techniques/architecture-deploiement/compatibilite-multi-supports.md)).
 * **Décision de l'utilisateur** (#930) : sur un écran trop étroit pour une seule ligne, les quatre boutons de création de l'accueil de l'administration passent sur deux lignes de deux et gardent leur icône « + » ([Contenu](visuel/administration/contenu.md)).
+* **Décision de l'utilisateur** (#930) : quand l'ISBN d'une ligne ne tient pas à côté de ses actions, l'entrée occupe seule la largeur de la carte et les actions passent dessous ([Principes communs](visuel/listes/principes-communs.md)).
 * **Choix** (#930) : l'entrée d'un menu qui défile, atteinte au clavier, est centrée, et son anneau de focus a sa place dans la ligne ([En-têtes et navigation](choix-implementation/socle/frontend/en-tetes-et-navigation.md)) ; les actions d'une ligne trop étroite pour son ISBN passent sous lui ([Listes de l'administration](choix-implementation/socle/frontend/listes-de-l-administration.md)).
 * **Décision de l'utilisateur** (#928) : une série de moins de trois tomes ne complète plus la pile de ses couvertures par des cartes génériques ; elle n'y présente que celles de ses tomes, dans tous les thèmes et partout où la pile représente la série ([Contenu](visuel/fiche-serie/contenu.md), [Contenu](visuel/fiche-auteur/contenu.md), [Contenu](visuel/fiche-univers/contenu.md), [Liste par liste](visuel/listes/liste-par-liste.md)).
 
