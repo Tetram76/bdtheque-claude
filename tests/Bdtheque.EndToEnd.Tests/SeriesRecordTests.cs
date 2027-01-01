@@ -27,19 +27,40 @@ public sealed class SeriesRecordTests(RecordsApplication application) : BrowserT
     }
 
     // Within the frame a theme gives the pile of a record, a volume without cover keeps the stripes of the generic visual
-    // (fonctionnel/regles-metier/visuel-par-defaut.md, #326); nothing stands for the volumes a series does not have
-    // (visuel/fiche-serie/contenu.md, #928).
+    // (fonctionnel/regles-metier/visuel-par-defaut.md, #326).
     [Theory, InEachTheme]
-    public async Task Pile_ShowsTheGenericVisualOfAVolumeWithoutCover_AndNothingForASeriesWithoutVolume(string theme)
+    public async Task Pile_ShowsTheGenericVisualOfAVolumeWithoutCover(string theme)
     {
         var page = await NewPageAsync(theme);
         await page.GotoAsync(AppPaths.SeriesRecord(Application.SeriesId));
         await Assertions.Expect(page.Locator(".series-pile .cover-generic").First)
             .ToHaveCSSAsync("background-image", CoverBackgrounds.GenericVisual());
+    }
 
+    // No room is kept for the pile a series without volume does not have: the title is right under the mention of its kind, on
+    // the same edge, and no theme lays anything there, e.g. a piece of tape (visuel/fiche-serie/contenu.md, #928).
+    [Theory, InEachTheme]
+    public async Task SeriesWithoutVolume_HasItsTitleRightUnderTheMentionOfItsKind(string theme)
+    {
+        var page = await NewPageAsync(theme);
         await page.GotoAsync(AppPaths.SeriesRecord(Application.EmptySeriesId));
-        await Assertions.Expect(page.Locator(".series-pile")).ToHaveCountAsync(1);
-        await Assertions.Expect(page.Locator(".series-pile .cover")).ToHaveCountAsync(0);
+
+        foreach (var width in (int[])[1440, 414])
+        {
+            await page.SetViewportSizeAsync(width, 900);
+            var head = await page.EvaluateAsync<double[]>("""
+                () => {
+                    const kind = document.querySelector('.record-kind').getBoundingClientRect();
+                    const title = document.querySelector('.series-identity h1').getBoundingClientRect();
+                    return [title.left - kind.left, title.top - kind.bottom];
+                }
+                """);
+            Assert.Equal(0, head[0], 1d);
+            Assert.InRange(head[1], 0, 16);
+        }
+
+        Assert.Equal("none", await page.EvaluateAsync<string>(
+            "() => { const tape = getComputedStyle(document.querySelector('.record-visual'), '::after'); return tape.content === 'none' ? 'none' : tape.display; }"));
     }
 
     [Theory, InEachTheme]

@@ -6,7 +6,7 @@
 }
 
 /* The mention of its kind, just over the pile (Records/RecordVisual.razor); then, on a smartphone, the identity, at the
-   distance of the blocks of the head. */
+   distance of the blocks of the head. Without volume, no pile: the identity right under the mention, on its edge. */
 .series-head {
     display: grid;
     gap: var(--space-s) var(--space-l);
@@ -17,17 +17,25 @@
     display: grid;
     gap: var(--space-m);
     min-inline-size: 0;
+}
+
+.series-head-with-pile > .series-identity {
     margin-block-start: calc(var(--space-l) - var(--space-s));
+}
+
+.series-head:not(.series-head-with-pile) ::deep .record-visual {
+    grid-row: auto;
+    justify-content: start;
 }
 
 /* On a wide screen, the identity beside the pile, under the mention, never beside it. */
 @media (min-width: 48rem) {
-    .series-head {
+    .series-head-with-pile {
         grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
         column-gap: var(--space-xl);
     }
 
-    .series-identity {
+    .series-head-with-pile > .series-identity {
         grid-column: 2;
         grid-row: 2;
         margin-block-start: 0;

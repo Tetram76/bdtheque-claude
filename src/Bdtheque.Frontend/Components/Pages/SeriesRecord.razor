@@ -25,13 +25,17 @@ else if (_series is { } series)
     <RecordBreadcrumb Items="BreadcrumbItems" EditHref="@AppPaths.AdminEditSeriesFromRecord(Id)" EditLabel="@L["Edit"]" />
 
     <div class="series-record">
-        <div class="series-head">
+        <div class="series-head @(series.Overview.FirstVolumeCovers.Count > 0 ? "series-head-with-pile" : null)">
             @* Decorative: the covers of its first volumes, each framed as the
-               visual of an album, a theme putting it forward (--record-visual-…, themes/base.css). *@
+               visual of an album, a theme putting it forward (--record-visual-…, themes/base.css); neither pile nor room for it
+               without volume. *@
             <RecordVisual Kind="RecordType.Series">
-                <div class="series-pile">
-                    <CoverPile Covers="series.Overview.FirstVolumeCovers" />
-                </div>
+                @if (series.Overview.FirstVolumeCovers.Count > 0)
+                {
+                    <div class="series-pile">
+                        <CoverPile Covers="series.Overview.FirstVolumeCovers" />
+                    </div>
+                }
             </RecordVisual>
 
             <div class="series-identity">

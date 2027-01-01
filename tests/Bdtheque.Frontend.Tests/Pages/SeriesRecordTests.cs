@@ -328,7 +328,19 @@ public sealed class SeriesRecordTests : BunitContext, IDisposable
         var block = BlockOf(page, "Combien d'albums\u202F?");
         Assert.Equal("Aucun album dans la série pour l'instant.", block.QuerySelector(".series-albums-none")!.TextContent.Trim());
         Assert.Empty(block.QuerySelectorAll(".series-group"));
-        Assert.Empty(page.FindAll(".series-pile .cover-slot"));
+    }
+
+    // Neither pile nor room for it: the mention of its kind, then the identity (visuel/fiche-serie/contenu.md, #928).
+    [Fact]
+    public void SeriesWithoutVolume_HasNoPile()
+    {
+        _catalog.Series = Series() with { Overview = new SeriesOverview(0, []) };
+
+        var head = Open().Find(".series-head");
+
+        Assert.Empty(head.QuerySelectorAll(".series-pile, .cover-pile"));
+        Assert.Equal("Série", head.QuerySelector(".record-visual > .record-kind")!.TextContent);
+        Assert.NotNull(head.QuerySelector(".series-identity h1"));
     }
 
     // A single group keeps its title and its count, titled by what it holds (visuel/fiche-serie/contenu.md, #824).

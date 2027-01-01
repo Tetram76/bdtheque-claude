@@ -62,7 +62,8 @@ summary{cursor:pointer}
 
       <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 32px">
 
-        <div style="flex: 0 1 180px; min-width: 0; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 0 4px">
+        <sc-if value="{{noPile}}" hint-placeholder-val="{{false}}"><span style="flex: 1 1 100%; margin-bottom: -8px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: {{t.muted}}">Série</span></sc-if>
+        <sc-if value="{{hasPile}}" hint-placeholder-val="{{true}}"><div style="flex: 0 1 180px; min-width: 0; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 0 4px">
           <span style="width: 152px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: {{t.muted}}">Série</span>
           <div aria-hidden="true" style="position: relative; width: 152px; height: 196px">
             <sc-for list="{{stack}}" as="c" hint-placeholder-count="3">
@@ -76,9 +77,9 @@ summary{cursor:pointer}
             </sc-for>
             <sc-if value="{{t.shelf}}" hint-placeholder-val="{{false}}"><span style="position: absolute; left: -10px; right: -10px; bottom: 0; height: 14px; background: #5B3A24; box-shadow: 0 4px 0 #3F2818"></span></sc-if>
           </div>
-        </div>
+        </div></sc-if>
 
-        <div class="kind-room" style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+        <div class="{{identityClass}}" style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
           <div style="display: flex; flex-direction: column; gap: 6px">
             <h1 style="margin: 0; font-family: {{t.fd}}; font-weight: {{t.fdw}}; font-size: {{t.h1size}}; line-height: 1.05; text-transform: {{t.fdTT}}; color: {{t.text}}">{{s.title}}</h1>
           </div>
@@ -522,6 +523,9 @@ class View extends Mockup {
       },
       k: { recit: kick(1, 'Le récit'), albums: kick(2, 'Les albums') },
       nav: [navItem('Accueil', false), navItem('Albums', false), navItem('Séries', true), navItem('Auteurs', false), navItem("Intentions d'acquisition", false)],
+      hasPile: firstVolumes.length > 0, noPile: firstVolumes.length === 0,
+      // Without pile, the identity right under the mention.
+      identityClass: firstVolumes.length > 0 ? 'kind-room' : '',
       stack: [
         { left: '26px', rot: '6deg', tapeLeft: '42px', tapeWidth: '46px', tapeRot: '-9deg' },
         { left: '13px', rot: '2deg', tapeLeft: '34px', tapeWidth: '50px', tapeRot: '-3deg' },
