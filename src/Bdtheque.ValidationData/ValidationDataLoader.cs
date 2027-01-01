@@ -199,7 +199,7 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         await data.VisualAsync(lastMoon, lastMoonEdition, VisualType.Cover, Images.Portrait(0.75));
 
         // An abandoned series, sorted under its article; its colourist is credited on the series alone, the
-        // albums carrying contributions of their own. Two volumes only: the pile of covers is incomplete. In black and
+        // albums carrying contributions of their own. Two volumes only: two covers in its pile. In black and
         // white, as its new editions are proposed.
         var sparrowhawk = await data.SeriesAsync(Series("L'Épervier des sables", SeriesStatus.Abandoned,
             Template(bubbles.Id, bubbles.Collections[0], EditionFormat.Pocket, BindingType.Paperback) with { IsColor = false }, [adventure, history], [],

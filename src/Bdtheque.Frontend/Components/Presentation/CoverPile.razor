@@ -1,14 +1,12 @@
 @using Bdtheque.Contracts.Catalog
 
-@* A series as a small pile of three covers, as in the consultation, never a single album (visuel/listes/liste-par-liste.md,
-   visuel/fiche-serie/): those of its first regular volumes, in its order, the first in front; a volume without cover is the
-   generic visual, and a place beyond the volumes of the series a blank card, as in the mockups. Decorative, as each cover:
-   the title next to it names the series. *@
+@* A series as a small pile of covers (visuel/fiche-serie/contenu.md): those of its first regular volumes, in its order, the
+   first in front, a volume without cover as the generic visual. Nothing completes the pile of a series of fewer volumes, and
+   that of a series without any is empty. Decorative, as each cover: the title next to it names the series. *@
 <span class="cover-pile">
-    @for (var place = SeriesOverview.FirstVolumeCount - 1; place >= 0; place--)
+    @foreach (var cover in Covers.Reverse())
     {
-        var cover = place < Covers.Count ? Covers[place] : null;
-        <Cover VisualId="cover?.VisualId" Landscape="cover is { IsLandscapeGeneric: true }" Blank="cover is null" />
+        <Cover VisualId="cover.VisualId" Landscape="cover.IsLandscapeGeneric" />
     }
 </span>
 

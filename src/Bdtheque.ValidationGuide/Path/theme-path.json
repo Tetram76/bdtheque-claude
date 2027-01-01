@@ -1,6 +1,6 @@
 {
-  "fingerprint": "98f6bde0a432a3b8be613977bc2074e8370827c71cbae19413e8aa1655d49393",
-  "contractCount": 318,
+  "fingerprint": "beaab6ca8480d1922eee58d2f3dc0e035ebf424e34344687f5f3c6b1a74d9973",
+  "contractCount": 317,
   "steps": [
     {
       "state": "dashboard",
@@ -87,7 +87,7 @@
     },
     {
       "state": "author-record",
-      "new": 11,
+      "new": 10,
       "alsoCovers": [
         "author-record-entry",
         "universe-record-entry",
@@ -101,8 +101,6 @@
         "src/Bdtheque.Frontend/Components/Pages/AuthorRecord.razor.css",
         "src/Bdtheque.Frontend/Components/Presentation/Button.razor",
         "src/Bdtheque.Frontend/Components/Presentation/Button.razor.css",
-        "src/Bdtheque.Frontend/Components/Presentation/Cover.razor",
-        "src/Bdtheque.Frontend/Components/Presentation/Cover.razor.css",
         "src/Bdtheque.Frontend/Components/Presentation/Monogram.razor",
         "src/Bdtheque.Frontend/Components/Presentation/Monogram.razor.css",
         "src/Bdtheque.Frontend/Components/Records/Bibliography.razor",
@@ -388,18 +386,7 @@
     "festival": [],
     "fanzine": [],
     "librairie": [],
-    "vignettes": [
-      {
-        "state": "series-record-short",
-        "new": 1,
-        "alsoCovers": [],
-        "files": [
-          "src/Bdtheque.Frontend/wwwroot/themes/vignettes.css"
-        ],
-        "interactions": [],
-        "interactionsOrNone": []
-      }
-    ]
+    "vignettes": []
   },
   "themeUncovered": {
     "planche": [],

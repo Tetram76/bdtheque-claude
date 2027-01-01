@@ -479,7 +479,7 @@ const ENTITIES = {
       ['Bone', '', [{ text: '—', muted: true }, '9 albums', { text: 'À compléter', hideSm: true }, '19 mai 2026']],
       ['Bouncer', '', ['Abandonnée', { text: '10 albums', share: 'dont 4 dans la collection' }, { text: 'À compléter', hideSm: true }, '30 juin 2026']],
       ['Buddy Longway', '', ['Terminée', { text: '20 albums', share: 'dont 11 dans la collection' }, { text: 'À compléter', hideSm: true }, '9 oct. 2026']],
-      ['Le Bureau des prolongations', '', [{ text: '—', muted: true }, { text: '—', muted: true }, { text: 'À compléter', hideSm: true }, "aujourd'hui"]]
+      ['Le Bureau des prolongations', '', [{ text: '—', muted: true }, { text: '—', muted: true }, { text: 'À compléter', hideSm: true }, "aujourd'hui"], { volumes: 0 }]
     ]
   },
   editions: {
@@ -702,7 +702,8 @@ class View extends Mockup {
     const rows = e.rows.map(([title, sub, values, opts = {}], i) => {
       const thumb = (() => {
         if (e.thumb === 'cover') return { thumbH: '48px', thumbR: t.thR, thumbBg: opts.cover === false ? generic : hue(i), thumbFg: 'rgba(255,255,255,.9)', thumbAlign: 'flex-end', thumbPad: '4px', thumbSize: '11px', mark: '', thumbSh: 'none' };
-        // A series is a small pile of three covers, as on its consultation page, never a single album.
+        // A series is a small pile of the covers of its first three volumes, as on its consultation page, empty without volume (#928).
+        if (e.thumb === 'pile' && opts.volumes === 0) return { thumbH: '44px', thumbBg: 'transparent', thumbSh: 'none', mark: '' };
         if (e.thumb === 'pile') return { thumbH: '44px', thumbR: t.thR, thumbBg: hue(i), thumbFg: '#FFFFFF', thumbAlign: 'center', thumbPad: '0', thumbSize: '11px', mark: '', thumbSh: '4px -4px 0 -1px ' + hue(i + 3) + ', 8px -8px 0 -2px ' + hue(i + 6) };
         if (e.thumb === 'monogram') {
           const [bg, fg] = palette[i % palette.length];

@@ -304,18 +304,17 @@ public sealed class SeriesRecordTests : BunitContext, IDisposable
     }
 
     [Fact]
-    public void Pile_KeepsThreeCards_TheCoversOfTheFirstVolumes_ThenBlankCards()
+    public void Pile_OfASeriesOfTwoVolumes_HasTheirCoversOnly()
     {
         _catalog.Series = Series();
 
         var pile = Open().Find(".series-pile");
 
         var slots = pile.QuerySelectorAll(".cover-slot");
-        Assert.Equal(3, slots.Length);
+        Assert.Equal(2, slots.Length);
         // The first volume in front, last in the markup.
-        Assert.Equal(VisualMediaRoutes.Display(FirstCover), slots[2].QuerySelector("img")!.GetAttribute("src"));
-        Assert.NotNull(slots[1].QuerySelector("svg.cover-generic"));
-        Assert.NotNull(slots[0].QuerySelector("svg.cover-blank"));
+        Assert.Equal(VisualMediaRoutes.Display(FirstCover), slots[1].QuerySelector("img")!.GetAttribute("src"));
+        Assert.NotNull(slots[0].QuerySelector("svg.cover-generic"));
     }
 
     [Fact]
@@ -329,7 +328,19 @@ public sealed class SeriesRecordTests : BunitContext, IDisposable
         var block = BlockOf(page, "Combien d'albums\u202F?");
         Assert.Equal("Aucun album dans la série pour l'instant.", block.QuerySelector(".series-albums-none")!.TextContent.Trim());
         Assert.Empty(block.QuerySelectorAll(".series-group"));
-        Assert.Equal(3, page.FindAll(".series-pile svg.cover-blank").Count);
+    }
+
+    // Neither pile nor room for it: the mention of its kind, then the identity (visuel/fiche-serie/contenu.md, #928).
+    [Fact]
+    public void SeriesWithoutVolume_HasNoPile()
+    {
+        _catalog.Series = Series() with { Overview = new SeriesOverview(0, []) };
+
+        var head = Open().Find(".series-head");
+
+        Assert.Empty(head.QuerySelectorAll(".series-pile, .cover-pile"));
+        Assert.Equal("Série", head.QuerySelector(".record-visual > .record-kind")!.TextContent);
+        Assert.NotNull(head.QuerySelector(".series-identity h1"));
     }
 
     // A single group keeps its title and its count, titled by what it holds (visuel/fiche-serie/contenu.md, #824).

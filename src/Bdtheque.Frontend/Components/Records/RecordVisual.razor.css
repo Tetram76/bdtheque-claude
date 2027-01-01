@@ -59,8 +59,8 @@
    horizontal (--record-visual-edge, set by the page, a little under its anchor: that of a tilted cover is its highest
    corner). The column of the visual is given with its end: without it, the area of a positioned element goes on to the
    edge of the box. In a pile, each card has its own piece, shorter, on its own edge (decision of the user, #830): a single
-   one would hold the furthest card and leave the others held by nothing. A decoration. */
-.record-visual:not(:has(.cover-pile))::after,
+   one would hold the furthest card and leave the others held by nothing. None without visual. A decoration. */
+.record-visual:has(> .record-kind + *):not(:has(.cover-pile))::after,
 .record-visual ::deep .cover-pile .cover-slot::after {
     --length: calc(4rem * var(--tape-length));
     content: "";

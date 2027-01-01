@@ -291,17 +291,12 @@
     content: none;
 }
 
-/* The visual of a record without any cover, or a place of its pile without any album: a sticker too, its stripes or its grey
-   within its white edge, as those of the home page. */
+/* The visual of a record without any cover: a sticker too, its stripes within its white edge, as those of the home page. */
 [data-theme="vignettes"] .record-visual .cover.cover-generic {
     background: var(--cover-generic) content-box, #FFFFFF;
 }
 
-[data-theme="vignettes"] .record-visual .cover.cover-blank {
-    background: linear-gradient(var(--cover-blank), var(--cover-blank)) content-box, #FFFFFF;
-}
-
-/* A pile of a list: each card opaque and edged with the color of the page, three translucent cards reading otherwise as one
+/* A pile of a list: each card opaque and edged with the color of the page, translucent cards reading otherwise as one
    grey shape. Without weight, for the pile of a record to keep its own frame. */
 [data-theme="vignettes"] :where(.cover-pile) .cover {
     background-color: var(--color-surface);
