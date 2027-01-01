@@ -110,6 +110,7 @@ public sealed class AlbumRecordTests : BunitContext, IDisposable
         Assert.Equal(AppPaths.SeriesRecord(SeriesId), page.Find(".album-identity a.album-series").GetAttribute("href"));
         Assert.Equal(["T. 5", "Paru en novembre 1970", "Possédé, en 2 éditions"],
             page.FindAll(".album-facts li").Select(f => f.TextContent.Trim()));
+        Assert.Equal("possession", page.Find(".album-membership .tag").GetAttribute("data-variant"));
         // An album of the collection has no banner: only those out of it are marked.
         Assert.Empty(page.FindAll(".collection-status"));
     }
@@ -699,6 +700,8 @@ public sealed class AlbumRecordTests : BunitContext, IDisposable
             albums.Select(a => a.QuerySelector(".series-album-title")!.TextContent.Trim()));
         Assert.Equal(["Possédé", "Possédé", "Intention", "Catalogué"],
             albums.Select(a => a.QuerySelector(".tag")!.TextContent.Trim()));
+        Assert.Equal(["possession", "possession", "dashed", "dashed"],
+            albums.Select(a => a.QuerySelector(".tag")!.GetAttribute("data-variant")));
         // The album shown is no link to itself; the others lead to their records.
         Assert.Equal("page", albums[1].QuerySelector(".series-album-title")!.GetAttribute("aria-current"));
         Assert.Null(albums[1].QuerySelector("a"));

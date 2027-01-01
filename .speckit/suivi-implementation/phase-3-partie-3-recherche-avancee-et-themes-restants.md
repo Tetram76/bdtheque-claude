@@ -2,7 +2,7 @@
 type: Plan d'implémentation
 title: 'Phase 3, partie 3 — Recherche avancée et thèmes restants'
 description: 'Phase 3, partie 3 (v0.3.0) : recherche avancée, recherches enregistrées et cinq thèmes restants, leurs chantiers et la note sur le contraste de ces thèmes.'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-29T09:19:58Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T17:03:51Z }
 ---
 
 # Phase 3, partie 3 — Recherche avancée et thèmes restants
@@ -26,6 +26,6 @@ Le critère de la possession d'un album reçoit d'abord ses trois états nommés
 | ~~#806~~ | Thème « Le festival en métro » |
 | ~~#807~~ | Thème « Le fanzine en risographie » |
 | ~~#808~~ | Thème « La vitrine de librairie » |
-| #809 | Thème « L'album de vignettes » |
+| ~~#809~~ | Thème « L'album de vignettes » |
 
-- **Note — contraste des thèmes** : chacun des cinq thèmes de la partie 3 a des couleurs de texte sous les 4,5:1 attendus pour un texte courant ([`visuel/dashboard/`](../visuel/dashboard/index.md)), relevées dans son ticket (ex. le texte du « fanzine en risographie », bleu `#0078BF` sur papier `#F4EFE4`, à 4,1:1). Ces couleurs relevant de l'identité du thème, leur correction est soumise à l'utilisateur au démarrage du chantier de chaque thème, avec la teinte et la barre de la ligne d'une fiche enregistrée dans ce thème ([Déclinaison par thème](../visuel/listes/declinaison-par-theme.md)), qui ne sont pas encore définies (décision de l'utilisateur). Une correction que l'œil nu ne distingue pas de la couleur d'origine (même teinte, assombrie ou éclaircie juste ce qu'il faut pour atteindre le contraste) ne lui est pas soumise : l'agent la tranche lui-même, sans question (exigence de l'utilisateur, #805).
+- **Note — contraste des thèmes** : chacun des cinq thèmes de la partie 3 a des couleurs de texte sous les 4,5:1 attendus pour un texte courant ([`visuel/dashboard/`](../visuel/dashboard/index.md)), relevées dans son ticket (ex. le texte du « fanzine en risographie », bleu `#0078BF` sur papier `#F4EFE4`, à 4,1:1). Ces couleurs relevant de l'identité du thème, leur correction est soumise à l'utilisateur au démarrage du chantier de chaque thème, avec la teinte et la barre de la ligne d'une fiche enregistrée dans ce thème ([Déclinaison par thème](../visuel/listes/declinaison-par-theme.md)) (décision de l'utilisateur). Une correction que l'œil nu ne distingue pas de la couleur d'origine (même teinte, assombrie ou éclaircie juste ce qu'il faut pour atteindre le contraste) ne lui est pas soumise : l'agent la tranche lui-même, sans question (exigence de l'utilisateur, #805).

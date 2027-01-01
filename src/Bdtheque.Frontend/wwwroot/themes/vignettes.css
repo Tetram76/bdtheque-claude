@@ -1,0 +1,887 @@
+/* « L'album de vignettes »: an album of stickers to collect, page by page (visuel/dashboard/l-album-de-vignettes.md). Every
+   block is a page of the album, cream on a pale yellow, framed with teal, a pill astride its top edge giving its number and
+   its subject; the covers are stickers with a white edge, laid a little askew, which straighten and rise when hovered. In
+   the administration and the records, the same header, the same pages and the same pills
+   (visuel/administration/declinaison-par-theme.md, visuel/fiche-album/declinaison-par-theme.md). Every pair of colors read
+   together is checked by ThemeContrastTests. */
+
+/* Served by the application, SIL Open Font License 1.1 (fonts/baloo-2/OFL.txt, fonts/nunito/OFL.txt): Baloo 2, round and
+   bold, for the name, the titles and the large figures, Nunito for the text, in the subsets that cover the names of the
+   catalog. */
+@font-face {
+    font-family: "Baloo 2";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400 800;
+    src: url("../fonts/baloo-2/baloo-2-latin-wght-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Baloo 2";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400 800;
+    src: url("../fonts/baloo-2/baloo-2-latin-ext-wght-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Nunito";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 200 1000;
+    src: url("../fonts/nunito/nunito-latin-wght-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Nunito";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 200 1000;
+    src: url("../fonts/nunito/nunito-latin-ext-wght-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+[data-theme="vignettes"] {
+    /* Colors: the album pale yellow, its pages cream, their frames, links and controls teal, the text slate; the empty places
+       and the rules a grey blue, decorative only. The pink of the stickers is dark enough to be read under a white text
+       (decision of the user, #809). */
+    --color-vignette-pink: #D33C72;
+    --color-background: #FFF4D6;
+    --color-surface: #FFFBEF;
+    --color-surface-raised: #FFFBEF;
+    --color-surface-inverse: #23323A;
+    --color-text-on-inverse: #FFFBEF;
+    --color-text: #23323A;
+    --color-text-secondary: #5B6B72;
+    --color-text-muted: #5B6B72;
+    --color-rule: #9DB8BD;
+    --color-control-border: #0F7888;
+    --color-control-background: #FFFFFF;
+    --color-accent: #0F7888;
+    --color-text-on-accent: #FFFFFF;
+    --color-accent-text: #0F7888;
+    --color-alert: #C8366B;
+    --color-text-on-alert: #FFFFFF;
+    --color-info: #0F7888;
+    --color-text-on-info: #FFFFFF;
+    --color-delete: #B42E5E;
+    --color-text-on-delete: #FFFFFF;
+    --color-modified: #1A5C30;
+    --color-text-on-modified: #FFFFFF;
+    --color-redo: #E8F4F6;
+    /* The row of the record just saved: a light tint of the yellow, a bar of teal (decision of the user, #809). */
+    --color-saved-row: #FFF0B8;
+    --color-saved-row-mark: #0F7888;
+    /* A tag is light blue, as is a notice, without a frame to see; the possession of an album alone is green, which sets it apart
+       from the teal genres, the yellow universes and the roles beside it; what a page features is yellow. */
+    --color-tag: #9DD6DD;
+    --color-text-on-tag: #23323A;
+    --color-possession: #6BBF59;
+    --color-text-on-possession: #23323A;
+    --color-notice: #9DD6DD;
+    --color-notice-border: #9DD6DD;
+    --color-merge-retained: #FFFFFF;
+    --color-feature: #FFD23F;
+    --color-text-on-feature: #23323A;
+    /* The header teal, its texts white; its search field white, without a border to see, the text typed in it slate; the help
+       and the tag of the administration yellow. */
+    --color-header: #0F7888;
+    --color-text-on-header: #FFFFFF;
+    --color-header-field: #FFFFFF;
+    --color-header-field-border: #FFFFFF;
+    --color-text-on-header-field: #23323A;
+    --color-header-placeholder: #5B6B72;
+    --color-header-icon: #5B6B72;
+    --color-header-tag: #FFD23F;
+    --color-text-on-header-tag: #23323A;
+    --color-help: #FFD23F;
+    --color-text-on-help: #23323A;
+    --color-help-hover: #FFFFFF;
+    --color-text-on-help-hover: #23323A;
+    /* The foot of the pages, a band of teal, and the dot of the audience measurement on it: a light green while active, a
+       light pink once refused. */
+    --color-footer: #0F7888;
+    --color-state-on: #A8E59A;
+    --color-state-off: #FFC2D3;
+    /* The secondary palette: the colors of the stickers, the pink and the blue lightened, the slate text on all of them. */
+    --color-palette-1: #9DD6DD;
+    --color-palette-2: #FFD23F;
+    --color-palette-3: #F4A9C0;
+    --color-palette-4: #6BBF59;
+    --color-palette-5: #F2994A;
+    --color-palette-6: #B4BDF0;
+    --color-palette-7: #C9B9A0;
+    --color-text-on-palette: #23323A;
+    --color-monogram-1: #0F7888;
+    --color-monogram-2: #FFD23F;
+    --color-monogram-3: var(--color-vignette-pink);
+    --color-monogram-4: #6BBF59;
+    --color-monogram-5: #F2994A;
+    --color-monogram-6: #5B6CD9;
+    --color-monogram-7: #C9B9A0;
+    --color-text-on-monogram-1: #FFFFFF;
+    --color-text-on-monogram-2: #23323A;
+    --color-text-on-monogram-3: #FFFFFF;
+    --color-text-on-monogram-4: #23323A;
+    --color-text-on-monogram-5: #23323A;
+    --color-text-on-monogram-6: #FFFFFF;
+    --color-text-on-monogram-7: #23323A;
+
+    /* Typography. */
+    --font-heading: "Baloo 2", "Nunito", sans-serif;
+    --font-text: "Nunito", "Inter", sans-serif;
+    --font-figures: "Baloo 2", "Nunito", sans-serif;
+    --font-weight-heading: 800;
+    --font-weight-strong: 700;
+    --font-size-title: 1.3125rem;
+    --line-height-heading: 1.15;
+
+    /* Shapes: pages with round corners, framed with teal, without a shadow; pills for the controls and the tags. */
+    --radius-block: 1.25rem;
+    --radius-control: 999px;
+    --radius-multiline: 0.875rem;
+    --radius-tile: 0.875rem;
+    --radius-cover: 0.375rem;
+    --radius-help: 50%;
+    --radius-classification: 999px;
+    --border-block: 3px solid #0F7888;
+    /* The soft teal of the empty places of an album, too pale for the border of a control. */
+    --border-line: 2px dotted #9DB8BD;
+    --border-field-line: 2px dotted #9DB8BD;
+    --border-inner-list: 2px dashed #9DB8BD;
+    --border-missing: 2px dashed #9DB8BD;
+    --border-width-control: 2px;
+    --border-width-help: 0;
+    --border-header: 0;
+    --border-footer: 0;
+    --shadow-raised: none;
+    --shadow-floating: 0 2px 6px rgb(35 50 58 / 0.18), 0 12px 28px rgb(35 50 58 / 0.25);
+    --shadow-save-bar-color: rgb(35 50 58 / 0.12);
+    --nav-entry-current-fill: #FFD23F;
+    --nav-entry-current-text: #23323A;
+    --page-max-width: 77.5rem;
+    --block-kicker-display: block;
+
+    /* The records: the visual, a sticker with a white edge, laid a little askew; the genres teal, the universes yellow; the
+       roles of an author teal, yellow and pink. */
+    --record-gap: 1.875rem;
+    --record-visual-padding: 0.625rem;
+    --record-visual-background: #FFFFFF;
+    --record-visual-radius: 0.875rem;
+    --record-visual-shadow: 0 6px 16px rgb(35 50 58 / 0.25);
+    --record-visual-tilt: -2deg;
+    --record-monogram-radius: 0.875rem;
+    --record-pile-padding: 0.25rem;
+    --record-pile-step: 1.5rem;
+    --record-progress-fill: #6BBF59;
+    --record-progress-track: #D5E4E6;
+    --color-genre: #0F7888;
+    --color-text-on-genre: #FFFFFF;
+    --color-universe: #FFD23F;
+    --color-text-on-universe: #23323A;
+    --color-role-scenarist: #0F7888;
+    --color-text-on-role-scenarist: #FFFFFF;
+    --color-role-illustrator: #FFD23F;
+    --color-text-on-role-illustrator: #23323A;
+    --color-role-colorist: var(--color-vignette-pink);
+    --color-text-on-role-colorist: #FFFFFF;
+    --color-nest: #FFF4D6;
+
+    /* The administration: white tiles, empty places framed in dashes, their icons in round stickers with a white edge; the
+       pill of the first page of a form clear of what stands above it. */
+    --admin-gap: 1.875rem;
+    --breadcrumb-gap-in-grid: calc(var(--space-m) - var(--admin-gap));
+    --entry-form-lead: 0.875rem;
+    --color-tile: #FFFFFF;
+    --admin-tile-border: 2px dashed #9DB8BD;
+    --admin-chip-radius: 50%;
+    --admin-chip-shadow: 0 0 0 3px #FFFFFF, 0 2px 6px rgb(0 0 0 / 0.18);
+    --admin-empty-radius: 0.875rem;
+
+    /* The home page as an album, one page under the other: the greeting and the counters on the first, the sticker of the day
+       on the second, the latest arrivals on their places on the third, then the value beside the statistics
+       (visuel/dashboard/l-album-de-vignettes.md). */
+    --home-columns: minmax(0, 1fr);
+    --home-areas: "greeting" "counters" "spotlight" "latest" "value" "statistics";
+    --home-empty-columns: minmax(0, 1fr);
+    --home-empty-areas: "main" "browse" "start";
+    --home-gap: 1.875rem;
+    --home-align: stretch;
+    --home-kicker-display: block;
+    --home-album-mention-display: block;
+    --home-shiny-tag-display: block;
+    --home-slot-number-display: block;
+    --home-sheet-display: block;
+    --home-shelf-display: none;
+    --home-counters-display: flex;
+    --home-counter-figure-size: clamp(1.25rem, 2.6vw, 1.75rem);
+    --home-spotlight-cover-width: clamp(6.875rem, 26vw, 13.125rem);
+    --home-spotlight-cover-shadow: 0 4px 12px rgb(0 0 0 / 0.2);
+    --home-spotlight-album-size: clamp(1.375rem, 3vw, 2rem);
+    --home-spotlight-line-gap: 0;
+    --home-latest-columns: repeat(auto-fill, minmax(min(clamp(6rem, 24vw, 9.6875rem), calc((100% - 2 * 0.75rem) / 3)), 1fr));
+    --home-latest-entry-display: grid;
+    --home-latest-entry-rows: span 2;
+    --home-latest-cover-width: 100%;
+    --tilt-cover: -2deg;
+    --home-start-padding: 0;
+    --home-start-button-fill: #0F7888;
+    --home-start-button-text: #FFFFFF;
+    --home-start-button-border: #0F7888;
+    /* The iridescent reflections of a shiny sticker. */
+    --shiny: linear-gradient(120deg, #E8D9FF 0%, #CFF3F0 30%, #FFF0C2 55%, #FFD6E7 80%, #D9E8FF 100%);
+}
+
+/* On a wide screen, the counters end the first page, beside the greeting; the statistics start under it. */
+@media (min-width: 60rem) {
+    [data-theme="vignettes"] {
+        --home-columns: minmax(0, 12fr) minmax(0, 1fr) minmax(24.5rem, 8fr);
+        --home-areas: "greeting greeting counters" "spotlight spotlight spotlight" "latest latest latest" "value statistics statistics";
+        --home-empty-columns: minmax(0, 1fr) minmax(0, 1fr);
+        --home-empty-areas: "main main" "browse start";
+    }
+}
+
+[data-theme="vignettes"] .app-logo {
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+/* A page of the album: its pill, when it has one, astride the top edge of its frame, which its padding leaves room for. */
+[data-theme="vignettes"] .block {
+    padding: clamp(0.875rem, 2.2vw, 1.375rem);
+}
+
+[data-theme="vignettes"] .block:has(> header > .block-kicker) {
+    padding-block-start: 1.625rem;
+}
+
+[data-theme="vignettes"] .block-kicker {
+    position: absolute;
+    inset-block-start: -0.8125rem;
+    inset-inline-start: 1.25rem;
+    margin: 0;
+    padding: 1px 0.75rem;
+    border-radius: 999px;
+    background: #0F7888;
+    color: #FFFFFF;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    letter-spacing: normal;
+    line-height: 1.5;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+/* The number of the page, before the subject its pill names: that of its place on the screen. The pages of the home page are
+   numbered in their own words (DashboardBoard, EmptyCollectionWelcome). */
+[data-theme="vignettes"] .app-main {
+    counter-reset: album-page;
+}
+
+[data-theme="vignettes"] .block-kicker::before {
+    counter-increment: album-page;
+    content: "Page " counter(album-page) " · " / "";
+}
+
+[data-theme="vignettes"] .home-board .block-kicker::before {
+    content: none;
+}
+
+/* The visual of a record without any cover, or a place of its pile without any album: a sticker too, its stripes or its grey
+   within its white edge, as those of the home page. */
+[data-theme="vignettes"] .record-visual .cover.cover-generic {
+    background: var(--cover-generic) content-box, #FFFFFF;
+}
+
+[data-theme="vignettes"] .record-visual .cover.cover-blank {
+    background: linear-gradient(var(--cover-blank), var(--cover-blank)) content-box, #FFFFFF;
+}
+
+/* A pile of a list: each card opaque and edged with the color of the page, three translucent cards reading otherwise as one
+   grey shape. Without weight, for the pile of a record to keep its own frame. */
+[data-theme="vignettes"] :where(.cover-pile) .cover {
+    background-color: var(--color-surface);
+    box-shadow: 0 0 0 1px var(--color-surface);
+}
+
+/* The foot of every page, a band of teal the whole width of the screen, painted beyond the content by an image drawn beyond
+   its box (border-image-outset), which never makes the page scroll sideways; the focus is read on the band. */
+[data-theme="vignettes"] .app-footer {
+    --focus-gap: var(--color-footer);
+    --color-text-secondary: #FFFFFF;
+    color: #FFFFFF;
+    border-image: linear-gradient(var(--color-footer), var(--color-footer)) fill 0 / 0 / 0 100vmax;
+}
+
+[data-theme="vignettes"] .app-footer a {
+    color: inherit;
+}
+
+[data-theme="vignettes"] .app-footer :focus-visible {
+    outline-color: #FFFFFF;
+}
+
+/* The home page: larger pages, pills and titles. */
+[data-theme="vignettes"] .home-board {
+    /* The pill of the first page keeps clear of the header. */
+    margin-block-start: 0.25rem;
+    font-size: 1rem;
+}
+
+@media (max-width: 47.9375rem) {
+    [data-theme="vignettes"] .home-board {
+        margin-block-start: 0.5rem;
+    }
+}
+
+[data-theme="vignettes"] .home-board .block[data-area] {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.75rem clamp(0.875rem, 3vw, 1.875rem) clamp(1rem, 3vw, 1.75rem);
+}
+
+[data-theme="vignettes"] .home-board .block-kicker {
+    inset-block-start: -0.9375rem;
+    inset-inline-start: 1.75rem;
+    padding: 0.125rem 0.875rem;
+    font-size: 0.9375rem;
+}
+
+[data-theme="vignettes"] .home-board .block-title {
+    margin: 0;
+    font-size: 2rem;
+}
+
+[data-theme="vignettes"] .home-board [data-area="value"] .block-title {
+    font-size: 1.875rem;
+}
+
+[data-theme="vignettes"] .home-board [data-area="statistics"] .block-title {
+    font-size: 1.75rem;
+}
+
+[data-theme="vignettes"] .home-board .block[data-area] > p {
+    margin: 0;
+}
+
+/* The first page: the mention of the album, then the greeting, or the title of an empty collection, on a large shiny
+   sticker with a white edge. */
+[data-theme="vignettes"] .home-board .block:is([data-area="greeting"], [data-area="main"]) {
+    gap: 0.875rem;
+}
+
+[data-theme="vignettes"] .home-board :is(.dashboard-album-mention, .empty-collection-album-mention) {
+    order: -1;
+    color: #0F7888;
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+[data-theme="vignettes"] .home-board :is([data-area="greeting"], [data-area="main"]) .block-title {
+    padding: clamp(0.875rem, 2.6vw, 1.625rem) clamp(1rem, 3vw, 1.875rem);
+    border: 0.5rem solid #FFFFFF;
+    border-radius: 0.875rem;
+    background: var(--shiny) padding-box, #FFFFFF;
+    box-shadow: 0 4px 10px rgb(0 0 0 / 0.15);
+    font-size: clamp(1.375rem, 3.4vw, 2.75rem);
+    line-height: 1.05;
+    text-wrap: balance;
+    rotate: -1.5deg;
+}
+
+/* The counters end the page of the greeting: the two blocks are joined along their common edge, over the gap between
+   them, under one another then side by side on a wide screen. */
+[data-theme="vignettes"] .home-board .block[data-area="greeting"] {
+    justify-content: center;
+    border-block-end: 0;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    /* The room of the sticker, askew, and of its shadow, which the block of the counters would cover. */
+    padding-block-end: 1.25rem;
+}
+
+[data-theme="vignettes"] .home-board .block[data-area="counters"] {
+    justify-content: center;
+    margin-block-start: calc(-1 * var(--home-gap));
+    padding-block-start: 0;
+    border-block-start: 0;
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+}
+
+@media (min-width: 60rem) {
+    [data-theme="vignettes"] .home-board .block[data-area="greeting"] {
+        padding-block-end: 1.75rem;
+        padding-inline-end: 1.25rem;
+        border-block-end: var(--border-block);
+        border-inline-end: 0;
+        border-start-end-radius: 0;
+        border-end-start-radius: var(--radius-block);
+    }
+
+    [data-theme="vignettes"] .home-board .block[data-area="counters"] {
+        margin-block-start: 0;
+        margin-inline-start: calc(-1 * var(--home-gap));
+        padding-block-start: 1.75rem;
+        padding-inline-start: 0;
+        border-block-start: var(--border-block);
+        border-inline-start: 0;
+        border-start-end-radius: var(--radius-block);
+        border-end-start-radius: 0;
+    }
+}
+
+/* Three round stickers, the figure above its unit, at the end of the page or under the greeting; smaller on the narrowest
+   smartphones, to stay on one line. */
+[data-theme="vignettes"] .home-board .dashboard-counters {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 0.625rem;
+}
+
+@media (min-width: 60rem) {
+    [data-theme="vignettes"] .home-board .dashboard-counters {
+        justify-content: flex-end;
+    }
+}
+
+[data-theme="vignettes"] .home-board .dashboard-counters li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: min(clamp(5.75rem, 12vw, 7.5rem), calc((100% - 2 * 0.625rem) / 3));
+    aspect-ratio: 1;
+    padding: 0;
+    border: 5px solid #FFFFFF;
+    border-radius: 50%;
+    background-clip: padding-box;
+    box-shadow: 0 4px 10px rgb(0 0 0 / 0.15);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.05;
+}
+
+[data-theme="vignettes"] .home-board .dashboard-counters li[data-counter="albums"] {
+    --home-counter-tilt: -6deg;
+    background-color: var(--color-vignette-pink);
+    color: #FFFFFF;
+}
+
+[data-theme="vignettes"] .home-board .dashboard-counters li[data-counter="series"] {
+    /* Turned the other way, as every second counter. */
+    --home-counter-tilt: -4deg;
+    background-color: #FFD23F;
+    color: #23323A;
+}
+
+[data-theme="vignettes"] .home-board .dashboard-counters li[data-counter="editions"] {
+    --home-counter-tilt: -2deg;
+    background-color: #5B6CD9;
+    color: #FFFFFF;
+}
+
+[data-theme="vignettes"] .home-board .dashboard-counters strong {
+    font-weight: 800;
+    line-height: 1.05;
+}
+
+/* The second page: the sticker of the day, shiny, its iridescent edge borne by the cover itself, whatever its format. */
+[data-theme="vignettes"] .home-board .dashboard-spotlight {
+    gap: clamp(1rem, 3vw, 2rem);
+}
+
+[data-theme="vignettes"] .home-board .dashboard-spotlight .cover {
+    padding: 0.375rem;
+    border-radius: 0.75rem;
+    background: var(--shiny);
+}
+
+/* The stripes of a generic visual, drawn within the edge of the sticker, on the cream of the page. */
+[data-theme="vignettes"] .home-board .dashboard-spotlight .cover-generic {
+    background: var(--cover-generic) content-box, linear-gradient(#FFFBEF, #FFFBEF) content-box, var(--shiny);
+}
+
+[data-theme="vignettes"] .home-board .dashboard-spotlight > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+[data-theme="vignettes"] .home-board .dashboard-shiny-tag {
+    padding: 0.125rem 0.75rem;
+    border-radius: 999px;
+    background: #FFD23F;
+    color: #23323A;
+    font-family: var(--font-heading);
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+[data-theme="vignettes"] .home-board :is(.dashboard-spotlight-album a, .dashboard-latest li > div > a) {
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+[data-theme="vignettes"] .home-board :is(.dashboard-spotlight-album a, .dashboard-latest li > div > a):hover {
+    color: var(--color-accent-text);
+}
+
+[data-theme="vignettes"] .home-board .dashboard-spotlight-edition {
+    font-size: 0.875rem;
+}
+
+/* The third page: the link to the albums beside the title, then the arrivals, each pasted a little askew on its place, framed
+   in dashes, its number printed under the cover. An entry spans the two rows of a subgrid, its place and its texts. */
+[data-theme="vignettes"] .home-board .block[data-area="latest"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 1rem 0.5rem;
+}
+
+[data-theme="vignettes"] .home-board .block[data-area="latest"] > header {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+[data-theme="vignettes"] .home-board .dashboard-caption {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 1rem;
+}
+
+[data-theme="vignettes"] .home-board .dashboard-caption a:not(:hover) {
+    text-decoration: none;
+}
+
+/* No room for the link beside the title on a smartphone: it goes under it. */
+@media (max-width: 29.9375rem) {
+    [data-theme="vignettes"] .home-board .block[data-area="latest"] {
+        row-gap: 0.5rem;
+    }
+
+    [data-theme="vignettes"] .home-board .block[data-area="latest"] > header {
+        grid-column: 1 / -1;
+    }
+
+    [data-theme="vignettes"] .home-board .dashboard-caption {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    [data-theme="vignettes"] .home-board .dashboard-latest {
+        margin-block-start: 0.5rem;
+    }
+}
+
+[data-theme="vignettes"] .home-board .dashboard-latest {
+    grid-column: 1 / -1;
+    gap: 1.125rem 0.75rem;
+    margin-block-end: 0;
+}
+
+[data-theme="vignettes"] .home-board .dashboard-latest li {
+    gap: 0.625rem;
+}
+
+[data-theme="vignettes"] .home-board .dashboard-latest :is(.dashboard-slot, .cover-slot) {
+    grid-area: 1 / 1;
+}
+
+[data-theme="vignettes"] .home-board .dashboard-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed #9DB8BD;
+    border-radius: 0.625rem;
+    color: #D5E4E6;
+    font-family: var(--font-figures);
+    font-size: clamp(1.5rem, 5vw, 2.125rem);
+    font-weight: 800;
+    line-height: 1;
+}
+
+[data-theme="vignettes"] .home-board .dashboard-latest .cover-slot {
+    padding: 0.375rem;
+}
+
+[data-theme="vignettes"] .home-board .dashboard-latest .cover {
+    padding: 0.25rem;
+    border-radius: 0.5rem;
+    background-color: #FFFFFF;
+    box-shadow: 0 3px 8px rgb(0 0 0 / 0.18);
+    translate: var(--sticker-shift);
+}
+
+[data-theme="vignettes"] .home-board .dashboard-latest .cover-generic {
+    background: var(--cover-generic) content-box, #FFFFFF;
+}
+
+/* How each sticker was pasted, six ways in turn: its tilt, reversed for every second one, and how far it is from its place.
+   Hardly shifted up or down, the covers of a row staying aligned (decision of the user, #830). */
+[data-theme="vignettes"] .home-board .dashboard-latest li:nth-child(6n + 1) { --home-latest-tilt: -2deg; --sticker-shift: 2px -1px; }
+[data-theme="vignettes"] .home-board .dashboard-latest li:nth-child(6n + 2) { --home-latest-tilt: -1.5deg; --sticker-shift: -3px 0; }
+[data-theme="vignettes"] .home-board .dashboard-latest li:nth-child(6n + 3) { --home-latest-tilt: -1deg; --sticker-shift: 1px 1px; }
+[data-theme="vignettes"] .home-board .dashboard-latest li:nth-child(6n + 4) { --home-latest-tilt: -2.5deg; --sticker-shift: -2px -1px; }
+[data-theme="vignettes"] .home-board .dashboard-latest li:nth-child(6n + 5) { --home-latest-tilt: -3deg; --sticker-shift: 3px 1px; }
+[data-theme="vignettes"] .home-board .dashboard-latest li:nth-child(6n) { --home-latest-tilt: -1deg; --sticker-shift: -1px -1px; }
+
+[data-theme="vignettes"] .home-board .dashboard-latest li > div {
+    align-content: start;
+    font-size: 0.875rem;
+    line-height: 1.25;
+}
+
+[data-theme="vignettes"] .home-board .dashboard-slot-number {
+    color: #0F7888;
+    font-family: var(--font-heading);
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+[data-theme="vignettes"] .home-board .dashboard-latest li > div > a {
+    font-weight: 700;
+}
+
+[data-theme="vignettes"] .home-board .dashboard-latest .dashboard-muted {
+    font-size: 0.8125rem;
+}
+
+/* An empty collection: the first page holds its texts, and beside them, under them on a narrow screen, the empty sheet. The
+   box of the texts and the sheet is transparent to the grid of the page, where the sheet stands beside the title too. */
+[data-theme="vignettes"] .home-board-empty .empty-collection-main {
+    display: contents;
+}
+
+[data-theme="vignettes"] .home-board-empty [data-area="main"] .block-title {
+    padding: clamp(0.875rem, 2.6vw, 1.5rem) clamp(1rem, 3vw, 1.75rem);
+    font-size: clamp(1.5rem, 3.2vw, 2.5rem);
+}
+
+[data-theme="vignettes"] .home-board-empty :is([data-area="browse"], [data-area="start"]) .block-title {
+    font-size: clamp(1.5rem, 2.6vw, 1.875rem);
+}
+
+[data-theme="vignettes"] .home-board-empty .block:is([data-area="browse"], [data-area="start"]) {
+    gap: 0.875rem;
+}
+
+[data-theme="vignettes"] .home-board-empty :is(.empty-collection-text, .empty-collection-start) {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.875rem;
+}
+
+[data-theme="vignettes"] .home-board-empty .empty-collection-text {
+    margin-block-start: 0.375rem;
+}
+
+[data-theme="vignettes"] .home-board-empty :is(.empty-collection-text, .empty-collection-start) p {
+    max-inline-size: 60ch;
+    margin: 0;
+}
+
+[data-theme="vignettes"] .home-board-empty .empty-collection-lead {
+    font-family: var(--font-heading);
+    font-size: clamp(1.125rem, 2vw, 1.375rem);
+    line-height: 1.25;
+}
+
+[data-theme="vignettes"] .home-board-empty .empty-collection-start .empty-collection-aside:last-child {
+    margin: 0;
+    color: var(--color-text-secondary);
+}
+
+@media (min-width: 60rem) {
+    [data-theme="vignettes"] .home-board-empty .block[data-area="main"] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 28.75rem);
+        grid-template-rows: auto auto 1fr;
+        column-gap: 2.5rem;
+    }
+
+    [data-theme="vignettes"] .home-board-empty .block[data-area="main"] > * {
+        grid-column: 1;
+    }
+
+    [data-theme="vignettes"] .home-board-empty .empty-collection-text {
+        grid-column: 1;
+    }
+
+    [data-theme="vignettes"] .home-board-empty .empty-collection-sheet {
+        grid-column: 2;
+        grid-row: 1 / -1;
+        align-self: center;
+    }
+}
+
+/* The empty sheet, white, its eight places framed in dashes, the first in teal, the next to fill; and, laid across its
+   corner within the page, a pack still sealed, its two ends serrated. */
+[data-theme="vignettes"] .empty-collection-sheet {
+    position: relative;
+    inline-size: 100%;
+    max-inline-size: 28.75rem;
+    margin-inline: auto;
+    padding: 1.125rem 1.625rem 0 0;
+    font-family: var(--font-heading);
+    line-height: 1;
+}
+
+[data-theme="vignettes"] .sheet-slots {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.625rem;
+    padding: 0.75rem;
+    border-radius: 0.75rem;
+    background: #FFFFFF;
+    box-shadow: 0 3px 8px rgb(0 0 0 / 0.12);
+}
+
+[data-theme="vignettes"] .sheet-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 3 / 4;
+    border: 2px dashed #9DB8BD;
+    border-radius: 0.5rem;
+    color: #D5E4E6;
+    font-size: clamp(1.375rem, 3vw, 2rem);
+    font-weight: 800;
+}
+
+[data-theme="vignettes"] .sheet-slot:first-child {
+    border-color: #0F7888;
+    color: #9DD6DD;
+}
+
+/* Its shadow follows its serrated ends, which its fill cuts, not itself: a clip would cut the shadow too. */
+[data-theme="vignettes"] .sheet-pack {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+    inline-size: clamp(4.875rem, 22%, 6.5rem);
+    aspect-ratio: 3 / 4;
+    color: #FFFFFF;
+    rotate: 9deg;
+    filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.25));
+}
+
+[data-theme="vignettes"] .sheet-pack::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(160deg, var(--color-vignette-pink) 0%, #F2994A 100%);
+    clip-path: polygon(
+        0 5%, 5% 0, 10% 5%, 15% 0, 20% 5%, 25% 0, 30% 5%, 35% 0, 40% 5%, 45% 0, 50% 5%,
+        55% 0, 60% 5%, 65% 0, 70% 5%, 75% 0, 80% 5%, 85% 0, 90% 5%, 95% 0, 100% 5%,
+        100% 95%, 95% 100%, 90% 95%, 85% 100%, 80% 95%, 75% 100%, 70% 95%, 65% 100%, 60% 95%, 55% 100%, 50% 95%,
+        45% 100%, 40% 95%, 35% 100%, 30% 95%, 25% 100%, 20% 95%, 15% 100%, 10% 95%, 5% 100%, 0 95%);
+}
+
+[data-theme="vignettes"] .sheet-pack-title {
+    font-size: clamp(0.8125rem, 1.6vw, 1.0625rem);
+    font-weight: 800;
+}
+
+[data-theme="vignettes"] .sheet-pack-name {
+    inline-size: 70%;
+    padding-block-start: 0.125rem;
+    border-block-start: 2px dotted rgb(255 255 255 / 0.7);
+    font-family: var(--font-text);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* The links to the documentary base: a small sticker with a white edge for each list, laid askew, then for the advanced
+   search. The three lists hold on a line of a smartphone. */
+[data-theme="vignettes"] .home-board-empty .empty-collection-links {
+    gap: 0.625rem clamp(0.375rem, 1.6vw, 0.625rem);
+    margin: 0;
+}
+
+[data-theme="vignettes"] .home-board-empty .empty-collection-links a {
+    display: inline-block;
+    padding: 0.3125rem clamp(0.5rem, 2.2vw, 1rem);
+    border: 0.25rem solid #FFFFFF;
+    border-radius: 0.75rem;
+    background-clip: padding-box;
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+[data-theme="vignettes"] .home-board-empty .empty-collection-links a:not(:focus-visible) {
+    box-shadow: 0 3px 8px rgb(0 0 0 / 0.15);
+}
+
+[data-theme="vignettes"] .home-board-empty .empty-collection-links a[data-link="albums"] {
+    background-color: var(--color-vignette-pink);
+    color: #FFFFFF;
+    rotate: -2deg;
+}
+
+[data-theme="vignettes"] .home-board-empty .empty-collection-links a[data-link="series"] {
+    background-color: #FFD23F;
+    color: #23323A;
+    rotate: 1.5deg;
+}
+
+[data-theme="vignettes"] .home-board-empty .empty-collection-links a[data-link="authors"] {
+    background-color: #6BBF59;
+    color: #23323A;
+    rotate: -1deg;
+}
+
+[data-theme="vignettes"] .home-board-empty .empty-collection-links a[data-link="search"] {
+    background-color: #5B6CD9;
+    color: #FFFFFF;
+    rotate: 1deg;
+}
+
+[data-theme="vignettes"] .home-board-empty .empty-collection-start .button {
+    block-size: auto;
+    padding: 0.625rem 1.25rem;
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+/* A sticker straightens and rises when its entry is hovered, or holds the focus; never when the reader asks for fewer
+   animations. */
+@media (prefers-reduced-motion: no-preference) {
+    [data-theme="vignettes"] .home-board :is([data-area="greeting"] .block-title, .dashboard-counters li, .cover, .empty-collection-links a) {
+        transition: rotate 0.2s ease, translate 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    [data-theme="vignettes"] .home-board .block[data-area="greeting"] .block-title:hover,
+    [data-theme="vignettes"] .home-board .dashboard-counters li[data-counter]:hover,
+    [data-theme="vignettes"] .home-board .dashboard-latest li:nth-child(n):is(:hover, :focus-within) .cover,
+    [data-theme="vignettes"] .home-board .dashboard-spotlight:is(:hover, :focus-within) .cover,
+    [data-theme="vignettes"] .home-board-empty .empty-collection-links a[data-link]:hover {
+        rotate: 0deg;
+        translate: 0 -4px;
+        box-shadow: 0 10px 18px rgb(0 0 0 / 0.22);
+    }
+}

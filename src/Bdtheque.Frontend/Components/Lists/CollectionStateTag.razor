@@ -3,7 +3,7 @@
 
 @* Where an album stands with regard to the collection, at first glance (visuel/liste-albums/contenu.md): « Possédé »
    filled, « Catalogué » dashed, « Intention » dashed with its own icon. *@
-<Tag Text="@L[State.ToString()]" Variant="@(State == AlbumCollectionState.InCollection ? TagVariant.Filled : TagVariant.Dashed)"
+<Tag Text="@L[State.ToString()]" Variant="@(State == AlbumCollectionState.InCollection ? TagVariant.Possession : TagVariant.Dashed)"
      Icon="@(State == AlbumCollectionState.PurchaseIntent ? IconName.PurchaseIntent : null)" />
 
 @code {

@@ -62,7 +62,7 @@ else if (_album is { } album)
                         <li class="album-fact">@L["Published", Format.PartialDate(year, album.FirstPublicationMonth)]</li>
                     }
                     <li class="album-membership">
-                        <Tag Text="@Membership" Variant="@(album.State == AlbumCollectionState.InCollection ? TagVariant.Filled : TagVariant.Dashed)"
+                        <Tag Text="@Membership" Variant="@(album.State == AlbumCollectionState.InCollection ? TagVariant.Possession : TagVariant.Dashed)"
                              Icon="@(album.State == AlbumCollectionState.PurchaseIntent ? IconName.PurchaseIntent : null)" />
                     </li>
                 </ul>

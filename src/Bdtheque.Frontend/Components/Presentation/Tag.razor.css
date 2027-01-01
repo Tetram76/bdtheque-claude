@@ -22,6 +22,12 @@
     color: var(--color-text-secondary);
 }
 
+.tag[data-variant="possession"] {
+    border-color: var(--color-possession-border);
+    background: var(--color-possession);
+    color: var(--color-text-on-possession);
+}
+
 .tag[data-variant="accent"] {
     border-color: var(--color-accent);
     background: var(--color-accent);

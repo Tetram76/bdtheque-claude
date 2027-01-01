@@ -136,6 +136,7 @@ public sealed class PresentationTests : BunitContext
     [Theory]
     [InlineData(TagVariant.Filled, "filled")]
     [InlineData(TagVariant.Dashed, "dashed")]
+    [InlineData(TagVariant.Possession, "possession")]
     public void Tag_CarriesItsVariant_AndNoRemovalByDefault(TagVariant variant, string expected)
     {
         var tag = Render<Tag>(parameters => parameters.Add(p => p.Variant, variant).Add(p => p.Text, "Possédé"));

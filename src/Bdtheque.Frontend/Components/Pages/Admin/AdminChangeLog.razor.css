@@ -21,7 +21,7 @@
     column-gap: var(--space-m);
     row-gap: var(--space-xs);
     padding: var(--space-s) var(--space-xs);
-    border-block-end: 1px solid var(--color-rule);
+    border-block-end: var(--border-line);
 }
 
 .log-row-head {
@@ -38,7 +38,7 @@
 /* The title of a day, in the font of the titles of the theme. */
 .log-day {
     padding: var(--space-m) var(--space-xs) var(--space-xs);
-    border-block-end: 1px solid var(--color-rule);
+    border-block-end: var(--border-line);
     font-family: var(--font-heading);
     font-weight: var(--font-weight-heading);
 }

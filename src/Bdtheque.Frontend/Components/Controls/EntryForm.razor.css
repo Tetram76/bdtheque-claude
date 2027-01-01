@@ -33,6 +33,10 @@
     border: 0;
 }
 
+.entry-form-blocks:not(:has(> .entry-form-dates)) {
+    padding-block-start: var(--entry-form-lead);
+}
+
 .entry-form-dates {
     margin: 0;
     font-size: var(--font-size-small);

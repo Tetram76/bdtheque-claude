@@ -22,7 +22,7 @@
     display: none;
     flex-direction: column;
     padding-block-end: var(--space-xs);
-    border-block-end: 1px solid var(--color-rule);
+    border-block-end: var(--border-line);
     overflow-wrap: anywhere;
 }
 

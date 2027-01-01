@@ -93,9 +93,9 @@
 }
 
 .series-fact[data-fact="complete"] {
-    border-color: var(--color-tag-border);
-    background: var(--color-tag);
-    color: var(--color-text-on-tag);
+    border-color: var(--color-possession-border);
+    background: var(--color-possession);
+    color: var(--color-text-on-possession);
 }
 
 /* The progress of the collection: its text, then a bar whose fill is the share of the albums of the collection. */

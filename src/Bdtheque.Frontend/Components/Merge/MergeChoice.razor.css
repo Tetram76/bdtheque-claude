@@ -69,7 +69,7 @@
 /* The value retained, ticked and bordered in the accent of the theme. */
 .merge-choice-option[data-selected] {
     border-color: var(--color-accent);
-    background: var(--color-surface-raised);
+    background: var(--color-merge-retained);
 }
 
 /* Out of sight, never out of reach: the keyboard chooses a value by its radio, whose focus the option shows. */

@@ -150,4 +150,22 @@
   <data name="Browse.Counter" xml:space="preserve">
     <value>Au comptoir</value>
   </data>
+  <data name="Title.vignettes" xml:space="preserve">
+    <value>La première vignette reste à coller !</value>
+  </data>
+  <data name="Station.Main.vignettes" xml:space="preserve">
+    <value>Page 1 · Bienvenue</value>
+  </data>
+  <data name="Station.Browse.vignettes" xml:space="preserve">
+    <value>Page 2 · La base documentaire</value>
+  </data>
+  <data name="Station.Start.vignettes" xml:space="preserve">
+    <value>Page 3 · L'administration</value>
+  </data>
+  <data name="Album.Mention" xml:space="preserve">
+    <value>Album officiel de la collection</value>
+  </data>
+  <data name="Sheet.Pack" xml:space="preserve">
+    <value>Vignettes</value>
+  </data>
 </root>

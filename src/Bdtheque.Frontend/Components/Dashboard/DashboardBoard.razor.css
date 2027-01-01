@@ -53,9 +53,9 @@
     text-transform: uppercase;
 }
 
-/* The name of the station of a block, and the tags of the posters, which only the festival shows: the mention of the blocks
-   of the other pages (.block-kicker, --block-kicker-display) stays hidden on the home page of a theme that shows it there
-   only (visuel/dashboard/le-festival-en-metro.md). */
+/* The mention above the title of a block, a station of the festival or a page of the album of stickers, and the tags of the
+   posters of the festival: the mention of the blocks of the other pages (.block-kicker, --block-kicker-display) stays hidden
+   on the home page of a theme that shows it there only (visuel/dashboard/le-festival-en-metro.md). */
 .dashboard ::deep .block-kicker {
     display: var(--home-kicker-display);
 }
@@ -301,4 +301,20 @@
 
 .dashboard-shelved {
     display: var(--home-shelved-display);
+}
+
+/* An album of stickers (visuel/dashboard/l-album-de-vignettes.md), which alone shows and draws them: its mention above the
+   greeting, the tag of the shiny sticker of the day, and the number of the place of an arrival, printed on the place then
+   written under the cover (--home-album-mention-display, --home-shiny-tag-display, --home-slot-number-display). */
+.dashboard-album-mention {
+    display: var(--home-album-mention-display);
+}
+
+.dashboard-shiny-tag {
+    display: var(--home-shiny-tag-display);
+}
+
+.dashboard-slot,
+.dashboard-slot-number {
+    display: var(--home-slot-number-display);
 }

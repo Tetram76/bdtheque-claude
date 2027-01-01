@@ -29,6 +29,7 @@ public sealed class EmptyCollectionHomeTests(EmptyCollectionApplication applicat
         ["festival"] = "Prochain arrêt : premier album !",
         ["fanzine"] = "Encre fraîche, pages blanches !",
         ["librairie"] = "Rupture de stock : premier arrivage bientôt !",
+        ["vignettes"] = "La première vignette reste à coller !",
     };
 
     [Theory, InEachTheme]

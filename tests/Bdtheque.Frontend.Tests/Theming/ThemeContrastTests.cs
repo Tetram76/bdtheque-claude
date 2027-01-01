@@ -49,6 +49,8 @@ public sealed partial class ThemeContrastTests
         ("text-on-info", "info", Text),
         ("text-on-delete", "delete", Text),
         ("text-on-tag", "tag", Text),
+        // An album of the collection, a series complete.
+        ("text-on-possession", "possession", Text),
         // What a page features (visuel/dashboard/le-sommaire-de-magazine.md): the text of a tag laid on a picture, and a figure
         // in the feature color on the inverse surface (the counters on the cover of a magazine).
         ("text-on-feature", "feature", Text),
@@ -86,7 +88,7 @@ public sealed partial class ThemeContrastTests
         ("text-authors-link", "palette-5", Text),
         // The header: its texts, its search field, the tag of the administration and the help button.
         ("text-on-header", "header", Text),
-        ("text-on-header", "header-field", Text),
+        ("text-on-header-field", "header-field", Text),
         ("header-placeholder", "header-field", Text),
         // The cross that clears its search, a control drawn in the color of its magnifier (visuel/liste-albums/controles.md);
         // that of the fields of the page, in the muted text, is read as a text on the control above.
@@ -95,10 +97,13 @@ public sealed partial class ThemeContrastTests
         ("text-on-header-tag", "header-tag", Text),
         ("text-on-help", "help", Text),
         ("text-on-help-hover", "help-hover", Text),
-        // A notice within a block (e.g. the authors of an album taken from its series): its text, and its frame, which alone
-        // tells it from the block.
+        // The value a merge retains (visuel/fusion/fusion-de-deux-fiches.md): the value, its record, « Lire la suite ».
+        ("text", "merge-retained", Text),
+        ("text-muted", "merge-retained", Text),
+        ("accent-text", "merge-retained", Text),
+        // A notice within a block (e.g. the authors of an album taken from its series): what tells it from the block is checked
+        // apart (Notice_IsToldFromItsBlock).
         ("text-on-notice", "notice", Text),
-        ("notice-border", "notice", NonText),
         // What the user had entered before the record was reloaded, under a datum: its text and actions on its own tint, and its frame,
         // which sets it apart from the block that holds it, whatever its tint.
         ("text-on-redo", "redo", Text),
@@ -155,7 +160,7 @@ public sealed partial class ThemeContrastTests
     private static readonly (string Placeholder, string Text)[] PlaceholderPairs =
     [
         ("placeholder", "text"),
-        ("header-placeholder", "text-on-header"),
+        ("header-placeholder", "text-on-header-field"),
     ];
 
     // No standard measures how far a placeholder stands apart from the text: the smallest gap the themes already validated
@@ -167,7 +172,11 @@ public sealed partial class ThemeContrastTests
     // lightened to 1.28:1, the smallest gap of the themes, rounded down.
     private const double MutedApart = 1.25;
 
-    // The filled tag of the possession of an album (« Possédé ») stands apart from the chips of colour presented beside it:
+    // A frameless notice is no control, and no standard measures how far its fill stands apart from its block: that of « L'album
+    // de vignettes », its light blue on cream (CIE76 ΔE*ab 27.7), rounded down to the ten.
+    private const double FillApart = 20;
+
+    // The tag of the possession of an album (« Possédé ») stands apart from the chips of colour presented beside it:
     // the roles of an author, the genres and the universes of a record. Measured as a colour difference (CIE76 ΔE*ab), the
     // contrast ratio telling nothing of two hues of the same lightness: at least the smallest gap the validated themes keep
     // between two chips meant to be told apart (49.7, the amber and the rust of the roles of « La gazette »), rounded down to the ten, the gap DayPalette keeps between the accent and the tint.
@@ -295,11 +304,31 @@ public sealed partial class ThemeContrastTests
         var colors = ColorsOf(theme, theme.PaintedByTheDay ? DayPalette.Of(Covers[cover]) : null);
 
         var failures = ChipsBesideThePossession
-            .Select(chip => (chip, difference: ColorDifference(colors["tag"], colors[chip])))
+            .Select(chip => (chip, difference: ColorDifference(colors["possession"], colors[chip])))
             .Where(result => result.difference < ChipsApart)
-            .Select(result => $"tag against {result.chip}: ΔE {result.difference:0.0} < {ChipsApart}");
+            .Select(result => $"possession against {result.chip}: ΔE {result.difference:0.0} < {ChipsApart}");
 
         Assert.Empty(failures);
+    }
+
+    // Its frame, or, for a theme whose notice has none to see, its fill, tells a notice from the block it lies in.
+    [Theory]
+    [MemberData(nameof(OfferedThemes))]
+    public void Notice_IsToldFromItsBlock(string themeKey, string cover)
+    {
+        var theme = ThemeCatalog.Offered.Single(theme => theme.Key == themeKey);
+        var colors = ColorsOf(theme, theme.PaintedByTheDay ? DayPalette.Of(Covers[cover]) : null);
+
+        if (Same(colors["notice-border"], colors["notice"]))
+        {
+            var difference = ColorDifference(colors["notice"], colors["surface"]);
+            Assert.True(difference >= FillApart, $"notice against surface: ΔE {difference:0.0} < {FillApart}");
+        }
+        else
+        {
+            var ratio = ContrastRatio(colors["notice-border"], colors["notice"]);
+            Assert.True(ratio >= NonText, $"notice-border on notice: {ratio:0.00}:1 < {NonText}:1");
+        }
     }
 
     // The base theme is never presented on its own (visuel/charte-graphique/theme-de-base.md): its contracts are checked for

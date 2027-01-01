@@ -204,6 +204,7 @@ public sealed class ValidationDataLoader(HttpClient client, TimeProvider clock)
         var sparrowhawk = await data.SeriesAsync(Series("L'Épervier des sables", SeriesStatus.Abandoned,
             Template(bubbles.Id, bubbles.Collections[0], EditionFormat.Pocket, BindingType.Paperback) with { IsColor = false }, [adventure, history], [],
             [Credit(kador, ContributionRole.Scenarist), Credit(etienne, ContributionRole.Illustrator), Credit(ostrova, ContributionRole.Colorist)]));
+        data.Landmark("series.sparrowhawk", sparrowhawk);
         ContributionContent[] sparrowhawkCredits = [Credit(kador, ContributionRole.Scenarist), Credit(etienne, ContributionRole.Illustrator)];
         var dunes = await data.AlbumAsync(Album("Le Désert des dunes", sparrowhawk, 1, 1955) with { Contributions = sparrowhawkCredits });
         // An old-franc value, before the new franc of 1960, and an inherited copy with no amount.

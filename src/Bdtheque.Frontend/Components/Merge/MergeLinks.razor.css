@@ -13,7 +13,7 @@
     flex-wrap: wrap;
     gap: var(--space-xs) var(--space-s);
     padding-block-end: var(--space-s);
-    border-block-end: 1px solid var(--color-rule);
+    border-block-end: var(--border-line);
 }
 
 .merge-links-detail,

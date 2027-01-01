@@ -9,7 +9,7 @@ applies_to:
   - 'src/Bdtheque.Frontend/Components/Controls/*.css'
   - 'tests/Bdtheque.Frontend.Tests/Theming/ThemeContrastTests.cs'
   - 'src/Bdtheque.Frontend/Components/App.razor'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T13:15:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T18:32:00Z }
 ---
 
 # Composants et contrastes des thèmes
@@ -34,6 +34,9 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T13:15:00Z }
   - **Alternative écartée (couleur de suppression lisible sur chaque teinte)** : sur le violet des cases, un rouge lisible comme texte n'est plus qu'un brun, qui ne dit plus la suppression.
 - **Possession d'un album distincte des étiquettes de couleur voisines** : l'étiquette pleine « Possédé » se distingue des rôles d'un auteur, des genres et des univers d'une fiche, présentés à côté d'elle, d'un écart de couleur (CIE76) d'au moins 40, le plus petit écart que les thèmes validés gardent entre deux étiquettes à distinguer (l'ambre et la rouille des rôles de « La gazette », 49,7), arrondi à la dizaine inférieure ; un test le vérifie dans chaque thème, sur des couvertures de toute sorte pour celui que peint la couverture du jour. Un thème ne donne donc ni à un rôle ni aux univers la couleur de sa possession (ex. l'ambre de « La gazette », la teinte du jour de « La couverture du jour », #817).
   - **Alternative écartée (rapport de contraste)** : il ne dit rien de deux teintes de même luminance, ambre et rose par exemple.
+  - **Couleur de la possession portée par un contrat propre**, celui d'une étiquette par défaut, réservé à ce qui dit la possession d'un album ou la complétude d'une série : un thème qui donne à la possession la couleur d'une réussite (le vert de « L'album de vignettes ») garde une autre couleur pour ses étiquettes ordinaires (#809).
+  - **Alternative écartée (une seule couleur pour toute étiquette pleine)** : l'annonce de ce que supprime une suppression, un filtre actif ou l'icône d'un problème technique paraissaient alors, en vert, dire une réussite.
+- **Encadré d'information distingué de son bloc par son cadre ou par son aplat** : le test des contrastes vérifie son cadre au seuil d'un contrôle ou, pour un thème qui lui donne la couleur de l'aplat, donc sans cadre visible (« L'album de vignettes »), l'écart de couleur de l'aplat avec le bloc (#809).
 - **Surlignage porté par un contrat propre**, l'accent par défaut : ce que désignent le pointeur ou le clavier, l'entrée active d'une liste d'options (choix d'une fiche par son nom, collections d'un éditeur), seule marque de l'entrée qu'Entrée choisira, comme un contrôle discret survolé ou ouvert (« ⋯ », bouton des filtres). Le test des contrastes le vérifie, dans chaque thème, sur la surface flottante de la liste comme sur la surface (seuil d'un contrôle), et son texte sur lui (seuil du texte). Un thème dont l'accent se confond avec ses surfaces (« La gazette », « La couverture du jour » d'une couverture pâle) lui donne sa propre couleur ; le bouton d'aide survolé a son contrat, le surlignage par défaut, pour le thème dont l'aide a déjà cette couleur (#531).
   - **Contrat d'une étiquette réservé à ce qui est dessiné comme une étiquette**, fond et bordure ensemble : un thème qui donne à ses étiquettes la couleur de ses surfaces et les cerne (« La planche encrée ») ne la distinguerait sinon de rien.
   - **Alternative écartée (fond d'une étiquette pour le surlignage)** : c'est ainsi que l'entrée active était invisible dans « La planche encrée », l'étiquette blanche cernée de noir y ayant la couleur de la liste, sans que le thème sache que son étiquette servait aussi au surlignage (#531).

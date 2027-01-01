@@ -20,7 +20,7 @@
     column-gap: var(--space-m);
     row-gap: var(--space-xs);
     padding: var(--space-s) var(--space-xs);
-    border-block-end: 1px solid var(--color-rule);
+    border-block-end: var(--border-line);
 }
 
 .publisher-row-head {

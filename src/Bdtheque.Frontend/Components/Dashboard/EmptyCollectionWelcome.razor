@@ -34,9 +34,12 @@
         <span class="empty-collection-cover-headline">@L["InPreparation"]</span>
     </div>
 
-    @* The name of the station of each block (Kicker) and the tag of the poster of the festival, which only a theme that shows
-       them presents (--home-kicker-display, --home-poster-tag-display): the tag is a decoration. *@
-    <Block Title="@Title" Kicker="@L["Station.Main"]" Leading="true" data-area="main" data-scene>
+    @* The mention above the title of each block (Kicker), a station of the festival or a page of the album of stickers, and the
+       tag of the poster of the festival, which only a theme that shows them presents (--home-kicker-display,
+       --home-poster-tag-display): the tag is a decoration. *@
+    <Block Title="@Title" Kicker="@Station("Main")" Leading="true" data-area="main" data-scene>
+        @* What an album of stickers says of itself on its first page, above the title (--home-album-mention-display). *@
+        <p class="empty-collection-album-mention">@L["Album.Mention"]</p>
         @* The label of the editorial, above the title in a magazine (--home-editorial-display): a decoration. *@
         <p class="empty-collection-editorial" aria-hidden="true">@L["Editorial"]</p>
         <p class="empty-collection-poster-tag" aria-hidden="true">@L["Poster.Tag"]</p>
@@ -101,6 +104,20 @@
                 </span>
                 <span class="bookcase-label"></span>
             </div>
+            @* The empty sheet of an album of stickers, its numbered places, and a pack still sealed laid on it, which only that
+               album shows (--home-sheet-display), beside the texts. A decoration, which says nothing the texts do not say. *@
+            <div class="empty-collection-sheet" aria-hidden="true">
+                <span class="sheet-slots">
+                    @for (var slot = 1; slot <= SheetSlots; slot++)
+                    {
+                        <span class="sheet-slot">@slot</span>
+                    }
+                </span>
+                <span class="sheet-pack">
+                    <span class="sheet-pack-title">@L["Sheet.Pack"]</span>
+                    <span class="sheet-pack-name">@Layout["AppName"]</span>
+                </span>
+            </div>
         </div>
     </Block>
 
@@ -125,7 +142,7 @@
 
     @* The arrow of the links, apart from their name, and the mention of the plate of a shelf or of the counter of a bookshop, above it
        (--home-browse-mention-display): decorations, out of their accessible name, which stays the same in every theme. *@
-    <Block Title="@L["Browse.Title"]" Kicker="@L["Station.Browse"]" data-area="browse">
+    <Block Title="@L["Browse.Title"]" Kicker="@Station("Browse")" data-area="browse">
         <p>@L["Browse.Text"]</p>
         <ul class="empty-collection-links">
             <li><a href="@AppPaths.Albums" data-link="albums"><span class="empty-collection-mention" aria-hidden="true">@L["Browse.Shelf"]</span> @L["Browse.Albums"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></li>
@@ -135,7 +152,7 @@
         <p class="empty-collection-links"><a href="@AppPaths.AdvancedSearch" data-link="search"><span class="empty-collection-mention" aria-hidden="true">@L["Browse.Counter"]</span> @L["Browse.AdvancedSearch"] <span class="empty-collection-arrow" aria-hidden="true">→</span></a></p>
     </Block>
 
-    <Block Title="@L["Start.Title"]" Kicker="@L["Station.Start"]" Raised="true" data-area="start">
+    <Block Title="@L["Start.Title"]" Kicker="@Station("Start")" Raised="true" data-area="start">
         <div class="empty-collection-start">
             <p>@L["Start.Text"]</p>
             <Button Label="@($"{L["Start.Open"]} →")" Href="@AppPaths.AdminHome" />
@@ -148,6 +165,7 @@
     private const int LowestBook = 40;
     private const int HeightRange = 24;
     private const int LeastStep = 4;
+    private const int SheetSlots = 8;
 
     // The books to come of the bare shelf, whose heights are drawn at each display (visuel/dashboard/la-gazette.md).
     private readonly int[] _heights = new int[28];
@@ -165,4 +183,8 @@
 
     // The title in the words of the theme: each has its own (visuel/dashboard/collection-vide.md).
     private string Title => L[$"Title.{Themes.Current.Key}"];
+
+    // The mention above the title of a block, in the words of a theme that has its own, as on the dashboard.
+    private string Station(string block) =>
+        L[$"Station.{block}.{Themes.Current.Key}"] is { ResourceNotFound: false } own ? own : L[$"Station.{block}"];
 }

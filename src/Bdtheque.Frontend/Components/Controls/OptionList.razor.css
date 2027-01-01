@@ -85,7 +85,7 @@
     position: absolute;
     inset-inline: calc(-1 * var(--space-xs));
     inset-block-start: calc(-1 * var(--space-xs) - 1px);
-    border-block-start: 1px solid var(--color-rule);
+    border-block-start: var(--border-line);
 }
 
 .option-list ::deep .option-list-create .icon {

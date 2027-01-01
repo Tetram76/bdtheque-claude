@@ -141,4 +141,28 @@
   <data name="Door.Open" xml:space="preserve">
     <value>Ouvert</value>
   </data>
+  <data name="Station.Greeting.vignettes" xml:space="preserve">
+    <value>Page 1 · Bienvenue</value>
+  </data>
+  <data name="Station.Spotlight.vignettes" xml:space="preserve">
+    <value>Page 2 · La vignette du jour</value>
+  </data>
+  <data name="Station.Latest.vignettes" xml:space="preserve">
+    <value>Page 3 · Les nouvelles vignettes</value>
+  </data>
+  <data name="Station.Value.vignettes" xml:space="preserve">
+    <value>Page 4 · La cote</value>
+  </data>
+  <data name="Station.Statistics.vignettes" xml:space="preserve">
+    <value>Page 5 · La planche</value>
+  </data>
+  <data name="Album.Mention" xml:space="preserve">
+    <value>Album officiel de la collection</value>
+  </data>
+  <data name="Spotlight.Shiny" xml:space="preserve">
+    <value>Vignette brillante</value>
+  </data>
+  <data name="Slot.Number" xml:space="preserve">
+    <value>N° {0}</value>
+  </data>
 </root>

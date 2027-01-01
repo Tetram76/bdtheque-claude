@@ -64,8 +64,8 @@
     {
       "id": "series-record-short",
       "screen": "Fiche d'une série courte",
-      "discovers": "La fiche d'une série de quelques albums, à comparer à celle d'une longue série.",
-      "address": "/series/{series.moons}"
+      "discovers": "La fiche d'une série de deux albums, à comparer à celle d'une longue série : la dernière place de sa pile de couvertures reste vide.",
+      "address": "/series/{series.sparrowhawk}"
     },
     {
       "id": "author-record-entry",
@@ -472,8 +472,14 @@
       "actions": [
         {
           "kind": "click",
-          "target": ".entry-form[data-interactive] .save-bar button[type=\"submit\"]",
-          "instruction": "Cliquez sur « Enregistrer » sans rien saisir.",
+          "target": ".entry-form[data-interactive] .album-volume > .choices-beside-fields:last-child input[type=\"checkbox\"]",
+          "instruction": "Cochez « Hors-série », sans rien saisir d'autre.",
+          "await": ".save-bar button[type=\"submit\"]:not([disabled])"
+        },
+        {
+          "kind": "click",
+          "target": ".save-bar button[type=\"submit\"]",
+          "instruction": "Cliquez sur « Créer l'album ».",
           "await": ".error-message[data-error-category=\"business\"]"
         }
       ]
@@ -604,6 +610,11 @@
       "file": "src/Bdtheque.Frontend/wwwroot/themes/librairie.css",
       "rules": ["[data-theme=\"librairie\"] .home-board .dashboard-spotlight-summary"],
       "reason": "L'écart au-dessus du résumé du coup de cœur ne paraît que pour une édition qui en a un, tirée au hasard chaque jour : le parcours ne peut pas compter sur elle."
+    },
+    {
+      "file": "src/Bdtheque.Frontend/wwwroot/themes/vignettes.css",
+      "rules": ["[data-theme=\"vignettes\"] .home-board .dashboard-spotlight .cover-generic"],
+      "reason": "Le visuel générique de la vignette du jour ne paraît que pour une édition sans visuel, tirée au hasard chaque jour : le parcours ne peut pas compter sur elle."
     },
     {
       "file": "src/Bdtheque.Frontend/wwwroot/themes/magazine.css",

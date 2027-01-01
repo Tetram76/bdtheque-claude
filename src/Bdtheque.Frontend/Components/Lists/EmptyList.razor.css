@@ -5,7 +5,7 @@
     align-items: center;
     gap: var(--space-s);
     padding: var(--space-xl) var(--space-m);
-    border: 2px dashed var(--color-control-border);
+    border: var(--border-missing);
     border-radius: var(--radius-tile);
     text-align: center;
 }
