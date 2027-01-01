@@ -16,7 +16,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 2px var(--focus-gap)}
 .adm-search{flex:1 1 260px;max-width:400px;margin-left:auto}
 /* A single column: the album's editions have their own page, reached from the list of albums. */
-.sa-layout{display:grid;grid-template-columns:minmax(0,878px);gap:22px}
+.sa-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
 .sa-role{display:grid;grid-template-columns:152px minmax(0,1fr);gap:6px 14px;align-items:start}
 .sa-status-sm{display:none}
 /* Volume numbering and publication date: two unrelated settings, in two blocks side by side. */
@@ -27,7 +27,10 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
 /* The mark of the volume lies over the blank above the box beside it; that of a box of an omnibus is right under its label, for the
    fields to hold on a line (visuel/saisie-album/contenu.md). */
 .sa-volume-label{width:0;white-space:nowrap}
-@media (min-width: 641px){
+@media (min-width: 1200px){
+  .sa-range{display:grid !important;grid-template-columns:auto auto;align-items:center;justify-content:start;column-gap:8px !important}
+}
+@media (min-width: 641px) and (max-width: 1199px){
   .sa-flag-below{position:absolute;top:100%;left:26px;margin-left:0 !important}
 }
 @media (max-width: 640px){
@@ -185,7 +188,7 @@ input::placeholder,textarea::placeholder{color:var(--placeholder);opacity:1}
                 </label>
               </div>
               <sc-if value="{{omnibus}}">
-                <fieldset aria-describedby="f-range-help" style="margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+                <fieldset class="sa-range" aria-describedby="f-range-help" style="margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 4px">
                   <legend style="{{lbl}} padding: 0 0 4px">Tomes couverts<sc-if value="{{mk.range}}"><span style="{{modified}}">Modifié</span></sc-if></legend>
                   <div style="display: flex; align-items: center; gap: 8px">
                     <label for="f-from" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Du tome</label>

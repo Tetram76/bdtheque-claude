@@ -19,6 +19,11 @@
     }
 }
 
+/* The room of the line of the volume, from which its fields and its boxes take their places (ChoicesBesideFields). */
+.album-volume-room {
+    container: choices-line / inline-size;
+}
+
 /* The fields of the volume on a line, which wraps when needed, each keeping its size. */
 .album-volume {
     display: flex;
@@ -41,10 +46,12 @@
         inline-size: calc((var(--album-volume-characters) + 0.5) * 1ch + 2 * var(--control-padding-inline) + 2 * var(--border-width-control));
     }
 
-    /* As high as the volumes covered with their help: the box beside it, its mark under it, is level with it even when they
-       wrap. */
-    .album-volume:has(.album-range) ::deep > .field {
-        min-block-size: calc(var(--control-height) + 2 * (var(--font-size-small) * var(--line-height-text) + var(--space-xs)));
+    /* Where the help of the volumes covered is under them, as high as they are with it: the box beside it, its mark under it,
+       is level with it even when they wrap. */
+    @container choices-line (width < 49.625rem) {
+        .album-volume:has(.album-range) ::deep > .field {
+            min-block-size: calc(var(--control-height) + 2 * (var(--font-size-small) * var(--line-height-text) + var(--space-xs)));
+        }
     }
 }
 
@@ -76,6 +83,27 @@
     /* Half a character more for the caret, as a field sized to its characters (Field). */
     inline-size: calc(4.5ch + 2 * var(--control-padding-inline) + 2 * var(--border-width-control));
     text-align: center;
+}
+
+/* Where the line has the room for it, the help beside the volumes covered: the box that makes them appear leaves the height of
+   the line, and all that follows it, as they were (visuel/saisie-album/contenu.md, #932). */
+@container choices-line (width >= 49.625rem) {
+    .album-range {
+        display: grid;
+        grid-template-columns: auto auto;
+        align-items: center;
+        justify-content: start;
+        column-gap: var(--space-s);
+    }
+
+    .album-range .album-help {
+        grid-area: 1 / 2;
+    }
+
+    .album-range .album-field-error,
+    .album-range ::deep .redo-line {
+        grid-column: 1 / -1;
+    }
 }
 
 .album-help {

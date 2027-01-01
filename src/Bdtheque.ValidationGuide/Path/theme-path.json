@@ -1,6 +1,6 @@
 {
-  "fingerprint": "06da2bd43df2a35c7d185263160d4f8e391816814c552f7754c755d00c110013",
-  "contractCount": 318,
+  "fingerprint": "79369002cf02df62f367a3503aec7f033dfe5bee1c89fef0ec1b5be179a69fd1",
+  "contractCount": 317,
   "steps": [
     {
       "state": "dashboard",
@@ -264,7 +264,7 @@
     },
     {
       "state": "admin-series-new",
-      "new": 8,
+      "new": 7,
       "alsoCovers": [
         "admin-album-new",
         "admin-edition-new",
@@ -293,6 +293,8 @@
       "new": 13,
       "alsoCovers": [
         "authors",
+        "admin-edition-form",
+        "admin-purchase-confirmation",
         "admin-authors",
         "admin-author-new",
         "admin-universe-panel",
@@ -343,8 +345,6 @@
       "new": 2,
       "alsoCovers": [
         "admin-album-form",
-        "admin-edition-form",
-        "admin-purchase-confirmation",
         "admin-series-form",
         "admin-saved-search"
       ],

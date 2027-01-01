@@ -11,8 +11,8 @@ namespace Bdtheque.EndToEnd.Tests.Controls;
 /// <summary>
 /// The mark « Modifié » of every datum of every entry form (visuel/charte-graphique/convivialite-et-efficacite.md, marks, #856):
 /// it stands beside the label it follows, never alone on a line, from the narrowest smartphone to a wide screen, and its coming
-/// moves and resizes nothing; that of a box of an omnibus alone is right under its label on a wide screen
-/// (visuel/saisie-album/contenu.md, #929). Each datum of the form is changed as the user changes it, the places compared before and after.
+/// moves and resizes nothing; that of a box of an omnibus alone is right under its label where its line has no room beside it
+/// (visuel/saisie-album/contenu.md, #929, #932). Each datum of the form is changed as the user changes it, the places compared before and after.
 /// </summary>
 [Collection(ApplicationCollection.Name)]
 public sealed class ModifiedMarkTests(ApplicationHost application) : BrowserTest<ApplicationHost>(application)
@@ -208,7 +208,7 @@ public sealed class ModifiedMarkTests(ApplicationHost application) : BrowserTest
             const box = mark.getBoundingClientRect();
             const middle = (box.top + box.bottom) / 2;
             const words = document.createTreeWalker(datum, NodeFilter.SHOW_TEXT);
-            const under = mark.closest('.choices-mark-below') !== null && innerWidth >= 768;
+            const under = mark.closest('.choices-mark-below') !== null && getComputedStyle(mark).position === 'absolute';
             let beside = datum.querySelector('.publisher-collection-input') !== null;
             while (!beside && words.nextNode() && !mark.contains(words.currentNode)) {
                 const range = document.createRange();

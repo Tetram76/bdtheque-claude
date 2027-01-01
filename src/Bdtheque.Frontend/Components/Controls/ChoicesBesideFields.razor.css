@@ -21,21 +21,23 @@
 
 /* Where the line has no room beside the boxes for their mark Modifié, its room is kept right under their label, at the height
    of the help of a field beside them (visuel/saisie-album/contenu.md, #929): on a wide screen only, and not with a line of
-   their own, where the mark has all its room beside the label. */
+   their own, where the mark has all its room beside the label, nor where the line is wide enough for it there (#932). */
 @media (min-width: 48rem) {
-    .choices-mark-below:not(:has(.redo-line)) {
-        padding-block-end: calc(var(--space-xs) + var(--font-size-small) * var(--line-height-text));
-    }
+    @container choices-line (width < 49.625rem) {
+        .choices-mark-below:not(:has(.redo-line)) {
+            padding-block-end: calc(var(--space-xs) + var(--font-size-small) * var(--line-height-text));
+        }
 
-    .choices-mark-below:not(:has(.redo-line)) ::deep .choice > span {
-        position: relative;
-    }
+        .choices-mark-below:not(:has(.redo-line)) ::deep .choice > span {
+            position: relative;
+        }
 
-    .choices-mark-below:not(:has(.redo-line)) ::deep :is(.modified-mark, .modified-mark-room) {
-        position: absolute;
-        /* From the middle of the label, that of its hit area (Choice). */
-        inset-block-start: calc(50% + var(--control-height) / 2 + var(--space-xs));
-        inset-inline-start: 0;
-        margin: 0;
+        .choices-mark-below:not(:has(.redo-line)) ::deep :is(.modified-mark, .modified-mark-room) {
+            position: absolute;
+            /* From the middle of the label, that of its hit area (Choice). */
+            inset-block-start: calc(50% + var(--control-height) / 2 + var(--space-xs));
+            inset-inline-start: 0;
+            margin: 0;
+        }
     }
 }
