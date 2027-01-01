@@ -545,7 +545,6 @@ public sealed class AdminEditionFormTests(ApplicationHost application) : Browser
         }
     }
 
-    // A small image of one color, a scan as far as api is concerned.
     // The cross of a refused file keeps its size whatever the target of its button, larger on a smartphone.
     private static async Task AssertRemoveIconKeepsItsSizeAsync(IPage page, ILocator remove)
     {
@@ -561,6 +560,7 @@ public sealed class AdminEditionFormTests(ApplicationHost application) : Browser
         Assert.InRange(narrow, 12, 20);
     }
 
+    // A small image of one color, a scan as far as api is concerned.
     private static FilePayload Png(string name, SKColor color)
     {
         using var bitmap = new SKBitmap(60, 80);
