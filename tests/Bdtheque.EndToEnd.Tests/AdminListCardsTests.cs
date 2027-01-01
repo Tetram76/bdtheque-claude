@@ -8,7 +8,8 @@ namespace Bdtheque.EndToEnd.Tests;
 /// The rows of the lists of the administration as cards, on a smartphone (visuel/listes/principes-communs.md, ligne): the actions
 /// centred on the height of the card, the entry and what goes under it close to each other, without going under the actions,
 /// and neither a zero nor a data absent shown, which only a column has a dash for; on a screen too narrow for what goes under
-/// the entry beside the actions, the actions on the line of the entry and what goes under it under them. On the application of
+/// the entry beside the actions, the actions on the line of the entry and what goes under it under them, and, where the entry
+/// holds an ISBN, which a line never breaks, the entry alone on its line, the actions under it. On the application of
 /// the administration (<see cref="AdministrationApplication"/>), whose lists all have rows, absent data included.
 /// </summary>
 [Collection(AdministrationApplication.Name)]
@@ -27,16 +28,21 @@ public sealed class AdminListCardsTests(AdministrationApplication application) :
                 const actions = box(row.querySelector(':scope > [class$="-actions"]'));
                 const top = main.top;
                 // What goes under the entry passed under the actions, which went up on the line of the entry.
-                const below = getComputedStyle(row).gridTemplateAreas.includes('meta meta');
+                const areas = getComputedStyle(row).gridTemplateAreas;
+                const below = areas.includes('main actions') && areas.includes('meta meta');
+                // The entry alone on its line, the actions under it.
+                const alone = areas.includes('main main');
                 const bottom = Math.max(main.bottom, ...meta.map(cell => cell.bottom));
                 return {
                     entry: row.querySelector('.row-entry')?.textContent.trim() ?? '',
                     gap: meta.length > 0 ? Math.min(...meta.map(cell => cell.top)) - Math.max(main.bottom, below ? actions.bottom : 0) : 0,
-                    offCentre: below
+                    offCentre: alone
+                        ? Math.max(0, main.bottom - actions.top)
+                        : below
                         ? Math.abs((actions.top + actions.bottom) / 2 - (main.top + main.bottom) / 2)
                         : Math.abs((actions.top + actions.bottom) / 2 - (Math.min(top, actions.top) + Math.max(bottom, actions.bottom)) / 2),
                     below,
-                    underActions: meta.some(cell => cell.right > actions.left && cell.top < actions.bottom),
+                    underActions: meta.some(cell => cell.right > actions.left && cell.top < actions.bottom && cell.bottom > actions.top),
                     dashes: [...row.querySelectorAll('.not-set')].filter(dash => dash.getClientRects().length > 0).length,
                 };
             })

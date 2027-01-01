@@ -337,6 +337,7 @@ public sealed class AdminEditionFormTests(ApplicationHost application) : Browser
         await Assertions.Expect(visuals.Locator(".edition-visuals-count")).ToHaveTextAsync("3 visuels");
         await Assertions.Expect(visuals.Locator(".edition-visuals-upload[data-refused] .edition-visuals-upload-reason"))
             .ToContainTextAsync("n'est pas une image lisible");
+        await AssertRemoveIconKeepsItsSizeAsync(page, visuals.Locator(".edition-visuals-upload-remove"));
         await Assertions.Expect(marks).ToHaveTextAsync(["Planche 1", "Planche 2", "Planche 3"]);
         await AssertEachTypeShowsWhatHoldsAsync(visuals);
         // Nothing saved yet: the form says so.
@@ -545,6 +546,21 @@ public sealed class AdminEditionFormTests(ApplicationHost application) : Browser
     }
 
     // A small image of one color, a scan as far as api is concerned.
+    // The cross of a refused file keeps its size whatever the target of its button, larger on a smartphone.
+    private static async Task AssertRemoveIconKeepsItsSizeAsync(IPage page, ILocator remove)
+    {
+        var desktop = page.ViewportSize!;
+        var wide = (await remove.Locator(".icon").BoundingBoxAsync())!.Width;
+        await page.SetViewportSizeAsync(390, 900);
+        var button = (await remove.BoundingBoxAsync())!;
+        var narrow = (await remove.Locator(".icon").BoundingBoxAsync())!.Width;
+        await page.SetViewportSizeAsync(desktop.Width, desktop.Height);
+
+        Assert.True(button.Width >= 40, $"The button is a target of {button.Width} px.");
+        Assert.Equal(wide, narrow, 1);
+        Assert.InRange(narrow, 12, 20);
+    }
+
     private static FilePayload Png(string name, SKColor color)
     {
         using var bitmap = new SKBitmap(60, 80);

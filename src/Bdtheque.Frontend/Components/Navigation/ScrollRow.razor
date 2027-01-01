@@ -2,8 +2,8 @@
    entries out of view (visuel/charte-graphique/apparence-propre-a-chaque-alternative.md). It scrolls with a finger, the
    mouse wheel, or a click on a chevron, which moves it by its width; on opening the page, it is centered on its current
    entry. Without a touch screen, its scrollbar being hidden, nothing else would scroll it: the script of the element
-   (wwwroot/scroll-row.js) does. The chevrons are for the mouse only: the keyboard reaches each entry, which the browser
-   scrolls into view. *@
+   (wwwroot/scroll-row.js) does. The chevrons are for the mouse only: the keyboard reaches each entry, which the script
+   centers. *@
 <app-scroll-row @attributes="AdditionalAttributes" class="@CssClass">
     <button type="button" class="scroll-row-chevron" data-direction="start" tabindex="-1" aria-hidden="true"><Icon Name="IconName.ChevronStart" /></button>
     <div class="scroll-row-items">

@@ -155,6 +155,43 @@ public sealed class AdminHomeTests(AdministrationApplication application) : Brow
         Assert.Equal(1, layout[2]);
     }
 
+    // The four buttons of creation hold on one line or, too narrow for it, on two lines of two, their « + » always shown
+    // (visuel/administration/contenu.md, #930), and the page never scrolls sideways.
+    [Theory]
+    [InEachTheme(320)]
+    [InEachTheme(360)]
+    [InEachTheme(375)]
+    [InEachTheme(384)]
+    [InEachTheme(390)]
+    [InEachTheme(414)]
+    [InEachTheme(1280)]
+    public async Task Creations_AtEveryWidth_OnOneLineOrTwoLinesOfTwo_WithoutThePageOverflowing(string theme, int width)
+    {
+        var page = await NewPageInThemeAsync(theme, new ViewportSize { Width = width, Height = 896 });
+        await ApplicationHost.SignInAsync(page, AppPaths.AdminHome);
+        await PageReadiness.WaitAsync(page);
+
+        var lines = await page.EvaluateAsync<int[]>("""
+            () => Object.values(Object.groupBy(document.querySelectorAll('.admin-create .button'), button => Math.round(button.getBoundingClientRect().top)))
+                .map(line => line.length)
+            """);
+        var cramped = await page.EvaluateAsync<string[]>("""
+            () => [...document.querySelectorAll('.admin-create .button')]
+                .filter(button => button.scrollWidth > button.clientWidth || button.querySelector('.icon').getClientRects().length === 0
+                    || button.getBoundingClientRect().right > button.closest('.admin-create').getBoundingClientRect().right + 0.5)
+                .map(button => button.textContent.trim())
+            """);
+        var overflow = await page.EvaluateAsync<int>("() => document.documentElement.scrollWidth - document.documentElement.clientWidth");
+
+        Assert.True(overflow == 0, $"{theme} at {width}px: the page overflows by {overflow}px.");
+        Assert.True(lines is [4] or [2, 2], $"{theme} at {width}px: lines of {string.Join(" + ", lines)} buttons.");
+        Assert.Empty(cramped);
+        if (width >= 414)
+            Assert.Equal([4], lines);
+        if (width == 320)
+            Assert.Equal([2, 2], lines);
+    }
+
     [Theory, InEachTheme]
     public async Task Menu_GivesTheNumberOfRecords_AndLeadsToTheLists(string theme)
     {

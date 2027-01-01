@@ -6,8 +6,15 @@
     gap: var(--admin-gap);
 }
 
+/* The search, the filters, the summary, the rows and the pagination, spaced as those of a list (ListLayout). */
+.audience-body {
+    display: grid;
+    gap: var(--space-m);
+    min-inline-size: 0;
+}
+
 .audience-summary {
-    margin: var(--space-m) 0 var(--space-s);
+    margin: 0;
     padding-inline: var(--space-xs);
     color: var(--color-text-muted);
     font-size: var(--font-size-small);

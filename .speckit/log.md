@@ -1,5 +1,10 @@
 # Journal des changements du .speckit
 
+## 2027-01-01
+
+* **Décision de l'utilisateur** (#930) : sur un écran trop étroit pour une seule ligne, les quatre boutons de création de l'accueil de l'administration passent sur deux lignes de deux et gardent leur icône « + » ([Contenu](visuel/administration/contenu.md)).
+* **Choix** (#930) : l'entrée d'un menu qui défile, atteinte au clavier, est centrée, et son anneau de focus a sa place dans la ligne ([En-têtes et navigation](choix-implementation/socle/frontend/en-tetes-et-navigation.md)) ; les actions d'une ligne trop étroite pour son ISBN passent sous lui ([Listes de l'administration](choix-implementation/socle/frontend/listes-de-l-administration.md)).
+
 ## 2026-12-31
 
 * **Exigence de l'utilisateur** (#921) : toute session d'un lot vérifie dès son démarrage qu'elle peut écrire à l'orchestrateur, qui relaie les messages de deux sessions qui ne peuvent pas s'écrire ([Sessions d'un lot](gestion-projet/gouvernance/sessions-d-un-lot.md), [Chantiers en parallèle](gestion-projet/gouvernance/chantiers-en-parallele.md)).

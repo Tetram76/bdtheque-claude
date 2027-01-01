@@ -1,12 +1,19 @@
 /* Built on the contracts of the theme only (choix-implementation/socle/themes.md). */
 .scroll-row {
+    /* The room of the focus ring of an entry, drawn outside it (themes/base.css: 2 px thick, 2 px away), and
+       the fraction of a pixel that the end of the scroll, a whole number of pixels, leaves out. */
+    --scroll-row-ring: 5px;
     position: relative;
-    display: block;
+    display: flow-root;
     min-inline-size: 0;
 }
 
+/* A box that scrolls clips what its entries draw outside them: it is larger than the row by the ring on every side, which its
+   margins take back, so that the row keeps its size and its entries their place. */
 .scroll-row-items {
     display: flex;
+    margin: calc(-1 * var(--scroll-row-ring));
+    padding: var(--scroll-row-ring);
     overflow-x: auto;
     scrollbar-width: none;
     overscroll-behavior-inline: contain;
@@ -38,13 +45,13 @@
 }
 
 .scroll-row-chevron[data-direction="start"] {
-    inset-inline-start: 0;
+    inset-inline-start: calc(-1 * var(--scroll-row-ring));
     justify-content: flex-start;
     background: linear-gradient(to left, transparent, var(--focus-gap, var(--color-background)) 55%);
 }
 
 .scroll-row-chevron[data-direction="end"] {
-    inset-inline-end: 0;
+    inset-inline-end: calc(-1 * var(--scroll-row-ring));
     justify-content: flex-end;
     background: linear-gradient(to right, transparent, var(--focus-gap, var(--color-background)) 55%);
 }

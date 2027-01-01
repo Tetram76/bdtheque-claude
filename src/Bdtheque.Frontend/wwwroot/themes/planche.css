@@ -305,6 +305,12 @@
     pointer-events: none;
 }
 
+/* A speech barely goes past its title at its end: without the empty rest of the frame of its drawing, a balloon as wide as its
+   case does not widen the page of a narrow screen. */
+[data-theme="planche"] .block-title[data-shape="smooth"]::before {
+    inset-inline-end: -1rem;
+}
+
 /* A thought leaves room for its puffs under it, a noise for its spikes all around. */
 [data-theme="planche"] .block-title[data-shape="cloud"] {
     margin-block: calc(-1 * var(--space-l) - 0.25rem) 2.625rem;

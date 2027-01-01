@@ -3,6 +3,8 @@
    (visuel/administration/contenu.md). */
 .admin-home {
     display: grid;
+    /* Never widened by a content that does not wrap, which would make the page scroll sideways. */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--admin-gap);
 }
 
@@ -39,8 +41,8 @@
     }
 }
 
-/* Saisir à partir d'un ISBN: the field and its button on a line, then the direct creations, four buttons always on a
-   single line. */
+/* Saisir à partir d'un ISBN: the field and its button on a line, then the direct creations, four buttons on a
+   single line, or two lines of two. */
 .admin-isbn {
     display: flex;
     flex-wrap: wrap;
@@ -61,6 +63,7 @@
 }
 
 .admin-create {
+    container: admin-create / inline-size;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -76,7 +79,7 @@
     color: var(--color-text-muted);
 }
 
-/* Four buttons always on one line (visuel/administration/contenu.md), of equal widths where the room allows, never narrower
+/* Four buttons on one line wherever it holds them (visuel/administration/contenu.md), of equal widths where the room allows, never narrower
    than their label and its margins: a column of a fixed share of the line let a label wider than its share touch the edge
    of its button on a smartphone, or overflow it, in a theme of wide letters. */
 .admin-create ul {
@@ -107,6 +110,16 @@
     .admin-create ::deep .button {
         gap: var(--space-xs);
         font-size: var(--font-size-small);
+    }
+}
+
+/* Too narrow for the line: two lines of two, never three and one. The width is that the line demands in the widest theme,
+   measured on the rendering of every theme. */
+@container admin-create (width < 21.5rem) {
+    .admin-create ul {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        flex-basis: 100%;
     }
 }
 

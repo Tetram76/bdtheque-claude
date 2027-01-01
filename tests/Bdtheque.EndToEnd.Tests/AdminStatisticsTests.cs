@@ -64,6 +64,27 @@ public sealed partial class AdminStatisticsTests(AudienceApplication application
             .ToHaveAttributeAsync("data-unused", "");
     }
 
+    // Spaced as the parts of a list of the administration: the pagination never sticks to the rule of the last row.
+    [Theory, InEachTheme]
+    public async Task Pagination_IsSetApartFromTheLastRow_AsInAList(string theme)
+    {
+        var page = await AudienceApplication.OpenAsync(await NewPageAsync(theme), Application, AppPaths.AdminStatistics);
+
+        var gaps = await page.EvaluateAsync<double[]>("""
+            () => {
+                const body = document.querySelector('.pagination').parentElement;
+                const unit = document.createElement('div');
+                unit.style.inlineSize = 'var(--space-m)';
+                body.append(unit);
+                const expected = unit.getBoundingClientRect().width;
+                unit.remove();
+                return [body.querySelector('.pagination').getBoundingClientRect().top - body.querySelector('.audience-rows').getBoundingClientRect().bottom, expected];
+            }
+            """);
+
+        Assert.Equal(gaps[1], gaps[0], 1);
+    }
+
     [GeneratedRegex("^Administration · déconnexion$")]
     private static partial Regex SignedOutName();
 

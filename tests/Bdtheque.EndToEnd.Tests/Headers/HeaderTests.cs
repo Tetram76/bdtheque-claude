@@ -254,6 +254,41 @@ public sealed partial class HeaderTests(ApplicationHost application) : BrowserTe
         Assert.True(overflow <= 0, $"The menu of the consultation overflows its room by {overflow} px.");
     }
 
+    // The ring of the focus is drawn outside the entry (themes/base.css), which a box that scrolls clips: the row leaves it its
+    // room on every side, whatever the height of its entries and wherever the row is scrolled.
+    [Theory, InEachTheme]
+    public async Task ConsultationMenu_ShowsTheWholeFocusRingOfEachEntry(string theme)
+    {
+        var page = await OpenAsync(theme, ConsultationPage, Smartphone);
+        var items = page.Locator("app-scroll-row.consultation-menu .scroll-row-items");
+        await items.Locator("a").First.FocusAsync();
+        await page.Keyboard.PressAsync("Shift+Tab");
+        await page.Keyboard.PressAsync("Tab");
+
+        foreach (var entry in await items.Locator("a").AllAsync())
+        {
+            await Assertions.Expect(entry).ToBeFocusedAsync();
+            // Measured once the browser has scrolled the entry into view, a frame after its focus.
+            var clipped = await entry.EvaluateAsync<double>("""
+                async entry => {
+                    const style = getComputedStyle(entry);
+                    if (style.outlineStyle === 'none') throw new Error('The entry has no focus ring.');
+                    const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+                    const items = entry.closest('.scroll-row-items');
+                    for (let still = 0, last = items.scrollLeft; still < 3; last = items.scrollLeft) {
+                        await new Promise(requestAnimationFrame);
+                        still = items.scrollLeft === last ? still + 1 : 0;
+                    }
+                    const box = entry.getBoundingClientRect();
+                    const room = items.getBoundingClientRect();
+                    return Math.max(room.top - box.top, box.bottom - room.bottom, room.left - box.left, box.right - room.right) + ring;
+                }
+                """);
+            Assert.True(clipped <= 0.5, $"{theme}: the ring of « {await entry.TextContentAsync()} » is clipped by {clipped} px.");
+            await page.Keyboard.PressAsync("Tab");
+        }
+    }
+
     [Theory, InEachTheme]
     public async Task ConsultationHeader_OnASmartphone_PutsTheSearchUnderTheMenu(string theme)
     {
