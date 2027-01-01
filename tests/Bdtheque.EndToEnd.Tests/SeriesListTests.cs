@@ -84,7 +84,9 @@ public sealed class SeriesListTests(ApplicationHost application) : BrowserTest<A
     [Theory, InEachTheme]
     public async Task PileOfCovers_ShowsTheFirstVolumeInFront(string theme)
     {
-        await CreateSeriesAsync($"Pile {_marker}");
+        var series = await CreateSeriesAsync($"Pile {_marker}");
+        for (var volume = 1; volume <= 3; volume++)
+            await CreateAlbumAsync(series, volume);
         var page = await NewPageAsync(theme);
         await PageReadiness.GotoAsync(page, $"{AppPaths.Series}?q={_marker}");
 
@@ -100,6 +102,42 @@ public sealed class SeriesListTests(ApplicationHost application) : BrowserTest<A
             """);
 
         Assert.True(inFront, $"{theme}: a card behind the first volume is painted over it.");
+    }
+
+    // Each cover a step up and to the right of the one before it, from the first volume, at the bottom left of the pile, whose
+    // room is that of its covers only: none is left for the volumes a series does not have (#928).
+    [Theory]
+    [InEachTheme(1)]
+    [InEachTheme(2)]
+    [InEachTheme(3)]
+    public async Task PileOfCovers_HasTheRoomOfItsCoversOnly(string theme, int volumes)
+    {
+        var series = await CreateSeriesAsync($"Pile {_marker}");
+        for (var volume = 1; volume <= volumes; volume++)
+            await CreateAlbumAsync(series, volume);
+        var page = await NewPageAsync(theme);
+        await PageReadiness.GotoAsync(page, $"{AppPaths.Series}?q={_marker}");
+
+        // Of each place from the first volume: its distance from the left and from the top of the pile; then the room of the pile
+        // on the right of the first volume.
+        var places = await page.Locator(".cover-pile").EvaluateAsync<double[][]>(
+            """
+            pile => {
+                const room = pile.getBoundingClientRect();
+                const slots = [...pile.children].reverse().map(slot => slot.getBoundingClientRect());
+                return [...slots.map(slot => [slot.left - room.left, slot.top - room.top]), [room.right - slots[0].right, 0]];
+            }
+            """);
+
+        const double Step = 4;
+        var expected = Enumerable.Range(0, volumes).Select(place => (Left: place * Step, Top: (volumes - 1 - place) * Step))
+            .Append((Left: (volumes - 1) * Step, Top: 0)).ToArray();
+        Assert.Equal(expected.Length, places.Length);
+        Assert.All(places.Zip(expected), place =>
+        {
+            Assert.Equal(place.Second.Left, place.First[0], 0.5);
+            Assert.Equal(place.Second.Top, place.First[1], 0.5);
+        });
     }
 
     [Theory]
@@ -128,9 +166,9 @@ public sealed class SeriesListTests(ApplicationHost application) : BrowserTest<A
     private Task<SeriesForm> CreateSeriesAsync(string title) =>
         PostAsync<SeriesForm>("/admin/series", new SeriesContent(title, null, null, null, false, false, false, null, null, NoTemplate, [], [], []));
 
-    private Task<AlbumForm> CreateAlbumAsync(SeriesForm series) =>
+    private Task<AlbumForm> CreateAlbumAsync(SeriesForm series, int volume = 1) =>
         PostAsync<AlbumForm>("/admin/albums", new AlbumContent(
-            null, null, series.Id, AlbumType.Regular, false, 1, null, null, null, null, null, null, null, [], [], []));
+            null, null, series.Id, AlbumType.Regular, false, volume, null, null, null, null, null, null, null, [], [], []));
 
     private async Task CreateOwnedEditionAsync(AlbumForm album)
     {

@@ -509,7 +509,7 @@ public sealed class AuthorRecordTests : BunitContext, IDisposable
         [ContributionRole.Scenarist, ContributionRole.Illustrator]);
 
     private static SeriesBibliographyItem Series(Guid id, string title, int albumCount, IReadOnlyList<ContributionRole> roles, IReadOnlyList<AlbumBibliographyItem> albums) =>
-        new(new SeriesListItem(id, title), new SeriesOverview(albumCount, [TestCovers.Generic]), roles.Count > 0, roles, albums);
+        new(new SeriesListItem(id, title), new SeriesOverview(albumCount, [.. Enumerable.Repeat(TestCovers.Generic, Math.Min(albumCount, SeriesOverview.FirstVolumeCount))]), roles.Count > 0, roles, albums);
 
     private static AuthorDetail Author() => new(
         AuthorId, "Floch", "Adrien", null, null, null,

@@ -89,6 +89,22 @@ public sealed partial class AuthorRecordTests(RecordsApplication application) : 
         Assert.Single(await Edges(page, "li.entry-row > .entry-state", "right"));
     }
 
+    // The pile of a series of any number of volumes, none included, and the cover of an album without series take the same room
+    // (visuel/fiche-auteur/contenu.md, #928).
+    [Theory, InEachTheme]
+    public async Task Titles_AreAligned_WhateverTheNumberOfCoversInFrontOfThem(string theme)
+    {
+        var page = await NewPageAsync(theme);
+        await page.GotoAsync(AppPaths.AuthorRecord(Application.AuthorId));
+
+        var covers = await page.Locator(".bibliography-entry > .entry-row").EvaluateAllAsync<int[]>(
+            "rows => rows.map(row => row.querySelectorAll('.cover').length)");
+        Assert.Contains(0, covers);
+        Assert.Contains(1, covers);
+        Assert.Contains(3, covers);
+        Assert.Single(await Edges(page, ".bibliography-entry > .entry-row > .entry-text", "left"));
+    }
+
     // The distinct edges, to the pixel, of the elements, each read in a single call of the page.
     private static async Task<HashSet<int>> Edges(IPage page, string selector, string edge) =>
         [.. await page.EvaluateAsync<int[]>(

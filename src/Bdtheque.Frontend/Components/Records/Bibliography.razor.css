@@ -56,8 +56,8 @@ app-bibliography-folds:not(:defined) .bibliography-actions {
     border-block-end: var(--border-line);
 }
 
-/* A cover of a list, its pile a little wider by its steps: the cover of an album keeps the same room, so that the titles
-   align. */
+/* A cover of a list, the pile of a series of three volumes or more a little wider by its steps: every other pile and the
+   cover of an album keep the same room, so that the titles align. */
 .entry-row {
     --cover-width: 1.875rem;
     display: grid;
@@ -75,6 +75,10 @@ app-bibliography-folds:not(:defined) .bibliography-actions {
 
 .entry-row > ::deep .cover-slot {
     margin-inline-end: 0.5rem;
+}
+
+.entry-row > ::deep .cover-pile {
+    min-inline-size: calc(var(--cover-width) + 0.5rem);
 }
 
 .entry-text {

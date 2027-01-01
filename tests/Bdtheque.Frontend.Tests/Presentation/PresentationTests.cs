@@ -203,18 +203,8 @@ public sealed class PresentationTests : BunitContext
 
         // The first volume in front, hence the last.
         Assert.Equal(
-            ["cover cover-blank", "cover cover-generic", "cover cover-generic cover-landscape"],
+            ["cover cover-generic", "cover cover-generic cover-landscape"],
             pile.FindAll(".cover").Select(cover => cover.GetAttribute("class")));
-    }
-
-    [Fact]
-    public void Cover_OfAPlaceWithoutAlbum_IsABlankCard()
-    {
-        var cover = Render<Cover>(parameters => parameters.Add(p => p.Blank, true));
-
-        var blank = cover.Find("svg.cover.cover-blank");
-        Assert.Equal("true", blank.GetAttribute("aria-hidden"));
-        Assert.Empty(cover.FindAll(".cover-generic"));
     }
 
     [Fact]
@@ -241,15 +231,14 @@ public sealed class PresentationTests : BunitContext
     }
 
     [Fact]
-    public void CoverPile_TellsAVolumeWithoutCoverFromAPlaceBeyondTheVolumes()
+    public void CoverPile_OfTwoVolumes_HasTheirCoversOnly_TheGenericVisualForTheOneWithoutCover()
     {
         var first = new AlbumCover(Guid.CreateVersion7(), TestCovers.Palette);
 
-        // Two regular volumes, the second without cover: the third place has no album.
         var pile = Render<CoverPile>(parameters => parameters.Add(p => p.Covers, [first, TestCovers.Generic]));
 
         Assert.Equal(
-            ["cover cover-blank", "cover cover-generic", "cover"],
+            ["cover cover-generic", "cover"],
             pile.FindAll(".cover").Select(cover => cover.GetAttribute("class")));
     }
 

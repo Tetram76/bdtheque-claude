@@ -167,8 +167,8 @@ public sealed class CatalogAlbumCardTests(ApiWebApplicationFactory factory) : IC
 
         var overview = (await GetAsync<SeriesDetail>($"/catalog/series/{series.Id}")).Overview;
 
-        // The pile of the mockups shows the first regular volumes only, a missing one being a generic card
-        // (visuel/fiche-serie/): neither the omnibus nor the special issue stands in for the third.
+        // The pile of a series shows its first regular volumes only, two here (visuel/fiche-serie/): neither the omnibus nor
+        // the special issue stands in for a third.
         Assert.Equal(4, overview.AlbumCount);
         Assert.Equal([cover1, cover2], overview.FirstVolumeCovers);
     }

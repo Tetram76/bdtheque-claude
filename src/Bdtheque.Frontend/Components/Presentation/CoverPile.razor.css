@@ -1,14 +1,24 @@
-/* The three covers on top of one another, each further one a step up and to the right, the first volume in front. Their
-   width is that of a cover of a row of a list (--cover-width, which the screen sets); the steps leave room for the pile
-   within the place of its row, wider in a larger pile (--cover-pile-step, which its screen sets, e.g. the record of a
-   series). */
+/* The covers on top of one another, each further one a step up and to the right, the first volume in front. Their width is
+   that of a cover of a row of a list (--cover-width, which the screen sets); the steps leave room for the pile within the
+   place of its row, wider in a larger pile (--cover-pile-step, which its screen sets, e.g. the record of a series). That
+   room is for the covers there are behind the first one (--pile-depth), the cover of a single volume having none around it.
+   An empty pile keeps the width of a cover. */
 .cover-pile {
     --pile-step: var(--cover-pile-step, 0.25rem);
+    --pile-depth: 0;
     display: inline-grid;
-    grid-template: 1fr / 1fr;
-    padding-block-start: calc(2 * var(--pile-step));
-    padding-inline-end: calc(2 * var(--pile-step));
+    grid-template: auto / var(--cover-width, 2.5rem);
+    padding-block-start: calc(var(--pile-depth) * var(--pile-step));
+    padding-inline-end: calc(var(--pile-depth) * var(--pile-step));
     vertical-align: middle;
+}
+
+.cover-pile:has(> .cover-slot:nth-child(2)) {
+    --pile-depth: 1;
+}
+
+.cover-pile:has(> .cover-slot:nth-child(3)) {
+    --pile-depth: 2;
 }
 
 /* Every card is positioned, the first one in place: a positioned card is painted after those that are not, so that the first
@@ -20,13 +30,14 @@
     position: relative;
 }
 
-.cover-pile ::deep .cover-slot:nth-child(1) {
+/* Counted from the first volume, the last card, whatever the number of covers. */
+.cover-pile ::deep .cover-slot:nth-last-child(3) {
     --cover-anchor: --cover-back;
     inset-block-start: calc(-2 * var(--pile-step));
     inset-inline-start: calc(2 * var(--pile-step));
 }
 
-.cover-pile ::deep .cover-slot:nth-child(2) {
+.cover-pile ::deep .cover-slot:nth-last-child(2) {
     --cover-anchor: --cover-middle;
     inset-block-start: calc(-1 * var(--pile-step));
     inset-inline-start: var(--pile-step);

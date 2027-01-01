@@ -22477,7 +22477,7 @@
             "items": {
               "$ref": "#/components/schemas/AlbumCover"
             },
-            "description": "Those of its first int SeriesOverview.FirstVolumeCount regular volumes at most — neither\nomnibus nor special issue —, in the order of the series\n(fonctionnel/regles-metier/ordre-des-albums-dans-une-serie.md), the generic visual for a volume without cover. A place\nbeyond them is a generic card (visuel/fiche-serie/)."
+            "description": "Those of its first int SeriesOverview.FirstVolumeCount regular volumes at most — neither\nomnibus nor special issue —, in the order of the series\n(fonctionnel/regles-metier/ordre-des-albums-dans-une-serie.md), the generic visual for a volume without cover:\nfewer for a series of fewer volumes, which nothing completes (visuel/fiche-serie/)."
           }
         },
         "description": "What represents a series: the number of its albums, and the covers of its first volumes, whether the\nlist presents them or not (e.g. a series an author is credited on itself only)."
