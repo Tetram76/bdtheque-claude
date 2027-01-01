@@ -20,6 +20,8 @@ public sealed class EntryFormWidthTests(ApplicationHost application) : BrowserTe
         foreach (var path in new[] { AppPaths.AdminNewAlbum, AppPaths.AdminNewSeries, AppPaths.AdminNewPublisher, AppPaths.AdminSettings })
         {
             await PageReadiness.GotoAsync(page, path);
+            // The circuit replaces the prerendered form: an element measured meanwhile may have left the page.
+            await PageReadiness.WaitUntilEntryFormInteractiveAsync(page);
 
             Assert.Equal((path, await WidthAsync(page, ".entry-form")), (path, await WidthAsync(page, ".entry-form-blocks")));
         }
