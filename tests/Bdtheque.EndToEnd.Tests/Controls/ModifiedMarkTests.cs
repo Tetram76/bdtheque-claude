@@ -11,7 +11,8 @@ namespace Bdtheque.EndToEnd.Tests.Controls;
 /// <summary>
 /// The mark « Modifié » of every datum of every entry form (visuel/charte-graphique/convivialite-et-efficacite.md, marks, #856):
 /// it stands beside the label it follows, never alone on a line, from the narrowest smartphone to a wide screen, and its coming
-/// moves and resizes nothing. Each datum of the form is changed as the user changes it, the places compared before and after.
+/// moves and resizes nothing; that of a box of an omnibus alone is right under its label on a wide screen
+/// (visuel/saisie-album/contenu.md, #929). Each datum of the form is changed as the user changes it, the places compared before and after.
 /// </summary>
 [Collection(ApplicationCollection.Name)]
 public sealed class ModifiedMarkTests(ApplicationHost application) : BrowserTest<ApplicationHost>(application)
@@ -198,23 +199,34 @@ public sealed class ModifiedMarkTests(ApplicationHost application) : BrowserTest
         }
         """;
 
-    // A mark on a line of its own, without a word of its label before it, or out of the box of its datum.
+    // A mark on a line of its own, without a word of its label before it, or right above it for a box whose mark is under it; out of
+    // the screen, or over something else of the form.
     private const string Misplaced = """
         () => [...document.querySelectorAll('.modified-mark')].filter(mark => !mark.closest('.visually-hidden')).flatMap(mark => {
             const datum = mark.closest('.role-credits-name, .classification-tags, .edition-visuals, .field, fieldset, .choice');
             const name = datum.textContent.trim().replace(/\s+/g, ' ').slice(0, 40);
-            const box = mark.getBoundingClientRect(), around = datum.getBoundingClientRect();
+            const box = mark.getBoundingClientRect();
             const middle = (box.top + box.bottom) / 2;
             const words = document.createTreeWalker(datum, NodeFilter.SHOW_TEXT);
+            const under = mark.closest('.choices-mark-below') !== null && innerWidth >= 768;
             let beside = datum.querySelector('.publisher-collection-input') !== null;
             while (!beside && words.nextNode() && !mark.contains(words.currentNode)) {
                 const range = document.createRange();
                 range.selectNodeContents(words.currentNode);
-                beside = [...range.getClientRects()].some(line => line.width > 1 && line.top < middle && line.bottom > middle && line.right <= box.left + 1);
+                beside = [...range.getClientRects()].some(line => line.width > 1 && (under
+                    ? line.bottom <= box.top && box.top - line.bottom < 16 && Math.abs(line.left - box.left) < 1
+                    : line.top < middle && line.bottom > middle && line.right <= box.left + 1));
             }
+            const covered = [...mark.closest('.entry-form, .side-panel-form').querySelectorAll('label, legend, input, select, textarea, button, .tag, p, .modified-mark')]
+                .filter(other => !other.contains(mark) && !other.closest('.visually-hidden, .save-bar') && other.getClientRects().length > 0)
+                .find(other => {
+                    const place = other.getBoundingClientRect();
+                    return place.left < box.right - 1 && place.right > box.left + 1 && place.top < box.bottom - 1 && place.bottom > box.top + 1;
+                });
             return [
                 ...(beside ? [] : [`« ${name} »: its mark alone on its line`]),
-                ...(box.right > around.right + 0.5 || box.right > document.documentElement.clientWidth ? [`« ${name} »: its mark out of its place`] : []),
+                ...(covered ? [`« ${name} »: its mark over ${covered.localName} « ${covered.textContent.trim().slice(0, 20)} »`] : []),
+                ...(box.right > document.documentElement.clientWidth ? [`« ${name} »: its mark out of the screen`] : []),
             ];
         })
         """;

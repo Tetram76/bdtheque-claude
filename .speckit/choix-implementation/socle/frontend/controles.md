@@ -8,7 +8,7 @@ applies_to:
   - 'src/Bdtheque.Frontend/wwwroot/modal-dialog.js'
   - 'src/Bdtheque.Frontend/wwwroot/popover-menus.js'
   - 'src/Bdtheque.Frontend/wwwroot/search-clear.js'
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T11:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2027-01-01T15:45:32Z }
 ---
 
 # Frontend : contrôles
@@ -29,6 +29,9 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T11:00:00Z }
 - **Place de la pastille « Modifié » gardée par le composant qui l'écrit** ([Contenu](../../../visuel/saisie-album/contenu.md), données modifiées, #856) : tant que la donnée n'est pas changée, il rend à sa place un élément invisible, muet pour les lecteurs d'écran, qui a la largeur du mot dans la police du thème ; un composant commun aux libellés des contrôles l'attache au dernier mot du libellé, ou à sa mention, dans un fragment insécable, et la clé de tri, à son mode. Rien n'est gardé dans une fiche qui ne suit pas ses données. Un test de chaque fiche de saisie, dans chaque thème, change chaque donnée et vérifie que rien ne bouge et qu'aucune pastille n'est seule sur sa ligne, de 320 à 1440 px.
   - **Alternative écartée (place prise à l'apparition)** : un champ à la taille de son contenu (un tome, une année, un nombre de pages) s'élargissait et poussait ses voisins, parfois à la ligne, et la pastille d'un rôle, passée sous son nom, agrandissait sa ligne (validation fonctionnelle, #856).
   - **Alternative écartée (pastille hors du flux, posée par-dessus)** : à côté d'un champ de quelques chiffres, elle couvrirait le libellé du champ suivant.
+  - **Place gardée sous les cases d'une intégrale, sur grand écran** ([Contenu](../../../visuel/saisie-album/contenu.md), données modifiées, #929) : le composant des cases d'une ligne de champs la réserve sous elles quand la fiche le lui demande, et non à côté. La place de la pastille du numéro, elle, s'étend au-dessus de la case qui le suit, où il n'y a jamais rien : elle ne compte pas dans la largeur du champ. La case « Intégrale » ne bouge donc pas quand on la coche. Le nombre de chiffres que montrent les champs de la tomaison est un contrat du thème, réduit par celui dont la police ne laisse pas assez de place ; ce que ces champs acceptent n'en dépend pas, et n'est borné que par l'entier qui porte un numéro de tome (neuf chiffres).
+    - **Alternative écartée (pastille au-dessus de la case)** : elle toucherait celle du numéro, sans qu'on sache laquelle marque quoi.
+    - **Alternative écartée (champs resserrés, toutes les pastilles à côté)** : même sans aucun écart entre les champs, la ligne déborde dans certains thèmes (mesuré, #929).
 - **Choix d'une fiche en tapant son nom** (*combobox* de l'ARIA), dont les suggestions viennent de la recherche des listes ([Recherche](../../api/recherche.md)) :
   - chaque changement du texte reçoit un **numéro**, avant toute attente, et seule la recherche du dernier écrit les suggestions : le circuit peut traiter la frappe suivante dès la première attente d'un gestionnaire, et une réponse antérieure, quel que soit son moment, est ignorée ;
   - la recherche attend une **pause de la frappe de 500 ms**, valeur courante d'un anti-rebond : un mot tapé d'un trait n'interroge le serveur qu'une fois ;

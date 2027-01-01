@@ -285,6 +285,45 @@ public sealed class AdminAlbumFormTests(ApplicationHost application) : BrowserTe
         await Assertions.Expect(page.Locator("label[for=album-title] .modified-mark")).ToHaveTextAsync("Modifié");
     }
 
+    // visuel/saisie-album/contenu.md, Tomaison (#929): the four fields of an omnibus on a single line on a wide screen, every mark
+    // shown, and the box that makes the volumes covered appear where it was.
+    [Theory, InEachTheme]
+    public async Task Volume_OfAnOmnibus_HoldsOnASingleLine_EveryDatumModified_TheBoxCheckedStayingInPlace(string theme)
+    {
+        var album = await CreateAlbumAsync(Content($"Album {_marker}"));
+        var page = await NewPageInThemeAsync(theme, new() { Width = 1440, Height = 900 });
+        await ApplicationHost.SignInAsync(page, AppPaths.AdminEditAlbum(album.Id));
+        await PageReadiness.WaitAsync(page);
+        await ControlsPage.WaitUntilInteractiveAsync(page);
+        const string Place = "box => { const place = box.getBoundingClientRect(); return [place.left, place.top + scrollY]; }";
+        var omnibus = page.GetByRole(AriaRole.Checkbox, new() { Name = "Intégrale" });
+        var before = await omnibus.EvaluateAsync<double[]>(Place);
+
+        await omnibus.CheckAsync();
+        await page.GetByLabel("Du tome").FillAsync("1");
+        await page.GetByLabel("Au tome").FillAsync("12");
+        // More figures than its field shows are entered all the same, as the user types them.
+        await page.GetByLabel("Numéro").ClearAsync();
+        await page.GetByLabel("Numéro").PressSequentiallyAsync("12345");
+        await Assertions.Expect(page.GetByLabel("Numéro")).ToHaveValueAsync("12345");
+        await page.GetByRole(AriaRole.Checkbox, new() { Name = "Hors-série" }).CheckAsync();
+        await Assertions.Expect(page.Locator(".album-volume .modified-mark")).ToHaveCountAsync(4);
+
+        var after = await omnibus.EvaluateAsync<double[]>(Place);
+        Assert.Equal(before[0], after[0], 0.5);
+        Assert.Equal(before[1], after[1], 0.5);
+        var tops = await page.Locator(".album-volume").EvaluateAsync<double[]>(
+            "line => [...line.children].map(field => field.getBoundingClientRect().top)");
+        Assert.Equal(4, tops.Length);
+        Assert.All(tops, top => Assert.Equal(tops[0], top, 0.5));
+
+        // Where the line wraps, the box stays level with the number beside it, its mark under it taking no height of it.
+        await page.SetViewportSizeAsync(768, 900);
+        await PageReadiness.WaitAsync(page);
+        var (number, box) = (await page.GetByLabel("Numéro").BoundingBoxAsync(), await omnibus.BoundingBoxAsync());
+        Assert.Equal(number!.Y + number.Height / 2, box!.Y + box.Height / 2, 1.5);
+    }
+
     // What was entered in a box, offered again under it, makes it higher than the fields beside it: it stays in place.
     [Theory, InEachTheme(1440), InEachTheme(414)]
     public async Task Choices_AreLevelWithTheFieldBesideThem_AndHaveNoRoomAboveThemWhenAlone_OnceReloadedToo(string theme, int width)

@@ -2,6 +2,7 @@
 
 ## 2027-01-01
 
+* **Décisions de l'utilisateur** (#929) : sur grand écran, la tomaison d'une intégrale tient sur une seule ligne dans chaque thème, à la largeur actuelle du formulaire, la pastille « Modifié » de ses deux cases passant sous leur libellé ; les champs d'un numéro de tome n'y montrent que trois chiffres là où la place manque, et en acceptent toujours quatre ou plus ([Contenu](visuel/saisie-album/contenu.md), [Convivialité et efficacité](visuel/charte-graphique/convivialite-et-efficacite.md)). **Choix** : la place de la pastille est réservée sous les cases par leur composant commun ([Frontend : contrôles](choix-implementation/socle/frontend/controles.md)).
 * **Décision de l'utilisateur** (#928) : une série de moins de trois tomes ne complète plus la pile de ses couvertures par des cartes génériques ; elle n'y présente que celles de ses tomes, dans tous les thèmes et partout où la pile représente la série ([Contenu](visuel/fiche-serie/contenu.md), [Contenu](visuel/fiche-auteur/contenu.md), [Contenu](visuel/fiche-univers/contenu.md), [Liste par liste](visuel/listes/liste-par-liste.md)).
 
 ## 2026-12-31
