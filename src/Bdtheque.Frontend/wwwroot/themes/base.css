@@ -634,6 +634,9 @@
     --entry-form-lead: 0;
     --entry-form-width: 55rem;
     --entry-form-role-width: 9.5rem;
+    /* The figures that the fields of the numbers of volumes show on a wide screen, where a theme whose font is wide shows
+       fewer for the fields of an omnibus to hold on a line: more than three are rare (visuel/saisie-album/contenu.md, #929). */
+    --album-volume-characters: 4;
 
     /* The colors of the day (--day-dominant, --day-deep, --day-accent and the colors derived from them): a theme painted
        by the cover of the edition in the spotlight of the day (Theme.PaintedByTheDay) reads them, and the page sets them
