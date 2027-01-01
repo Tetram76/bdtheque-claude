@@ -341,7 +341,7 @@ public sealed class RecordsVignettesThemeTests(RecordsApplication application) :
 /// stickers, dotted lines, and the pills clear of what is above them.
 /// </summary>
 [Collection(AdministrationApplication.Name)]
-public sealed class AdministrationVignettesThemeTests(AdministrationApplication application) : BrowserTest<AdministrationApplication>(application)
+public sealed partial class AdministrationVignettesThemeTests(AdministrationApplication application) : BrowserTest<AdministrationApplication>(application)
 {
     private const string EmptyPlace = "rgb(157, 184, 189)";
 
@@ -355,7 +355,7 @@ public sealed class AdministrationVignettesThemeTests(AdministrationApplication 
 
         var chip = page.Locator(".admin-record-chip").First;
         await Assertions.Expect(chip).ToHaveCSSAsync("border-radius", "50%");
-        await Assertions.Expect(chip).ToHaveCSSAsync("box-shadow", new Regex(@"^rgb\(255, 255, 255\) 0px 0px 0px 3px,"));
+        await Assertions.Expect(chip).ToHaveCSSAsync("box-shadow", WhiteEdge());
         await Assertions.Expect(page.Locator(".admin-rows > li").First).ToHaveCSSAsync("border-bottom", $"2px dotted {EmptyPlace}");
         await Assertions.Expect(page.Locator(".admin-record").First).ToHaveCSSAsync("border", $"2px dashed {EmptyPlace}");
     }
@@ -401,6 +401,9 @@ public sealed class AdministrationVignettesThemeTests(AdministrationApplication 
             Assert.Equal(margin, room, 0.5);
         }
     }
+
+    [GeneratedRegex(@"^rgb\(255, 255, 255\) 0px 0px 0px 3px,")]
+    private static partial Regex WhiteEdge();
 
     private static async Task<double> RoomAboveFirstPillAsync(IPage page, string above) =>
         await page.EvaluateAsync<double>("""
