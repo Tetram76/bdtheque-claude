@@ -60,6 +60,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'ConsumptionCost.psm1') -Force
+Import-Module (Join-Path $PSScriptRoot '../.claude/hooks/TranscriptCompactions.psm1') -Force
 # The report is French text: written as UTF-8, whatever the code page of the console.
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 
@@ -253,8 +254,8 @@ $starts = @($parsed.Values | Where-Object { $_.event -eq 'SessionStart' } | Sort
 
 # Requests to the model that read a result again: every request sends the whole context. A request follows each batch
 # of tool calls (PostToolBatch, "before the next model call") and starts each turn (UserPromptSubmit), according to the
-# documentation of Claude Code (Hooks, hook lifecycle); a compaction replaces the context by its summary, so what was
-# read before it is read no more. The turn still in progress when the report is made counts as far as it went.
+# documentation of Claude Code (Hooks, hook lifecycle); a compaction replaces by its summary what it does not keep as it
+# was, which is read no more. The turn still in progress when the report is made counts as far as it went.
 # The size of a result is that of what the model received, which its batch gives (PostToolBatch); the size the call
 # recorded itself, from its structured output or its error, stands for a call that no batch gives.
 $received = @{}
@@ -322,25 +323,56 @@ function Get-CallTokens($record) {
     (Get-Tokens ([long] (Get-Field $record 'bytes') + [long] (Get-Field $record 'refused'))) + $images
 }
 
+# The calls whose result a compaction kept in the context, $null when the transcript does not tell: its format is
+# internal to Claude Code, and the report does without rather than fail.
+function Get-CompactionKept($record, [string] $context) {
+    try {
+        $file = Get-AgentTranscript $Transcript $context
+        $at = [datetime]::ParseExact($record.at, 'yyyyMMddTHHmmssfffffff', [Globalization.CultureInfo]::InvariantCulture, 'AssumeUniversal, AdjustToUniversal')
+        if ($boundary = Find-CompactionBoundary $file $at) { Get-KeptCall $file $boundary }
+    }
+    catch { $null }
+}
+
 # The requests that followed a call in its own context, by context: that of the session ('') and that of each subagent.
-$requestsAfter = @{}
+# The compactions of a context part its requests into spans, from the latest: a call counts those of its own span, then
+# those of each span that follows, as long as the compaction between the two kept its result.
+$spansOf = @{}
+function Get-RequestsAfter($spans, $id) {
+    $last = $spans.Count - 1
+    $total = [long] $spans[$last].Requests
+    for ($s = $last - 1; $s -ge 0 -and $id -and $id -in $spans[$s].Kept; $s--) { $total += $spans[$s].Requests }
+    $total
+}
+$unknownKept = 0
 $calls = [Collections.Generic.List[object]]::new()
 for ($i = $records.Count - 1; $i -ge 0; $i--) {
     $record = $records[$i]
     # A request or a compaction of a subagent concerns its own context, never that of the session.
     # Interpolated, not cast: a field the record lacks gives no value, which [string] keeps as $null, no key.
     $context = "$(Get-Field $record 'agentId')"
+    if (-not $spansOf.ContainsKey($context)) {
+        $spansOf[$context] = [Collections.Generic.List[object]]::new()
+        $spansOf[$context].Add([pscustomobject]@{ Requests = 0; Kept = @() })
+    }
+    $spans = $spansOf[$context]
     switch ($record.event) {
-        { $_ -in 'PostToolBatch', 'UserPromptSubmit' } { $requestsAfter[$context] = [long] $requestsAfter[$context] + 1 }
-        'SessionStart' { if ((Get-Field $record 'source') -eq 'compact') { $requestsAfter[$context] = 0 } }
+        { $_ -in 'PostToolBatch', 'UserPromptSubmit' } { $spans[-1].Requests++ }
+        'SessionStart' {
+            if ((Get-Field $record 'source') -eq 'compact') {
+                # The span the compaction opens, already counted, is read by what it kept.
+                $kept = Get-CompactionKept $record $context
+                if ($kept) { $spans[-1].Kept = $kept.Calls } else { $unknownKept++ }
+                $spans.Add([pscustomobject]@{ Requests = 0; Kept = @() })
+            }
+        }
         { $_ -in 'PostToolUse', 'PostToolUseFailure', 'HookOutput' } {
             $group, $category = Get-Category $record
             $tokens = [long] (Get-CallTokens $record)
             # Each context reads again only what it holds itself: a call counts the requests of its own context.
-            $ofContext = [long] $requestsAfter[$context]
             $calls.Insert(0, [pscustomobject]@{
                     Record = $record; Context = $context; Group = $group; Category = $category; Tokens = $tokens
-                    Requests = $ofContext
+                    Requests = Get-RequestsAfter $spans (Get-Field $record 'toolUseId')
                 })
         }
     }
@@ -364,6 +396,7 @@ if ($records.Count) {
 $unread = @($calls | Where-Object { Get-Field $_.Record 'commitUnread' }).Count
 if ($unread) { ''; "$unread commande(s) de commit dont les fichiers n'ont pas pu être relevés, faute d'avoir pu lire l'historique de leur copie de travail : il peut manquer des fichiers modifiés à la répartition du coût." }
 if ($failures) { ''; "$failures enregistrement(s) du hook en échec : ce relevé est incomplet." }
+if ($unknownKept) { ''; "$unknownKept compactage(s) dont la transcription ne donne pas les messages conservés : tout résultat antérieur y est compté comme sorti du contexte, et ses « tokens × requêtes » peuvent être sous-estimés." }
 # Without a single batch recorded, the requests are unknown, not absent: the product would read as nothing read again.
 if ($calls.Count -and -not $batchCount) { ''; "Aucune fin de lot d'appels relevée (évènement PostToolBatch) : les requêtes au modèle, et les « tokens × requêtes », ne sont pas mesurées." }
 

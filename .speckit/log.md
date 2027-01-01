@@ -2,6 +2,7 @@
 
 ## 2027-01-01
 
+* **Choix** (#926) : le relevé de consommation continue de compter les requêtes qui relisent un résultat qu'un compactage a conservé, jusqu'au compactage qui le retire ([Relevé de consommation : mesure et outillage](gestion-projet/gouvernance/releve-de-consommation-mesure-et-outillage.md)).
 * **Décision de l'utilisateur** (#932) : le formulaire d'une fiche de saisie prend toute la largeur de la page, sans marge gardée à sa droite pour une colonne latérale ([Contenu](visuel/saisie-album/contenu.md), [Contenu](visuel/saisie-serie/contenu.md), [Contenu](visuel/saisie-editeur/contenu.md)).
 * **Décision de l'utilisateur** (#932) : cocher **Intégrale** n'agrandit plus le bloc « Tomaison » sur grand écran ; à la pleine largeur du formulaire, l'aide des tomes couverts est à leur droite et la pastille « Modifié » des deux cases à côté de leur libellé ([Contenu](visuel/saisie-album/contenu.md), [Convivialité et efficacité](visuel/charte-graphique/convivialite-et-efficacite.md), [Frontend : contrôles](choix-implementation/socle/frontend/controles.md)).
 * **Décision de l'utilisateur** (#930) : la plus petite largeur d'écran prise en charge est de 320 px, d'après les WCAG ([Compatibilité multi-supports](contraintes-techniques/architecture-deploiement/compatibilite-multi-supports.md)).

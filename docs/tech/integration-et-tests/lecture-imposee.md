@@ -5,6 +5,7 @@ code:
   - '.claude/settings.json'
   - '.claude/hooks/Confirm-DocumentationRead.ps1'
   - '.claude/hooks/DocumentationReads.psm1'
+  - '.claude/hooks/TranscriptCompactions.psm1'
   - '.claude/hooks/HookRecords.psm1'
   - '.claude/hooks/Show-SpeckitMoment.ps1'
   - 'scripts/DocumentationMap.psm1'
@@ -56,7 +57,9 @@ Un compactage ne remplace pas toujours toute la conversation. Claude Code peut p
 Les messages conservés ne sont nommés que dans la transcription, le fichier où Claude Code enregistre la conversation, par une entrée appelée `compact_boundary`. Claude Code n'écrit cette entrée qu'une fois terminés les hooks qui suivent le compactage. Le hook procède donc en deux temps :
 
 1. Au compactage, `Add-Compaction` note l'heure et le nombre d'entrées `compact_boundary` que contient déjà la transcription.
-2. Au premier contrôle qui suit, `Get-KeptCall` lit l'entrée ajoutée depuis, puis relève les appels d'outils dont le résultat figure dans les messages conservés. Cette liste est enregistrée, et la transcription n'est plus relue pour ce compactage.
+2. Au premier contrôle qui suit, `Get-SettledCall` cherche l'entrée ajoutée depuis, puis `Get-KeptCall` relève les appels d'outils dont le résultat figure dans les messages conservés. Cette liste est enregistrée, et la transcription n'est plus relue pour ce compactage.
+
+La lecture de ces entrées est faite par [`TranscriptCompactions.psm1`](../../../.claude/hooks/TranscriptCompactions.psm1), que le [relevé de consommation](releve-de-consommation.md#les-résultats-quun-compactage-conserve) emploie aussi.
 
 Chaque lecture enregistrée porte l'identifiant de l'appel qui l'a faite. Elle compte si tous les compactages survenus depuis ont conservé cet appel. Pour un document que l'agent a modifié lui-même, l'enregistrement désigne aussi la version que la modification a changée. Il ne compte que si l'appel de la modification a été conservé et si les lectures encore présentes donnent cette version en entier, quelles qu'elles soient : une lecture faite deux fois peut donc perdre l'une des deux. Un sous-agent a sa propre transcription, dans le dossier `subagents` placé à côté de celle de la session.
 

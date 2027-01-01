@@ -18,6 +18,7 @@
 #>
 Set-StrictMode -Version Latest
 Import-Module (Join-Path $PSScriptRoot 'HookRecords.psm1')
+Import-Module (Join-Path $PSScriptRoot 'TranscriptCompactions.psm1')
 Import-Module (Join-Path $PSScriptRoot '../../scripts/DocumentationMap.psm1')
 
 # The root of the working copy, worktrees included, that holds a path, $null outside of any.
@@ -150,40 +151,20 @@ function Set-Announced($Payload, [string] $Document) {
     New-Mark (Join-Path (Get-AgentFolder $Payload) 'announced' (Get-TextHash $Document))
 }
 
-# The transcript of the agent a hook fires in: transcript_path is always that of the session, next to which are those of
-# its subagents.
-function Get-AgentTranscript($Payload) {
-    $transcript = Get-Field $Payload 'transcript_path'
-    $agent = Get-Field $Payload 'agent_id'
-    if ($transcript -and $agent) { Join-Path ($transcript -replace '\.jsonl$', '') 'subagents' "agent-$agent.jsonl" } else { $transcript }
-}
-
-# The lines of a transcript that hold a text, whose quotes only the structure of an entry has: those of its own texts are
-# escaped. The file is shared with its writer: on Windows, reading it otherwise would make Claude Code fail to write it.
-function Select-TranscriptLine([string] $Transcript, [string] $Text) {
-    $stream = [IO.FileStream]::new($Transcript, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]'ReadWrite, Delete')
-    $reader = [IO.StreamReader]::new($stream)
-    try { while ($null -ne ($line = $reader.ReadLine())) { if ($line.Contains($Text)) { $line } } }
-    finally { $reader.Dispose() }
-}
-
-$BoundaryText = '"subtype":"compact_boundary"'
-
 function Write-TranscriptError($Payload, $Failure) {
     Write-Record (Get-SessionFolder $Payload 'consumption') @{ event = 'error'; message = "Compaction in the transcript: $($Failure.Exception.Message)" } (Get-RecordTime)
 }
 
-# A compaction keeps the last messages as they are when its summary, prepared ahead, does not cover them. Only the
-# transcript names them, in the boundary Claude Code writes once the PostCompact hooks are done: what the compaction kept
-# is looked for at the next control, in the first boundary that follows those already there.
+# What the compaction kept is looked for at the next control: Claude Code writes its boundary once the PostCompact hooks
+# are done, as the first that follows those already there.
 function Add-Compaction($Payload) {
     $announced = Join-Path (Get-AgentFolder $Payload) 'announced'
     if ([IO.Directory]::Exists($announced)) { [IO.Directory]::Delete($announced, $true) }
     $compaction = @{ transcript = $null; boundaries = 0 }
-    $transcript = Get-AgentTranscript $Payload
+    $transcript = Get-AgentTranscript (Get-Field $Payload 'transcript_path') (Get-Field $Payload 'agent_id')
     try {
         if ($transcript -and [IO.File]::Exists($transcript)) {
-            $compaction.boundaries = @(Select-TranscriptLine $transcript $BoundaryText).Count
+            $compaction.boundaries = @(Get-CompactionBoundary $transcript).Count
             $compaction.transcript = $transcript
         }
     }
@@ -191,17 +172,11 @@ function Add-Compaction($Payload) {
     Write-Record (Join-Path (Get-AgentFolder $Payload) 'compactions') $compaction (Get-RecordTime)
 }
 
-# The tool calls whose result a compaction kept, in Calls; $null as long as the transcript does not hold its boundary.
-function Get-KeptCall([string] $Transcript, [int] $Boundaries) {
-    $boundary = Select-TranscriptLine $Transcript $BoundaryText | Select-Object -Skip $Boundaries -First 1
-    if (-not $boundary) { return }
-    $preserved = Get-Field (Get-Field ($boundary | ConvertFrom-Json) 'compactMetadata') 'preservedMessages'
-    $messages = [Collections.Generic.HashSet[string]]::new([string[]] @(Get-Field $preserved 'uuids'))
-    $calls = Select-TranscriptLine $Transcript '"tool_result"' |
-        Where-Object { [regex]::Matches($_, '"uuid":"([^"]+)"').Where({ $messages.Contains($_.Groups[1].Value) }, 'First') } |
-        ForEach-Object { Get-Field (Get-Field ($_ | ConvertFrom-Json) 'message') 'content' } |
-        Where-Object { (Get-Field $_ 'type') -eq 'tool_result' } | ForEach-Object { Get-Field $_ 'tool_use_id' }
-    [pscustomobject]@{ Calls = @($calls) }
+# The calls a compaction kept, none when its boundary does not name them; $null as long as the transcript does not hold
+# its boundary.
+function Get-SettledCall($Compaction) {
+    $boundary = Get-CompactionBoundary $Compaction.transcript | Select-Object -Skip $Compaction.boundaries -First 1
+    if ($boundary) { (Get-KeptCall $Compaction.transcript $boundary) ?? [pscustomobject]@{ Calls = @() } }
 }
 
 # The compactions of the context of the agent, each with the calls it kept: none in doubt, a reading made again for
@@ -212,7 +187,7 @@ function Get-Compaction($Payload) {
     foreach ($compaction in Get-AgentRecord $Payload 'compactions') {
         $kept = $settled | Where-Object compaction -EQ $compaction.at | Select-Object -First 1
         if (-not $kept -and $compaction.transcript) {
-            try { $kept = Get-KeptCall $compaction.transcript $compaction.boundaries }
+            try { $kept = Get-SettledCall $compaction }
             catch { $kept = [pscustomobject]@{ Calls = @() }; Write-TranscriptError $Payload $_ }
             # A record of its own, never a rewriting: the hooks of calls made together settle it at the same time.
             if ($kept) { Write-Record (Join-Path (Get-AgentFolder $Payload) 'settled') @{ compaction = $compaction.at; calls = $kept.Calls } (Get-RecordTime) }
